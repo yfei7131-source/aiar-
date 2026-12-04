@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zyd-halo.local/schemas/qa_report_v1.schema.json",
+  "title": "ZYD HALO QA-01 Validation Report v1.0.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "tool_version",
+    "generated_utc",
+    "command",
+    "overall_status",
+    "exit_code",
+    "provenance",
+    "tools",
+    "summary",
+    "checks",
+    "unknown_items"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "tool_version": { "type": "string" },
+    "generated_utc": { "type": "string" },
+    "command": { "type": "string" },
+    "overall_status": {
+      "type": "string",
+      "enum": ["PASS", "FAIL", "NOT_RUN", "BLOCKED", "UNKNOWN"]
+    },
+    "exit_code": {
+      "type": "integer",
+      "enum": [0, 1, 2, 3, 4]
+    },
+    "provenance": { "type": "object" },
+    "tools": { "type": "object" },
+    "summary": {
+      "type": "object",
+      "required": [
+        "total_checks",
+        "mandatory_checks",
+        "checks_by_status",
+        "mandatory_by_status",
+        "total_error_findings",
+        "total_warning_findings",
+        "unknown_count"
+      ],
+      "properties": {
+        "total_checks": { "type": "integer", "minimum": 0 },
+        "mandatory_checks": { "type": "integer", "minimum": 0 },
+        "checks_by_status": { "type": "object" },
+        "mandatory_by_status": { "type": "object" },
+        "total_error_findings": { "type": "integer", "minimum": 0 },
+        "total_warning_findings": { "type": "integer", "minimum": 0 },
+        "unknown_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "check_id",
+          "name",
+          "domain",
+          "mandatory",
+          "status",
+          "proven_by",
+          "summary",
+          "metrics",
+          "finding_counts",
+          "findings",
+          "unknown_items",
+          "inputs"
+        ],
+        "properties": {
+          "check_id": { "type": "string" },
+          "name": { "type": "string" },
+          "domain": { "type": "string" },
+          "mandatory": { "type": "boolean" },
+          "status": {
+            "type": "string",
+            "enum": ["PASS", "FAIL", "NOT_RUN", "BLOCKED", "UNKNOWN"]
+          },
+          "proven_by": {
+            "type": "string",
+            "enum": ["native_tool", "static_parser", "diff_engine", "unproven"]
+          },
+          "summary": { "type": "string" },
+          "metrics": { "type": "object" },
+          "finding_counts": { "type": "object" },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["code", "severity", "category", "message"],
+              "properties": {
+                "code": { "type": "string" },
+                "severity": { "type": "string", "enum": ["error", "warning", "info"] },
+                "category": { "type": "string" },
+                "message": { "type": "string" },
+                "board": { "type": "string" },
+                "component": { "type": "string" },
+                "net": { "type": "string" },
+                "pin": { "type": "string" },
+                "coord": {
+                  "type": "object",
+                  "required": ["x", "y"],
+                  "properties": {
+                    "x": { "type": "number" },
+                    "y": { "type": "number" }
+                  }
+                },
+                "file": { "type": "string" },
+                "evidence": { "type": "object" }
+              }
+            }
+          },
+          "unknown_items": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "inputs": {
+            "type": "array",
+            "items": { "type": "object" }
+          }
+        }
+      }
+    },
+    "unknown_items": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}
