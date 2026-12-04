@@ -1,0 +1,113 @@
+{
+  "deliverable": "ZYD HALO SW-01 (software/app/)",
+  "branch": "agent/sw-01",
+  "base_main_commit": "1474a0d8cefc4644b0863ddca523eb2dde71a8f3",
+  "generated_at_utc": "2026-12-04T08:31:30+00:00",
+  "protocol_dependency": {
+    "maintainer": "Agent 2 (FW-01)",
+    "source_branch": "agent/fw-01",
+    "source_commit": "d1ba1449fa435f36ee101dd908352f36471622d5",
+    "protocol_introduced_commit": "17ef1b41818a57d1440b8a3f7b60c5cddb3b4615",
+    "protocol_id": "zyd.halo.device_protocol",
+    "protocol_version": "1.0.0",
+    "device_protocol_json_sha256": "0349897f7f583626a4e0b2b7213a750e8304982978b23b8239b7413dcbe19dc5",
+    "protocol_vectors_json_sha256": "c10c1a6530a91f3b2e90e73373b978e6489ac28d14a7dd91b3b0229cb74b5c6f",
+    "mock_glasses_device_py_sha256": "ff8c3cbc820e7d8dad370318e0fa2dcc90be6434710dfa86b6d6c67e6b3114b3"
+  },
+  "verification_matrix": {
+    "windows_host_python_unit_tests": {
+      "status": "PASS",
+      "passed": 6,
+      "total": 6,
+      "evidence": "evidence/python_tests.txt"
+    },
+    "agent2_shared_protocol_vectors": {
+      "status": "PASS",
+      "passed": 12,
+      "total": 12,
+      "vectors": [
+        "TV-01-HELLO-COMPAT",
+        "TV-02-HELLO-MAJOR-MISMATCH",
+        "TV-03-UNAUTH-REJECTED",
+        "TV-04-AUTH-BAD-HMAC-AND-VALID-HMAC-AND-REPLAY",
+        "TV-05-DEVICE-STATUS-4BAT-THERMAL",
+        "TV-06-VOICE-BLE-LOWRATE-OK-AND-PCM-REJECTED",
+        "TV-07-MEDIA-PRIVACY-AND-PAIRING-GATES",
+        "TV-08-AI-RESULT-DELIVERY-AND-A0-FALLBACK",
+        "TV-09-ABNORMAL-MALFORMED-UNKNOWN-DUP-ID",
+        "TV-10-4BAT-HOTSWAP-LOWBAT-THERMAL-WET-POWERLOCK",
+        "TV-11-DISCONNECT-REVOKE-AND-RECONNECT-STALE-EPOCH",
+        "TV-12-OTA-LOWBAT-AND-DIGEST-CHECK"
+      ],
+      "evidence": "evidence/python_tests.txt"
+    },
+    "agent2_simulator_e2e_ai_audio_loop": {
+      "status": "PASS",
+      "passed": 5,
+      "total": 5,
+      "covered_scenarios": [
+        "connect_hmac_auth_and_telemetry",
+        "normal_ai_audio_roundtrip_with_device_ack_and_playback_done",
+        "forced_disconnect_reject_reconnect_epoch_increment_and_recovery",
+        "permission_denied_silent_wav_and_provider_error_handling",
+        "model_timeout_with_device_cue_and_ephemeral_audio_wipe",
+        "fastapi_http_api_and_privacy_purge_receipt"
+      ],
+      "evidence": "evidence/e2e_agent2_trace.json"
+    },
+    "live_process_prototype_launch_smoke": {
+      "status": "PASS",
+      "scope": "Separate OS processes: Agent 2 mock_glasses_device.py + SW-01 runtime.cli serve + compiled Flutter Web UI",
+      "evidence": "evidence/live_launch_smoke.json"
+    },
+    "flutter_static_analysis_and_tests": {
+      "status": "PASS",
+      "analyze_issues": 0,
+      "tests_passed": 4,
+      "tests_total": 4,
+      "evidence": [
+        "evidence/flutter_analyze.txt",
+        "evidence/flutter_test.txt"
+      ]
+    },
+    "flutter_web_build": {
+      "status": "PASS",
+      "evidence": "evidence/flutter_build_web.txt"
+    },
+    "android_arm64_debug_apk_build": {
+      "status": "PASS_BUILD_ONLY",
+      "installed_or_executed_on_device": false,
+      "package_name": "com.zydhalo.zyd_halo_app",
+      "version_name": "0.1.0",
+      "version_code": 1,
+      "min_sdk": 24,
+      "target_sdk": 36,
+      "abi": "arm64-v8a",
+      "apk_bytes": 77421913,
+      "apk_sha256": "c00b3feb9b58a314f8d8995e3bdeea81993caa7a52ff2773a5d691bae7ef15cb",
+      "apk_signature_v2_verified": true,
+      "evidence": [
+        "evidence/flutter_build_apk.txt",
+        "evidence/apk_badging.txt",
+        "evidence/apk_signature.txt"
+      ]
+    },
+    "live_cloud_ai_model_test": {
+      "status": "BLOCKED",
+      "reason": "GEMINI_API_KEY and OPENAI_API_KEY are not set in local environment; adapters returned BLOCKED without fabricating mock replies.",
+      "evidence": "evidence/live_model_report.json"
+    },
+    "android_emulator_runtime_test": {
+      "status": "BLOCKED",
+      "reason": "Android Emulator is not installed on this Windows host and `adb devices` is empty."
+    },
+    "ios_real_device_and_xcode_build": {
+      "status": "BLOCKED",
+      "reason": "Windows host cannot build, sign, or run iOS/Xcode targets; mobile/ios/ project scaffold preserved without fabricated background or BLE claims."
+    },
+    "physical_a0_glasses_ble_hardware_test": {
+      "status": "BLOCKED",
+      "reason": "Physical A0 glasses hardware is unfrozen and unavailable; host simulator tests are not equated to physical hardware pass."
+    }
+  }
+}
