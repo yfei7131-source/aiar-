@@ -1,0 +1,378 @@
+{
+  "schema_version": "ZYD_HALO_MECHANICAL_INTERFACE_v1.0",
+  "structure_version": "ME-01-v1.0-CANDIDATE",
+  "date_utc": "2026-12-04",
+  "governance_status": "CANDIDATE / NOT FROZEN / NOT FOR FAB / NO_PROCUREMENT",
+  "consumers": [
+    "Agent 0 (PCB Layout & Hardware EDA)",
+    "Agent 6 (Firmware, Acoustic/Thermal/System Integration)",
+    "Agent 5 (Supply Chain, Manufacturing Process & Cost)"
+  ],
+  "baseline_references": {
+    "pack_baseline": "PACK-149 (with parametric PACK-142 compatibility)",
+    "pcb_snapshot_file": "mechanical/baseline_snapshot/pcb_layout_snapshot_r6r1.json",
+    "pcb_snapshot_status": "MUTABLE_PENDING_AGENT0_STABLE_SNAPSHOT",
+    "t03_freecad_inherited_checks": {
+      "status": "INHERITED_PASS_NOT_RERUN",
+      "total_checks": 247,
+      "breakdown": "90 internal-vs-shell + 153 internal-vs-internal + 4 R6-R1 power envelopes"
+    }
+  },
+  "coordinate_system": {
+    "world_frame": {
+      "origin_mm": [0.0, 0.0, 0.0],
+      "origin_definition": "Front brow center (nasal glabella center), temple optical centerline Z=0, lens datum plane Y=0",
+      "axes": {
+        "+X": "Wearer Right (Right temple centerline X=+68.0, Left temple centerline X=-68.0)",
+        "+Y": "Forward (away from face; aft toward ears is -Y)",
+        "+Z": "Up"
+      }
+    },
+    "pcb_to_world_transforms": {
+      "PCB1_Right_Main": {
+        "pcb_origin_world_mm": [68.55, -17.00, 3.90],
+        "basis_mapping": {
+          "+x_pcb (0..42mm)": "-Y_world (front hinge end to aft battery end: Y = -17.00 - x_pcb)",
+          "+y_pcb (0..7.8mm)": "-Z_world (top edge Z=+3.90 down to bottom edge Z=-3.90: Z = +3.90 - y_pcb)",
+          "+z_pcb (F.Cu normal)": "+X_world (OUTBOARD, facing away from head toward 0.10mm APG spreader; X_fcu = 69.35)",
+          "-z_pcb (B.Cu normal)": "-X_world (INBOARD, facing wearer head/speaker bay; X_bcu = 68.55)"
+        },
+        "substrate_x_span_world_mm": [68.55, 69.35]
+      },
+      "PCB2_Left_Sub": {
+        "pcb_origin_world_mm": [-68.40, -17.00, 3.70],
+        "basis_mapping": {
+          "+x_pcb (0..30mm)": "-Y_world (front hinge end to aft battery end: Y = -17.00 - x_pcb)",
+          "+y_pcb (0..7.4mm)": "-Z_world (top edge Z=+3.70 down to bottom edge Z=-3.70: Z = +3.70 - y_pcb)",
+          "+z_pcb (F.Cu normal)": "-X_world (OUTBOARD, facing away from head toward 0.10mm APG spreader; X_fcu = -69.20)",
+          "-z_pcb (B.Cu normal)": "+X_world (INBOARD, facing wearer head; X_bcu = -68.40)"
+        },
+        "substrate_x_span_world_mm": [-69.20, -68.40]
+      },
+      "PCB3_Right_Tail_USBC": {
+        "pcb_origin_world_mm": [67.60, -81.00, 3.70],
+        "basis_mapping": {
+          "+x_pcb (0..17mm)": "-Y_world (front tail-FPC end to aft 8P-QR end: Y = -81.00 - x_pcb)",
+          "+y_pcb (0..7.4mm)": "-Z_world (top edge Z=+3.70 down to USB-C bottom exit Z=-3.70: Z = +3.70 - y_pcb)",
+          "+z_pcb (F.Cu normal)": "+X_world (OUTBOARD; X_fcu = 68.40)",
+          "-z_pcb (B.Cu normal)": "-X_world (INBOARD; X_bcu = 67.60)"
+        },
+        "substrate_x_span_world_mm": [67.60, 68.40]
+      }
+    }
+  },
+  "pcb_allowed_outlines_and_thickness": {
+    "stackup_spec": {
+      "layers": 6,
+      "process": "JLCPCB 6L POFV ENIG (free via-in-pad), FR4 Tg155+",
+      "nominal_thickness_mm": 0.80,
+      "thickness_tolerance_mm": 0.08,
+      "outline_routing_tolerance_mm": 0.10,
+      "min_copper_to_edge_mm": 0.25,
+      "min_passive_package": "01005 (0201 preferred; 008004 PROHIBITED)"
+    },
+    "PCB1_Right_Main": {
+      "current_r6r1_outline_mm": {"length_x": 42.00, "height_y": 7.80},
+      "max_allowed_outline_mm": {"length_x": 42.00, "height_y": 7.80},
+      "preferred_dfm_stepped_outline_mm": {
+        "zone_front_u1_x_0_to_15mm_height_y": 7.80,
+        "zone_aft_x_15_to_42mm_height_y": 7.40,
+        "rationale": "Relieves G34/G19 tolerance sensitivity under PA12 MJF (+/-0.30mm) while preserving 0.24mm/side pad clearance around U1 7x7mm QFN-56. Full 7.80mm uniform height is ALSO supported under ME-01 CNC/Micro-SLA temple shell (+/-0.10mm tol)."
+      },
+      "world_y_span_mm": [-58.50, -16.50],
+      "world_z_span_mm": [-3.90, 3.90]
+    },
+    "PCB2_Left_Sub": {
+      "current_r6r1_outline_mm": {"length_x": 30.00, "height_y": 7.40},
+      "max_allowed_outline_mm": {"length_x": 30.00, "height_y": 7.40},
+      "world_y_span_mm": [-46.50, -16.50],
+      "world_z_span_mm": [-3.70, 3.70],
+      "note": "Hard max length 30.00mm required for PACK-149 axial clearance ahead of L_BASE GRP220550 (50.0mm + 2.0mm PCM reserve)."
+    },
+    "PCB3_Right_Tail_USBC": {
+      "current_r6r1_outline_mm": {"length_x": 17.00, "height_y": 7.40},
+      "max_allowed_outline_mm": {"length_x": 17.00, "height_y": 7.40},
+      "mandatory_midmount_usbc_cutout_for_agent0": {
+        "status": "ACTION_REQUIRED_AGENT0",
+        "connector_mpn": "GCT USB4110-GF-A",
+        "cutout_edge": "Bottom edge (y_pcb = 7.40mm -> Z_world = -3.70mm, downward exit)",
+        "cutout_x_span_pcb_mm": [4.80, 13.90],
+        "cutout_width_x_mm": 9.10,
+        "cutout_depth_from_bottom_edge_y_mm": 4.65,
+        "cutout_y_span_pcb_mm": [2.75, 7.40],
+        "corner_radius_mm": 0.30,
+        "center_x_pcb_mm": 9.35,
+        "note": "Current R6-R1 PCB3 Edge.Cuts is a plain rectangle without mid-mount cutout. Agent 0 must add this U-slot per GCT USB4110-GF-A Rev B3 drawing so shell sits centered on PCB3 midplane (X_world=68.00) with downward mouth flush at Z_world=-4.95mm."
+      },
+      "world_y_span_mm": [-97.50, -80.50],
+      "world_z_span_mm": [-3.70, 3.70]
+    }
+  },
+  "component_height_limits": {
+    "PCB1_Right_Main": [
+      {
+        "zone_id": "PCB1_Z1_ANTENNA_FRONT",
+        "x_pcb_mm": [0.0, 5.5],
+        "f_cu_max_height_mm": 1.35,
+        "b_cu_max_height_mm": 0.30,
+        "shell_local_pocket_note": "Outboard temple inner wall includes 0.25mm local relief over ANT1 (1.30mm) maintaining >=0.80mm outer wall."
+      },
+      {
+        "zone_id": "PCB1_Z2_CORE_FRONT",
+        "x_pcb_mm": [5.5, 32.0],
+        "f_cu_max_height_mm": 1.05,
+        "b_cu_max_height_mm": 1.50,
+        "thermal_note": "F.Cu faces outboard +0.10mm APG thermal spreader (X_world=70.40..70.50); B.Cu faces inboard +0.35mm skin thermal liner (X_world=65.45..65.80). Max B.Cu steady height <=1.20mm preferred, 1.50mm absolute."
+      },
+      {
+        "zone_id": "PCB1_Z3_SPEAKER_OVERLAP_REAR",
+        "x_pcb_mm": [32.0, 42.0],
+        "f_cu_max_height_mm": 1.05,
+        "b_cu_max_height_mm": 0.85,
+        "b_cu_recommended_target_mm": 0.30,
+        "hard_interference_alert_r6r1": "CRITICAL FINDING FOR AGENT 0 (VERIFIED BY FREECAD 1.1.3: 5.960 mm^3 SOLID COLLISION): Symmetric inboard SPK_R_0712 (2.00mm thick, X_world=65.50..67.50, Y_world=-49.00..-61.00) leaves 1.05mm between speaker back and PCB1 B.Cu (X_world=68.55). Current R6-R1 J_TAIL_1 (DF40C-10DP mated=1.50mm at x_pcb=36.2 B.Cu) collides by 5.960 mm^3! Agent 0 MUST relocate J_TAIL_1 to x_pcb=29.50, y_pcb=3.90 B.Cu (ahead of speaker bay, +1.31mm clear of skin liner!) or use a 0.25mm direct-solder hot-bar FPC pad on B.Cu!"
+      }
+    ],
+    "PCB2_Left_Sub": [
+      {
+        "zone_id": "PCB2_Z1_FULL_LENGTH",
+        "x_pcb_mm": [0.0, 30.0],
+        "f_cu_max_height_mm": 1.15,
+        "b_cu_max_height_mm": 1.85,
+        "note": "In ME-01 symmetric layout, SPK_L_0712 sits aft at Y_world=-48.50..-60.50 alongside BAT_L_BASE (GRP220550 2.62mm), completely eliminating speaker overlap over PCB2! Full 1.85mm B.Cu headroom available for J_FPC_L1 actuator & power devices."
+      }
+    ],
+    "PCB3_Right_Tail_USBC": [
+      {
+        "zone_id": "PCB3_Z1_FRONT_TAIL_LINK",
+        "x_pcb_mm": [0.0, 4.5],
+        "f_cu_max_height_mm": 1.10,
+        "b_cu_max_height_mm": 1.65,
+        "note": "Accommodates J_TAIL_3 DF40C-10DP mated (1.50mm) on B.Cu and U35/D2 on F.Cu."
+      },
+      {
+        "zone_id": "PCB3_Z2_USBC_MIDMOUNT",
+        "x_pcb_mm": [4.5, 14.2],
+        "f_cu_max_height_mm": 1.35,
+        "b_cu_max_height_mm": 1.35,
+        "note": "Centered USB4110-GF-A (2.56mm total = +/-1.28mm about PCB3 midplane). No tall components permitted above/beside USB-C shell ears."
+      },
+      {
+        "zone_id": "PCB3_Z3_QR_END",
+        "x_pcb_mm": [14.2, 17.0],
+        "f_cu_max_height_mm": 1.10,
+        "b_cu_max_height_mm": 1.20,
+        "note": "Accommodates J_POGO_R on F.Cu and U36/U37 wet-cutoff ICs on B.Cu."
+      }
+    ]
+  },
+  "keepout_zones_and_mounting_holes": {
+    "rf_antenna_keepout": {
+      "board": "PCB1",
+      "ref": "ANT1 (2450AT18A100E)",
+      "pcb_rect_mm": {"x_min": 0.0, "x_max": 5.0, "y_min": 0.0, "y_max": 3.8},
+      "layers": "ALL_LAYERS (F.Cu..B.Cu + internal planes + external shell metal/APG/FPC)",
+      "fpc_routing_advisory_for_agent0": "Right hinge FPC strip 2 entering J_FPC_R2 (10.30, 2.00 B.Cu) MUST dog-leg along y_pcb=4.2..7.4 until x_pcb>=5.5mm before turning into J_FPC_R2, keeping >=0.5mm outside ANT1 keepout."
+    },
+    "microphone_acoustic_keepouts": [
+      {
+        "board": "PCB1",
+        "ref": "MK1 (ICS-43434 Bottom-Port)",
+        "current_r6r1_xy_pcb_mm": [35.90, 2.10],
+        "pcb_acoustic_through_hole": {"diameter_mm": 0.90, "plating": "NPTH", "gasket_keepout_bcu_diameter_mm": 2.20},
+        "conflict_alert_for_agent0": "CRITICAL: On R6-R1 PCB1, J_TAIL_1 (B.Cu 36.20, 3.90; mated width 3.78mm -> y_min=2.01mm) impinges directly on MK1's B.Cu acoustic gasket ring (y=1.00..3.20)! Relocating J_TAIL_1 resolves BOTH speaker collision and MK1 acoustic port sealing!"
+      },
+      {
+        "board": "PCB2",
+        "ref": "MK2 (ICS-43434 Bottom-Port)",
+        "current_r6r1_xy_pcb_mm": [6.20, 1.90],
+        "recommended_symmetric_xy_pcb_mm": [24.50, 2.00],
+        "pcb_acoustic_through_hole": {"diameter_mm": 0.90, "plating": "NPTH", "gasket_keepout_bcu_diameter_mm": 2.20},
+        "symmetry_advisory_for_agent0_and_agent6": "Current R6-R1 MK2 sits at Y_world=-22.7mm (29.7mm forward of MK1 at Y_world=-52.4mm), violating D01 symmetric near-ear mic placement. Recommend moving MK2 aft to x_pcb2=24.5mm (Y_world=-41.0mm) or moving MK1 forward to x_pcb1=24.5mm for L/R beamforming symmetry."
+      }
+    ],
+    "edge_clamping_rail_keepouts": {
+      "top_and_bottom_edge_margin_mm": 0.35,
+      "description": "Continuous clamshell stepped guide rails support top/bottom PCB edges without requiring through-board screw holes (saves >12mm^2 PCB area on narrow 7.4-7.8mm strips!)."
+    },
+    "datum_alignment_notches_and_mounting_holes": {
+      "mounting_strategy": "Zero-hole precision edge-rail clamping + 1x edge datum notch per board (avoids consuming 2.2mm screw boss diameter on 7.4mm narrow boards).",
+      "edge_datum_notches": [
+        {"board": "PCB1", "notch_id": "DN_PCB1_1", "edge": "top (y_pcb=0)", "x_pcb_mm": 19.50, "width_mm": 1.20, "depth_mm": 0.45, "tolerance_mm": 0.08},
+        {"board": "PCB2", "notch_id": "DN_PCB2_1", "edge": "top (y_pcb=0)", "x_pcb_mm": 15.00, "width_mm": 1.20, "depth_mm": 0.45, "tolerance_mm": 0.08},
+        {"board": "PCB3", "notch_id": "DN_PCB3_1", "edge": "top (y_pcb=0)", "x_pcb_mm": 3.80, "width_mm": 1.20, "depth_mm": 0.45, "tolerance_mm": 0.08}
+      ],
+      "shell_fasteners_outside_pcb": [
+        {"id": "SCR_R1..R3", "size": "M1.2x2.5 Torx T4", "locations_world_y_mm": [-15.2, -59.5, -79.8], "note": "Placed in inter-module gaps, zero intrusion into PCB1/PCB3 outlines!"},
+        {"id": "SCR_L1..L3", "size": "M1.2x2.5 Torx T4", "locations_world_y_mm": [-15.2, -47.2, -98.8], "note": "Placed in inter-module gaps, zero intrusion into PCB2 outline!"}
+      ]
+    }
+  },
+  "connector_positions_and_mating_clearances": [
+    {
+      "id": "J_USB",
+      "board": "PCB3",
+      "mpn": "GCT USB4110-GF-A",
+      "pcb_xy_mm": [9.35, 3.70],
+      "world_center_mm": [68.00, -89.85, -1.70],
+      "mating_direction": "-Z (downward exit from right temple bottom wall)",
+      "shell_aperture_mm": {"length_y": 9.40, "width_x": 3.20, "recess_chamfer_mm": 0.60},
+      "external_plug_overmold_clearance_mm": {"length_y": 12.80, "width_x": 6.80, "pull_depth_z": 15.00},
+      "ear_helix_clearance_mm": 10.2,
+      "pack149_delta": "Corrected 1.65mm Y-misalignment between PACK149 shell cutout and PCB3 J_USB datum."
+    },
+    {
+      "id": "J_FPC_R1_R2",
+      "board": "PCB1",
+      "mpn": "2x Hirose FH35C-25S-0.3SHW(50)",
+      "pcb_xy_mm": [[10.30, 5.80], [10.30, 2.00]],
+      "layer": "B.Cu",
+      "mating_direction": "Axial insertion along -Y_world (+x_pcb) after 90-deg dog-leg",
+      "actuator_swing_clearance_mm": 1.85,
+      "service_access": "Full open access when Right Inner Clamshell Cover is removed."
+    },
+    {
+      "id": "J_FPC_L1",
+      "board": "PCB2",
+      "mpn": "Hirose FH35C-25S-0.3SHW(50)",
+      "pcb_xy_mm": [4.90, 3.70],
+      "layer": "B.Cu",
+      "mating_direction": "Axial insertion along -Y_world (+x_pcb)",
+      "actuator_swing_clearance_mm": 1.85,
+      "service_access": "Full open access when Left Inner Clamshell Cover is removed."
+    },
+    {
+      "id": "J_TAIL_1_TO_J_TAIL_3",
+      "boards": ["PCB1", "PCB3"],
+      "mpn": "2x Hirose DF40C-10DP-0.4V(51) + 10P Tail FPC",
+      "current_r6r1_pcb1_xy_mm": [36.20, 3.90],
+      "recommended_pcb1_xy_mm": [29.50, 3.90],
+      "recommended_pcb1_layer": "B.Cu (ahead of SPK_R_0712 bay Y=-49.0; +1.31mm clear of skin liner, resolves BOTH 5.960 mm^3 speaker collision AND MK1 acoustic gasket conflict!)",
+      "pcb3_xy_mm": [2.40, 3.70],
+      "mated_height_mm": 1.50,
+      "unmating_tool_clearance_mm": 2.50
+    },
+    {
+      "id": "J_OPT_R_AND_L",
+      "board": "BROW_FPC",
+      "mpn": "2x Hirose DF40C-20DP-0.4V(51)",
+      "world_centers_mm": [[41.50, -0.80, 1.50], [-41.50, -0.80, 1.50]],
+      "mating_direction": "-Y (inward/rearward into A1 optical carrier flex)",
+      "mated_height_mm": 1.50,
+      "mating_clearance_box_mm": [8.40, 4.00, 5.40],
+      "a0_state": "Pre-populated with protective Kapton dust cap; zero PCB1/2/3 modification required for A1."
+    },
+    {
+      "id": "QR_POGO_R_AND_L",
+      "boards": ["PCB3 (Right)", "PCB2 via L_QR_FPC (Left)"],
+      "mpn": "CN-8PIN-MAG-QR-SET (Mill-Max 855-22-008 Ref) [RFQ-03 PENDING]",
+      "world_split_plane_y_mm": -105.00,
+      "world_centers_mm": [[68.00, -102.25, 0.00], [-68.00, -102.25, 0.00]],
+      "pin_count": 8,
+      "pin_assignment": [
+        "1: VBAT_EXT_1 (1.5A)",
+        "2: VBAT_EXT_2 (1.5A)",
+        "3: GND_1",
+        "4: GND_2",
+        "5: I2C_SDA (1.8V OD)",
+        "6: I2C_SCL (1.8V OD)",
+        "7: DET_INT# (Recessed 0.18mm Last-Make/First-Break for <0.5ms load-shed)",
+        "8: VBUS_5V_PASS (1.0A, wet-cutoff gated <=10ms)"
+      ],
+      "nominal_stroke_mm": {"pins_1_6_8": 0.48, "pin_7_det": 0.30},
+      "axial_withdrawal_clearance_mm": 12.00,
+      "mechanical_retention": "2x N52SH anti-reverse magnets + tactile slide-latch detent pawl + IPX4 silicone perimeter seal"
+    }
+  ],
+  "fpc_paths_and_bend_limits": {
+    "base_material": "Selective unbonded single-layer 12um Rolled Annealed (RA) Copper on neutral bending axis in dynamic hinge zone (IPC-2223 Sec 5.2.3, max 0.11mm stack) transitioning to 2L at rigid ZIF ends + 0.30mm FR4/PI stiffeners",
+    "ipc2223_dynamic_bend_rule": {
+      "multiplier": 15,
+      "min_dynamic_bend_radius_mm": 1.65,
+      "design_nominal_bend_radius_mm": 1.85,
+      "min_static_bend_radius_mm": 1.00,
+      "max_copper_strain_pct": 0.35
+    },
+    "paths": [
+      {
+        "id": "BROW_FPC",
+        "route": "Front brow hollow channel X=-65..+65mm, Y=+0.5..+2.2mm, Z=-2.0..+2.0mm",
+        "width_mm": 4.00,
+        "thickness_mm": 0.18,
+        "features": "Center OV5640 camera + hardware privacy LED interlock, 2x DF40C-20DP A1 optical plugs on 0.30mm stiffeners"
+      },
+      {
+        "id": "HINGE_FPC_R_DUAL",
+        "route": "2x unbonded 23-pin RA copper strips (3.50mm wide each, 0.11mm thick) through right hidden-hinge constant-arc-length service loop (R_min=1.85mm across 0..90 deg) -> 90-deg dog-leg past ANT1 keepout -> J_FPC_R1 & J_FPC_R2",
+        "total_nets": 46,
+        "static_or_dynamic": "DYNAMIC_10K_CYCLE_TARGET (physical fatigue UNVERIFIED)"
+      },
+      {
+        "id": "HINGE_FPC_L_SINGLE",
+        "route": "1x 25-pin RA copper strip (3.90mm wide, 0.11mm thick) through left hidden-hinge constant-arc-length service loop (R_min=1.85mm across 0..90 deg) -> J_FPC_L1",
+        "total_nets": 25,
+        "static_or_dynamic": "DYNAMIC_10K_CYCLE_TARGET (physical fatigue UNVERIFIED)"
+      },
+      {
+        "id": "TAIL_FPC_10P",
+        "route": "10-pin static flex (3.20mm wide, 0.15mm thick) from PCB1 J_TAIL_1 along inboard channel beside BAT_R_BASE LP400718 (0.45mm gap) to PCB3 J_TAIL_3",
+        "length_mm": 28.5,
+        "static_or_dynamic": "STATIC"
+      },
+      {
+        "id": "L_QR_FPC_8P",
+        "route": "NEW IN ME-01: 8-pin power/I2C/DET static flex (4.20mm wide, 0.18mm thick, 1oz Cu power rails) from PCB2 J_POGO_L (Y=-44.9mm) routed along outboard flat wall beside BAT_L_BASE GRP220550 to QR_POGO_L_8PIN (Y=-100.5mm)",
+        "length_mm": 57.5,
+        "static_or_dynamic": "STATIC",
+        "note_for_agent0": "PACK149 omitted the 56mm physical interconnect between PCB2 J_POGO_L and Left QR housing. ME-01 allocates 0.40mm X-corridor along outboard wall."
+      }
+    ]
+  },
+  "optical_reservation_spaces": {
+    "governance_rule": "DO_NOT_FREEZE_INDEPENDENT_OPTICAL_PARAMETERS",
+    "a0_state": "No optical engine populated; modular removable A0 cosmetic filler plug + replaceable 1.50mm PC demo lenses.",
+    "a1_upgrade_contract": "Zero PCB1/PCB2/PCB3 redesign (D07). Replace A0 lenses + filler plugs with A1 optical carrier + waveguides, plug into pre-populated 2x DF40C-20DP.",
+    "optical_engine_bays_lr": {
+      "nominal_box_mm": [16.00, 14.50, 7.20],
+      "right_world_bounds_mm": {"x": [46.00, 62.00], "y": [-10.40, 4.10], "z": [-3.60, 3.60]},
+      "left_world_bounds_mm": {"x": [-62.00, -46.00], "y": [-10.40, 4.10], "z": [-3.60, 3.60]},
+      "adjustable_envelope_margin_mm": {"x": 2.0, "y": 1.5, "z": 0.8},
+      "clearance_to_folded_88deg_temple_mm": 1.50
+    },
+    "waveguide_lens_rim_channel": {
+      "lens_aperture_mm": {"width": 50.0, "height": 36.0, "bridge": 18.0},
+      "supported_waveguide_thickness_range_mm": [0.80, 2.50],
+      "supported_pd_range_mm": [58.0, 72.0],
+      "pantoscopic_tilt_allowance_deg": [0.0, 8.0],
+      "prescription_clip_interface": "Magnetic/clip-in rear rim rebate reserved for F01 prescription inserts"
+    },
+    "unlocked_tbd_parameters_owned_by_optical_repo": [
+      "microdisplay_technology (LCoS vs MicroLED vs MicroOLED)",
+      "waveguide_architecture (geometric vs surface-relief diffractive)",
+      "fov_hv_diagonal_deg",
+      "eyebox_and_eye_relief_mm",
+      "resolution_mtf_ppd_brightness_efficiency",
+      "exact_optical_engine_mass_g_and_thermal_dissipation_mw",
+      "a1_high_speed_data_path (DP-A Wi-Fi / DP-B UWB / DP-C USB-C)"
+    ]
+  },
+  "rear_headband_battery_interface": {
+    "status": "OPEN_CONCEPT_NON_FROZEN (D03)",
+    "docking_plane": "Reuses dual-sided quick-release 8-pin magnetic pogo + slide-latch interface at Y_world=-105.00mm (swaps 50mm mini battery temples for dual-arm rear headband battery module).",
+    "mass_accounting_rule": "External 600mAh rear headband accessory mass is tracked separately and excluded from <=50g glasses body mass budget.",
+    "electrical_interface": "Uses identical 8-pin QR assignment (VBAT_EXT, GND, I2C, DET_INT#, VBUS_5V_PASS)."
+  },
+  "open_parameters_mutable": [
+    {"param": "pcb1_component_coordinates", "owner": "Agent 0", "status": "MUTABLE_IN_PROGRESS", "resync_script": "mechanical/baseline_snapshot/sync_pcb_snapshot.py"},
+    {"param": "pcb2_component_coordinates", "owner": "Agent 0", "status": "MUTABLE_IN_PROGRESS", "resync_script": "mechanical/baseline_snapshot/sync_pcb_snapshot.py"},
+    {"param": "pcb3_usbc_cutout_and_coords", "owner": "Agent 0", "status": "ACTION_REQUIRED_MIDMOUNT_SLOT"},
+    {"param": "j_tail_1_relocation_and_mk1_port", "owner": "Agent 0", "status": "ACTION_REQUIRED_COLLISION_FIX"},
+    {"param": "mk2_symmetric_near_ear_relocation", "owner": "Agent 0 + Agent 6", "status": "RECOMMENDED_ACOUSTIC_PARITY"},
+    {"param": "grp220535_grp220550_pcm_length", "owner": "Agent 5 (RFQ-01)", "status": "PENDING_VENDOR_QUOTE"},
+    {"param": "lp400718_domestic_dims_and_quote", "owner": "Agent 5 (RFQ-02)", "status": "PENDING_VENDOR_QUOTE"},
+    {"param": "8pin_mag_qr_pogo_step_and_force", "owner": "Agent 5 (RFQ-03)", "status": "PENDING_VENDOR_QUOTE"},
+    {"param": "a0_shell_cnc_or_microsla_quote", "owner": "Agent 5 (RFQ-04)", "status": "PENDING_VENDOR_QUOTE"},
+    {"param": "0712_speaker_step_and_spl_curve", "owner": "Agent 5 (RFQ-05)", "status": "PENDING_VENDOR_QUOTE"},
+    {"param": "a1_optical_module_specs", "owner": "Independent Optical Project", "status": "TBD_DO_NOT_FREEZE"}
+  ]
+}

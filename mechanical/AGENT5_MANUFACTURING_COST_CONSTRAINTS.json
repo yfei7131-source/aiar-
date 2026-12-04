@@ -1,0 +1,120 @@
+{
+  "schema_version": "ZYD_HALO_AGENT5_DFM_COST_CONSTRAINTS_v1.0",
+  "source_module": "ME-01 Mechanical & Manufacturing Engineering",
+  "target_consumer": "Agent 5 (Supply Chain, Cost & Procurement)",
+  "governance_status": "CANDIDATE / NOT FROZEN / NO_PROCUREMENT / ZERO_FABRICATED_QUOTES",
+  "a0_zero_tooling_strategy": {
+    "mold_nre_cny": 0.0,
+    "agent5_scm01_alignment": "Reviewed origin/agent/scm-01:sourcing/AGENT4_MECHANICAL_MFG_COST_DATA.md; REJECTED MECH-06 (5-axis CNC POM/PA6 cost/mass) and MECH-07 (Al 6061 RF/mass); ADOPTED MECH-05 (Hybrid JLC Black SLA Front Frame + 3201PA-F SLS Temples w/ local 15mm U1 slot hand-ream = 120 CNY/2 sets), MECH-03 (dry-fit SLA), MECH-08 (SLA dock), MECH-09 (insulated APG + Ti hinge), MECH-10 (PC lenses), and MECH-11 (2x4 1.27mm off-the-shelf pogo + N52 magnets inside 3DP carrier = 50 CNY, zero mold NRE!).",
+    "objective": "Eliminate all injection-mold tooling for A0 prototypes while solving G34/G19 PA12 +/-0.30mm tolerance interference on 7.80mm PCB1 at minimum QTY=1 cash.",
+    "recommended_hybrid_process_route": {
+      "front_frame_and_brow_cover": {
+        "agent5_option_id": "MECH-05 (Front) / MECH-03",
+        "process": "JLC Black High-Detail SLA Resin (+/-0.15mm crisp lens rim, brow FPC channel & optical pocket accuracy) OR 3201PA-F SLS Nylon",
+        "tolerance_mm": 0.15,
+        "min_wall_mm": 1.00,
+        "est_qty2_cost_cny_band": [50, 80],
+        "status": "RFQ-04_PENDING"
+      },
+      "main_temples_r_and_l_split_clamshell": {
+        "agent5_option_id": "MECH-05 (Temples) / MECH-02 / MECH-03 (Dry-fit)",
+        "process": "PRIMARY WEARABLE: 3201PA-F SLS Black Nylon (HDT 147C, 1.01 g/cm3) + local 15mm U1-slot fixture ream to 8.10 +/-0.10mm (zero 5-axis CNC NRE!). DRY-FIT BENCH: JLC Black SLA (+/-0.15mm).",
+        "tolerance_mm": 0.10,
+        "min_wall_mm": 0.90,
+        "critical_reason": "Resolves G34 worst-case interference on 7.80mm PCB1 inside 10.0mm outer height (D02) while keeping 147C thermal margin & saving 120 CNY vs PA12 MJF (120 CNY total for 2 full MECH-05 sets).",
+        "est_qty2_cost_cny_band": [70, 120],
+        "status": "RFQ-04_PENDING"
+      },
+      "mini_quick_release_temples_r_and_l": {
+        "agent5_option_id": "MECH-02 / MECH-05",
+        "process": "3201PA-F SLS Black Nylon (or JLC Black SLA for dry-fit)",
+        "tolerance_mm": 0.20,
+        "min_wall_mm": 0.95,
+        "est_qty2_cost_cny_band": [30, 60],
+        "status": "RFQ-04_PENDING"
+      },
+      "hidden_micro_hinges_l_and_r": {
+        "agent5_option_id": "MECH-09 (Std Ti alt) / Custom CNC Ti-6Al-4V",
+        "process": "Domestic standard Ti micro-hinge adapted (25 CNY) OR CNC Ti-6Al-4V coaxial clevis-knuckle-pin (60-140 CNY); zero MIM mold NRE.",
+        "tolerance_mm": 0.02,
+        "est_set_cost_cny_band": [25, 140],
+        "status": "EST_DOMESTIC_PENDING_QUOTE"
+      },
+      "quick_release_8pin_magnetic_pogo": {
+        "agent5_option_id": "MECH-11 (ADOPTED)",
+        "process": "Off-the-shelf 2x4 1.27mm SMT pogo strip + ENIG target PCB + 2x N52SH Dia 2.0x1.5mm magnets embedded in ME-01 3DP carrier pockets + slide-latch",
+        "tolerance_mm": 0.15,
+        "est_set_cost_cny_band": [50, 90],
+        "status": "RFQ-03_MOLD_FREE_ADOPTED"
+      },
+      "a0_demo_lenses": {
+        "agent5_option_id": "MECH-10 (ADOPTED)",
+        "process": "CNC-edged 1.50mm Optical PC flat plano lenses (2 pcs, hard-coated)",
+        "tolerance_mm": 0.10,
+        "est_set_cost_cny_band": [14, 28],
+        "status": "EST_DOMESTIC"
+      }
+    },
+    "part_count_optimization": {
+      "historical_p05_part_count": 98,
+      "me01_structural_part_count": 18,
+      "me01_off_the_shelf_fasteners_and_hardware": 16,
+      "consolidations_applied": [
+        "Integrated PCB edge-clamping guide rails directly into split temple bodies (eliminated internal carrier frames and board screws).",
+        "Integrated speaker back-volume acoustic chamber and sound nozzle directly into temple clamshell (eliminated separate speaker bracket).",
+        "Integrated battery bay ribs & NTC thermistor boss into temple shell.",
+        "Unified A0 optical pocket cosmetic filler with removable A1 optical carrier mounting bosses.",
+        "Consolidated L/R hidden hinge into symmetrical 2-part CNC Ti stator+rotor (mirrorable CNC setup)."
+      ]
+    }
+  },
+  "material_and_density_table": [
+    {"material": "PA12 (MJF / CNC Nylon 12)", "density_g_cm3": 1.01, "hdt_c": 175, "application": "Front frame, brow cover, mini temples, optional CNC main temples"},
+    {"material": "PC-ABS / Tough Black Micro-SLA Resin", "density_g_cm3": 1.15, "hdt_c": 85, "application": "Zero-tooling +/-0.10mm precision main temple clamshells (A0)"},
+    {"material": "Ti-6Al-4V (Grade 5 Titanium)", "density_g_cm3": 4.43, "yield_mpa": 880, "application": "Hidden micro-hinge stator & rotor, nosepad arms"},
+    {"material": "SUS304 Hardened Pin / Fasteners", "density_g_cm3": 7.93, "application": "Dia 1.00mm hinge pins, M1.2x2.5/3.0 Torx screws"},
+    {"material": "APG Synthetic Graphite Sheet (0.10mm)", "density_g_cm3": 1.80, "k_inplane_w_mk": 1200, "application": "Outboard temple heat spreading away from ESP32-S3"},
+    {"material": "Closed-Cell Silicone / Aerogel Skin Liner (0.35mm)", "density_g_cm3": 0.45, "k_w_mk": 0.05, "application": "Inboard temple skin-side thermal isolation"},
+    {"material": "Polycarbonate (PC) Optical Lens (1.50mm)", "density_g_cm3": 1.20, "application": "A0 removable demo plano lenses"},
+    {"material": "N52SH NdFeB Magnets (Ni-Cu-Ni plated)", "density_g_cm3": 7.50, "application": "Dual-sided quick-release retention & anti-reverse keying"},
+    {"material": "Shore 50A Silicone Elastomer", "density_g_cm3": 1.12, "application": "Nose pads, IPX4 QR perimeter gasket, MK1/MK2 acoustic seals"}
+  ],
+  "rfq_mechanical_gating_specs_for_agent5": [
+    {
+      "rfq_id": "RFQ-01",
+      "item": "Grepow GRP220535 (2x Mini) & GRP220550 (1x L_BASE PACK-149)",
+      "hard_mechanical_limits": "GRP220535 total length WITH PCM & folded tabs <= 39.5mm (38.0mm nom), W <= 5.75mm, T <= 2.50mm; GRP220550 total length WITH PCM <= 52.0mm, W <= 5.75mm, T <= 2.75mm.",
+      "cost_watch": "Confirm public-mold NRE = 0 CNY; budget baseline 180 CNY (PACK-142) / 255 CNY (PACK-149)."
+    },
+    {
+      "rfq_id": "RFQ-02",
+      "item": "LP400718 (1x R_BASE PACK-149 or 2x PACK-142)",
+      "hard_mechanical_limits": "Total length WITH PCM <= 19.5mm, H <= 7.60mm, T <= 4.10mm.",
+      "cost_watch": "Domestic sample target <= 35 CNY/pc vs overseas PolyBattery $10/pc upside risk."
+    },
+    {
+      "rfq_id": "RFQ-03",
+      "item": "8-Pin Magnetic Quick-Release Pogo Set (2x Glasses + 2x Dock)",
+      "hard_mechanical_limits": "Overall housing <= 4.80(X) x 5.50(Y) x 6.40(Z) mm; Pin 7 DET_INT# recessed 0.18 +/- 0.05mm; nominal working stroke 0.48mm; contact resistance <= 50mOhm; vendor STEP mandatory before freeze.",
+      "cost_watch": "Adapt standard 8-pin 1.27mm/2.0mm magnetic pogo strip into ME-01 3DP/CNC carrier to avoid >1,500 CNY custom pogo mold NRE!"
+    },
+    {
+      "rfq_id": "RFQ-04",
+      "item": "A0 Zero-Tooling Mechanical Shells (STLs exported in mechanical/manufacturing/stl_a0_zero_tooling/)",
+      "hard_mechanical_limits": "Main temple inner Z cavity = 8.10 +/- 0.10mm (Micro-SLA or CNC PA12/PC-ABS); wall >= 0.90mm everywhere; matte black dyed/coated cosmetic finish.",
+      "cost_watch": "Upload exported ME-01 STL set directly to JLC3DP / CNC vendor to replace estimated 240 CNY line with real quote."
+    },
+    {
+      "rfq_id": "RFQ-05",
+      "item": "2x 0712 Ultra-Slim Open-Ear Micro-Box Speakers",
+      "hard_mechanical_limits": "Exact outer dims <= 12.0(Y) x 7.0(Z) x 2.00(X) mm; spring-contact or micro-wire tail; datasheet + STEP + open-ear SPL curve required.",
+      "cost_watch": "Target 15-25 CNY/pc domestic sample."
+    }
+  ],
+  "cost_optimization_levers_toward_2000_cny_target": [
+    "Batch 3-5 sets of 3DP/CNC shells & 6L PCB panels to amortize fixed setup/SMT/stencil fees (saves ~350-450 CNY/set effective).",
+    "Use off-the-shelf 8-pin magnetic pogo sub-module (Mill-Max 855 or Shenzhen standard strip) mounted inside zero-tooling ME-01 carrier shell instead of custom overmolded magnetic connector (avoids >1,500 CNY NRE).",
+    "Symmetrical L/R CNC Ti hinge design uses identical blank/fixture on both sides (cuts CNC fixture cost ~40%).",
+    "DO NOT compromise safety (4-cell limiters/wet-cutoff) or wall structural integrity (<0.80mm) to chase 2,000 CNY."
+  ]
+}
