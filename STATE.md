@@ -1,16 +1,16 @@
 # ZYD HALO — 研发进度快照
 
 日期：2026-12-04
-状态：INT-02 / CR01-R5-R2 / TOOLCHAIN-GATE-01 LOCAL CAPABILITY ACCEPTED / BROWSER UNVERIFIED / RECTIFICATION REQUIRED / NOT FROZEN / NOT FOR FAB
+状态：INT-02 / CR01-R5-R3 RECEIVED / LOCAL NATIVE VALIDATION PENDING / TOOLCHAIN-GATE-01 LOCAL CAPABILITY ACCEPTED / BROWSER UNVERIFIED / RECTIFICATION REQUIRED / NOT FROZEN / NOT FOR FAB
 
 本文件是管理进度快照，不是正式工程基线。依据负责人已确认的七项产品方向及会话内独立审核记录更新。公开仓库不收录未冻结的专利相关技术细节、原理图、器件及接口数据。
 
 ## 阶段状态
 - INT-00：完成。
 - INT-01：条件收口，原始工程门禁继承。
-- INT-02：七项产品方向已确认（7/7），CR01 至 CR01-R5-R2 已进行独立会话审核；R5-R2 为最新候选交付，不通过冻结验收。
+- INT-02：七项产品方向已确认（7/7），CR01 至 CR01-R5-R2 已进行独立会话审核；R5-R2 为最近完成审核版本；R5-R3已交付并完成预审，待本地原生验证，不通过冻结验收。
 - 当前优先候选：统一硬件平台研究（U4）；U1 保留备选，均未冻结。
-- 当前步骤：TOOLCHAIN-GATE-01 本地原生工具能力验收通过（ngspice、KiCad、FreeCAD），浏览器未验证；真实工程设计仍未通过。下一建议步骤：INT-02-CR01-R5-R3 定向工程整改，Gemini生成增量工程，负责人本地执行，GPT独立审核。暂停全量重复研究。
+- 当前步骤：TOOLCHAIN-GATE-01 本地原生工具能力验收通过（ngspice、KiCad、FreeCAD），浏览器未验证；真实工程设计仍未通过。R5-R3增量工程已收到；下一步执行本地6组SPICE、3块PCB DRC、FreeCAD原生验证并返回原始结果，GPT完成独立验收。暂停全量重复研究。
 - INT-03及后续EVT、DVT/PVT：未放行。
 - 管理阶段收口比例：2/11（18.2%，含条件收口）；非实际产品完成率。
 
@@ -38,8 +38,11 @@ ZIP CRC通过，16份文件，15/15清单大小及哈希一致。三块PCB及SPI
 ## TOOLCHAIN-GATE-01 本地执行验收（最新）
 本地结果ZIP CRC通过，9/9测试输入与下发包一致，三板及SPICE库与R5-R2一致。ngspice 42、KiCad 9.0.9、FreeCAD 1.1.3实际运行输出已取得，工具能力通过；10/12输出检查成功，非工程通过。TB1超时且初始解异常，TB3测量语法错误并出现异常电流，TB2导出列数不符预期，TB4为简化模型。三板DRC 1184条规则记录（898错误、286警告）及266未连接项，共1450条记录；默认规则及库尚待核实。FreeCAD 18方盒/153组检测零重叠，仅包络验证。浏览器未验证，Gemini对本地工具访问权限未建立。R5-R3可开展定向整改并在本地复跑，全部38项工程门禁状态不变，拟阶段分配未批准，R5-R2评分82/100、整体管理18.2%不变。详见 research/INT-02/TOOLCHAIN-GATE-01-LOCAL/REVIEW.md。
  
+## CR01-R5-R3 交付预审（最新）
+ZIP CRC通过，32份文件（31/31清单校验）。6份SPICE网表待本地执行；PCB2尺寸30mm，但三板走线95→8、过孔82→31，不能将删除走线视为修复。新电池方案缺对应求解源码，30秒脉冲能力不能证明4.67分钟运行；CAD仍有简化及排除检查项；51项BOM复算2688.12元、5组RFQ阻塞。原脚本存在中断风险，另提供适配本地工具链验证入口，未经实际运行。38项门禁不变，R5-R3最终评分待本地结果，上一轮82/100、管理18.2%不变。详见 research/INT-02/CR01-R5-R3/PRE_REVIEW.md。
+
 ## 原始交付包索引（SHA-256）
-TOOLCHAIN-GATE-01-LOCAL哈希由本次原始ZIP计算；TOOLCHAIN-GATE-01哈希沿用已校验记录；R5-R2哈希沿用已校验记录；R5及R5-R1哈希沿用已校验记录，R4及之前沿用历史索引。索引不是ZIP上传凭证；原始工程包未提交到本公开仓库。重复CR01附件哈希相同，仅登记一次。
+CR01-R5-R3哈希由本次原始ZIP计算；TOOLCHAIN-GATE-01-LOCAL哈希沿用已校验记录；TOOLCHAIN-GATE-01哈希沿用已校验记录；R5-R2哈希沿用已校验记录；R5及R5-R1哈希沿用已校验记录，R4及之前沿用历史索引。索引不是ZIP上传凭证；原始工程包未提交到本公开仓库。重复CR01附件哈希相同，仅登记一次。
 
 | 版本 | 字节数 | SHA-256 |
 |---|---:|---|
@@ -56,6 +59,7 @@ TOOLCHAIN-GATE-01-LOCAL哈希由本次原始ZIP计算；TOOLCHAIN-GATE-01哈希�
 | CR01-R5-R2 | 443718 | 8817dc740202d724638ce97f3749c5a589ad8b2f2eec62796003157bac85d9c0 |
 | TOOLCHAIN-GATE-01 | 31977 | b3906232d40fdc21747c83dad59e67e9a48d5fd5a1dafa0ec7dbb51a2aed2cb5 |
 | TOOLCHAIN-GATE-01-LOCAL | 209211 | 669c4e775d251f3a2cc0f174f4d140a7e83fa3498a01435f69b35315e0247ed1 |
+| CR01-R5-R3 | 139164 | 5285d67907c076f8d068477b8360f691207fa1bb04c6a72de7a7badf2ef1f31f |
 
 ## 归档边界
 本次仅更新公开整机融合仓库管理快照及校验索引，不修改正式整机工程、独立结构、独立自主光学仓库，不覆盖历史原始STATE及其他文件，不启动采购、EDA、投板或冻结。详细工程包及续话资料另行本地保存。历史INT-01原始ZIP及INT-01G-R1未在本次上传。
