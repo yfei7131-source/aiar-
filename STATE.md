@@ -97,3 +97,13 @@ CR01-R5-R4-LOCAL哈希由本次结果ZIP计算；CR01-R5-R4哈希沿用已校验
 - R5-R6-R1、R5-R6-R2 已进行会话独立审核，R2为最新候选，仍需整改。R2原生归档：DRC规则错误0、短接0、ERC错误/警告0、未连接188（电源8）；PCB2最终交付与执行输入字节不一致，原生验证未覆盖最终交付版本。历史M09失败及比较器欠压倒灌风险未关闭。机械名义247/247，成本估算2736.72/2811.72元，5组RFQ仍阻塞。
 - 七窗口7/7已交付；专项PR #1–#6均开放未合并，见 `research/INT-02/CR01-R5-R6-R2/AGENT_STATUS.md`。管理进度18.2%、38项门禁6 PASS/29 OPEN/1 CONDITIONAL/1 FAIL/1 BLOCKED、最近评分82/100保留；A0成熟度粗估70–80%，最终AR35–45%。
 - R5-R6-R2 原始二进制包已实际归档至 `main` 分支 `research/INT-02/CR01-R5-R6-R2/ZYD_HALO_INT-02-CR01-R5-R6-R2_MASTER_Package.zip`（commit `77dfd875555edf1d85869b786f047dd7cb9642f3`，3,358,738 bytes，SHA-256 `9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df`，远端 Git blob SHA-1 `d8e07c4655830d0aef3f477938817856fdefed68` 校验一致，`ARCHIVE_INDEX.json` 已更新 `binary_uploaded: true`）；R1 完整归档仍待同步。详情 `research/INT-02/CR01-R5-R6-R2/REVIEW.md`、`research/INT-02/CR01-R5-R6-R2/ARCHIVE_INDEX.json`。后续提示词须Gemini交叉审核，PR #1–#6 维持开放未合并，未放行INT-03，不冻结不投板。
+
+## 2026-12-04 EDA-02 交付及中央管理验收（最新，覆盖此前进度描述）
+
+- EDA-02 已交付，管理验收 CONDITIONAL PASS；候选分支 agent/eda-02，commit 984155eaf8b183c51fb12f6fd04b9b3caec924f0，PR #7 OPEN（371 个变更文件），未合入 main。PR #1–#6 同样保持开放。成果目录 engineering/eda/EDA-02/，详见 [EDA_SELECTION.md](https://github.com/yfei7131-source/aiar-/blob/984155eaf8b183c51fb12f6fd04b9b3caec924f0/engineering/eda/EDA-02/EDA_SELECTION.md)。
+- 选型建议：KiCad 9.0.9 主平台，HALO EDA Executor v2 Hybrid 主力执行工具，FastRoute 与自研六层 A* 混合求解，QA-01 与原生工具验证；嘉立创用于供应链及制造辅助。候选评分 79.88/100，原版 70.97/100。尚未批准平台迁移。
+- EDA-02 锁定候选原生记录：PCB1 116→63，PCB2 72→44，合计188→107（净减少81，43.09%），零新增DRC错误、短接及存量铜篡改。属于独立候选成果，尚未应用至MASTER，不能把107视为正式主工程未连接数。MASTER仍保留188项历史归档数据。
+- R3准入整改：核实PCB2最终交付版本和EDA-02仲裁基线、目标板哈希与网表；补丁应用强制哈希、全量差异及回滚门禁，修正指南 --pcb/--target 参数不一致；统一警告统计（R2 124与EDA-02 187口径差异）；USB及晶振仍有未连接，高速/电源完整性未通过；剩余107项候选未连接中GND 36、VSYS 17、VBUS 4，不能与历史T02的8项直接等同。局部白名单重布及盲埋孔/盘中孔工艺待评估批准；KiSkill缺项仅补充说明，不重跑选型。上述问题沿用会话验收记录，本次管理同步未复跑原生工具。
+- 维持38门禁6 PASS/29 OPEN/1 CONDITIONAL/1 FAIL/1 BLOCKED，D08及阶段调整未批准。整机最近评分82/100；管理成熟度估算最终AR40%、A0 75%，阶段收口2/11=18.2%，不提前计入候选改善。NOT FROZEN / NOT FOR FAB。
+- 下一步 INT-02-CR01-R5-R6-R3（尚未启动）：00 MASTER联合工程、电源安全与有效补丁集成；01 QA-02独立验证；02 FW-02接口适配；03 SW-02应用闭环；04 ME-02联合装配；05 SCM-02增量BOM与工艺成本；06 EDA-03定向布线及Skill加固。先由GPT编制统一提示词，Gemini集中交叉审核，GPT复核后才由Antigravity七独立worktree执行。仅00可修改正式硬件候选；不得自动合并main、冻结、投板、采购或修改独立光学仓库。
+- 本次只同步中央管理文本，EDA-02 371份工程已在候选分支，不重复上传；原始EDA-02 ZIP未单独归档至main，不能把专项分支同步视为ZIP上传。历史R1原始包归档问题仍保留。
