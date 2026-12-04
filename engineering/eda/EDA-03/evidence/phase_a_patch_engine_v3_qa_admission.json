@@ -1,0 +1,81 @@
+{
+  "suite": "EDA-03_PatchEngineV3_01QA_AdmissionSuite",
+  "overall_status": "PASS",
+  "passed_count": 9,
+  "total_count": 9,
+  "results": [
+    {
+      "test_id": "T1_CLI_PCB_ALIAS_DRY_RUN",
+      "passed": true,
+      "exit_code": 2,
+      "observed": "NOT_RUN",
+      "baseline_warnings": 59
+    },
+    {
+      "test_id": "T2_POSITIVE_ATOMIC_APPLY",
+      "passed": true,
+      "exit_code": 0,
+      "drc_before": [
+        0,
+        0,
+        59,
+        72
+      ],
+      "drc_after": [
+        0,
+        0,
+        59,
+        72
+      ],
+      "pre_vs_post_refill_distinct": true
+    },
+    {
+      "test_id": "T3_TAMPERED_PCB_SHA_REJECTED",
+      "passed": true,
+      "exit_code": 1,
+      "failure_code": "TARGET_PCB_SHA256_MISMATCH"
+    },
+    {
+      "test_id": "T4_TAMPERED_SCH_SHA_REJECTED",
+      "passed": true,
+      "exit_code": 1,
+      "failure_code": "TARGET_MANIFEST_MISMATCH"
+    },
+    {
+      "test_id": "T5_MISSING_SCH_EXPLICIT_BLOCKED",
+      "passed": true,
+      "exit_code": 3,
+      "failure_code": "MISSING_SCHEMATIC_PARITY_BLOCKED"
+    },
+    {
+      "test_id": "T6_TAMPERED_DRU_REJECTED",
+      "passed": true,
+      "exit_code": 1,
+      "failure_code": "TARGET_MANIFEST_MISMATCH"
+    },
+    {
+      "test_id": "T7_INJECTED_DRC_ERROR_ROLLED_BACK",
+      "passed": true,
+      "exit_code": 1,
+      "failed_gates": [
+        "GATE2_NEW_DRC_ERRORS:0->3",
+        "GATE3_NEW_DRC_WARNINGS:59->60:{'track_dangling': 1}",
+        "GATE4_UNCONNECTED_REGRESSION:72->73"
+      ]
+    },
+    {
+      "test_id": "T8_INJECTED_NEW_WARNING_ROLLED_BACK",
+      "passed": true,
+      "exit_code": 1,
+      "failed_gates": [
+        "GATE3_NEW_DRC_WARNINGS:59->60:{'track_dangling': 1}"
+      ]
+    },
+    {
+      "test_id": "T9_UNAUTHORIZED_RIPUP_AND_BBVIA_REJECTED",
+      "passed": true,
+      "ripup_code": "RIPUP_WITHOUT_SIGNED_WHITELIST",
+      "bbvia_code": "UNAUTHORIZED_BLIND_BURIED_VIA"
+    }
+  ]
+}
