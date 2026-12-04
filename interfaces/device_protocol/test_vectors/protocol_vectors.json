@@ -1,0 +1,622 @@
+{
+  "schema_version": "1.0.0",
+  "protocol_id": "zyd.halo.device_protocol",
+  "protocol_version": "1.0.0",
+  "description": "Shared executable protocol test vectors verified identically by both the Python simulated glasses device (interfaces/device_protocol/simulator/) and the C11 firmware core (firmware/).",
+  "shared_secret": "zyd-halo-a0-sim-dev-secret-do-not-use-in-prod",
+  "vectors": [
+    {
+      "vector_id": "TV-01-HELLO-COMPAT",
+      "category": "discovery_negotiation",
+      "description": "Compatible v1.0.0 hello handshake succeeds and returns channel limits and unfrozen HW status.",
+      "preconditions": { "reset": true },
+      "steps": [
+        {
+          "action": "send",
+          "request": {
+            "protocol_version": "1.0.0",
+            "msg_type": "request",
+            "channel": "ble_control",
+            "request_id": 1,
+            "seq": 1,
+            "session_id": null,
+            "session_epoch": 0,
+            "timestamp_ms": 1000,
+            "op": "hello",
+            "payload": {
+              "client_id": "sw01-test-client",
+              "client_version": "0.1.0",
+              "min_protocol_version": "1.0.0",
+              "max_protocol_version": "1.9.0",
+              "requested_features": ["a0_voice", "a0_camera_wifi", "a0_4bat_telemetry"],
+              "unknown_future_optional_field": "must_be_ignored"
+            }
+          },
+          "expect": {
+            "status": "ok",
+            "error_code": 0,
+            "payload_equals": {
+              "negotiated_version": "1.0.0",
+              "hardware_frozen": false,
+              "auth_required": true
+            },
+            "payload_has_keys": ["device_id", "session_epoch", "granted_features", "channel_limits"]
+          }
+        }
+      ]
+    },
+    {
+      "vector_id": "TV-02-HELLO-MAJOR-MISMATCH",
+      "category": "upgrade_compatibility",
+      "description": "Incompatible major protocol version 2.0.0 is rejected with ERR_PROTOCOL_VERSION_UNSUPPORTED (1003).",
+      "preconditions": { "reset": true },
+      "steps": [
+        {
+          "action": "send",
+          "request": {
+            "protocol_version": "2.0.0",
+            "msg_type": "request",
+            "channel": "ble_control",
+            "request_id": 1,
+            "seq": 1,
+            "session_id": null,
+            "session_epoch": 0,
+            "timestamp_ms": 1000,
+            "op": "hello",
+            "payload": {
+              "client_id": "future-v2-client",
+              "client_version": "2.0.0",
+              "min_protocol_version": "2.0.0",
+              "max_protocol_version": "2.1.0",
+              "requested_features": []
+            }
+          },
+          "expect": {
+            "status": "error",
+            "error_code": 1003,
+            "error_name": "ERR_PROTOCOL_VERSION_UNSUPPORTED"
+          }
+        }
+      ]
+    },
+    {
+      "vector_id": "TV-03-UNAUTH-REJECTED",
+      "category": "authentication",
+      "description": "Calling device.status.get before authentication returns ERR_AUTH_REQUIRED (1101).",
+      "preconditions": { "reset": true },
+      "steps": [
+        {
+          "action": "send",
+          "request": {
+            "protocol_version": "1.0.0",
+            "msg_type": "request",
+            "channel": "ble_control",
+            "request_id": 2,
+            "seq": 1,
+            "session_id": null,
+            "session_epoch": 0,
+            "timestamp_ms": 1100,
+            "op": "device.status.get",
+            "payload": {}
+          },
+          "expect": {
+            "status": "error",
+            "error_code": 1101,
+            "error_name": "ERR_AUTH_REQUIRED"
+          }
+        }
+      ]
+    },
+    {
+      "vector_id": "TV-04-AUTH-BAD-HMAC-AND-VALID-HMAC-AND-REPLAY",
+      "category": "authentication",
+      "description": "Bad HMAC fails with 1102; valid HMAC succeeds; replaying used nonce fails with 1103.",
+      "preconditions": { "reset": true, "do_hello": true },
+      "steps": [
+        {
+          "action": "auth_challenge",
+          "client_id": "sw01-auth-test",
+          "expect": { "status": "ok", "error_code": 0, "payload_has_keys": ["nonce", "key_id", "expires_in_ms"] }
+        },
+        {
+          "action": "auth_verify_bad_hmac",
+          "client_id": "sw01-auth-test",
+          "expect": { "status": "error", "error_code": 1102, "error_name": "ERR_AUTH_FAILED" }
+        },
+        {
+          "action": "auth_challenge",
+          "client_id": "sw01-auth-test",
+          "expect": { "status": "ok", "error_code": 0 }
+        },
+        {
+          "action": "auth_verify_valid",
+          "client_id": "sw01-auth-test",
+          "expect": { "status": "ok", "error_code": 0, "payload_equals": { "authenticated": true } }
+        },
+        {
+          "action": "auth_verify_replay_last_nonce",
+          "client_id": "sw01-auth-test",
+          "expect": { "status": "error", "error_code": 1103, "error_name": "ERR_AUTH_NONCE_INVALID" }
+        }
+      ]
+    },
+    {
+      "vector_id": "TV-05-DEVICE-STATUS-4BAT-THERMAL",
+      "category": "device_status",
+      "description": "Authenticated device.status.get reports 4 battery slots, hw_protection_primary=true, 3200mV SW cutoff, privacy_hw_interlock_verified=false.",
+      "preconditions": { "reset": true, "authenticate": true },
+      "steps": [
+        {
+          "action": "send_authed",
+          "op": "device.status.get",
+          "payload": { "include_cells": true, "include_thermal": true },
+          "expect": {
+            "status": "ok",
+            "error_code": 0,
+            "payload_equals": {
+              "fsm_state": "STANDBY",
+              "privacy_hw_interlock_verified": false,
+              "battery_system.hw_protection_primary": true,
+              "battery_system.sw_cutoff_mv": 3200,
+              "battery_system.active_discharge_priority": "DETACHABLE_PRIMARY"
+            },
+            "payload_list_len": { "battery_system.cells": 4 }
+          }
+        }
+      ]
+    },
+    {
+      "vector_id": "TV-06-VOICE-BLE-LOWRATE-OK-AND-PCM-REJECTED",
+      "category": "voice_channel_separation",
+      "description": "BLE accepts <=16kbps Opus short voice request + small chunk; raw PCM 16kHz over BLE is rejected with ERR_CHANNEL_BANDWIDTH_EXCEEDED (1501).",
+      "preconditions": { "reset": true, "authenticate": true, "grant_consent": ["microphone"] },
+      "steps": [
+        {
+          "action": "send_authed",
+          "op": "voice.request.start",
+          "payload": {
+            "intent": "transcribe",
+            "codec": "pcm_16k_s16le",
+            "bitrate_kbps": 256,
+            "sample_rate_hz": 16000,
+            "frame_ms": 20,
+            "max_duration_ms": 15000,
+            "preferred_channel": "ble_control"
+          },
+          "expect": {
+            "status": "error",
+            "error_code": 1501,
+            "error_name": "ERR_CHANNEL_BANDWIDTH_EXCEEDED"
+          }
+        },
+        {
+          "action": "send_authed",
+          "op": "voice.request.start",
+          "payload": {
+            "intent": "assistant",
+            "codec": "opus_16k",
+            "bitrate_kbps": 16,
+            "sample_rate_hz": 16000,
+            "frame_ms": 20,
+            "max_duration_ms": 8000,
+            "preferred_channel": "ble_control"
+          },
+          "capture_field": { "stream_id": "payload.stream_id" },
+          "expect": {
+            "status": "ok",
+            "error_code": 0,
+            "payload_equals": { "assigned_channel": "ble_control", "codec": "opus_16k" }
+          }
+        },
+        {
+          "action": "send_authed",
+          "op": "voice.audio.chunk",
+          "payload": {
+            "stream_id": "$stream_id",
+            "chunk_seq": 1,
+            "codec": "opus_16k",
+            "data_b64": "QUFBQUFBQUFBQUFBQUFBQQ==",
+            "is_final": true
+          },
+          "expect": {
+            "status": "ok",
+            "error_code": 0,
+            "payload_equals": { "acked_seq": 1, "completed": true }
+          }
+        },
+        {
+          "action": "send_authed",
+          "op": "voice.request.stop",
+          "payload": { "stream_id": "$stream_id", "reason": "user_done" },
+          "expect": {
+            "status": "ok",
+            "error_code": 0,
+            "payload_equals": { "state": "stopped" }
+          }
+        }
+      ]
+    },
+    {
+      "vector_id": "TV-07-MEDIA-PRIVACY-AND-PAIRING-GATES",
+      "category": "privacy_and_media_security",
+      "description": "Enforces pairing window before Wi-Fi AP, consent before capture, and hardware privacy LED interlock before capture.",
+      "preconditions": { "reset": true, "authenticate": true },
+      "steps": [
+        {
+          "action": "send_authed",
+          "op": "media.session.open",
+          "payload": { "ttl_ms": 30000, "purpose": "photo_pull" },
+          "expect": {
+            "status": "error",
+            "error_code": 1303,
+            "error_name": "ERR_PAIRING_WINDOW_REQUIRED"
+          }
+        },
+        {
+          "action": "sim_button",
+          "button_action": "hold_3s_pairing_window"
+        },
+        {
+          "action": "send_authed",
+          "op": "media.session.open",
+          "payload": { "ttl_ms": 30000, "purpose": "photo_pull" },
+          "expect": {
+            "status": "ok",
+            "error_code": 0,
+            "payload_equals": { "ready": true, "max_chunk_bytes": 16384 },
+            "payload_has_keys": ["ssid", "passphrase", "base_url", "token", "expires_in_ms"]
+          }
+        },
+        {
+          "action": "send_authed",
+          "op": "media.capture.request",
+          "payload": { "kind": "photo_jpeg", "width": 640, "height": 480, "quality": 80, "require_privacy_led": true },
+          "expect": {
+            "status": "error",
+            "error_code": 1301,
+            "error_name": "ERR_NO_CONSENT"
+          }
+        },
+        {
+          "action": "send_authed",
+          "op": "privacy.consent.set",
+          "payload": { "granted": true, "scope": ["camera", "microphone"] },
+          "expect": { "status": "ok", "error_code": 0, "payload_equals": { "privacy_consent": true } }
+        },
+        {
+          "action": "send_authed",
+          "op": "media.capture.request",
+          "payload": { "kind": "photo_jpeg", "width": 640, "height": 480, "quality": 80, "require_privacy_led": true },
+          "expect": {
+            "status": "error",
+            "error_code": 1302,
+            "error_name": "ERR_PRIVACY_UNVERIFIED"
+          }
+        },
+        {
+          "action": "sim_fault",
+          "fault_payload": { "privacy_hw_verified_mock_fixture": true }
+        },
+        {
+          "action": "send_authed",
+          "op": "media.capture.request",
+          "payload": { "kind": "photo_jpeg", "width": 640, "height": 480, "quality": 80, "require_privacy_led": true },
+          "expect": {
+            "status": "ok",
+            "error_code": 0,
+            "payload_equals": { "accepted": true, "source": "simulator_fixture", "transport": "wifi_media", "mime": "image/jpeg" },
+            "payload_has_keys": ["frame_id", "byte_length", "sha256", "download_path"]
+          }
+        }
+      ]
+    },
+    {
+      "vector_id": "TV-08-AI-RESULT-DELIVERY-AND-A0-FALLBACK",
+      "category": "ai_result",
+      "description": "AI text/TTS result accepted on A0; A1 ar_overlay_reserved gracefully falls back to audio_tts when OPT_DET=false.",
+      "preconditions": { "reset": true, "authenticate": true },
+      "steps": [
+        {
+          "action": "send_authed",
+          "op": "ai.result.deliver",
+          "payload": {
+            "turn_id": "turn-001",
+            "in_reply_to_request_id": 10,
+            "modality": "text",
+            "priority": "normal",
+            "language": "zh-CN",
+            "text_utf8": "前方是一条人行横道，请注意安全。",
+            "a0_fallback": "audio_tts"
+          },
+          "expect": {
+            "status": "ok",
+            "error_code": 0,
+            "payload_equals": { "accepted": true, "rendered_modality": "audio_tts", "fallback_applied": false }
+          }
+        },
+        {
+          "action": "send_authed",
+          "op": "ai.result.deliver",
+          "payload": {
+            "turn_id": "turn-002",
+            "in_reply_to_request_id": 11,
+            "modality": "ar_overlay_reserved",
+            "priority": "urgent",
+            "language": "en-US",
+            "text_utf8": "Turn left in 20 meters.",
+            "a1_display_hint": { "anchor": "hud_center", "ttl_ms": 4000 },
+            "a0_fallback": "audio_tts"
+          },
+          "expect": {
+            "status": "ok",
+            "error_code": 0,
+            "payload_equals": { "accepted": true, "rendered_modality": "audio_tts", "fallback_applied": true }
+          }
+        }
+      ]
+    },
+    {
+      "vector_id": "TV-09-ABNORMAL-MALFORMED-UNKNOWN-DUP-ID",
+      "category": "error_handling",
+      "description": "Malformed JSON returns 1001, unknown op returns 1004, duplicate request_id returns 1203.",
+      "preconditions": { "reset": true, "authenticate": true },
+      "steps": [
+        {
+          "action": "send_raw",
+          "raw": "{not-valid-json\n",
+          "expect": {
+            "status": "error",
+            "error_code": 1001,
+            "error_name": "ERR_MALFORMED_FRAME"
+          }
+        },
+        {
+          "action": "send_authed",
+          "request_id": 900,
+          "op": "unknown.future.op",
+          "payload": {},
+          "expect": {
+            "status": "error",
+            "error_code": 1004,
+            "error_name": "ERR_UNSUPPORTED_OP"
+          }
+        },
+        {
+          "action": "send_authed",
+          "request_id": 901,
+          "op": "session.heartbeat",
+          "payload": { "client_time_ms": 5000 },
+          "expect": { "status": "ok", "error_code": 0 }
+        },
+        {
+          "action": "send_authed",
+          "request_id": 901,
+          "op": "session.heartbeat",
+          "payload": { "client_time_ms": 5010 },
+          "expect": {
+            "status": "error",
+            "error_code": 1203,
+            "error_name": "ERR_DUPLICATE_REQUEST_ID"
+          }
+        }
+      ]
+    },
+    {
+      "vector_id": "TV-10-4BAT-HOTSWAP-LOWBAT-THERMAL-WET-POWERLOCK",
+      "category": "safety_and_power",
+      "description": "Verifies A1 M4 power lock, 4-battery hot-swap fallback to BASE_ONLY_DERATED, 3.20V low-battery Wi-Fi lockout, thermal critical lockout, and wet-state hardware fault lockout.",
+      "preconditions": { "reset": true, "authenticate": true },
+      "steps": [
+        {
+          "action": "send_authed",
+          "op": "device.power_mode.set",
+          "payload": { "power_mode": "M4_A1_AR_SHORT" },
+          "expect": {
+            "status": "error",
+            "error_code": 1405,
+            "error_name": "ERR_POWER_MODE_LOCKED"
+          }
+        },
+        {
+          "action": "sim_battery",
+          "battery_payload": { "slot": "left_detachable", "present": false }
+        },
+        {
+          "action": "sim_battery",
+          "battery_payload": { "slot": "right_detachable", "present": false }
+        },
+        {
+          "action": "send_authed",
+          "op": "device.status.get",
+          "payload": {},
+          "expect": {
+            "status": "ok",
+            "error_code": 0,
+            "payload_equals": {
+              "fsm_state": "STANDBY",
+              "battery_system.active_discharge_priority": "BASE_ONLY_DERATED"
+            }
+          }
+        },
+        {
+          "action": "sim_battery",
+          "battery_payload": { "slot": "left_base", "voltage_mv": 3180, "soc_pct": 2 }
+        },
+        {
+          "action": "sim_battery",
+          "battery_payload": { "slot": "right_base", "voltage_mv": 3180, "soc_pct": 2 }
+        },
+        {
+          "action": "sim_button",
+          "button_action": "hold_3s_pairing_window"
+        },
+        {
+          "action": "send_authed",
+          "op": "media.session.open",
+          "payload": { "ttl_ms": 30000, "purpose": "photo_pull" },
+          "expect": {
+            "status": "error",
+            "error_code": 1401,
+            "error_name": "ERR_LOW_BATTERY_LOCKOUT"
+          }
+        },
+        {
+          "action": "sim_battery",
+          "battery_payload": { "slot": "left_base", "voltage_mv": 3850, "soc_pct": 75 }
+        },
+        {
+          "action": "sim_battery",
+          "battery_payload": { "slot": "right_base", "voltage_mv": 3850, "soc_pct": 75 }
+        },
+        {
+          "action": "sim_thermal",
+          "thermal_payload": { "skin_left_c_x10": 412, "skin_right_c_x10": 409 }
+        },
+        {
+          "action": "send_authed",
+          "op": "media.session.open",
+          "payload": { "ttl_ms": 30000, "purpose": "photo_pull" },
+          "expect": {
+            "status": "error",
+            "error_code": 1402,
+            "error_name": "ERR_THERMAL_THROTTLED"
+          }
+        },
+        {
+          "action": "sim_thermal",
+          "thermal_payload": { "skin_left_c_x10": 360, "skin_right_c_x10": 362 }
+        },
+        {
+          "action": "sim_fault",
+          "fault_payload": { "wet_left": true }
+        },
+        {
+          "action": "send_authed",
+          "op": "media.session.open",
+          "payload": { "ttl_ms": 30000, "purpose": "photo_pull" },
+          "expect": {
+            "status": "error",
+            "error_code": 1403,
+            "error_name": "ERR_WET_STATE_FAULT"
+          }
+        }
+      ]
+    },
+    {
+      "vector_id": "TV-11-DISCONNECT-REVOKE-AND-RECONNECT-STALE-EPOCH",
+      "category": "disconnect_reconnect",
+      "description": "Disconnect revokes Wi-Fi media session; reconnect increments session_epoch; requests with stale epoch return 1104.",
+      "preconditions": { "reset": true, "authenticate": true },
+      "steps": [
+        {
+          "action": "sim_button",
+          "button_action": "hold_3s_pairing_window"
+        },
+        {
+          "action": "send_authed",
+          "op": "media.session.open",
+          "payload": { "ttl_ms": 60000, "purpose": "photo_pull" },
+          "expect": { "status": "ok", "error_code": 0, "payload_equals": { "ready": true } }
+        },
+        {
+          "action": "disconnect_and_reconnect",
+          "expect_epoch_increment": true
+        },
+        {
+          "action": "send_with_stale_epoch",
+          "op": "device.status.get",
+          "payload": {},
+          "expect": {
+            "status": "error",
+            "error_code": 1104,
+            "error_name": "ERR_STALE_SESSION_EPOCH"
+          }
+        },
+        {
+          "action": "send_authed",
+          "op": "media.session.query",
+          "payload": {},
+          "expect": {
+            "status": "ok",
+            "error_code": 0,
+            "payload_equals": { "ready": false }
+          }
+        }
+      ]
+    },
+    {
+      "vector_id": "TV-12-OTA-LOWBAT-AND-DIGEST-CHECK",
+      "category": "ota_maintenance",
+      "description": "OTA prepare rejected under 30% SOC (1604); succeeds when battery healthy; mismatched SHA-256 commit rejected with 1603 preserving rollback.",
+      "preconditions": { "reset": true, "authenticate": true },
+      "steps": [
+        {
+          "action": "sim_battery",
+          "battery_payload": { "slot": "left_base", "voltage_mv": 3550, "soc_pct": 20 }
+        },
+        {
+          "action": "sim_battery",
+          "battery_payload": { "slot": "right_base", "voltage_mv": 3550, "soc_pct": 20 }
+        },
+        {
+          "action": "sim_battery",
+          "battery_payload": { "slot": "left_detachable", "voltage_mv": 3550, "soc_pct": 20 }
+        },
+        {
+          "action": "sim_battery",
+          "battery_payload": { "slot": "right_detachable", "voltage_mv": 3550, "soc_pct": 20 }
+        },
+        {
+          "action": "send_authed",
+          "op": "ota.prepare",
+          "payload": {
+            "target_version": "0.2.0",
+            "image_size_bytes": 65536,
+            "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "min_battery_soc_pct": 30,
+            "transport": "usbc_maintenance"
+          },
+          "expect": {
+            "status": "error",
+            "error_code": 1604,
+            "error_name": "ERR_OTA_LOW_BATTERY"
+          }
+        },
+        {
+          "action": "sim_battery",
+          "battery_payload": { "slot": "left_base", "voltage_mv": 3950, "soc_pct": 80 }
+        },
+        {
+          "action": "sim_battery",
+          "battery_payload": { "slot": "right_base", "voltage_mv": 3950, "soc_pct": 80 }
+        },
+        {
+          "action": "send_authed",
+          "op": "ota.prepare",
+          "payload": {
+            "target_version": "0.2.0",
+            "image_size_bytes": 65536,
+            "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "min_battery_soc_pct": 30,
+            "transport": "usbc_maintenance"
+          },
+          "capture_field": { "ota_session_id": "payload.ota_session_id" },
+          "expect": { "status": "ok", "error_code": 0, "payload_has_keys": ["ota_session_id", "target_slot"] }
+        },
+        {
+          "action": "send_authed",
+          "op": "ota.commit",
+          "payload": {
+            "ota_session_id": "$ota_session_id",
+            "expected_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "expect": {
+            "status": "error",
+            "error_code": 1603,
+            "error_name": "ERR_OTA_DIGEST_MISMATCH"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0.0",
+  "target_recipient": "Agent 0 (System Architecture & Hardware Integration)",
+  "submitted_by": "FW-01 (Agent 2)",
+  "baseline_commit": "1474a0d8cefc4644b0863ddca523eb2dde71a8f3",
+  "hardware_status": "NOT_FROZEN",
+  "formal_hardware_modified": false,
+  "dependencies": [
+    {
+      "id": "HW-DEP-01",
+      "domain": "MCU_MEMORY",
+      "severity": "BLOCKER",
+      "candidates": ["ESP32-S3FH4R2 (4MB Flash / 2MB Quad PSRAM)", "ESP32-S3-PICO-1-N8R2/N8R8 (8MB Flash / 2-8MB PSRAM)"],
+      "frozen": false,
+      "firmware_risk": "4MB Flash tight for BLE+WiFi+TLS+Dual-OTA; N8R8 Octal PSRAM reserves GPIO33-37."
+    },
+    {
+      "id": "HW-DEP-02",
+      "domain": "POWER_4BATTERY",
+      "severity": "BLOCKER",
+      "candidates": ["PACK-142", "PACK-149", "PACK-149-HR", "PACK-EXT"],
+      "frozen": false,
+      "firmware_risk": "3.05V cell causes ESP32-S3 rail sag to 2.958V (<3.00V spec); requires confirmed 3.20V software cutoff or Buck-Boost regulator."
+    },
+    {
+      "id": "HW-DEP-03",
+      "domain": "BATTERY_SAFETY_TELEMETRY",
+      "severity": "BLOCKER",
+      "candidates": ["4x BQ29700/BQ29703 + CSD85302L", "4x BQ25170", "2x BQ27427", "2x TLV7031+TPS22919"],
+      "frozen": false,
+      "firmware_risk": "Hardware protection must remain primary; per-cell voltage/current/charge-status observability across 4 cells with only 2 fuel gauges needs schematic mapping."
+    },
+    {
+      "id": "HW-DEP-04",
+      "domain": "I2C_ADDRESS_CONFLICT",
+      "severity": "HIGH",
+      "candidates": ["2x BQ27427YZFR (fixed 7-bit addr 0x55)"],
+      "frozen": false,
+      "firmware_risk": "Two BQ27427 gauges share fixed 0x55 address; requires dual I2C buses or I2C mux."
+    },
+    {
+      "id": "HW-DEP-05",
+      "domain": "THERMAL_ADC",
+      "severity": "HIGH",
+      "candidates": ["6x NCP15XH103F03RC (4 cell + 2 skin)"],
+      "frozen": false,
+      "firmware_risk": "ESP32-S3 ADC2 cannot be used concurrently with Wi-Fi; all runtime NTC/EXT_ID ADC channels must use ADC1 or external I2C ADC."
+    },
+    {
+      "id": "HW-DEP-06",
+      "domain": "CAMERA_PRIVACY_INTERLOCK",
+      "severity": "BLOCKER",
+      "candidates": ["OV5640-DVP-MOD", "GC2145"],
+      "frozen": false,
+      "firmware_risk": "Camera capture remains locked until hardware privacy LED interlock schematic & sense pin are verified on real board."
+    },
+    {
+      "id": "HW-DEP-07",
+      "domain": "AUDIO_I2S",
+      "severity": "MEDIUM",
+      "candidates": ["2x ICS-43434/INMP441", "2x MAX98357A", "2x CN-0712-OPEN-EAR-2MM (RFQ-05 PENDING)"],
+      "frozen": false,
+      "firmware_risk": "Need I2S0/I2S1 pinout, L/R channel strap verification across Brow FPC, and SD_MODE control; no native Classic BT HFP on ESP32-S3."
+    },
+    {
+      "id": "HW-DEP-08",
+      "domain": "USBC_MAINTENANCE_DFU",
+      "severity": "HIGH",
+      "candidates": ["GCT USB4110-GF-A", "TUSB320LAIRWBR", "DF40C-10P PCB1<->PCB3 link"],
+      "frozen": false,
+      "firmware_risk": "Need PCB1-PCB3 10-pin pinout, TUSB320L mode (I2C vs GPIO), and hardware Bootloader entry path."
+    },
+    {
+      "id": "HW-DEP-09",
+      "domain": "IMU_GPIO_EXPANDER",
+      "severity": "HIGH",
+      "candidates": ["BMI270 (1.8V LDO)", "TCA6408ARSVR (3.3V)"],
+      "frozen": false,
+      "firmware_risk": "BMI270 operates at 1.8V (LP5907-1.8); requires verified level shifting or compatible VDDIO before connecting to 3.3V MCU I2C/INT."
+    },
+    {
+      "id": "HW-DEP-10",
+      "domain": "A1_OPTICAL_RESERVE",
+      "severity": "MEDIUM",
+      "candidates": ["2x DF40C-20DP-0.4V(51)", "2x 8-Pin Magnetic QR (RFQ-03 PENDING)"],
+      "frozen": false,
+      "firmware_risk": "Need OPT_DET polarity, EXT_ID resistor ladder values, and VSYS_OPT load-switch enable pin."
+    }
+  ]
+}
