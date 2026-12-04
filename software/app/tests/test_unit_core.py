@@ -1,8 +1,9 @@
-"""Unit tests for ZYD HALO SW-01 core runtime: privacy, audio/WAV/ASR/TTS, AI adapters, extensions."""
+"""Unit tests for ZYD HALO SW-02 core runtime: privacy, log redaction, WAV/ASR/TTS,
+4-battery unmeasurable telemetry decoding, protocol error taxonomy, AI adapters, extensions.
+"""
 
 from __future__ import annotations
 
-import asyncio
 import sys
 import unittest
 from pathlib import Path
@@ -29,9 +30,17 @@ from runtime.privacy import (
     PermissionScope,
     PrivacyAndPermissionManager,
 )
+from runtime.protocol_fw01 import (
+    PROTOCOL_ERROR_CATALOG,
+    decode_hw_prot_flags,
+    parse_device_telemetry,
+    truncate_utf8_bytes,
+)
+from runtime.protocol_port import CellObservabilityState
+from runtime.security import REDACTED, sanitize_obj, sanitize_text
 
 
-class PrivacyAndPermissionTests(unittest.TestCase):
+class PrivacyAndSecurityTests(unittest.TestCase):
     def test_defaults_denied_and_reserved_cannot_be_enabled(self) -> None:
         mgr = PrivacyAndPermissionManager()
         perms = mgr.get_permissions()
@@ -51,7 +60,7 @@ class PrivacyAndPermissionTests(unittest.TestCase):
             EphemeralRecord(
                 record_id="r1",
                 request_id="req1",
-                created_at_utc="2026-12-04T08:00:00Z",
+                created_at_utc="2026-12-04T13:00:00Z",
                 mode="simulated_device",
                 provider="mock_deterministic",
                 status="OK",
@@ -67,6 +76,115 @@ class PrivacyAndPermissionTests(unittest.TestCase):
         self.assertEqual(receipt.audio_buffers_cleared, 1)
         self.assertEqual(len(mgr.list_records()), 0)
         self.assertEqual(mgr.privacy_status()["active_transient_audio_buffers"], 0)
+
+    def test_credential_sanitization_and_log_redaction(self) -> None:
+        raw_err = (
+            "Upstream HTTP 401 failed with Authorization: Bearer deadbeef1234567890abcdef "
+            "and x-goog-api-key=AIzaSyDummyKey12345678901234567890 "
+            "and sk-proj-FakeOpenAIKey1234567890abcd"
+        )
+        clean = sanitize_text(raw_err)
+        self.assertNotIn("deadbeef1234567890abcdef", clean)
+        self.assertNotIn("AIzaSyDummyKey", clean)
+        self.assertNotIn("sk-proj-FakeOpenAIKey", clean)
+        self.assertIn(REDACTED, clean)
+
+        nested = sanitize_obj(
+            {
+                "token": "0123456789abcdef" * 4,
+                "passphrase": "ephemeral-wifi-passphrase",
+                "proof_hmac": "abcdef" * 10,
+                "safe_field": "device-ok",
+                "nested": {"api_key": "sk-secret1234567890123456", "detail": raw_err},
+            }
+        )
+        self.assertEqual(nested["token"], REDACTED)
+        self.assertEqual(nested["passphrase"], REDACTED)
+        self.assertEqual(nested["proof_hmac"], REDACTED)
+        self.assertEqual(nested["safe_field"], "device-ok")
+        self.assertEqual(nested["nested"]["api_key"], REDACTED)
+        self.assertNotIn("AIzaSyDummyKey", nested["nested"]["detail"])
+
+
+class FourBatteryAndProtocolTelemetryTests(unittest.TestCase):
+    def test_four_battery_marks_absent_and_missing_cells_unmeasurable(self) -> None:
+        payload = {
+            "privacy_hw_interlock_verified": False,
+            "battery_system": {
+                "hw_protection_primary": True,
+                "pack_profile": "PACK-142",
+                "aggregate_soc_pct": 79,
+                "vsys_mv": 3910,
+                "sw_cutoff_mv": 3200,
+                "active_discharge_priority": "BASE_ONLY_DERATED",
+                "hotswap_in_progress": True,
+                "wet_cutoff_left": True,
+                "wet_cutoff_right": False,
+                "cells": [
+                    {
+                        "slot": "right_base",
+                        "role": "base",
+                        "present": True,
+                        "voltage_mv": 3920,
+                        "current_ma": -15,
+                        "soc_pct": 80,
+                        "temp_c_x10": 320,
+                        "hw_prot_flags": 0x00,
+                    },
+                    {
+                        "slot": "right_detachable",
+                        "role": "detachable",
+                        "present": False,
+                        "voltage_mv": 4100,  # stale value must NOT leak when absent!
+                        "soc_pct": 85,
+                        "hw_prot_flags": 0x00,
+                    },
+                    {
+                        "slot": "left_base",
+                        "role": "base",
+                        "present": True,
+                        "voltage_mv": None,
+                        "soc_pct": None,
+                        "hw_prot_flags": 0x22,  # UV + WET_CUTOFF
+                    },
+                    # left_detachable intentionally omitted to test missing-slot handling
+                ],
+            },
+            "thermal": {
+                "governor_state": "WARN_DERATE",
+                "skin_left_c_x10": 395,
+                "skin_right_c_x10": None,
+                "max_cell_c_x10": 455,
+                "skin_target_max_c_x10": 410,
+            },
+        }
+        bs, th, unmeas = parse_device_telemetry(payload, hardware_frozen=False, simulated=True)
+        self.assertEqual(len(bs.cells), 4)
+
+        by_slot = {c.slot: c for c in bs.cells}
+        self.assertEqual(by_slot["right_base"].observability, CellObservabilityState.SIMULATOR_TELEMETRY)
+        self.assertEqual(by_slot["right_detachable"].observability, CellObservabilityState.ABSENT_UNMEASURABLE)
+        self.assertIsNone(by_slot["right_detachable"].voltage_mv)
+        self.assertIsNone(by_slot["right_detachable"].soc_pct)
+        self.assertEqual(by_slot["left_base"].observability, CellObservabilityState.UNKNOWN_UNMEASURABLE)
+        self.assertEqual(by_slot["left_base"].hw_prot_labels, ["UV", "WET_CUTOFF"])
+        self.assertEqual(by_slot["left_detachable"].observability, CellObservabilityState.UNKNOWN_UNMEASURABLE)
+
+        self.assertEqual(th.governor_state, "WARN_DERATE")
+        self.assertEqual(th.skin_left_c, 39.5)
+        self.assertIsNone(th.skin_right_c)
+        self.assertTrue(any("hardware_frozen=false" in u for u in unmeas))
+        self.assertTrue(any("left_detachable" in u for u in unmeas))
+
+    def test_hw_prot_bitmask_and_ble_utf8_truncation_and_error_catalog(self) -> None:
+        self.assertEqual(decode_hw_prot_flags(0x3F), ["OV", "UV", "OC", "SC", "REV_BLOCK", "WET_CUTOFF"])
+        long_zh = "蓝牙控制通道单条消息严格受限于512字节。" * 30
+        truncated = truncate_utf8_bytes(long_zh, 512)
+        self.assertLessEqual(len(truncated.encode("utf-8")), 512)
+        self.assertIn(1003, PROTOCOL_ERROR_CATALOG)
+        self.assertIn(1104, PROTOCOL_ERROR_CATALOG)
+        self.assertIn(1204, PROTOCOL_ERROR_CATALOG)
+        self.assertIn(1501, PROTOCOL_ERROR_CATALOG)
 
 
 class AudioPipelineTests(unittest.IsolatedAsyncioTestCase):

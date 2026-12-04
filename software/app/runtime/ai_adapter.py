@@ -18,6 +18,7 @@ from typing import Any, Dict, List, Optional
 import httpx
 
 from .config import RuntimeConfig
+from .security import sanitize_text
 
 
 class AIErrorCode(str, Enum):
@@ -290,7 +291,7 @@ class GeminiAIAdapter(AIModelAdapter):
                     status="ERROR",
                     error_code=AIErrorCode.PROVIDER_ERROR,
                     latency_ms=latency_ms,
-                    error_message=f"Gemini API HTTP {resp.status_code}: {resp.text[:240]}",
+                    error_message=sanitize_text(f"Gemini API HTTP {resp.status_code}: {resp.text[:240]}"),
                 )
             body = resp.json()
             candidates = body.get("candidates") or []
@@ -340,7 +341,7 @@ class GeminiAIAdapter(AIModelAdapter):
                 status="ERROR",
                 error_code=AIErrorCode.NETWORK_ERROR,
                 latency_ms=int((time.perf_counter() - t0) * 1000),
-                error_message=f"Gemini API network/transport failure: {exc}",
+                error_message=sanitize_text(f"Gemini API network/transport failure: {exc}"),
             )
 
 
@@ -433,7 +434,9 @@ class OpenAICompatibleAIAdapter(AIModelAdapter):
                     status="ERROR",
                     error_code=AIErrorCode.PROVIDER_ERROR,
                     latency_ms=latency_ms,
-                    error_message=f"OpenAI-compatible HTTP {resp.status_code}: {resp.text[:240]}",
+                    error_message=sanitize_text(
+                        f"OpenAI-compatible HTTP {resp.status_code}: {resp.text[:240]}"
+                    ),
                 )
             body = resp.json()
             choices = body.get("choices") or []
@@ -482,7 +485,7 @@ class OpenAICompatibleAIAdapter(AIModelAdapter):
                 status="ERROR",
                 error_code=AIErrorCode.NETWORK_ERROR,
                 latency_ms=int((time.perf_counter() - t0) * 1000),
-                error_message=f"OpenAI-compatible transport error: {exc}",
+                error_message=sanitize_text(f"OpenAI-compatible transport error: {exc}"),
             )
 
 

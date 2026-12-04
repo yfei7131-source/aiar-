@@ -35,7 +35,7 @@ class ZydHaloApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'ZYD HALO SW-01',
+      title: 'ZYD HALO SW-02',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(

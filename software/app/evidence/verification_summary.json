@@ -1,70 +1,67 @@
 {
-  "deliverable": "ZYD HALO SW-01 (software/app/)",
-  "branch": "agent/sw-01",
-  "base_main_commit": "1474a0d8cefc4644b0863ddca523eb2dde71a8f3",
-  "generated_at_utc": "2026-12-04T08:31:30+00:00",
+  "deliverable": "ZYD HALO SW-02 (software/app/)",
+  "window": "03_SW",
+  "milestone": "INT-02-CR01-R5-R6-R3",
+  "branch": "agent/sw-02",
+  "management_anchor_main": "f5246ac7ec02c99c6141a1f518358347410feaa0",
+  "inherited_sw01_commit": "d53a5c2cc24e29cb75b2716b903b74355d57b23a",
+  "generated_at_utc": "2026-12-04T13:27:30+00:00",
   "protocol_dependency": {
-    "maintainer": "Agent 2 (FW-01)",
+    "sole_maintainer": "02_FW (Agent 2)",
     "source_branch": "agent/fw-01",
     "source_commit": "d1ba1449fa435f36ee101dd908352f36471622d5",
-    "protocol_introduced_commit": "17ef1b41818a57d1440b8a3f7b60c5cddb3b4615",
     "protocol_id": "zyd.halo.device_protocol",
     "protocol_version": "1.0.0",
+    "negotiated_range": "1.0.0 .. 1.9.0",
     "device_protocol_json_sha256": "0349897f7f583626a4e0b2b7213a750e8304982978b23b8239b7413dcbe19dc5",
     "protocol_vectors_json_sha256": "c10c1a6530a91f3b2e90e73373b978e6489ac28d14a7dd91b3b0229cb74b5c6f",
-    "mock_glasses_device_py_sha256": "ff8c3cbc820e7d8dad370318e0fa2dcc90be6434710dfa86b6d6c67e6b3114b3"
+    "mock_glasses_device_py_sha256": "ff8c3cbc820e7d8dad370318e0fa2dcc90be6434710dfa86b6d6c67e6b3114b3",
+    "private_fields_added": false
   },
   "verification_matrix": {
-    "windows_host_python_unit_tests": {
+    "python_unit_tests_including_redaction_and_4bat_unmeasurable": {
       "status": "PASS",
-      "passed": 6,
-      "total": 6,
-      "evidence": "evidence/python_tests.txt"
+      "passed": 9,
+      "total": 9,
+      "command": "python tests/generate_evidence.py",
+      "exit_code": 0,
+      "evidence": "evidence/sw02_python_tests.txt"
     },
-    "agent2_shared_protocol_vectors": {
+    "agent2_v1_0_0_shared_protocol_vectors_regression": {
       "status": "PASS",
       "passed": 12,
       "total": 12,
-      "vectors": [
-        "TV-01-HELLO-COMPAT",
-        "TV-02-HELLO-MAJOR-MISMATCH",
-        "TV-03-UNAUTH-REJECTED",
-        "TV-04-AUTH-BAD-HMAC-AND-VALID-HMAC-AND-REPLAY",
-        "TV-05-DEVICE-STATUS-4BAT-THERMAL",
-        "TV-06-VOICE-BLE-LOWRATE-OK-AND-PCM-REJECTED",
-        "TV-07-MEDIA-PRIVACY-AND-PAIRING-GATES",
-        "TV-08-AI-RESULT-DELIVERY-AND-A0-FALLBACK",
-        "TV-09-ABNORMAL-MALFORMED-UNKNOWN-DUP-ID",
-        "TV-10-4BAT-HOTSWAP-LOWBAT-THERMAL-WET-POWERLOCK",
-        "TV-11-DISCONNECT-REVOKE-AND-RECONNECT-STALE-EPOCH",
-        "TV-12-OTA-LOWBAT-AND-DIGEST-CHECK"
-      ],
-      "evidence": "evidence/python_tests.txt"
+      "command": "python tests/generate_evidence.py",
+      "exit_code": 0,
+      "evidence": "evidence/sw02_python_tests.txt"
     },
-    "agent2_simulator_e2e_ai_audio_loop": {
+    "agent2_simulator_sw02_e2e_suite": {
       "status": "PASS",
-      "passed": 5,
-      "total": 5,
+      "passed": 7,
+      "total": 7,
       "covered_scenarios": [
-        "connect_hmac_auth_and_telemetry",
-        "normal_ai_audio_roundtrip_with_device_ack_and_playback_done",
-        "forced_disconnect_reject_reconnect_epoch_increment_and_recovery",
-        "permission_denied_silent_wav_and_provider_error_handling",
-        "model_timeout_with_device_cue_and_ephemeral_audio_wipe",
-        "fastapi_http_api_and_privacy_purge_receipt"
+        "v1_0_0_12_vectors_regression",
+        "normal_ai_audio_loop_with_4bat_and_6zone_thermal",
+        "four_battery_hotswap_absent_unmeasurable_and_thermal_wet_faults",
+        "flow_control_1202_backpressure_1204_queue_full_and_ai_cancel",
+        "heartbeat_forced_disconnect_backoff_reconnect_and_1104_stale_epoch_recovery",
+        "permission_denial_silent_wav_provider_error_timeout_and_live_blocked",
+        "fastapi_raw_wav_upload_ephemeral_tts_playback_and_purge_404"
       ],
-      "evidence": "evidence/e2e_agent2_trace.json"
+      "evidence": "evidence/sw02_e2e_trace.json"
     },
     "live_process_prototype_launch_smoke": {
       "status": "PASS",
-      "scope": "Separate OS processes: Agent 2 mock_glasses_device.py + SW-01 runtime.cli serve + compiled Flutter Web UI",
+      "scope": "Separate OS processes: Agent 2 mock_glasses_device.py + SW-02 runtime.cli serve + SW-02 compiled Flutter Web UI",
       "evidence": "evidence/live_launch_smoke.json"
     },
-    "flutter_static_analysis_and_tests": {
+    "flutter_analyze_and_unit_widget_tests": {
       "status": "PASS",
       "analyze_issues": 0,
-      "tests_passed": 4,
-      "tests_total": 4,
+      "tests_passed": 5,
+      "tests_total": 5,
+      "command": "flutter analyze --no-pub && flutter test --no-pub --reporter expanded",
+      "exit_code": 0,
       "evidence": [
         "evidence/flutter_analyze.txt",
         "evidence/flutter_test.txt"
@@ -72,19 +69,23 @@
     },
     "flutter_web_build": {
       "status": "PASS",
+      "command": "flutter build web --no-pub --no-wasm-dry-run",
+      "exit_code": 0,
       "evidence": "evidence/flutter_build_web.txt"
     },
     "android_arm64_debug_apk_build": {
-      "status": "PASS_BUILD_ONLY",
-      "installed_or_executed_on_device": false,
+      "status": "PASS",
+      "scope_note": "BUILD AND V2 SIGNATURE VERIFIED ONLY; NOT INSTALLED/RUN ON PHYSICAL PHONE OR EMULATOR",
+      "command": "flutter build apk --debug --target-platform android-arm64 --no-pub",
+      "exit_code": 0,
       "package_name": "com.zydhalo.zyd_halo_app",
-      "version_name": "0.1.0",
-      "version_code": 1,
+      "version_name": "0.2.0",
+      "version_code": 2,
       "min_sdk": 24,
       "target_sdk": 36,
       "abi": "arm64-v8a",
-      "apk_bytes": 77421913,
-      "apk_sha256": "c00b3feb9b58a314f8d8995e3bdeea81993caa7a52ff2773a5d691bae7ef15cb",
+      "apk_bytes": 77443637,
+      "apk_sha256": "e3a30256e81d5d2509ecb261f4c7e518aaaae0dc9e5a9cb1894ff31631f5be1a",
       "apk_signature_v2_verified": true,
       "evidence": [
         "evidence/flutter_build_apk.txt",
@@ -92,22 +93,44 @@
         "evidence/apk_signature.txt"
       ]
     },
-    "live_cloud_ai_model_test": {
+    "ios_single_incremental_static_check": {
+      "status": "PASS",
+      "scope_note": "STATIC ONLY (flutter analyze + Info.plist permissions + Dart/Android/iOS 4-method channel symmetry). Does NOT equate to native Xcode build.",
+      "command": "python tests/check_ios_android_symmetry.py",
+      "exit_code": 0,
+      "evidence": "evidence/ios_static_symmetry_check.json"
+    },
+    "live_cloud_ai_model_call": {
       "status": "BLOCKED",
-      "reason": "GEMINI_API_KEY and OPENAI_API_KEY are not set in local environment; adapters returned BLOCKED without fabricating mock replies.",
+      "wait_tag": "WAIT_AUTHORIZED_API_KEY",
+      "reason": "GEMINI_API_KEY and OPENAI_API_KEY are unset; live adapters returned BLOCKED with 0 network calls and 0 fabricated replies.",
       "evidence": "evidence/live_model_report.json"
     },
-    "android_emulator_runtime_test": {
+    "android_physical_phone_and_emulator_run": {
       "status": "BLOCKED",
-      "reason": "Android Emulator is not installed on this Windows host and `adb devices` is empty."
+      "wait_tag": "WAIT_PHYSICAL_ANDROID_AND_IOS_MACOS",
+      "reason": "No physical Android phone attached (`adb devices` empty) and no Android Emulator installed on Windows host.",
+      "evidence": "evidence/adb_devices.txt"
     },
-    "ios_real_device_and_xcode_build": {
+    "ios_native_xcode_build_signing_and_device_run": {
       "status": "BLOCKED",
-      "reason": "Windows host cannot build, sign, or run iOS/Xcode targets; mobile/ios/ project scaffold preserved without fabricated background or BLE claims."
+      "wait_tag": "WAIT_PHYSICAL_ANDROID_AND_IOS_MACOS",
+      "reason": "No macOS/Xcode signing environment on Windows host."
     },
     "physical_a0_glasses_ble_hardware_test": {
       "status": "BLOCKED",
-      "reason": "Physical A0 glasses hardware is unfrozen and unavailable; host simulator tests are not equated to physical hardware pass."
+      "wait_tag": "WAIT_HARDWARE_INTERFACE",
+      "reason": "A0 hardware is NOT_FROZEN / NOT_FOR_FAB and no physical board exists."
+    },
+    "upstream_r3_new_contracts_integration": {
+      "status": "NOT_RUN",
+      "wait_tags": [
+        "WAIT_BASELINE_LOCK",
+        "WAIT_HARDWARE_INTERFACE",
+        "WAIT_FW02_PROTOCOL_CANDIDATE",
+        "WAIT_FINAL_REGRESSION"
+      ],
+      "reason": "Upstream 00_SYS contracts/ and 02_FW v1.x candidate branch have not yet been published to remote repo."
     }
   }
 }

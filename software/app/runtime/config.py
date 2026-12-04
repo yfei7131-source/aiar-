@@ -33,10 +33,12 @@ class RuntimeConfig:
         default_factory=lambda: {
             "windows_host_runtime_and_e2e": "SUPPORTED_LOCALLY",
             "flutter_dart_tests_and_web_build": "SUPPORTED_LOCALLY",
-            "android_debug_apk_build": "SUPPORTED_LOCALLY_NO_DEVICE_RUN",
-            "android_emulator_runtime": "BLOCKED_NO_EMULATOR_INSTALLED",
-            "ios_real_device_and_xcode_build": "BLOCKED_WINDOWS_HOST_CANNOT_BUILD_IOS",
-            "physical_a0_glasses_ble": "BLOCKED_A0_HARDWARE_UNAVAILABLE",
+            "android_debug_apk_build": "SUPPORTED_LOCALLY_BUILD_VERIFIED",
+            "android_physical_device_and_emulator": "BLOCKED_NO_DEVICE_OR_EMULATOR",
+            "ios_static_analyze_plist_symmetry": "SUPPORTED_LOCALLY_STATIC_ONLY",
+            "ios_native_xcode_build_and_device": "BLOCKED_NO_MACOS_XCODE_SIGNING",
+            "physical_a0_glasses_ble": "BLOCKED_A0_HARDWARE_UNFROZEN",
+            "live_cloud_ai_api_call": "BLOCKED_NO_AUTHORIZED_API_KEY",
         }
     )
 

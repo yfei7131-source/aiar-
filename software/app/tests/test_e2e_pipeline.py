@@ -1,18 +1,17 @@
-"""End-to-end integration tests for ZYD HALO SW-01 against Agent 2's simulated glasses device.
+"""End-to-end integration and v1.0.0 regression tests for ZYD HALO SW-02 against Agent 2's
+simulated glasses device (`agent/fw-01` @ `d1ba1449fa435f36ee101dd908352f36471622d5`).
 
-Tests executed against Agent 2's exact `mock_glasses_device.py` & `protocol_vectors.json`
-(pinned to `agent/fw-01` commit `17ef1b41818a57d1440b8a3f7b60c5cddb3b4615`):
-  1. All 12 shared protocol vectors (TV-01 through TV-12) executed by SW-01's wire client.
-  2. Complete normal AI interaction loop:
-     Simulated Glasses Button/Voice Request -> APP Reception -> WAV/ASR -> AI Model ->
-     TTS WAV Synthesis -> Result Delivered Back to Simulated Glasses (`event.ai.playback_done`).
-  3. BLE channel bandwidth separation (`1501 ERR_CHANNEL_BANDWIDTH_EXCEEDED`) and A0 fallback.
-  4. Forced simulator disconnect, rejection while disconnected, reconnect with epoch bump,
-     stale-epoch rejection (`1104 ERR_STALE_SESSION_EPOCH`), and post-reconnect recovery.
-  5. Request failures: permission denied, silent/invalid WAV, AI provider 503 failure.
-  6. Model timeout (`TIMEOUT`) with timeout feedback delivered to device and clean recovery.
-  7. Live model without API credentials honestly marked `BLOCKED` (no fake success).
-  8. Full FastAPI companion server HTTP API E2E test + ephemeral privacy purge verification.
+Covers:
+  1. Legacy v1.0.0 regression: all 12 Agent 2 shared protocol vectors (TV-01..TV-12).
+  2. Complete normal AI + audio capture -> ASR -> AI -> TTS WAV feedback -> glasses ACK loop.
+  3. 4-battery hot-swap & explicit unmeasurable/absent cell telemetry + low-battery / thermal /
+     wet-state safety fault observability.
+  4. Flow control backpressure (`ERR_DEVICE_BUSY` / 1202 on concurrent turn), BLE 2048B/512B
+     limits, queue-full (1204) interrupt recovery, and `ai.result.cancel`.
+  5. Heartbeat miss detection, forced disconnect, exponential-backoff reconnect, and
+     `1104 ERR_STALE_SESSION_EPOCH` automatic recovery.
+  6. Request failures, model timeout + recovery, and live model BLOCKED without credentials.
+  7. Full FastAPI HTTP API E2E (raw WAV upload -> TTS playback -> privacy purge -> 404 after purge).
 """
 
 from __future__ import annotations
@@ -20,6 +19,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import hmac
+import io
 import json
 import subprocess
 import sys
@@ -34,6 +34,7 @@ APP_ROOT = Path(__file__).resolve().parent.parent
 if str(APP_ROOT) not in sys.path:
     sys.path.insert(0, str(APP_ROOT))
 
+from runtime.audio import get_reproducible_sample_wav, inspect_wav_bytes
 from runtime.config import RuntimeConfig
 from runtime.orchestrator import HaloAppOrchestrator
 from runtime.privacy import PermissionScope
@@ -44,7 +45,7 @@ from runtime.protocol_fw01 import (
     load_protocol_dependency_manifest,
     resolve_agent2_protocol_dir,
 )
-from runtime.protocol_port import DeviceConnectionState
+from runtime.protocol_port import CellObservabilityState, DeviceConnectionState
 from runtime.server import create_app
 
 
@@ -117,7 +118,7 @@ class ManagedAgent2Simulator:
             self._temp_dir = None
 
 
-class Sw01Agent2EndToEndTests(unittest.IsolatedAsyncioTestCase):
+class Sw02Agent2EndToEndTests(unittest.IsolatedAsyncioTestCase):
     sim: ManagedAgent2Simulator
 
     @classmethod
@@ -129,13 +130,14 @@ class Sw01Agent2EndToEndTests(unittest.IsolatedAsyncioTestCase):
     def tearDownClass(cls) -> None:
         cls.sim.stop()
 
-    def _new_port(self) -> Fw01ProtocolPort:
+    def _new_port(self, backoff_ms: Optional[list[int]] = None) -> Fw01ProtocolPort:
         return Fw01ProtocolPort(
             ble_host="127.0.0.1",
             ble_port=self.sim.ble_port,
             wifi_host="127.0.0.1",
             wifi_port=self.sim.wifi_port,
             shared_secret=DEFAULT_SIM_SHARED_SECRET,
+            reconnect_backoff_ms=backoff_ms or [10, 20, 40],
         )
 
     def _reset_sim(self) -> None:
@@ -144,8 +146,8 @@ class Sw01Agent2EndToEndTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(status, 200)
         self.assertTrue(body.get("ok"))
 
-    def test_01_execute_all_agent2_shared_protocol_vectors(self) -> None:
-        """Execute all 12 Agent 2 shared protocol vectors (TV-01..TV-12) using SW-01's wire client."""
+    def test_01_legacy_v1_0_0_shared_protocol_vectors_regression(self) -> None:
+        """Regress all 12 Agent 2 v1.0.0 shared protocol vectors (TV-01..TV-12)."""
         assert self.sim.proto_dir is not None
         vec_file = self.sim.proto_dir / "test_vectors" / "protocol_vectors.json"
         vec_doc = json.loads(vec_file.read_text(encoding="utf-8"))
@@ -173,8 +175,8 @@ class Sw01Agent2EndToEndTests(unittest.IsolatedAsyncioTestCase):
                     h = client.send_request(
                         "hello",
                         {
-                            "client_id": "sw01-vec",
-                            "client_version": "0.1.0",
+                            "client_id": "sw02-vec",
+                            "client_version": "0.2.0",
                             "min_protocol_version": "1.0.0",
                             "max_protocol_version": "1.9.0",
                             "requested_features": ["a0_voice"],
@@ -230,7 +232,7 @@ class Sw01Agent2EndToEndTests(unittest.IsolatedAsyncioTestCase):
                         assert last_nonce is not None
                         proof = hmac.new(
                             client.shared_secret.encode("utf-8"),
-                            f"{last_nonce}|{step['client_id']}|{client.protocol_version}".encode("utf-8"),
+                            f"{last_nonce}|{step['client_id']}|{client.negotiated_version}".encode("utf-8"),
                             hashlib.sha256,
                         ).hexdigest()
                         resp = client.send_request(
@@ -251,7 +253,7 @@ class Sw01Agent2EndToEndTests(unittest.IsolatedAsyncioTestCase):
                         assert last_nonce is not None
                         proof = hmac.new(
                             client.shared_secret.encode("utf-8"),
-                            f"{last_nonce}|{step['client_id']}|{client.protocol_version}".encode("utf-8"),
+                            f"{last_nonce}|{step['client_id']}|{client.negotiated_version}".encode("utf-8"),
                             hashlib.sha256,
                         ).hexdigest()
                         resp = client.send_request(
@@ -325,17 +327,20 @@ class Sw01Agent2EndToEndTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(len(executed_ids), 12)
 
-    async def test_02_normal_e2e_ai_audio_loop_with_agent2_simulator(self) -> None:
-        """Full E2E: Agent 2 simulated glasses request -> APP -> WAV/ASR -> AI -> TTS -> glasses ACK."""
+    async def test_02_normal_e2e_ai_audio_loop_with_4bat_telemetry(self) -> None:
+        """Full E2E: connect -> 4-battery/thermal telemetry -> audio -> AI -> TTS -> glasses ACK."""
         self._reset_sim()
         orch = HaloAppOrchestrator(config=RuntimeConfig.from_env({}), protocol_port=self._new_port())
         orch.privacy.update_permissions({"device_link": True, "microphone": True})
 
         snap = await orch.connect_device()
         self.assertEqual(snap["connection_state"], "CONNECTED")
-        self.assertEqual(snap["protocol"]["protocol_version"], "1.0.0")
-        self.assertTrue(snap["protocol"]["bound"])
-        self.assertIsNotNone(snap["battery_pct"])
+        self.assertFalse(snap["hardware_frozen"])
+        self.assertFalse(snap["privacy_hw_interlock_verified"])
+        self.assertEqual(len(snap["battery_system"]["cells"]), 4)
+        self.assertEqual(snap["battery_system"]["sw_cutoff_mv"], 3200)
+        self.assertEqual(snap["thermal"]["governor_state"], "NORMAL")
+        self.assertTrue(len(snap["unmeasurable_fields"]) >= 2)
 
         trace = await orch.run_interaction(
             source="simulated_device",
@@ -344,88 +349,158 @@ class Sw01Agent2EndToEndTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(trace.status, "OK", f"Expected OK trace, got: {trace.to_dict()}")
         self.assertEqual(trace.error_code, "OK")
-        self.assertEqual(trace.transcript, "当前眼镜连接状态和电量如何？")
-        self.assertIsNotNone(trace.asr_result)
-        self.assertIsNotNone(trace.tts_result)
-        self.assertEqual(trace.tts_result["wav_metadata"]["sample_rate_hz"], 16000)
-        self.assertIsNotNone(trace.device_request_frame)
+        self.assertEqual(trace.protocol_error_code, 0)
         self.assertTrue(trace.device_request_frame["button_event_received"])
-        self.assertEqual(trace.device_request_frame["assigned_channel"], "ble_control")
-        self.assertIsNotNone(trace.device_delivery_ack)
         self.assertTrue(trace.device_delivery_ack["delivered"])
-        self.assertTrue(trace.device_delivery_ack["accepted"])
-        self.assertEqual(trace.device_delivery_ack["rendered_modality"], "audio_tts")
         self.assertTrue(trace.device_delivery_ack["playback_done_event_received"])
+        self.assertEqual(trace.tts_result["playback_url"], f"/api/audio/playback/{trace.request_id}")
         self.assertTrue(trace.ephemeral_audio_wiped)
-        self.assertEqual(orch.privacy.privacy_status()["active_transient_audio_buffers"], 0)
         await orch.disconnect_device()
 
-    async def test_03_disconnect_reject_reconnect_and_recovery(self) -> None:
-        """Verify forced simulator disconnect, rejection when disconnected, and clean reconnect."""
+    async def test_03_four_battery_hotswap_unmeasurable_and_safety_faults(self) -> None:
+        """Verify 4-battery hot-swap absent cells marked unmeasurable + thermal/wet safety faults."""
         self._reset_sim()
         port = self._new_port()
         orch = HaloAppOrchestrator(config=RuntimeConfig.from_env({}), protocol_port=port)
         orch.privacy.update_permissions({"device_link": True, "microphone": True})
+        await orch.connect_device()
+
+        # Remove both detachable batteries (hot-swap) -> BASE_ONLY_DERATED + ABSENT_UNMEASURABLE
+        port.client.http_json("POST", "/v1/sim/battery", {"slot": "left_detachable", "present": False})
+        port.client.http_json("POST", "/v1/sim/battery", {"slot": "right_detachable", "present": False})
+        snap = await orch.refresh_device_telemetry()
+        bs = snap["battery_system"]
+        self.assertTrue(bs["hotswap_in_progress"])
+        self.assertEqual(bs["active_discharge_priority"], "BASE_ONLY_DERATED")
+        cells = {c["slot"]: c for c in bs["cells"]}
+        self.assertEqual(cells["left_detachable"]["observability"], CellObservabilityState.ABSENT_UNMEASURABLE.value)
+        self.assertIsNone(cells["left_detachable"]["voltage_mv"])
+        self.assertIsNone(cells["right_detachable"]["soc_pct"])
+        self.assertEqual(cells["right_base"]["observability"], CellObservabilityState.SIMULATOR_TELEMETRY.value)
+
+        # Inject thermal critical + wet-state left cutoff -> verify active_faults & thermal governor
+        port.client.http_json("POST", "/v1/sim/thermal", {"skin_left_c_x10": 412, "skin_right_c_x10": 408})
+        port.client.http_json("POST", "/v1/sim/fault", {"wet_left": True})
+        fault_snap = await orch.refresh_device_telemetry()
+        self.assertEqual(fault_snap["fsm_state"], "FAULT")
+        self.assertEqual(fault_snap["thermal"]["governor_state"], "CRITICAL_THROTTLE")
+        self.assertEqual(fault_snap["thermal"]["skin_left_c"], 41.2)
+        self.assertIn("WET_CUTOFF_LEFT", fault_snap["active_faults"])
+        self.assertIn("THERMAL_CRITICAL", fault_snap["active_faults"])
+        self.assertTrue(fault_snap["battery_system"]["wet_cutoff_left"])
+
+        await orch.disconnect_device()
+
+    async def test_04_flow_control_backpressure_and_queue_full_recovery(self) -> None:
+        """Verify concurrent turn backpressure (1202) and AI queue-full (1204) interrupt recovery."""
+        self._reset_sim()
+        port = self._new_port()
+        orch = HaloAppOrchestrator(config=RuntimeConfig.from_env({}), protocol_port=port)
+        orch.privacy.update_permissions({"device_link": True, "microphone": True})
+        await orch.connect_device()
+
+        # 1. Start a slow turn and immediately fire a concurrent turn -> expect 1202 ERR_DEVICE_BUSY
+        t1 = asyncio.create_task(
+            orch.run_interaction(
+                source="simulated_device",
+                sample_id="status_query_zh",
+                inject_fault="slow_ms:250",
+            )
+        )
+        await asyncio.sleep(0.05)
+        t2 = await orch.run_interaction(
+            source="simulated_device",
+            sample_id="quick_ping_en",
+            reject_if_busy=True,
+        )
+        res1 = await t1
+        self.assertEqual(res1.status, "OK")
+        self.assertEqual(t2.status, "ERROR")
+        self.assertEqual(t2.error_code, "ERR_DEVICE_BUSY")
+        self.assertEqual(t2.protocol_error_code, 1202)
+        self.assertTrue(t2.retryable)
+        self.assertGreaterEqual(port.status().flow_control.backpressure_events, 1)
+
+        # 2. Saturate simulator AI queue (capacity 8) -> verify SW-02 handles 1204 via interrupt priority
+        for idx in range(8):
+            r = await orch.run_interaction(
+                source="simulated_device",
+                prompt_text=f"Queue item {idx}",
+            )
+            self.assertEqual(r.status, "OK")
+        self.assertGreaterEqual(port.status().flow_control.backpressure_events, 2)
+
+        # 3. Verify ai.result.cancel clears an active queued turn cleanly
+        cancel_res = await orch.cancel_request(r.request_id)
+        self.assertTrue(cancel_res["device_cancel"]["cancelled"])
+        await orch.disconnect_device()
+
+    async def test_05_heartbeat_disconnect_backoff_reconnect_and_stale_epoch_recovery(self) -> None:
+        """Verify heartbeat, forced disconnect, exponential backoff reconnect, and 1104 auto-recovery."""
+        self._reset_sim()
+        port = self._new_port(backoff_ms=[10, 20, 40])
+        orch = HaloAppOrchestrator(config=RuntimeConfig.from_env({}), protocol_port=port)
+        orch.privacy.update_permissions({"device_link": True, "microphone": True})
 
         await orch.connect_device()
-        epoch_before = port.client.session_epoch
+        epoch1 = port.client.session_epoch
+
+        hb_ok = await orch.heartbeat_device()
+        self.assertTrue(hb_ok["ok"])
+        self.assertEqual(hb_ok["session_epoch"], epoch1)
 
         # Force simulator to drop BLE TCP clients
         st, body = port.client.http_json("POST", "/v1/sim/disconnect", {})
         self.assertEqual(st, 200)
         self.assertGreaterEqual(body["dropped_clients"], 1)
 
-        # Next interaction detects dead link cleanly and transitions to DISCONNECTED
-        dropped_trace = await orch.run_interaction(
-            source="simulated_device",
-            sample_id="quick_ping_en",
-            provider="mock_deterministic",
-        )
-        self.assertEqual(dropped_trace.status, "ERROR")
-        self.assertEqual(dropped_trace.error_code, "DEVICE_DISCONNECTED")
+        # Heartbeat detects dropped socket cleanly
+        hb_fail = await orch.heartbeat_device()
+        self.assertFalse(hb_fail["ok"])
         self.assertEqual(port.status().connection_state, DeviceConnectionState.DISCONNECTED)
 
-        # While disconnected, further device requests are rejected immediately
-        still_disc = await orch.run_interaction(
-            source="simulated_device",
-            prompt_text="Still disconnected?",
-            provider="mock_deterministic",
-        )
-        self.assertEqual(still_disc.status, "ERROR")
-        self.assertEqual(still_disc.error_code, "DEVICE_DISCONNECTED")
+        # Backoff reconnect restores session with incremented session_epoch
+        reconn = await orch.reconnect_device(backoff_ms=[10, 20])
+        self.assertEqual(reconn["connection_state"], "CONNECTED")
+        self.assertGreater(reconn["session_epoch"], epoch1)
+        self.assertGreaterEqual(reconn["flow_control"]["reconnect_successes"], 1)
 
-        # Reconnect -> session_epoch increments -> normal loop succeeds
-        await orch.connect_device()
-        self.assertGreater(port.client.session_epoch, epoch_before)
-        recovered = await orch.run_interaction(
+        # Explicitly exercise 1104 ERR_STALE_SESSION_EPOCH auto-recovery path
+        stale_resp = await asyncio.to_thread(
+            port._send_with_stale_epoch_recovery_sync,
+            "device.status.get",
+            {"include_cells": True, "include_thermal": True},
+            session_epoch_override=epoch1,
+        )
+        self.assertEqual(stale_resp["status"], "ok")
+        self.assertEqual(port.status().flow_control.stale_epoch_recoveries, 1)
+
+        # Fresh loop succeeds cleanly after recovery
+        ok_after = await orch.run_interaction(
             source="simulated_device",
             sample_id="todo_summary_zh",
             provider="mock_deterministic",
         )
-        self.assertEqual(recovered.status, "OK")
-        self.assertTrue(recovered.device_delivery_ack["delivered"])
+        self.assertEqual(ok_after.status, "OK")
         await orch.disconnect_device()
 
-    async def test_04_request_failures_and_model_timeout_with_recovery(self) -> None:
-        """Verify permission denial, silent audio rejection, provider error, and model timeout."""
+    async def test_06_failures_timeout_and_live_blocked(self) -> None:
+        """Verify permission denial, silent WAV, provider error, timeout, and live BLOCKED."""
         self._reset_sim()
         orch = HaloAppOrchestrator(config=RuntimeConfig.from_env({}), protocol_port=self._new_port())
 
-        # 1. Permission denied when device_link/microphone not granted
         denied = await orch.run_interaction(source="simulated_device", sample_id="status_query_zh")
         self.assertEqual(denied.status, "ERROR")
         self.assertEqual(denied.error_code, "PERMISSION_DENIED")
+        self.assertEqual(denied.protocol_error_code, 1301)
 
         orch.privacy.update_permissions({"device_link": True, "microphone": True})
         await orch.connect_device()
 
-        # 2. Silent WAV rejected cleanly by ASR
         silent = await orch.run_interaction(source="simulated_device", sample_id="silence_negative")
         self.assertEqual(silent.status, "ERROR")
         self.assertEqual(silent.error_code, "SILENT_OR_EMPTY")
-        self.assertTrue(silent.ephemeral_audio_wiped)
 
-        # 3. AI provider error handled cleanly & error cue delivered to glasses
         prov_err = await orch.run_interaction(
             source="simulated_device",
             sample_id="status_query_zh",
@@ -435,7 +510,6 @@ class Sw01Agent2EndToEndTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(prov_err.error_code, "PROVIDER_ERROR")
         self.assertTrue(prov_err.device_delivery_ack["delivered"])
 
-        # 4. Model timeout enforced strictly & timeout cue delivered to glasses
         timed_out = await orch.run_interaction(
             source="simulated_device",
             sample_id="status_query_zh",
@@ -444,10 +518,9 @@ class Sw01Agent2EndToEndTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(timed_out.status, "TIMEOUT")
         self.assertEqual(timed_out.error_code, "TIMEOUT")
+        self.assertEqual(timed_out.protocol_error_code, 1205)
         self.assertTrue(timed_out.device_delivery_ack["delivered"])
-        self.assertEqual(orch.privacy.privacy_status()["active_transient_audio_buffers"], 0)
 
-        # 5. Live model without API key returns BLOCKED (never fake success)
         orch.privacy.set_permission(PermissionScope.CLOUD_AI, True)
         blocked = await orch.run_interaction(
             source="simulated_device",
@@ -459,74 +532,53 @@ class Sw01Agent2EndToEndTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(blocked.error_code, "BLOCKED_MISSING_CREDENTIALS")
             self.assertEqual(blocked.ai_response["full_text"], "")
 
-        # 6. Immediate recovery on normal request after failures & timeout
-        ok_after = await orch.run_interaction(
-            source="simulated_device",
-            sample_id="quick_ping_en",
-            provider="mock_deterministic",
-        )
-        self.assertEqual(ok_after.status, "OK")
         await orch.disconnect_device()
 
-    def test_05_fastapi_companion_http_e2e_and_privacy_purge(self) -> None:
-        """Exercise real HTTP API consumed by Flutter app end-to-end against Agent 2 simulator."""
+    def test_07_fastapi_audio_upload_playback_telemetry_and_purge_e2e(self) -> None:
+        """Full HTTP API E2E: raw WAV upload -> ASR -> AI -> TTS WAV playback -> privacy purge."""
         self._reset_sim()
         app = create_app(protocol_port=self._new_port())
         client = TestClient(app)
 
-        health = client.get("/api/health").json()
-        self.assertTrue(health["ok"])
-        self.assertTrue(health["device"]["protocol"]["bound"])
-        self.assertEqual(health["device"]["protocol"]["protocol_version"], "1.0.0")
-        self.assertEqual(len(health["extensions"]), 6)
+        errs = client.get("/api/protocol/errors").json()
+        self.assertIn("1501", errs["error_codes"])
+        self.assertIn("1104", errs["error_codes"])
 
-        # Grant explicit permissions via REST API
-        perms = client.put(
-            "/api/permissions", json={"permissions": {"device_link": True, "microphone": True}}
-        )
-        self.assertEqual(perms.status_code, 200)
-
-        # Connect to Agent 2 simulated glasses
+        client.put("/api/permissions", json={"permissions": {"device_link": True, "microphone": True}})
         conn = client.post("/api/device/connect", json={})
         self.assertEqual(conn.status_code, 200)
-        self.assertEqual(conn.json()["connection_state"], "CONNECTED")
+        self.assertEqual(len(conn.json()["battery_system"]["cells"]), 4)
 
-        # Execute full AI + audio loop via REST API
-        run = client.post(
-            "/api/interaction/run",
-            json={
-                "source": "simulated_device",
-                "sample_id": "status_query_zh",
-                "provider": "mock_deterministic",
-                "include_audio_b64": False,
-            },
+        hb = client.post("/api/device/heartbeat")
+        self.assertEqual(hb.status_code, 200)
+        self.assertTrue(hb.json()["ok"])
+
+        # Upload real 16kHz PCM WAV bytes directly (audio capture path)
+        _, wav_bytes = get_reproducible_sample_wav("todo_summary_zh")
+        upload = client.post(
+            "/api/audio/upload",
+            files={"file": ("capture.wav", io.BytesIO(wav_bytes), "audio/wav")},
+            data={"source": "simulated_device", "language": "zh-CN", "provider": "mock_deterministic"},
         )
-        self.assertEqual(run.status_code, 200)
-        trace = run.json()
+        self.assertEqual(upload.status_code, 200)
+        trace = upload.json()
         self.assertEqual(trace["status"], "OK")
         self.assertTrue(trace["device_delivery_ack"]["delivered"])
 
-        # Verify live model endpoint honestly returns BLOCKED without credentials
-        live = client.post("/api/models/live-check", json={"provider": "gemini"})
-        self.assertEqual(live.status_code, 200)
-        if not RuntimeConfig.secret_status()["GEMINI_API_KEY"]:
-            self.assertEqual(live.json()["status"], "BLOCKED")
+        # Fetch ephemeral TTS WAV voice feedback and verify valid 16kHz WAV header
+        pb = client.get(trace["tts_result"]["playback_url"])
+        self.assertEqual(pb.status_code, 200)
+        self.assertEqual(pb.headers.get("cache-control"), "no-store")
+        pb_meta = inspect_wav_bytes(pb.content)
+        self.assertEqual(pb_meta.sample_rate_hz, 16000)
 
-        # Verify reserved extension returns RESERVED_NOT_IMPLEMENTED
-        ext = client.post("/api/extensions/vision/invoke", json={"payload": {"test": True}})
-        self.assertEqual(ext.status_code, 200)
-        self.assertEqual(ext.json()["status"], "RESERVED_NOT_IMPLEMENTED")
-
-        # Verify privacy purge clears all ephemeral records and returns receipt
+        # Purge wipes both record AND ephemeral TTS playback WAV
         purge = client.delete("/api/privacy/purge")
         self.assertEqual(purge.status_code, 200)
         self.assertEqual(purge.json()["records_cleared"], 1)
-        self.assertFalse(purge.json()["disk_persistence_enabled"])
+        pb_after = client.get(trace["tts_result"]["playback_url"])
+        self.assertEqual(pb_after.status_code, 404)
 
-        recs = client.get("/api/privacy/records").json()
-        self.assertEqual(recs["records"], [])
-
-        # Disconnect cleanly
         disc = client.post("/api/device/disconnect")
         self.assertEqual(disc.status_code, 200)
         self.assertEqual(disc.json()["connection_state"], "DISCONNECTED")

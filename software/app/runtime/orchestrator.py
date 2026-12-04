@@ -1,9 +1,10 @@
-"""Central AI + Device interaction orchestrator for ZYD HALO SW-01.
+"""Central AI + Device interaction orchestrator for ZYD HALO SW-02.
 
 Coordinates:
-  Simulated Glasses Request -> APP Reception -> Permission Gate -> Audio/ASR ->
-  Swappable AI Model Call (timeout + cancel) -> TTS Synthesis -> Return to Glasses Device
-  -> Automatic Ephemeral Audio Cleanup.
+  Simulated Glasses Request / Audio Capture -> Permission Gate -> Flow Control ->
+  WAV/ASR -> Swappable Authorized AI Model Call (timeout + cancel + sanitized errors) ->
+  TTS WAV Synthesis -> Return to Glasses Device + Ephemeral Voice Feedback ->
+  Automatic Ephemeral Input Audio Cleanup.
 """
 
 from __future__ import annotations
@@ -43,12 +44,14 @@ from .protocol_port import (
     DeviceTransportError,
     UnboundProtocolPort,
 )
+from .security import sanitize_obj, sanitize_text
 
 
 class InteractionStage(str, Enum):
     IDLE = "IDLE"
     DEVICE_REQUEST_RECEIVED = "DEVICE_REQUEST_RECEIVED"
     PERMISSION_CHECK = "PERMISSION_CHECK"
+    FLOW_CONTROL_CHECK = "FLOW_CONTROL_CHECK"
     ASR_PROCESSING = "ASR_PROCESSING"
     AI_INFERENCE = "AI_INFERENCE"
     TTS_SYNTHESIS = "TTS_SYNTHESIS"
@@ -68,6 +71,8 @@ class InteractionTrace:
     stage: InteractionStage
     status: str  # OK | ERROR | TIMEOUT | BLOCKED | CANCELLED
     error_code: str
+    protocol_error_code: Optional[int] = None
+    retryable: bool = False
     error_message: Optional[str] = None
     transcript: Optional[str] = None
     ai_response: Optional[Dict[str, Any]] = None
@@ -80,24 +85,28 @@ class InteractionTrace:
     ephemeral_audio_wiped: bool = True
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
-            "request_id": self.request_id,
-            "source": self.source,
-            "provider": self.provider,
-            "stage": self.stage.value,
-            "status": self.status,
-            "error_code": self.error_code,
-            "error_message": self.error_message,
-            "transcript": self.transcript,
-            "ai_response": self.ai_response,
-            "asr_result": self.asr_result,
-            "tts_result": self.tts_result,
-            "device_request_frame": self.device_request_frame,
-            "device_delivery_ack": self.device_delivery_ack,
-            "stages_visited": self.stages_visited,
-            "total_latency_ms": self.total_latency_ms,
-            "ephemeral_audio_wiped": self.ephemeral_audio_wiped,
-        }
+        return sanitize_obj(
+            {
+                "request_id": self.request_id,
+                "source": self.source,
+                "provider": self.provider,
+                "stage": self.stage.value,
+                "status": self.status,
+                "error_code": self.error_code,
+                "protocol_error_code": self.protocol_error_code,
+                "retryable": self.retryable,
+                "error_message": self.error_message,
+                "transcript": self.transcript,
+                "ai_response": self.ai_response,
+                "asr_result": self.asr_result,
+                "tts_result": self.tts_result,
+                "device_request_frame": self.device_request_frame,
+                "device_delivery_ack": self.device_delivery_ack,
+                "stages_visited": self.stages_visited,
+                "total_latency_ms": self.total_latency_ms,
+                "ephemeral_audio_wiped": self.ephemeral_audio_wiped,
+            }
+        )
 
 
 EventListener = Callable[[Dict[str, Any]], Coroutine[Any, Any, None]]
@@ -122,6 +131,7 @@ class HaloAppOrchestrator:
         self.tts: TTSAdapter = tts_adapter or LocalPcmTTSAdapter()
         self.current_stage: InteractionStage = InteractionStage.IDLE
         self._active_tasks: Dict[str, asyncio.Task[InteractionTrace]] = {}
+        self._turn_lock = asyncio.Lock()
         self._listeners: Set[EventListener] = set()
 
     def bind_protocol_port(self, protocol_port: DeviceProtocolPort) -> None:
@@ -137,13 +147,12 @@ class HaloAppOrchestrator:
         event = {
             "event_type": event_type,
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-            "payload": payload,
+            "payload": sanitize_obj(payload),
         }
         for listener in list(self._listeners):
             try:
                 await listener(event)
             except Exception:
-                # Never let a disconnected UI listener break device/AI orchestration
                 pass
 
     async def connect_device(self, endpoint: Optional[str] = None) -> Dict[str, Any]:
@@ -152,18 +161,48 @@ class HaloAppOrchestrator:
         await self._emit("device_status", snapshot.to_dict())
         return snapshot.to_dict()
 
+    async def reconnect_device(
+        self,
+        *,
+        endpoint: Optional[str] = None,
+        backoff_ms: Optional[List[int]] = None,
+    ) -> Dict[str, Any]:
+        self.privacy.require([PermissionScope.DEVICE_LINK])
+        snapshot = await self.protocol.reconnect_with_backoff(
+            endpoint=endpoint, backoff_ms=backoff_ms
+        )
+        await self._emit("device_status", snapshot.to_dict())
+        return snapshot.to_dict()
+
+    async def heartbeat_device(self) -> Dict[str, Any]:
+        res = await self.protocol.heartbeat()
+        await self._emit("device_heartbeat", res)
+        return res
+
+    async def refresh_device_telemetry(self) -> Dict[str, Any]:
+        snapshot = await self.protocol.refresh_telemetry()
+        await self._emit("device_status", snapshot.to_dict())
+        return snapshot.to_dict()
+
     async def disconnect_device(self) -> Dict[str, Any]:
         snapshot = await self.protocol.disconnect()
         await self._emit("device_status", snapshot.to_dict())
         return snapshot.to_dict()
 
-    async def cancel_request(self, request_id: str) -> bool:
+    async def cancel_request(self, request_id: str) -> Dict[str, Any]:
         task = self._active_tasks.get(request_id)
-        if task is None or task.done():
-            return False
-        task.cancel()
-        await self._emit("interaction_cancelled", {"request_id": request_id})
-        return True
+        local_cancelled = False
+        if task is not None and not task.done():
+            task.cancel()
+            local_cancelled = True
+        device_cancel = await self.protocol.cancel_turn(request_id)
+        payload = {
+            "request_id": request_id,
+            "local_cancelled": local_cancelled,
+            "device_cancel": device_cancel,
+        }
+        await self._emit("interaction_cancelled", payload)
+        return payload
 
     async def run_interaction(
         self,
@@ -179,29 +218,53 @@ class HaloAppOrchestrator:
         deliver_to_device: Optional[bool] = None,
         include_audio_b64: bool = True,
         request_id: Optional[str] = None,
+        reject_if_busy: bool = True,
     ) -> InteractionTrace:
         req_id = request_id or f"req-{uuid.uuid4().hex[:12]}"
-        task = asyncio.current_task()
-        if task is not None:
-            self._active_tasks[req_id] = task
+        fc = self.protocol.status().flow_control
 
-        try:
-            return await self._execute_interaction(
-                req_id=req_id,
+        if reject_if_busy and self._turn_lock.locked():
+            fc.backpressure_events += 1
+            trace = InteractionTrace(
+                request_id=req_id,
                 source=source,
-                prompt_text=prompt_text,
-                sample_id=sample_id,
-                audio_wav_bytes=audio_wav_bytes,
-                language=language,
-                provider=provider,
-                timeout_sec=timeout_sec,
-                inject_fault=inject_fault,
-                deliver_to_device=deliver_to_device,
-                include_audio_b64=include_audio_b64,
+                provider=provider or self.models.active_provider_name,
+                stage=InteractionStage.FAILED,
+                status="ERROR",
+                error_code="ERR_DEVICE_BUSY",
+                protocol_error_code=1202,
+                retryable=True,
+                error_message="Flow control backpressure: another AI turn is already in progress (max_inflight_turns=1).",
+                stages_visited=[InteractionStage.FLOW_CONTROL_CHECK.value, InteractionStage.FAILED.value],
+                total_latency_ms=1,
+                ephemeral_audio_wiped=True,
             )
-        finally:
-            self._active_tasks.pop(req_id, None)
-            self.current_stage = InteractionStage.IDLE
+            await self._emit("interaction_completed", trace.to_dict())
+            return trace
+
+        async with self._turn_lock:
+            fc.current_inflight_turns += 1
+            task = asyncio.current_task()
+            if task is not None:
+                self._active_tasks[req_id] = task
+            try:
+                return await self._execute_interaction(
+                    req_id=req_id,
+                    source=source,
+                    prompt_text=prompt_text,
+                    sample_id=sample_id,
+                    audio_wav_bytes=audio_wav_bytes,
+                    language=language,
+                    provider=provider,
+                    timeout_sec=timeout_sec,
+                    inject_fault=inject_fault,
+                    deliver_to_device=deliver_to_device,
+                    include_audio_b64=include_audio_b64,
+                )
+            finally:
+                self._active_tasks.pop(req_id, None)
+                fc.current_inflight_turns = max(0, fc.current_inflight_turns - 1)
+                self.current_stage = InteractionStage.IDLE
 
     async def _execute_interaction(
         self,
@@ -233,6 +296,7 @@ class HaloAppOrchestrator:
             await self._emit("interaction_stage", {"request_id": req_id, "stage": stage.value})
 
         try:
+            await _enter(InteractionStage.FLOW_CONTROL_CHECK)
             # 1. Permission gate
             await _enter(InteractionStage.PERMISSION_CHECK)
             needed_scopes: List[PermissionScope] = []
@@ -267,6 +331,7 @@ class HaloAppOrchestrator:
                     raise DeviceTransportError(
                         "DEVICE_DISCONNECTED",
                         f"Glasses device is not connected (state={dev_status.connection_state.value}).",
+                        retryable=True,
                     )
                 device_req = await self.protocol.trigger_simulated_request(
                     request_id=req_id,
@@ -338,7 +403,7 @@ class HaloAppOrchestrator:
                     audio_input_sha=audio_input_sha,
                 )
 
-            # 5. AI model call with timeout
+            # 5. Authorized AI model call with timeout
             await _enter(InteractionStage.AI_INFERENCE)
             dev_snap = self.protocol.status()
             ai_req = AIRequest(
@@ -350,6 +415,8 @@ class HaloAppOrchestrator:
                     "battery_pct": dev_snap.battery_pct,
                     "firmware_version": dev_snap.firmware_version,
                     "connection_state": dev_snap.connection_state.value,
+                    "fsm_state": dev_snap.fsm_state,
+                    "active_faults": list(dev_snap.active_faults),
                 },
                 timeout_sec=eff_timeout,
                 inject_fault=inject_fault,
@@ -370,6 +437,10 @@ class HaloAppOrchestrator:
                     stage=final_stage,
                     status=ai_res.status,
                     error_code=ai_res.error_code.value,
+                    protocol_error_code=1205 if ai_res.error_code == AIErrorCode.TIMEOUT else None,
+                    retryable=ai_res.status in ("TIMEOUT", "ERROR")
+                    and ai_res.error_code
+                    in (AIErrorCode.TIMEOUT, AIErrorCode.RATE_LIMITED, AIErrorCode.NETWORK_ERROR),
                     error_message=ai_res.error_message,
                     transcript=transcript,
                     ai_response=ai_res.to_dict(),
@@ -391,6 +462,7 @@ class HaloAppOrchestrator:
                 timeout=self.config.tts_timeout_sec,
             )
             tts_dict = tts_res.to_dict(include_audio_b64=include_audio_b64)
+            tts_dict["playback_url"] = f"/api/audio/playback/{req_id}"
 
             # 7. Deliver processed result back to simulated glasses device
             delivery_ack: Optional[Dict[str, Any]] = None
@@ -413,7 +485,9 @@ class HaloAppOrchestrator:
 
             await _enter(InteractionStage.COMPLETED)
             total_ms = max(1, int((time.perf_counter() - t0) * 1000))
-            audio_out_b64 = base64.b64encode(tts_res.wav_bytes).decode("ascii") if include_audio_b64 else None
+            # Store TTS WAV ephemerally in RAM for immediate client voice feedback playback
+            # (never written to disk; wiped immediately on /api/privacy/purge)
+            audio_out_b64 = base64.b64encode(tts_res.wav_bytes).decode("ascii")
             self.privacy.add_ephemeral_record(
                 EphemeralRecord(
                     record_id=f"rec-{uuid.uuid4().hex[:10]}",
@@ -436,6 +510,8 @@ class HaloAppOrchestrator:
                 stage=InteractionStage.COMPLETED,
                 status="OK",
                 error_code="OK",
+                protocol_error_code=0,
+                retryable=False,
                 transcript=transcript,
                 ai_response=ai_res.to_dict(),
                 asr_result=asr_dict,
@@ -458,6 +534,7 @@ class HaloAppOrchestrator:
                 stage=InteractionStage.FAILED,
                 status="ERROR",
                 error_code="PERMISSION_DENIED",
+                protocol_error_code=1301,
                 error_message=str(exc),
                 device_req=device_req,
                 stages=stages,
@@ -488,7 +565,9 @@ class HaloAppOrchestrator:
                 stage=InteractionStage.FAILED,
                 status="ERROR",
                 error_code=exc.code,
-                error_message=str(exc),
+                protocol_error_code=exc.protocol_code,
+                retryable=exc.retryable,
+                error_message=sanitize_text(str(exc)),
                 device_req=device_req,
                 stages=stages,
                 should_deliver=False,
@@ -503,6 +582,8 @@ class HaloAppOrchestrator:
                 stage=InteractionStage.TIMEOUT,
                 status="TIMEOUT",
                 error_code=AIErrorCode.TIMEOUT.value,
+                protocol_error_code=1205,
+                retryable=True,
                 error_message="Pipeline operation exceeded timeout.",
                 device_req=device_req,
                 stages=stages,
@@ -525,7 +606,6 @@ class HaloAppOrchestrator:
                 audio_input_sha=audio_input_sha,
             )
         finally:
-            # Always wipe raw transient input audio from RAM immediately
             self.privacy.wipe_transient_audio(audio_buffer_id)
 
     async def _finalize_trace(
@@ -542,6 +622,8 @@ class HaloAppOrchestrator:
         stages: List[str],
         should_deliver: bool,
         audio_input_sha: Optional[str],
+        protocol_error_code: Optional[int] = None,
+        retryable: bool = False,
         transcript: Optional[str] = None,
         ai_response: Optional[Dict[str, Any]] = None,
         asr_result: Optional[Dict[str, Any]] = None,
@@ -549,6 +631,7 @@ class HaloAppOrchestrator:
     ) -> InteractionTrace:
         self.current_stage = stage
         stages.append(stage.value)
+        safe_msg = sanitize_text(error_message) if error_message else None
         delivery_ack: Optional[Dict[str, Any]] = None
         if should_deliver and self.protocol.status().connection_state == DeviceConnectionState.CONNECTED:
             try:
@@ -557,7 +640,7 @@ class HaloAppOrchestrator:
                     status=status,
                     error_code=error_code,
                     hud_text=f"[{status}] {error_code}",
-                    speech_text=error_message or error_code,
+                    speech_text=safe_msg or error_code,
                     latency_ms=int((time.perf_counter() - t0) * 1000),
                     provider=provider_name,
                 )
@@ -566,7 +649,7 @@ class HaloAppOrchestrator:
                     timeout=self.config.device_timeout_sec,
                 )
             except Exception as exc:
-                delivery_ack = {"delivered": False, "error": str(exc)}
+                delivery_ack = {"delivered": False, "error": sanitize_text(str(exc))}
 
         total_ms = max(1, int((time.perf_counter() - t0) * 1000))
         self.privacy.add_ephemeral_record(
@@ -578,7 +661,7 @@ class HaloAppOrchestrator:
                 provider=provider_name,
                 status=status,
                 transcript=transcript,
-                response_text=error_message,
+                response_text=safe_msg,
                 audio_input_sha256=audio_input_sha,
             )
         )
@@ -589,7 +672,9 @@ class HaloAppOrchestrator:
             stage=stage,
             status=status,
             error_code=error_code,
-            error_message=error_message,
+            protocol_error_code=protocol_error_code,
+            retryable=retryable,
+            error_message=safe_msg,
             transcript=transcript,
             ai_response=ai_response,
             asr_result=asr_result,
@@ -604,7 +689,7 @@ class HaloAppOrchestrator:
 
     def system_snapshot(self) -> Dict[str, Any]:
         return {
-            "app_version": "0.1.0-sw01",
+            "app_version": "0.2.0-sw02",
             "stage": self.current_stage.value,
             "device": self.protocol.status().to_dict(),
             "models": self.models.list_providers(),

@@ -25,6 +25,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import httpx
 
 from .config import RuntimeConfig
+from .security import sanitize_text
 
 SAMPLE_RATE_HZ = 16000
 CHANNELS = 1
@@ -439,11 +440,15 @@ class OpenAIWhisperASRAdapter(ASRAdapter):
                     wav_metadata=meta,
                 )
         except httpx.TimeoutException as exc:
-            raise AudioPipelineError(AudioErrorCode.ASR_TIMEOUT, f"Live ASR timed out: {exc}") from exc
+            raise AudioPipelineError(
+                AudioErrorCode.ASR_TIMEOUT, sanitize_text(f"Live ASR timed out: {exc}")
+            ) from exc
         except AudioPipelineError:
             raise
         except Exception as exc:
-            raise AudioPipelineError(AudioErrorCode.ASR_PROVIDER_ERROR, f"Live ASR failed: {exc}") from exc
+            raise AudioPipelineError(
+                AudioErrorCode.ASR_PROVIDER_ERROR, sanitize_text(f"Live ASR failed: {exc}")
+            ) from exc
 
 
 @dataclass

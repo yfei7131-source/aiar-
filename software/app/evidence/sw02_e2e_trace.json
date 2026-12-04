@@ -1,0 +1,772 @@
+{
+  "generated_at_utc": "2026-12-04T13:07:56.555194+00:00",
+  "app_version": "0.2.0-sw02",
+  "protocol_dependency": {
+    "dependency_role": "Consumer only (Agent 3 / SW-01). Protocol is solely maintained by Agent 2 (FW-01).",
+    "repository": "https://github.com/yfei7131-source/aiar-",
+    "source_branch": "agent/fw-01",
+    "source_commit": "d1ba1449fa435f36ee101dd908352f36471622d5",
+    "protocol_introduced_commit": "17ef1b41818a57d1440b8a3f7b60c5cddb3b4615",
+    "protocol_id": "zyd.halo.device_protocol",
+    "protocol_version": "1.0.0",
+    "release_channel": "a0-candidate",
+    "hardware_freeze_status": "NOT_FROZEN",
+    "verified_artifacts": {
+      "interfaces/device_protocol/DEVICE_PROTOCOL.json": {
+        "bytes": 33094,
+        "sha256": "0349897f7f583626a4e0b2b7213a750e8304982978b23b8239b7413dcbe19dc5"
+      },
+      "interfaces/device_protocol/test_vectors/protocol_vectors.json": {
+        "bytes": 21673,
+        "sha256": "c10c1a6530a91f3b2e90e73373b978e6489ac28d14a7dd91b3b0229cb74b5c6f"
+      },
+      "interfaces/device_protocol/simulator/mock_glasses_device.py": {
+        "bytes": 67573,
+        "sha256": "ff8c3cbc820e7d8dad370318e0fa2dcc90be6434710dfa86b6d6c67e6b3114b3"
+      },
+      "interfaces/device_protocol/simulator/mock_client.py": {
+        "bytes": 7454,
+        "sha256": "7234922976f848ebf93c5be86cde4eda3a985d9820fa009d0205c70aa0417608"
+      }
+    },
+    "channels_used_in_sw01": {
+      "ble_control": "NDJSON over localhost TCP (default 127.0.0.1:18761) for hello, HMAC auth, status, <=16kbps voice control, ai.result.deliver",
+      "wifi_media": "HTTP/1.1 localhost (default 127.0.0.1:18762) for /v1/discovery and /v1/sim/* simulator triggers"
+    }
+  },
+  "connect_snapshot": {
+    "connection_state": "CONNECTED",
+    "transport_kind": "fw01_ble_ndjson(127.0.0.1:59517)",
+    "device_id": "zyd-halo-a0-sim-001",
+    "firmware_version": "0.1.0-a0-sim",
+    "hardware_stage": "A0_UNFROZEN_CANDIDATE",
+    "hardware_frozen": false,
+    "simulated": true,
+    "fsm_state": "STANDBY",
+    "power_mode": "M0_A0_IDLE",
+    "power_budget_mw": 220,
+    "privacy_consent": false,
+    "privacy_hw_interlock_verified": false,
+    "wifi_media_active": false,
+    "usbc_attached": false,
+    "opt_det_present": false,
+    "ext_id_accessory": "DAILY_MINI",
+    "active_faults": [],
+    "battery_pct": 82,
+    "battery_system": {
+      "hw_protection_primary": true,
+      "pack_profile": "PACK-142",
+      "aggregate_soc_pct": 82,
+      "vsys_mv": 4120,
+      "sw_cutoff_mv": 3200,
+      "active_discharge_priority": "DETACHABLE_PRIMARY",
+      "hotswap_in_progress": false,
+      "wet_cutoff_left": false,
+      "wet_cutoff_right": false,
+      "cells": [
+        {
+          "slot": "right_base",
+          "role": "base",
+          "present": true,
+          "observability": "SIMULATOR_TELEMETRY",
+          "voltage_mv": 3920,
+          "current_ma": -15,
+          "soc_pct": 80,
+          "temp_c": 32.0,
+          "chemistry_max_mv": 4200,
+          "charging": false,
+          "hw_prot_flags": 0,
+          "hw_prot_labels": [],
+          "note": "仿真器遥测值（非实体A0硬件实测）"
+        },
+        {
+          "slot": "right_detachable",
+          "role": "detachable",
+          "present": true,
+          "observability": "SIMULATOR_TELEMETRY",
+          "voltage_mv": 4120,
+          "current_ma": -45,
+          "soc_pct": 85,
+          "temp_c": 32.5,
+          "chemistry_max_mv": 4350,
+          "charging": false,
+          "hw_prot_flags": 0,
+          "hw_prot_labels": [],
+          "note": "仿真器遥测值（非实体A0硬件实测）"
+        },
+        {
+          "slot": "left_base",
+          "role": "base",
+          "present": true,
+          "observability": "SIMULATOR_TELEMETRY",
+          "voltage_mv": 3910,
+          "current_ma": -15,
+          "soc_pct": 79,
+          "temp_c": 31.8,
+          "chemistry_max_mv": 4200,
+          "charging": false,
+          "hw_prot_flags": 0,
+          "hw_prot_labels": [],
+          "note": "仿真器遥测值（非实体A0硬件实测）"
+        },
+        {
+          "slot": "left_detachable",
+          "role": "detachable",
+          "present": true,
+          "observability": "SIMULATOR_TELEMETRY",
+          "voltage_mv": 4110,
+          "current_ma": -45,
+          "soc_pct": 84,
+          "temp_c": 32.2,
+          "chemistry_max_mv": 4350,
+          "charging": false,
+          "hw_prot_flags": 0,
+          "hw_prot_labels": [],
+          "note": "仿真器遥测值（非实体A0硬件实测）"
+        }
+      ],
+      "unmeasurable_notes": [
+        "HW-DEP-03: 4电芯与2颗BQ27427电量计硬件映射待 contracts/HARDWARE_INTERFACE.json 冻结确认 (WAIT_HARDWARE_INTERFACE)"
+      ]
+    },
+    "thermal": {
+      "governor_state": "NORMAL",
+      "skin_left_c": 35.5,
+      "skin_right_c": 35.8,
+      "max_cell_c": 32.5,
+      "skin_target_max_c": 41.0,
+      "observability": "SIMULATOR_TELEMETRY"
+    },
+    "unmeasurable_fields": [
+      "hardware_frozen=false: telemetry originates from simulated/unfrozen device (not physical A0 PCB)",
+      "privacy_hw_interlock_verified=false (物理隐私LED互锁未验证)"
+    ],
+    "flow_control": {
+      "max_inflight_turns": 1,
+      "current_inflight_turns": 0,
+      "device_queue_depth": 0,
+      "device_queue_capacity": 8,
+      "ble_max_envelope_bytes": 2048,
+      "ble_max_inline_audio_bytes": 512,
+      "ble_max_audio_kbps": 16,
+      "backpressure_events": 0,
+      "reconnect_attempts": 0,
+      "reconnect_successes": 0,
+      "stale_epoch_recoveries": 0,
+      "consecutive_heartbeat_misses": 0,
+      "heartbeat_miss_limit": 3,
+      "reconnect_backoff_schedule_ms": [
+        10,
+        20,
+        40
+      ]
+    },
+    "session_epoch": 1,
+    "last_heartbeat_utc": "2026-12-04T13:07:55.866889+00:00",
+    "last_error": null,
+    "last_error_code": null,
+    "last_error_name": null,
+    "protocol": {
+      "source_branch": "agent/fw-01",
+      "source_path": "interfaces/device_protocol/DEVICE_PROTOCOL.json",
+      "source_commit": "d1ba1449fa435f36ee101dd908352f36471622d5",
+      "protocol_version": "1.0.0",
+      "negotiated_version": "1.0.0",
+      "protocol_sha256": "0349897f7f583626a4e0b2b7213a750e8304982978b23b8239b7413dcbe19dc5",
+      "bound": true,
+      "status": "BOUND",
+      "note": "Bound to Agent 2 protocol v1.0.0 @ d1ba1449fa43"
+    },
+    "device_events_received": 0,
+    "responses_delivered": 0
+  },
+  "heartbeat_ok": {
+    "ok": true,
+    "device_uptime_ms": 16,
+    "fsm_state": "STANDBY",
+    "session_epoch": 1,
+    "next_heartbeat_ms": 5000
+  },
+  "normal_loop_trace": {
+    "request_id": "req-cc3564286ee5",
+    "source": "simulated_device",
+    "provider": "mock_deterministic",
+    "stage": "COMPLETED",
+    "status": "OK",
+    "error_code": "OK",
+    "protocol_error_code": 0,
+    "retryable": false,
+    "error_message": null,
+    "transcript": "当前眼镜连接状态和电量如何？",
+    "ai_response": {
+      "request_id": "req-cc3564286ee5",
+      "provider": "mock_deterministic",
+      "model": "halo-mock-v1",
+      "is_live": false,
+      "status": "OK",
+      "error_code": "OK",
+      "full_text": "设备 zyd-halo-a0-sim-001 已连接，当前电量 82%，语音与AI链路正常。",
+      "hud_text": "设备 zyd-halo-a0-sim-001 已连接，当前电量 82%，语音与AI链路正常。",
+      "speech_text": "设备 zyd-halo-a0-sim-001 已连接，当前电量 82%，语音与AI链路正常。",
+      "latency_ms": 1,
+      "error_message": null,
+      "usage": {
+        "prompt_chars": 14,
+        "completion_chars": 46
+      }
+    },
+    "asr_result": {
+      "adapter": "asr_mock_deterministic",
+      "status": "OK",
+      "transcript": "当前眼镜连接状态和电量如何？",
+      "language": "zh-CN",
+      "confidence": 0.98,
+      "wav_metadata": {
+        "sample_rate_hz": 16000,
+        "channels": 1,
+        "sample_width_bytes": 2,
+        "frame_count": 11200,
+        "duration_ms": 700,
+        "rms_energy": 0.15001,
+        "dominant_freq_hz": 440.0,
+        "byte_length": 22444,
+        "sha256": "f5cd09541f539f97878bbf402ee2f6661a18f3ae9e105b79118850a2d421e27f"
+      },
+      "error_code": null,
+      "error_message": null
+    },
+    "tts_result": {
+      "adapter": "tts_local_pcm_synth",
+      "status": "OK",
+      "text": "设备 zyd-halo-a0-sim-001 已连接，当前电量 82%，语音与AI链路正常。",
+      "language": "zh-CN",
+      "mime_type": "audio/wav",
+      "wav_metadata": {
+        "sample_rate_hz": 16000,
+        "channels": 1,
+        "sample_width_bytes": 2,
+        "frame_count": 25760,
+        "duration_ms": 1610,
+        "rms_energy": 0.07411,
+        "dominant_freq_hz": 659.25,
+        "byte_length": 51564,
+        "sha256": "6b62a73e57b49f02b8a6708f696f8b0eb0c89694eed78fb80abb1b081a4d3110"
+      },
+      "playback_url": "/api/audio/playback/req-cc3564286ee5"
+    },
+    "device_request_frame": {
+      "protocol_version": "1.0.0",
+      "session_epoch": 1,
+      "device_request_id": 7,
+      "stream_id": "vs-1-1",
+      "assigned_channel": "ble_control",
+      "codec": "opus_16k",
+      "acked_bytes": 102,
+      "button_event_received": true,
+      "button_event": {
+        "protocol_version": "1.0.0",
+        "msg_type": "event",
+        "channel": "ble_control",
+        "event_id": 1,
+        "session_id": "sess-1-5e1998a9b390",
+        "session_epoch": 1,
+        "timestamp_ms": 28,
+        "op": "event.button.pressed",
+        "payload": {
+          "action": "short_press"
+        }
+      }
+    },
+    "device_delivery_ack": {
+      "delivered": true,
+      "protocol_version": "1.0.0",
+      "session_epoch": 1,
+      "turn_id": "req-cc3564286ee5",
+      "accepted": true,
+      "rendered_modality": "audio_tts",
+      "fallback_applied": false,
+      "queue_depth": 1,
+      "playback_done_event_received": true
+    },
+    "stages_visited": [
+      "FLOW_CONTROL_CHECK",
+      "PERMISSION_CHECK",
+      "DEVICE_REQUEST_RECEIVED",
+      "ASR_PROCESSING",
+      "AI_INFERENCE",
+      "TTS_SYNTHESIS",
+      "DELIVERING_TO_DEVICE",
+      "COMPLETED"
+    ],
+    "total_latency_ms": 173,
+    "ephemeral_audio_wiped": true
+  },
+  "four_battery_hotswap_snapshot": {
+    "battery_system": {
+      "hw_protection_primary": true,
+      "pack_profile": "PACK-142",
+      "aggregate_soc_pct": 80,
+      "vsys_mv": 3920,
+      "sw_cutoff_mv": 3200,
+      "active_discharge_priority": "BASE_ONLY_DERATED",
+      "hotswap_in_progress": true,
+      "wet_cutoff_left": false,
+      "wet_cutoff_right": false,
+      "cells": [
+        {
+          "slot": "right_base",
+          "role": "base",
+          "present": true,
+          "observability": "SIMULATOR_TELEMETRY",
+          "voltage_mv": 3920,
+          "current_ma": -15,
+          "soc_pct": 80,
+          "temp_c": 32.0,
+          "chemistry_max_mv": 4200,
+          "charging": false,
+          "hw_prot_flags": 0,
+          "hw_prot_labels": [],
+          "note": "仿真器遥测值（非实体A0硬件实测）"
+        },
+        {
+          "slot": "right_detachable",
+          "role": "detachable",
+          "present": false,
+          "observability": "ABSENT_UNMEASURABLE",
+          "voltage_mv": null,
+          "current_ma": null,
+          "soc_pct": null,
+          "temp_c": null,
+          "chemistry_max_mv": 4350,
+          "charging": false,
+          "hw_prot_flags": 0,
+          "hw_prot_labels": [],
+          "note": "电池未装入 / 不可测（热插拔或未安装）"
+        },
+        {
+          "slot": "left_base",
+          "role": "base",
+          "present": true,
+          "observability": "SIMULATOR_TELEMETRY",
+          "voltage_mv": 3910,
+          "current_ma": -15,
+          "soc_pct": 79,
+          "temp_c": 31.8,
+          "chemistry_max_mv": 4200,
+          "charging": false,
+          "hw_prot_flags": 0,
+          "hw_prot_labels": [],
+          "note": "仿真器遥测值（非实体A0硬件实测）"
+        },
+        {
+          "slot": "left_detachable",
+          "role": "detachable",
+          "present": false,
+          "observability": "ABSENT_UNMEASURABLE",
+          "voltage_mv": null,
+          "current_ma": null,
+          "soc_pct": null,
+          "temp_c": null,
+          "chemistry_max_mv": 4350,
+          "charging": false,
+          "hw_prot_flags": 0,
+          "hw_prot_labels": [],
+          "note": "电池未装入 / 不可测（热插拔或未安装）"
+        }
+      ],
+      "unmeasurable_notes": [
+        "HW-DEP-03: 4电芯与2颗BQ27427电量计硬件映射待 contracts/HARDWARE_INTERFACE.json 冻结确认 (WAIT_HARDWARE_INTERFACE)"
+      ]
+    },
+    "unmeasurable_fields": [
+      "hardware_frozen=false: telemetry originates from simulated/unfrozen device (not physical A0 PCB)",
+      "privacy_hw_interlock_verified=false (物理隐私LED互锁未验证)",
+      "battery.right_detachable: absent (unmeasurable)",
+      "battery.left_detachable: absent (unmeasurable)"
+    ]
+  },
+  "thermal_and_wet_fault_snapshot": {
+    "fsm_state": "FAULT",
+    "active_faults": [
+      "WET_CUTOFF_LEFT",
+      "THERMAL_CRITICAL"
+    ],
+    "thermal": {
+      "governor_state": "CRITICAL_THROTTLE",
+      "skin_left_c": 41.2,
+      "skin_right_c": 40.8,
+      "max_cell_c": 32.0,
+      "skin_target_max_c": 41.0,
+      "observability": "SIMULATOR_TELEMETRY"
+    },
+    "wet_cutoff_left": true
+  },
+  "reconnect_after_reset_epoch": 2,
+  "timeout_loop_trace": {
+    "request_id": "req-4d08f783b017",
+    "source": "simulated_device",
+    "provider": "mock_deterministic",
+    "stage": "TIMEOUT",
+    "status": "TIMEOUT",
+    "error_code": "TIMEOUT",
+    "protocol_error_code": 1205,
+    "retryable": true,
+    "error_message": "AI model call exceeded timeout of 0.15s.",
+    "transcript": "当前眼镜连接状态和电量如何？",
+    "ai_response": {
+      "request_id": "req-4d08f783b017",
+      "provider": "mock_deterministic",
+      "model": "halo-mock-v1",
+      "is_live": false,
+      "status": "TIMEOUT",
+      "error_code": "TIMEOUT",
+      "full_text": "",
+      "hud_text": "",
+      "speech_text": "",
+      "latency_ms": 150,
+      "error_message": "AI model call exceeded timeout of 0.15s.",
+      "usage": {}
+    },
+    "asr_result": {
+      "adapter": "asr_mock_deterministic",
+      "status": "OK",
+      "transcript": "当前眼镜连接状态和电量如何？",
+      "language": "zh-CN",
+      "confidence": 0.98,
+      "wav_metadata": {
+        "sample_rate_hz": 16000,
+        "channels": 1,
+        "sample_width_bytes": 2,
+        "frame_count": 11200,
+        "duration_ms": 700,
+        "rms_energy": 0.15001,
+        "dominant_freq_hz": 440.0,
+        "byte_length": 22444,
+        "sha256": "f5cd09541f539f97878bbf402ee2f6661a18f3ae9e105b79118850a2d421e27f"
+      },
+      "error_code": null,
+      "error_message": null
+    },
+    "tts_result": null,
+    "device_request_frame": {
+      "protocol_version": "1.0.0",
+      "session_epoch": 2,
+      "device_request_id": 19,
+      "stream_id": "vs-2-1",
+      "assigned_channel": "ble_control",
+      "codec": "opus_16k",
+      "acked_bytes": 102,
+      "button_event_received": true,
+      "button_event": {
+        "protocol_version": "1.0.0",
+        "msg_type": "event",
+        "channel": "ble_control",
+        "event_id": 9,
+        "session_id": "sess-2-459ee78a8271",
+        "session_epoch": 2,
+        "timestamp_ms": 222,
+        "op": "event.button.pressed",
+        "payload": {
+          "action": "short_press"
+        }
+      }
+    },
+    "device_delivery_ack": {
+      "delivered": true,
+      "protocol_version": "1.0.0",
+      "session_epoch": 2,
+      "turn_id": "req-4d08f783b017",
+      "accepted": true,
+      "rendered_modality": "cue_tone",
+      "fallback_applied": false,
+      "queue_depth": 1,
+      "playback_done_event_received": true
+    },
+    "stages_visited": [
+      "FLOW_CONTROL_CHECK",
+      "PERMISSION_CHECK",
+      "DEVICE_REQUEST_RECEIVED",
+      "ASR_PROCESSING",
+      "AI_INFERENCE",
+      "TIMEOUT"
+    ],
+    "total_latency_ms": 299,
+    "ephemeral_audio_wiped": true
+  },
+  "provider_error_trace": {
+    "request_id": "req-9ca741a7074f",
+    "source": "simulated_device",
+    "provider": "mock_deterministic",
+    "stage": "FAILED",
+    "status": "ERROR",
+    "error_code": "PROVIDER_ERROR",
+    "protocol_error_code": null,
+    "retryable": false,
+    "error_message": "Injected deterministic AI provider 503 failure.",
+    "transcript": "当前眼镜连接状态和电量如何？",
+    "ai_response": {
+      "request_id": "req-9ca741a7074f",
+      "provider": "mock_deterministic",
+      "model": "halo-mock-v1",
+      "is_live": false,
+      "status": "ERROR",
+      "error_code": "PROVIDER_ERROR",
+      "full_text": "",
+      "hud_text": "",
+      "speech_text": "",
+      "latency_ms": 0,
+      "error_message": "Injected deterministic AI provider 503 failure.",
+      "usage": {}
+    },
+    "asr_result": {
+      "adapter": "asr_mock_deterministic",
+      "status": "OK",
+      "transcript": "当前眼镜连接状态和电量如何？",
+      "language": "zh-CN",
+      "confidence": 0.98,
+      "wav_metadata": {
+        "sample_rate_hz": 16000,
+        "channels": 1,
+        "sample_width_bytes": 2,
+        "frame_count": 11200,
+        "duration_ms": 700,
+        "rms_energy": 0.15001,
+        "dominant_freq_hz": 440.0,
+        "byte_length": 22444,
+        "sha256": "f5cd09541f539f97878bbf402ee2f6661a18f3ae9e105b79118850a2d421e27f"
+      },
+      "error_code": null,
+      "error_message": null
+    },
+    "tts_result": null,
+    "device_request_frame": {
+      "protocol_version": "1.0.0",
+      "session_epoch": 2,
+      "device_request_id": 25,
+      "stream_id": "vs-2-2",
+      "assigned_channel": "ble_control",
+      "codec": "opus_16k",
+      "acked_bytes": 102,
+      "button_event_received": true,
+      "button_event": {
+        "protocol_version": "1.0.0",
+        "msg_type": "event",
+        "channel": "ble_control",
+        "event_id": 13,
+        "session_id": "sess-2-459ee78a8271",
+        "session_epoch": 2,
+        "timestamp_ms": 531,
+        "op": "event.button.pressed",
+        "payload": {
+          "action": "short_press"
+        }
+      }
+    },
+    "device_delivery_ack": {
+      "delivered": true,
+      "protocol_version": "1.0.0",
+      "session_epoch": 2,
+      "turn_id": "req-9ca741a7074f",
+      "accepted": true,
+      "rendered_modality": "cue_tone",
+      "fallback_applied": false,
+      "queue_depth": 2,
+      "playback_done_event_received": true
+    },
+    "stages_visited": [
+      "FLOW_CONTROL_CHECK",
+      "PERMISSION_CHECK",
+      "DEVICE_REQUEST_RECEIVED",
+      "ASR_PROCESSING",
+      "AI_INFERENCE",
+      "FAILED"
+    ],
+    "total_latency_ms": 155,
+    "ephemeral_audio_wiped": true
+  },
+  "heartbeat_after_forced_disconnect": {
+    "ok": false,
+    "connection_state": "DISCONNECTED",
+    "consecutive_misses": 1,
+    "error_code": "DEVICE_DISCONNECTED",
+    "protocol_code": null,
+    "message": "BLE control link lost: [WinError 10053] 你的主机中的软件中止了一个已建立的连接。"
+  },
+  "reconnect_after_drop": {
+    "connection_state": "CONNECTED",
+    "session_epoch": 4,
+    "flow_control": {
+      "max_inflight_turns": 1,
+      "current_inflight_turns": 0,
+      "device_queue_depth": 2,
+      "device_queue_capacity": 8,
+      "ble_max_envelope_bytes": 2048,
+      "ble_max_inline_audio_bytes": 512,
+      "ble_max_audio_kbps": 16,
+      "backpressure_events": 0,
+      "reconnect_attempts": 2,
+      "reconnect_successes": 2,
+      "stale_epoch_recoveries": 0,
+      "consecutive_heartbeat_misses": 0,
+      "heartbeat_miss_limit": 3,
+      "reconnect_backoff_schedule_ms": [
+        10,
+        20,
+        40
+      ]
+    }
+  },
+  "disconnect_snapshot": {
+    "connection_state": "DISCONNECTED",
+    "transport_kind": "fw01_ble_ndjson(127.0.0.1:59517)",
+    "device_id": "zyd-halo-a0-sim-001",
+    "firmware_version": "0.1.0-a0-sim",
+    "hardware_stage": "A0_UNFROZEN_CANDIDATE",
+    "hardware_frozen": false,
+    "simulated": true,
+    "fsm_state": "STANDBY",
+    "power_mode": "M0_A0_IDLE",
+    "power_budget_mw": 220,
+    "privacy_consent": true,
+    "privacy_hw_interlock_verified": false,
+    "wifi_media_active": false,
+    "usbc_attached": false,
+    "opt_det_present": false,
+    "ext_id_accessory": "DAILY_MINI",
+    "active_faults": [],
+    "battery_pct": 82,
+    "battery_system": {
+      "hw_protection_primary": true,
+      "pack_profile": "PACK-142",
+      "aggregate_soc_pct": 82,
+      "vsys_mv": 4120,
+      "sw_cutoff_mv": 3200,
+      "active_discharge_priority": "DETACHABLE_PRIMARY",
+      "hotswap_in_progress": false,
+      "wet_cutoff_left": false,
+      "wet_cutoff_right": false,
+      "cells": [
+        {
+          "slot": "right_base",
+          "role": "base",
+          "present": true,
+          "observability": "SIMULATOR_TELEMETRY",
+          "voltage_mv": 3920,
+          "current_ma": -15,
+          "soc_pct": 80,
+          "temp_c": 32.0,
+          "chemistry_max_mv": 4200,
+          "charging": false,
+          "hw_prot_flags": 0,
+          "hw_prot_labels": [],
+          "note": "仿真器遥测值（非实体A0硬件实测）"
+        },
+        {
+          "slot": "right_detachable",
+          "role": "detachable",
+          "present": true,
+          "observability": "SIMULATOR_TELEMETRY",
+          "voltage_mv": 4120,
+          "current_ma": -45,
+          "soc_pct": 85,
+          "temp_c": 32.5,
+          "chemistry_max_mv": 4350,
+          "charging": false,
+          "hw_prot_flags": 0,
+          "hw_prot_labels": [],
+          "note": "仿真器遥测值（非实体A0硬件实测）"
+        },
+        {
+          "slot": "left_base",
+          "role": "base",
+          "present": true,
+          "observability": "SIMULATOR_TELEMETRY",
+          "voltage_mv": 3910,
+          "current_ma": -15,
+          "soc_pct": 79,
+          "temp_c": 31.8,
+          "chemistry_max_mv": 4200,
+          "charging": false,
+          "hw_prot_flags": 0,
+          "hw_prot_labels": [],
+          "note": "仿真器遥测值（非实体A0硬件实测）"
+        },
+        {
+          "slot": "left_detachable",
+          "role": "detachable",
+          "present": true,
+          "observability": "SIMULATOR_TELEMETRY",
+          "voltage_mv": 4110,
+          "current_ma": -45,
+          "soc_pct": 84,
+          "temp_c": 32.2,
+          "chemistry_max_mv": 4350,
+          "charging": false,
+          "hw_prot_flags": 0,
+          "hw_prot_labels": [],
+          "note": "仿真器遥测值（非实体A0硬件实测）"
+        }
+      ],
+      "unmeasurable_notes": [
+        "HW-DEP-03: 4电芯与2颗BQ27427电量计硬件映射待 contracts/HARDWARE_INTERFACE.json 冻结确认 (WAIT_HARDWARE_INTERFACE)"
+      ]
+    },
+    "thermal": {
+      "governor_state": "NORMAL",
+      "skin_left_c": 35.5,
+      "skin_right_c": 35.8,
+      "max_cell_c": 32.5,
+      "skin_target_max_c": 41.0,
+      "observability": "SIMULATOR_TELEMETRY"
+    },
+    "unmeasurable_fields": [
+      "hardware_frozen=false: telemetry originates from simulated/unfrozen device (not physical A0 PCB)",
+      "privacy_hw_interlock_verified=false (物理隐私LED互锁未验证)"
+    ],
+    "flow_control": {
+      "max_inflight_turns": 1,
+      "current_inflight_turns": 0,
+      "device_queue_depth": 2,
+      "device_queue_capacity": 8,
+      "ble_max_envelope_bytes": 2048,
+      "ble_max_inline_audio_bytes": 512,
+      "ble_max_audio_kbps": 16,
+      "backpressure_events": 0,
+      "reconnect_attempts": 2,
+      "reconnect_successes": 2,
+      "stale_epoch_recoveries": 0,
+      "consecutive_heartbeat_misses": 0,
+      "heartbeat_miss_limit": 3,
+      "reconnect_backoff_schedule_ms": [
+        10,
+        20,
+        40
+      ]
+    },
+    "session_epoch": 4,
+    "last_heartbeat_utc": "2026-12-04T13:07:56.553156+00:00",
+    "last_error": null,
+    "last_error_code": null,
+    "last_error_name": null,
+    "protocol": {
+      "source_branch": "agent/fw-01",
+      "source_path": "interfaces/device_protocol/DEVICE_PROTOCOL.json",
+      "source_commit": "d1ba1449fa435f36ee101dd908352f36471622d5",
+      "protocol_version": "1.0.0",
+      "negotiated_version": "1.0.0",
+      "protocol_sha256": "0349897f7f583626a4e0b2b7213a750e8304982978b23b8239b7413dcbe19dc5",
+      "bound": true,
+      "status": "BOUND",
+      "note": "Bound to Agent 2 protocol v1.0.0 @ d1ba1449fa43"
+    },
+    "device_events_received": 3,
+    "responses_delivered": 3
+  },
+  "privacy_purge_receipt": {
+    "receipt_id": "del-2221ea989bb4",
+    "deleted_at_utc": "2026-12-04T13:07:56.555178+00:00",
+    "records_cleared": 3,
+    "audio_buffers_cleared": 0,
+    "disk_persistence_enabled": false
+  }
+}

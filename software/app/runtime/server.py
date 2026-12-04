@@ -1,33 +1,43 @@
-"""FastAPI companion runtime server for ZYD HALO SW-01.
+"""FastAPI companion runtime server for ZYD HALO SW-02.
 
 Exposes:
 - Loopback REST API for Flutter iOS/Android/Web app and automated E2E tests.
+- Full 4-battery/thermal telemetry, heartbeat, exponential-backoff reconnect, and
+  protocol error catalog endpoints.
+- Direct WAV audio upload (`POST /api/audio/upload`) and ephemeral voice feedback
+  playback (`GET /api/audio/playback/{request_id}`, zero disk persistence).
 - WebSocket `/ws/events` for live connection/stage updates.
-- Static hosting for compiled Flutter Web UI (`mobile/build/web`) when present so
-  Windows developers can launch the complete interactive prototype in one command.
+- Static hosting for compiled Flutter Web UI (`mobile/build/web`) when present.
 """
 
 from __future__ import annotations
 
 import base64
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .ai_adapter import AIRequest
-from .audio import list_reproducible_samples
+from .audio import MAX_AUDIO_BYTES, list_reproducible_samples
 from .config import RuntimeConfig
 from .orchestrator import HaloAppOrchestrator
 from .privacy import PermissionDeniedError
+from .protocol_fw01 import PROTOCOL_ERROR_CATALOG
 from .protocol_port import DeviceProtocolPort, DeviceTransportError
+from .security import sanitize_text
 
 
 class DeviceConnectBody(BaseModel):
     endpoint: Optional[str] = None
+
+
+class DeviceReconnectBody(BaseModel):
+    endpoint: Optional[str] = None
+    backoff_ms: Optional[List[int]] = None
 
 
 class PermissionsUpdateBody(BaseModel):
@@ -53,7 +63,7 @@ class InteractionRunBody(BaseModel):
 
 class LiveModelCheckBody(BaseModel):
     provider: str = "gemini"
-    prompt: str = "Reply with OK and one short sentence confirming live ZYD HALO SW-01 AI link."
+    prompt: str = "Reply with OK and one short sentence confirming live ZYD HALO SW-02 AI link."
     timeout_sec: float = 15.0
 
 
@@ -69,12 +79,11 @@ def create_app(
     orch = orchestrator or HaloAppOrchestrator(config=config, protocol_port=protocol_port)
 
     app = FastAPI(
-        title="ZYD HALO SW-01 Companion Runtime",
-        version="0.1.0-sw01",
+        title="ZYD HALO SW-02 Companion Runtime",
+        version="0.2.0-sw02",
         docs_url="/api/docs",
     )
 
-    # Allow local loopback origins only (e.g., Flutter Web dev server on localhost:<port>)
     app.add_middleware(
         CORSMiddleware,
         allow_origin_regex=r"^https?://(127\.0\.0\.1|localhost)(:\d+)?$",
@@ -89,9 +98,36 @@ def create_app(
     async def health() -> Dict[str, Any]:
         return {"ok": True, **orch.system_snapshot()}
 
+    @app.get("/api/protocol/errors")
+    async def protocol_errors() -> Dict[str, Any]:
+        return {
+            "protocol_id": "zyd.halo.device_protocol",
+            "protocol_version": orch.protocol.status().protocol.protocol_version or "1.0.0",
+            "error_codes": {str(k): v for k, v in PROTOCOL_ERROR_CATALOG.items()},
+        }
+
     @app.get("/api/device/status")
     async def device_status() -> Dict[str, Any]:
         return orch.protocol.status().to_dict()
+
+    @app.get("/api/device/telemetry")
+    async def device_telemetry() -> Dict[str, Any]:
+        try:
+            return await orch.refresh_device_telemetry()
+        except DeviceTransportError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "error_code": exc.code,
+                    "protocol_code": exc.protocol_code,
+                    "retryable": exc.retryable,
+                    "message": sanitize_text(str(exc)),
+                },
+            )
+
+    @app.post("/api/device/heartbeat")
+    async def device_heartbeat() -> Dict[str, Any]:
+        return await orch.heartbeat_device()
 
     @app.get("/api/device/logs")
     async def device_logs() -> Dict[str, Any]:
@@ -102,9 +138,40 @@ def create_app(
         try:
             return await orch.connect_device(endpoint=body.endpoint)
         except PermissionDeniedError as exc:
-            raise HTTPException(status_code=403, detail={"error_code": "PERMISSION_DENIED", "message": str(exc)})
+            raise HTTPException(
+                status_code=403,
+                detail={"error_code": "PERMISSION_DENIED", "message": str(exc)},
+            )
         except DeviceTransportError as exc:
-            raise HTTPException(status_code=503, detail={"error_code": exc.code, "message": str(exc)})
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "error_code": exc.code,
+                    "protocol_code": exc.protocol_code,
+                    "retryable": exc.retryable,
+                    "message": sanitize_text(str(exc)),
+                },
+            )
+
+    @app.post("/api/device/reconnect")
+    async def device_reconnect(body: DeviceReconnectBody) -> Dict[str, Any]:
+        try:
+            return await orch.reconnect_device(endpoint=body.endpoint, backoff_ms=body.backoff_ms)
+        except PermissionDeniedError as exc:
+            raise HTTPException(
+                status_code=403,
+                detail={"error_code": "PERMISSION_DENIED", "message": str(exc)},
+            )
+        except DeviceTransportError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "error_code": exc.code,
+                    "protocol_code": exc.protocol_code,
+                    "retryable": exc.retryable,
+                    "message": sanitize_text(str(exc)),
+                },
+            )
 
     @app.post("/api/device/disconnect")
     async def device_disconnect() -> Dict[str, Any]:
@@ -120,7 +187,9 @@ def create_app(
             orch.privacy.update_permissions(body.permissions)
             return orch.privacy.privacy_status()
         except (ValueError, PermissionError) as exc:
-            raise HTTPException(status_code=400, detail={"error_code": "INVALID_PERMISSION", "message": str(exc)})
+            raise HTTPException(
+                status_code=400, detail={"error_code": "INVALID_PERMISSION", "message": str(exc)}
+            )
 
     @app.get("/api/privacy/records")
     async def list_records(include_audio_b64: bool = False) -> Dict[str, Any]:
@@ -139,6 +208,47 @@ def create_app(
     async def audio_samples() -> Dict[str, Any]:
         return {"samples": list_reproducible_samples()}
 
+    @app.post("/api/audio/upload")
+    async def upload_audio_and_run(
+        file: UploadFile = File(...),
+        source: str = Form("simulated_device"),
+        language: str = Form("zh-CN"),
+        provider: Optional[str] = Form(None),
+        timeout_sec: Optional[float] = Form(None),
+    ) -> Dict[str, Any]:
+        """Accept real WAV audio upload (e.g., mic capture) -> ASR -> authorized AI -> TTS."""
+        raw = await file.read(MAX_AUDIO_BYTES + 1)
+        if len(raw) > MAX_AUDIO_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail={"error_code": "AUDIO_TOO_LARGE", "message": f"Audio exceeds {MAX_AUDIO_BYTES} bytes."},
+            )
+        trace = await orch.run_interaction(
+            source=source,
+            audio_wav_bytes=raw,
+            language=language,
+            provider=provider,
+            timeout_sec=timeout_sec,
+            include_audio_b64=False,
+        )
+        return trace.to_dict()
+
+    @app.get("/api/audio/playback/{request_id}")
+    async def audio_playback(request_id: str) -> Response:
+        """Serve ephemeral RAM-only TTS WAV audio feedback (no-store; wiped on purge)."""
+        rec = orch.privacy.get_record(request_id)
+        if rec is None or not rec.audio_output_wav_b64:
+            raise HTTPException(
+                status_code=404,
+                detail={"error_code": "AUDIO_NOT_FOUND", "message": "Ephemeral audio unavailable or purged."},
+            )
+        wav_bytes = base64.b64decode(rec.audio_output_wav_b64)
+        return Response(
+            content=wav_bytes,
+            media_type="audio/wav",
+            headers={"Cache-Control": "no-store"},
+        )
+
     @app.get("/api/models")
     async def list_models() -> Dict[str, Any]:
         return {
@@ -152,14 +262,12 @@ def create_app(
             adapter = orch.models.select_provider(body.provider)
             return {"active_provider": adapter.name, "readiness": adapter.readiness()}
         except KeyError as exc:
-            raise HTTPException(status_code=404, detail={"error_code": "UNKNOWN_PROVIDER", "message": str(exc)})
+            raise HTTPException(
+                status_code=404, detail={"error_code": "UNKNOWN_PROVIDER", "message": str(exc)}
+            )
 
     @app.post("/api/models/live-check")
     async def live_model_check(body: LiveModelCheckBody) -> Dict[str, Any]:
-        """Dedicated real model verification endpoint.
-
-        Returns status='BLOCKED' when credentials are absent; NEVER fabricates a mock reply.
-        """
         req = AIRequest(
             request_id="live-check",
             prompt=body.prompt,
@@ -196,8 +304,7 @@ def create_app(
 
     @app.post("/api/interaction/{request_id}/cancel")
     async def cancel_interaction(request_id: str) -> Dict[str, Any]:
-        cancelled = await orch.cancel_request(request_id)
-        return {"request_id": request_id, "cancelled": cancelled}
+        return await orch.cancel_request(request_id)
 
     @app.get("/api/extensions")
     async def list_extensions() -> Dict[str, Any]:
@@ -209,7 +316,9 @@ def create_app(
             res = await orch.extensions.invoke(capability_id, body.payload)
             return res.to_dict()
         except KeyError as exc:
-            raise HTTPException(status_code=404, detail={"error_code": "UNKNOWN_EXTENSION", "message": str(exc)})
+            raise HTTPException(
+                status_code=404, detail={"error_code": "UNKNOWN_EXTENSION", "message": str(exc)}
+            )
 
     @app.websocket("/ws/events")
     async def ws_events(websocket: WebSocket) -> None:
@@ -222,14 +331,12 @@ def create_app(
         try:
             await websocket.send_json({"event_type": "snapshot", "payload": orch.system_snapshot()})
             while True:
-                # Keep socket alive; client may send ping frames/text
                 await websocket.receive_text()
         except WebSocketDisconnect:
             pass
         finally:
             orch.remove_listener(_push)
 
-    # Mount compiled Flutter Web UI if present
     web_dist = Path(__file__).resolve().parent.parent / "mobile" / "build" / "web"
     if web_dist.is_dir():
         app.mount("/", StaticFiles(directory=str(web_dist), html=True), name="flutter_web_ui")

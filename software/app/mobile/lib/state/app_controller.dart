@@ -1,4 +1,4 @@
-/// Application state controller for ZYD HALO SW-01 Flutter mobile/web app.
+/// Application state controller for ZYD HALO SW-02 Flutter mobile/web app.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -26,6 +26,7 @@ class HaloAppController extends ChangeNotifier {
   String? selectedSampleId;
   String selectedProvider = 'mock_deterministic';
   InteractionTraceModel? lastTrace;
+  Map<String, dynamic>? lastHeartbeat;
   Map<String, dynamic>? lastLiveCheck;
   Map<String, dynamic>? lastExtensionStubReply;
   DeletionReceiptModel? lastDeletionReceipt;
@@ -57,7 +58,9 @@ class HaloAppController extends ChangeNotifier {
       if (selectedSampleId == null && audioSamples.isNotEmpty) {
         selectedSampleId = audioSamples.first.sampleId;
       }
-      lastDeletionReceipt = snapshot!.privacy.lastDeletionReceipt;
+      if (snapshot!.privacy.lastDeletionReceipt != null) {
+        lastDeletionReceipt = snapshot!.privacy.lastDeletionReceipt;
+      }
     } on RuntimeClientException catch (exc) {
       if (seq != _opSeq) return;
       bannerError = '[${exc.code}] ${exc.message}';
@@ -91,11 +94,57 @@ class HaloAppController extends ChangeNotifier {
     notifyListeners();
     try {
       await client.connectDevice(endpoint: endpoint);
-      bannerNotice = '已连接模拟眼镜设备';
+      bannerNotice = '已连接模拟眼镜设备（已读取四电池与温控遥测）';
       await refreshSnapshot();
     } on RuntimeClientException catch (exc) {
-      bannerError = '[${exc.code}] ${exc.message}';
+      bannerError = _formatClientError(exc);
       await refreshSnapshot();
+    }
+  }
+
+  Future<void> reconnectDevice({String? endpoint}) async {
+    bannerError = null;
+    bannerNotice = null;
+    notifyListeners();
+    try {
+      final dev = await client.reconnectDevice(endpoint: endpoint);
+      bannerNotice = '退避重连成功 (epoch=${dev.sessionEpoch})';
+      await refreshSnapshot();
+    } on RuntimeClientException catch (exc) {
+      bannerError = _formatClientError(exc);
+      await refreshSnapshot();
+    }
+  }
+
+  Future<void> heartbeatDevice() async {
+    bannerError = null;
+    bannerNotice = null;
+    try {
+      final res = await client.heartbeatDevice();
+      lastHeartbeat = res;
+      if (res['ok'] == true) {
+        bannerNotice =
+            '心跳正常 · FSM=${res['fsm_state']} · epoch=${res['session_epoch']}';
+      } else {
+        bannerError =
+            '[HEARTBEAT/${res['error_code'] ?? 'FAIL'}] misses=${res['consecutive_misses'] ?? '?'}';
+      }
+      await refreshSnapshot();
+    } on RuntimeClientException catch (exc) {
+      bannerError = _formatClientError(exc);
+      notifyListeners();
+    }
+  }
+
+  Future<void> refreshTelemetry() async {
+    bannerError = null;
+    try {
+      await client.refreshDeviceTelemetry();
+      bannerNotice = '已刷新四电池与温控状态';
+      await refreshSnapshot();
+    } on RuntimeClientException catch (exc) {
+      bannerError = _formatClientError(exc);
+      notifyListeners();
     }
   }
 
@@ -108,7 +157,7 @@ class HaloAppController extends ChangeNotifier {
       bannerNotice = '已断开眼镜设备连接';
       await refreshSnapshot();
     } on RuntimeClientException catch (exc) {
-      bannerError = '[${exc.code}] ${exc.message}';
+      bannerError = _formatClientError(exc);
       notifyListeners();
     }
   }
@@ -120,7 +169,7 @@ class HaloAppController extends ChangeNotifier {
       await client.updatePermissions({scope: granted});
       await refreshSnapshot();
     } on RuntimeClientException catch (exc) {
-      bannerError = '[${exc.code}] ${exc.message}';
+      bannerError = _formatClientError(exc);
       notifyListeners();
     }
   }
@@ -132,7 +181,7 @@ class HaloAppController extends ChangeNotifier {
       selectedProvider = provider;
       await refreshSnapshot();
     } on RuntimeClientException catch (exc) {
-      bannerError = '[${exc.code}] ${exc.message}';
+      bannerError = _formatClientError(exc);
       notifyListeners();
     }
   }
@@ -168,12 +217,16 @@ class HaloAppController extends ChangeNotifier {
       if (trace.status == 'OK') {
         bannerNotice = '闭环完成 (${trace.totalLatencyMs}ms) · 音频缓存已自动清除';
       } else {
-        bannerError = '[${trace.status}/${trace.errorCode}] ${trace.errorMessage ?? ''}';
+        final protoSuffix = trace.protocolErrorCode != null
+            ? ' (#${trace.protocolErrorCode})'
+            : '';
+        bannerError =
+            '[${trace.status}/${trace.errorCode}$protoSuffix] ${trace.errorMessage ?? ''}';
       }
       await refreshSnapshot();
     } on RuntimeClientException catch (exc) {
       if (seq != _opSeq) return;
-      bannerError = '[${exc.code}] ${exc.message}';
+      bannerError = _formatClientError(exc);
     } finally {
       if (seq == _opSeq) {
         isRunningInteraction = false;
@@ -197,7 +250,7 @@ class HaloAppController extends ChangeNotifier {
         bannerError = '[$status] ${err ?? 'Live model call did not succeed.'}';
       }
     } on RuntimeClientException catch (exc) {
-      bannerError = '[${exc.code}] ${exc.message}';
+      bannerError = _formatClientError(exc);
     }
     notifyListeners();
   }
@@ -213,7 +266,7 @@ class HaloAppController extends ChangeNotifier {
           '已彻底删除 ${receipt.recordsCleared} 条会话记录与 ${receipt.audioBuffersCleared} 个临时音频缓存 (回执 ${receipt.receiptId})';
       await refreshSnapshot();
     } on RuntimeClientException catch (exc) {
-      bannerError = '[${exc.code}] ${exc.message}';
+      bannerError = _formatClientError(exc);
       notifyListeners();
     }
   }
@@ -228,9 +281,16 @@ class HaloAppController extends ChangeNotifier {
       bannerNotice =
           '接口 $capabilityId 契约确认: ${res['status']} (${res['error_code']})';
     } on RuntimeClientException catch (exc) {
-      bannerError = '[${exc.code}] ${exc.message}';
+      bannerError = _formatClientError(exc);
     }
     notifyListeners();
+  }
+
+  String _formatClientError(RuntimeClientException exc) {
+    final codeTag = exc.protocolCode != null
+        ? '${exc.code}/#${exc.protocolCode}'
+        : exc.code;
+    return '[$codeTag] ${exc.message}';
   }
 
   @override

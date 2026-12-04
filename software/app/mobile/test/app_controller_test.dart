@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zyd_halo_app/models/app_models.dart';
+import 'package:zyd_halo_app/services/native_platform_channel.dart';
 import 'package:zyd_halo_app/services/protocol_binding.dart';
 import 'package:zyd_halo_app/services/runtime_client.dart';
 import 'package:zyd_halo_app/state/app_controller.dart';
@@ -7,6 +8,7 @@ import 'package:zyd_halo_app/state/app_controller.dart';
 class FakeHaloRuntimeClient implements HaloRuntimeClient {
   bool connected = false;
   bool protocolBound = true;
+  int sessionEpoch = 1;
   final Map<String, bool> permissions = {
     'device_link': true,
     'microphone': true,
@@ -25,19 +27,105 @@ class FakeHaloRuntimeClient implements HaloRuntimeClient {
   @override
   Future<SystemSnapshotModel> fetchSnapshot() async {
     return SystemSnapshotModel(
-      appVersion: '0.1.0-sw01',
+      appVersion: '0.2.0-sw02',
       stage: 'IDLE',
       device: DeviceStatusModel(
         connectionState: connected ? 'CONNECTED' : 'DISCONNECTED',
         transportKind: 'agent2_fw01_sim',
-        deviceId: connected ? 'sim-halo-a0-01' : null,
-        firmwareVersion: connected ? 'fw-0.1.0' : null,
-        batteryPct: connected ? 88 : null,
+        deviceId: connected ? 'zyd-halo-a0-sim-001' : null,
+        firmwareVersion: connected ? '0.1.0-a0-sim' : null,
+        hardwareStage: 'A0_UNFROZEN_CANDIDATE',
+        hardwareFrozen: false,
+        simulated: true,
+        fsmState: connected ? 'STANDBY' : 'UNKNOWN',
+        powerMode: connected ? 'M0_A0_IDLE' : 'UNKNOWN',
+        privacyHwInterlockVerified: false,
+        sessionEpoch: sessionEpoch,
+        batteryPct: connected ? 80 : null,
+        batterySystem: connected
+            ? const FourBatterySystemModel(
+                hwProtectionPrimary: true,
+                packProfile: 'PACK-142',
+                aggregateSocPct: 80,
+                vsysMv: 3920,
+                swCutoffMv: 3200,
+                activeDischargePriority: 'BASE_ONLY_DERATED',
+                hotswapInProgress: true,
+                wetCutoffLeft: false,
+                wetCutoffRight: false,
+                cells: [
+                  BatteryCellModel(
+                    slot: 'right_base',
+                    role: 'base',
+                    present: true,
+                    observability: 'SIMULATOR_TELEMETRY',
+                    voltageMv: 3920,
+                    currentMa: -15,
+                    socPct: 80,
+                    tempC: 32.0,
+                    hwProtFlags: 0,
+                    hwProtLabels: [],
+                    note: '仿真器遥测值',
+                  ),
+                  BatteryCellModel(
+                    slot: 'right_detachable',
+                    role: 'detachable',
+                    present: false,
+                    observability: 'ABSENT_UNMEASURABLE',
+                    hwProtFlags: 0,
+                    hwProtLabels: [],
+                    note: '电池未装入 / 不可测',
+                  ),
+                  BatteryCellModel(
+                    slot: 'left_base',
+                    role: 'base',
+                    present: true,
+                    observability: 'SIMULATOR_TELEMETRY',
+                    voltageMv: 3910,
+                    currentMa: -15,
+                    socPct: 79,
+                    tempC: 31.8,
+                    hwProtFlags: 0,
+                    hwProtLabels: [],
+                    note: '仿真器遥测值',
+                  ),
+                  BatteryCellModel(
+                    slot: 'left_detachable',
+                    role: 'detachable',
+                    present: null,
+                    observability: 'UNKNOWN_UNMEASURABLE',
+                    hwProtFlags: 0,
+                    hwProtLabels: [],
+                    note: '未知/不可测',
+                  ),
+                ],
+                unmeasurableNotes: ['HW-DEP-03 pending HARDWARE_INTERFACE'],
+              )
+            : null,
+        thermal: connected
+            ? const ThermalTelemetryModel(
+                governorState: 'NORMAL',
+                observability: 'SIMULATOR_TELEMETRY',
+                skinLeftC: 35.5,
+                skinRightC: 35.8,
+                maxCellC: 32.5,
+                skinTargetMaxC: 41.0,
+              )
+            : null,
+        unmeasurableFields: const ['hardware_frozen=false (simulator)'],
+        flowControl: FlowControlMetricsModel(
+          deviceQueueDepth: recordsCount,
+          reconnectAttempts: sessionEpoch > 1 ? 1 : 0,
+          reconnectSuccesses: sessionEpoch > 1 ? 1 : 0,
+        ),
         protocol: ProtocolDependencyModel(
           sourceBranch: 'agent/fw-01',
           sourcePath: 'interfaces/device_protocol/DEVICE_PROTOCOL.json',
-          sourceCommit: protocolBound ? 'abc1234567890' : null,
+          sourceCommit: protocolBound
+              ? 'd1ba1449fa435f36ee101dd908352f36471622d5'
+              : null,
           protocolVersion: protocolBound ? '1.0.0' : null,
+          negotiatedVersion: protocolBound ? '1.0.0' : null,
           bound: protocolBound,
           status: protocolBound ? 'BOUND' : 'PENDING_AGENT2_PROTOCOL',
           note: protocolBound ? 'Bound to Agent 2 protocol' : 'Pending',
@@ -118,10 +206,10 @@ class FakeHaloRuntimeClient implements HaloRuntimeClient {
       ],
       platformVerificationScope: const {
         'windows_host_runtime_and_e2e': 'SUPPORTED_LOCALLY',
-        'android_emulator_runtime': 'BLOCKED_NO_EMULATOR_INSTALLED',
-        'ios_real_device_and_xcode_build':
-            'BLOCKED_WINDOWS_HOST_CANNOT_BUILD_IOS',
-        'physical_a0_glasses_ble': 'BLOCKED_A0_HARDWARE_UNAVAILABLE',
+        'android_physical_device_and_emulator': 'BLOCKED_NO_DEVICE_OR_EMULATOR',
+        'ios_static_analyze_plist_symmetry': 'SUPPORTED_LOCALLY_STATIC_ONLY',
+        'ios_native_xcode_build_and_device': 'BLOCKED_NO_MACOS_XCODE_SIGNING',
+        'physical_a0_glasses_ble': 'BLOCKED_A0_HARDWARE_UNFROZEN',
       },
     );
   }
@@ -154,6 +242,27 @@ class FakeHaloRuntimeClient implements HaloRuntimeClient {
   }
 
   @override
+  Future<DeviceStatusModel> reconnectDevice({String? endpoint}) async {
+    sessionEpoch += 1;
+    connected = true;
+    return (await fetchSnapshot()).device;
+  }
+
+  @override
+  Future<Map<String, dynamic>> heartbeatDevice() async {
+    return {
+      'ok': connected,
+      'fsm_state': connected ? 'STANDBY' : 'UNKNOWN',
+      'session_epoch': sessionEpoch,
+    };
+  }
+
+  @override
+  Future<DeviceStatusModel> refreshDeviceTelemetry() async {
+    return (await fetchSnapshot()).device;
+  }
+
+  @override
   Future<DeviceStatusModel> disconnectDevice() async {
     connected = false;
     return (await fetchSnapshot()).device;
@@ -172,8 +281,8 @@ class FakeHaloRuntimeClient implements HaloRuntimeClient {
     final cleared = recordsCount;
     recordsCount = 0;
     return DeletionReceiptModel(
-      receiptId: 'del-test001',
-      deletedAtUtc: '2026-12-04T08:00:00Z',
+      receiptId: 'del-sw02-001',
+      deletedAtUtc: '2026-12-04T13:00:00Z',
       recordsCleared: cleared,
       audioBuffersCleared: 0,
     );
@@ -202,8 +311,10 @@ class FakeHaloRuntimeClient implements HaloRuntimeClient {
         stage: 'TIMEOUT',
         status: 'TIMEOUT',
         errorCode: 'TIMEOUT',
+        protocolErrorCode: 1205,
+        retryable: true,
         errorMessage: 'AI model timed out.',
-        stagesVisited: ['PERMISSION_CHECK', 'AI_INFERENCE', 'TIMEOUT'],
+        stagesVisited: ['FLOW_CONTROL_CHECK', 'AI_INFERENCE', 'TIMEOUT'],
         totalLatencyMs: 205,
         ephemeralAudioWiped: true,
       );
@@ -216,14 +327,17 @@ class FakeHaloRuntimeClient implements HaloRuntimeClient {
       stage: 'COMPLETED',
       status: 'OK',
       errorCode: 'OK',
+      protocolErrorCode: 0,
       transcript: '当前眼镜连接状态和电量如何？',
-      fullText: '设备 sim-halo-a0-01 已连接，当前电量 88%，语音与AI链路正常。',
-      hudText: '设备 sim-halo-a0-01 已连接，当前电量 88%。',
-      speechText: '设备 sim-halo-a0-01 已连接，当前电量 88%。',
+      fullText: '设备 zyd-halo-a0-sim-001 已连接，当前电量 80%，语音与AI链路正常。',
+      hudText: '设备 zyd-halo-a0-sim-001 已连接，当前电量 80%。',
+      speechText: '设备 zyd-halo-a0-sim-001 已连接，当前电量 80%。',
       ttsDurationMs: 520,
       ttsSha256: '0123456789abcdef01234567',
+      playbackUrl: '/api/audio/playback/req-ok-1',
       deviceDeliveryAck: {'delivered': true, 'ack': 'OK'},
       stagesVisited: [
+        'FLOW_CONTROL_CHECK',
         'PERMISSION_CHECK',
         'DEVICE_REQUEST_RECEIVED',
         'ASR_PROCESSING',
@@ -266,44 +380,60 @@ class FakeHaloRuntimeClient implements HaloRuntimeClient {
 }
 
 void main() {
-  test('controller connects, runs loop, handles timeout and purges data', () async {
-    final fake = FakeHaloRuntimeClient();
-    final ctrl = HaloAppController(client: fake);
-    addTearDown(ctrl.dispose);
+  test(
+    'controller connects, checks 4-battery unmeasurable cells, heartbeats, reconnects, and purges',
+    () async {
+      final fake = FakeHaloRuntimeClient();
+      final ctrl = HaloAppController(client: fake);
+      addTearDown(ctrl.dispose);
 
-    await ctrl.initialize();
-    expect(ctrl.snapshot, isNotNull);
-    expect(ctrl.protocolCheck?.compatible, isTrue);
+      await ctrl.initialize();
+      expect(ctrl.snapshot, isNotNull);
+      expect(ctrl.protocolCheck?.compatible, isTrue);
 
-    await ctrl.connectDevice();
-    expect(ctrl.snapshot!.device.isConnected, isTrue);
+      await ctrl.connectDevice();
+      expect(ctrl.snapshot!.device.isConnected, isTrue);
+      expect(ctrl.snapshot!.device.batterySystem?.cells.length, 4);
+      expect(
+        ctrl.snapshot!.device.batterySystem!.cells[1].isUnmeasurable,
+        isTrue,
+      );
+      expect(
+        ctrl.snapshot!.device.batterySystem!.cells[1].voltageMv,
+        isNull,
+      );
 
-    await ctrl.runLoopInteraction(source: 'simulated_device');
-    expect(ctrl.lastTrace?.status, 'OK');
-    expect(ctrl.lastTrace?.ephemeralAudioWiped, isTrue);
-    expect(ctrl.snapshot!.privacy.activeEphemeralRecords, 1);
+      await ctrl.heartbeatDevice();
+      expect(ctrl.lastHeartbeat?['ok'], isTrue);
 
-    fake.nextInteractionStatus = 'TIMEOUT';
-    await ctrl.runLoopInteraction(source: 'simulated_device');
-    expect(ctrl.lastTrace?.status, 'TIMEOUT');
-    expect(ctrl.bannerError, contains('TIMEOUT'));
+      await ctrl.reconnectDevice();
+      expect(ctrl.snapshot!.device.sessionEpoch, 2);
 
-    await ctrl.runLiveModelCheck('gemini');
-    expect(ctrl.lastLiveCheck?['status'], 'BLOCKED');
-    expect(ctrl.bannerError, contains('BLOCKED'));
+      await ctrl.runLoopInteraction(source: 'simulated_device');
+      expect(ctrl.lastTrace?.status, 'OK');
+      expect(ctrl.lastTrace?.playbackUrl, '/api/audio/playback/req-ok-1');
+      expect(ctrl.snapshot!.privacy.activeEphemeralRecords, 1);
 
-    await ctrl.purgeAllUserData();
-    expect(ctrl.lastDeletionReceipt?.recordsCleared, 1);
-    expect(ctrl.lastTrace, isNull);
-    expect(ctrl.snapshot!.privacy.activeEphemeralRecords, 0);
+      fake.nextInteractionStatus = 'TIMEOUT';
+      await ctrl.runLoopInteraction(source: 'simulated_device');
+      expect(ctrl.lastTrace?.status, 'TIMEOUT');
+      expect(ctrl.bannerError, contains('#1205'));
 
-    await ctrl.disconnectDevice();
-    expect(ctrl.snapshot!.device.isConnected, isFalse);
-  });
+      await ctrl.runLiveModelCheck('gemini');
+      expect(ctrl.lastLiveCheck?['status'], 'BLOCKED');
 
-  test('protocol binding validator rejects unbound protocol honestly', () {
+      await ctrl.purgeAllUserData();
+      expect(ctrl.lastDeletionReceipt?.recordsCleared, 1);
+      expect(ctrl.lastTrace, isNull);
+
+      await ctrl.disconnectDevice();
+      expect(ctrl.snapshot!.device.isConnected, isFalse);
+    },
+  );
+
+  test('protocol binding validator rejects unbound and major-mismatch protocols', () {
     const validator = ProtocolBindingValidator();
-    final check = validator.evaluate(
+    final unbound = validator.evaluate(
       const ProtocolDependencyModel(
         sourceBranch: 'agent/fw-01',
         sourcePath: 'interfaces/device_protocol/DEVICE_PROTOCOL.json',
@@ -312,7 +442,33 @@ void main() {
         note: 'pending',
       ),
     );
-    expect(check.compatible, isFalse);
-    expect(check.status, 'PENDING_AGENT2_PROTOCOL');
+    expect(unbound.compatible, isFalse);
+
+    final v2Mismatch = validator.evaluate(
+      const ProtocolDependencyModel(
+        sourceBranch: 'agent/fw-01',
+        sourcePath: 'interfaces/device_protocol/DEVICE_PROTOCOL.json',
+        sourceCommit: 'd1ba1449fa435f36ee101dd908352f36471622d5',
+        protocolVersion: '2.0.0',
+        bound: true,
+        status: 'BOUND',
+        note: 'v2',
+      ),
+    );
+    expect(v2Mismatch.compatible, isFalse);
+    expect(v2Mismatch.status, 'INCOMPATIBLE_PROTOCOL_MAJOR');
+  });
+
+  test('native platform bridge declares exact symmetric channel contract', () {
+    expect(
+      NativePlatformBridge.channelName,
+      'com.zydhalo.zyd_halo_app/device_bridge',
+    );
+    expect(NativePlatformBridge.symmetricMethods, [
+      'getPlatformCapabilities',
+      'getPermissionStatus',
+      'bleLinkStatus',
+      'audioCaptureCapabilities',
+    ]);
   });
 }

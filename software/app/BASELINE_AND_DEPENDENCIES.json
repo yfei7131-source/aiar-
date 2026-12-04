@@ -1,0 +1,78 @@
+{
+  "window": "03_SW",
+  "milestone": "INT-02-CR01-R5-R6-R3 / SW-02",
+  "target_branch": "agent/sw-02",
+  "deliverable_root": "software/app/",
+  "anchors": {
+    "repository": "https://github.com/yfei7131-source/aiar-",
+    "management_anchor_main": "f5246ac7ec02c99c6141a1f518358347410feaa0",
+    "r2_engineering_anchor": "366076e02ee057fcca0ee8e22cde7943366c8b95",
+    "r2_master_package_path": "research/INT-02/CR01-R5-R6-R2/ZYD_HALO_INT-02-CR01-R5-R6-R2_MASTER_Package.zip",
+    "r2_master_package_bytes": 3358738,
+    "r2_master_package_sha256": "9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df"
+  },
+  "inherited_sw01_baseline": {
+    "branch": "agent/sw-01",
+    "commit": "d53a5c2cc24e29cb75b2716b903b74355d57b23a",
+    "pull_request": "https://github.com/yfei7131-source/aiar-/pull/5"
+  },
+  "specialist_read_only_references": {
+    "QA": "8b83bda3b247a9485adf967d321ba7979502cf3d",
+    "FW": "d1ba1449fa435f36ee101dd908352f36471622d5",
+    "SW": "d53a5c2cc24e29cb75b2716b903b74355d57b23a",
+    "ME": "81c947e339586f6953c557fc6339ed7da70efa46",
+    "SCM": "0bb61a0365580cce815f883fd13f7c383b189379",
+    "EDA-01": "085ed46300eb4f197fb0f26c7879607150d8f3a3",
+    "EDA-02": "984155eaf8b183c51fb12f6fd04b9b3caec924f0"
+  },
+  "active_protocol_dependency": {
+    "sole_maintainer": "02_FW (Agent 2)",
+    "source_branch": "agent/fw-01",
+    "source_commit": "d1ba1449fa435f36ee101dd908352f36471622d5",
+    "protocol_id": "zyd.halo.device_protocol",
+    "protocol_version": "1.0.0",
+    "negotiated_range": "1.0.0 .. 1.9.0",
+    "device_protocol_sha256": "0349897f7f583626a4e0b2b7213a750e8304982978b23b8239b7413dcbe19dc5",
+    "protocol_vectors_sha256": "c10c1a6530a91f3b2e90e73373b978e6489ac28d14a7dd91b3b0229cb74b5c6f",
+    "mock_glasses_device_sha256": "ff8c3cbc820e7d8dad370318e0fa2dcc90be6434710dfa86b6d6c67e6b3114b3",
+    "private_fields_added": false
+  },
+  "pending_upstream_handoffs": [
+    {
+      "tag": "WAIT_BASELINE_LOCK",
+      "owner": "00_SYS",
+      "expected_path": "contracts/BASELINE_LOCK.json",
+      "impact": "Confirm formal R3 SNAP-0/SNAP-1 hardware baseline lock; no effect on SW-02 host/simulator loop."
+    },
+    {
+      "tag": "WAIT_HARDWARE_INTERFACE",
+      "owner": "00_SYS",
+      "expected_path": "contracts/HARDWARE_INTERFACE.json",
+      "impact": "4-battery 2x BQ27427 fuel-gauge cell mapping (HW-DEP-03), NTC channel mapping (HW-DEP-05), and physical privacy LED sense confirmation; currently displayed honestly as unmeasurable/unfrozen."
+    },
+    {
+      "tag": "WAIT_FW02_PROTOCOL_CANDIDATE",
+      "owner": "02_FW",
+      "expected_path": "interfaces/device_protocol/DEVICE_PROTOCOL.json (v1.x candidate on agent/fw-02)",
+      "impact": "SW-02 is ready for additive v1.x negotiation (`1.0.0..1.9.0`) and fully regressed against v1.0.0 (`d1ba144`); once 02 publishes v1.x candidate + vectors, execute joint regression without modifying protocol ownership."
+    },
+    {
+      "tag": "WAIT_FINAL_REGRESSION",
+      "owner": "00_SYS / 01_QA / 02_FW",
+      "expected_path": "FINAL locked hardware + protocol candidate",
+      "impact": "Final impact-scoped regression before gate closure."
+    },
+    {
+      "tag": "WAIT_AUTHORIZED_API_KEY",
+      "owner": "Owner / Runtime Environment",
+      "expected_path": "Local env GEMINI_API_KEY or OPENAI_API_KEY (never committed)",
+      "impact": "Live cloud AI model & Whisper ASR calls remain honestly BLOCKED; deterministic mock tests are listed separately."
+    },
+    {
+      "tag": "WAIT_PHYSICAL_ANDROID_AND_IOS_MACOS",
+      "owner": "Test Lab / macOS Build Host",
+      "expected_path": "USB Android device (`adb devices`) + macOS/Xcode signing host + frozen A0 hardware",
+      "impact": "Android physical device run, iOS native Xcode build/signing, and real A0 BLE GATT testing remain BLOCKED."
+    }
+  ]
+}

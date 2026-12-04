@@ -1,3 +1,3 @@
-"""ZYD HALO SW-01 companion application runtime package."""
+"""ZYD HALO SW-02 companion application runtime package."""
 
-__version__ = "0.1.0-sw01"
+__version__ = "0.2.0-sw02"

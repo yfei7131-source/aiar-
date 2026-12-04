@@ -1,5 +1,200 @@
-/// Typed data models for ZYD HALO SW-01 companion app.
+/// Typed data models for ZYD HALO SW-02 companion app.
 library;
+
+class BatteryCellModel {
+  const BatteryCellModel({
+    required this.slot,
+    required this.role,
+    required this.observability,
+    required this.hwProtFlags,
+    required this.hwProtLabels,
+    required this.note,
+    this.present,
+    this.voltageMv,
+    this.currentMa,
+    this.socPct,
+    this.tempC,
+    this.chemistryMaxMv,
+    this.charging,
+  });
+
+  final String slot;
+  final String role;
+  final bool? present;
+  final String observability; // ABSENT_UNMEASURABLE | UNKNOWN_UNMEASURABLE | SIMULATOR_TELEMETRY | MEASURED_HW
+  final int? voltageMv;
+  final int? currentMa;
+  final int? socPct;
+  final double? tempC;
+  final int? chemistryMaxMv;
+  final bool? charging;
+  final int hwProtFlags;
+  final List<String> hwProtLabels;
+  final String note;
+
+  bool get isUnmeasurable =>
+      observability == 'ABSENT_UNMEASURABLE' ||
+      observability == 'UNKNOWN_UNMEASURABLE';
+
+  String get displayLabel {
+    switch (slot) {
+      case 'right_base':
+        return '右基础 (right_base)';
+      case 'right_detachable':
+        return '右快拆 (right_detachable)';
+      case 'left_base':
+        return '左基础 (left_base)';
+      case 'left_detachable':
+        return '左快拆 (left_detachable)';
+      default:
+        return slot;
+    }
+  }
+
+  factory BatteryCellModel.fromJson(Map<String, dynamic> json) {
+    final rawLabels = (json['hw_prot_labels'] as List<dynamic>?) ?? const [];
+    return BatteryCellModel(
+      slot: (json['slot'] as String?) ?? 'unknown',
+      role: (json['role'] as String?) ?? 'unknown',
+      present: json['present'] as bool?,
+      observability: (json['observability'] as String?) ?? 'UNKNOWN_UNMEASURABLE',
+      voltageMv: (json['voltage_mv'] as num?)?.toInt(),
+      currentMa: (json['current_ma'] as num?)?.toInt(),
+      socPct: (json['soc_pct'] as num?)?.toInt(),
+      tempC: (json['temp_c'] as num?)?.toDouble(),
+      chemistryMaxMv: (json['chemistry_max_mv'] as num?)?.toInt(),
+      charging: json['charging'] as bool?,
+      hwProtFlags: (json['hw_prot_flags'] as num?)?.toInt() ?? 0,
+      hwProtLabels: rawLabels.map((e) => e.toString()).toList(growable: false),
+      note: (json['note'] as String?) ?? '',
+    );
+  }
+}
+
+class FourBatterySystemModel {
+  const FourBatterySystemModel({
+    required this.cells,
+    required this.unmeasurableNotes,
+    this.hwProtectionPrimary,
+    this.packProfile,
+    this.aggregateSocPct,
+    this.vsysMv,
+    this.swCutoffMv,
+    this.activeDischargePriority,
+    this.hotswapInProgress,
+    this.wetCutoffLeft,
+    this.wetCutoffRight,
+  });
+
+  final bool? hwProtectionPrimary;
+  final String? packProfile;
+  final int? aggregateSocPct;
+  final int? vsysMv;
+  final int? swCutoffMv;
+  final String? activeDischargePriority;
+  final bool? hotswapInProgress;
+  final bool? wetCutoffLeft;
+  final bool? wetCutoffRight;
+  final List<BatteryCellModel> cells;
+  final List<String> unmeasurableNotes;
+
+  factory FourBatterySystemModel.fromJson(Map<String, dynamic> json) {
+    final rawCells = (json['cells'] as List<dynamic>?) ?? const [];
+    final rawNotes = (json['unmeasurable_notes'] as List<dynamic>?) ?? const [];
+    return FourBatterySystemModel(
+      hwProtectionPrimary: json['hw_protection_primary'] as bool?,
+      packProfile: json['pack_profile'] as String?,
+      aggregateSocPct: (json['aggregate_soc_pct'] as num?)?.toInt(),
+      vsysMv: (json['vsys_mv'] as num?)?.toInt(),
+      swCutoffMv: (json['sw_cutoff_mv'] as num?)?.toInt(),
+      activeDischargePriority: json['active_discharge_priority'] as String?,
+      hotswapInProgress: json['hotswap_in_progress'] as bool?,
+      wetCutoffLeft: json['wet_cutoff_left'] as bool?,
+      wetCutoffRight: json['wet_cutoff_right'] as bool?,
+      cells: rawCells
+          .map((e) => BatteryCellModel.fromJson(e as Map<String, dynamic>))
+          .toList(growable: false),
+      unmeasurableNotes: rawNotes.map((e) => e.toString()).toList(growable: false),
+    );
+  }
+}
+
+class ThermalTelemetryModel {
+  const ThermalTelemetryModel({
+    required this.governorState,
+    required this.observability,
+    this.skinLeftC,
+    this.skinRightC,
+    this.maxCellC,
+    this.skinTargetMaxC,
+  });
+
+  final String governorState;
+  final double? skinLeftC;
+  final double? skinRightC;
+  final double? maxCellC;
+  final double? skinTargetMaxC;
+  final String observability;
+
+  factory ThermalTelemetryModel.fromJson(Map<String, dynamic> json) {
+    return ThermalTelemetryModel(
+      governorState: (json['governor_state'] as String?) ?? 'UNKNOWN',
+      skinLeftC: (json['skin_left_c'] as num?)?.toDouble(),
+      skinRightC: (json['skin_right_c'] as num?)?.toDouble(),
+      maxCellC: (json['max_cell_c'] as num?)?.toDouble(),
+      skinTargetMaxC: (json['skin_target_max_c'] as num?)?.toDouble(),
+      observability: (json['observability'] as String?) ?? 'UNKNOWN_UNMEASURABLE',
+    );
+  }
+}
+
+class FlowControlMetricsModel {
+  const FlowControlMetricsModel({
+    this.maxInflightTurns = 1,
+    this.currentInflightTurns = 0,
+    this.deviceQueueDepth = 0,
+    this.deviceQueueCapacity = 8,
+    this.bleMaxEnvelopeBytes = 2048,
+    this.bleMaxAudioKbps = 16,
+    this.backpressureEvents = 0,
+    this.reconnectAttempts = 0,
+    this.reconnectSuccesses = 0,
+    this.staleEpochRecoveries = 0,
+    this.consecutiveHeartbeatMisses = 0,
+    this.heartbeatMissLimit = 3,
+  });
+
+  final int maxInflightTurns;
+  final int currentInflightTurns;
+  final int deviceQueueDepth;
+  final int deviceQueueCapacity;
+  final int bleMaxEnvelopeBytes;
+  final int bleMaxAudioKbps;
+  final int backpressureEvents;
+  final int reconnectAttempts;
+  final int reconnectSuccesses;
+  final int staleEpochRecoveries;
+  final int consecutiveHeartbeatMisses;
+  final int heartbeatMissLimit;
+
+  factory FlowControlMetricsModel.fromJson(Map<String, dynamic> json) {
+    return FlowControlMetricsModel(
+      maxInflightTurns: (json['max_inflight_turns'] as num?)?.toInt() ?? 1,
+      currentInflightTurns: (json['current_inflight_turns'] as num?)?.toInt() ?? 0,
+      deviceQueueDepth: (json['device_queue_depth'] as num?)?.toInt() ?? 0,
+      deviceQueueCapacity: (json['device_queue_capacity'] as num?)?.toInt() ?? 8,
+      bleMaxEnvelopeBytes: (json['ble_max_envelope_bytes'] as num?)?.toInt() ?? 2048,
+      bleMaxAudioKbps: (json['ble_max_audio_kbps'] as num?)?.toInt() ?? 16,
+      backpressureEvents: (json['backpressure_events'] as num?)?.toInt() ?? 0,
+      reconnectAttempts: (json['reconnect_attempts'] as num?)?.toInt() ?? 0,
+      reconnectSuccesses: (json['reconnect_successes'] as num?)?.toInt() ?? 0,
+      staleEpochRecoveries: (json['stale_epoch_recoveries'] as num?)?.toInt() ?? 0,
+      consecutiveHeartbeatMisses:
+          (json['consecutive_heartbeat_misses'] as num?)?.toInt() ?? 0,
+      heartbeatMissLimit: (json['heartbeat_miss_limit'] as num?)?.toInt() ?? 3,
+    );
+  }
+}
 
 class ProtocolDependencyModel {
   const ProtocolDependencyModel({
@@ -10,6 +205,7 @@ class ProtocolDependencyModel {
     required this.note,
     this.sourceCommit,
     this.protocolVersion,
+    this.negotiatedVersion,
     this.protocolSha256,
   });
 
@@ -17,6 +213,7 @@ class ProtocolDependencyModel {
   final String sourcePath;
   final String? sourceCommit;
   final String? protocolVersion;
+  final String? negotiatedVersion;
   final String? protocolSha256;
   final bool bound;
   final String status;
@@ -30,6 +227,7 @@ class ProtocolDependencyModel {
           'interfaces/device_protocol/DEVICE_PROTOCOL.json',
       sourceCommit: json['source_commit'] as String?,
       protocolVersion: json['protocol_version'] as String?,
+      negotiatedVersion: json['negotiated_version'] as String?,
       protocolSha256: json['protocol_sha256'] as String?,
       bound: (json['bound'] as bool?) ?? false,
       status: (json['status'] as String?) ?? 'PENDING_AGENT2_PROTOCOL',
@@ -45,9 +243,24 @@ class DeviceStatusModel {
     required this.protocol,
     this.deviceId,
     this.firmwareVersion,
+    this.hardwareStage = 'UNKNOWN',
+    this.hardwareFrozen = false,
+    this.simulated = true,
+    this.fsmState = 'UNKNOWN',
+    this.powerMode = 'UNKNOWN',
+    this.powerBudgetMw,
+    this.privacyHwInterlockVerified,
+    this.activeFaults = const [],
     this.batteryPct,
+    this.batterySystem,
+    this.thermal,
+    this.unmeasurableFields = const [],
+    this.flowControl = const FlowControlMetricsModel(),
+    this.sessionEpoch = 0,
     this.lastHeartbeatUtc,
     this.lastError,
+    this.lastErrorCode,
+    this.lastErrorName,
     this.deviceEventsReceived = 0,
     this.responsesDelivered = 0,
   });
@@ -56,9 +269,24 @@ class DeviceStatusModel {
   final String transportKind;
   final String? deviceId;
   final String? firmwareVersion;
+  final String hardwareStage;
+  final bool hardwareFrozen;
+  final bool simulated;
+  final String fsmState;
+  final String powerMode;
+  final int? powerBudgetMw;
+  final bool? privacyHwInterlockVerified;
+  final List<String> activeFaults;
   final int? batteryPct;
+  final FourBatterySystemModel? batterySystem;
+  final ThermalTelemetryModel? thermal;
+  final List<String> unmeasurableFields;
+  final FlowControlMetricsModel flowControl;
+  final int sessionEpoch;
   final String? lastHeartbeatUtc;
   final String? lastError;
+  final int? lastErrorCode;
+  final String? lastErrorName;
   final ProtocolDependencyModel protocol;
   final int deviceEventsReceived;
   final int responsesDelivered;
@@ -66,14 +294,36 @@ class DeviceStatusModel {
   bool get isConnected => connectionState == 'CONNECTED';
 
   factory DeviceStatusModel.fromJson(Map<String, dynamic> json) {
+    final rawBs = json['battery_system'] as Map<String, dynamic>?;
+    final rawTh = json['thermal'] as Map<String, dynamic>?;
+    final rawFc = json['flow_control'] as Map<String, dynamic>?;
+    final rawFaults = (json['active_faults'] as List<dynamic>?) ?? const [];
+    final rawUnmeas = (json['unmeasurable_fields'] as List<dynamic>?) ?? const [];
     return DeviceStatusModel(
       connectionState: (json['connection_state'] as String?) ?? 'DISCONNECTED',
       transportKind: (json['transport_kind'] as String?) ?? 'unbound',
       deviceId: json['device_id'] as String?,
       firmwareVersion: json['firmware_version'] as String?,
+      hardwareStage: (json['hardware_stage'] as String?) ?? 'UNKNOWN',
+      hardwareFrozen: (json['hardware_frozen'] as bool?) ?? false,
+      simulated: (json['simulated'] as bool?) ?? true,
+      fsmState: (json['fsm_state'] as String?) ?? 'UNKNOWN',
+      powerMode: (json['power_mode'] as String?) ?? 'UNKNOWN',
+      powerBudgetMw: (json['power_budget_mw'] as num?)?.toInt(),
+      privacyHwInterlockVerified: json['privacy_hw_interlock_verified'] as bool?,
+      activeFaults: rawFaults.map((e) => e.toString()).toList(growable: false),
       batteryPct: (json['battery_pct'] as num?)?.toInt(),
+      batterySystem: rawBs != null ? FourBatterySystemModel.fromJson(rawBs) : null,
+      thermal: rawTh != null ? ThermalTelemetryModel.fromJson(rawTh) : null,
+      unmeasurableFields: rawUnmeas.map((e) => e.toString()).toList(growable: false),
+      flowControl: rawFc != null
+          ? FlowControlMetricsModel.fromJson(rawFc)
+          : const FlowControlMetricsModel(),
+      sessionEpoch: (json['session_epoch'] as num?)?.toInt() ?? 0,
       lastHeartbeatUtc: json['last_heartbeat_utc'] as String?,
       lastError: json['last_error'] as String?,
+      lastErrorCode: (json['last_error_code'] as num?)?.toInt(),
+      lastErrorName: json['last_error_name'] as String?,
       protocol: ProtocolDependencyModel.fromJson(
         (json['protocol'] as Map<String, dynamic>?) ?? const {},
       ),
@@ -241,6 +491,8 @@ class InteractionTraceModel {
     required this.stagesVisited,
     required this.totalLatencyMs,
     required this.ephemeralAudioWiped,
+    this.protocolErrorCode,
+    this.retryable = false,
     this.errorMessage,
     this.transcript,
     this.fullText,
@@ -248,6 +500,7 @@ class InteractionTraceModel {
     this.speechText,
     this.ttsDurationMs,
     this.ttsSha256,
+    this.playbackUrl,
     this.deviceDeliveryAck,
   });
 
@@ -257,6 +510,8 @@ class InteractionTraceModel {
   final String stage;
   final String status;
   final String errorCode;
+  final int? protocolErrorCode;
+  final bool retryable;
   final String? errorMessage;
   final String? transcript;
   final String? fullText;
@@ -264,6 +519,7 @@ class InteractionTraceModel {
   final String? speechText;
   final int? ttsDurationMs;
   final String? ttsSha256;
+  final String? playbackUrl;
   final Map<String, dynamic>? deviceDeliveryAck;
   final List<String> stagesVisited;
   final int totalLatencyMs;
@@ -281,6 +537,8 @@ class InteractionTraceModel {
       stage: (json['stage'] as String?) ?? 'IDLE',
       status: (json['status'] as String?) ?? 'ERROR',
       errorCode: (json['error_code'] as String?) ?? 'UNKNOWN',
+      protocolErrorCode: (json['protocol_error_code'] as num?)?.toInt(),
+      retryable: (json['retryable'] as bool?) ?? false,
       errorMessage: json['error_message'] as String?,
       transcript: json['transcript'] as String?,
       fullText: ai['full_text'] as String?,
@@ -288,6 +546,7 @@ class InteractionTraceModel {
       speechText: ai['speech_text'] as String?,
       ttsDurationMs: (ttsMeta['duration_ms'] as num?)?.toInt(),
       ttsSha256: ttsMeta['sha256'] as String?,
+      playbackUrl: tts['playback_url'] as String?,
       deviceDeliveryAck: json['device_delivery_ack'] as Map<String, dynamic>?,
       stagesVisited: rawStages.map((e) => e.toString()).toList(growable: false),
       totalLatencyMs: (json['total_latency_ms'] as num?)?.toInt() ?? 0,
@@ -323,7 +582,7 @@ class SystemSnapshotModel {
     final rawScope =
         (json['platform_verification_scope'] as Map<String, dynamic>?) ?? const {};
     return SystemSnapshotModel(
-      appVersion: (json['app_version'] as String?) ?? '0.1.0-sw01',
+      appVersion: (json['app_version'] as String?) ?? '0.2.0-sw02',
       stage: (json['stage'] as String?) ?? 'IDLE',
       device: DeviceStatusModel.fromJson(
         (json['device'] as Map<String, dynamic>?) ?? const {},

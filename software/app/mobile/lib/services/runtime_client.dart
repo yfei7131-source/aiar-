@@ -1,4 +1,4 @@
-/// HTTP client connecting the Flutter app to the SW-01 companion runtime.
+/// HTTP client connecting the Flutter app to the SW-02 companion runtime.
 library;
 
 import 'dart:async';
@@ -9,13 +9,21 @@ import 'package:http/http.dart' as http;
 import '../models/app_models.dart';
 
 class RuntimeClientException implements Exception {
-  const RuntimeClientException(this.code, this.message);
+  const RuntimeClientException(
+    this.code,
+    this.message, {
+    this.protocolCode,
+    this.retryable = false,
+  });
 
   final String code;
   final String message;
+  final int? protocolCode;
+  final bool retryable;
 
   @override
-  String toString() => 'RuntimeClientException($code): $message';
+  String toString() =>
+      'RuntimeClientException($code${protocolCode != null ? '/$protocolCode' : ''}): $message';
 }
 
 abstract class HaloRuntimeClient {
@@ -24,6 +32,9 @@ abstract class HaloRuntimeClient {
   Future<SystemSnapshotModel> fetchSnapshot();
   Future<List<AudioSampleModel>> fetchAudioSamples();
   Future<DeviceStatusModel> connectDevice({String? endpoint});
+  Future<DeviceStatusModel> reconnectDevice({String? endpoint});
+  Future<Map<String, dynamic>> heartbeatDevice();
+  Future<DeviceStatusModel> refreshDeviceTelemetry();
   Future<DeviceStatusModel> disconnectDevice();
   Future<PrivacyStatusModel> updatePermissions(Map<String, bool> permissions);
   Future<DeletionReceiptModel> purgePrivacyData();
@@ -84,6 +95,8 @@ class HttpHaloRuntimeClient implements HaloRuntimeClient {
         throw RuntimeClientException(
           (detail['error_code'] as String?) ?? 'HTTP_${resp.statusCode}',
           (detail['message'] as String?) ?? resp.body,
+          protocolCode: (detail['protocol_code'] as num?)?.toInt(),
+          retryable: (detail['retryable'] as bool?) ?? false,
         );
       }
       throw RuntimeClientException(
@@ -104,6 +117,7 @@ class HttpHaloRuntimeClient implements HaloRuntimeClient {
       throw const RuntimeClientException(
         'CLIENT_TIMEOUT',
         'Companion runtime request timed out.',
+        retryable: true,
       );
     } on RuntimeClientException {
       rethrow;
@@ -111,6 +125,7 @@ class HttpHaloRuntimeClient implements HaloRuntimeClient {
       throw RuntimeClientException(
         'NETWORK_ERROR',
         'Unable to reach companion runtime at $_baseUrl: $exc',
+        retryable: true,
       );
     }
   }
@@ -139,6 +154,29 @@ class HttpHaloRuntimeClient implements HaloRuntimeClient {
         body: jsonEncode({'endpoint': endpoint}),
       ),
     );
+    return DeviceStatusModel.fromJson(data);
+  }
+
+  @override
+  Future<DeviceStatusModel> reconnectDevice({String? endpoint}) async {
+    final data = await _send(
+      () => _http.post(
+        _uri('/api/device/reconnect'),
+        headers: const {'Content-Type': 'application/json'},
+        body: jsonEncode({'endpoint': endpoint}),
+      ),
+    );
+    return DeviceStatusModel.fromJson(data);
+  }
+
+  @override
+  Future<Map<String, dynamic>> heartbeatDevice() async {
+    return _send(() => _http.post(_uri('/api/device/heartbeat')));
+  }
+
+  @override
+  Future<DeviceStatusModel> refreshDeviceTelemetry() async {
+    final data = await _send(() => _http.get(_uri('/api/device/telemetry')));
     return DeviceStatusModel.fromJson(data);
   }
 

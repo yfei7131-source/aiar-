@@ -1,114 +1,71 @@
-# ZYD HALO SW-01｜手机 APP 与 AI 最小功能闭环
+# ZYD HALO SW-02｜APP 与 AI 闭环升级版（INT-02-CR01-R5-R6-R3）
 
-- **独立成果目录**：`software/app/`
-- **交付分支**：`agent/sw-01`（候选 PR，不直接合并 `main`）
-- **基线提交**：`aiar-` `main` @ `1474a0d8cefc4644b0863ddca523eb2dde71a8f3`
-- **协议依赖（唯一维护者 Agent 2 / FW-01）**：
-  - 分支：`agent/fw-01`
-  - Commit：`d1ba1449fa435f36ee101dd908352f36471622d5`（协议首次引入 `17ef1b41818a57d1440b8a3f7b60c5cddb3b4615`，字节级一致）
-  - 协议：`interfaces/device_protocol/DEVICE_PROTOCOL.json`（`zyd.halo.device_protocol` v`1.0.0`，`a0-candidate`）
-  - 校验清单与 SHA-256 见 [PROTOCOL_DEPENDENCY.json](PROTOCOL_DEPENDENCY.json)。本目录不修改、不另建独立设备协议。
+- **执行窗口 / 独立分支**：`03_SW` · `agent/sw-02`（候选 PR，禁止自动合并 `main`）
+- **独立成果目录**：`software/app/`（不复制 FW 源码，不触碰正式硬件或独立光学仓库）
+- **基线与锚点**（机读清单见 [BASELINE_AND_DEPENDENCIES.json](BASELINE_AND_DEPENDENCIES.json)）：
+  - 管理锚点：`aiar-` `main` @ `f5246ac7ec02c99c6141a1f518358347410feaa0`
+  - 继承基线：`agent/sw-01` @ `d53a5c2cc24e29cb75b2716b903b74355d57b23a`（PR #5）
+  - 协议依赖（唯一维护者 `02_FW`）：`agent/fw-01` @ `d1ba1449fa435f36ee101dd908352f36471622d5`（`zyd.halo.device_protocol` v`1.0.0`，SHA-256 `0349897f...`，支持向后兼容 `1.0.0..1.9.0` 协商；**未经 02 确认未新增任何私有字段**）
 
 ---
 
-## 1. 技术栈与 Windows 本地可验证范围
+## 1. SW-02 相对 SW-01 的核心增量升级
 
-| 层级 | 技术栈 | 选型依据 | Windows 本地可验证范围 |
-|---|---|---|---|
-| **双平台手机 APP** | **Flutter 3.47 / Dart 3.13** (`software/app/mobile/`) | 单一代码库同时面向 iOS 与 Android，具备类型安全状态管理与组件测试 | `flutter analyze`、`flutter test`、Flutter Web 本地运行、Android arm64 debug APK 构建与签名核验 |
-| **本地伴侣运行时与 AI/音频适配层** | **Python 3.14 + FastAPI + Uvicorn + httpx** (`software/app/runtime/`) | API 密钥隔离在本地环境变量中（绝不打包进 APK 或提交 Git），直接对接 Agent 2 模拟眼镜 TCP/HTTP 通道并托管 Web UI | 完整单元测试、Agent 2 模拟眼镜真实进程 E2E 闭环、12 项共享协议向量验证、真实模型凭据/阻塞检查 |
-
-> **严格边界声明**：Windows 主机测试、Flutter Web 运行与 Android APK 构建**不等同于** Android 模拟器实跑、iOS 真机运行或 A0 实体眼镜 BLE 联调通过。不虚构 iOS 后台保活、系统级远程控制、BLE 吞吐量或真机兼容性。
-
----
-
-## 2. 已实现核心闭环与模块结构
-
-```text
-software/app/
-  PROTOCOL_DEPENDENCY.json      # Agent 2 协议 commit/版本/SHA-256 依赖声明
-  .env.example                  # 本地环境变量模板（不含任何真实密钥）
-  start_app.ps1                 # 一键启动伴侣运行时（可选 -WithSimulator 联动 Agent 2 模拟器）
-  runtime/
-    config.py                   # 环境变量配置与凭据存在性检查（绝不记录密钥值）
-    privacy.py                  # 显式权限管理、默认零落盘临时内存存储、一键删除与回执
-    audio.py                    # 16kHz 16-bit PCM WAV 样本生成/校验、ASR 适配接口、TTS WAV 输出接口
-    ai_adapter.py               # 可替换 AI 模型适配层（mock_deterministic / gemini / openai_compatible）
-    protocol_port.py            # 应用内部协议无关设备端口抽象
-    protocol_fw01.py            # 对接 Agent 2 v1.0.0 协议的 TCP NDJSON + HTTP 客户端适配器
-    extensions.py               # 预留的 6 项扩展接口契约（仅返回 RESERVED_NOT_IMPLEMENTED）
-    orchestrator.py             # 完整 AI 交互状态机、超时/取消/错误处理与临时音频自动清理
-    server.py / cli.py          # Loopback HTTP + WebSocket API、Web UI 托管与 CLI 入口
-  mobile/                       # Flutter iOS / Android / Web 双平台 APP 源码与测试
-  tests/
-    test_unit_core.py           # 权限/隐私/WAV/ASR/TTS/AI适配器/预留接口单元测试
-    test_e2e_pipeline.py        # 对接 Agent 2 真实模拟眼镜的 E2E 测试 + 12 项共享协议向量
-    test_live_model.py          # 独立真实模型调用测试（无密钥严格返回 BLOCKED）
-    generate_evidence.py        # 自动化测试与证据导出脚本
-  evidence/                     # 实际运行日志与结构化验收证据
-```
-
-### 完整 AI 交互链路
-1. **模拟眼镜发起请求**：`GET /v1/discovery` → `ble_control` TCP NDJSON `hello` + HMAC-SHA256 `auth.challenge`/`auth.verify` → 读取四电池/温控状态 → 同步麦克风授权 → `POST /v1/sim/button {"action":"short_press"}` 触发 `event.button.pressed` → 遵循 BLE 带宽隔离规则开启 `opus_16k`（≤16kbps、单片 ≤512B）短语音控制流。
-2. **APP 接收与音频管线**：校验 16kHz PCM WAV 可复现音频样本（头部、RMS 能量、频域特征）→ `ASRAdapter` 转写文本（静音/损坏音频直接报错拦截）。
-3. **可替换 AI 模型调用与容错**：通过 `AIModelRegistry` 调用当前激活模型，强制 `asyncio.wait_for` 超时与取消控制；实时模式缺少环境变量密钥时明确返回 `BLOCKED`，绝不回退或伪造成功回答。
-4. **结果处理、语音输出与回传模拟设备**：生成精简文本（按 BLE ≤512 UTF-8 字节安全截断）并由 `LocalPcmTTSAdapter` 合成 16kHz PCM WAV 语音输出 → 通过 `ai.result.deliver` 回传 Agent 2 模拟眼镜 → 接收 `accepted: true`、`rendered_modality: "audio_tts"` 与异步 `event.ai.playback_done` 事件 → `finally` 块立即清零并释放临时输入音频缓冲。
-
-### 预留扩展接口（SW-01 不提前实现 G01–G12）
-在 Python 运行时（`runtime/extensions.py`）与 Flutter 端（`mobile/lib/services/reserved_interfaces.dart`）双端均预留以下 6 项类型化接口，调用统一返回 `RESERVED_NOT_IMPLEMENTED`：
-- 视觉识别 (`vision`) · 翻译 (`translation`) · 会议纪要 (`meeting_minutes`) · 记忆 (`memory`) · 导航 (`navigation`) · AR 显示 (`ar_display`)
+1. **协议向后兼容适配、流控与异常恢复（[protocol_fw01.py](runtime/protocol_fw01.py)）**：
+   - `1.0.0..1.9.0` 协商与未知可选字段忽略、大版本不匹配 (`1003`) 明确拒绝、完整错误码目录 (`0`, `1001`–`1604`) 映射与重试属性。
+   - **流控**：单并发交互锁与背压 (`1202 ERR_DEVICE_BUSY`)、BLE 控制包体 ≤2048B / 内联音频 ≤512B / 文本 ≤512 UTF-8 字节强校验、设备队列满 (`1204 ERR_QUEUE_FULL`) `interrupt` 优先级恢复。
+   - **异常恢复**：`session.heartbeat` 丢包计数（阈值 3）、按协议规范 `[500, 1000, 2000, 4000, 5000] ms` 退避重连、`1104 ERR_STALE_SESSION_EPOCH` 自动重握恢复、`voice.request.cancel` / `ai.result.cancel`。
+2. **四电池与 6 区温控完整状态展示（明确不可测/未知）**：
+   - [protocol_port.py](runtime/protocol_port.py) + [protocol_fw01.py](runtime/protocol_fw01.py) + Flutter「四电池/温控」页（[home_screen.dart](mobile/lib/ui/home_screen.dart)）完整呈现 `right_base` / `right_detachable` / `left_base` / `left_detachable`、`hw_prot_flags` 位解码 (`OV/UV/OC/SC/REV_BLOCK/WET_CUTOFF`)、热插拔 `BASE_ONLY_DERATED`、`3200 mV` 软件截止线与 6 区温控状态机。
+   - **严禁伪造读数**：未装入电池强制标为 `ABSENT_UNMEASURABLE`（`未装入/不可测`，不显示过期电压/SOC）；未映射或缺失读数标为 `UNKNOWN_UNMEASURABLE`；未冻结仿真数据显式标为 `SIMULATOR_TELEMETRY` 且注明 `HW-DEP-03` 待 `contracts/HARDWARE_INTERFACE.json`。
+3. **音频采集 → 授权 AI 调用 → 语音反馈端到端与凭据脱敏**：
+   - 新增原始 WAV 上传入口 `POST /api/audio/upload` 与内存临时语音反馈接口 `GET /api/audio/playback/{request_id}`（`Cache-Control: no-store`，`DELETE /api/privacy/purge` 后立即 404）。
+   - 新增全链路日志与错误脱敏模块 [security.py](runtime/security.py)，自动屏蔽 `Bearer`、`AIza...`、`sk-...`、`token`、`passphrase`、`proof_hmac`、`shared_secret`；未配置授权 API Key 时真实云端模型调用严格返回 `BLOCKED` 且零外呼，绝不触发未授权付费服务。
+4. **双平台原生通道对称性与 iOS 单次增量静态检查**：
+   - 建立 Dart（[native_platform_channel.dart](mobile/lib/services/native_platform_channel.dart)）、Android（[MainActivity.kt](mobile/android/app/src/main/kotlin/com/zydhalo/zyd_halo_app/MainActivity.kt)）、iOS（[AppDelegate.swift](mobile/ios/Runner/AppDelegate.swift)）四方法对称通道 `com.zydhalo.zyd_halo_app/device_bridge`，诚实声明 `native_ble_implemented=false`、`background_execution_supported=false`。
+   - 自动化静态检查 [check_ios_android_symmetry.py](tests/check_ios_android_symmetry.py) 校验 `Info.plist` 权限、无虚构 `UIBackgroundModes` 及三端方法 100% 对称。
 
 ---
 
-## 3. 安全与隐私约束
-
-- **密钥管理**：`GEMINI_API_KEY` / `OPENAI_API_KEY` 仅从本地环境变量或未跟踪的 `.env` 读取，严禁提交至 GitHub。
-- **默认零落盘**：音频、图像与个人交互记录默认仅存内存临时缓冲区（`disk_persistence_enabled = false`），每次请求结束后立即擦除原始输入音频缓冲。
-- **显式授权与删除**：`device_link`、`microphone`、`audio_upload`、`cloud_ai` 默认全为关闭；`camera_reserved` / `location_reserved` 在 SW-01 禁止启用；调用 `DELETE /api/privacy/purge` 或 UI 删除按钮即刻清空内存记录与缓冲并返回 `DeletionReceipt`。
-
----
-
-## 4. 快速启动与自动化测试
+## 2. 运行与可复现验证指南
 
 ```powershell
-# 1. 启动 Agent 2 模拟眼镜 + SW-01 伴侣运行时（若已构建 Flutter Web，访问 http://127.0.0.1:8780/）
+# 1. 启动 Agent 2 模拟眼镜 + SW-02 伴侣运行时（Web UI: http://127.0.0.1:8780/）
 cd software\app
 .\start_app.ps1 -WithSimulator
 
-# 2. 运行 Python 单元测试 + Agent 2 模拟设备 E2E（含 12 项共享向量）+ 真实模型检查
-python -m unittest tests.test_unit_core tests.test_e2e_pipeline tests.test_live_model -v
+# 2. 一键执行 SW-02 Python 单元测试 + Agent 2 v1.0.0 12项向量回归 + SW-02 E2E + 真实模型阻塞检查 + iOS 静态对称检查
+python tests\generate_evidence.py
 
-# 3. 单独运行真实模型连通性检查（未设置 API 密钥时退出码为 2 且状态为 BLOCKED）
+# 3. 独立检查真实云端模型连通性（无授权 Key 返回退出码 2 且状态 BLOCKED，零网络外呼）
 python -m runtime.cli live-check --provider gemini
 
-# 4. 运行 Flutter 静态检查、单元测试与构建（Windows 中文路径请通过 ASCII junction 执行）
+# 4. Flutter 静态检查、测试与构建（Windows 中文路径请通过 ASCII junction 执行）
 cd software\app\mobile
 flutter analyze
 flutter test
-flutter build web
+flutter build web --no-wasm-dry-run
 flutter build apk --debug --target-platform android-arm64
 ```
 
 ---
 
-## 5. 验收与分平台验证记录
+## 3. 验证结果（PASS / FAIL / BLOCKED / NOT_RUN）
+
+详见 [evidence/verification_summary.json](evidence/verification_summary.json) 与 [FUNCTIONAL_GAP_MATRIX.md](FUNCTIONAL_GAP_MATRIX.md)：
 
 | 验证项 | 状态 | 实际证据 |
 |---|---|---|
-| Python 核心单元测试（权限/隐私/WAV/ASR/TTS/AI/6项预留接口） | **PASS** (6/6) | [evidence/python_tests.txt](evidence/python_tests.txt) |
-| Agent 2 共享协议测试向量（`TV-01`–`TV-12`，commit `d1ba144`） | **PASS** (12/12) | [evidence/python_tests.txt](evidence/python_tests.txt) |
-| Agent 2 模拟眼镜 E2E（连接/正常闭环/断连重连/失败/模型超时/清理） | **PASS** (5/5) | [evidence/e2e_agent2_trace.json](evidence/e2e_agent2_trace.json) |
+| Python 单元（隐私/日志脱敏/四电池不可测/WAV/ASR/TTS/AI/6项预留接口） | **PASS** (9/9) | [evidence/sw02_python_tests.txt](evidence/sw02_python_tests.txt) |
+| Agent 2 v1.0.0 共享协议向量回归 (`TV-01`–`TV-12`, commit `d1ba144`) | **PASS** (12/12) | [evidence/sw02_python_tests.txt](evidence/sw02_python_tests.txt) |
+| Agent 2 模拟眼镜 SW-02 E2E（四电池热插拔/温控湿态故障/流控背压/退避重连/1104恢复/WAV上传回放/清理） | **PASS** (7/7) | [evidence/sw02_e2e_trace.json](evidence/sw02_e2e_trace.json) |
 | 真实进程联调冒烟（Flutter Web UI + FastAPI Runtime + Agent 2 模拟器） | **PASS** | [evidence/live_launch_smoke.json](evidence/live_launch_smoke.json) |
-| Flutter 静态分析 & Widget/Controller 测试 | **PASS** (0 issues, 4/4 tests) | [evidence/flutter_analyze.txt](evidence/flutter_analyze.txt), [evidence/flutter_test.txt](evidence/flutter_test.txt) |
+| Flutter 静态分析 & Controller/Widget 单元测试 | **PASS** (0 issues, 5/5) | [evidence/flutter_analyze.txt](evidence/flutter_analyze.txt), [evidence/flutter_test.txt](evidence/flutter_test.txt) |
 | Flutter Web 编译 | **PASS** | [evidence/flutter_build_web.txt](evidence/flutter_build_web.txt) |
-| Android arm64 Debug APK 构建与签名核验（仅构建，未安装运行） | **PASS（仅构建）** (`77,421,913B`, v2 签名通过, `minSdk 24 / targetSdk 36 / arm64-v8a`) | [evidence/flutter_build_apk.txt](evidence/flutter_build_apk.txt), [evidence/apk_badging.txt](evidence/apk_badging.txt), [evidence/apk_signature.txt](evidence/apk_signature.txt) |
-| 独立真实 AI 模型调用测试（Gemini / OpenAI-compatible） | **BLOCKED**（未配置 API 密钥，无伪造响应） | [evidence/live_model_report.json](evidence/live_model_report.json) |
-| Android 模拟器运行测试 | **BLOCKED**（本机未安装 Android Emulator，`adb devices` 为空） | [evidence/verification_summary.json](evidence/verification_summary.json) |
-| iOS 真机构建与实测 | **BLOCKED**（Windows 主机无法运行 Xcode/签名；保留 `mobile/ios/` 工程） | [evidence/verification_summary.json](evidence/verification_summary.json) |
-| A0 实体眼镜 BLE / 音频 / 硬件联调 | **BLOCKED**（A0 硬件尚未冻结及流片） | [evidence/verification_summary.json](evidence/verification_summary.json) |
-
-## 6. 剩余阻塞项
-
-1. **真实云端模型 API 凭据缺失**：本地环境未设置 `GEMINI_API_KEY` / `OPENAI_API_KEY`，真实模型调用当前为 `BLOCKED`；配置环境变量后执行 `python -m runtime.cli live-check --provider gemini` 即可直接解阻。
-2. **移动端真机与模拟器运行**：本机缺少 Android 模拟器与连接真机，且 Windows 无法编译签名 iOS 应用；需在带模拟器/真机及 macOS/Xcode 环境中分别完成运行验收。
-3. **A0 实体眼镜硬件与 BLE 真机链路**：待硬件冻结与 A0 样机就绪后，实现 `DeviceProtocolPort` 的原生 BLE GATT（`8f13a001-...`）与按需 Wi-Fi 媒体传输绑定。
+| Android arm64 Debug APK 构建与 v2 签名核验（仅构建） | **PASS（仅构建）** (`77,443,637B`, `versionName=0.2.0/code=2`, v2 签名通过, SHA-256 `e3a30256...`) | [evidence/flutter_build_apk.txt](evidence/flutter_build_apk.txt), [evidence/apk_badging.txt](evidence/apk_badging.txt), [evidence/apk_signature.txt](evidence/apk_signature.txt) |
+| iOS 增量静态检查（`flutter analyze` + `Info.plist` + 三端通道对称性） | **PASS（仅静态）** | [evidence/ios_static_symmetry_check.json](evidence/ios_static_symmetry_check.json) |
+| 独立真实云端 AI 模型调用（Gemini / OpenAI-compatible） | **BLOCKED**（未配置授权 API Key，脱敏无外呼无伪造） | [evidence/live_model_report.json](evidence/live_model_report.json) |
+| Android 实体手机 & 模拟器运行测试 | **BLOCKED**（`adb devices` 为空且无模拟器） | [evidence/adb_devices.txt](evidence/adb_devices.txt) |
+| iOS 原生 Xcode 构建、签名与真机运行 | **BLOCKED**（Windows 主机无 macOS/Xcode 环境） | [evidence/ios_static_symmetry_check.json](evidence/ios_static_symmetry_check.json) |
+| A0 实体眼镜 BLE / 硬件实测 | **BLOCKED**（A0 硬件未冻结且无实板） | [evidence/verification_summary.json](evidence/verification_summary.json) |
+| `00_SYS` 新硬件接口 / `02_FW` 新 v1.x 协议候选 / FINAL 回归 | **NOT_RUN** (`WAIT_HARDWARE_INTERFACE`, `WAIT_FW02_PROTOCOL_CANDIDATE`, `WAIT_FINAL_REGRESSION`) | [BASELINE_AND_DEPENDENCIES.json](BASELINE_AND_DEPENDENCIES.json) |
