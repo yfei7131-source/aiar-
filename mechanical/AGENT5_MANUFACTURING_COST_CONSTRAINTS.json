@@ -1,18 +1,24 @@
 {
-  "schema_version": "ZYD_HALO_AGENT5_DFM_COST_CONSTRAINTS_v2.0",
-  "source_module": "04_ME (ME-02 Fine Joint Mechanical Assembly, branch agent/me-02)",
+  "schema_version": "ZYD_HALO_AGENT5_DFM_COST_CONSTRAINTS_v2.1_IC01",
+  "source_module": "04_ME (ME-02 IC01 Fine Joint Mechanical Assembly, branch agent/me-02)",
   "target_consumer": "05_SCM (Supply Chain, Cost & Procurement) & 00 (Master Hardware)",
   "scm01_reference_commit": "0bb61a0365580cce815f883fd13f7c383b189379",
+  "scm02_reference_commit": "b3b7db673194c0f3acb5855d1b7849763aeb7f9c",
+  "master00_eco_staging_commit": "79af0b682544151acf443e313ee51a359d41c285",
   "governance_status": "CANDIDATE / NOT FROZEN / NO_PROCUREMENT / ZERO_FABRICATED_QUOTES",
   "a0_zero_tooling_strategy": {
     "mold_nre_cny": 0.0,
-    "agent5_scm01_alignment": "Synced with origin/agent/scm-01 (0bb61a0): REJECTED MECH-06 (5-axis CNC POM/PA6 cost/mass) and MECH-07 (Al 6061 RF/mass); ADOPTED MECH-05 (Hybrid JLC Black SLA Front Frame + 3201PA-F SLS Temples w/ local 15mm U1 slot fixture-ream = 120 CNY/2 sets), MECH-03 (dry-fit SLA), MECH-08 (SLA dock), MECH-09 (insulated APG + Ti hinge), MECH-10 (PC lenses), and MECH-11 (2x4 1.27mm off-the-shelf pogo + N52 magnets inside 3DP carrier = 50 CNY, zero mold NRE!).",
-    "bom_height_guard_sync_with_scm01": {
-      "APPROVED_DROPIN_U5_05B": "onsemi NTS2101PT1G (SC70-3, 2.00x2.10x0.95mm) replaces NRND DMP2160UW-7 with zero mechanical height impact.",
-      "APPROVED_ALT_U5_05A": "MCP6566T-E/LT or TLV7041IDCKR (SC70-5, 1.00mm) open-drain UVLO comparator fits within 1.05mm F.Cu / 1.50mm B.Cu budget.",
-      "UPDATED_R6R2_U5_05H": "GRM0335C1E472JE01 (0201 C0G/NP0) 0.33mm max height verified PASS in ME-02.",
-      "REJECTED_CAND_23_WARN": "KEMET T520A107 (1.80mm Case A) REJECTED — violates PCB1 F.Cu 1.05mm hard cap by +0.75mm; MUST stay <=1.05mm Case I (T527I107).",
-      "REJECTED_CAND_24_WARN": "DMP2035U-7 (1.10mm SOT-23) REJECTED — violates Q_REV 0.95mm cap."
+    "agent5_scm01_alignment": "Synced with origin/agent/scm-01 (0bb61a0) & origin/agent/scm-02 (b3b7db67): REJECTED MECH-06 and MECH-07; ADOPTED MECH-05 (Hybrid JLC Black SLA Front + 3201PA-F SLS Temples w/ local 15mm U1 ream = 120 CNY/2 sets), MECH-03, MECH-08, MECH-09, MECH-10, and MECH-11 (2x4 1.27mm pogo + N52 in 3DP carrier = 50 CNY, zero mold NRE). ME FORMALLY APPROVES SCM-02 default 6L standard through-hole (0.20/0.40mm via, 0.80mm thick) AND SCM-02 U5-29-SPLIT (PCB3 4L 0.80mm ENIG saving ~300-350 CNY with zero mechanical impact).",
+    "bom_height_guard_sync_with_scm02": {
+      "WITHDRAWN_U5_05B_NTS2101PT1G": "CRITICAL SCM-02 (b3b7db67) CORRECTION: NTS2101PT1G is V(BR)DSS=-8.0V (NOT -20V). WITHDRAWN pending 00 transient check; recommend -20V SC70-3 (<=0.95mm in Z2) or -20V DFN1006/DFN1616 (<=0.60mm anywhere, also clearing PCB1_Z3 TAIL_FPC corridor!).",
+      "APPROVED_U5_05A": "MCP6566T-E/LT (SC70-5, 1.00mm) verified in 79af0b68.",
+      "APPROVED_U5_05J_36PART": "MMDT3946V-TP / SCM-02 abundant alt NST3906DXV6T1G (SOT-563, 0.55mm) — 0 collisions after ME-02 shifted TAIL_FPC_10P_R to X=[67.70, 67.85].",
+      "APPROVED_U5_05K_36PART": "ROHM RB521CM-30T2R (DIODE_SOD923_VMN2M, 1.00x0.60x0.40mm) — 0 collisions.",
+      "APPROVED_U5_20_ECO05": "OT201640MJBA4SL true 2016 crystal (2.00x1.60x0.55mm).",
+      "UPDATED_R6R2_R3_0201": "GRM0335C1E472JE01 / GRM0335C1H101JA01D / RC0201 (<=0.33mm) verified across +24 added 0201s; total 36-part mass delta = +0.0312g.",
+      "L_QR_FPC_8P_MASS_RECONCILIATION": "Bare PI+Cu flex CAD volume = 0.077g; SCM-02 0.25g estimate covers FR4 stiffeners + EMI/adhesive + solder tabs (conservative; already absorbed within +8% margin).",
+      "REJECTED_CAND_23_WARN": "KEMET T520A107 (1.80mm Case A) REJECTED — MUST stay <=1.05mm Case I (T527I107).",
+      "REJECTED_CAND_24_WARN": "DMP2045U-7 & DMP2035U-7 (1.10mm SOT-23) REJECTED — violates Q_REV <=0.95mm (Z2) / <=0.65mm (Z3 under FPC)."
     },
     "objective": "Eliminate all injection-mold tooling for A0 prototypes while solving G34/G19 PA12 +/-0.30mm tolerance interference on 7.80mm PCB1 within A0 QTY=1 cash <=3000 CNY (target 2000 CNY).",
     "recommended_hybrid_process_route": {

@@ -774,9 +774,10 @@ def build_offboard_temple_internals():
     parts["BAT_L_BASE_GRP220550_INTERIM"] = bat_lb
 
     # TAIL_FPC_10P: Stepped static flex from J_TAIL_1 (X_pcb1=29.5 -> Y=-46.5) passing between SPK_R (67.50) & PCB1 B.Cu (68.55)
-    # at X=[67.95, 68.10] (Y=-61.0..-48.8), then stepping inboard to X=[65.60, 65.75] beside BAT_R_BASE (Y=-82.0..-61.15)!
-    tail_seg1 = Part.makeBox(0.15, 12.10, 3.20, Vector(67.95, -61.10, -1.60))
-    tail_step = Part.makeBox(2.50, 0.15, 3.20, Vector(65.60, -61.25, -1.60))
+    # IC01 mechanical-first relief: shifted inboard to X=[67.70, 67.85] (+0.20mm clear of SPK_R; 0.70mm B.Cu headroom clearing 0.55mm Q_OFF_RR/RB!),
+    # then stepping inboard at Y=-61.25 to X=[65.60, 65.75] beside BAT_R_BASE (Y=-82.25..-61.15)!
+    tail_seg1 = Part.makeBox(0.15, 12.10, 3.20, Vector(67.70, -61.10, -1.60))
+    tail_step = Part.makeBox(2.25, 0.15, 3.20, Vector(65.60, -61.25, -1.60))
     tail_seg2 = Part.makeBox(0.15, 21.00, 3.20, Vector(65.60, -82.25, -1.60))
     parts["TAIL_FPC_10P_R"] = tail_seg1.fuse(tail_step).fuse(tail_seg2)
 
@@ -789,21 +790,21 @@ def build_offboard_temple_internals():
 
 
 def build_pcb_substrates():
-    """Build exact 6L 0.80mm PCB1, PCB2, PCB3 substrates (incl. PCB3 USB-C mid-mount U-slot & edge datum notches!)."""
-    # PCB1: 42.0 x 7.80 x 0.80mm at X=[68.55, 69.35], Y=[-59.00, -17.00], Z=[-3.90, +3.90]
+    """Build exact 6L 0.80mm PCB1, PCB2, PCB3 substrates (incl. PCB3 USB-C mid-mount U-slot & zero-conflict IC01 datum notches!)."""
+    # PCB1: 42.0 x 7.80 x 0.80mm at X=[68.55, 69.35], Y=[-59.00, -17.00], Z=[-3.90, +3.90]; DN_PCB1_1 @ x_pcb=25.50 (Y=-42.50)
     pcb1 = Part.makeBox(0.80, 42.00, 7.80, Vector(68.55, -59.00, -3.90))
-    pcb1 = pcb1.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(68.35, -37.10, 3.45)))
+    pcb1 = pcb1.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(68.35, -43.10, 3.45)))
 
-    # PCB2: 30.0 x 7.40 x 0.80mm at X=[-69.20, -68.40], Y=[-47.00, -17.00], Z=[-3.70, +3.70]
+    # PCB2: 30.0 x 7.40 x 0.80mm at X=[-69.20, -68.40], Y=[-47.00, -17.00], Z=[-3.70, +3.70]; DN_PCB2_1 @ x_pcb=12.00 (Y=-29.00)
     pcb2 = Part.makeBox(0.80, 30.00, 7.40, Vector(-69.20, -47.00, -3.70))
-    pcb2 = pcb2.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(-69.40, -32.60, 3.25)))
+    pcb2 = pcb2.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(-69.40, -29.60, 3.25)))
 
-    # PCB3: 17.0 x 7.40 x 0.80mm at X=[67.60, 68.40], Y=[-98.00, -81.00], Z=[-3.70, +3.70]
+    # PCB3: 17.0 x 7.40 x 0.80mm at X=[67.60, 68.40], Y=[-98.00, -81.00], Z=[-3.70, +3.70]; DN_PCB3_1 @ x_pcb=3.50 (Y=-84.50)
     pcb3 = Part.makeBox(0.80, 17.00, 7.40, Vector(67.60, -98.00, -3.70))
     # Mandatory GCT USB4110-GF-A mid-mount U-slot (x_pcb=[4.80, 13.90] -> Y=[-94.90, -85.80], bottom depth 4.65mm)
     usbc_slot = Part.makeBox(1.2, 9.10, 4.65, Vector(67.40, -94.90, -3.70))
     pcb3 = pcb3.cut(usbc_slot)
-    pcb3 = pcb3.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(67.40, -85.40, 3.25)))
+    pcb3 = pcb3.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(67.40, -85.10, 3.25)))
 
     return {
         "PCB1_Right_Main_6L_0p8mm": pcb1,
