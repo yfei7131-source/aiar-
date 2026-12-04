@@ -184,6 +184,40 @@ class HaloAppOrchestrator:
         await self._emit("device_status", snapshot.to_dict())
         return snapshot.to_dict()
 
+    async def get_dfu_capabilities(self) -> Dict[str, Any]:
+        caps = await self.protocol.get_dfu_capabilities()
+        return caps.to_dict()
+
+    async def get_dfu_status(self) -> Dict[str, Any]:
+        st = await self.protocol.get_dfu_status()
+        return st.to_dict()
+
+    async def run_dfu_stage(
+        self,
+        *,
+        image_bytes: bytes,
+        target_version: str,
+        transport: str = "wifi_media",
+        chunk_size: int = 16384,
+        min_battery_soc_pct: int = 30,
+        confirm_rollback: bool = True,
+        expected_sha256_override: Optional[str] = None,
+        inject_out_of_order: bool = False,
+    ) -> Dict[str, Any]:
+        self.privacy.require([PermissionScope.DEVICE_LINK])
+        res = await self.protocol.run_dfu_stage(
+            image_bytes=image_bytes,
+            target_version=target_version,
+            transport=transport,
+            chunk_size=chunk_size,
+            min_battery_soc_pct=min_battery_soc_pct,
+            confirm_rollback=confirm_rollback,
+            expected_sha256_override=expected_sha256_override,
+            inject_out_of_order=inject_out_of_order,
+        )
+        await self._emit("dfu_stage_result", res)
+        return res
+
     async def disconnect_device(self) -> Dict[str, Any]:
         snapshot = await self.protocol.disconnect()
         await self._emit("device_status", snapshot.to_dict())
@@ -689,7 +723,7 @@ class HaloAppOrchestrator:
 
     def system_snapshot(self) -> Dict[str, Any]:
         return {
-            "app_version": "0.2.0-sw02",
+            "app_version": "0.2.1-sw02-ic01",
             "stage": self.current_stage.value,
             "device": self.protocol.status().to_dict(),
             "models": self.models.list_providers(),

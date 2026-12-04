@@ -28,6 +28,7 @@ class HaloAppController extends ChangeNotifier {
   InteractionTraceModel? lastTrace;
   Map<String, dynamic>? lastHeartbeat;
   Map<String, dynamic>? lastLiveCheck;
+  Map<String, dynamic>? lastDfuStage;
   Map<String, dynamic>? lastExtensionStubReply;
   DeletionReceiptModel? lastDeletionReceipt;
 
@@ -141,6 +142,24 @@ class HaloAppController extends ChangeNotifier {
     try {
       await client.refreshDeviceTelemetry();
       bannerNotice = '已刷新四电池与温控状态';
+      await refreshSnapshot();
+    } on RuntimeClientException catch (exc) {
+      bannerError = _formatClientError(exc);
+      notifyListeners();
+    }
+  }
+
+  Future<void> runSimulatedDfuCheck({String transport = 'wifi_media'}) async {
+    bannerError = null;
+    bannerNotice = null;
+    notifyListeners();
+    try {
+      final res = await client.runSimulatedDfuStage(transport: transport);
+      lastDfuStage = res;
+      final verifiedUsbc = res['usbc_physical_transport_verified'] == true;
+      bannerNotice =
+          'DFU 模拟闭环: ${res['status']} · transport=$transport · '
+          'USB-C物理=${verifiedUsbc ? '已验证' : '未验证'}';
       await refreshSnapshot();
     } on RuntimeClientException catch (exc) {
       bannerError = _formatClientError(exc);

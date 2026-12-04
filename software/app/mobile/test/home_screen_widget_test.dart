@@ -23,6 +23,14 @@ void main() {
       await tester.tap(find.text('连接模拟眼镜'));
       await tester.pumpAndSettle();
       expect(find.textContaining('CONNECTED'), findsOneWidget);
+      expect(find.textContaining('DFU(v1.1.0)'), findsOneWidget);
+      expect(find.textContaining('未验证(NOT_FROZEN)'), findsOneWidget);
+      expect(find.textContaining('2012'), findsOneWidget);
+
+      // Run simulated DFU check button
+      await tester.tap(find.text('DFU 模拟自检'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('DFU 模拟闭环: OK'), findsOneWidget);
 
       // Run AI interaction loop
       final runButton = find.text('模拟眼镜发起AI请求');

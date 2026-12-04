@@ -26,7 +26,7 @@ from .audio import MAX_AUDIO_BYTES, list_reproducible_samples
 from .config import RuntimeConfig
 from .orchestrator import HaloAppOrchestrator
 from .privacy import PermissionDeniedError
-from .protocol_fw01 import PROTOCOL_ERROR_CATALOG
+from .protocol_fw01 import FAULT_CODE_REGISTRY, PROTOCOL_ERROR_CATALOG
 from .protocol_port import DeviceProtocolPort, DeviceTransportError
 from .security import sanitize_text
 
@@ -71,6 +71,17 @@ class ReservedExtensionBody(BaseModel):
     payload: Dict[str, Any] = Field(default_factory=dict)
 
 
+class DfuStageBody(BaseModel):
+    target_version: str = "0.2.1-fw02-sim"
+    transport: str = Field(default="wifi_media", pattern="^(wifi_media|usbc_maintenance)$")
+    image_b64: str = "AQIDBA=="
+    chunk_size: int = Field(default=16384, ge=1, le=16384)
+    min_battery_soc_pct: int = Field(default=30, ge=0, le=100)
+    confirm_rollback: bool = True
+    expected_sha256_override: Optional[str] = None
+    inject_out_of_order: bool = False
+
+
 def create_app(
     orchestrator: Optional[HaloAppOrchestrator] = None,
     protocol_port: Optional[DeviceProtocolPort] = None,
@@ -79,8 +90,8 @@ def create_app(
     orch = orchestrator or HaloAppOrchestrator(config=config, protocol_port=protocol_port)
 
     app = FastAPI(
-        title="ZYD HALO SW-02 Companion Runtime",
-        version="0.2.0-sw02",
+        title="ZYD HALO SW-02 IC01 Companion Runtime",
+        version="0.2.1-sw02-ic01",
         docs_url="/api/docs",
     )
 
@@ -102,9 +113,77 @@ def create_app(
     async def protocol_errors() -> Dict[str, Any]:
         return {
             "protocol_id": "zyd.halo.device_protocol",
-            "protocol_version": orch.protocol.status().protocol.protocol_version or "1.0.0",
+            "protocol_version": orch.protocol.status().protocol.protocol_version or "1.1.0",
+            "negotiated_version": orch.protocol.status().protocol.negotiated_version,
             "error_codes": {str(k): v for k, v in PROTOCOL_ERROR_CATALOG.items()},
+            "fault_code_registry": {str(k): v for k, v in FAULT_CODE_REGISTRY.items()},
         }
+
+    @app.get("/api/device/dfu/capabilities")
+    async def device_dfu_capabilities() -> Dict[str, Any]:
+        try:
+            return await orch.get_dfu_capabilities()
+        except DeviceTransportError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "error_code": exc.code,
+                    "protocol_code": exc.protocol_code,
+                    "retryable": exc.retryable,
+                    "message": sanitize_text(str(exc)),
+                },
+            )
+
+    @app.get("/api/device/dfu/status")
+    async def device_dfu_status() -> Dict[str, Any]:
+        try:
+            return await orch.get_dfu_status()
+        except DeviceTransportError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "error_code": exc.code,
+                    "protocol_code": exc.protocol_code,
+                    "retryable": exc.retryable,
+                    "message": sanitize_text(str(exc)),
+                },
+            )
+
+    @app.post("/api/device/dfu/stage")
+    async def device_dfu_stage(body: DfuStageBody) -> Dict[str, Any]:
+        try:
+            raw_img = base64.b64decode(body.image_b64, validate=True)
+        except Exception as exc:
+            raise HTTPException(
+                status_code=400,
+                detail={"error_code": "INVALID_IMAGE_BASE64", "message": str(exc)},
+            )
+        try:
+            return await orch.run_dfu_stage(
+                image_bytes=raw_img,
+                target_version=body.target_version,
+                transport=body.transport,
+                chunk_size=body.chunk_size,
+                min_battery_soc_pct=body.min_battery_soc_pct,
+                confirm_rollback=body.confirm_rollback,
+                expected_sha256_override=body.expected_sha256_override,
+                inject_out_of_order=body.inject_out_of_order,
+            )
+        except PermissionDeniedError as exc:
+            raise HTTPException(
+                status_code=403,
+                detail={"error_code": "PERMISSION_DENIED", "message": str(exc)},
+            )
+        except DeviceTransportError as exc:
+            raise HTTPException(
+                status_code=409 if exc.protocol_code in (1603, 1604, 1605) else 503,
+                detail={
+                    "error_code": exc.code,
+                    "protocol_code": exc.protocol_code,
+                    "retryable": exc.retryable,
+                    "message": sanitize_text(str(exc)),
+                },
+            )
 
     @app.get("/api/device/status")
     async def device_status() -> Dict[str, Any]:

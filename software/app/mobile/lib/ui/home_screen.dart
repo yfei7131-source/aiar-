@@ -252,14 +252,27 @@ class _DeviceAndLoopTab extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   '流控: 队列 ${fc.deviceQueueDepth}/${fc.deviceQueueCapacity} · '
+                  '音频流控=${fc.audioBackpressure}(credits=${fc.audioCreditsRemaining ?? '--'}) · '
                   '背压=${fc.backpressureEvents} · 重连=${fc.reconnectSuccesses}/${fc.reconnectAttempts} · '
                   'epoch恢复=${fc.staleEpochRecoveries}',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
-                if (device.activeFaults.isNotEmpty) ...[
+                if (device.dfuCapabilities != null || device.dfuStatus != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    'DFU(v1.1.0): 状态=${device.dfuStatus?.dfuState ?? 'IDLE'} · '
+                    '槽位=${device.dfuStatus?.activeSlot ?? device.dfuCapabilities?.activeSlot ?? '--'} · '
+                    '回滚=${device.dfuStatus?.rollbackArmed == true ? '已布防' : '未知'} · '
+                    'USB-C物理=${device.dfuCapabilities?.usbcPhysicalTransportVerified == true ? '已验证' : '未验证(NOT_FROZEN)'}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+                if (device.activeFaults.isNotEmpty ||
+                    device.activeFaultCodes.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Text(
-                    '活动故障: ${device.activeFaults.join(', ')}',
+                    '活动故障: ${device.activeFaults.isEmpty ? '--' : device.activeFaults.join(', ')}'
+                    '${device.activeFaultCodes.isNotEmpty ? ' · 故障码=${device.activeFaultCodes.join(',')}' : ''}',
                     style: const TextStyle(
                       color: Colors.redAccent,
                       fontWeight: FontWeight.w600,
@@ -289,6 +302,13 @@ class _DeviceAndLoopTab extends StatelessWidget {
                           : null,
                       icon: const Icon(Icons.favorite_outline),
                       label: const Text('心跳检测'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: device.isConnected
+                          ? () => controller.runSimulatedDfuCheck()
+                          : null,
+                      icon: const Icon(Icons.system_update_alt),
+                      label: const Text('DFU 模拟自检'),
                     ),
                     OutlinedButton.icon(
                       onPressed: device.isConnected
@@ -556,6 +576,12 @@ class _FourBatteryTelemetryTab extends StatelessWidget {
                     '放电优先级: ${bs.activeDischargePriority ?? '未知'} · '
                     '热插拔中: ${bs.hotswapInProgress == true ? '是' : '否'} · '
                     '硬件保护主导: ${bs.hwProtectionPrimary == true ? '是' : '未知'}',
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '遥测能力: ${bs.telemetryCapability ?? '未知'} · '
+                    'SOC来源: ${bs.socSource ?? '未知'} · '
+                    '未知通道掩码: 0x${bs.unknownChannelMask.toRadixString(16).toUpperCase().padLeft(4, '0')}',
                   ),
                   const SizedBox(height: 4),
                   Text(

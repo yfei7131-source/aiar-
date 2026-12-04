@@ -16,6 +16,10 @@ class BatteryCellModel {
     this.tempC,
     this.chemistryMaxMv,
     this.charging,
+    this.measurementState = 'unknown',
+    this.hwProtObservable,
+    this.chargerState,
+    this.faultCodes = const [],
   });
 
   final String slot;
@@ -30,6 +34,10 @@ class BatteryCellModel {
   final bool? charging;
   final int hwProtFlags;
   final List<String> hwProtLabels;
+  final String measurementState;
+  final bool? hwProtObservable;
+  final String? chargerState;
+  final List<int> faultCodes;
   final String note;
 
   bool get isUnmeasurable =>
@@ -53,6 +61,7 @@ class BatteryCellModel {
 
   factory BatteryCellModel.fromJson(Map<String, dynamic> json) {
     final rawLabels = (json['hw_prot_labels'] as List<dynamic>?) ?? const [];
+    final rawFaultCodes = (json['fault_codes'] as List<dynamic>?) ?? const [];
     return BatteryCellModel(
       slot: (json['slot'] as String?) ?? 'unknown',
       role: (json['role'] as String?) ?? 'unknown',
@@ -66,6 +75,10 @@ class BatteryCellModel {
       charging: json['charging'] as bool?,
       hwProtFlags: (json['hw_prot_flags'] as num?)?.toInt() ?? 0,
       hwProtLabels: rawLabels.map((e) => e.toString()).toList(growable: false),
+      measurementState: (json['measurement_state'] as String?) ?? 'unknown',
+      hwProtObservable: json['hw_prot_observable'] as bool?,
+      chargerState: json['charger_state'] as String?,
+      faultCodes: rawFaultCodes.map((e) => (e as num).toInt()).toList(growable: false),
       note: (json['note'] as String?) ?? '',
     );
   }
@@ -77,6 +90,9 @@ class FourBatterySystemModel {
     required this.unmeasurableNotes,
     this.hwProtectionPrimary,
     this.packProfile,
+    this.telemetryCapability,
+    this.unknownChannelMask = 0,
+    this.socSource,
     this.aggregateSocPct,
     this.vsysMv,
     this.swCutoffMv,
@@ -88,6 +104,9 @@ class FourBatterySystemModel {
 
   final bool? hwProtectionPrimary;
   final String? packProfile;
+  final String? telemetryCapability;
+  final int unknownChannelMask;
+  final String? socSource;
   final int? aggregateSocPct;
   final int? vsysMv;
   final int? swCutoffMv;
@@ -104,6 +123,9 @@ class FourBatterySystemModel {
     return FourBatterySystemModel(
       hwProtectionPrimary: json['hw_protection_primary'] as bool?,
       packProfile: json['pack_profile'] as String?,
+      telemetryCapability: json['telemetry_capability'] as String?,
+      unknownChannelMask: (json['unknown_channel_mask'] as num?)?.toInt() ?? 0,
+      socSource: json['soc_source'] as String?,
       aggregateSocPct: (json['aggregate_soc_pct'] as num?)?.toInt(),
       vsysMv: (json['vsys_mv'] as num?)?.toInt(),
       swCutoffMv: (json['sw_cutoff_mv'] as num?)?.toInt(),
@@ -115,6 +137,82 @@ class FourBatterySystemModel {
           .map((e) => BatteryCellModel.fromJson(e as Map<String, dynamic>))
           .toList(growable: false),
       unmeasurableNotes: rawNotes.map((e) => e.toString()).toList(growable: false),
+    );
+  }
+}
+
+class DfuCapabilitiesModel {
+  const DfuCapabilitiesModel({
+    this.dfuProtocolVersion = '1.1.0',
+    this.supportedTransports = const [],
+    this.usbcPhysicalTransportVerified = false,
+    this.activeSlot,
+    this.standbySlot,
+    this.hashAlgorithm = 'SHA-256',
+    this.rollbackSupported = true,
+    this.hardwareFrozen = false,
+  });
+
+  final String dfuProtocolVersion;
+  final List<String> supportedTransports;
+  final bool usbcPhysicalTransportVerified;
+  final String? activeSlot;
+  final String? standbySlot;
+  final String hashAlgorithm;
+  final bool rollbackSupported;
+  final bool hardwareFrozen;
+
+  factory DfuCapabilitiesModel.fromJson(Map<String, dynamic> json) {
+    final rawT = (json['supported_transports'] as List<dynamic>?) ?? const [];
+    return DfuCapabilitiesModel(
+      dfuProtocolVersion: (json['dfu_protocol_version'] as String?) ?? '1.1.0',
+      supportedTransports: rawT.map((e) => e.toString()).toList(growable: false),
+      usbcPhysicalTransportVerified:
+          (json['usbc_physical_transport_verified'] as bool?) ?? false,
+      activeSlot: json['active_slot'] as String?,
+      standbySlot: json['standby_slot'] as String?,
+      hashAlgorithm: (json['hash_algorithm'] as String?) ?? 'SHA-256',
+      rollbackSupported: (json['rollback_supported'] as bool?) ?? true,
+      hardwareFrozen: (json['hardware_frozen'] as bool?) ?? false,
+    );
+  }
+}
+
+class DfuStatusModel {
+  const DfuStatusModel({
+    this.dfuState = 'IDLE',
+    this.otaSessionId,
+    this.usbcPhysicalTransportVerified = false,
+    this.activeSlot,
+    this.targetSlot,
+    this.receivedBytes = 0,
+    this.expectedBytes = 0,
+    this.rollbackArmed = true,
+    this.lastErrorCode = 0,
+  });
+
+  final String dfuState;
+  final String? otaSessionId;
+  final bool usbcPhysicalTransportVerified;
+  final String? activeSlot;
+  final String? targetSlot;
+  final int receivedBytes;
+  final int expectedBytes;
+  final bool rollbackArmed;
+  final int lastErrorCode;
+
+  factory DfuStatusModel.fromJson(Map<String, dynamic> json) {
+    return DfuStatusModel(
+      dfuState: (json['dfu_state'] as String?) ?? 'IDLE',
+      otaSessionId: json['ota_session_id'] as String?,
+      usbcPhysicalTransportVerified:
+          (json['usbc_physical_transport_verified'] as bool?) ?? false,
+      activeSlot: json['active_slot'] as String?,
+      targetSlot: json['target_slot'] as String?,
+      receivedBytes: (json['received_bytes'] as num?)?.toInt() ?? 0,
+      expectedBytes: (json['expected_bytes'] as num?)?.toInt() ?? 0,
+      rollbackArmed: (json['rollback_armed'] as bool?) ?? true,
+      lastErrorCode: (json['last_error_code'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -156,6 +254,9 @@ class FlowControlMetricsModel {
     this.deviceQueueCapacity = 8,
     this.bleMaxEnvelopeBytes = 2048,
     this.bleMaxAudioKbps = 16,
+    this.audioBackpressure = 'none',
+    this.audioCreditsRemaining,
+    this.audioRxBufferPct,
     this.backpressureEvents = 0,
     this.reconnectAttempts = 0,
     this.reconnectSuccesses = 0,
@@ -170,6 +271,9 @@ class FlowControlMetricsModel {
   final int deviceQueueCapacity;
   final int bleMaxEnvelopeBytes;
   final int bleMaxAudioKbps;
+  final String audioBackpressure;
+  final int? audioCreditsRemaining;
+  final int? audioRxBufferPct;
   final int backpressureEvents;
   final int reconnectAttempts;
   final int reconnectSuccesses;
@@ -185,6 +289,9 @@ class FlowControlMetricsModel {
       deviceQueueCapacity: (json['device_queue_capacity'] as num?)?.toInt() ?? 8,
       bleMaxEnvelopeBytes: (json['ble_max_envelope_bytes'] as num?)?.toInt() ?? 2048,
       bleMaxAudioKbps: (json['ble_max_audio_kbps'] as num?)?.toInt() ?? 16,
+      audioBackpressure: (json['audio_backpressure'] as String?) ?? 'none',
+      audioCreditsRemaining: (json['audio_credits_remaining'] as num?)?.toInt(),
+      audioRxBufferPct: (json['audio_rx_buffer_pct'] as num?)?.toInt(),
       backpressureEvents: (json['backpressure_events'] as num?)?.toInt() ?? 0,
       reconnectAttempts: (json['reconnect_attempts'] as num?)?.toInt() ?? 0,
       reconnectSuccesses: (json['reconnect_successes'] as num?)?.toInt() ?? 0,
@@ -221,7 +328,7 @@ class ProtocolDependencyModel {
 
   factory ProtocolDependencyModel.fromJson(Map<String, dynamic> json) {
     return ProtocolDependencyModel(
-      sourceBranch: (json['source_branch'] as String?) ?? 'agent/fw-01',
+      sourceBranch: (json['source_branch'] as String?) ?? 'agent/fw-02',
       sourcePath:
           (json['source_path'] as String?) ??
           'interfaces/device_protocol/DEVICE_PROTOCOL.json',
@@ -251,9 +358,12 @@ class DeviceStatusModel {
     this.powerBudgetMw,
     this.privacyHwInterlockVerified,
     this.activeFaults = const [],
+    this.activeFaultCodes = const [],
     this.batteryPct,
     this.batterySystem,
     this.thermal,
+    this.dfuCapabilities,
+    this.dfuStatus,
     this.unmeasurableFields = const [],
     this.flowControl = const FlowControlMetricsModel(),
     this.sessionEpoch = 0,
@@ -277,9 +387,12 @@ class DeviceStatusModel {
   final int? powerBudgetMw;
   final bool? privacyHwInterlockVerified;
   final List<String> activeFaults;
+  final List<int> activeFaultCodes;
   final int? batteryPct;
   final FourBatterySystemModel? batterySystem;
   final ThermalTelemetryModel? thermal;
+  final DfuCapabilitiesModel? dfuCapabilities;
+  final DfuStatusModel? dfuStatus;
   final List<String> unmeasurableFields;
   final FlowControlMetricsModel flowControl;
   final int sessionEpoch;
@@ -296,8 +409,12 @@ class DeviceStatusModel {
   factory DeviceStatusModel.fromJson(Map<String, dynamic> json) {
     final rawBs = json['battery_system'] as Map<String, dynamic>?;
     final rawTh = json['thermal'] as Map<String, dynamic>?;
+    final rawDfuCaps = json['dfu_capabilities'] as Map<String, dynamic>?;
+    final rawDfuSt = json['dfu_status'] as Map<String, dynamic>?;
     final rawFc = json['flow_control'] as Map<String, dynamic>?;
     final rawFaults = (json['active_faults'] as List<dynamic>?) ?? const [];
+    final rawFaultCodes =
+        (json['active_fault_codes'] as List<dynamic>?) ?? const [];
     final rawUnmeas = (json['unmeasurable_fields'] as List<dynamic>?) ?? const [];
     return DeviceStatusModel(
       connectionState: (json['connection_state'] as String?) ?? 'DISCONNECTED',
@@ -312,9 +429,16 @@ class DeviceStatusModel {
       powerBudgetMw: (json['power_budget_mw'] as num?)?.toInt(),
       privacyHwInterlockVerified: json['privacy_hw_interlock_verified'] as bool?,
       activeFaults: rawFaults.map((e) => e.toString()).toList(growable: false),
+      activeFaultCodes: rawFaultCodes
+          .map((e) => (e as num).toInt())
+          .toList(growable: false),
       batteryPct: (json['battery_pct'] as num?)?.toInt(),
       batterySystem: rawBs != null ? FourBatterySystemModel.fromJson(rawBs) : null,
       thermal: rawTh != null ? ThermalTelemetryModel.fromJson(rawTh) : null,
+      dfuCapabilities: rawDfuCaps != null
+          ? DfuCapabilitiesModel.fromJson(rawDfuCaps)
+          : null,
+      dfuStatus: rawDfuSt != null ? DfuStatusModel.fromJson(rawDfuSt) : null,
       unmeasurableFields: rawUnmeas.map((e) => e.toString()).toList(growable: false),
       flowControl: rawFc != null
           ? FlowControlMetricsModel.fromJson(rawFc)

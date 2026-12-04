@@ -31,9 +31,13 @@ from runtime.privacy import (
     PrivacyAndPermissionManager,
 )
 from runtime.protocol_fw01 import (
+    FAULT_CODE_REGISTRY,
     PROTOCOL_ERROR_CATALOG,
+    decode_fault_codes,
     decode_hw_prot_flags,
     parse_device_telemetry,
+    parse_dfu_capabilities,
+    parse_dfu_status,
     truncate_utf8_bytes,
 )
 from runtime.protocol_port import CellObservabilityState
@@ -181,10 +185,146 @@ class FourBatteryAndProtocolTelemetryTests(unittest.TestCase):
         long_zh = "蓝牙控制通道单条消息严格受限于512字节。" * 30
         truncated = truncate_utf8_bytes(long_zh, 512)
         self.assertLessEqual(len(truncated.encode("utf-8")), 512)
-        self.assertIn(1003, PROTOCOL_ERROR_CATALOG)
-        self.assertIn(1104, PROTOCOL_ERROR_CATALOG)
-        self.assertIn(1204, PROTOCOL_ERROR_CATALOG)
-        self.assertIn(1501, PROTOCOL_ERROR_CATALOG)
+        # Verify complete v1.1.0 47-code error catalog & 16-code fault registry
+        self.assertEqual(len(PROTOCOL_ERROR_CATALOG), 47)
+        for code in (0, 1003, 1104, 1204, 1501, 1509, 1510, 1511, 1605, 1606, 1607, 1608, 1609):
+            self.assertIn(code, PROTOCOL_ERROR_CATALOG)
+        self.assertEqual(len(FAULT_CODE_REGISTRY), 16)
+        decoded = decode_fault_codes([2011, 2012, 2013])
+        self.assertEqual([d["code"] for d in decoded], [
+            "F_I2C_BUS_CONFLICT_OR_ERROR",
+            "F_TELEMETRY_CHANNEL_UNAVAILABLE",
+            "F_IMU_LEVEL_OR_INIT_FAULT",
+        ])
+
+    def test_v110_unavailable_valid_mask_honesty_and_dfu_parsers(self) -> None:
+        payload = {
+            "privacy_hw_interlock_verified": False,
+            "active_fault_codes": [2011, 2012, 2013],
+            "battery_system": {
+                "hw_protection_primary": True,
+                "pack_profile": "PACK-142",
+                "telemetry_capability": "degraded_partial",
+                "unknown_channel_mask": 0x08,
+                "soc_source": "estimated",
+                "aggregate_soc_pct": 80,
+                "vsys_mv": 3900,
+                "sw_cutoff_mv": 3200,
+                "active_discharge_priority": "DETACHABLE_PRIMARY",
+                "hotswap_in_progress": False,
+                "wet_cutoff_left": False,
+                "wet_cutoff_right": False,
+                "cells": [
+                    {
+                        "slot": "right_base",
+                        "role": "base",
+                        "present": True,
+                        "voltage_mv": 3910,
+                        "current_ma": -20,
+                        "soc_pct": 80,
+                        "temp_c_x10": 310,
+                        "measurement_state": "measured",
+                        "valid_mask": 0x3F,
+                        "hw_prot_observable": True,
+                        "charger_state": "not_charging",
+                        "fault_codes": [],
+                    },
+                    {
+                        "slot": "right_detachable",
+                        "role": "detachable",
+                        "present": True,
+                        "voltage_mv": 3920,
+                        "current_ma": -25,
+                        "soc_pct": 81,
+                        "temp_c_x10": 315,
+                        "measurement_state": "estimated",
+                        "valid_mask": 0x2F,  # bit4 hw_prot_observable=0
+                        "hw_prot_observable": False,
+                        "charger_state": "unknown",
+                        "fault_codes": [],
+                    },
+                    {
+                        "slot": "left_base",
+                        "role": "base",
+                        "present": True,
+                        "voltage_mv": 3900,
+                        "current_ma": -15,
+                        "soc_pct": 79,
+                        "temp_c_x10": 308,
+                        "measurement_state": "measured",
+                        "valid_mask": 0x3F,
+                        "hw_prot_observable": True,
+                        "charger_state": "not_charging",
+                        "fault_codes": [],
+                    },
+                    {
+                        "slot": "left_detachable",
+                        "role": "detachable",
+                        "present": True,
+                        "voltage_mv": 4050,  # MUST be masked out when measurement_state=unavailable!
+                        "current_ma": -10,
+                        "soc_pct": 85,
+                        "temp_c_x10": 300,
+                        "measurement_state": "unavailable",
+                        "valid_mask": 0x00,
+                        "hw_prot_observable": False,
+                        "charger_state": "unknown",
+                        "fault_codes": [2012],
+                    },
+                ],
+            },
+            "thermal": {
+                "governor_state": "NORMAL",
+                "sensor_validity_mask": 0x01,  # skin_right bit1 invalid!
+                "skin_left_c_x10": 350,
+                "skin_right_c_x10": 355,
+                "max_cell_c_x10": 315,
+                "skin_target_max_c_x10": 410,
+            },
+        }
+        bs, th, unmeas = parse_device_telemetry(payload, hardware_frozen=False, simulated=True)
+        self.assertEqual(bs.telemetry_capability, "degraded_partial")
+        self.assertEqual(bs.unknown_channel_mask, 0x08)
+        self.assertEqual(bs.soc_source, "estimated")
+        by_slot = {c.slot: c for c in bs.cells}
+        self.assertEqual(by_slot["left_detachable"].observability, CellObservabilityState.UNKNOWN_UNMEASURABLE)
+        self.assertIsNone(by_slot["left_detachable"].voltage_mv)
+        self.assertIsNone(by_slot["left_detachable"].soc_pct)
+        self.assertFalse(by_slot["left_detachable"].hw_prot_observable)
+        self.assertEqual(by_slot["left_detachable"].fault_codes, [2012])
+        self.assertIsNone(th.skin_right_c)
+        self.assertIn("skin_right", th.unknown_sensors)
+        self.assertTrue(any("unknown_channel_mask" in u for u in unmeas))
+
+        caps = parse_dfu_capabilities(
+            {
+                "dfu_protocol_version": "1.1.0",
+                "transports": ["wifi_media", "usbc_maintenance"],
+                "usbc_physical_transport_verified": False,
+                "active_slot": "ota_0",
+                "max_slot_bytes": 1572864,
+                "max_chunk_bytes": 16384,
+                "hash_algorithm": "SHA-256",
+                "rollback_supported": True,
+                "hardware_frozen": False,
+            }
+        )
+        self.assertFalse(caps.usbc_physical_transport_verified)
+        self.assertEqual(caps.standby_slot, "ota_1")
+        st = parse_dfu_status(
+            {
+                "dfu_state": "FAILED_RECOVERED",
+                "active_slot": "ota_0",
+                "expected_size_bytes": 4,
+                "expected_next_seq": 1,
+                "last_error_code": 1603,
+                "rollback_armed": True,
+                "usbc_physical_transport_verified": False,
+            }
+        )
+        self.assertEqual(st.dfu_state, "FAILED_RECOVERED")
+        self.assertTrue(st.rollback_armed)
+        self.assertEqual(st.expected_bytes, 4)
 
 
 class AudioPipelineTests(unittest.IsolatedAsyncioTestCase):

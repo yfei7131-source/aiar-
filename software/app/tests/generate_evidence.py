@@ -1,4 +1,4 @@
-"""Run reproducible SW-02 verification checks and write sanitized evidence JSON files."""
+"""Run reproducible SW-02 (IC01) verification checks against FW-02 v1.1.0 and write sanitized evidence JSON files."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ async def _capture_sw02_e2e_trace(sim: ManagedAgent2Simulator) -> dict:
     connect_snap = await orch.connect_device()
     heartbeat_ok = await orch.heartbeat_device()
 
-    # 1. Normal AI + WAV audio loop
+    # 1. Normal AI + WAV audio loop (v1.1.0 credit-window + frame_seq/byte_length)
     ok_trace = await orch.run_interaction(
         source="simulated_device",
         sample_id="status_query_zh",
@@ -51,7 +51,27 @@ async def _capture_sw02_e2e_trace(sim: ManagedAgent2Simulator) -> dict:
         include_audio_b64=False,
     )
 
-    # 2. 4-battery hot-swap & safety fault telemetry capture
+    # 2. v1.1.0 cell_observability unavailable + I2C 0x55 & BMI270 structured fault codes (2011/2012/2013)
+    port.client.http_json(
+        "POST",
+        "/v1/sim/cell_observability",
+        {
+            "slot": "left_detachable",
+            "measurement_state": "unavailable",
+            "hw_prot_observable": False,
+            "charger_state": "unknown",
+        },
+    )
+    port.client.http_json(
+        "POST",
+        "/v1/sim/i2c_fault",
+        {"conflict_0x55": True, "bmi270_level_fault": True},
+    )
+    v110_fault_obs_snap = await orch.refresh_device_telemetry()
+
+    # 3. Reset -> 4-battery hot-swap & thermal/wet safety fault capture
+    port.client.http_json("POST", "/v1/sim/reset", {})
+    await orch.reconnect_device(backoff_ms=[10, 20])
     port.client.http_json("POST", "/v1/sim/battery", {"slot": "left_detachable", "present": False})
     port.client.http_json("POST", "/v1/sim/battery", {"slot": "right_detachable", "present": False})
     hotswap_snap = await orch.refresh_device_telemetry()
@@ -60,11 +80,19 @@ async def _capture_sw02_e2e_trace(sim: ManagedAgent2Simulator) -> dict:
     port.client.http_json("POST", "/v1/sim/fault", {"wet_left": True})
     fault_snap = await orch.refresh_device_telemetry()
 
-    # Reset simulator back to clean state for timeout/error/reconnect checks
+    # 4. Reset -> v1.1.0 audio backpressure pause (1510) -> clear -> timeout & provider error
     port.client.http_json("POST", "/v1/sim/reset", {})
     reconn_after_reset = await orch.reconnect_device(backoff_ms=[10, 20])
 
-    # 3. Timeout & provider error
+    port.client.http_json("POST", "/v1/sim/audio_backpressure", {"rx_buffer_pct": 95, "force_pause": True})
+    audio_bp_trace = await orch.run_interaction(
+        source="simulated_device",
+        sample_id="status_query_zh",
+        provider="mock_deterministic",
+        include_audio_b64=False,
+    )
+    port.client.http_json("POST", "/v1/sim/audio_backpressure", {"rx_buffer_pct": 10, "force_pause": False})
+
     timeout_trace = await orch.run_interaction(
         source="simulated_device",
         sample_id="status_query_zh",
@@ -81,7 +109,25 @@ async def _capture_sw02_e2e_trace(sim: ManagedAgent2Simulator) -> dict:
         include_audio_b64=False,
     )
 
-    # 4. Forced disconnect -> heartbeat drop -> backoff reconnect
+    # 5. v1.1.0 DFU failure recovery (1605 + 1603 -> FAILED_RECOVERED) + valid commit & rollback confirm
+    dfu_fail_recovery = await orch.run_dfu_stage(
+        image_bytes=b"HALO-FW02-DIGEST-MISMATCH-TEST",
+        target_version="0.2.1-fw02-sim",
+        transport="usbc_maintenance",
+        chunk_size=16,
+        confirm_rollback=False,
+        expected_sha256_override="0" * 64,
+        inject_out_of_order=True,
+    )
+    dfu_valid_commit = await orch.run_dfu_stage(
+        image_bytes=b"ZYD-HALO-A0-FW02-V1.1.0-SIM-IMG-" * 2,
+        target_version="0.2.1-fw02-sim",
+        transport="wifi_media",
+        chunk_size=32,
+        confirm_rollback=True,
+    )
+
+    # 6. Forced disconnect -> heartbeat drop -> backoff reconnect
     port.client.http_json("POST", "/v1/sim/disconnect", {})
     hb_after_drop = await orch.heartbeat_device()
     reconn_after_drop = await orch.reconnect_device(backoff_ms=[10, 20])
@@ -92,24 +138,36 @@ async def _capture_sw02_e2e_trace(sim: ManagedAgent2Simulator) -> dict:
     return sanitize_obj(
         {
             "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-            "app_version": "0.2.0-sw02",
+            "app_version": "0.2.1-sw02-ic01",
             "protocol_dependency": load_protocol_dependency_manifest(),
             "connect_snapshot": connect_snap,
             "heartbeat_ok": heartbeat_ok,
             "normal_loop_trace": ok_trace.to_dict(),
+            "v110_unmeasurable_and_i2c_fault_snapshot": {
+                "active_faults": v110_fault_obs_snap["active_faults"],
+                "active_fault_codes": v110_fault_obs_snap["active_fault_codes"],
+                "active_fault_details": v110_fault_obs_snap["active_fault_details"],
+                "battery_system": v110_fault_obs_snap["battery_system"],
+                "unmeasurable_fields": v110_fault_obs_snap["unmeasurable_fields"],
+            },
             "four_battery_hotswap_snapshot": {
+                "active_fault_codes": hotswap_snap["active_fault_codes"],
                 "battery_system": hotswap_snap["battery_system"],
                 "unmeasurable_fields": hotswap_snap["unmeasurable_fields"],
             },
             "thermal_and_wet_fault_snapshot": {
                 "fsm_state": fault_snap["fsm_state"],
                 "active_faults": fault_snap["active_faults"],
+                "active_fault_codes": fault_snap["active_fault_codes"],
                 "thermal": fault_snap["thermal"],
                 "wet_cutoff_left": fault_snap["battery_system"]["wet_cutoff_left"],
             },
             "reconnect_after_reset_epoch": reconn_after_reset["session_epoch"],
+            "v110_audio_backpressure_1510_trace": audio_bp_trace.to_dict(),
             "timeout_loop_trace": timeout_trace.to_dict(),
             "provider_error_trace": provider_err_trace.to_dict(),
+            "v110_dfu_failure_recovery": dfu_fail_recovery,
+            "v110_dfu_valid_commit_and_rollback_confirm": dfu_valid_commit,
             "heartbeat_after_forced_disconnect": hb_after_drop,
             "reconnect_after_drop": {
                 "connection_state": reconn_after_drop["connection_state"],
@@ -146,7 +204,7 @@ def main() -> int:
     evidence_dir = APP_ROOT / "evidence"
     evidence_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Run full Python unittest suite (unit + Agent 2 v1.0.0 regression/SW-02 E2E + live-model check)
+    # 1. Run full Python unittest suite (unit + FW-02 v1.1.0 18-vector & E2E/DFU + FW-01 v1.0.0 compat + live-model check)
     loader = unittest.TestLoader()
     suite = unittest.TestSuite(
         [
@@ -160,8 +218,8 @@ def main() -> int:
     if not result.wasSuccessful():
         return 1
 
-    # 2. Capture sanitized SW-02 E2E trace against Agent 2's live simulator
-    sim = ManagedAgent2Simulator()
+    # 2. Capture sanitized SW-02 IC01 E2E trace against FW-02 v1.1.0 live simulator
+    sim = ManagedAgent2Simulator(use_legacy_v1_0_0=False)
     sim.start()
     try:
         e2e_evidence = asyncio.run(_capture_sw02_e2e_trace(sim))
@@ -192,7 +250,7 @@ def main() -> int:
 
     print(f"Live model status: {live_report['overall_status']}")
     print(f"iOS static symmetry status: {sym_report['static_check_status']}")
-    print(f"Wrote SW-02 E2E evidence to {evidence_dir / 'sw02_e2e_trace.json'}")
+    print(f"Wrote SW-02 IC01 E2E evidence to {evidence_dir / 'sw02_e2e_trace.json'}")
     return 0
 
 

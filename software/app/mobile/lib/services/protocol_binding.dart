@@ -1,9 +1,8 @@
-/// Client-side mirror of the Agent 2 protocol binding boundary.
+/// Client-side mirror of the Window 02_FW protocol binding boundary (v1.1.0 / v1.0.0 compat).
 ///
-/// SW-01 does NOT freeze an independent wire protocol. Once Agent 2 publishes
-/// `interfaces/device_protocol/DEVICE_PROTOCOL.json` on `agent/fw-01`, the
-/// protocol version, commit SHA, and vector checks are bound here and in
-/// `runtime/protocol_fw01.py`.
+/// SW-02 does NOT freeze an independent wire protocol. Window 02_FW solely
+/// maintains `interfaces/device_protocol/DEVICE_PROTOCOL.json` (`agent/fw-02` v1.1.0,
+/// backward-compatible with `agent/fw-01` v1.0.0).
 library;
 
 import '../models/app_models.dart';
@@ -22,10 +21,10 @@ class ProtocolCompatibilityCheck {
 
 class ProtocolBindingValidator {
   const ProtocolBindingValidator({
-    this.expectedBranch = 'agent/fw-01',
+    this.expectedBranch = 'agent/fw-02',
     this.expectedPath = 'interfaces/device_protocol/DEVICE_PROTOCOL.json',
-    this.expectedProtocolVersion = '1.0.0',
-    this.pinnedSourceCommit = 'd1ba1449fa435f36ee101dd908352f36471622d5',
+    this.expectedProtocolVersion = '1.1.0',
+    this.pinnedSourceCommit = '9220772352e0f7f7c3b9caadd58e714fa74ac4a1',
   });
 
   final String expectedBranch;

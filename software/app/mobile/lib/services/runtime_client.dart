@@ -35,6 +35,10 @@ abstract class HaloRuntimeClient {
   Future<DeviceStatusModel> reconnectDevice({String? endpoint});
   Future<Map<String, dynamic>> heartbeatDevice();
   Future<DeviceStatusModel> refreshDeviceTelemetry();
+  Future<DfuStatusModel> fetchDfuStatus();
+  Future<Map<String, dynamic>> runSimulatedDfuStage({
+    String transport = 'wifi_media',
+  });
   Future<DeviceStatusModel> disconnectDevice();
   Future<PrivacyStatusModel> updatePermissions(Map<String, bool> permissions);
   Future<DeletionReceiptModel> purgePrivacyData();
@@ -178,6 +182,30 @@ class HttpHaloRuntimeClient implements HaloRuntimeClient {
   Future<DeviceStatusModel> refreshDeviceTelemetry() async {
     final data = await _send(() => _http.get(_uri('/api/device/telemetry')));
     return DeviceStatusModel.fromJson(data);
+  }
+
+  @override
+  Future<DfuStatusModel> fetchDfuStatus() async {
+    final data = await _send(() => _http.get(_uri('/api/device/dfu/status')));
+    return DfuStatusModel.fromJson(data);
+  }
+
+  @override
+  Future<Map<String, dynamic>> runSimulatedDfuStage({
+    String transport = 'wifi_media',
+  }) async {
+    return _send(
+      () => _http.post(
+        _uri('/api/device/dfu/stage'),
+        headers: const {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'target_version': '0.2.1-fw02-sim',
+          'transport': transport,
+          'image_b64': 'AQIDBA==',
+          'confirm_rollback': true,
+        }),
+      ),
+    );
   }
 
   @override

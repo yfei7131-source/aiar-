@@ -27,25 +27,29 @@ class FakeHaloRuntimeClient implements HaloRuntimeClient {
   @override
   Future<SystemSnapshotModel> fetchSnapshot() async {
     return SystemSnapshotModel(
-      appVersion: '0.2.0-sw02',
+      appVersion: '0.2.1-sw02-ic01',
       stage: 'IDLE',
       device: DeviceStatusModel(
         connectionState: connected ? 'CONNECTED' : 'DISCONNECTED',
-        transportKind: 'agent2_fw01_sim',
+        transportKind: 'fw02_v110_ble_ndjson',
         deviceId: connected ? 'zyd-halo-a0-sim-001' : null,
-        firmwareVersion: connected ? '0.1.0-a0-sim' : null,
+        firmwareVersion: connected ? '0.2.0-a0-fw02-sim' : null,
         hardwareStage: 'A0_UNFROZEN_CANDIDATE',
         hardwareFrozen: false,
         simulated: true,
         fsmState: connected ? 'STANDBY' : 'UNKNOWN',
         powerMode: connected ? 'M0_A0_IDLE' : 'UNKNOWN',
         privacyHwInterlockVerified: false,
+        activeFaultCodes: connected ? const [2012] : const [],
         sessionEpoch: sessionEpoch,
         batteryPct: connected ? 80 : null,
         batterySystem: connected
             ? const FourBatterySystemModel(
                 hwProtectionPrimary: true,
                 packProfile: 'PACK-142',
+                telemetryCapability: 'degraded_partial',
+                unknownChannelMask: 0x08,
+                socSource: 'estimated',
                 aggregateSocPct: 80,
                 vsysMv: 3920,
                 swCutoffMv: 3200,
@@ -65,6 +69,9 @@ class FakeHaloRuntimeClient implements HaloRuntimeClient {
                     tempC: 32.0,
                     hwProtFlags: 0,
                     hwProtLabels: [],
+                    measurementState: 'measured',
+                    hwProtObservable: true,
+                    chargerState: 'not_charging',
                     note: '仿真器遥测值',
                   ),
                   BatteryCellModel(
@@ -74,6 +81,9 @@ class FakeHaloRuntimeClient implements HaloRuntimeClient {
                     observability: 'ABSENT_UNMEASURABLE',
                     hwProtFlags: 0,
                     hwProtLabels: [],
+                    measurementState: 'unavailable',
+                    hwProtObservable: false,
+                    chargerState: 'unknown',
                     note: '电池未装入 / 不可测',
                   ),
                   BatteryCellModel(
@@ -87,6 +97,9 @@ class FakeHaloRuntimeClient implements HaloRuntimeClient {
                     tempC: 31.8,
                     hwProtFlags: 0,
                     hwProtLabels: [],
+                    measurementState: 'measured',
+                    hwProtObservable: true,
+                    chargerState: 'not_charging',
                     note: '仿真器遥测值',
                   ),
                   BatteryCellModel(
@@ -96,10 +109,14 @@ class FakeHaloRuntimeClient implements HaloRuntimeClient {
                     observability: 'UNKNOWN_UNMEASURABLE',
                     hwProtFlags: 0,
                     hwProtLabels: [],
+                    measurementState: 'unavailable',
+                    hwProtObservable: false,
+                    chargerState: 'unknown',
+                    faultCodes: [2012],
                     note: '未知/不可测',
                   ),
                 ],
-                unmeasurableNotes: ['HW-DEP-03 pending HARDWARE_INTERFACE'],
+                unmeasurableNotes: ['HW-DEP-03 pending SNAP-1 HARDWARE_INTERFACE'],
               )
             : null,
         thermal: connected
@@ -112,23 +129,45 @@ class FakeHaloRuntimeClient implements HaloRuntimeClient {
                 skinTargetMaxC: 41.0,
               )
             : null,
+        dfuCapabilities: connected
+            ? const DfuCapabilitiesModel(
+                dfuProtocolVersion: '1.1.0',
+                supportedTransports: ['wifi_media', 'usbc_maintenance'],
+                usbcPhysicalTransportVerified: false,
+                activeSlot: 'ota_0',
+                standbySlot: 'ota_1',
+                hashAlgorithm: 'SHA-256',
+                rollbackSupported: true,
+                hardwareFrozen: false,
+              )
+            : null,
+        dfuStatus: connected
+            ? const DfuStatusModel(
+                dfuState: 'IDLE',
+                activeSlot: 'ota_0',
+                rollbackArmed: true,
+                usbcPhysicalTransportVerified: false,
+              )
+            : null,
         unmeasurableFields: const ['hardware_frozen=false (simulator)'],
         flowControl: FlowControlMetricsModel(
           deviceQueueDepth: recordsCount,
+          audioBackpressure: 'none',
+          audioCreditsRemaining: 15,
           reconnectAttempts: sessionEpoch > 1 ? 1 : 0,
           reconnectSuccesses: sessionEpoch > 1 ? 1 : 0,
         ),
         protocol: ProtocolDependencyModel(
-          sourceBranch: 'agent/fw-01',
+          sourceBranch: 'agent/fw-02',
           sourcePath: 'interfaces/device_protocol/DEVICE_PROTOCOL.json',
           sourceCommit: protocolBound
-              ? 'd1ba1449fa435f36ee101dd908352f36471622d5'
+              ? '9220772352e0f7f7c3b9caadd58e714fa74ac4a1'
               : null,
-          protocolVersion: protocolBound ? '1.0.0' : null,
-          negotiatedVersion: protocolBound ? '1.0.0' : null,
+          protocolVersion: protocolBound ? '1.1.0' : null,
+          negotiatedVersion: protocolBound ? '1.1.0' : null,
           bound: protocolBound,
           status: protocolBound ? 'BOUND' : 'PENDING_AGENT2_PROTOCOL',
-          note: protocolBound ? 'Bound to Agent 2 protocol' : 'Pending',
+          note: protocolBound ? 'Bound to 02_FW v1.1.0 protocol' : 'Pending',
         ),
         deviceEventsReceived: recordsCount,
         responsesDelivered: recordsCount,
@@ -260,6 +299,28 @@ class FakeHaloRuntimeClient implements HaloRuntimeClient {
   @override
   Future<DeviceStatusModel> refreshDeviceTelemetry() async {
     return (await fetchSnapshot()).device;
+  }
+
+  @override
+  Future<DfuStatusModel> fetchDfuStatus() async {
+    return const DfuStatusModel(
+      dfuState: 'IDLE',
+      activeSlot: 'ota_0',
+      rollbackArmed: true,
+      usbcPhysicalTransportVerified: false,
+    );
+  }
+
+  @override
+  Future<Map<String, dynamic>> runSimulatedDfuStage({
+    String transport = 'wifi_media',
+  }) async {
+    return {
+      'status': 'OK',
+      'transport': transport,
+      'usbc_physical_transport_verified': false,
+      'dfu_status': {'dfu_state': 'IDLE', 'rollback_armed': true},
+    };
   }
 
   @override
@@ -408,6 +469,16 @@ void main() {
 
       await ctrl.reconnectDevice();
       expect(ctrl.snapshot!.device.sessionEpoch, 2);
+      expect(ctrl.snapshot!.device.protocol.negotiatedVersion, '1.1.0');
+      expect(ctrl.snapshot!.device.activeFaultCodes, contains(2012));
+      expect(
+        ctrl.snapshot!.device.dfuCapabilities?.usbcPhysicalTransportVerified,
+        isFalse,
+      );
+
+      await ctrl.runSimulatedDfuCheck();
+      expect(ctrl.lastDfuStage?['status'], 'OK');
+      expect(ctrl.lastDfuStage?['usbc_physical_transport_verified'], isFalse);
 
       await ctrl.runLoopInteraction(source: 'simulated_device');
       expect(ctrl.lastTrace?.status, 'OK');
