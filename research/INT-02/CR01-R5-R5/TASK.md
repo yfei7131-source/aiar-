@@ -1,7 +1,7 @@
 # INT-02-CR01-R5-R5 — 定向根因整改与A0/A1分阶段架构收口
 
 管理输入基线：59a3e90286c019381332dc8252f01f8fbc059af8
-状态：任务已下发，原始工程二进制待同步；未验收、未冻结、NOT FOR FAB。
+状态：任务已下发，原始工程与本地验证ZIP已完整同步（归档提交 854c8172a21b8f292c28165534a6939033a8c072）；未验收、未冻结、NOT FOR FAB。
 
 原始输入：research/INT-02/CR01-R5-R4/ZYD_HALO_INT-02-CR01-R5-R4_Core_Closure_Package.zip 和 research/INT-02/CR01-R5-R4/r5r4_run_nvdenrgi_RESULTS.zip。取得实际ZIP并按R5-R4两个归档索引校验SHA-256后才可执行。禁止仅依据管理记录重建工程。
 
