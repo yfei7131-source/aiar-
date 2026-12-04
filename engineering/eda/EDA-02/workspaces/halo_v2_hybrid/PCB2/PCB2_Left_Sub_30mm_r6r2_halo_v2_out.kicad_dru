@@ -1,0 +1,33 @@
+(version 1)
+# ZYD HALO INT-02-CR01-R5-R6-R1 — Validated KiCad 9.0.9 Custom HDI Rules (JLCPCB 6L Free-POFV Candidate)
+# STATUS: CANDIDATE_UNCONFIRMED_BY_FORMAL_FAB_EQ (NOT FROZEN / NOT FOR FAB)
+
+(rule "JLCPCB_6L_POFV_COPPER_AND_EDGE"
+  (constraint clearance (min 0.09mm))
+  (constraint track_width (min 0.09mm))
+  (constraint hole_to_hole (min 0.25mm))
+  (constraint edge_clearance (min 0.20mm))
+  (constraint silk_clearance (min 0.10mm))
+)
+
+(rule "JLCPCB_6L_POFV_VIA_GEOMETRY"
+  (condition "A.Type == 'Via'")
+  (constraint via_diameter (min 0.35mm))
+  (constraint hole_size (min 0.20mm))
+  (constraint annular_width (min 0.075mm))
+)
+
+(rule "HALO_HDI_RF_CLEARANCE"
+  (condition "A.NetName == 'RF_50OHM' || A.NetName == 'RF_ANT'")
+  (constraint clearance (min 0.12mm))
+)
+
+(rule "HALO_HDI_PWR_BUS_WIDTH"
+  (condition "A.NetName == 'VBUS_5V_MAIN' || A.NetName == 'VSYS_TRUNK'")
+  (constraint track_width (min 0.18mm))
+)
+
+(rule "HALO_HDI_PWR_BUS_CLEARANCE"
+  (condition "A.NetName == 'VBUS_5V_MAIN' || A.NetName == 'VSYS_TRUNK'")
+  (constraint clearance (min 0.15mm))
+)

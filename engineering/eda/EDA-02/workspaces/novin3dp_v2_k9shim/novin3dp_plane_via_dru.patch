@@ -1,0 +1,29 @@
+--- upstream/plane_via.py
++++ k9shim/plane_via_dru.py
+@@ -10,7 +10,7 @@
+ MM = 1e6
+ src, dst, nets = sys.argv[1], sys.argv[2], set(sys.argv[3].split(','))
+ R = float(sys.argv[4]) if len(sys.argv) > 4 else 1.6
+-CLR = 0.13
++CLR = 0.205
+ b = pcbnew.LoadBoard(src)
+ pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+ CU = list(b.GetEnabledLayers().CuStack())      # every copper layer of this board
+@@ -79,7 +79,7 @@
+ PLB = {}
+ for n_, gs in plane.items():
+     if n_ in nets:
+-        for vd_ in (0.40, 0.31):
++        for vd_ in (0.40, 0.35):
+             PLB[(n_, vd_)] = [prep(g.buffer(-vd_ / 2 - 0.05)) for g in gs if g.area > 0.5]
+ print('planes prepared', flush=True)
+ made, failed = [], []
+@@ -94,7 +94,7 @@
+         if not pl:
+             failed.append('%s.%s(%s, no plane)' % (f.GetReference(), p.GetNumber(), n)); continue
+         best = None
+-        for vd, dr in ((0.40, 0.20), (0.31, 0.15)):
++        for vd, dr in ((0.40, 0.20), (0.35, 0.20)):
+             for ring in range(3, int(R / 0.05) + 1):
+                 r = ring * 0.05
+                 for k in range(max(8, int(2 * math.pi * r / 0.05))):

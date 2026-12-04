@@ -1,0 +1,54 @@
+{
+  "candidate": "easyeda/easyeda-cli-skill",
+  "client": "JLCEDA Pro 4.1.97.04b092ac",
+  "tests": {
+    "import_kicad_zip_default_saveTo": {
+      "rc": 0,
+      "elapsed_s": 5.42,
+      "stdout": "{\"ok\":true,\"value\":{},\"logs\":[],\"durationMs\":4692}",
+      "stderr": ""
+    },
+    "import_kicad_zip_offline_local_path": {
+      "rc": 1,
+      "elapsed_s": 0.6,
+      "stdout": "{\"ok\":false,\"error\":{\"code\":\"EXECUTION_ERROR\",\"message\":\"错误：未启用扩展和独立脚本的外部交互权限！\"}}",
+      "stderr": "EXECUTION_ERROR: 错误：未启用扩展和独立脚本的外部交互权限！"
+    },
+    "create_project_probe": {
+      "rc": 0,
+      "elapsed_s": 0.6,
+      "stdout": "{\"ok\":true,\"value\":{\"teams\":[{\"itemType\":\"Team\",\"name\":\"C:\\\\Users\\\\Admin（无密码）\\\\Documents\\\\LCEDA-Pro\\\\projects\",\"uuid\":\"C:\\\\Users\\\\Admin（无密码）\\\\Documents\\\\LCEDA-Pro\\\\projects\",\"identity\":0},{\"itemType\":\"Team\",\"name\":\"C:\\\\Users\\\\Admin（无密码）\\\\Documents\\\\LCEDA-Pro\\\\example-projects\",\"uuid\":\"C:\\\\Users\\\\Admin（无密码）\\\\Documents\\\\LCEDA-Pro\\\\example-projects\",\"identity\":0}]},\"logs\":[],\"durationMs\":20}",
+      "stderr": ""
+    },
+    "import_single_kicad_pcb": {
+      "rc": 0,
+      "elapsed_s": 0.99,
+      "stdout": "{\"ok\":true,\"value\":{},\"logs\":[],\"durationMs\":368}",
+      "stderr": ""
+    }
+  },
+  "doc_createProject": {
+    "rc": 0,
+    "elapsed_s": 0.67,
+    "stdout": "{\"ok\":true,\"value\":{\"title\":\"创建工程\",\"remarks\":\"新建工程 **不初始化任何文档**（`getAllBoardsInfo` 等返回空数组），\\n需显式创建 schematic / pcb / board / 首页后再使用\",\"visibility\":\"beta\",\"params\":[{\"name\":\"projectFriendlyName\",\"type\":\"string\",\"description\":\"工程友好名称\",\"required\":true},{\"name\":\"projectName\",\"type\":\"string\",\"description\":\"工程名称，不可重复，仅支持字母 `a-zA-Z`、数字 `0-9`、中划线 `-`，如若不指定，则根据工程友好名称自动生成\",\"required\":false},{\"name\":\"teamUuid\",\"type\":\"string\",\"description\":\"团队 UUID，如若不指定，则默认为个人；在不存在个人工程的环境下必须指定团队 UUID\",\"required\":false},{\"name\":\"folderUuid\",\"type\":\"string\",\"description\":\"文件夹 UUID，如若不指定，则为根文件夹\",\"required\":false},{\"name\":\"description\",\"type\":\"string\",\"description\":\"工程描述\",\"required\":false},{\"name\":\"collaborationMode\",\"type\":\"EDMT_ProjectCollaborationMode\",\"description\":\"工程协作模式，如若团队权限无需工程设置协作模式，则该参数将被忽略\",\"required\":false},{\"name\":\"fileFormat\",\"type\":\"EDMT_ProjectFileFormat\",\"description\":\"工程文件格式，默认为 `EPRJ3`；仅在客户端半离线 / 全离线模式生效，在线环境将忽略该参数\",\"required\":false}],\"returns\":{\"type\":\"string | undefined\",\"description\":\"工程 UUID，如若为 `undefined` 则创建失败\"},\"example\":\"```javascript\\n// 1. 创建测试工程（友好名带时间戳避免重名，名称与团队留空走默认）\\nconst projectUuid = await eda.dmt_Project.createProject(\\n  '嘉立创示例_工程 ' + Date.now(),\\n  undefined,\\n  undefined,\\n  undefined,\\n  '嘉立创示例：工程创建演示',\\n);\\n\\n// 2. 等待工作区同步后回读，确认工程已落地\\nawait new Promise(r => setTimeout(r, 1500));\\nconst brief = await eda.dmt_Project.getProjectInfo(projectUuid);\\n\\nconst folderLabel = !brief?.folderUuid ? '(根目录)' : brief.folderUuid;\\n\\nconsole.log('projectUuid:', projectUuid);\\nconsole.log('friendlyName:', brief?.friendlyName);\\nconsole.log('folderUuid:', folderLabel);\\n```\",\"isAsync\":true},\"logs\":[],\"durationMs\":144}",
+    "stderr": ""
+  },
+  "doc_startAutoRouting": {
+    "rc": 0,
+    "elapsed_s": 0.66,
+    "stdout": "{\"ok\":true,\"value\":{\"title\":\"以作业模型启动自动布线\",\"remarks\":\"立即返回作业句柄（`jobId`），任务寿命与本次调用寿命解耦；后续用 {@link PCB_Document.getAutoJobStatus | getAutoJobStatus} 查询进度、\\n{@link PCB_Document.cancelAutoJob | cancelAutoJob} 取消作业、{@link PCB_Document.getAutoJobLog | getAutoJobLog} 读取日志；\\n入参语义与 {@link PCB_Document.autoRouting | autoRouting} 一致\\n\\nADD since EDA v4.1.79\",\"visibility\":\"beta\",\"params\":[{\"name\":\"props\",\"type\":\"IPCB_AutoRoutingProps\",\"description\":\"自动布线参数\",\"required\":false}],\"returns\":{\"type\":\"ISYS_JobHandle\",\"description\":\"自动布线作业句柄\"},\"isAsync\":true},\"logs\":[],\"durationMs\":153}",
+    "stderr": ""
+  },
+  "open_headless": {
+    "rc": 0,
+    "elapsed_s": 1.15,
+    "stdout": "{\"ok\":true,\"value\":{\"sessionId\":\"94d6b283-3bc4-4cd3-b3b8-62523eabd69c\",\"renderId\":3,\"path\":\"\",\"headless\":true},\"logs\":[],\"durationMs\":558}",
+    "stderr": ""
+  },
+  "session_close": {
+    "rc": 0,
+    "elapsed_s": 0.57,
+    "stdout": "{\"ok\":true,\"value\":{\"sessionId\":\"94d6b283-3bc4-4cd3-b3b8-62523eabd69c\",\"status\":\"closed\",\"headless\":true},\"logs\":[],\"durationMs\":6}",
+    "stderr": ""
+  }
+}
