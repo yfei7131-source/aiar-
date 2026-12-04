@@ -1,0 +1,753 @@
+{
+  "protocol_id": "zyd.halo.device_protocol",
+  "version": "1.0.0",
+  "release_channel": "a0-candidate",
+  "schema_version": "1.0.0",
+  "maintainer": "Agent 2 (FW-01)",
+  "sole_maintenance_path": "interfaces/device_protocol/DEVICE_PROTOCOL.json",
+  "baseline_commit": "1474a0d8cefc4644b0863ddca523eb2dde71a8f3",
+  "hardware_freeze_status": "NOT_FROZEN",
+  "compatibility": {
+    "min_supported_version": "1.0.0",
+    "max_supported_major": 1,
+    "rules": [
+      "Major version mismatch MUST be rejected during hello with ERR_PROTOCOL_VERSION_UNSUPPORTED (1003).",
+      "Minor/patch version additions within major version 1 MUST be additive only; unknown optional fields MUST be ignored.",
+      "Unknown operations MUST return ERR_UNSUPPORTED_OP (1004) without terminating the transport session.",
+      "Client and device negotiate active feature_flags during hello; unsupported A1 optical features gracefully degrade via a0_fallback."
+    ]
+  },
+  "channels": {
+    "ble_control": {
+      "role": "Always-on low-power control, discovery, auth, telemetry, short low-bitrate voice control, AI result delivery, and Wi-Fi media session negotiation.",
+      "transport_real": "BLE 5.0 (2M PHY preferred, NimBLE GATT, SC-only encryption)",
+      "transport_simulator": "Line-delimited JSON (NDJSON) over localhost TCP (default 127.0.0.1:18761)",
+      "att_mtu_default_bytes": 185,
+      "att_mtu_max_bytes": 247,
+      "max_envelope_bytes": 2048,
+      "max_inline_audio_chunk_bytes": 512,
+      "max_sustainable_throughput_kbps": 64,
+      "allowed_media_payloads": [
+        "control_json",
+        "telemetry_json",
+        "ai_text_and_cue",
+        "voice_opus_16kbps_or_less"
+      ],
+      "prohibited_payloads": [
+        "raw_pcm_16khz_continuous",
+        "camera_jpeg_frame",
+        "mjpeg_or_h264_video_stream",
+        "ota_firmware_binary"
+      ],
+      "bandwidth_policy": "BLE MUST NOT be assumed capable of raw PCM audio, multi-100KB JPEG photo transfer, video streaming, or bulk OTA. Requests violating BLE payload/bitrate bounds MUST return ERR_CHANNEL_BANDWIDTH_EXCEEDED (1501) and direct the client to wifi_media or usbc_maintenance.",
+      "gatt_profile": {
+        "service_uuid": "8f13a001-6c55-4b8e-9d51-2f76a4b10000",
+        "legacy_compat_characteristics": {
+          "a002_v1_control": "8f13a002-6c55-4b8e-9d51-2f76a4b10000",
+          "a003_v1_status": "8f13a003-6c55-4b8e-9d51-2f76a4b10000",
+          "a004_v2_session_ctrl": "8f13a004-6c55-4b8e-9d51-2f76a4b10000",
+          "a005_v2_session_info": "8f13a005-6c55-4b8e-9d51-2f76a4b10000"
+        },
+        "unified_v1_characteristics": {
+          "a010_ctrl_rx_write": {
+            "uuid": "8f13a010-6c55-4b8e-9d51-2f76a4b10000",
+            "properties": ["WRITE", "WRITE_ENC"],
+            "description": "Phone -> Glasses framed control envelope (fragmented with 4-byte framing header if > ATT_MTU-3)"
+          },
+          "a011_ctrl_tx_notify": {
+            "uuid": "8f13a011-6c55-4b8e-9d51-2f76a4b10000",
+            "properties": ["READ_ENC", "NOTIFY"],
+            "description": "Glasses -> Phone responses and asynchronous events"
+          },
+          "a012_voice_lowrate": {
+            "uuid": "8f13a012-6c55-4b8e-9d51-2f76a4b10000",
+            "properties": ["WRITE_NO_RSP", "WRITE_ENC", "NOTIFY"],
+            "description": "Optional <=16kbps Opus/ADPCM voice frames for short commands only"
+          },
+          "a013_telemetry_read": {
+            "uuid": "8f13a013-6c55-4b8e-9d51-2f76a4b10000",
+            "properties": ["READ_ENC", "NOTIFY"],
+            "description": "Compact device/4-battery/thermal status snapshot"
+          }
+        },
+        "ble_fragment_header": {
+          "size_bytes": 4,
+          "layout": "[flags:u8 (bit0=start, bit1=end), msg_seq:u8, total_len:u16LE]"
+        }
+      }
+    },
+    "wifi_media": {
+      "role": "On-demand high-throughput local data channel for JPEG frames, streaming PCM/Opus audio, thermal-governed MJPEG preview, and OTA chunks.",
+      "transport_real": "2.4 GHz Wi-Fi 4 (802.11n) ephemeral SoftAP (1 station max, no NAT/WAN forwarding) + HTTP/1.1 local API",
+      "transport_simulator": "Localhost HTTP/1.1 server (default http://127.0.0.1:18762)",
+      "session_setup": "Negotiated exclusively via authenticated ble_control op=media.session.open after physical pairing window (>=3s button hold, 30s window).",
+      "credentials_policy": {
+        "ephemeral_per_session": true,
+        "persist_to_nvs_or_flash": false,
+        "log_secrets": false,
+        "token_format": "64-char lowercase hex (256-bit CSPRNG)",
+        "max_session_ttl_ms": 120000,
+        "max_frame_ram_bytes": 2097152,
+        "max_frame_ttl_ms": 15000,
+        "max_range_chunk_bytes": 16384,
+        "socket_timeout_ms": 2000
+      },
+      "http_security_headers": {
+        "required_auth": "Authorization: Bearer <64hex_token>",
+        "reject_browser_origin": true,
+        "response_cache_control": "no-store",
+        "allow_redirects": false
+      },
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/v1/discovery",
+          "auth_required": false,
+          "description": "Returns simulator/device discovery descriptor matching BLE advertising payload."
+        },
+        {
+          "method": "GET",
+          "path": "/v1/media/status",
+          "auth_required": true,
+          "description": "Returns currently buffered RAM media frame metadata or captured:false."
+        },
+        {
+          "method": "GET",
+          "path": "/v1/media/frame/{frame_id}",
+          "auth_required": true,
+          "required_headers": ["Range: bytes=<start>-<end> (closed single range, <=16384 bytes)"],
+          "response_status": 206,
+          "response_headers": ["Content-Type", "Content-Range", "ETag: \"<sha256>\"", "Cache-Control: no-store"],
+          "description": "Bounded chunked pull of RAM-held JPEG frame; client MUST verify full-frame SHA-256 against ETag."
+        },
+        {
+          "method": "DELETE",
+          "path": "/v1/media/frame/{frame_id}",
+          "auth_required": true,
+          "response_status": 204,
+          "description": "Explicitly zeroes and frees RAM frame buffer after client verification without revoking session token."
+        },
+        {
+          "method": "POST",
+          "path": "/v1/media/audio/{stream_id}",
+          "auth_required": true,
+          "description": "High-bitrate audio chunk transfer (PCM 16kHz s16le / Opus >16kbps) for continuous ASR/meeting/translation."
+        },
+        {
+          "method": "GET",
+          "path": "/v1/media/audio/{stream_id}",
+          "auth_required": true,
+          "description": "Pull buffered glasses microphone audio stream chunks."
+        },
+        {
+          "method": "POST",
+          "path": "/v1/maintenance/ota/chunk",
+          "auth_required": true,
+          "description": "Upload verified firmware OTA chunk (offset, sha256) when device is in OTA_MAINTENANCE or active dual-bank OTA."
+        }
+      ]
+    },
+    "usbc_maintenance": {
+      "role": "Single unified PCB3 USB-C port (D01) for wired charging, USB 2.0 CDC maintenance diagnostics, crash-dump retrieval, and offline DFU/OTA recovery.",
+      "transport_real": "USB 2.0 CDC-ACM / USB-Serial-JTAG via TUSB320LAIRWBR CC logic",
+      "transport_simulator": "Same NDJSON protocol framing with channel=\"usbc_maintenance\"",
+      "privileged_operations": ["maintenance.diag.get", "ota.prepare", "ota.commit", "ota.rollback_confirm"]
+    }
+  },
+  "discovery": {
+    "ble_advertising": {
+      "local_name_prefix": "ZYD-HALO-",
+      "service_uuid_128": "8f13a001-6c55-4b8e-9d51-2f76a4b10000",
+      "manufacturer_data_layout": {
+        "company_id_u16le": "0xFFFF (unassigned dev/prototype ID; formal Bluetooth SIG ID pending)",
+        "protocol_major_u8": 1,
+        "protocol_minor_u8": 0,
+        "hw_stage_u8": "0xA0 (A0 candidate, unfrozen)",
+        "capability_flags_u16le": {
+          "bit0_ble_control": 1,
+          "bit1_wifi4_media": 1,
+          "bit2_voice_mic": 1,
+          "bit3_speaker_tts": 1,
+          "bit4_camera_dvp": 1,
+          "bit5_4bat_telemetry": 1,
+          "bit6_usbc_maintenance": 1,
+          "bit7_a1_optical_present": 0
+        },
+        "status_flags_u8": {
+          "bit0_pairing_window_open": "1 when >=3s physical button hold active",
+          "bit1_fault_active": "1 when device in FAULT state",
+          "bit2_low_battery": "1 when device in LOW_BATTERY state",
+          "bit3_charging": "1 when USB-C or dock charging active",
+          "bit4_privacy_hw_verified": "MUST be 0 on unfrozen/mock hardware"
+        },
+        "aggregate_soc_pct_u8": "0..100"
+      }
+    },
+    "descriptor_fields": {
+      "device_id": "string (e.g. zyd-halo-a0-sim-001)",
+      "device_name": "string (e.g. ZYD-HALO-A0-SIM)",
+      "protocol_id": "zyd.halo.device_protocol",
+      "protocol_version": "1.0.0",
+      "firmware_version": "string (semver)",
+      "hardware_stage": "A0_UNFROZEN_CANDIDATE",
+      "hardware_frozen": false,
+      "simulated": "boolean",
+      "channels": {
+        "ble_control": { "host": "string", "port": "integer", "framing": "ndjson" },
+        "wifi_media": { "base_url": "string", "active_only_when_session_open": true }
+      }
+    }
+  },
+  "lifecycle": {
+    "connection_states": [
+      "DISCONNECTED",
+      "CONNECTED_UNAUTHENTICATED",
+      "AUTHENTICATING",
+      "AUTHENTICATED",
+      "MEDIA_LINK_ACTIVE",
+      "RECONNECTING"
+    ],
+    "device_fsm_states": [
+      "BOOT",
+      "STANDBY",
+      "ACTIVE",
+      "LOW_BATTERY",
+      "FAULT",
+      "RECOVERY",
+      "OTA_MAINTENANCE"
+    ],
+    "authentication": {
+      "scheme": "HMAC-SHA256 challenge-response",
+      "prerequisite_real_ble": "BLE Secure Connections (SC-only) encrypted link required before auth.verify",
+      "steps": [
+        "1. Client sends op=hello with client_id, protocol_version, min_version, max_version, requested_features.",
+        "2. Device replies with negotiated protocol_version, device_id, session_epoch, granted_features, and auth_required=true.",
+        "3. Client sends op=auth.challenge with client_id.",
+        "4. Device generates 32-hex single-use nonce with ttl_ms=5000 and returns {nonce, key_id, expires_in_ms}.",
+        "5. Client computes proof_hmac = hex(HMAC_SHA256(shared_secret, f\"{nonce}|{client_id}|{protocol_version}\")) and sends op=auth.verify.",
+        "6. Device verifies constant-time HMAC, invalidates nonce (single-use), transitions to AUTHENTICATED, and returns {session_id, session_epoch, session_ttl_ms}."
+      ],
+      "simulator_default_shared_secret": "zyd-halo-a0-sim-dev-secret-do-not-use-in-prod",
+      "security_notice": "Simulator shared secret is strictly for local automated testing and Agent 3 integration. Production A0/A1 requires per-device provisioned keys and BLE MITM/TLS review."
+    }
+  },
+  "envelope": {
+    "required_fields_all": [
+      "protocol_version",
+      "msg_type",
+      "channel",
+      "timestamp_ms",
+      "op"
+    ],
+    "request_fields": {
+      "protocol_version": "string semver (e.g. '1.0.0')",
+      "msg_type": "'request'",
+      "channel": "'ble_control' | 'wifi_media' | 'usbc_maintenance'",
+      "request_id": "uint32 (>= 1, monotonic per session_epoch for idempotency)",
+      "seq": "uint32 (transport sequence)",
+      "session_id": "string | null (required after authentication)",
+      "session_epoch": "uint32 (0 before hello/auth; MUST match active device epoch after auth)",
+      "timestamp_ms": "uint64 monotonic or epoch ms",
+      "op": "string dot-namespaced operation",
+      "payload": "object"
+    },
+    "response_fields": {
+      "protocol_version": "string",
+      "msg_type": "'response'",
+      "channel": "string",
+      "request_id": "uint32 (echoes request)",
+      "seq": "uint32",
+      "session_id": "string | null",
+      "session_epoch": "uint32",
+      "timestamp_ms": "uint64",
+      "op": "string (echoes request op)",
+      "status": "'ok' | 'error'",
+      "payload": "object (when status=='ok')",
+      "error": "object | null ({code, name, retryable, retry_after_ms, message, details})"
+    },
+    "event_fields": {
+      "protocol_version": "string",
+      "msg_type": "'event'",
+      "channel": "string",
+      "event_id": "uint32 (monotonic)",
+      "session_id": "string | null",
+      "session_epoch": "uint32",
+      "timestamp_ms": "uint64",
+      "op": "string prefixed with 'event.'",
+      "payload": "object"
+    }
+  },
+  "operations": {
+    "hello": {
+      "auth_required": false,
+      "channels": ["ble_control", "usbc_maintenance"],
+      "request_payload": {
+        "client_id": "string (1..64 chars)",
+        "client_version": "string",
+        "min_protocol_version": "string",
+        "max_protocol_version": "string",
+        "requested_features": ["string"]
+      },
+      "response_payload": {
+        "device_id": "string",
+        "firmware_version": "string",
+        "hardware_stage": "string",
+        "hardware_frozen": "boolean",
+        "negotiated_version": "string",
+        "session_epoch": "uint32",
+        "auth_required": "boolean",
+        "granted_features": ["string"],
+        "channel_limits": {
+          "ble_max_envelope_bytes": "uint32",
+          "ble_max_audio_kbps": "uint32",
+          "wifi_max_chunk_bytes": "uint32"
+        }
+      }
+    },
+    "auth.challenge": {
+      "auth_required": false,
+      "channels": ["ble_control", "usbc_maintenance"],
+      "request_payload": {
+        "client_id": "string"
+      },
+      "response_payload": {
+        "nonce": "string (32 hex)",
+        "key_id": "string",
+        "algorithm": "HMAC-SHA256",
+        "expires_in_ms": "uint32"
+      }
+    },
+    "auth.verify": {
+      "auth_required": false,
+      "channels": ["ble_control", "usbc_maintenance"],
+      "request_payload": {
+        "client_id": "string",
+        "nonce": "string",
+        "proof_hmac": "string (64 hex)"
+      },
+      "response_payload": {
+        "authenticated": "boolean",
+        "session_id": "string",
+        "session_epoch": "uint32",
+        "session_ttl_ms": "uint32"
+      }
+    },
+    "session.heartbeat": {
+      "auth_required": true,
+      "channels": ["ble_control", "usbc_maintenance"],
+      "request_payload": {
+        "client_time_ms": "uint64"
+      },
+      "response_payload": {
+        "device_uptime_ms": "uint64",
+        "fsm_state": "string",
+        "session_epoch": "uint32",
+        "next_heartbeat_ms": "uint32"
+      }
+    },
+    "session.disconnect": {
+      "auth_required": true,
+      "channels": ["ble_control", "usbc_maintenance"],
+      "request_payload": {
+        "reason": "string"
+      },
+      "response_payload": {
+        "disconnected": "boolean",
+        "media_session_revoked": "boolean"
+      }
+    },
+    "device.status.get": {
+      "auth_required": true,
+      "channels": ["ble_control", "usbc_maintenance"],
+      "request_payload": {
+        "include_cells": "boolean (default true)",
+        "include_thermal": "boolean (default true)"
+      },
+      "response_payload": {
+        "fsm_state": "BOOT|STANDBY|ACTIVE|LOW_BATTERY|FAULT|RECOVERY|OTA_MAINTENANCE",
+        "uptime_ms": "uint64",
+        "power_mode": "M0_A0_IDLE|M1_A0_WIFI4|M2A_A1_BLE2M|M2B_A1_WIFI4|M4_A1_AR_SHORT|M5_A1_AR_PULSE",
+        "power_budget_mw": "uint32",
+        "privacy_consent": "boolean",
+        "privacy_hw_interlock_verified": "boolean (false on unfrozen/mock unless explicitly flagged simulated_fixture)",
+        "pairing_window_remaining_ms": "uint32",
+        "wifi_media_active": "boolean",
+        "usbc_attached": "boolean",
+        "opt_det_present": "boolean",
+        "ext_id_accessory": "DAILY_MINI|PACK_EXT_NECKBAND|NONE",
+        "active_faults": ["string"],
+        "battery_system": {
+          "hw_protection_primary": true,
+          "pack_profile": "PACK-142|PACK-149|PACK-149-HR|PACK-EXT",
+          "aggregate_soc_pct": "uint8",
+          "vsys_mv": "uint16",
+          "sw_cutoff_mv": 3200,
+          "active_discharge_priority": "DETACHABLE_PRIMARY|BASE_BACKUP|BASE_ONLY_DERATED|EXTERNAL_USB",
+          "hotswap_in_progress": "boolean",
+          "wet_cutoff_left": "boolean",
+          "wet_cutoff_right": "boolean",
+          "cells": [
+            {
+              "slot": "right_base|right_detachable|left_base|left_detachable",
+              "role": "base|detachable",
+              "present": "boolean",
+              "voltage_mv": "uint16",
+              "current_ma": "int16",
+              "soc_pct": "uint8",
+              "temp_c_x10": "int16",
+              "chemistry_max_mv": "4200|4350",
+              "charging": "boolean",
+              "hw_prot_flags": "uint16 (bit0=OV, bit1=UV, bit2=OC, bit3=SC, bit4=REV_BLOCK, bit5=WET_CUTOFF)"
+            }
+          ]
+        },
+        "thermal": {
+          "governor_state": "NORMAL|WARN_DERATE|CRITICAL_THROTTLE|SHUTDOWN",
+          "skin_left_c_x10": "int16",
+          "skin_right_c_x10": "int16",
+          "max_cell_c_x10": "int16",
+          "skin_target_max_c_x10": 410
+        }
+      }
+    },
+    "device.power_mode.set": {
+      "auth_required": true,
+      "channels": ["ble_control", "usbc_maintenance"],
+      "request_payload": {
+        "power_mode": "M0_A0_IDLE|M1_A0_WIFI4|M2A_A1_BLE2M|M2B_A1_WIFI4|M4_A1_AR_SHORT|M5_A1_AR_PULSE"
+      },
+      "response_payload": {
+        "power_mode": "string",
+        "power_budget_mw": "uint32",
+        "derated": "boolean"
+      }
+    },
+    "privacy.consent.set": {
+      "auth_required": true,
+      "channels": ["ble_control"],
+      "request_payload": {
+        "granted": "boolean",
+        "scope": ["camera", "microphone"]
+      },
+      "response_payload": {
+        "privacy_consent": "boolean",
+        "scope": ["string"],
+        "media_session_revoked": "boolean"
+      }
+    },
+    "voice.request.start": {
+      "auth_required": true,
+      "channels": ["ble_control", "wifi_media"],
+      "request_payload": {
+        "intent": "assistant|translate|transcribe|command",
+        "codec": "opus_16k|pcm_16k_s16le",
+        "bitrate_kbps": "uint16 (<=16 required on ble_control; >16 or pcm_16k_s16le requires wifi_media)",
+        "sample_rate_hz": 16000,
+        "frame_ms": 20,
+        "max_duration_ms": "uint32 (1000..60000)",
+        "preferred_channel": "ble_control|wifi_media"
+      },
+      "response_payload": {
+        "stream_id": "string",
+        "assigned_channel": "ble_control|wifi_media",
+        "codec": "string",
+        "bitrate_kbps": "uint16",
+        "upload_url": "string | null (populated when assigned_channel=='wifi_media')",
+        "max_chunk_bytes": "uint32"
+      }
+    },
+    "voice.audio.chunk": {
+      "auth_required": true,
+      "channels": ["ble_control", "wifi_media"],
+      "request_payload": {
+        "stream_id": "string",
+        "chunk_seq": "uint32",
+        "codec": "opus_16k|pcm_16k_s16le",
+        "data_b64": "string (decoded bytes <= 512 on ble_control, <= 16384 on wifi_media)",
+        "is_final": "boolean"
+      },
+      "response_payload": {
+        "stream_id": "string",
+        "acked_seq": "uint32",
+        "total_bytes": "uint32",
+        "completed": "boolean"
+      }
+    },
+    "voice.request.stop": {
+      "auth_required": true,
+      "channels": ["ble_control", "wifi_media"],
+      "request_payload": {
+        "stream_id": "string",
+        "reason": "user_done|vad_end|timeout"
+      },
+      "response_payload": {
+        "stream_id": "string",
+        "total_chunks": "uint32",
+        "total_bytes": "uint32",
+        "state": "stopped"
+      }
+    },
+    "voice.request.cancel": {
+      "auth_required": true,
+      "channels": ["ble_control"],
+      "request_payload": {
+        "stream_id": "string"
+      },
+      "response_payload": {
+        "stream_id": "string",
+        "state": "cancelled"
+      }
+    },
+    "media.session.open": {
+      "auth_required": true,
+      "channels": ["ble_control"],
+      "request_payload": {
+        "ttl_ms": "uint32 (1000..120000)",
+        "purpose": "photo_pull|audio_stream|mjpeg_preview|ota_upload"
+      },
+      "response_payload": {
+        "ready": "boolean",
+        "ssid": "string",
+        "passphrase": "string (32 hex ephemeral)",
+        "base_url": "string",
+        "token": "string (64 hex ephemeral Bearer token)",
+        "expires_in_ms": "uint32",
+        "max_chunk_bytes": 16384
+      }
+    },
+    "media.session.query": {
+      "auth_required": true,
+      "channels": ["ble_control"],
+      "request_payload": {},
+      "response_payload": {
+        "ready": "boolean",
+        "base_url": "string | null",
+        "expires_in_ms": "uint32",
+        "last_media_request_id": "uint32"
+      }
+    },
+    "media.session.revoke": {
+      "auth_required": true,
+      "channels": ["ble_control"],
+      "request_payload": {
+        "reason": "string"
+      },
+      "response_payload": {
+        "ready": false,
+        "revoked": true,
+        "frames_cleared": "uint32"
+      }
+    },
+    "media.capture.request": {
+      "auth_required": true,
+      "channels": ["ble_control"],
+      "request_payload": {
+        "kind": "photo_jpeg|mjpeg_preview",
+        "width": "uint16",
+        "height": "uint16",
+        "quality": "uint8 (10..95)",
+        "require_privacy_led": true
+      },
+      "response_payload": {
+        "accepted": "boolean",
+        "capture_request_id": "uint32",
+        "frame_id": "uint32",
+        "source": "device|simulator_fixture",
+        "mime": "image/jpeg",
+        "byte_length": "uint32",
+        "sha256": "string (64 hex)",
+        "transport": "wifi_media",
+        "download_path": "string (/v1/media/frame/{frame_id})",
+        "expires_in_ms": 15000
+      }
+    },
+    "ai.result.deliver": {
+      "auth_required": true,
+      "channels": ["ble_control", "wifi_media"],
+      "request_payload": {
+        "turn_id": "string",
+        "in_reply_to_request_id": "uint32",
+        "modality": "text|tts_inline_opus|tts_audio_ref|action_cue|ar_overlay_reserved",
+        "priority": "normal|urgent|interrupt",
+        "language": "string (BCP-47, e.g. zh-CN, en-US)",
+        "text_utf8": "string (<=512 bytes on ble_control)",
+        "tts_audio": {
+          "codec": "opus_16k|pcm_16k_s16le",
+          "sample_rate_hz": 16000,
+          "duration_ms": "uint32",
+          "inline_b64": "string | null (<=512B decoded on ble_control)",
+          "media_url": "string | null (required on wifi_media for larger TTS)"
+        },
+        "a1_display_hint": "object | null (reserved for A1 optical upgrade; ignored on A0)",
+        "a0_fallback": "audio_tts|cue_tone|drop"
+      },
+      "response_payload": {
+        "turn_id": "string",
+        "accepted": "boolean",
+        "rendered_modality": "audio_tts|cue_tone|dropped_no_display|ar_overlay",
+        "fallback_applied": "boolean",
+        "queue_depth": "uint8"
+      }
+    },
+    "ai.result.cancel": {
+      "auth_required": true,
+      "channels": ["ble_control"],
+      "request_payload": {
+        "turn_id": "string"
+      },
+      "response_payload": {
+        "turn_id": "string",
+        "cancelled": "boolean"
+      }
+    },
+    "ota.prepare": {
+      "auth_required": true,
+      "channels": ["ble_control", "usbc_maintenance"],
+      "request_payload": {
+        "target_version": "string",
+        "image_size_bytes": "uint32",
+        "image_sha256": "string (64 hex)",
+        "min_battery_soc_pct": "uint8 (device enforces >= 30%)",
+        "transport": "wifi_media|usbc_maintenance"
+      },
+      "response_payload": {
+        "ota_session_id": "string",
+        "target_slot": "ota_0|ota_1",
+        "max_chunk_bytes": 16384,
+        "upload_path": "/v1/maintenance/ota/chunk"
+      }
+    },
+    "ota.commit": {
+      "auth_required": true,
+      "channels": ["ble_control", "usbc_maintenance"],
+      "request_payload": {
+        "ota_session_id": "string",
+        "expected_sha256": "string (64 hex)"
+      },
+      "response_payload": {
+        "verified": "boolean",
+        "pending_reboot": "boolean",
+        "rollback_armed": true
+      }
+    },
+    "ota.rollback_confirm": {
+      "auth_required": true,
+      "channels": ["ble_control", "usbc_maintenance"],
+      "request_payload": {
+        "firmware_version": "string"
+      },
+      "response_payload": {
+        "confirmed": "boolean",
+        "active_slot": "ota_0|ota_1"
+      }
+    },
+    "maintenance.diag.get": {
+      "auth_required": true,
+      "channels": ["usbc_maintenance", "ble_control"],
+      "request_payload": {},
+      "response_payload": {
+        "reset_reason": "string",
+        "event_queue_drops": "uint32",
+        "scheduler_overruns": "uint32",
+        "recent_errors": ["object"],
+        "board_profile": "string",
+        "pins_frozen": false
+      }
+    }
+  },
+  "async_events": [
+    "event.heartbeat",
+    "event.state.changed",
+    "event.battery.updated",
+    "event.battery.hotswap",
+    "event.thermal.warning",
+    "event.fault.raised",
+    "event.fault.cleared",
+    "event.button.pressed",
+    "event.voice.vad",
+    "event.media.frame_ready",
+    "event.media.session_revoked",
+    "event.ai.playback_done",
+    "event.ota.progress"
+  ],
+  "error_codes": {
+    "0":    { "name": "OK", "retryable": false, "http_status": 200, "description": "Success." },
+    "1001": { "name": "ERR_MALFORMED_FRAME", "retryable": false, "http_status": 400, "description": "Invalid JSON or binary frame header." },
+    "1002": { "name": "ERR_INVALID_FIELD", "retryable": false, "http_status": 400, "description": "Missing required envelope/payload field or out-of-range value." },
+    "1003": { "name": "ERR_PROTOCOL_VERSION_UNSUPPORTED", "retryable": false, "http_status": 426, "description": "Major protocol version incompatible." },
+    "1004": { "name": "ERR_UNSUPPORTED_OP", "retryable": false, "http_status": 404, "description": "Operation name not recognized." },
+    "1005": { "name": "ERR_CHANNEL_NOT_ALLOWED", "retryable": false, "http_status": 403, "description": "Operation invoked on disallowed channel." },
+    "1006": { "name": "ERR_PAYLOAD_TOO_LARGE", "retryable": false, "http_status": 413, "description": "Envelope or inline chunk exceeds channel MTU/limit." },
+
+    "1101": { "name": "ERR_AUTH_REQUIRED", "retryable": false, "http_status": 401, "description": "Session is not authenticated." },
+    "1102": { "name": "ERR_AUTH_FAILED", "retryable": true, "http_status": 401, "description": "Invalid HMAC proof or unknown client." },
+    "1103": { "name": "ERR_AUTH_NONCE_INVALID", "retryable": true, "http_status": 401, "description": "Nonce missing, expired, or already consumed (replay blocked)." },
+    "1104": { "name": "ERR_STALE_SESSION_EPOCH", "retryable": true, "http_status": 409, "description": "Request carries an outdated session_epoch after reconnect." },
+    "1105": { "name": "ERR_SESSION_EXPIRED", "retryable": true, "http_status": 401, "description": "Control or Wi-Fi media session token expired." },
+    "1106": { "name": "ERR_BLE_ENCRYPTION_REQUIRED", "retryable": true, "http_status": 403, "description": "Real BLE link must be SC-encrypted before auth or session ops." },
+
+    "1201": { "name": "ERR_INVALID_STATE", "retryable": true, "http_status": 409, "description": "Device FSM state does not allow this operation." },
+    "1202": { "name": "ERR_DEVICE_BUSY", "retryable": true, "http_status": 429, "description": "Concurrent capture, voice stream, or OTA already in progress." },
+    "1203": { "name": "ERR_DUPLICATE_REQUEST_ID", "retryable": false, "http_status": 409, "description": "Duplicate request_id within active session_epoch." },
+    "1204": { "name": "ERR_QUEUE_FULL", "retryable": true, "http_status": 503, "description": "Firmware event or playback queue saturated." },
+    "1205": { "name": "ERR_TIMEOUT", "retryable": true, "http_status": 504, "description": "Internal peripheral or link operation timed out." },
+
+    "1301": { "name": "ERR_NO_CONSENT", "retryable": false, "http_status": 403, "description": "User runtime capture/microphone consent not granted." },
+    "1302": { "name": "ERR_PRIVACY_UNVERIFIED", "retryable": false, "http_status": 403, "description": "Hardware privacy LED interlock is not verified; capture blocked." },
+    "1303": { "name": "ERR_PAIRING_WINDOW_REQUIRED", "retryable": true, "http_status": 403, "description": "Physical >=3s button pairing window required before opening Wi-Fi media AP." },
+
+    "1401": { "name": "ERR_LOW_BATTERY_LOCKOUT", "retryable": true, "http_status": 503, "description": "Battery <=3.20V cutoff or low-SOC lockout blocks high-power Wi-Fi/camera/OTA." },
+    "1402": { "name": "ERR_THERMAL_THROTTLED", "retryable": true, "http_status": 503, "description": "Skin >=40.5C or cell thermal limit blocks requested high-power mode." },
+    "1403": { "name": "ERR_WET_STATE_FAULT", "retryable": false, "http_status": 503, "description": "Hardware wet-state Pogo cutoff active (TLV7031+TPS22919); charging/high-power locked." },
+    "1404": { "name": "ERR_HW_BATTERY_PROTECTION", "retryable": false, "http_status": 503, "description": "Hardware cell protection IC (BQ29700/29703) tripped; cannot be overridden by software." },
+    "1405": { "name": "ERR_POWER_MODE_LOCKED", "retryable": false, "http_status": 403, "description": "Requested A1 high-power mode (M4/M5) locked without OPT_DET + PACK-EXT + thermal clearance." },
+    "1406": { "name": "ERR_HW_UNFROZEN", "retryable": false, "http_status": 501, "description": "Requested real hardware operation unavailable while hardware pins/drivers are unfrozen." },
+
+    "1501": { "name": "ERR_CHANNEL_BANDWIDTH_EXCEEDED", "retryable": false, "http_status": 400, "description": "Requested media/audio bitrate exceeds ble_control limits; use wifi_media channel." },
+    "1502": { "name": "ERR_MEDIA_SESSION_NOT_OPEN", "retryable": true, "http_status": 409, "description": "Wi-Fi media session is not open or has been revoked." },
+    "1503": { "name": "ERR_CAMERA_FAILED", "retryable": true, "http_status": 500, "description": "Camera peripheral capture failed." },
+    "1504": { "name": "ERR_AUDIO_STREAM_NOT_FOUND", "retryable": false, "http_status": 404, "description": "Unknown or already closed voice stream_id." },
+    "1505": { "name": "ERR_WIFI_START_FAILED", "retryable": true, "http_status": 503, "description": "Local Wi-Fi SoftAP failed to initialize." },
+    "1506": { "name": "ERR_FRAME_NOT_FOUND", "retryable": false, "http_status": 404, "description": "Media frame_id does not exist or expired." },
+    "1507": { "name": "ERR_INVALID_RANGE", "retryable": false, "http_status": 416, "description": "HTTP Range header missing, malformed, multi-range, out-of-bounds, or >16384B." },
+    "1508": { "name": "ERR_MEDIA_REVOKED", "retryable": false, "http_status": 401, "description": "Media session explicitly revoked." },
+
+    "1601": { "name": "ERR_OTA_NOT_PREPARED", "retryable": false, "http_status": 409, "description": "No active OTA session prepared." },
+    "1602": { "name": "ERR_OTA_IMAGE_TOO_LARGE", "retryable": false, "http_status": 413, "description": "OTA image exceeds target Flash partition size." },
+    "1603": { "name": "ERR_OTA_DIGEST_MISMATCH", "retryable": true, "http_status": 422, "description": "SHA-256 verification failed; OTA aborted and rollback preserved." },
+    "1604": { "name": "ERR_OTA_LOW_BATTERY", "retryable": true, "http_status": 503, "description": "Battery SOC < 30% or no stable power; OTA blocked." }
+  },
+  "timeouts_and_reconnect": {
+    "auth_nonce_ttl_ms": 5000,
+    "request_default_timeout_ms": 3000,
+    "capture_timeout_ms": 8000,
+    "heartbeat_interval_ms": 5000,
+    "heartbeat_miss_limit": 3,
+    "link_loss_timeout_ms": 15000,
+    "ble_reconnect_target_ms": 5000,
+    "reconnect_backoff_ms": [500, 1000, 2000, 4000, 5000],
+    "media_session_min_ttl_ms": 1000,
+    "media_session_max_ttl_ms": 120000,
+    "media_frame_ttl_ms": 15000,
+    "wifi_http_socket_timeout_ms": 2000,
+    "ota_chunk_timeout_ms": 5000,
+    "on_disconnect_invariants": [
+      "Immediately revoke active wifi_media Bearer token and stop SoftAP.",
+      "Zero and release all RAM-buffered camera frames and active voice streams.",
+      "Increment session_epoch upon next connection/hello so stale in-flight requests from prior epoch are rejected with ERR_STALE_SESSION_EPOCH (1104).",
+      "Clear runtime privacy consent if configured by safety policy; physical pairing window expires normally and is never auto-opened."
+    ]
+  },
+  "simulator_extensions": {
+    "notice": "Strictly for local simulator & automated integration testing (Agent 3 / CI). MUST NOT exist in production firmware.",
+    "http_prefix": "/v1/sim/",
+    "ops": [
+      "POST /v1/sim/reset",
+      "POST /v1/sim/button (short_press | hold_1s_revoke | hold_3s_pairing_window)",
+      "POST /v1/sim/battery (slot, present, voltage_mv, current_ma, soc_pct, temp_c_x10, hw_prot_flags)",
+      "POST /v1/sim/thermal (skin_left_c_x10, skin_right_c_x10)",
+      "POST /v1/sim/fault (wet_left, wet_right, camera_fail, wifi_fail, privacy_hw_verified_mock_fixture)",
+      "POST /v1/sim/disconnect (force_drop_ble_clients)"
+    ]
+  }
+}
