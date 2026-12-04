@@ -1,0 +1,176 @@
+{
+  "schema_version": "ME02_CAVITY_RELIEF_TRADE_STUDY_v1.0",
+  "freecad_version": "1.1.3",
+  "r6r2_pcb1_sha256": "d43736d9ff2bad83aaf9f0cc6752a71034b24b0e34e8343166157f72e3761c4f",
+  "r6r2_verified_coordinates": {
+    "J_TAIL_1": {
+      "ref": "J_TAIL_1",
+      "value": "DF40C-10DP-0.4V",
+      "footprint": "HALO_R6R2:DF40C_10P",
+      "footprint_short": "DF40C_10P",
+      "layer": "B.Cu",
+      "x_mm": 36.2,
+      "y_mm": 3.9,
+      "rot_deg": 0.0,
+      "pad_count": 10,
+      "pad_span_x_mm": 4.02,
+      "pad_span_y_mm": 3.02
+    },
+    "MK1": {
+      "ref": "MK1",
+      "value": "ICS-43434",
+      "footprint": "HALO_R6R2:ICS43434_MIC",
+      "footprint_short": "ICS43434_MIC",
+      "layer": "F.Cu",
+      "x_mm": 35.9,
+      "y_mm": 2.1,
+      "rot_deg": 0.0,
+      "pad_count": 6,
+      "pad_span_x_mm": 2.02,
+      "pad_span_y_mm": 2.134
+    },
+    "Q3": {
+      "ref": "Q3",
+      "value": "DMG2301L-7",
+      "footprint": "HALO_R6R2:DMG2301L",
+      "footprint_short": "DMG2301L",
+      "layer": "B.Cu",
+      "x_mm": 22.5,
+      "y_mm": 1.75,
+      "rot_deg": 0.0,
+      "pad_count": 3,
+      "pad_span_x_mm": 1.17,
+      "pad_span_y_mm": 1.966
+    },
+    "Q4": {
+      "ref": "Q4",
+      "value": "DMG2301L-7",
+      "footprint": "HALO_R6R2:DMG2301L",
+      "footprint_short": "DMG2301L",
+      "layer": "B.Cu",
+      "x_mm": 22.5,
+      "y_mm": 5.85,
+      "rot_deg": 0.0,
+      "pad_count": 3,
+      "pad_span_x_mm": 1.17,
+      "pad_span_y_mm": 1.966
+    }
+  },
+  "phase_a_conclusion": {
+    "mechanical_only_collision_eliminated": true,
+    "mechanical_only_eliminated_vol_mm3": "5.96 -> 0.0",
+    "pcb_eco_still_required_before_snap1": true,
+    "irreducible_reasons_for_pcb_eco": [
+      "MK1 (ICS-43434 bottom-port MEMS mic) acoustic gasket ring (y=1.00..3.20 B.Cu) is directly underneath J_TAIL_1 (y=2.01..5.79 B.Cu) — no housing geometry can unblock an intra-PCB overlap.",
+      "M2 pure mechanical cavity relocation places SPK_R over Q3/Q4 (1.10mm B.Cu), resulting in tight WC=-0.15mm (+0.06mm RSS) and moving acoustic bay 10.4mm forward.",
+      "PCB3 Edge.Cuts lacks mandatory GCT USB4110-GF-A 9.10x4.65mm mid-mount U-slot (cannot be solved by housing alone)."
+    ],
+    "recommended_primary": "M3A_RECOMMENDED_ECO_ME01A_JTAIL1_TO_X29p5",
+    "approved_minimal_ripple_fallback": "M3B_FALLBACK_ECO_ME01B_JTAIL1_Y_NUDGE_PLUS_M2_CAVITY"
+  },
+  "options": [
+    {
+      "option_id": "M0_BASELINE_R6R2_UNMODIFIED",
+      "category": "REFERENCE_CONFLICT",
+      "pcb_modified": false,
+      "speaker_bay_world_y_mm": [
+        -61.0,
+        -49.0
+      ],
+      "pcb1_x_bcu_mm": 68.55,
+      "j_tail_1_vs_spk_r_collision_vol_mm3": 5.9598,
+      "j_tail_1_vs_spk_r_bbox_upper_bound_mm3": 6.9966,
+      "other_component_vs_spk_r_collision_vol_mm3": 0.0,
+      "mk1_bcu_gasket_overlap_vol_mm3": 1.0492,
+      "mk1_bcu_gasket_min_dist_mm": 0.0,
+      "x_stack_wc_clearance_mm": -0.95,
+      "min_shell_wall_mm": 0.9,
+      "verdict": "FAIL_HARD_INTERFERENCE_AND_MIC_BLOCKED",
+      "engineering_note": "Confirms exact 5.9598 mm^3 (~5.960 mm^3) B-Rep solid interference for stepped DF40C-10DP/10DS mated pair (6.997 mm^3 conservative full-envelope upper bound) plus direct B.Cu obstruction of MK1 bottom-port acoustic gasket."
+    },
+    {
+      "option_id": "M1_PURE_X_WALL_RELIEF_AFT_BAY",
+      "category": "MECHANICAL_ONLY_ATTEMPT",
+      "pcb_modified": false,
+      "speaker_bay_world_y_mm": [
+        -61.0,
+        -49.0
+      ],
+      "pcb1_x_bcu_mm": 68.9,
+      "j_tail_1_vs_spk_r_collision_vol_mm3": 0.0,
+      "other_component_vs_spk_r_collision_vol_mm3": 0.0,
+      "mk1_bcu_gasket_overlap_vol_mm3": 1.0492,
+      "mk1_bcu_gasket_min_dist_mm": 0.0,
+      "x_stack_wc_clearance_mm": -0.31,
+      "min_shell_wall_mm": 0.8,
+      "verdict": "FAIL_DFM_WALL_AND_WC_TOLERANCE_AND_MIC_BLOCKED",
+      "engineering_note": "Physically infeasible under D02 7.00mm outer cap: requires 0.80mm nominal wall (drops to 0.50-0.70mm under tolerance < 0.80mm DFM floor), yields WC=-0.31mm interference, AND still leaves MK1 acoustic port blocked by J_TAIL_1."
+    },
+    {
+      "option_id": "M2_MECH_CAVITY_RELOC_AND_HORN_UNMODIFIED_PCB",
+      "category": "MECHANICAL_FIRST_OPTIMIZATION",
+      "pcb_modified": false,
+      "speaker_bay_world_y_mm": [
+        -50.6,
+        -38.6
+      ],
+      "acoustic_horn_exit_world_y_mm": [
+        -58.0,
+        -48.0
+      ],
+      "pcb1_x_bcu_mm": 68.7,
+      "j_tail_1_vs_spk_r_collision_vol_mm3": 0.0,
+      "other_component_vs_spk_r_collision_vol_mm3": 0.0,
+      "j_tail_1_axial_clearance_mm": 0.45,
+      "mk1_bcu_gasket_overlap_vol_mm3": 1.0492,
+      "mk1_bcu_gasket_min_dist_mm": 0.0,
+      "x_stack_wc_clearance_mm": -0.15,
+      "x_stack_rss_clearance_mm": 0.061,
+      "min_shell_wall_mm": 0.85,
+      "verdict": "PASS_BREP_NOMINAL_0MM3_BUT_RESIDUAL_MK1_AND_WC_REQUIRE_PRE_SNAP1_ECO",
+      "engineering_note": "PROVES mechanical cavity relocation reduces J_TAIL_1 collision 5.960 -> 0.0000mm^3 with zero PCB edits! However, two irreducible physical limits remain: (1) MK1 bottom-port gasket on B.Cu is STILL blocked by J_TAIL_1 directly underneath it (cannot be fixed by housing); (2) Q3/Q4 (1.10mm) overlap leaves tight WC=-0.15mm (+0.06mm RSS)."
+    },
+    {
+      "option_id": "M3A_RECOMMENDED_ECO_ME01A_JTAIL1_TO_X29p5",
+      "category": "RECOMMENDED_MECH_PLUS_PRE_SNAP1_ECO",
+      "pcb_modified": true,
+      "eco_target": "PCB1 J_TAIL_1 B.Cu (36.20, 3.90) -> B.Cu (29.50, 3.90) [Allowed X: 28.80..30.20, Y: 3.60..4.20]",
+      "speaker_bay_world_y_mm": [
+        -61.0,
+        -49.0
+      ],
+      "pcb1_x_bcu_mm": 68.55,
+      "j_tail_1_vs_spk_r_collision_vol_mm3": 0.0,
+      "other_component_vs_spk_r_collision_vol_mm3": 0.0,
+      "j_tail_1_axial_clearance_mm": 0.301,
+      "mk1_bcu_gasket_overlap_vol_mm3": 0.0,
+      "mk1_bcu_gasket_min_dist_mm": 2.25,
+      "x_stack_wc_clearance_mm": 0.65,
+      "x_stack_rss_clearance_mm": 0.861,
+      "min_shell_wall_mm": 0.9,
+      "verdict": "PASS_RECOMMENDED_PRIMARY",
+      "engineering_note": "Zero B-Rep collision (0.0000mm^3), generous +0.65mm WC X-stack clearance, optimal near-ear symmetric speaker placement (Y=-61..-49), and 100% unobstructed MK1 acoustic port (+2.25mm clear)."
+    },
+    {
+      "option_id": "M3B_FALLBACK_ECO_ME01B_JTAIL1_Y_NUDGE_PLUS_M2_CAVITY",
+      "category": "MINIMAL_PCB_RIPPLE_FALLBACK",
+      "pcb_modified": true,
+      "eco_target": "PCB1 J_TAIL_1 B.Cu (36.20, 3.90) -> B.Cu (36.20, 5.30) [keep X unchanged, nudge +1.40mm Y] + ME-02 M2 Speaker Cavity",
+      "speaker_bay_world_y_mm": [
+        -50.6,
+        -38.6
+      ],
+      "pcb1_x_bcu_mm": 68.7,
+      "j_tail_1_vs_spk_r_collision_vol_mm3": 0.0,
+      "other_component_vs_spk_r_collision_vol_mm3": 0.0,
+      "j_tail_1_axial_clearance_mm": 0.45,
+      "mk1_bcu_gasket_overlap_vol_mm3": 0.0,
+      "mk1_bcu_gasket_min_dist_mm": 0.21,
+      "x_stack_wc_clearance_mm": -0.15,
+      "x_stack_rss_clearance_mm": 0.061,
+      "min_shell_wall_mm": 0.85,
+      "verdict": "PASS_FALLBACK_MINIMAL_PCB_CHANGE_TIGHT_WC",
+      "engineering_note": "If Window 00/06 cannot relocate J_TAIL_1 axially to x=29.50 before SNAP-1, a +1.40mm Y-only shift (to y=5.30) clears MK1 gasket (+0.21mm) while M2 cavity clears J_TAIL_1 (0.0000mm^3); note Q3/Q4 X-stack WC remains tight (-0.15mm WC / +0.06mm RSS)."
+    }
+  ]
+}

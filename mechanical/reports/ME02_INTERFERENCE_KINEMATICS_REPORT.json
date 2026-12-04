@@ -1,0 +1,257 @@
+{
+  "schema_version": "ME02_INTERFERENCE_KINEMATICS_REPORT_v2.0",
+  "freecad_version": "1.1.3",
+  "baseline_anchor": "R5-R6-R2 MASTER (366076e) | WAIT_SNAP-1 & WAIT_FINAL",
+  "governance": "CANDIDATE / NOT FROZEN / NOT FOR FAB / PHYSICAL_STRENGTH_LIFE_COMFORT_UNVERIFIED",
+  "inherited_t03_nominal_checks": {
+    "count": 247,
+    "status": "INHERITED_PASS_NOT_RERUN",
+    "note": "Unchanged historical 247 nominal envelope checks are inherited from T03 and NOT repeated."
+  },
+  "r6r2_unmodified_pcb_snapshot_findings": [
+    {
+      "finding_id": "ME02-PCB-01",
+      "severity": "HARD_INTERFERENCE_IN_R6R2_SNAPSHOT",
+      "pair": [
+        "PCB1_J_TAIL_1 (R6-R2 B.Cu x=36.2, y=3.9, mated 1.50mm)",
+        "SPK_R_0712_SLIM (Symmetric Inboard)"
+      ],
+      "intersection_vol_mm3": 5.9598,
+      "status": "FAIL",
+      "phase_a_mech_first_relief": "Option M2 (forward speaker cavity Y=-50.6..-38.6 + rearward horn) eliminates collision to 0.0000 mm^3 with zero PCB edits, but leaves MK1 gasket blocked & Q3/Q4 WC=-0.15mm.",
+      "root_cause": "R6-R2 traceability sheet used unmated 0.90mm height for J_TAIL_1 (ignoring mated 1.50mm DF40C-10DP/10DS stack) and omitted MK1 (0.98mm) opposite it; real stack = 0.80+0.98+1.50+2.00 = 5.28mm > 5.15mm inner X.",
+      "action_owner": "Window 00 via PRE_SNAP1_PCB_ECO_REQUEST_FOR_00.json (Primary: ECO-ME-01A move J_TAIL_1 to B.Cu 29.50, 3.90; Fallback: ECO-ME-01B y=5.30 + M2 cavity)."
+    },
+    {
+      "finding_id": "ME02-PCB-02",
+      "severity": "ACOUSTIC_PORT_OBSTRUCTION_IN_R6R2_SNAPSHOT",
+      "pair": [
+        "PCB1_J_TAIL_1 (B.Cu y=2.01..5.79mm)",
+        "PCB1_MK1 (ICS-43434 bottom-port acoustic gasket y=1.00..3.20mm)"
+      ],
+      "min_3d_distance_mm": 0.8,
+      "gasket_2d_overlap_vol_mm3": 1.0492,
+      "status": "FAIL",
+      "action_owner": "Window 00 (intra-PCB overlap cannot be solved by shell; resolved by ECO-ME-01A [+2.25mm] or ECO-ME-01B [+0.21mm])."
+    },
+    {
+      "finding_id": "ME02-PCB-03",
+      "severity": "MISSING_MIDMOUNT_USBC_CUTOUT_IN_R6R2_PCB3",
+      "pair": [
+        "PCB3 Edge.Cuts (plain 17.0x7.4mm rectangle)",
+        "GCT USB4110-GF-A mid-mount receptacle"
+      ],
+      "status": "FAIL",
+      "action_owner": "Window 00 via ECO-ME-02 (add 9.10x4.65mm bottom U-slot R=0.30mm + align J_USB y_pcb=5.30 before SNAP-1)."
+    }
+  ],
+  "phase_a_cavity_relief_summary": {
+    "mechanical_only_collision_eliminated": true,
+    "mechanical_only_eliminated_vol_mm3": "5.96 -> 0.0",
+    "pcb_eco_still_required_before_snap1": true,
+    "irreducible_reasons_for_pcb_eco": [
+      "MK1 (ICS-43434 bottom-port MEMS mic) acoustic gasket ring (y=1.00..3.20 B.Cu) is directly underneath J_TAIL_1 (y=2.01..5.79 B.Cu) — no housing geometry can unblock an intra-PCB overlap.",
+      "M2 pure mechanical cavity relocation places SPK_R over Q3/Q4 (1.10mm B.Cu), resulting in tight WC=-0.15mm (+0.06mm RSS) and moving acoustic bay 10.4mm forward.",
+      "PCB3 Edge.Cuts lacks mandatory GCT USB4110-GF-A 9.10x4.65mm mid-mount U-slot (cannot be solved by housing alone)."
+    ],
+    "recommended_primary": "M3A_RECOMMENDED_ECO_ME01A_JTAIL1_TO_X29p5",
+    "approved_minimal_ripple_fallback": "M3B_FALLBACK_ECO_ME01B_JTAIL1_Y_NUDGE_PLUS_M2_CAVITY"
+  },
+  "me02_targeted_static_brep_checks_eco_target": {
+    "total_new_pairs_checked": 860,
+    "total_collisions": 0,
+    "verdict": "PASS",
+    "snap1_dependency_note": "Zero collision verified for ECO-ME-01A/02 compliant target geometry; formal SNAP-1 sign-off remains BLOCKED (WAIT_SNAP-1) until Window 00 publishes SNAP-1 PCBs.",
+    "zones": {
+      "Z1_Right_Temple_Internals_vs_Shells": {
+        "pairs_checked": 118,
+        "collisions": 0,
+        "details": [],
+        "verdict": "PASS"
+      },
+      "Z2_Left_Temple_Internals_vs_Shells": {
+        "pairs_checked": 90,
+        "collisions": 0,
+        "details": [],
+        "verdict": "PASS"
+      },
+      "Z3_Front_Frame_Camera_Optics_vs_Shell": {
+        "pairs_checked": 36,
+        "collisions": 0,
+        "details": [],
+        "verdict": "PASS"
+      },
+      "Z4_Right_Temple_Internal_vs_Internal": {
+        "pairs_checked": 339,
+        "collisions": 0,
+        "details": [],
+        "verdict": "PASS"
+      },
+      "Z5_Left_Temple_Internal_vs_Internal": {
+        "pairs_checked": 255,
+        "collisions": 0,
+        "details": [],
+        "verdict": "PASS"
+      },
+      "Z6_Hidden_Hinges_and_Dynamic_FPC": {
+        "pairs_checked": 6,
+        "collisions": 0,
+        "details": [],
+        "verdict": "PASS"
+      },
+      "Z7_QuickRelease_and_Mini_Temples": {
+        "pairs_checked": 16,
+        "collisions": 0,
+        "details": [],
+        "verdict": "PASS"
+      }
+    }
+  },
+  "rf_ant1_keepout_audit": {
+    "ant1_to_hinge_rotor_ti_mm": 3.181,
+    "ant1_to_apg_graphite_mm": 2.15,
+    "ant1_to_hinge_fpc_dyn_mm": 1.04,
+    "ant1_to_outboard_shell_mm": 0.1,
+    "verdict": "PASS"
+  },
+  "kinematic_hinge_fold_brep_checks": [
+    {
+      "fold_angle_deg": 0.0,
+      "right_vs_frame_vol_mm3": 0.0,
+      "right_vs_a1_optical_vol_mm3": 0.0,
+      "right_vs_stator_vol_mm3": 0.0,
+      "right_min_clearance_to_a1_optical_mm": 3.169,
+      "left_vs_frame_vol_mm3": 0.0,
+      "left_vs_a1_optical_vol_mm3": 0.0,
+      "left_vs_stator_vol_mm3": 0.0,
+      "left_min_clearance_to_a1_optical_mm": 3.169,
+      "verdict": "PASS"
+    },
+    {
+      "fold_angle_deg": 30.0,
+      "right_vs_frame_vol_mm3": 0.0,
+      "right_vs_a1_optical_vol_mm3": 0.0,
+      "right_vs_stator_vol_mm3": 0.0,
+      "right_min_clearance_to_a1_optical_mm": 3.169,
+      "left_vs_frame_vol_mm3": 0.0,
+      "left_vs_a1_optical_vol_mm3": 0.0,
+      "left_vs_stator_vol_mm3": 0.0,
+      "left_min_clearance_to_a1_optical_mm": 3.169,
+      "verdict": "PASS"
+    },
+    {
+      "fold_angle_deg": 60.0,
+      "right_vs_frame_vol_mm3": 0.0,
+      "right_vs_a1_optical_vol_mm3": 0.0,
+      "right_vs_stator_vol_mm3": 0.0,
+      "right_min_clearance_to_a1_optical_mm": 2.672,
+      "left_vs_frame_vol_mm3": 0.0,
+      "left_vs_a1_optical_vol_mm3": 0.0,
+      "left_vs_stator_vol_mm3": 0.0,
+      "left_min_clearance_to_a1_optical_mm": 2.672,
+      "verdict": "PASS"
+    },
+    {
+      "fold_angle_deg": 88.0,
+      "right_vs_frame_vol_mm3": 0.0,
+      "right_vs_a1_optical_vol_mm3": 0.0,
+      "right_vs_stator_vol_mm3": 0.0,
+      "right_min_clearance_to_a1_optical_mm": 1.309,
+      "left_vs_frame_vol_mm3": 0.0,
+      "left_vs_a1_optical_vol_mm3": 0.0,
+      "left_vs_stator_vol_mm3": 0.0,
+      "left_min_clearance_to_a1_optical_mm": 1.309,
+      "verdict": "PASS"
+    },
+    {
+      "fold_angle_deg": 90.0,
+      "right_vs_frame_vol_mm3": 0.0,
+      "right_vs_a1_optical_vol_mm3": 0.0,
+      "right_vs_stator_vol_mm3": 0.0,
+      "right_min_clearance_to_a1_optical_mm": 1.186,
+      "left_vs_frame_vol_mm3": 0.0,
+      "left_vs_a1_optical_vol_mm3": 0.0,
+      "left_vs_stator_vol_mm3": 0.0,
+      "left_min_clearance_to_a1_optical_mm": 1.186,
+      "verdict": "PASS"
+    }
+  ],
+  "dual_arm_nested_fold_check": {
+    "hinge_cant_deg": 5.0,
+    "right_angle_deg": 88.0,
+    "left_angle_deg": 88.0,
+    "cross_temple_collision_vol_mm3": 0.0,
+    "cross_temple_min_clearance_mm": 0.226,
+    "note": "Coaxial +/-5.0 deg Y-Z hinge cant keeps both temples 100% level when open (0 deg) while cleanly separating right (+Z) over left (-Z) at simultaneous 88/88 deg pocket fold with zero cross-temple collision!",
+    "verdict": "PASS"
+  },
+  "quick_release_withdrawal_trajectory": [
+    {
+      "withdrawal_delta_y_mm": 0.0,
+      "collision_vol_mm3": 0.0,
+      "min_clearance_mm": 0.1,
+      "verdict": "PASS"
+    },
+    {
+      "withdrawal_delta_y_mm": 2.0,
+      "collision_vol_mm3": 0.0,
+      "min_clearance_mm": 2.1,
+      "verdict": "PASS"
+    },
+    {
+      "withdrawal_delta_y_mm": 5.0,
+      "collision_vol_mm3": 0.0,
+      "min_clearance_mm": 5.1,
+      "verdict": "PASS"
+    },
+    {
+      "withdrawal_delta_y_mm": 12.0,
+      "collision_vol_mm3": 0.0,
+      "min_clearance_mm": 12.1,
+      "verdict": "PASS"
+    }
+  ],
+  "dynamic_hinge_fpc_analysis": {
+    "fpc_thickness_mm": 0.11,
+    "dynamic_bend_zone_construction": "Unbonded single-layer 12um RA copper on neutral bending axis (IPC-2223 Sec 5.2.3) transitioning to 2L at rigid ZIF ends",
+    "ipc2223_min_dynamic_radius_mm": 1.65,
+    "poses": [
+      {
+        "fold_angle_deg": 0.0,
+        "service_loop_radius_mm": 1.85,
+        "margin_over_ipc2223_mm": 0.2,
+        "copper_bending_strain_pct": 0.324,
+        "meets_ipc2223_geometric": true
+      },
+      {
+        "fold_angle_deg": 30.0,
+        "service_loop_radius_mm": 1.94,
+        "margin_over_ipc2223_mm": 0.29,
+        "copper_bending_strain_pct": 0.309,
+        "meets_ipc2223_geometric": true
+      },
+      {
+        "fold_angle_deg": 60.0,
+        "service_loop_radius_mm": 2.04,
+        "margin_over_ipc2223_mm": 0.39,
+        "copper_bending_strain_pct": 0.294,
+        "meets_ipc2223_geometric": true
+      },
+      {
+        "fold_angle_deg": 90.0,
+        "service_loop_radius_mm": 2.15,
+        "margin_over_ipc2223_mm": 0.5,
+        "copper_bending_strain_pct": 0.279,
+        "meets_ipc2223_geometric": true
+      }
+    ],
+    "physical_fatigue_status": "UNVERIFIED_PHYSICAL_10K_BENCH_REQUIRED (G32)"
+  },
+  "unverified_physical_claims_status": {
+    "structural_strength_and_drop": "NOT_RUN",
+    "hinge_and_fpc_10k_fatigue": "NOT_RUN",
+    "acoustic_open_ear_spl_and_mic_snr": "NOT_RUN",
+    "thermal_35c_skin_limit": "NOT_RUN",
+    "wearing_comfort_and_clamping_force": "NOT_RUN"
+  }
+}
