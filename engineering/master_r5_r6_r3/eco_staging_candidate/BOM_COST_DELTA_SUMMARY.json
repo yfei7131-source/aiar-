@@ -1,5 +1,5 @@
 {
-  "governance_status": "NOT FROZEN / NOT FOR FAB",
+  "governance_status": "NOT FROZEN / NOT FOR FAB / DO NOT CLAIM <=3000 OR <=50g PASSED",
   "r6r2_baseline_totals": {
     "bom_lines": 60,
     "unit_cost_cny": 2066.35,
@@ -22,10 +22,31 @@
   "budget_and_mass_compliance": {
     "a0_qty1_cash_ceiling_cny": 3000.0,
     "a0_qty1_target_cny": 2000.0,
-    "r6r3_moq_cash_under_3000_ceiling": true,
-    "scm01_cost_optimization_ref": "commit 0bb61a0365580cce815f883fd13f7c383b189379 (sourcing/SOURCING_CANDIDATES.csv & bom_cost_engine.py: verified \u00a52,519.86 -> \u00a52,174.16 roadmap; +\u00a529.90 R6-R3 power delta preserves full headroom below \u00a53,000 ceiling)",
+    "budget_3000_gate_status": "OPEN_NOT_VERIFIED (0/5 formal RFQs closed; legacy ¥150 free-6L PCB baseline INVALIDATED by 05_SCM)",
+    "cost_reconciliation_dual_basis": {
+      "master_reference_r6r2_basis_cny": 2766.62,
+      "master_reference_caveat": "Uses historical R6-R2 ¥150 free-6L PCB placeholder — INVALIDATED by 05_SCM (agent/scm-02 @ b3b7db67); retained ONLY to isolate incremental +¥29.90 MOQ / +¥12.86 unit delta of the 36 new power parts.",
+      "scm02_paid_6l_th_unoptimized_R3_S1_cny": 3564.32,
+      "scm02_R3_S1_plus_ic01_36parts_est_cny": 3594.22,
+      "scm02_paid_2x6L_1x4L_optimized_R3_S2C_cny": 2761.79,
+      "scm02_R3_S2C_plus_ic01_36parts_est_cny": 2791.69,
+      "scm02_best_conditional_R3_S3_cny": 2583.79,
+      "scm02_formal_rfq_closed": "0/5 OPEN"
+    },
     "mass_ceiling_g": 50.0,
-    "r6r3_mass_under_50g_ceiling": true
+    "mass_50g_gate_status": "OPEN_NOT_VERIFIED_PENDING_WEIGHING_AND_RFQ_CELL_SPECS",
+    "mass_estimates_g": {
+      "master_bom_nominal_g": 40.168,
+      "me02_net_g": 40.091,
+      "me02_with_8pct_margin_plus_ic01_36parts_g": 43.33
+    },
+    "ic01_mpn_reconciliations_for_scm02": [
+      "U5-05J (Q_OFF x4): Primary locked to onsemi NST3946DXV6T1G (SOT-563, 23.5k+ DigiKey stock; Pin1/2/6=PNP, Pin4/5/3=NPN). Alternate MMDT3946V-TP requires 180-deg PnP rotation!",
+      "U5-05A (Comparator x4): MCP6566T-E/LT (47ns, 56k+ DigiKey stock) LOCKED; TLV7041DCKR (3.0us) REJECTED by IC01 ngspice TB6 (-331.5mA spike, 97,693x higher reverse charge!).",
+      "U5-05B (Q_REV x4): DMP2160UW-7 NRND -> DMP2240UW-7 (Active -20V SOT-323) electrically verified in IC01 ngspice (-4.0mV TB5, 3.64x Vds margin at 5.5V, -96nA TB7); awaiting 04_ME SOT-323 max-height sign-off vs -8V NTS2101PT1G.",
+      "J_USB (PCB3): BOM GCT USB4110-GF-A is TOP-MOUNT (mismatch with ME-02 mid-mount U-slot!); reconcile to GCT USB4505-GF-A (1.0mm offset) or USB4510-GF-A (1.6mm offset) with 04_ME & 05_SCM before SNAP-1.",
+      "U5-29 (PCB Fab): Endorse 05_SCM proposal to evaluate PCB3 as 4L 0.8mm ENIG (saves ¥300-350) while awaiting central ruling on 91/267 via-in-pad dog-bone vs paid 6L POFV (¥680 JLC)."
+    ]
   },
   "deltas": [
     {
@@ -66,7 +87,7 @@
       "bom_id": "U5-05J",
       "change": "ADD",
       "old_mpn": "NONE",
-      "new_mpn": "MMDT3946V-TP",
+      "new_mpn": "NST3946DXV6T1G (alt: MMDT3946V-TP 180deg-rot)",
       "qty_delta": 4,
       "unit_cny_delta": 2.04,
       "moq_cny_delta": 5.1,
@@ -149,5 +170,6 @@
       "moq_cny_delta": 0.0,
       "mass_g_delta": 0.0
     }
-  ]
+  ],
+  "schema_version": "1.1.0-ic01"
 }

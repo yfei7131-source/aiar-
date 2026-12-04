@@ -1,0 +1,32 @@
+* IC01 Comparator Speed Safety Audit: MCP6566T-E/LT (47ns) vs TLV7041DCKR (3.0us) under TB6 Reversal
+* Measures BOTH peak reverse current AND integrated reverse charge Q_rev = integral(max(0, -I_bat)) dt!
+.include /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_convergence/power_safety_audit/halo_ic01_power_safety_ext.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+* Realistic hot-plug bus rise: 3.80V -> 4.35V in 5us (with 47uF bus + 0.62 Ohm RR cell + 0.215 Ohm shunt + 0.12 Ohm Q_lim)
+V_BAT_M vin_m0 0 DC 4.00
+R_BAT_M vin_m0 vin_m 0.955
+V_SYS_M vout_m 0 PWL(0 3.80 0.20m 3.80 0.205m 4.35 1.0m 4.35)
+X_ID_MCP vin_m vout_m 0 FAST_IDEAL_DIODE_R6R3 PARAMS: VOS_CMP=0.010
+
+V_BAT_T vin_t0 0 DC 4.00
+R_BAT_T vin_t0 vin_t 0.955
+V_SYS_T vout_t 0 PWL(0 3.80 0.20m 3.80 0.205m 4.35 1.0m 4.35)
+X_ID_TLV vin_t vout_t 0 FAST_IDEAL_DIODE_TLV7041 PARAMS: VOS_CMP=0.010
+
+.tran 0.1u 0.40m 0 0.2u
+.control
+run
+let i_mcp = -i(V_BAT_M)
+let i_tlv = -i(V_BAT_T)
+let irev_mcp = max(0, -i_mcp)
+let irev_tlv = max(0, -i_tlv)
+meas tran mcp6566_irev_peak_A MIN i_mcp    from=0.195m to=0.30m
+meas tran mcp6566_qrev_C      INTEG irev_mcp from=0.195m to=0.30m
+meas tran mcp6566_irev_ss_A   AVG i_mcp    from=0.32m to=0.39m
+meas tran tlv7041_irev_peak_A MIN i_tlv    from=0.195m to=0.30m
+meas tran tlv7041_qrev_C      INTEG irev_tlv from=0.195m to=0.30m
+meas tran tlv7041_irev_ss_A   AVG i_tlv    from=0.32m to=0.39m
+quit
+.endc
+.end

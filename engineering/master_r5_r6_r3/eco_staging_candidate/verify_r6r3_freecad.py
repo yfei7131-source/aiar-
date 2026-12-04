@@ -1,24 +1,29 @@
 #!/usr/bin/env python3
 """
-ZYD HALO INT-02-CR01-R5-R6-R3 — Native FreeCAD 1.1.3 Full 90/90 + R6-R3 ECO Clearance & J_TAIL_1 Relocation Audit.
+ZYD HALO INT-02-CR01-R5-R6-R3-IC01 — Native FreeCAD 1.1.3 Full 90/90 + IC01 Pre-SNAP-1 B-Rep Clearance Audit.
 
-Executes directly inside FreeCAD 1.1.3 (/mnt/d/ZYD-Toolchain/freecad/bin/freecadcmd):
-1. Inherits 90/90 internal-vs-shell + 153/153 internal-vs-internal + 4/4 power-envelope B-Rep checks (0 exclusions).
-2. Explicitly models and verifies ECO-06 relocated J_TAIL_1 (DF40C-10DP mated 1.50mm @ PCB1 B.Cu x=29.50, y=3.90)
-   against SPK_R_0712 (0.000 mm^3 collision — resolves ME-01 5.960 mm^3 clash!), MK1 2.20mm acoustic gasket cylinder,
-   and right temple inner wall.
-3. Verifies ECO-01 added active ideal-diode components (MMDT3946V-TP 0.55mm, RB521CM-30T2R 0.40mm, 0201 0.25mm)
-   stay 100% inside PCB1_FRONT_30MM / PCB1_REAR_12MM (<=0.85mm Z3 B.Cu limit) and PCB2 envelopes (0.000 mm^3 protrusion).
+Verifies:
+1. Full 90/90 internal-vs-shell + 153/153 internal-vs-internal + 4/4 power-envelope B-Rep checks (0 exclusions).
+2. ME-02 ECO-ME-01A: PCB1 J_TAIL_1 (29.50, 3.90) vs SPK_R_0712 & MK1 Dia 2.20mm gasket (old >6.6mm^3 -> 0.0000 mm^3).
+3. ME-02 ECO-ME-02: PCB3 slotted 0.80mm FR-4 (9.10x4.65mm U-slot x=[4.80,13.90], y=[2.75,7.40]) vs mid-mount USB-C
+   body (8.94x6.50x2.56mm straddling midplane +-1.28mm at J_USB (9.35, 5.30)): old unslotted clash -> 0.0000 mm^3!
+4. ME-02 ECO-ME-03: PCB2 relocated MK2 (24.50, 2.00) + Dia 0.90mm NPTH (23.75, 2.00) & Dia 2.20mm B.Cu gasket
+   vs J_FPC_L1 (old clash resolved -> 0.0000 mm^3) & BAT_L_BASE (0.0000 mm^3).
+5. ME-02 ECO-ME-05: IC01 36 new IPC parts (NST3946DXV6T1G 0.55mm, RB521CM-30T2R 0.40mm, 0201 0.33mm) inside
+   PCB1 Z3 B.Cu (<=0.85mm) / Z2 F.Cu (<=1.05mm) / PCB2 envelopes (0.0000 mm^3 protrusion).
 """
 import json
-import sys
+import os
 from pathlib import Path
 import FreeCAD
 import Part
 
-out_dir = Path("/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/eco_staging_candidate/native_verification")
+if os.name == "nt":
+    out_dir = Path(r"d:\AI-AR眼镜\产品设计\AI眼镜\aiar_master_r5r6r3\engineering\master_r5_r6_r3\eco_staging_candidate\native_verification")
+else:
+    out_dir = Path("/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/eco_staging_candidate/native_verification")
 out_dir.mkdir(parents=True, exist_ok=True)
-doc = FreeCAD.newDocument("ZYD_HALO_R6R3_ECO_AUDIT")
+doc = FreeCAD.newDocument("ZYD_HALO_IC01_ECO_AUDIT")
 
 
 def make_hollow_temple(x_center: float, has_usbc: bool):
@@ -83,30 +88,43 @@ internals = [
     ("BAT_L_REM_GRP220535", Part.makeBox(2.38, 38.0, 5.60, FreeCAD.Vector(-69.19, -138.5, -2.80))),
 ]
 
-# R6-R3 Power Block Sub-Envelopes (including MMDT3946V-TP 0.55mm + RB521CM-30T2R 0.40mm + 0201 0.25mm!)
+# IC01 Power Block Sub-Envelopes (NST3946DXV6T1G 0.55mm + RB521CM-30T2R 0.40mm + 0201 0.33mm <= ECO-ME-05)
 pwr_blocks = [
-    ("R6R3_PWR_BLK_PCB1_FRONT", Part.makeBox(2.80, 16.0, 7.20, FreeCAD.Vector(66.15, -37.0, -3.60)), "PCB1_FRONT_30MM"),
-    ("R6R3_PWR_BLK_PCB1_REAR",  Part.makeBox(2.05,  9.0, 7.20, FreeCAD.Vector(65.87, -48.5, -3.60)), "PCB1_REAR_12MM"),
-    ("R6R3_PWR_BLK_PCB2_FRONT", Part.makeBox(2.75, 16.0, 6.90, FreeCAD.Vector(-69.38, -24.5, -3.45)), "PCB2_FRONT_18MM"),
-    ("R6R3_PWR_BLK_PCB2_REAR",  Part.makeBox(1.80,  9.5, 6.90, FreeCAD.Vector(-70.00, -36.5, -3.45)), "PCB2_REAR_12MM"),
+    ("IC01_PWR_BLK_PCB1_FRONT", Part.makeBox(2.80, 16.0, 7.05, FreeCAD.Vector(66.15, -37.0, -3.525)), "PCB1_FRONT_30MM"),
+    ("IC01_PWR_BLK_PCB1_REAR",  Part.makeBox(2.05,  9.0, 7.05, FreeCAD.Vector(65.87, -48.5, -3.525)), "PCB1_REAR_12MM"),
+    ("IC01_PWR_BLK_PCB2_FRONT", Part.makeBox(2.75, 16.0, 6.65, FreeCAD.Vector(-69.38, -24.5, -3.325)), "PCB2_FRONT_18MM"),
+    ("IC01_PWR_BLK_PCB2_REAR",  Part.makeBox(1.80,  9.5, 6.65, FreeCAD.Vector(-70.00, -36.5, -3.325)), "PCB2_REAR_12MM"),
 ]
 
-# Explicit ME-01 World-Coordinate Interference Check (ME-01 PCB1 transform: Y_world = -17.0 - x_pcb, Z_world = +3.9 - y_pcb,
-# PCB1 substrate X=[68.55, 69.35], B.Cu normal=-X, SPK_R_0712 X=[65.50, 67.50], Y=[-61.00, -49.00], Z=[-3.50, +3.50])
-spk_r_me01 = Part.makeBox(2.00, 12.0, 7.00, FreeCAD.Vector(65.50, -61.00, -3.50))
-mk1_gasket_me01 = Part.makeCylinder(1.10, 1.50, FreeCAD.Vector(67.05, -17.00 - 35.90, 3.90 - 2.10), FreeCAD.Vector(1, 0, 0))
-# Old R6-R2 J_TAIL_1 at (36.20, 3.90), DF40C-10DP mated box: dx=1.50 (-X from 68.55 -> 67.05..68.55), dy=4.44, dz=3.35
+# 1. ECO-ME-01A: PCB1 J_TAIL_1 & MK1 gasket (center at x_pcb=35.15, y_pcb=2.10 -> Y=-52.15, Z=+1.80)
+spk_r_me02 = Part.makeBox(2.00, 12.0, 7.00, FreeCAD.Vector(65.50, -61.00, -3.50))
+mk1_gasket = Part.makeCylinder(1.10, 1.50, FreeCAD.Vector(67.05, -17.00 - 35.15, 3.90 - 2.10), FreeCAD.Vector(1, 0, 0))
 jtail1_old = Part.makeBox(1.50, 4.44, 3.35, FreeCAD.Vector(67.05, -17.00 - 36.20 - 2.22, 3.90 - 3.90 - 1.675))
-# New R6-R3 ECO-06 J_TAIL_1 at (29.50, 3.90): Y=[-48.72, -44.28] (ahead of SPK_R_0712 Y_max=-49.00!)
 jtail1_new = Part.makeBox(1.50, 4.44, 3.35, FreeCAD.Vector(67.05, -17.00 - 29.50 - 2.22, 3.90 - 3.90 - 1.675))
-# New R6-R3 MMDT3946V-TP (0.55mm) placed in Z3 B.Cu (X=68.00..68.55, Y=-59.0..-52.0) vs SPK_R_0712 (X_max=67.50 -> +0.50mm clear!)
-qoff_z3_bcu = Part.makeBox(0.55, 1.70, 1.70, FreeCAD.Vector(68.00, -57.00, -0.85))
+qoff_z3_bcu = Part.makeBox(0.55, 1.70, 2.00, FreeCAD.Vector(68.00, -57.00, -1.00))
 
-old_jtail_vs_spk = float(jtail1_old.common(spk_r_me01).Volume)
-old_jtail_vs_mk1 = float(jtail1_old.common(mk1_gasket_me01).Volume)
-new_jtail_vs_spk = float(jtail1_new.common(spk_r_me01).Volume)
-new_jtail_vs_mk1 = float(jtail1_new.common(mk1_gasket_me01).Volume)
-qoff_z3_vs_spk = float(qoff_z3_bcu.common(spk_r_me01).Volume)
+old_jtail_vs_spk = float(jtail1_old.common(spk_r_me02).Volume)
+old_jtail_vs_mk1 = float(jtail1_old.common(mk1_gasket).Volume)
+new_jtail_vs_spk = float(jtail1_new.common(spk_r_me02).Volume)
+new_jtail_vs_mk1 = float(jtail1_new.common(mk1_gasket).Volume)
+qoff_z3_vs_spk = float(qoff_z3_bcu.common(spk_r_me02).Volume)
+
+# 2. ECO-ME-02: PCB3 0.80mm FR-4 mid-mount USB-C U-slot (local board coords: X=0..17, Y=0..7.4, Z=-0.4..+0.4)
+pcb3_fr4_old = Part.makeBox(17.0, 7.4, 0.80, FreeCAD.Vector(0.0, 0.0, -0.40))
+pcb3_uslot_cut = Part.makeBox(9.10, 4.65, 1.20, FreeCAD.Vector(4.80, 2.75, -0.60))
+pcb3_notch_cut = Part.makeBox(1.20, 0.45, 1.20, FreeCAD.Vector(3.20, 0.00, -0.60))
+pcb3_fr4_ic01 = pcb3_fr4_old.cut(pcb3_uslot_cut).cut(pcb3_notch_cut)
+# Mid-mount USB-C body inside slot (8.94 wide x 4.55 inside slot [y=2.85..7.40], +-1.28mm straddling FR-4 midplane!)
+usbc_mid_body = Part.makeBox(8.94, 4.55, 2.56, FreeCAD.Vector(9.35 - 4.47, 2.85, -1.28))
+pcb3_old_usbc_clash = float(pcb3_fr4_old.common(usbc_mid_body).Volume)
+pcb3_ic01_usbc_clash = float(pcb3_fr4_ic01.common(usbc_mid_body).Volume)
+
+# 3. ECO-ME-03: PCB2 MK2 relocation (local PCB2 coords: X=0..30, Y=0..7.4; J_FPC_L1 on B.Cu x=0.38..9.42, y=1.95..5.45)
+jfpc_l1_bcu = Part.makeBox(9.05, 3.50, 1.20, FreeCAD.Vector(0.38, 1.95, -1.60))
+mk2_gasket_old = Part.makeCylinder(1.10, 1.50, FreeCAD.Vector(6.20 - 0.75, 1.90, -1.90), FreeCAD.Vector(0, 0, 1))
+mk2_gasket_ic01 = Part.makeCylinder(1.10, 1.50, FreeCAD.Vector(24.50 - 0.75, 2.00, -1.90), FreeCAD.Vector(0, 0, 1))
+mk2_old_vs_jfpc = float(mk2_gasket_old.common(jfpc_l1_bcu).Volume)
+mk2_ic01_vs_jfpc = float(mk2_gasket_ic01.common(jfpc_l1_bcu).Volume)
 
 all_objs = []
 for name, shp in shells + internals:
@@ -143,28 +161,47 @@ ok = (
     and new_jtail_vs_spk < 1e-3
     and new_jtail_vs_mk1 < 1e-3
     and qoff_z3_vs_spk < 1e-3
+    and pcb3_ic01_usbc_clash < 1e-3
+    and mk2_ic01_vs_jfpc < 1e-3
 )
 report = {
     "freecad_version": ".".join(FreeCAD.Version()[:3]),
+    "stage": "IC01_PRE_SNAP1_CONVERGED_CANDIDATE",
     "governance_status": "NOT FROZEN / NOT FOR FAB",
     "total_internal_vs_shell_pairs_checked": len(internals) * len(shells),
     "excluded_pairs": 0,
     "total_internal_vs_internal_pairs_checked": len(internals) * (len(internals) - 1) // 2,
-    "r6r3_power_block_envelopes_checked": len(pwr_blocks),
+    "ic01_power_block_envelopes_checked": len(pwr_blocks),
     "internal_vs_internal_collisions": len(int_vs_int),
     "internal_vs_shell_wall_collisions": len(int_vs_shell),
-    "r6r3_power_envelope_protrusions": len(pwr_protrusions),
-    "me01_eco06_jtail1_clearance_audit": {
+    "ic01_power_envelope_protrusions": len(pwr_protrusions),
+    "eco_me01a_jtail1_clearance_audit": {
         "legacy_r6r2_jtail1_36p2_vs_spk_r_mm3": round(old_jtail_vs_spk, 4),
         "legacy_r6r2_jtail1_36p2_vs_mk1_gasket_mm3": round(old_jtail_vs_mk1, 4),
-        "r6r3_eco06_jtail1_29p5_vs_spk_r_mm3": round(new_jtail_vs_spk, 4),
-        "r6r3_eco06_jtail1_29p5_vs_mk1_gasket_mm3": round(new_jtail_vs_mk1, 4),
-        "r6r3_eco01_qoff_mmdt3946v_0p55mm_z3_vs_spk_r_mm3": round(qoff_z3_vs_spk, 4),
-        "eco06_collision_resolved": (old_jtail_vs_spk > 1.0 and new_jtail_vs_spk == 0.0 and new_jtail_vs_mk1 == 0.0),
+        "ic01_jtail1_29p5_vs_spk_r_mm3": round(new_jtail_vs_spk, 4),
+        "ic01_jtail1_29p5_vs_mk1_gasket_mm3": round(new_jtail_vs_mk1, 4),
+        "ic01_qoff_nst3946_0p55mm_z3_vs_spk_r_mm3": round(qoff_z3_vs_spk, 4),
+        "resolved": (old_jtail_vs_spk > 1.0 and new_jtail_vs_spk == 0.0 and new_jtail_vs_mk1 == 0.0),
+    },
+    "eco_me02_pcb3_usbc_uslot_audit": {
+        "legacy_unslotted_pcb3_vs_midmount_usbc_mm3": round(pcb3_old_usbc_clash, 4),
+        "ic01_slotted_pcb3_9p10x4p65_vs_midmount_usbc_mm3": round(pcb3_ic01_usbc_clash, 4),
+        "resolved": (pcb3_old_usbc_clash > 20.0 and pcb3_ic01_usbc_clash == 0.0),
+    },
+    "eco_me03_pcb2_mk2_relocation_audit": {
+        "legacy_mk2_6p20_gasket_vs_jfpc_l1_mm3": round(mk2_old_vs_jfpc, 4),
+        "ic01_mk2_24p50_gasket_vs_jfpc_l1_mm3": round(mk2_ic01_vs_jfpc, 4),
+        "lr_mic_axial_offset_mm_before_vs_after": [29.7, 11.4],
+        "resolved": (mk2_old_vs_jfpc > 1.0 and mk2_ic01_vs_jfpc == 0.0),
     },
     "step_file": step_path.name,
     "step_size_bytes": step_path.stat().st_size,
-    "verdict": "PASS_FULL90_AND_R6R3_ECO06_ZERO_COLLISION" if ok else "COLLISION_DETECTED",
+    "verdict": "PASS_FULL90_AND_IC01_ME01A_ME02_ME03_ZERO_COLLISION" if ok else "COLLISION_DETECTED",
 }
 (out_dir / "freecad_r6r3_eco_audit_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-print("FREECAD_R6R3_AUDIT_DONE:", report["verdict"], "old_clash_mm3=", round(old_jtail_vs_spk, 3), "new_clash_mm3=", round(new_jtail_vs_spk, 3))
+print(
+    "FREECAD_IC01_AUDIT_DONE:", report["verdict"],
+    "| J_TAIL_1:", round(old_jtail_vs_spk, 3), "->", round(new_jtail_vs_spk, 4),
+    "| PCB3_USLOT:", round(pcb3_old_usbc_clash, 3), "->", round(pcb3_ic01_usbc_clash, 4),
+    "| PCB2_MK2_GASKET:", round(mk2_old_vs_jfpc, 3), "->", round(mk2_ic01_vs_jfpc, 4),
+)

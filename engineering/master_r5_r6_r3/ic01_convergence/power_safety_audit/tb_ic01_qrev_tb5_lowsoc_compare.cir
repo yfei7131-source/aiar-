@@ -1,0 +1,79 @@
+* IC01 Q_REV 3-Way Low-SOC (3.05V Cell, Full 4-Branch + TPS62A01 Buck -> 3V3) Comparison
+.include /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_convergence/power_safety_audit/halo_ic01_power_safety_ext.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+* Reference 1.250V shared
+V_REF n_vref 0 DC 1.250
+
+* --- Rail A: Baseline NRND DMP2160UW-7 (120mOhm) ---
+V_BA1 b1a 0 DC 3.05
+R_BA1 b1a rb_a 0.350
+V_BA2 b2a 0 DC 3.05
+R_BA2 b2a lb_a 0.250
+V_BA3 b3a 0 DC 3.05
+R_BA3 b3a rr_a 0.620
+V_BA4 b4a 0 DC 3.05
+R_BA4 b4a lr_a 0.620
+X_A1 rb_a vsys_a n_vref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.330
+X_A2 lb_a vsys_a n_vref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.140
+X_A3 rr_a vsys_a n_vref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.215
+X_A4 lr_a vsys_a n_vref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.215
+C_VA vsys_a 0 100u
+X_BK_A vsys_a sw_a d_a 0 TPS62A01_CORE_R6R1
+L_A sw_a l_a 2.2u
+R_LA l_a v3v3_a 0.120
+C_3A v3v3_a 0 22u
+I_LD_A v3v3_a 0 PWL(0 45m 1m 45m 1.1m 140m 4m 140m 4.1m 45m 5m 45m)
+
+* --- Rail B: Active -20V DMP2240UW-7 (200mOhm max) ---
+V_BB1 b1b 0 DC 3.05
+R_BB1 b1b rb_b 0.350
+V_BB2 b2b 0 DC 3.05
+R_BB2 b2b lb_b 0.250
+V_BB3 b3b 0 DC 3.05
+R_BB3 b3b rr_b 0.620
+V_BB4 b4b 0 DC 3.05
+R_BB4 b4b lr_b 0.620
+X_B1 rb_b vsys_b n_vref 0 HALO_BRANCH_DMP2240 PARAMS: RSENSE=0.330
+X_B2 lb_b vsys_b n_vref 0 HALO_BRANCH_DMP2240 PARAMS: RSENSE=0.140
+X_B3 rr_b vsys_b n_vref 0 HALO_BRANCH_DMP2240 PARAMS: RSENSE=0.215
+X_B4 lr_b vsys_b n_vref 0 HALO_BRANCH_DMP2240 PARAMS: RSENSE=0.215
+C_VB vsys_b 0 100u
+X_BK_B vsys_b sw_b d_b 0 TPS62A01_CORE_R6R1
+L_B sw_b l_b 2.2u
+R_LB l_b v3v3_b 0.120
+C_3B v3v3_b 0 22u
+I_LD_B v3v3_b 0 PWL(0 45m 1m 45m 1.1m 140m 4m 140m 4.1m 45m 5m 45m)
+
+* --- Rail C: Active -8V NTS2101PT1G (120mOhm max, 0.95mm) ---
+V_BC1 b1c 0 DC 3.05
+R_BC1 b1c rb_c 0.350
+V_BC2 b2c 0 DC 3.05
+R_BC2 b2c lb_c 0.250
+V_BC3 b3c 0 DC 3.05
+R_BC3 b3c rr_c 0.620
+V_BC4 b4c 0 DC 3.05
+R_BC4 b4c lr_c 0.620
+X_C1 rb_c vsys_c n_vref 0 HALO_BRANCH_NTS2101 PARAMS: RSENSE=0.330
+X_C2 lb_c vsys_c n_vref 0 HALO_BRANCH_NTS2101 PARAMS: RSENSE=0.140
+X_C3 rr_c vsys_c n_vref 0 HALO_BRANCH_NTS2101 PARAMS: RSENSE=0.215
+X_C4 lr_c vsys_c n_vref 0 HALO_BRANCH_NTS2101 PARAMS: RSENSE=0.215
+C_VC vsys_c 0 100u
+X_BK_C vsys_c sw_c d_c 0 TPS62A01_CORE_R6R1
+L_C sw_c l_c 2.2u
+R_LC l_c v3v3_c 0.120
+C_3C v3v3_c 0 22u
+I_LD_C v3v3_c 0 PWL(0 45m 1m 45m 1.1m 140m 4m 140m 4.1m 45m 5m 45m)
+
+.tran 5u 5.1m 0 10u
+.control
+run
+meas tran dmp2160_v3v3_min MIN v(v3v3_a) from=1.5m to=4.0m
+meas tran dmp2160_vsys_min MIN v(vsys_a) from=1.5m to=4.0m
+meas tran dmp2240_v3v3_min MIN v(v3v3_b) from=1.5m to=4.0m
+meas tran dmp2240_vsys_min MIN v(vsys_b) from=1.5m to=4.0m
+meas tran nts2101_v3v3_min MIN v(v3v3_c) from=1.5m to=4.0m
+meas tran nts2101_vsys_min MIN v(vsys_c) from=1.5m to=4.0m
+quit
+.endc
+.end

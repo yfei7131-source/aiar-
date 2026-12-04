@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0-draft-r6r3",
+  "schema_version": "1.1.0-ic01-rc",
   "contract_path": "contracts/HARDWARE_INTERFACE.json",
   "owner_window": "00_MASTER",
   "updated_at": "2026-12-04",
@@ -9,7 +9,14 @@
     "02_FW_01": "d1ba1449fa435f36ee101dd908352f36471622d5",
     "04_ME_01": "81c947e339586f6953c557fc6339ed7da70efa46",
     "05_SCM_01": "0bb61a0365580cce815f883fd13f7c383b189379",
-    "06_EDA_02": "984155eaf8b183c51fb12f6fd04b9b3caec924f0"
+    "06_EDA_02": "984155eaf8b183c51fb12f6fd04b9b3caec924f0",
+    "mgmt_main_ic01": "81b03afa7c0262f8b7ad2db6edc483978b0614c8",
+    "01_QA_02": "90aae2d8107ea057f9b8ed7c6ff5eb1cde1b7add",
+    "02_FW_02": "9220772352e0f7f7c3b9caadd58e714fa74ac4a1",
+    "03_SW_02": "25aa20bb151f396937a6b3b458f42ab0142330c1",
+    "04_ME_02": "6b171f40ac95c26588f3ae3817e2c8edb859106a",
+    "05_SCM_02": "b3b7db673194c0f3acb5855d1b7849763aeb7f9c",
+    "06_EDA_03": "b7574026d975a7edf1d95a07ec4011dcab1c63a5"
   },
   "phase_a_pre_decisions": {
     "DEC_A1_dual_bq27427_i2c_conflict": {
@@ -53,7 +60,7 @@
       "four_cell_independent_sampling_status": "OPEN / NOT_VERIFIED (MUST NOT BE MARKED PASS)",
       "sampling_gap_honest_disclosure": "In PRE-SNAP and R6-R3 ECO staging, both BQ27427 gauges (U6 PCB1, U21 PCB2) sense VSYS rail only (SRN/SRP sense pins are NC), and ZERO individual cell-voltage dividers, NTC lines, or CSA outputs are routed to ESP32-S3 ADC1 pins (GPIO1..GPIO10). Therefore independent 4-cell SoC/voltage/temperature telemetry is NOT verified on current hardware.",
       "proposed_adc1_expansion_for_snap1": {
-        "strict_rule": "MUST use ESP32-S3 ADC1 ONLY (GPIO1..GPIO10) \u2014 NEVER ADC2 (disabled when Wi-Fi active).",
+        "strict_rule": "MUST use ESP32-S3 ADC1 ONLY (GPIO1..GPIO10) — NEVER ADC2 (disabled when Wi-Fi active).",
         "proposed_channels": [
           {
             "signal": "ADC_VBAT_RB",
@@ -476,7 +483,7 @@
           "direction": "BIDIR_OD",
           "voltage_domain_V": "3.30 (pull-up)",
           "max_current_mA": 5,
-          "power_and_hotswap_state": "Dedicated I2C1 bus to PCB2 U21 BQ27427_L (0x55) \u2014 zero-new-part conflict fix",
+          "power_and_hotswap_state": "Dedicated I2C1 bus to PCB2 U21 BQ27427_L (0x55) — zero-new-part conflict fix",
           "eco_change": "ECO-02: dedicated I2C1 to PCB2 U21"
         },
         {
@@ -998,7 +1005,7 @@
           "direction": "BIDIR_OD",
           "voltage_domain_V": "3.30 (pull-up)",
           "max_current_mA": 5,
-          "power_and_hotswap_state": "Dedicated I2C1 bus to PCB2 U21 BQ27427_L (0x55) \u2014 zero-new-part conflict fix",
+          "power_and_hotswap_state": "Dedicated I2C1 bus to PCB2 U21 BQ27427_L (0x55) — zero-new-part conflict fix",
           "eco_change": "ECO-02: dedicated I2C1 to U21 BQ27427_L"
         },
         {
@@ -1646,5 +1653,39 @@
       "blocking_phase": "Pre-Procurement",
       "description": "Electrically qualify SCM-01 substitutes for ICS-43434 (EOL), CSD85302L (0 stock), TCA6408ARSVR, and 2450AT18A100E."
     }
-  ]
+  ],
+  "task_id": "INT-02-CR01-R5-R6-R3-IC01",
+  "ic01_cross_window_closures": {
+    "power_safety_and_m09": {
+      "m09_historical_tb3a": "2.329825 V < 3.90 V -> FAIL (PRESERVED UNMODIFIED; proven by Ohm's Law: 58.5mA CC * 44.96 Ohm = 2.63V max; reaching 3.90V requires 86.74mA > 62mA 2C cell limit!)",
+      "m09_proposed_tb3b": "4.198225 V >= 3.90 V -> PASS_CANDIDATE_PENDING_OWNER_D08B",
+      "tb7_uvlo_and_unplug": "MCP6566T-E/LT + onsemi NST3946DXV6T1G + 2x ROHM RB521CM-30T2R + 6x 0201 -> -40.5 nA UVLO (-96.3 nA with DMP2240UW-7), -0.517 uA unplug; BJT SOA 100% PASS (<5.5V/40V, <11mA/200mA)",
+      "comparator_ruling": "LOCK MCP6566T-E/LT (47ns, -19.1uA / 0.037nC in IC01 TB6); REJECT TLV7041DCKR (3.0us, -331.5mA / 3,632.7nC = 97,693x worse!)",
+      "qrev_u5_05b_ruling": "RECOMMEND Active -20V DMP2240UW-7 (-4.0mV TB5 vs NRND DMP2160UW-7, 3.64x Vds margin at 5.5V fault) over -8V NTS2101PT1G (only 1.45x at 5.5V); pending 04_ME SOT-323 max-height sign-off",
+      "low_soc_fw_cutoff_confirmed": "IC01 ngspice TB5 confirms 3.05V cell @ 140mA drops 3V3 to 2.971-2.975V (<3.00V ESP32-S3 VDD_min); 02_FW MUST enforce 3.20V 0% SOC cutoff for A0 (TPS62A01 100% pass-through) or evaluate Buck-Boost for EVT-B.",
+      "bjt_pinout_polarity_lock": "onsemi NST3946DXV6T1G locked as primary (Pin1=E_PNP(VSYS), 2=B_PNP(N_BP), 3=C_NPN(N_CN), 4=E_NPN(GND), 5=B_NPN(N_BN), 6=C_PNP(N_QPC)). Diodes/MCC MMDT3946V is 180-deg rotated!"
+    },
+    "mechanical_ecos_implemented_in_ic01_candidate": {
+      "ECO_ME_01A": "IMPLEMENTED & VERIFIED: PCB1 J_TAIL_1 @ B.Cu (29.50, 3.90), SPK_R clash 6.693 -> 0.0000 mm^3, MK1 gasket 0.0000 mm^3.",
+      "ECO_ME_02": "IMPLEMENTED & VERIFIED (MPN RECONCILIATION OPEN): PCB3 Edge.Cuts 9.10x4.65mm (R=0.30mm) mid-mount U-slot cut; J_USB real rear-row 16P footprint @ (9.35, 5.30), FR-4 clash 32.542 -> 0.0000 mm^3. CRITICAL CATCH: BOM GCT USB4110-GF-A is TOP-MOUNT — 04_ME & 05_SCM must confirm GCT USB4505-GF-A (1.0mm offset) or USB4510-GF-A (1.6mm offset) before SNAP-1!",
+      "ECO_ME_03": "IMPLEMENTED & VERIFIED: PCB2 MK2 moved (6.20, 1.90) -> (24.50, 2.00) (L/R offset 29.7mm -> 11.4mm), Dia 0.90mm NPTH @ (23.75, 2.00), J_FPC_L1 clash 2.149 -> 0.0000 mm^3.",
+      "ECO_ME_04": "IMPLEMENTED & VERIFIED: Top-edge 1.20x0.45mm datum notches on PCB1 (x=19.50), PCB2 (x=15.00), PCB3 (x=3.80); MK1 Dia 0.90mm NPTH @ (35.15, 2.10) + cleared Dia 2.20mm B.Cu gasket; all 36 new IPC parts satisfy 0.35mm top/bottom rail keepout.",
+      "ECO_ME_05": "VERIFIED: All 36 new parts <= 0.55mm (SOT-563 0.55mm, SOD-923 0.40mm, 0201 0.33mm); rejected tall T520A107 (1.80mm) & DMP2045U-7 (1.10mm SOT-23)."
+    },
+    "firmware_protocol_v1_1_0_alignment": {
+      "fw_protocol_version": "1.1.0 (agent/fw-02 @ 92207723)",
+      "i2c_topology": "HALO_I2C_TOPO_DUAL_BUS (I2C0 on PCB1: U6 0x55, U2 0x20, U3 0x68; I2C1 via Brow FPC J_FPC_R1/L1 pins 12/13 -> PCB2 U21 0x55). Zero new IC!",
+      "bmi270_vddio_matched_in_staging": true,
+      "bmi270_fab_note": "Staging U3.1 moved 1V8->3V3; physical LGA-14 vendor footprint replacement before fab MUST tie Pin5(VDDIO)=3V3, Pin12(CSB)=3V3, Pin1(SDO)=GND (0x68), Pin6/7=GND, Pin8(VDD)=1V8 or 3V3.",
+      "four_cell_observability_honest_state": {
+        "DET_R_REM_and_DET_L_REM": "OBSERVABLE (U1 + U2 TCA6408A)",
+        "WET_INT_combined": "OBSERVABLE_COMBINED_ONLY (separate WET_EN_L / WET_EN_R to TCA6408A OPEN pending FW-02 IC01-1)",
+        "per_cell_V_I_SOC_RB_RR_LB_LR": "UNAVAILABLE_ON_CURRENT_HW (protocol v1.1.0 measurement_state='unavailable'; 4x ADC1 GPIO1..4 dividers OPEN pending FW-02 IC01-1)",
+        "four_bq25170_STAT_CE": "UNAVAILABLE_ON_CURRENT_HW (TCA6408A expansion OPEN pending FW-02 IC01-1)",
+        "two_skin_NTCs_for_D05": "UNAVAILABLE_ON_CURRENT_HW (2x ADC1 GPIO5..6 or I2C TMP112 OPEN pending FW-02 IC01-1)",
+        "EXT_ID_OPT_DET_PRIVACY_LED_SENSE": "OPEN_PENDING_FW02_IC01_AND_A1_ICD (camera capture remains firmware-locked until physical privacy LED interlock verified)"
+      },
+      "mcu_flash_decision_open": "ESP32-S3FH4R2 (4MB Flash, 4,000+ LCSC stock) remains baseline; ESP32-S3-PICO-1-N8R2 (8MB Flash, ~620 DigiKey, +¥47.84 MOQ; N8R8 LCSC 0 stock) logged OPEN pending 02_FW OTA partition budget confirmation."
+    }
+  }
 }

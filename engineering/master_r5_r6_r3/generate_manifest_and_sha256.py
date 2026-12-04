@@ -39,19 +39,21 @@ def main() -> int:
         sha_lines.append(f"{h}  {rel}")
 
     manifest = {
-        "package_id": "ZYD-HALO-INT02-CR01-R5-R6-R3-00-MASTER",
-        "version": "1.0.0",
+        "package_id": "ZYD-HALO-INT02-CR01-R5-R6-R3-IC01-00-MASTER",
+        "version": "1.1.0-ic01",
         "date": "2026-12-04",
         "branch": "agent/master-r5-r6-r3",
-        "base_management_anchor": "f5246ac7ec02c99c6141a1f518358347410feaa0",
+        "base_management_anchor": "81b03afa7c0262f8b7ad2db6edc483978b0614c8",
+        "prior_management_anchor": "f5246ac7ec02c99c6141a1f518358347410feaa0",
         "r2_engineering_anchor": "366076e02ee057fcca0ee8e22cde7943366c8b95",
         "governance_status": "NOT FROZEN / NOT FOR FAB",
+        "ic01_exit_status": "WAIT_INPUT",
         "snapshot_states": {
             "PRE_SNAP": "PUBLISHED_READONLY_NOT_FOR_FAB",
-            "SNAP_0": "NOT_GENERATED / WAIT_QA02_EDA02_PATCH_ADMISSION",
-            "ECO_STAGING_CANDIDATE": "PUBLISHED_PRE_SNAP_PREVIEW",
-            "SNAP_1": "NOT_GENERATED / WAIT_SNAP0_AND_PHASE_A_HANDOFFS_01_02_04_05",
-            "FINAL": "NOT_GENERATED / WAIT_EDA03_SNAP1_PATCH_AND_QA02_ADMISSION",
+            "SNAP_0": "NOT_GENERATED / WAIT_01_QA_ADMISSION_JSON",
+            "ECO_STAGING_CANDIDATE": "IC01_PRE_SNAP1_CONVERGED_CANDIDATE_NOT_SNAP1",
+            "SNAP_1": "BLOCKED / WAIT_01_QA_ADMISSION_AND_02_04_05_IC01_AND_OWNER_D08B",
+            "FINAL": "NOT_GENERATED / WAIT_SNAP1_AND_IC01_3_ROUTING_AND_QA_FINAL",
         },
         "total_files": len(entries),
         "total_bytes": tot_bytes,

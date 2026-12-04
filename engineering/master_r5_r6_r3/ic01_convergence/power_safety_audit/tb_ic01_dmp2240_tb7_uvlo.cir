@@ -1,0 +1,27 @@
+* IC01 Active -20V DMP2240UW-7 TB7 UVLO Brown-Out & Unplug Regression (Vos=+10mV MAX)
+.include /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_convergence/power_safety_audit/halo_ic01_power_safety_ext.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+* Case 1: Deep UVLO brown-out (VSYS=1.35V < 1.65V comparator UVLO while weak battery at 0.40V)
+V_BAT_U vin_u0 0 DC 0.40
+R_BAT_U vin_u0 vin_u 0.35
+V_SYS_U vout_u 0 PWL(0 1.35 0.5m 1.35 1.0m 1.50 1.5m 0.80 2.0m 1.35)
+X_ID_U  vin_u vout_u 0 FAST_IDEAL_DIODE_DMP2240 PARAMS: VOS_CMP=0.010
+
+* Case 2: Unplugged battery at 0.0V while healthy VSYS = 4.35V
+V_BAT_P vin_p0 0 DC 0.0
+R_BAT_P vin_p0 vin_p 10.0
+V_SYS_P vout_p 0 PWL(0 0.0 0.2m 4.35 2.0m 4.35)
+X_ID_P  vin_p vout_p 0 FAST_IDEAL_DIODE_DMP2240 PARAMS: VOS_CMP=0.010
+
+.tran 2u 2.0m 0 5u
+.control
+run
+let i_u = -i(V_BAT_U)
+let i_p = -i(V_BAT_P)
+meas tran dmp2240_uvlo_irev_peak_A   MIN i_u from=0 to=2.0m
+meas tran dmp2240_unplug_irev_peak_A MIN i_p from=0 to=2.0m
+meas tran dmp2240_unplug_irev_ss_A   AVG i_p from=1.0m to=1.95m
+quit
+.endc
+.end
