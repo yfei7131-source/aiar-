@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zyd-halo.local/schemas/qa_report_v2.schema.json",
+  "title": "ZYD HALO QA-02 Validation Report v2.0.0 (Backward-compatible superset of v1.0.0)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "tool_version",
+    "generated_utc",
+    "command",
+    "overall_status",
+    "exit_code",
+    "provenance",
+    "tools",
+    "summary",
+    "checks",
+    "unknown_items",
+    "waits"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "2.0.0" },
+    "tool_version": { "type": "string" },
+    "generated_utc": { "type": "string" },
+    "command": { "type": "string" },
+    "overall_status": {
+      "type": "string",
+      "enum": ["PASS", "FAIL", "NOT_RUN", "BLOCKED", "UNKNOWN"]
+    },
+    "exit_code": { "type": "integer", "enum": [0, 1, 2, 3, 4] },
+    "provenance": { "type": "object" },
+    "tools": { "type": "object" },
+    "summary": {
+      "type": "object",
+      "required": [
+        "total_checks",
+        "mandatory_checks",
+        "checks_by_status",
+        "mandatory_by_status",
+        "total_error_findings",
+        "total_warning_findings",
+        "unknown_count",
+        "wait_count"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "check_id",
+          "name",
+          "domain",
+          "mandatory",
+          "status",
+          "proven_by",
+          "summary",
+          "metrics",
+          "finding_counts",
+          "findings",
+          "unknown_items",
+          "inputs"
+        ]
+      }
+    },
+    "unknown_items": { "type": "array", "items": { "type": "string" } },
+    "waits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["wait_id", "owner", "expected_artifact", "status", "reason"],
+        "properties": {
+          "wait_id": { "type": "string", "pattern": "^WAIT_" },
+          "owner": { "type": "string" },
+          "expected_artifact": { "type": "string" },
+          "status": { "type": "string", "enum": ["BLOCKED", "NOT_RUN"] },
+          "reason": { "type": "string" }
+        }
+      }
+    }
+  }
+}

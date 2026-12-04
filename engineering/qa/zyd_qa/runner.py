@@ -63,15 +63,28 @@ class ToolInfo:
 
 
 def _decode_output(raw: Optional[bytes | str]) -> str:
-    """Safely decode subprocess stdout/stderr (handles Windows wsl.exe UTF-16LE stderr noise)."""
+    """Safely decode subprocess stdout/stderr (handles mixed Windows wsl.exe UTF-16LE prefix + UTF-8 body)."""
     if raw is None:
         return ""
     if isinstance(raw, str):
         return raw
     if not raw:
         return ""
-    # wsl.exe on Windows frequently writes UTF-16LE warning lines (interleaved \x00 bytes) to stderr
+    # wsl.exe on Windows may emit a UTF-16LE warning line followed by UTF-8 stderr from the Linux child process.
     if b"\x00" in raw:
+        # Split on UTF-16LE CRLF or LF boundaries so mixed UTF-16LE prefix + UTF-8 tail both decode cleanly.
+        parts = raw.split(b"\r\x00\n\x00")
+        if len(parts) > 1:
+            decoded_parts: List[str] = []
+            for idx, part in enumerate(parts):
+                if idx < len(parts) - 1:
+                    decoded_parts.append(part.decode("utf-16-le", errors="replace").replace("\ufeff", ""))
+                else:
+                    if b"\x00" in part:
+                        decoded_parts.append(part.decode("utf-16-le", errors="replace").replace("\ufeff", ""))
+                    else:
+                        decoded_parts.append(part.decode("utf-8", errors="replace"))
+            return "\n".join(decoded_parts)
         try:
             return raw.decode("utf-16-le", errors="replace").replace("\ufeff", "")
         except Exception:

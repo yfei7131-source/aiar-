@@ -1,8 +1,10 @@
 """Real KiCad DRC and ERC JSON analyzer with coordinate, component, net, and category indexing."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -530,3 +532,265 @@ def check_kicad_drc_erc_suite(
             )
 
     return results
+
+
+def classify_schematic_parity(parity_items: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Classify KiCad --schematic-parity items into leading-slash, unconnected-pad, and true net mismatches."""
+    leading_slash = 0
+    unconnected_pad = 0
+    field_mismatch = 0
+    true_mismatch = 0
+    by_type: Dict[str, int] = {}
+
+    for sp in parity_items:
+        ptype = str(sp.get("type") or "unknown")
+        desc = str(sp.get("description") or "")
+        by_type[ptype] = by_type.get(ptype, 0) + 1
+        if ptype == "footprint_symbol_field_mismatch":
+            field_mismatch += 1
+            continue
+        m_slash = re.search(r"Pad net \(([^)]+)\) doesn't match net given by schematic \((/[^)]+)\)", desc)
+        if m_slash and ("/" + m_slash.group(1) == m_slash.group(2)):
+            leading_slash += 1
+        elif "unconnected-(" in desc and "Pad missing net" in desc:
+            unconnected_pad += 1
+        else:
+            true_mismatch += 1
+
+    return {
+        "total": len(parity_items),
+        "by_type": by_type,
+        "leading_slash_prefix_mismatch": leading_slash,
+        "unconnected_pad_label_mismatch": unconnected_pad,
+        "footprint_symbol_field_mismatch": field_mismatch,
+        "true_net_or_part_mismatch": true_mismatch,
+    }
+
+
+def _norm_violation_id(bucket: str, item_dict: Dict[str, Any]) -> str:
+    """Compute a stable canonical violation ID independent of transient UUIDs or report ordering."""
+    vtype = str(item_dict.get("type") or "unknown").lower()
+    items = item_dict.get("items", []) if isinstance(item_dict.get("items"), list) else []
+    comps, nets, coord = _extract_item_meta(items)
+    # Quantize coordinate to 0.05 mm grid so minor floating-point round-trip noise matches same physical defect
+    if coord is not None:
+        qx = round(round(coord["x"] * 20.0) / 20.0, 2)
+        qy = round(round(coord["y"] * 20.0) / 20.0, 2)
+        cstr = f"{qx:.2f},{qy:.2f}"
+    else:
+        cstr = "na"
+    # Extract custom rule name if present in description (e.g. 'Rule HALO_HDI_...')
+    desc = str(item_dict.get("description") or "")
+    m_rule = re.search(r"(HALO_[A-Z0-9_]+|JLCPCB_[A-Z0-9_]+)", desc)
+    rtag = m_rule.group(1) if m_rule else ""
+    key_raw = f"{bucket}|{vtype}|{','.join(sorted(set(nets)))}|{','.join(sorted(set(comps)))}|{cstr}|{rtag}"
+    digest = hashlib.sha256(key_raw.encode("utf-8")).hexdigest()[:12]
+    return f"{bucket}:{vtype}:{digest}|{key_raw}"
+
+
+def normalize_drc_violations(data: Dict[str, Any]) -> Dict[str, Counter]:
+    """Return multiset Counters of canonical normalized violation IDs grouped by bucket."""
+    buckets: Dict[str, Counter] = {
+        "short": Counter(),
+        "rule_error": Counter(),
+        "warning": Counter(),
+        "exclusion": Counter(),
+        "unconnected": Counter(),
+        "schematic_parity": Counter(),
+    }
+    for v in data.get("violations", []):
+        vtype = str(v.get("type") or "unknown")
+        vsev = str(v.get("severity") or "error").lower()
+        bkt = _classify_drc_bucket(vtype, vsev)
+        vid = _norm_violation_id(bkt, v)
+        buckets.setdefault(bkt, Counter())[vid] += 1
+    for u in data.get("unconnected_items", []):
+        vid = _norm_violation_id("unconnected", u)
+        buckets["unconnected"][vid] += 1
+    for sp in data.get("schematic_parity", []):
+        vid = _norm_violation_id("schematic_parity", sp)
+        buckets["schematic_parity"][vid] += 1
+    return buckets
+
+
+def compare_drc_normalized(
+    base_drc_path: Path,
+    cand_drc_path: Path,
+    board_name: Optional[str] = None,
+    allow_warning_increase: bool = False,
+    allow_unconnected_increase: bool = False,
+    allow_parity_increase: bool = False,
+) -> CheckResult:
+    """Compare two KiCad DRC JSON files by normalized violation IDs (not totals alone).
+
+    Explicitly detects:
+      - Any newly introduced short (`NEW_SHORT_INTRODUCED`)
+      - Any newly introduced rule error ID even if totals stayed flat (`NEW_DRC_ERROR_INTRODUCED`)
+      - Any hidden/added exclusion (`DRC_EXCLUSION_INCREASED`)
+      - Any warning increase or newly introduced warning ID (`DRC_WARNING_INCREASED` / `NEW_DRC_WARNING_INTRODUCED`)
+      - Any unconnected count degradation (`DRC_UNCONNECTED_DEGRADED`)
+      - Any schematic parity degradation (`DRC_PARITY_DEGRADED`)
+    """
+    bname = board_name or cand_drc_path.stem.replace("_drc", "")
+    if not base_drc_path.exists() or not cand_drc_path.exists():
+        return CheckResult(
+            check_id=f"DRC_NORM_DIFF:{bname}",
+            name=f"Normalized DRC Violation ID Diff ({bname})",
+            domain="drc_diff",
+            status=Status.NOT_RUN,
+            proven_by="diff_engine",
+            summary=f"Missing DRC JSON for normalized diff: base={base_drc_path.exists()}, cand={cand_drc_path.exists()}.",
+            inputs=[file_record(base_drc_path), file_record(cand_drc_path)],
+        )
+
+    bd = json.loads(base_drc_path.read_text(encoding="utf-8"))
+    cd = json.loads(cand_drc_path.read_text(encoding="utf-8"))
+    bn = normalize_drc_violations(bd)
+    cn = normalize_drc_violations(cd)
+
+    findings: List[Finding] = []
+    delta_summary: Dict[str, Dict[str, int]] = {}
+    new_ids_by_bucket: Dict[str, List[str]] = {}
+    resolved_ids_by_bucket: Dict[str, List[str]] = {}
+
+    for bkt in ("short", "rule_error", "warning", "exclusion", "unconnected", "schematic_parity"):
+        added = cn[bkt] - bn[bkt]
+        removed = bn[bkt] - cn[bkt]
+        base_cnt = sum(bn[bkt].values())
+        cand_cnt = sum(cn[bkt].values())
+        delta_summary[bkt] = {
+            "base": base_cnt,
+            "cand": cand_cnt,
+            "delta": cand_cnt - base_cnt,
+            "new_unique_ids": len(added),
+            "new_instances": sum(added.values()),
+            "resolved_instances": sum(removed.values()),
+        }
+        new_ids_by_bucket[bkt] = sorted(added.keys())[:50]
+        resolved_ids_by_bucket[bkt] = sorted(removed.keys())[:50]
+
+    # 1. Any new short -> FAIL
+    if delta_summary["short"]["new_instances"] > 0 or delta_summary["short"]["cand"] > 0:
+        findings.append(
+            Finding(
+                code="NEW_SHORT_INTRODUCED",
+                severity=Severity.ERROR,
+                category="drc_regression",
+                message=(
+                    f"Board '{bname}' has {delta_summary['short']['cand']} shorts "
+                    f"({delta_summary['short']['new_instances']} newly introduced)."
+                ),
+                board=bname,
+                evidence={"new_short_ids": new_ids_by_bucket["short"]},
+            )
+        )
+
+    # 2. Any new rule_error ID (even if total errors stayed equal!) -> FAIL
+    if delta_summary["rule_error"]["new_instances"] > 0:
+        findings.append(
+            Finding(
+                code="NEW_DRC_ERROR_INTRODUCED",
+                severity=Severity.ERROR,
+                category="drc_regression",
+                message=(
+                    f"Board '{bname}' introduced {delta_summary['rule_error']['new_instances']} new DRC rule error(s) "
+                    f"(total {delta_summary['rule_error']['base']}->{delta_summary['rule_error']['cand']})."
+                ),
+                board=bname,
+                evidence={"new_error_ids": new_ids_by_bucket["rule_error"]},
+            )
+        )
+
+    # 3. Any added/hidden exclusion -> FAIL
+    if delta_summary["exclusion"]["delta"] > 0 or delta_summary["exclusion"]["new_instances"] > 0:
+        findings.append(
+            Finding(
+                code="DRC_EXCLUSION_INCREASED",
+                severity=Severity.ERROR,
+                category="hidden_exclusion",
+                message=(
+                    f"Board '{bname}' added {delta_summary['exclusion']['new_instances']} DRC exclusion(s) "
+                    f"({delta_summary['exclusion']['base']}->{delta_summary['exclusion']['cand']}); hiding violations is prohibited."
+                ),
+                board=bname,
+                evidence={"new_exclusion_ids": new_ids_by_bucket["exclusion"]},
+            )
+        )
+
+    # 4. Warning increase or brand-new warning IDs -> FAIL unless explicitly waived
+    if not allow_warning_increase and (
+        delta_summary["warning"]["delta"] > 0 or delta_summary["warning"]["new_instances"] > 0
+    ):
+        findings.append(
+            Finding(
+                code="DRC_WARNING_INCREASED" if delta_summary["warning"]["delta"] > 0 else "NEW_DRC_WARNING_INTRODUCED",
+                severity=Severity.ERROR,
+                category="warning_regression",
+                message=(
+                    f"Board '{bname}' warnings regressed: total {delta_summary['warning']['base']}->{delta_summary['warning']['cand']} "
+                    f"(+{delta_summary['warning']['new_instances']} new normalized warning IDs)."
+                ),
+                board=bname,
+                evidence={"new_warning_ids": new_ids_by_bucket["warning"]},
+            )
+        )
+
+    # 5. Unconnected degradation -> FAIL
+    if not allow_unconnected_increase and delta_summary["unconnected"]["delta"] > 0:
+        findings.append(
+            Finding(
+                code="DRC_UNCONNECTED_DEGRADED",
+                severity=Severity.ERROR,
+                category="unconnected_regression",
+                message=(
+                    f"Board '{bname}' unconnected items degraded from {delta_summary['unconnected']['base']} "
+                    f"to {delta_summary['unconnected']['cand']} ({delta_summary['unconnected']['delta']:+d})."
+                ),
+                board=bname,
+                evidence={"new_unconnected_ids": new_ids_by_bucket["unconnected"]},
+            )
+        )
+
+    # 6. Schematic parity degradation -> FAIL
+    if not allow_parity_increase and (
+        delta_summary["schematic_parity"]["delta"] > 0 or delta_summary["schematic_parity"]["new_instances"] > 0
+    ):
+        findings.append(
+            Finding(
+                code="DRC_PARITY_DEGRADED",
+                severity=Severity.ERROR,
+                category="parity_regression",
+                message=(
+                    f"Board '{bname}' schematic parity degraded: "
+                    f"{delta_summary['schematic_parity']['base']}->{delta_summary['schematic_parity']['cand']} "
+                    f"(+{delta_summary['schematic_parity']['new_instances']} new IDs)."
+                ),
+                board=bname,
+                evidence={"new_parity_ids": new_ids_by_bucket["schematic_parity"]},
+            )
+        )
+
+    err_count = sum(1 for f in findings if f.severity == Severity.ERROR)
+    return CheckResult(
+        check_id=f"DRC_NORM_DIFF:{bname}",
+        name=f"Normalized DRC Violation ID Diff ({bname})",
+        domain="drc_diff",
+        status=Status.PASS if err_count == 0 else Status.FAIL,
+        proven_by="diff_engine",
+        summary=(
+            f"{bname} normalized DRC diff: err {delta_summary['rule_error']['base']}->{delta_summary['rule_error']['cand']} "
+            f"(new={delta_summary['rule_error']['new_instances']}), shorts={delta_summary['short']['cand']}, "
+            f"warn {delta_summary['warning']['base']}->{delta_summary['warning']['cand']} (new={delta_summary['warning']['new_instances']}), "
+            f"excl {delta_summary['exclusion']['base']}->{delta_summary['exclusion']['cand']}, "
+            f"unconn {delta_summary['unconnected']['base']}->{delta_summary['unconnected']['cand']}."
+        ),
+        metrics={
+            "delta_by_bucket": delta_summary,
+            "new_ids_sample": new_ids_by_bucket,
+            "resolved_ids_sample": resolved_ids_by_bucket,
+            "base_parity_breakdown": classify_schematic_parity(bd.get("schematic_parity", [])),
+            "cand_parity_breakdown": classify_schematic_parity(cd.get("schematic_parity", [])),
+        },
+        findings=findings,
+        inputs=[file_record(base_drc_path), file_record(cand_drc_path)],
+    )

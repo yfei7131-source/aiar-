@@ -1,0 +1,375 @@
+{
+  "schema_version": "2.0.0",
+  "tool_version": "2.0.0",
+  "generated_utc": "2026-12-04T13:30:20Z",
+  "command": "spice-r3",
+  "overall_status": "FAIL",
+  "exit_code": 1,
+  "provenance": {
+    "r2_anchor_commit": "366076e02ee057fcca0ee8e22cde7943366c8b95",
+    "r2_zip_sha256": "9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df",
+    "d08b_approved": false,
+    "run_tmax_halving": true
+  },
+  "tools": {},
+  "summary": {
+    "total_checks": 4,
+    "mandatory_checks": 4,
+    "checks_by_status": {
+      "PASS": 1,
+      "FAIL": 3,
+      "NOT_RUN": 0,
+      "BLOCKED": 0,
+      "UNKNOWN": 0
+    },
+    "mandatory_by_status": {
+      "PASS": 1,
+      "FAIL": 3,
+      "NOT_RUN": 0,
+      "BLOCKED": 0,
+      "UNKNOWN": 0
+    },
+    "total_error_findings": 13,
+    "total_warning_findings": 0,
+    "unknown_count": 3,
+    "wait_count": 0
+  },
+  "checks": [
+    {
+      "check_id": "SPICE_M09_DUAL",
+      "name": "SPICE M09 Dual-Condition Audit (Original TB3-A vs Proposed TB3-B)",
+      "domain": "native_spice",
+      "mandatory": true,
+      "status": "FAIL",
+      "proven_by": "native_tool",
+      "summary": "M09 dual verdict (d08b_approved=False): TB3-A historical=2.335712V (FAIL), TB3-B proposed=4.188848V (PASS) -> overall=FAIL.",
+      "metrics": {
+        "d08b_approved": false,
+        "m09_historical_tb3a": {
+          "value_V": 2.335712,
+          "threshold_V": 3.9,
+          "status": "FAIL"
+        },
+        "m09_proposed_tb3b": {
+          "value_V": 4.188848,
+          "threshold_V": 3.9,
+          "status": "PASS"
+        }
+      },
+      "finding_counts": {
+        "error": 2,
+        "warning": 0,
+        "info": 0
+      },
+      "findings": [
+        {
+          "code": "M09_HISTORICAL_TB3A_FAIL",
+          "severity": "error",
+          "category": "spice_criterion",
+          "message": "Historical M09 (TB3-A exact R5-R5 44.96-Ohm stimulus) vout_rec=2.335712 V < 3.90 V (FAIL); D08-B owner approval=False.",
+          "file": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\tb3a_r6r1_exact_r5r5_stimulus.log",
+          "evidence": {
+            "tb3a_vout_rec_V": 2.335712,
+            "tb3b_vout_rec_V": 4.188848,
+            "d08b_approved": false
+          }
+        },
+        {
+          "code": "UNAPPROVED_THRESHOLD_SELF_PROMOTION",
+          "severity": "error",
+          "category": "governance_violation",
+          "message": "T02 summary JSON reported overall_status='PASS' using unapproved D08-B (TB3-B) while historical M09 (TB3-A) failed.",
+          "file": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\T02_spice_16metrics_verification_summary.json"
+        }
+      ],
+      "unknown_items": [
+        "D08-B M09 stimulus update awaits formal owner sign-off; QA cannot unilaterally approve new thresholds."
+      ],
+      "inputs": [
+        {
+          "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\tb3a_r6r1_exact_r5r5_stimulus.log",
+          "exists": true,
+          "size_bytes": 3542,
+          "sha256": "f5968204c8bae1350dbc28c2d7e78435e64e3c87e2d1b31e0109b92d9e700bc8"
+        },
+        {
+          "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\tb3b_r6r1_overload_and_true_recovery.log",
+          "exists": true,
+          "size_bytes": 3541,
+          "sha256": "adddedf1f443352d22b52ffc355701ab1ceef1dce7b1a918052909f421a24eb6"
+        }
+      ]
+    },
+    {
+      "check_id": "SPICE_TB5_EXT1_AUDIT",
+      "name": "SPICE TB5/EXT1 Energy Closure & TMAX/2 Convergence Audit",
+      "domain": "native_spice",
+      "mandatory": true,
+      "status": "PASS",
+      "proven_by": "native_tool",
+      "summary": "TB5/EXT1: rows=534, log_energy_err=0.000829%, wf_trapz_err=0.000518%, wf_window_samples=465, tmax_half=True.",
+      "metrics": {
+        "data_rows": 534,
+        "done_marker": true,
+        "failed_measurements": [],
+        "log_energy_err_pct": 0.000829,
+        "waveform_trapz_energy_err_pct": 0.000518,
+        "waveform_window_samples": 465,
+        "tmax_halving": {
+          "ran": true,
+          "new_tran": ".tran 2.5u 5.1m 0 5u",
+          "rows_half": 1044,
+          "energy_err_pct_half": 0.000113,
+          "delta_v3v3_mV": 0.0,
+          "delta_vbus_mV": 0.0,
+          "converged": true
+        },
+        "model_applicability": "averaged_duty_behavioral_macro_only"
+      },
+      "finding_counts": {
+        "error": 0,
+        "warning": 0,
+        "info": 0
+      },
+      "findings": [],
+      "unknown_items": [
+        "TB5 uses averaged-duty behavioral macro TPS62A01_CORE_R6R1 (continuous duty n_dmon): valid for low-frequency energy/voltage closure, NOT valid for 2.4 MHz switching ripple or cycle-by-cycle inductor saturation."
+      ],
+      "inputs": [
+        {
+          "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\tb5_r6r1_lowsoc_power_balanced.log",
+          "exists": true,
+          "size_bytes": 12287,
+          "sha256": "ba4f206ac233cdccae61a0a05205bb460623604e74342c13156ea1694a9ddfaf"
+        },
+        {
+          "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\tb5_r6r1_lowsoc_power_balanced.txt",
+          "exists": true,
+          "size_bytes": 291575,
+          "sha256": "213b73dd2a580a4ca962f0d6eede3c68d4cb29094dd27262ad85481f26d12105"
+        }
+      ]
+    },
+    {
+      "check_id": "SPICE_PZ3_CORNERS_AUDIT",
+      "name": "SPICE PZ3-opt Multi-Corner Evidence Audit",
+      "domain": "native_spice",
+      "mandatory": true,
+      "status": "FAIL",
+      "proven_by": "static_parser",
+      "summary": "PZ3 corners (10 total): 10 corner(s) reported unproven 0.0 ripple (default-zero without waveform sample proof).",
+      "metrics": {
+        "total_corners": 10,
+        "unproven_zero_corners": [
+          "01_Nominal_RR (4.7nF C0G, Bf=180, SR=0.20, Vth=-0.92)",
+          "02_R6R2_C0G_Plus7 (Cfilt+7%, Cfb-7%, Rref-1%)",
+          "03_R6R2_C0G_Minus7 (Cfilt-7%, Cfb+7%, Rref+1%)",
+          "04_R6R2_C0G_WorstAll (C0G+/-7%, Bf=60, Cb-5%, SR=0.12, Vth=-0.45)",
+          "05_Legacy_Mismatch_Plus20 (Cfilt+20%, Cfb-20%)",
+          "06_Legacy_Mismatch_Minus20 (Cfilt-20%, Cfb+20%)",
+          "07_Legacy_PZ_Extreme (-30% Cfilt, +30% Cfb, +5% Rref)",
+          "08_Legacy_Worst_All (Bf=60, Cb-20%, SR=0.12, Vth=-0.45, +/-20%)",
+          "09_Branch_RB_C0G_WC (Rs=0.330, C0G-7%/+7%)",
+          "10_Branch_LB_C0G_WC (Rs=0.140, C0G-7%/+7%)"
+        ]
+      },
+      "finding_counts": {
+        "error": 10,
+        "warning": 0,
+        "info": 0
+      },
+      "findings": [
+        {
+          "code": "SPICE_UNPROVEN_ZERO_DEFAULT",
+          "severity": "error",
+          "category": "spice_zero_fraud",
+          "message": "Corner '01_Nominal_RR (4.7nF C0G, Bf=180, SR=0.20, Vth=-0.92)' reports tail_std_mA=0.0 WITHOUT raw waveform sample_count>=10 or waveform provenance (matches solve_pz3_opt_corners.py default-0 bug on missing wrdata!).",
+          "file": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\r6r2_pz3_opt_corners_solved.json",
+          "evidence": {
+            "corner": "01_Nominal_RR (4.7nF C0G, Bf=180, SR=0.20, Vth=-0.92)",
+            "tail_std_mA": 0.0,
+            "sample_count": null,
+            "waveform_ref": null
+          }
+        },
+        {
+          "code": "SPICE_UNPROVEN_ZERO_DEFAULT",
+          "severity": "error",
+          "category": "spice_zero_fraud",
+          "message": "Corner '02_R6R2_C0G_Plus7 (Cfilt+7%, Cfb-7%, Rref-1%)' reports tail_std_mA=0.0 WITHOUT raw waveform sample_count>=10 or waveform provenance (matches solve_pz3_opt_corners.py default-0 bug on missing wrdata!).",
+          "file": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\r6r2_pz3_opt_corners_solved.json",
+          "evidence": {
+            "corner": "02_R6R2_C0G_Plus7 (Cfilt+7%, Cfb-7%, Rref-1%)",
+            "tail_std_mA": 0.0,
+            "sample_count": null,
+            "waveform_ref": null
+          }
+        },
+        {
+          "code": "SPICE_UNPROVEN_ZERO_DEFAULT",
+          "severity": "error",
+          "category": "spice_zero_fraud",
+          "message": "Corner '03_R6R2_C0G_Minus7 (Cfilt-7%, Cfb+7%, Rref+1%)' reports tail_std_mA=0.0 WITHOUT raw waveform sample_count>=10 or waveform provenance (matches solve_pz3_opt_corners.py default-0 bug on missing wrdata!).",
+          "file": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\r6r2_pz3_opt_corners_solved.json",
+          "evidence": {
+            "corner": "03_R6R2_C0G_Minus7 (Cfilt-7%, Cfb+7%, Rref+1%)",
+            "tail_std_mA": 0.0,
+            "sample_count": null,
+            "waveform_ref": null
+          }
+        },
+        {
+          "code": "SPICE_UNPROVEN_ZERO_DEFAULT",
+          "severity": "error",
+          "category": "spice_zero_fraud",
+          "message": "Corner '04_R6R2_C0G_WorstAll (C0G+/-7%, Bf=60, Cb-5%, SR=0.12, Vth=-0.45)' reports tail_std_mA=0.0 WITHOUT raw waveform sample_count>=10 or waveform provenance (matches solve_pz3_opt_corners.py default-0 bug on missing wrdata!).",
+          "file": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\r6r2_pz3_opt_corners_solved.json",
+          "evidence": {
+            "corner": "04_R6R2_C0G_WorstAll (C0G+/-7%, Bf=60, Cb-5%, SR=0.12, Vth=-0.45)",
+            "tail_std_mA": 0.0,
+            "sample_count": null,
+            "waveform_ref": null
+          }
+        },
+        {
+          "code": "SPICE_UNPROVEN_ZERO_DEFAULT",
+          "severity": "error",
+          "category": "spice_zero_fraud",
+          "message": "Corner '05_Legacy_Mismatch_Plus20 (Cfilt+20%, Cfb-20%)' reports tail_std_mA=0.0 WITHOUT raw waveform sample_count>=10 or waveform provenance (matches solve_pz3_opt_corners.py default-0 bug on missing wrdata!).",
+          "file": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\r6r2_pz3_opt_corners_solved.json",
+          "evidence": {
+            "corner": "05_Legacy_Mismatch_Plus20 (Cfilt+20%, Cfb-20%)",
+            "tail_std_mA": 0.0,
+            "sample_count": null,
+            "waveform_ref": null
+          }
+        },
+        {
+          "code": "SPICE_UNPROVEN_ZERO_DEFAULT",
+          "severity": "error",
+          "category": "spice_zero_fraud",
+          "message": "Corner '06_Legacy_Mismatch_Minus20 (Cfilt-20%, Cfb+20%)' reports tail_std_mA=0.0 WITHOUT raw waveform sample_count>=10 or waveform provenance (matches solve_pz3_opt_corners.py default-0 bug on missing wrdata!).",
+          "file": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\r6r2_pz3_opt_corners_solved.json",
+          "evidence": {
+            "corner": "06_Legacy_Mismatch_Minus20 (Cfilt-20%, Cfb+20%)",
+            "tail_std_mA": 0.0,
+            "sample_count": null,
+            "waveform_ref": null
+          }
+        },
+        {
+          "code": "SPICE_UNPROVEN_ZERO_DEFAULT",
+          "severity": "error",
+          "category": "spice_zero_fraud",
+          "message": "Corner '07_Legacy_PZ_Extreme (-30% Cfilt, +30% Cfb, +5% Rref)' reports tail_std_mA=0.0 WITHOUT raw waveform sample_count>=10 or waveform provenance (matches solve_pz3_opt_corners.py default-0 bug on missing wrdata!).",
+          "file": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\r6r2_pz3_opt_corners_solved.json",
+          "evidence": {
+            "corner": "07_Legacy_PZ_Extreme (-30% Cfilt, +30% Cfb, +5% Rref)",
+            "tail_std_mA": 0.0,
+            "sample_count": null,
+            "waveform_ref": null
+          }
+        },
+        {
+          "code": "SPICE_UNPROVEN_ZERO_DEFAULT",
+          "severity": "error",
+          "category": "spice_zero_fraud",
+          "message": "Corner '08_Legacy_Worst_All (Bf=60, Cb-20%, SR=0.12, Vth=-0.45, +/-20%)' reports tail_std_mA=0.0 WITHOUT raw waveform sample_count>=10 or waveform provenance (matches solve_pz3_opt_corners.py default-0 bug on missing wrdata!).",
+          "file": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\r6r2_pz3_opt_corners_solved.json",
+          "evidence": {
+            "corner": "08_Legacy_Worst_All (Bf=60, Cb-20%, SR=0.12, Vth=-0.45, +/-20%)",
+            "tail_std_mA": 0.0,
+            "sample_count": null,
+            "waveform_ref": null
+          }
+        },
+        {
+          "code": "SPICE_UNPROVEN_ZERO_DEFAULT",
+          "severity": "error",
+          "category": "spice_zero_fraud",
+          "message": "Corner '09_Branch_RB_C0G_WC (Rs=0.330, C0G-7%/+7%)' reports tail_std_mA=0.0 WITHOUT raw waveform sample_count>=10 or waveform provenance (matches solve_pz3_opt_corners.py default-0 bug on missing wrdata!).",
+          "file": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\r6r2_pz3_opt_corners_solved.json",
+          "evidence": {
+            "corner": "09_Branch_RB_C0G_WC (Rs=0.330, C0G-7%/+7%)",
+            "tail_std_mA": 0.0,
+            "sample_count": null,
+            "waveform_ref": null
+          }
+        },
+        {
+          "code": "SPICE_UNPROVEN_ZERO_DEFAULT",
+          "severity": "error",
+          "category": "spice_zero_fraud",
+          "message": "Corner '10_Branch_LB_C0G_WC (Rs=0.140, C0G-7%/+7%)' reports tail_std_mA=0.0 WITHOUT raw waveform sample_count>=10 or waveform provenance (matches solve_pz3_opt_corners.py default-0 bug on missing wrdata!).",
+          "file": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\r6r2_pz3_opt_corners_solved.json",
+          "evidence": {
+            "corner": "10_Branch_LB_C0G_WC (Rs=0.140, C0G-7%/+7%)",
+            "tail_std_mA": 0.0,
+            "sample_count": null,
+            "waveform_ref": null
+          }
+        }
+      ],
+      "unknown_items": [],
+      "inputs": [
+        {
+          "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\r6r2_pz3_opt_corners_solved.json",
+          "exists": true,
+          "size_bytes": 3648,
+          "sha256": "b8e816084d1768d97ff9d0ab2bd9886b99e0a3bbc1256eec8c09a2a4105d991f"
+        }
+      ]
+    },
+    {
+      "check_id": "SPICE_TB7_UVLO_AUDIT",
+      "name": "SPICE TB7 Comparator UVLO Hazard Audit",
+      "domain": "native_spice",
+      "mandatory": true,
+      "status": "FAIL",
+      "proven_by": "native_tool",
+      "summary": "TB7 UVLO: baseline push-pull=-344.865 mA (HAZARD), open-drain candidate=-28.797 mA / -0.0834 uA.",
+      "metrics": {
+        "i_rev_pp_uvlo_min_mA": -344.865,
+        "i_rev_od_uvlo_min_mA": -28.797,
+        "i_rev_od_uvlo_ss_uA": -0.0834,
+        "data_rows": 744
+      },
+      "finding_counts": {
+        "error": 1,
+        "warning": 0,
+        "info": 0
+      },
+      "findings": [
+        {
+          "code": "TB7_PUSHPULL_UVLO_BACKFEED_HAZARD",
+          "severity": "error",
+          "category": "power_safety",
+          "message": "Baseline push-pull TLV3201 exhibits -344.865 mA reverse backfeed during UVLO (|I| > 100 mA); open-drain candidate reduces peak to -28.797 mA / SS -0.083 uA, requiring hardware ECO & real open-drain silicon verification before T02 closure.",
+          "file": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\tb7_r6r2_cmp_uvlo_and_powerloss.log",
+          "evidence": {
+            "pp_min_mA": -344.865,
+            "od_min_mA": -28.797,
+            "od_ss_uA": -0.0834
+          }
+        }
+      ],
+      "unknown_items": [
+        "Open-drain UVLO mitigation requires actual open-drain comparator BOM/PCB ECO and datasheet silicon verification."
+      ],
+      "inputs": [
+        {
+          "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\raw_outputs\\spice\\tb7_r6r2_cmp_uvlo_and_powerloss.log",
+          "exists": true,
+          "size_bytes": 4470,
+          "sha256": "e1fe8aa5366063368d8e5b1b93a5769cf68f60853d53667d4760bdacaa205212"
+        }
+      ]
+    }
+  ],
+  "unknown_items": [
+    "[SPICE_M09_DUAL] D08-B M09 stimulus update awaits formal owner sign-off; QA cannot unilaterally approve new thresholds.",
+    "[SPICE_TB5_EXT1_AUDIT] TB5 uses averaged-duty behavioral macro TPS62A01_CORE_R6R1 (continuous duty n_dmon): valid for low-frequency energy/voltage closure, NOT valid for 2.4 MHz switching ripple or cycle-by-cycle inductor saturation.",
+    "[SPICE_TB7_UVLO_AUDIT] Open-drain UVLO mitigation requires actual open-drain comparator BOM/PCB ECO and datasheet silicon verification."
+  ],
+  "waits": []
+}

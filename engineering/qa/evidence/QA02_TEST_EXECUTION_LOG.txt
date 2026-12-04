@@ -1,0 +1,145 @@
+=== ZYD HALO QA-02 AUTOMATED TEST & TOOLCHAIN EXECUTION LOG ===
+Generated (UTC): 2026-12-04T13:30:20Z
+Windows Python : 3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]
+Tool kicad_cli : available=True, mode=wsl, path=/usr/bin/kicad-cli, version=9.0.9
+Tool ngspice   : available=True, mode=wsl, path=/usr/bin/ngspice, version=** ngspice-42 : Circuit level simulation program
+Tool freecad   : available=True, mode=wsl, path=/mnt/d/ZYD-Toolchain/freecad/bin/python, version=FreeCAD 1.1.3
+Tool kicad10_ro: available=True, mode=native, path=D:\AI-AR眼镜\codex-tools\kicad-10.0.7\bin\kicad-cli.exe, version=10.0.7
+KiCad 9 DRC CLI flags : ['--format', '--all-track-errors', '--schematic-parity', '--severity-all', '--severity-error', '--severity-warning', '--severity-exclusions', '--exit-code-violations']
+KiCad 10 DRC CLI flags: ['--format', '--all-track-errors', '--schematic-parity', '--severity-all', '--severity-error', '--severity-warning', '--severity-exclusions', '--exit-code-violations', '--refill-zones', '--save-board']
+WSL2 pcbnew    : rc=0 out=9.0.9 True True
+WSL2 Python    : Python 3.12.3
+
+--- [1] WINDOWS PYTHON 3.14 FULL UNITTEST SUITE (40 TESTS) ---
+Command: C:\Users\Admin（无密码）\AppData\Local\Python\pythoncore-3.14-64\python.exe -m unittest discover -s D:\AI-AR眼镜\产品设计\AI眼镜\_qa02_worktree\engineering\qa\tests -v
+Exit code: 0
+test_clean_suite_all_pass (test_consistency_and_audit.TestAuditAndConsistency.test_clean_suite_all_pass) ... ok
+test_fault_copperless_net_and_dead_dru_rule (test_consistency_and_audit.TestAuditAndConsistency.test_fault_copperless_net_and_dead_dru_rule) ... ok
+test_fault_dangling_and_detached_labels (test_consistency_and_audit.TestAuditAndConsistency.test_fault_dangling_and_detached_labels) ... ok
+test_fault_empty_and_formal_schematic (test_consistency_and_audit.TestAuditAndConsistency.test_fault_empty_and_formal_schematic) ... ok
+test_fault_sch_pcb_bom_spice_inconsistencies (test_consistency_and_audit.TestAuditAndConsistency.test_fault_sch_pcb_bom_spice_inconsistencies) ... ok
+test_fault_wrong_pin_type_and_power_pinout_swap (test_consistency_and_audit.TestAuditAndConsistency.test_fault_wrong_pin_type_and_power_pinout_swap) ... ok
+test_jlceda_native_and_json_normal_and_fault (test_consistency_and_audit.TestAuditAndConsistency.test_jlceda_native_and_json_normal_and_fault) ... ok
+test_detects_changed_spice_stimulus_and_omitted_meas (test_diff_guard.TestDiffGuard.test_detects_changed_spice_stimulus_and_omitted_meas) ... ok
+test_detects_deleted_valid_traces_and_fake_drc_improvement (test_diff_guard.TestDiffGuard.test_detects_deleted_valid_traces_and_fake_drc_improvement) ... ok
+test_detects_omitted_board_omitted_spice_and_cad_exclusion_increase (test_diff_guard.TestDiffGuard.test_detects_omitted_board_omitted_spice_and_cad_exclusion_increase) ... ok
+test_detects_relaxed_pro_and_dru_thresholds_and_severity_downgrade (test_diff_guard.TestDiffGuard.test_detects_relaxed_pro_and_dru_thresholds_and_severity_downgrade) ... ok
+test_detects_wiped_pad_net_to_fake_lower_unconnected (test_diff_guard.TestDiffGuard.test_detects_wiped_pad_net_to_fake_lower_unconnected) ... ok
+test_identical_or_additive_change_passes (test_diff_guard.TestDiffGuard.test_identical_or_additive_change_passes) ... ok
+test_clean_native_suite_pass (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_clean_native_suite_pass) ... ok
+test_distinguish_not_run_vs_blocked_vs_fail_vs_unknown (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_distinguish_not_run_vs_blocked_vs_fail_vs_unknown) ... ok
+test_drc_categorization_shorts_rules_warnings_unconnected_coords (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_drc_categorization_shorts_rules_warnings_unconnected_coords) ... ok
+test_erc_categorization_errors_and_warnings (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_erc_categorization_errors_and_warnings) ... ok
+test_ngspice_failed_meas_is_fail_not_not_run (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_ngspice_failed_meas_is_fail_not_not_run) ... ok
+test_strict_rollup_never_emits_pass_on_any_mandatory_non_pass (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_strict_rollup_never_emits_pass_on_any_mandatory_non_pass) ... ok
+test_historical_r5r5_to_r6r1_diffs_and_tb3_stimulus_change (test_historical_regressions.TestHistoricalRegressions.test_historical_r5r5_to_r6r1_diffs_and_tb3_stimulus_change)
+Detect real historical R5-R5 missing power parts and TB3-A vs TB3-B test condition change. ... ok
+test_portable_historical_u29_missing_pad6_and_sequential_pins (test_historical_regressions.TestHistoricalRegressions.test_portable_historical_u29_missing_pad6_and_sequential_pins)
+Historical R5-R5 bug: PCB2 U29 (SGM8199A2) lacked pad 6 and had wrong sequential net mapping. ... ok
+test_r6r1_master_exact_native_drc_erc_reproduction (test_historical_regressions.TestHistoricalRegressions.test_r6r1_master_exact_native_drc_erc_reproduction)
+Exact reproduction of R5-R6-R1 MASTER native KiCad 9.0.9 DRC/ERC & probe statistics. ... ok
+test_r6r1_master_native_spice_and_t03_freecad (test_historical_regressions.TestHistoricalRegressions.test_r6r1_master_native_spice_and_t03_freecad)
+Verify R5-R6-R1 native ngspice (16/16 + EXT1 e_sto_end FAIL) and T03 FreeCAD PASS. ... ok
+test_r6r1_master_static_real_defect_detection (test_historical_regressions.TestHistoricalRegressions.test_r6r1_master_static_real_defect_detection)
+Verify QA-01 catches real defects in R5-R6-R1 MASTER (dangling labels, passive IC pins, copperless nets, dead power DRU). ... ok
+test_cli_jlceda_and_audit_exit_codes (test_oneclick_runner.TestOneClickRunnerAndCLI.test_cli_jlceda_and_audit_exit_codes) ... {"error": "FILE_NOT_FOUND", "detail": "JLCEDA artifact not found: C:\\Users\\Admin\uff08\u65e0\u5bc6\u7801\uff09\\AppData\\Local\\Temp\\tmpbgnpdvm8\\nonexistent.json"}
+ok
+test_oneclick_clean_package_achieves_overall_pass_and_rejects_heuristic_only (test_oneclick_runner.TestOneClickRunnerAndCLI.test_oneclick_clean_package_achieves_overall_pass_and_rejects_heuristic_only) ... ok
+test_oneclick_clean_package_archiving_and_zip (test_oneclick_runner.TestOneClickRunnerAndCLI.test_oneclick_clean_package_archiving_and_zip) ... ok
+test_oneclick_tampered_manifest_blocks_pass (test_oneclick_runner.TestOneClickRunnerAndCLI.test_oneclick_tampered_manifest_blocks_pass) ... ok
+test_task_timeout_and_exception_isolation (test_oneclick_runner.TestOneClickRunnerAndCLI.test_task_timeout_and_exception_isolation) ... ok
+test_wsl_utf16le_stderr_decode_regression (test_oneclick_runner.TestOneClickRunnerAndCLI.test_wsl_utf16le_stderr_decode_regression) ... ok
+test_fault_drc_error_short_exclusion_warning_unconnected_degradation (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_fault_drc_error_short_exclusion_warning_unconnected_degradation)
+Fault injection #2: Normalized violation ID diff catches same-total swap, shorts, exclusions, warnings, unconnected. ... ok
+test_fault_forbidden_008004_and_narrow_power_and_cli_subcommands (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_fault_forbidden_008004_and_narrow_power_and_cli_subcommands)
+Fault injection #7: Forbidden 008004 passive & narrow power rail + CLI exit code checks. ... ok
+test_fault_locked_copper_whitelist_keepout_coord_and_netlist_tampering (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_fault_locked_copper_whitelist_keepout_coord_and_netlist_tampering)
+Fault injection #3 & #4: Locked copper delete, out-of-whitelist net, keepout edit, moved component, netlist mutation. ... ok
+test_fault_script_rc0_does_not_pass_engineering_gate_and_atomic_success (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_fault_script_rc0_does_not_pass_engineering_gate_and_atomic_success)
+Fault injection #5: A rogue builder exiting rc=0 while violating whitelist MUST FAIL with zero output write. ... ok
+test_fault_spice_missing_log_nan_low_sampling_and_unproven_default_zero (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_fault_spice_missing_log_nan_low_sampling_and_unproven_default_zero)
+Fault injection #6: Missing log/wf, NaN sample, incomplete window, low switching density, default 0.0 -> FAIL. ... ok
+test_fault_wrong_sha_rejects_atomically_with_zero_write (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_fault_wrong_sha_rejects_atomically_with_zero_write)
+Fault injection #1: Wrong base PCB or DRU SHA rejects BEFORE writing output. ... ok
+test_kicad9_cli_flags_and_missing_sch_blocks_schematic_parity (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_kicad9_cli_flags_and_missing_sch_blocks_schematic_parity) ... ok
+test_m09_dual_criterion_refuses_unapproved_d08b_pass (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_m09_dual_criterion_refuses_unapproved_d08b_pass)
+M09 original FAIL + TB3-B PASS must remain FAIL while D08-B is unapproved, and catch self-promoted PASS. ... ok
+test_mixed_utf16le_prefix_and_utf8_stderr_decode (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_mixed_utf16le_prefix_and_utf8_stderr_decode) ... ok
+test_schematic_parity_classifier (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_schematic_parity_classifier) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 6.398s
+
+OK
+
+
+--- [2] WSL2 UBUNTU 24.04 PYTHON 3.12 FULL UNITTEST SUITE (40 TESTS) ---
+Command: wsl -e python3 -m unittest discover -s /mnt/d/AI-AR眼镜/产品设计/AI眼镜/_qa02_worktree/engineering/qa/tests -v
+Exit code: 0
+wsl: 检测到 localhost 代理配置，但未镜像到 WSL。NAT 模式下的 WSL 不支持 localhost 代理。
+test_clean_suite_all_pass (test_consistency_and_audit.TestAuditAndConsistency.test_clean_suite_all_pass) ... ok
+test_fault_copperless_net_and_dead_dru_rule (test_consistency_and_audit.TestAuditAndConsistency.test_fault_copperless_net_and_dead_dru_rule) ... ok
+test_fault_dangling_and_detached_labels (test_consistency_and_audit.TestAuditAndConsistency.test_fault_dangling_and_detached_labels) ... ok
+test_fault_empty_and_formal_schematic (test_consistency_and_audit.TestAuditAndConsistency.test_fault_empty_and_formal_schematic) ... ok
+test_fault_sch_pcb_bom_spice_inconsistencies (test_consistency_and_audit.TestAuditAndConsistency.test_fault_sch_pcb_bom_spice_inconsistencies) ... ok
+test_fault_wrong_pin_type_and_power_pinout_swap (test_consistency_and_audit.TestAuditAndConsistency.test_fault_wrong_pin_type_and_power_pinout_swap) ... ok
+test_jlceda_native_and_json_normal_and_fault (test_consistency_and_audit.TestAuditAndConsistency.test_jlceda_native_and_json_normal_and_fault) ... ok
+test_detects_changed_spice_stimulus_and_omitted_meas (test_diff_guard.TestDiffGuard.test_detects_changed_spice_stimulus_and_omitted_meas) ... ok
+test_detects_deleted_valid_traces_and_fake_drc_improvement (test_diff_guard.TestDiffGuard.test_detects_deleted_valid_traces_and_fake_drc_improvement) ... ok
+test_detects_omitted_board_omitted_spice_and_cad_exclusion_increase (test_diff_guard.TestDiffGuard.test_detects_omitted_board_omitted_spice_and_cad_exclusion_increase) ... ok
+test_detects_relaxed_pro_and_dru_thresholds_and_severity_downgrade (test_diff_guard.TestDiffGuard.test_detects_relaxed_pro_and_dru_thresholds_and_severity_downgrade) ... ok
+test_detects_wiped_pad_net_to_fake_lower_unconnected (test_diff_guard.TestDiffGuard.test_detects_wiped_pad_net_to_fake_lower_unconnected) ... ok
+test_identical_or_additive_change_passes (test_diff_guard.TestDiffGuard.test_identical_or_additive_change_passes) ... ok
+test_clean_native_suite_pass (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_clean_native_suite_pass) ... ok
+test_distinguish_not_run_vs_blocked_vs_fail_vs_unknown (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_distinguish_not_run_vs_blocked_vs_fail_vs_unknown) ... ok
+test_drc_categorization_shorts_rules_warnings_unconnected_coords (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_drc_categorization_shorts_rules_warnings_unconnected_coords) ... ok
+test_erc_categorization_errors_and_warnings (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_erc_categorization_errors_and_warnings) ... ok
+test_ngspice_failed_meas_is_fail_not_not_run (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_ngspice_failed_meas_is_fail_not_not_run) ... ok
+test_strict_rollup_never_emits_pass_on_any_mandatory_non_pass (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_strict_rollup_never_emits_pass_on_any_mandatory_non_pass) ... ok
+test_historical_r5r5_to_r6r1_diffs_and_tb3_stimulus_change (test_historical_regressions.TestHistoricalRegressions.test_historical_r5r5_to_r6r1_diffs_and_tb3_stimulus_change)
+Detect real historical R5-R5 missing power parts and TB3-A vs TB3-B test condition change. ... skipped 'Local R5-R5 and R5-R6-R1 packages not both present on this host'
+test_portable_historical_u29_missing_pad6_and_sequential_pins (test_historical_regressions.TestHistoricalRegressions.test_portable_historical_u29_missing_pad6_and_sequential_pins)
+Historical R5-R5 bug: PCB2 U29 (SGM8199A2) lacked pad 6 and had wrong sequential net mapping. ... ok
+test_r6r1_master_exact_native_drc_erc_reproduction (test_historical_regressions.TestHistoricalRegressions.test_r6r1_master_exact_native_drc_erc_reproduction)
+Exact reproduction of R5-R6-R1 MASTER native KiCad 9.0.9 DRC/ERC & probe statistics. ... skipped 'Local R5-R6-R1 MASTER package not present on this host'
+test_r6r1_master_native_spice_and_t03_freecad (test_historical_regressions.TestHistoricalRegressions.test_r6r1_master_native_spice_and_t03_freecad)
+Verify R5-R6-R1 native ngspice (16/16 + EXT1 e_sto_end FAIL) and T03 FreeCAD PASS. ... skipped 'Local R5-R6-R1 MASTER package not present on this host'
+test_r6r1_master_static_real_defect_detection (test_historical_regressions.TestHistoricalRegressions.test_r6r1_master_static_real_defect_detection)
+Verify QA-01 catches real defects in R5-R6-R1 MASTER (dangling labels, passive IC pins, copperless nets, dead power DRU). ... skipped 'Local R5-R6-R1 MASTER package not present on this host'
+test_cli_jlceda_and_audit_exit_codes (test_oneclick_runner.TestOneClickRunnerAndCLI.test_cli_jlceda_and_audit_exit_codes) ... {"error": "FILE_NOT_FOUND", "detail": "JLCEDA artifact not found: /tmp/tmpisusbl7z/nonexistent.json"}
+ok
+test_oneclick_clean_package_achieves_overall_pass_and_rejects_heuristic_only (test_oneclick_runner.TestOneClickRunnerAndCLI.test_oneclick_clean_package_achieves_overall_pass_and_rejects_heuristic_only) ... ok
+test_oneclick_clean_package_archiving_and_zip (test_oneclick_runner.TestOneClickRunnerAndCLI.test_oneclick_clean_package_archiving_and_zip) ... ok
+test_oneclick_tampered_manifest_blocks_pass (test_oneclick_runner.TestOneClickRunnerAndCLI.test_oneclick_tampered_manifest_blocks_pass) ... ok
+test_task_timeout_and_exception_isolation (test_oneclick_runner.TestOneClickRunnerAndCLI.test_task_timeout_and_exception_isolation) ... ok
+test_wsl_utf16le_stderr_decode_regression (test_oneclick_runner.TestOneClickRunnerAndCLI.test_wsl_utf16le_stderr_decode_regression) ... ok
+test_fault_drc_error_short_exclusion_warning_unconnected_degradation (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_fault_drc_error_short_exclusion_warning_unconnected_degradation)
+Fault injection #2: Normalized violation ID diff catches same-total swap, shorts, exclusions, warnings, unconnected. ... ok
+test_fault_forbidden_008004_and_narrow_power_and_cli_subcommands (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_fault_forbidden_008004_and_narrow_power_and_cli_subcommands)
+Fault injection #7: Forbidden 008004 passive & narrow power rail + CLI exit code checks. ... ok
+test_fault_locked_copper_whitelist_keepout_coord_and_netlist_tampering (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_fault_locked_copper_whitelist_keepout_coord_and_netlist_tampering)
+Fault injection #3 & #4: Locked copper delete, out-of-whitelist net, keepout edit, moved component, netlist mutation. ... ok
+test_fault_script_rc0_does_not_pass_engineering_gate_and_atomic_success (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_fault_script_rc0_does_not_pass_engineering_gate_and_atomic_success)
+Fault injection #5: A rogue builder exiting rc=0 while violating whitelist MUST FAIL with zero output write. ... ok
+test_fault_spice_missing_log_nan_low_sampling_and_unproven_default_zero (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_fault_spice_missing_log_nan_low_sampling_and_unproven_default_zero)
+Fault injection #6: Missing log/wf, NaN sample, incomplete window, low switching density, default 0.0 -> FAIL. ... ok
+test_fault_wrong_sha_rejects_atomically_with_zero_write (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_fault_wrong_sha_rejects_atomically_with_zero_write)
+Fault injection #1: Wrong base PCB or DRU SHA rejects BEFORE writing output. ... ok
+test_kicad9_cli_flags_and_missing_sch_blocks_schematic_parity (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_kicad9_cli_flags_and_missing_sch_blocks_schematic_parity) ... ok
+test_m09_dual_criterion_refuses_unapproved_d08b_pass (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_m09_dual_criterion_refuses_unapproved_d08b_pass)
+M09 original FAIL + TB3-B PASS must remain FAIL while D08-B is unapproved, and catch self-promoted PASS. ... ok
+test_mixed_utf16le_prefix_and_utf8_stderr_decode (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_mixed_utf16le_prefix_and_utf8_stderr_decode) ... ok
+test_schematic_parity_classifier (test_qa02_admission_and_r3_gates.TestQA02AdmissionAndFaultInjection.test_schematic_parity_classifier) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 8.213s
+
+OK (skipped=4)
+
+
+--- [3] QA-02 DEFECTS FOUND & FIXED DURING SELF-TEST ---
+1. Mixed UTF-16LE + UTF-8 stderr decoding (zyd_qa/runner.py:_decode_output): wsl.exe prepends a UTF-16LE localhost-proxy notice before UTF-8 stderr from Linux child processes; fixed by splitting on UTF-16LE CRLF boundaries and decoding each segment cleanly (regression test: test_mixed_utf16le_prefix_and_utf8_stderr_decode).
+2. Symmetric base/candidate project staging in admit_patch_atomic (zyd_qa/checks/patch_admission.py): unified effective sch/pro/dru/footprints/symbols fallback across both r_base and r_cand so base and candidate always execute under identical KiCad 9 library/rule bindings.
+3. Fault-injection fixture token fix (tests/test_qa02_admission_and_r3_gates.py): aligned forbidden-008004 replacement token with CLEAN_PCB_TEMPLATE (HALO_R6R1:PASSIVE_0201 -> HALO_R6R1:PASSIVE_008004); re-verified 40/40 PASS on Windows and 36/36 (4 Windows-host-only skipped) PASS on WSL2.
+4. Shell line-ending normalization (examples/example_cli.sh, scripts/run_qa_oneclick.sh): normalized CRLF -> LF so WSL2 bash executes set -euo pipefail cleanly (exit code 0).
+5. Library table propagation in admit_patch_atomic & run_kicad9_zone_fill_and_drc (zyd_qa/checks/patch_admission.py, kicad_native_pipeline.py): caught real warning drift (61 -> 99) during live EDA-02 replay because staged_cand in /tmp lacked base_pcb's sibling fp-lib-table/sym-lib-table; fixed by propagating fp_lib_table & sym_lib_table symmetrically to both base and candidate KiCad 9 runs (verified 61->61 and 59->59 warnings on replay!).

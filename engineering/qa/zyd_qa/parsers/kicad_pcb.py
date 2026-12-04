@@ -92,6 +92,12 @@ class PCBZone:
     net_name: str
     layers: List[str]
     uuid: str
+    name: str = ""
+    is_keepout: bool = False
+    keepout_rules: Dict[str, str] = field(default_factory=dict)
+    outline_pts: List[Tuple[float, float]] = field(default_factory=list)
+    pad_connection: str = ""
+    filled_polygon_count: int = 0
 
 
 @dataclass
@@ -369,11 +375,12 @@ def parse_kicad_pcb(path: Path) -> ParsedPCB:
             if drill > 0 and (st.min_via_drill_mm is None or drill < st.min_via_drill_mm):
                 st.min_via_drill_mm = drill
 
-    # Parse copper zones
+    # Parse copper & keepout zones
     zones: List[PCBZone] = []
     for znode in find_children(root, "zone"):
         nid = int(get_scalar(znode, "net", "0") or 0)
         nname = get_scalar(znode, "net_name", "") or nets.get(nid, "")
+        zname = get_scalar(znode, "name", "") or ""
         ln = find_first(znode, "layers")
         zlayers = [str(x) for x in ln[1:]] if ln else []
         if not zlayers:
@@ -381,8 +388,42 @@ def parse_kicad_pcb(path: Path) -> ParsedPCB:
             if sl:
                 zlayers = [sl]
         zuuid = get_scalar(znode, "uuid", "") or ""
-        zones.append(PCBZone(nid, nname, zlayers, zuuid))
-        if nid != 0 and nname and any(l.endswith(".Cu") or l == "*.Cu" for l in zlayers):
+        ko_node = find_first(znode, "keepout")
+        is_ko = ko_node is not None
+        ko_rules: Dict[str, str] = {}
+        if ko_node:
+            for sub in ko_node[1:]:
+                if isinstance(sub, list) and len(sub) >= 2:
+                    ko_rules[str(sub[0])] = str(sub[1])
+        pts_list: List[Tuple[float, float]] = []
+        poly_node = find_first(znode, "polygon")
+        if poly_node:
+            pts_n = find_first(poly_node, "pts")
+            if pts_n:
+                for xyn in find_children(pts_n, "xy"):
+                    pt = parse_xy(xyn)
+                    if pt:
+                        pts_list.append((round(pt[0], 4), round(pt[1], 4)))
+        conn_node = find_first(znode, "connect_pads")
+        pad_conn = ""
+        if conn_node and len(conn_node) >= 2 and isinstance(conn_node[1], str):
+            pad_conn = conn_node[1]
+        filled_polys = len(find_children(znode, "filled_polygon"))
+        zones.append(
+            PCBZone(
+                net_id=nid,
+                net_name=nname,
+                layers=zlayers,
+                uuid=zuuid,
+                name=zname,
+                is_keepout=is_ko,
+                keepout_rules=ko_rules,
+                outline_pts=pts_list,
+                pad_connection=pad_conn,
+                filled_polygon_count=filled_polys,
+            )
+        )
+        if not is_ko and nid != 0 and nname and any(l.endswith(".Cu") or l == "*.Cu" for l in zlayers):
             st = net_stats.setdefault(nname, NetCopperStats(net_id=nid, net_name=nname))
             st.zone_count += 1
 

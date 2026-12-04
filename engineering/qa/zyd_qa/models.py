@@ -6,8 +6,9 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
-SCHEMA_VERSION = "1.0.0"
-TOOL_VERSION = "1.0.0"
+SCHEMA_VERSION = "2.0.0"
+COMPATIBLE_SCHEMA_VERSIONS = ["1.0.0", "2.0.0"]
+TOOL_VERSION = "2.0.0"
 
 
 class Status(str, Enum):
@@ -167,6 +168,7 @@ class ValidationReport:
     provenance: Dict[str, Any] = field(default_factory=dict)
     tools: Dict[str, Any] = field(default_factory=dict)
     extra_unknown_items: List[str] = field(default_factory=list)
+    waits: List[Dict[str, Any]] = field(default_factory=list)
     generated_utc: str = field(
         default_factory=lambda: datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     )
@@ -216,7 +218,9 @@ class ValidationReport:
                 "total_error_findings": total_errors,
                 "total_warning_findings": total_warnings,
                 "unknown_count": len(all_unknown),
+                "wait_count": len(self.waits),
             },
             "checks": [c.to_dict() for c in self.checks],
             "unknown_items": all_unknown,
+            "waits": list(self.waits),
         }

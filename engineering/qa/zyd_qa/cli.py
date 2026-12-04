@@ -14,14 +14,23 @@ from .checks.consistency import (
     check_spice_hw_consistency,
 )
 from .checks.diff_guard import diff_package_suite, diff_pcb_pair, diff_rules, diff_spice_stimulus
-from .checks.drc_erc import analyze_drc_json, analyze_erc_json, check_kicad_drc_erc_suite
+from .checks.drc_erc import analyze_drc_json, analyze_erc_json, check_kicad_drc_erc_suite, compare_drc_normalized
+from .checks.interface_audit import verify_cross_branch_interfaces
+from .checks.kicad_native_pipeline import run_kicad9_zone_fill_and_drc
 from .checks.native_results import (
     R5R5_UNCONN_BASELINE,
     evaluate_native_freecad,
     evaluate_native_kicad,
     evaluate_native_ngspice,
 )
+from .checks.patch_admission import admit_patch_atomic
 from .checks.schematic_pcb_audit import audit_dru_coverage, audit_pcb, audit_schematic
+from .checks.spice_audit_r3 import (
+    audit_m09_dual_criterion,
+    audit_pz3_corners_report,
+    audit_tb5_energy_and_convergence,
+    audit_tb7_uvlo,
+)
 from .models import CheckResult, ValidationReport
 from .parsers.bom import parse_bom_csv
 from .parsers.kicad_pcb import ParsedPCB, parse_kicad_pcb
@@ -227,10 +236,97 @@ def _cmd_validate(args: argparse.Namespace) -> int:
     return _emit_report(report, args.out, quiet=args.quiet)
 
 
+def _cmd_drc_diff(args: argparse.Namespace) -> int:
+    chk = compare_drc_normalized(
+        Path(args.base_drc),
+        Path(args.cand_drc),
+        board_name=args.board,
+        allow_warning_increase=args.allow_warning_increase,
+        allow_unconnected_increase=args.allow_unconnected_increase,
+    )
+    rep = ValidationReport(command="drc-diff", checks=[chk])
+    return _emit_report(rep, args.out, quiet=args.quiet)
+
+
+def _cmd_kicad_pipeline(args: argparse.Namespace) -> int:
+    chk = run_kicad9_zone_fill_and_drc(
+        pcb_path=Path(args.pcb),
+        out_dir=Path(args.out_dir),
+        board_name=args.board,
+        sch_path=Path(args.sch) if args.sch else None,
+        pro_path=Path(args.pro) if args.pro else None,
+        dru_path=Path(args.dru) if args.dru else None,
+        footprints_dir=Path(args.footprints_dir) if args.footprints_dir else None,
+        symbols_dir=Path(args.symbols_dir) if args.symbols_dir else None,
+        require_schematic_parity=not args.no_parity,
+        fail_on_schematic_parity=not args.warn_only_parity,
+        fail_on_unconnected=args.fail_on_unconnected,
+        run_kicad10_crosscheck=args.kicad10_crosscheck,
+        timeout_sec=args.timeout,
+    )
+    rep = ValidationReport(command="kicad-pipeline", checks=[chk])
+    return _emit_report(rep, args.out, quiet=args.quiet)
+
+
+def _cmd_admit_patch(args: argparse.Namespace) -> int:
+    expected = None
+    if args.expected_hashes_json:
+        expected = json.loads(Path(args.expected_hashes_json).read_text(encoding="utf-8"))
+    elif args.base_sha256:
+        expected = {"pcb_sha256": args.base_sha256}
+    wl = [x.strip() for x in args.whitelist_nets.split(",") if x.strip()] if args.whitelist_nets else None
+    locked = [x.strip() for x in args.locked_nets.split(",") if x.strip()] if args.locked_nets else None
+
+    checks, meta = admit_patch_atomic(
+        base_pcb=Path(args.base_pcb),
+        candidate_pcb_or_builder=Path(args.cand_pcb),
+        final_output_pcb=Path(args.promote_out) if args.promote_out else None,
+        expected_hashes=expected,
+        whitelist_nets=wl,
+        locked_copper_nets=locked,
+        board_name=args.board,
+        base_drc_json=Path(args.base_drc) if args.base_drc else None,
+        cand_drc_json=Path(args.cand_drc) if args.cand_drc else None,
+        run_native_kicad9=args.run_native_kicad9,
+        require_schematic_parity=not args.no_parity,
+        fail_on_existing_parity=args.fail_on_existing_parity,
+        strict_power_width=args.strict_power_width,
+    )
+    rep = ValidationReport(command="admit-patch", checks=checks, provenance=meta)
+    return _emit_report(rep, args.out, quiet=args.quiet)
+
+
+def _cmd_spice_r3(args: argparse.Namespace) -> int:
+    sp_dir = Path(args.spice_dir)
+    checks: List[CheckResult] = [
+        audit_m09_dual_criterion(sp_dir, d08b_approved=args.d08b_approved),
+        audit_tb5_energy_and_convergence(
+            sp_dir,
+            tb5_cir=Path(args.tb5_cir) if args.tb5_cir else None,
+            run_tmax_halving=args.run_tmax_halving,
+        ),
+        audit_tb7_uvlo(sp_dir),
+    ]
+    pz3_p = Path(args.pz3_json) if args.pz3_json else (sp_dir / "r6r2_pz3_opt_corners_solved.json")
+    if pz3_p.exists():
+        checks.append(audit_pz3_corners_report(pz3_p))
+    rep = ValidationReport(command="spice-r3", checks=checks)
+    return _emit_report(rep, args.out, quiet=args.quiet)
+
+
+def _cmd_interface_check(args: argparse.Namespace) -> int:
+    checks, waits = verify_cross_branch_interfaces(
+        Path(args.repo),
+        require_r3_handoffs=not args.pinned_only,
+    )
+    rep = ValidationReport(command="interface-check", checks=checks, waits=waits)
+    return _emit_report(rep, args.out, quiet=args.quiet)
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="zyd-qa",
-        description="ZYD HALO QA-01 Engineering Quality Checker & Automated Acceptance CLI",
+        description="ZYD HALO QA-01 / QA-02 Engineering Quality Checker & Automated Acceptance CLI",
     )
     sub = ap.add_subparsers(dest="subcommand", required=True)
 
@@ -329,6 +425,75 @@ def build_parser() -> argparse.ArgumentParser:
     p_val.add_argument("--out", default=None)
     p_val.add_argument("--quiet", action="store_true")
     p_val.set_defaults(func=_cmd_validate)
+
+    # drc-diff (QA-02 normalized violation ID comparison)
+    p_dd = sub.add_parser("drc-diff", help="Compare two KiCad DRC JSON files by normalized violation IDs")
+    p_dd.add_argument("--base-drc", required=True)
+    p_dd.add_argument("--cand-drc", required=True)
+    p_dd.add_argument("--board", default=None)
+    p_dd.add_argument("--allow-warning-increase", action="store_true")
+    p_dd.add_argument("--allow-unconnected-increase", action="store_true")
+    p_dd.add_argument("--out", default=None)
+    p_dd.add_argument("--quiet", action="store_true")
+    p_dd.set_defaults(func=_cmd_drc_diff)
+
+    # kicad-pipeline (QA-02 uniform KiCad 9 ZONE_FILLER + CLI DRC + parity + optional read-only K10)
+    p_kp = sub.add_parser("kicad-pipeline", help="Run KiCad 9 controlled ZONE_FILLER + DRC + parity (+ optional read-only K10)")
+    p_kp.add_argument("--pcb", required=True)
+    p_kp.add_argument("--out-dir", required=True)
+    p_kp.add_argument("--board", default=None)
+    p_kp.add_argument("--sch", default=None)
+    p_kp.add_argument("--pro", default=None)
+    p_kp.add_argument("--dru", default=None)
+    p_kp.add_argument("--footprints-dir", default=None)
+    p_kp.add_argument("--symbols-dir", default=None)
+    p_kp.add_argument("--no-parity", action="store_true")
+    p_kp.add_argument("--warn-only-parity", action="store_true")
+    p_kp.add_argument("--fail-on-unconnected", action="store_true")
+    p_kp.add_argument("--kicad10-crosscheck", action="store_true")
+    p_kp.add_argument("--timeout", type=int, default=120)
+    p_kp.add_argument("--out", default=None)
+    p_kp.add_argument("--quiet", action="store_true")
+    p_kp.set_defaults(func=_cmd_kicad_pipeline)
+
+    # admit-patch (QA-02 Phase-A atomic patch admission & locked-copper whitelist gate)
+    p_ap = sub.add_parser("admit-patch", help="Atomic patch admission gate (SHA binding, copper/net/keepout/whitelist, DRC diff)")
+    p_ap.add_argument("--base-pcb", required=True)
+    p_ap.add_argument("--cand-pcb", required=True)
+    p_ap.add_argument("--promote-out", default=None, help="Atomic output path written ONLY if all admission checks PASS")
+    p_ap.add_argument("--expected-hashes-json", default=None)
+    p_ap.add_argument("--base-sha256", default=None)
+    p_ap.add_argument("--whitelist-nets", default=None, help="Comma-separated allowed nets")
+    p_ap.add_argument("--locked-nets", default=None, help="Comma-separated locked copper nets")
+    p_ap.add_argument("--board", default=None)
+    p_ap.add_argument("--base-drc", default=None)
+    p_ap.add_argument("--cand-drc", default=None)
+    p_ap.add_argument("--run-native-kicad9", action="store_true")
+    p_ap.add_argument("--no-parity", action="store_true")
+    p_ap.add_argument("--fail-on-existing-parity", action="store_true")
+    p_ap.add_argument("--strict-power-width", action="store_true")
+    p_ap.add_argument("--out", default=None)
+    p_ap.add_argument("--quiet", action="store_true")
+    p_ap.set_defaults(func=_cmd_admit_patch)
+
+    # spice-r3 (QA-02 M09 dual criterion, TB5/EXT1 sampling+TMAX/2, PZ3 zero-proof, TB7 UVLO)
+    p_sp = sub.add_parser("spice-r3", help="SPICE R3 audit: M09 dual verdict, TB5/EXT1 convergence, PZ3 default-zero check, TB7 UVLO")
+    p_sp.add_argument("--spice-dir", required=True)
+    p_sp.add_argument("--tb5-cir", default=None)
+    p_sp.add_argument("--pz3-json", default=None)
+    p_sp.add_argument("--d08b-approved", action="store_true")
+    p_sp.add_argument("--run-tmax-halving", action="store_true")
+    p_sp.add_argument("--out", default=None)
+    p_sp.add_argument("--quiet", action="store_true")
+    p_sp.set_defaults(func=_cmd_spice_r3)
+
+    # interface-check (QA-02 cross-branch read-only interface & WAIT contract check)
+    p_ic = sub.add_parser("interface-check", help="Read-only cross-branch contract & pending WAIT handoff check")
+    p_ic.add_argument("--repo", default=".")
+    p_ic.add_argument("--pinned-only", action="store_true", help="Do not fail/block overall status on pending R3 WAIT artifacts")
+    p_ic.add_argument("--out", default=None)
+    p_ic.add_argument("--quiet", action="store_true")
+    p_ic.set_defaults(func=_cmd_interface_check)
 
     return ap
 
