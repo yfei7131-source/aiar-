@@ -1,0 +1,110 @@
+=== 1. Run All Scenarios & Generate Reports ===
+CMD: C:\Users\Admin（无密码）\AppData\Local\Python\pythoncore-3.14-64\python.exe sourcing/tools/bom_cost_engine.py run-all
+EXIT_CODE: 0 (expected 0)
+--- STDOUT ---
+S0_REF_BASELINE              | Total= 2733.22 | PerSet=2733.22 | vs3000=+266.78 | vs2000=+733.22 | Pub=49.0% Est=51.0%
+S1_AUDITED_TRUE_CASH         | Total= 3066.53 | PerSet=3066.53 | vs3000= -66.53 | vs2000=+1066.53 | Pub=48.6% Est=51.4%
+S2A_VERIFIED_SELECTIVE_SMT   | Total= 2645.70 | PerSet=2645.70 | vs3000=+354.30 | vs2000=+645.70 | Pub=43.9% Est=56.1%
+S2B_VERIFIED_SELF_ASSEMBLY   | Total= 2488.00 | PerSet=2488.00 | vs3000=+512.00 | vs2000=+488.00 | Pub=40.3% Est=59.7%
+S3_POST_RFQ_TARGET_ROADMAP   | Total= 2101.00 | PerSet=2101.00 | vs3000=+899.00 | vs2000=+101.00 | Pub=47.7% Est=52.3%
+S3B_POST_REWORK_WHATIF       | Total= 2011.77 | PerSet=2011.77 | vs3000=+988.23 | vs2000= +11.77 | Pub=47.4% Est=52.6%
+S4_WORST_CASE_RISK           | Total= 4323.83 | PerSet=4323.83 | vs3000=-1323.83 | vs2000=+2323.83 | Pub=47.7% Est=52.3%
+S5_PILOT_QTY5_AMORTIZED      | Total= 5447.42 | PerSet=1089.48 | vs3000=+1910.52 | vs2000=-910.52 | Pub=50.5% Est=49.5%
+
+=== 2. Run Unit Test Suite (11 tests incl. ALL CSV RFC-4180 alignment & SOURCING_CANDIDATES schema) ===
+CMD: C:\Users\Admin（无密码）\AppData\Local\Python\pythoncore-3.14-64\python.exe -m unittest discover -s sourcing/tests -v
+EXIT_CODE: 0 (expected 0)
+--- STDERR ---
+test_01_reference_baseline_exact_reproduction (test_bom_cost_engine.TestBomCostEngine.test_01_reference_baseline_exact_reproduction) ... ok
+test_02_complete_three_way_classification (test_bom_cost_engine.TestBomCostEngine.test_02_complete_three_way_classification) ... ok
+test_03_under_rework_power_items_hard_blocked_from_po (test_bom_cost_engine.TestBomCostEngine.test_03_under_rework_power_items_hard_blocked_from_po) ... ok
+test_04_candidate_targeting_under_rework_blocked_by_default (test_bom_cost_engine.TestBomCostEngine.test_04_candidate_targeting_under_rework_blocked_by_default) ... ok
+test_05_price_type_accounting_and_zero_fabricated_quotes (test_bom_cost_engine.TestBomCostEngine.test_05_price_type_accounting_and_zero_fabricated_quotes) ... ok
+test_06_audited_true_cash_exposes_hidden_costs (test_bom_cost_engine.TestBomCostEngine.test_06_audited_true_cash_exposes_hidden_costs) ... ok
+test_07_verified_optimizations_under_3000_and_honest_gap_vs_2000 (test_bom_cost_engine.TestBomCostEngine.test_07_verified_optimizations_under_3000_and_honest_gap_vs_2000) ... ok
+test_08_incremental_diff_r5r4_to_r6r1_reuses_cache (test_bom_cost_engine.TestBomCostEngine.test_08_incremental_diff_r5r4_to_r6r1_reuses_cache) ... ok
+test_09_incremental_diff_flags_only_new_uncataloged_part (test_bom_cost_engine.TestBomCostEngine.test_09_incremental_diff_flags_only_new_uncataloged_part) ... ok
+test_10_pack149_and_qty5_amortization (test_bom_cost_engine.TestBomCostEngine.test_10_pack149_and_qty5_amortization) ... ok
+test_11_cross_window_deliverables_schema_when_present (test_bom_cost_engine.TestBomCostEngine.test_11_cross_window_deliverables_schema_when_present) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.046s
+
+OK
+
+=== 3. Run Incremental Diff CLI (R5-R4 -> R6-R1) ===
+CMD: C:\Users\Admin（无密码）\AppData\Local\Python\pythoncore-3.14-64\python.exe sourcing/tools/bom_cost_engine.py diff --old sourcing/data/baseline_r5r4_bom_readonly.csv --new sourcing/data/baseline_r6r1_bom_readonly.csv
+EXIT_CODE: 0 (expected 0)
+--- STDOUT ---
+# Incremental BOM Cost Diff: `baseline_r5r4_bom_readonly.csv` -> `baseline_r6r1_bom_readonly.csv`
+
+Generated automatically by `sourcing/tools/bom_cost_engine.py` (zero full re-quoting required for unchanged lines).
+
+## Summary
+- Old BOM lines: **51** -> New BOM lines: **60**
+- Unchanged lines reused directly from verified price catalog: **50**
+- Changed / Added / Removed lines analyzed incrementally: **11**
+- Lines requiring brand-new external quoting: **0** (`NONE`)
+- Single-set BOM cost delta (ref): **`+19.40 CNY`**
+- Reference MOQ cash delta: **`+45.10 CNY`**
+- Live 2026-12-04 VAT-inclusive cash delta: **`+106.17 CNY`**
+- Net mass delta: **`+0.106 g`**
+
+## Line-Level Delta Table
+| BOM ID | Change | Old MPN | New MPN | Qty | Ref Cash Delta (CNY) | Live Tax-Incl Delta (CNY) | Mass Delta (g) | Cache Hit | Re-Quote? | Status |
+|---|---|---|---|---|---:|---:|---:|---|---|---|
+| `U5-05` | `REMOVED` | `LM66100DCKR` | `` | 4 -> 0 | -18.00 | -18.00 | -0.040 | YES | NO | `REMOVED_SUPERSEDED` |
+| `U5-05A` | `ADDED` | `` | `TLV3201AIDCKR` | 0 -> 4 | +16.30 | +50.54 | +0.024 | YES | NO | `UNDER_REWORK` |
+| `U5-05B` | `ADDED` | `` | `DMP2160UW-7` | 0 -> 4 | +6.50 | +11.47 | +0.024 | YES | NO | `UNDER_REWORK` |
+| `U5-05C` | `ADDED` | `` | `BAT54CT-7-F` | 0 -> 4 | +2.80 | +13.21 | +0.016 | YES | NO | `UNDER_REWORK` |
+| `U5-05D` | `ADDED` | `` | `MMDT3906V-7` | 0 -> 4 | +4.20 | +6.55 | +0.016 | YES | NO | `UNDER_REWORK` |
+| `U5-05E` | `ADDED` | `` | `BAT54T-7-F` | 0 -> 4 | +2.80 | +13.24 | +0.012 | YES | NO | `UNDER_REWORK` |
+| `U5-05F` | `ADDED` | `` | `ERA-1AEB154C / 155C / 145C (0201 0.1%)` | 0 -> 16 | +11.00 | +12.29 | +0.006 | YES | NO | `UNDER_REWORK` |
+| `U5-05G` | `ADDED` | `` | `GRM0335C1H331JA01D (0201 C0G 330pF)` | 0 -> 4 | +2.50 | +2.86 | +0.002 | YES | NO | `UNDER_REWORK` |
+| `U5-05H` | `ADDED` | `` | `GRM0335C1H470J / 4R7C / R71E472K / R71A103K` | 0 -> 28 | +4.00 | +4.51 | +0.010 | YES | NO | `UNDER_REWORK` |
+| `U5-05I` | `ADDED` | `` | `RC0201FR/JR-07 (4.7k/22R/47k/100k/150k/2.2M/10M/22M)` | 0 -> 48 | +4.00 | +4.58 | +0.016 | YES | NO | `UNDER_REWORK` |
+| `U5-23A` | `ADDED` | `` | `DFE201610E-2R2M=P2` | 0 -> 1 | +9.00 | +4.92 | +0.020 | YES | NO | `UNDER_REWORK` |
+
+=== 4. Run Procurement Readiness Check (Non-Strict) ===
+CMD: C:\Users\Admin（无密码）\AppData\Local\Python\pythoncore-3.14-64\python.exe sourcing/tools/bom_cost_engine.py check-po
+EXIT_CODE: 0 (expected 0)
+--- STDOUT ---
+{
+  "total_bom_lines": 60,
+  "confirmed_count": 26,
+  "candidate_hold_count": 19,
+  "under_rework_blocked_count": 15,
+  "under_rework_ids": [
+    "U5-06A",
+    "U5-06B",
+    "U5-06C",
+    "U5-06D",
+    "U5-06E",
+    "U5-05A",
+    "U5-05B",
+    "U5-05C",
+    "U5-05D",
+    "U5-05E",
+    "U5-05F",
+    "U5-05G",
+    "U5-05H",
+    "U5-05I",
+    "U5-23A"
+  ]
+}
+
+=== 5. Verify Strict PO Lock Blocks UNDER_REWORK (Must Exit Non-Zero) ===
+CMD: C:\Users\Admin（无密码）\AppData\Local\Python\pythoncore-3.14-64\python.exe sourcing/tools/bom_cost_engine.py check-po --strict
+EXIT_CODE: 1 (expected 1)
+--- STDERR ---
+Traceback (most recent call last):
+  File "D:\AI-AR眼镜\产品设计\AI眼镜\_scm01_aiar\sourcing\tools\bom_cost_engine.py", line 944, in <module>
+    main()
+    ~~~~^^
+  File "D:\AI-AR眼镜\产品设计\AI眼镜\_scm01_aiar\sourcing\tools\bom_cost_engine.py", line 939, in main
+    out = export_procurement_readiness(load_bom_csv(args.bom), cat, strict_po_export=args.strict)
+  File "D:\AI-AR眼镜\产品设计\AI眼镜\_scm01_aiar\sourcing\tools\bom_cost_engine.py", line 442, in export_procurement_readiness
+    raise ProcurementGovernanceError(
+    ...<2 lines>...
+    )
+ProcurementGovernanceError: Final PO export BLOCKED: 15 UNDER_REWORK power items and 19 CANDIDATE/RFQ items cannot be released for purchase.
