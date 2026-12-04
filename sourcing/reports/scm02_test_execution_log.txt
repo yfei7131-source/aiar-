@@ -1,0 +1,52 @@
+ZYD HALO SCM-02 VERIFICATION LOG (2026-12-04T13:10:16Z)
+Host OS: Windows 11
+Python: 3.14.6
+Git: git version 2.56.0.windows.4
+
+=== STEP: scm02_cost_engine_run (exit=0) ===
+$ C:\Users\Admin（无密码）\AppData\Local\Python\pythoncore-3.14-64\python.exe sourcing/tools/scm02_r3_engine.py
+=== SCM-02 R3 SCENARIOS (PACK-142 / PACK-149) ===
+R3-S0-HIST-INVALID                  | QTY=1 | ¥ 2736.72/set | vs3000:  +263.28 | vs2000:  +736.72 | FormalQuote: 0.0% | Public: 49.0% | Est: 51.0%
+R3-S1-AUDITED-TH-DEFAULT            | QTY=1 | ¥ 3564.32/set | PACK-149: ¥3639.32 | vs3000:  -564.32 | vs2000: +1564.32 | FormalQuote: 0.0% | Public: 55.8% | Est: 44.2%
+R3-S2A-EXEC-SPLIT4L-CONSERVATIVE    | QTY=1 | ¥ 3093.49/set | PACK-149: ¥3168.49 | vs3000:   -93.49 | vs2000: +1093.49 | FormalQuote: 0.0% | Public: 51.8% | Est: 48.2%
+R3-S2B-EXEC-WITH-ME01-ADOPTED       | QTY=1 | ¥ 2919.49/set | PACK-149: ¥2994.49 | vs3000:   +80.51 | vs2000:  +919.49 | FormalQuote: 0.0% | Public: 54.9% | Est: 45.1%
+R3-S2C-EXEC-LAB-SELF-ASM            | QTY=1 | ¥ 2761.79/set | PACK-149: ¥2836.79 | vs3000:  +238.21 | vs2000:  +761.79 | FormalQuote: 0.0% | Public: 52.3% | Est: 47.7%
+R3-S2D-PAID-POFV-OPTION             | QTY=1 | ¥ 3089.49/set | PACK-149: ¥3164.49 | vs3000:   -89.49 | vs2000: +1089.49 | FormalQuote: 0.0% | Public: 57.4% | Est: 42.6%
+R3-S3-POST-RFQ-ASSUMPTION           | QTY=1 | ¥ 2583.79/set | PACK-149: ¥2658.79 | vs3000:  +416.21 | vs2000:  +583.79 | FormalQuote: 0.0% | Public: 56.0% | Est: 44.0%
+R3-S4-HIGH-RISK-P90                 | QTY=1 | ¥ 5099.64/set | vs3000: -2099.64 | vs2000: +3099.64 | FormalQuote: 0.0% | Public: 55.6% | Est: 44.4%
+R3-HDI-1STEP-BACKUP                 | QTY=1 | ¥ 7319.49/set | vs3000: -4319.49 | vs2000: +5319.49 | FormalQuote: 0.0% | Public: 82.0% | Est: 18.0%
+R3-S5-PILOT-QTY5-AMORTIZED          | QTY=5 | ¥ 1436.41/set | vs3000: +1563.59 | vs2000:  -563.59 | FormalQuote: 0.0% | Public: 44.5% | Est: 55.5%
+
+=== STEP: scm01_regression_tests (exit=0) ===
+$ C:\Users\Admin（无密码）\AppData\Local\Python\pythoncore-3.14-64\python.exe -m unittest discover -s sourcing/tests -p test_bom_cost_engine.py -v
+test_01_reference_baseline_exact_reproduction (test_bom_cost_engine.TestBomCostEngine.test_01_reference_baseline_exact_reproduction) ... ok
+test_02_complete_three_way_classification (test_bom_cost_engine.TestBomCostEngine.test_02_complete_three_way_classification) ... ok
+test_03_under_rework_power_items_hard_blocked_from_po (test_bom_cost_engine.TestBomCostEngine.test_03_under_rework_power_items_hard_blocked_from_po) ... ok
+test_04_candidate_targeting_under_rework_blocked_by_default (test_bom_cost_engine.TestBomCostEngine.test_04_candidate_targeting_under_rework_blocked_by_default) ... ok
+test_05_price_type_accounting_and_zero_fabricated_quotes (test_bom_cost_engine.TestBomCostEngine.test_05_price_type_accounting_and_zero_fabricated_quotes) ... ok
+test_06_audited_true_cash_exposes_hidden_costs (test_bom_cost_engine.TestBomCostEngine.test_06_audited_true_cash_exposes_hidden_costs) ... ok
+test_07_verified_optimizations_under_3000_and_honest_gap_vs_2000 (test_bom_cost_engine.TestBomCostEngine.test_07_verified_optimizations_under_3000_and_honest_gap_vs_2000) ... ok
+test_08_incremental_diff_r5r4_to_r6r1_reuses_cache (test_bom_cost_engine.TestBomCostEngine.test_08_incremental_diff_r5r4_to_r6r1_reuses_cache) ... ok
+test_09_incremental_diff_flags_only_new_uncataloged_part (test_bom_cost_engine.TestBomCostEngine.test_09_incremental_diff_flags_only_new_uncataloged_part) ... ok
+test_10_pack149_and_qty5_amortization (test_bom_cost_engine.TestBomCostEngine.test_10_pack149_and_qty5_amortization) ... ok
+test_11_cross_window_deliverables_schema_when_present (test_bom_cost_engine.TestBomCostEngine.test_11_cross_window_deliverables_schema_when_present) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.029s
+
+OK
+
+=== STEP: scm02_r3_verification_tests (exit=0) ===
+$ C:\Users\Admin（无密码）\AppData\Local\Python\pythoncore-3.14-64\python.exe -m unittest discover -s sourcing/tests -p test_scm02_r3_engine.py -v
+test_01_r6r2_master_zip_and_bom_hashes (test_scm02_r3_engine.TestSCM02R3Delivery.test_01_r6r2_master_zip_and_bom_hashes) ... ok
+test_02_historical_266p78_headroom_invalidated_and_no_free_pofv (test_scm02_r3_engine.TestSCM02R3Delivery.test_02_historical_266p78_headroom_invalidated_and_no_free_pofv) ... ok
+test_03_hdi_backup_study_proves_budget_violation (test_scm02_r3_engine.TestSCM02R3Delivery.test_03_hdi_backup_study_proves_budget_violation) ... ok
+test_04_executable_r3_through_hole_paths_and_honest_zero_formal_quotes (test_scm02_r3_engine.TestSCM02R3Delivery.test_04_executable_r3_through_hole_paths_and_honest_zero_formal_quotes) ... ok
+test_05_under_rework_items_hard_locked_from_po_and_scenarios (test_scm02_r3_engine.TestSCM02R3Delivery.test_05_under_rework_items_hard_locked_from_po_and_scenarios) ... ok
+test_06_sourcing_candidates_csv_contract_completeness (test_scm02_r3_engine.TestSCM02R3Delivery.test_06_sourcing_candidates_csv_contract_completeness) ... ok
+test_07_r6r2_real_pcb_via_in_pad_audit_matches_matrix (test_scm02_r3_engine.TestSCM02R3Delivery.test_07_r6r2_real_pcb_via_in_pad_audit_matches_matrix) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.037s
+
+OK
