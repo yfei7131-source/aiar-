@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic unit & governance verification suite for ZYD HALO SCM-02 (R5-R6-R3)."""
+"""Deterministic unit & governance verification suite for ZYD HALO SCM-02 (R5-R6-R3 + IC01)."""
 
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ from tools.bom_cost_engine import (  # noqa: E402
     load_json,
 )
 from tools.scm02_r3_engine import (  # noqa: E402
+    build_ic01_r6r3_catalog,
     build_r3_merged_catalog,
     build_r3_mfg_profiles,
     run_all_and_export,
@@ -38,8 +39,10 @@ class TestSCM02R3Delivery(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.summary = run_all_and_export()
         cls.r6r2_bom = load_bom_csv(SOURCING_DIR / "data" / "baseline_r6r2_bom_readonly.csv")
+        cls.r6r3_bom = load_bom_csv(SOURCING_DIR / "data" / "baseline_r6r3_eco_staging_bom_readonly.csv")
         cls.base_cat = load_json(SOURCING_DIR / "data" / "price_catalog_20261204.json")
         cls.cat = build_r3_merged_catalog(cls.base_cat)
+        cls.cat_ic01 = build_ic01_r6r3_catalog(cls.base_cat)
         cls.base_mfg = load_json(SOURCING_DIR / "data" / "mfg_profiles.json")
         cls.r3_mfg = load_json(SOURCING_DIR / "data" / "mfg_profiles_r3.json")
         cls.mfg_merged = build_r3_mfg_profiles(cls.base_mfg, cls.r3_mfg)
@@ -65,6 +68,7 @@ class TestSCM02R3Delivery(unittest.TestCase):
 
     def test_02_historical_266p78_headroom_invalidated_and_no_free_pofv(self) -> None:
         self.assertFalse(self.summary["historical_266p78_headroom_valid"])
+        self.assertFalse(self.summary["master_r6r3_2766p62_valid_as_real_cash"])
         s0 = self.summary["scenarios"]["R3-S0-HIST-INVALID"]
         self.assertFalse(s0["r3_process_meta"]["valid_for_r3_baseline"])
         s1 = self.summary["scenarios"]["R3-S1-AUDITED-TH-DEFAULT"]
@@ -91,7 +95,6 @@ class TestSCM02R3Delivery(unittest.TestCase):
         self.assertTrue(s5["totals"]["reached_2000_target"])
         self.assertEqual(s5["build_sets"], 5)
 
-        # Every scenario MUST honestly show 0.0% formal vendor quotes (5/5 RFQs blocked)
         for sid, sc in self.summary["scenarios"].items():
             self.assertEqual(
                 sc["by_price_type_cny"]["SUPPLIER_QUOTE"],
@@ -121,10 +124,18 @@ class TestSCM02R3Delivery(unittest.TestCase):
             "含税单价(CNY)", "交期(工作日)", "证据索引", "查询日期",
         }
         self.assertTrue(required_cols.issubset(set(rows[0].keys())))
-        self.assertEqual(len(rows), 33)
-        ids = {r["候选ID"] for r in rows}
-        for must_have in ("CAND-01", "CAND-14", "CAND-15", "CAND-25-WARN", "CAND-26-WARN", "CAND-27", "CAND-31", "CAND-32-WARN", "CAND-33"):
-            self.assertIn(must_have, ids)
+        self.assertEqual(len(rows), 40)
+        by_id = {r["候选ID"]: r for r in rows}
+        for must_have in (
+            "CAND-01", "CAND-06", "CAND-14", "CAND-15", "CAND-25-WARN", "CAND-26-WARN",
+            "CAND-27", "CAND-31", "CAND-32-WARN", "CAND-33",
+            "CAND-34", "CAND-35", "CAND-36", "CAND-37", "CAND-38", "CAND-39", "CAND-40",
+        ):
+            self.assertIn(must_have, by_id)
+        # Verify CAND-06 retracted due to active XO defect
+        self.assertEqual(by_id["CAND-06"]["审批状态"], "REJECTED_P0_ACTIVE_XO_NOT_PASSIVE_XTAL")
+        self.assertEqual(by_id["CAND-34"]["MPN"], "7D040000E01")
+        self.assertEqual(by_id["CAND-36"]["MPN"], "NTS4101PT1G")
         for r in rows:
             for col in ("候选ID", "版本", "审批状态", "MPN", "交期(工作日)", "证据索引"):
                 self.assertTrue(str(r[col]).strip(), f"Empty {col} in {r['候选ID']}")
@@ -161,6 +172,74 @@ class TestSCM02R3Delivery(unittest.TestCase):
                         total_in_pad += 1
         self.assertEqual(total_vias, matrix["r6r2_measured_pcb_via_audit"]["total_vias"])
         self.assertEqual(total_in_pad, matrix["r6r2_measured_pcb_via_audit"]["total_vias_drill_inside_smd_pad"])
+
+    def test_08_ic01_r6r3_36parts_bom_hash_and_master_reconciliation(self) -> None:
+        r6r3_raw = (SOURCING_DIR / "data" / "baseline_r6r3_eco_staging_bom_readonly.csv").read_bytes()
+        self.assertEqual(
+            hashlib.sha256(r6r3_raw).hexdigest(),
+            "409970c7ce636b8b413f48d2824c5081827d43b74dab8b8dac4a37dae4bc97c9",
+        )
+        ref3 = evaluate_reference_baseline(self.r6r3_bom)
+        self.assertEqual(ref3["line_count"], 63)
+        self.assertAlmostEqual(ref3["qty1_moq_cash_cny"], 2766.62, places=2)
+        self.assertAlmostEqual(ref3["mass_g"], 40.168, places=3)
+
+        added_qty = sum(int(r["qty_unit"]) for r in self.r6r3_bom if r["id"] in ("U5-05J", "U5-05K", "U5-05L"))
+        self.assertEqual(added_qty, 36)
+
+        wf = self.summary["master_vs_scm_waterfall"]
+        self.assertAlmostEqual(wf["master_nominal_r6r3_cny"], 2766.62, places=2)
+        self.assertAlmostEqual(wf["scm_audited_ic01_s1_cny"], 3617.96, places=2)
+        self.assertAlmostEqual(wf["total_understatement_cny"], 851.34, places=2)
+        self.assertAlmostEqual(wf["total_understatement_cny"], wf["waterfall_check_sum_cny"], places=2)
+
+        ic = self.summary["ic01_r6r3_scenarios"]
+        self.assertFalse(ic["IC01-S1-AUDITED-TH-DEFAULT"]["totals"]["under_3000_cap"])
+        self.assertTrue(ic["IC01-S2B-EXEC-WITH-ME02-ADOPTED"]["totals"]["under_3000_cap"])
+        self.assertTrue(ic["IC01-S2C-EXEC-LAB-SELF-ASM"]["totals"]["under_3000_cap"])
+        self.assertLessEqual(self.summary["ic01_pack149_per_set_cash_cny"]["IC01-S2B-EXEC-WITH-ME02-ADOPTED"], 3000.0)
+        self.assertFalse(ic["IC01-S3-POST-RFQ-ASSUMPTION"]["totals"]["reached_2000_target"])
+        self.assertFalse(ic["IC01-HDI-1STEP-BACKUP"]["totals"]["under_3000_cap"])
+        self.assertTrue(ic["IC01-S5-PILOT-QTY5-AMORTIZED"]["totals"]["reached_2000_target"])
+
+        # Every IC01 scenario MUST honestly report 0.0% formal vendor quotes
+        for sid, sc in ic.items():
+            self.assertEqual(
+                sc["by_price_type_cny"]["SUPPLIER_QUOTE"],
+                0.0,
+                f"IC01 scenario {sid} fabricated formal SUPPLIER_QUOTE!",
+            )
+
+    def test_09_ic01_18_under_rework_items_hard_locked_on_r6r3(self) -> None:
+        po = export_procurement_readiness(self.r6r3_bom, self.cat_ic01, strict_po_export=False)
+        self.assertEqual(po["governance_verdict"], "NOT_AUTHORIZED_FOR_FINAL_PO")
+        self.assertEqual(po["summary"]["total_bom_lines"], 63)
+        self.assertEqual(po["summary"]["under_rework_blocked_count"], 18)
+        for added_id in ("U5-05J", "U5-05K", "U5-05L", "U5-05A", "U5-05B"):
+            self.assertIn(added_id, po["summary"]["under_rework_ids"])
+        with self.assertRaises(ProcurementGovernanceError):
+            export_procurement_readiness(self.r6r3_bom, self.cat_ic01, strict_po_export=True)
+
+    def test_10_ic01_lf_line_endings_and_no_crlf_in_authored_files(self) -> None:
+        text_exts = {".md", ".csv", ".json", ".py", ".txt", ".gitattributes"}
+        crlf_offenders = []
+        for p in sorted(SOURCING_DIR.rglob("*")):
+            if not p.is_file():
+                continue
+            rel = p.relative_to(SOURCING_DIR).as_posix()
+            if "__pycache__" in rel or rel.endswith(".pyc"):
+                continue
+            # Upstream read-only BOM CSVs preserve exact external bytes
+            if rel.startswith("data/baseline_") and rel.endswith("_readonly.csv"):
+                continue
+            if p.suffix.lower() in text_exts or p.name == ".gitattributes":
+                if b"\r\n" in p.read_bytes():
+                    crlf_offenders.append(rel)
+        self.assertEqual(
+            crlf_offenders,
+            [],
+            f"Found CRLF line endings in authored sourcing files: {crlf_offenders}",
+        )
 
 
 if __name__ == "__main__":

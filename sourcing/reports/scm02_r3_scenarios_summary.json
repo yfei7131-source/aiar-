@@ -1,13 +1,16 @@
 {
-  "engine_version": "SCM-02-R3-v1.0",
+  "engine_version": "SCM-02-IC01-R3-v2.0",
   "date": "2026-12-04",
   "anchors": {
-    "main_management": "f5246ac7ec02c99c6141a1f518358347410feaa0",
+    "main_management": "81b03afa7c0262f8b7ad2db6edc483978b0614c8",
     "r2_engineering": "366076e02ee057fcca0ee8e22cde7943366c8b95",
+    "master_r6r3_eco_staging": "79af0b682544151acf443e313ee51a359d41c285",
     "scm01_inherited": "0bb61a0365580cce815f883fd13f7c383b189379",
-    "fw01_ref": "d1ba1449fa435f36ee101dd908352f36471622d5",
-    "me01_ref": "81c947e339586f6953c557fc6339ed7da70efa46",
-    "eda02_ref": "984155eaf8b183c51fb12f6fd04b9b3caec924f0"
+    "fw02_ref": "9220772352e0f7f7c3b9caadd58e714fa74ac4a1",
+    "me02_ref": "6b171f40ac95c26588f3ae3817e2c8edb859106a",
+    "eda03_ref": "b7574026d975a7edf1d95a07ec4011dcab1c63a5",
+    "qa02_ref": "90aae2d8107ea057f9b8ed7c6ff5eb1cde1b7add",
+    "sw02_ref": "25aa20bb151f396937a6b3b458f42ab0142330c1"
   },
   "reference_baseline_r6r1": {
     "line_count": 60,
@@ -27,7 +30,49 @@
     "headroom_vs_3000_cny": 263.28,
     "gap_vs_2000_target_cny": 736.72
   },
+  "reference_baseline_r6r3_eco_staging": {
+    "line_count": 63,
+    "unit_cost_cny": 2079.21,
+    "qty1_moq_cash_cny": 2766.62,
+    "mass_g": 40.168,
+    "under_3000_cap": true,
+    "headroom_vs_3000_cny": 233.38,
+    "gap_vs_2000_target_cny": 766.62
+  },
   "historical_266p78_headroom_valid": false,
+  "master_r6r3_2766p62_valid_as_real_cash": false,
+  "master_vs_scm_waterfall": {
+    "master_nominal_r6r3_cny": 2766.62,
+    "scm_audited_ic01_s1_cny": 3617.96,
+    "total_understatement_cny": 851.34,
+    "waterfall_check_sum_cny": 851.34,
+    "items": [
+      {
+        "driver": "U5-29 Paid 6L Standard TH 3-Design Panel (¥150 invalid -> ¥620 paid)",
+        "delta_cny": 470.0
+      },
+      {
+        "driver": "U5-31 IC01 Audited 1-Side SMT + 3 New PCB2 F.Cu Extended MPNs (¥300 -> ¥490.76)",
+        "delta_cny": 190.76
+      },
+      {
+        "driver": "Overseas DigiKey/Mouser Express Freight (MCP6566/MMDT3946V/T527I107 not on LCSC)",
+        "delta_cny": 180.0
+      },
+      {
+        "driver": "U5-30 5-Piece FPC incl. ME-02 L_QR_FPC_8P (¥120 -> ¥135) & U5-35 Dock 2L (¥20 -> ¥15)",
+        "delta_cny": 10.0
+      },
+      {
+        "driver": "36 Newly Added Power Parts Live MOQ + 13% VAT vs Master Nominal (U5-05J/K/L: ¥19.70 -> ¥27.04)",
+        "delta_cny": 7.34
+      },
+      {
+        "driver": "Existing 56 Component Lines Live Distributor Re-Pricing + 13% VAT + Passive XTAL Fix",
+        "delta_cny": -6.76
+      }
+    ]
+  },
   "pack149_per_set_cash_cny": {
     "R3-S1-AUDITED-TH-DEFAULT": 3639.32,
     "R3-S2A-EXEC-SPLIT4L-CONSERVATIVE": 3168.49,
@@ -36,11 +81,20 @@
     "R3-S2D-PAID-POFV-OPTION": 3164.49,
     "R3-S3-POST-RFQ-ASSUMPTION": 2658.79
   },
+  "ic01_pack149_per_set_cash_cny": {
+    "IC01-S0-MASTER-NOMINAL": 2841.62,
+    "IC01-S1-AUDITED-TH-DEFAULT": 3692.96,
+    "IC01-S2A-EXEC-SPLIT4L-CONSERVATIVE": 3151.53,
+    "IC01-S2B-EXEC-WITH-ME02-ADOPTED": 2977.53,
+    "IC01-S2C-EXEC-LAB-SELF-ASM": 2819.83,
+    "IC01-S2D-PAID-POFV-OPTION": 3147.53,
+    "IC01-S3-POST-RFQ-ASSUMPTION": 2641.83
+  },
   "scenarios": {
     "R3-S0-HIST-INVALID": {
       "scenario_id": "R3-S0-HIST-INVALID",
       "name": "R3-S0: Historical R6-R2 Nominal Reference (INVALIDATED: ¥150 free POFV assumption)",
-      "description": "Exact arithmetic reproduction of R6-R2 MASTER BOM (¥2,736.72 PACK-142). Formally INVALIDATED as real margin (omits VAT, overseas freight, SMT extended fees, paid 6L PCB).",
+      "description": "Exact arithmetic reproduction of R6-R2 MASTER BOM (¥2,736.72 PACK-142). Formally INVALIDATED.",
       "pack_variant": "PACK-142",
       "build_sets": 1,
       "price_mode": "reference",
@@ -139,7 +193,7 @@
     "R3-S1-AUDITED-TH-DEFAULT": {
       "scenario_id": "R3-S1-AUDITED-TH-DEFAULT",
       "name": "R3-S1: Audited R6-R2 Baseline — 6L Standard Through-Hole Paid Panel (No Free POFV)",
-      "description": "True QTY=1 tax-included cash baseline under R3 Default 6L 0.8mm Through-Hole paid 3-design panel (¥620) + 5-piece FPC (¥135) + audited SMT (¥430.40) + 13% VAT + DigiKey freight + FW-01 level shifter (PCA9306).",
+      "description": "True QTY=1 tax-included cash baseline on R6-R2 (60 lines) under paid 6L TH panel (¥620) + 5-pc FPC (¥135) + PCA9306.",
       "pack_variant": "PACK-142",
       "build_sets": 1,
       "price_mode": "catalog_live",
@@ -234,7 +288,7 @@
         "applied_ecos": [
           {
             "eco_id": "ECO-FW01-01A",
-            "mpn": "Dual ESP32-S3 HW I2C0 (PCB1) + I2C1 (Brow FPC -> PCB2)",
+            "mpn": "Dual ESP32-S3 HW I2C0 (PCB1) + I2C1 (Brow FPC -> PCB2 U21)",
             "cash_delta_cny": 0.0,
             "mass_delta_g": 0.0,
             "price_type": "ACTUAL_PUBLIC"
@@ -253,7 +307,7 @@
     "R3-S2A-EXEC-SPLIT4L-CONSERVATIVE": {
       "scenario_id": "R3-S2A-EXEC-SPLIT4L-CONSERVATIVE",
       "name": "R3-S2A: Executable R3 Through-Hole (2x6L+1x4L PCB3) + Selective SMT (5 RFQs Unreduced)",
-      "description": "Immediately executable without relying on unquoted 5-group RFQ markdowns: paid 2x6L+1x4L PCB (¥560), Selective Core SMT (¥237.70), verified LCSC replacements (CAND-01..11,16), FW-01 PCA9306 + dual I2C bus, all 15 UNDER_REWORK locked.",
+      "description": "Paid 2x6L+1x4L PCB (¥560), Selective Core SMT (¥237.70), verified LCSC alts, 5 RFQs unreduced.",
       "pack_variant": "PACK-142",
       "build_sets": 1,
       "price_mode": "catalog_live",
@@ -358,7 +412,7 @@
         "applied_ecos": [
           {
             "eco_id": "ECO-FW01-01A",
-            "mpn": "Dual ESP32-S3 HW I2C0 (PCB1) + I2C1 (Brow FPC -> PCB2)",
+            "mpn": "Dual ESP32-S3 HW I2C0 (PCB1) + I2C1 (Brow FPC -> PCB2 U21)",
             "cash_delta_cny": 0.0,
             "mass_delta_g": 0.0,
             "price_type": "ACTUAL_PUBLIC"
@@ -377,7 +431,7 @@
     "R3-S2B-EXEC-WITH-ME01-ADOPTED": {
       "scenario_id": "R3-S2B-EXEC-WITH-ME01-ADOPTED",
       "name": "R3-S2B: Executable R3 Through-Hole + Selective SMT + ME-01 Adopted Zero-Tooling (MECH-05/11)",
-      "description": "Incorporates ME-01 formally adopted MECH-05 hybrid shell & MECH-11 2x4 pogo carrier (RFQ-01/02/05 still conservatively unreduced) under paid 2x6L+1x4L Through-Hole PCB.",
+      "description": "Incorporates MECH-05/11 zero-tooling (battery & speaker RFQs conservatively unreduced).",
       "pack_variant": "PACK-142",
       "build_sets": 1,
       "price_mode": "catalog_live",
@@ -486,7 +540,7 @@
         "applied_ecos": [
           {
             "eco_id": "ECO-FW01-01A",
-            "mpn": "Dual ESP32-S3 HW I2C0 (PCB1) + I2C1 (Brow FPC -> PCB2)",
+            "mpn": "Dual ESP32-S3 HW I2C0 (PCB1) + I2C1 (Brow FPC -> PCB2 U21)",
             "cash_delta_cny": 0.0,
             "mass_delta_g": 0.0,
             "price_type": "ACTUAL_PUBLIC"
@@ -505,7 +559,7 @@
     "R3-S2C-EXEC-LAB-SELF-ASM": {
       "scenario_id": "R3-S2C-EXEC-LAB-SELF-ASM",
       "name": "R3-S2C: Executable R3 Through-Hole + Lab Dual-Stencil Assembly + ME-01 Adopted",
-      "description": "Lowest-cash executable QTY=1 path under paid 2x6L+1x4L Through-Hole PCB using lab dual-stencil reflow (requires BQ27427->CW2015 TDFN-8 & CSD85302L->FS8205A approval).",
+      "description": "Lowest-cash executable QTY=1 path under paid 2x6L+1x4L Through-Hole PCB using lab dual-stencil reflow.",
       "pack_variant": "PACK-142",
       "build_sets": 1,
       "price_mode": "catalog_live",
@@ -614,7 +668,7 @@
         "applied_ecos": [
           {
             "eco_id": "ECO-FW01-01A",
-            "mpn": "Dual ESP32-S3 HW I2C0 (PCB1) + I2C1 (Brow FPC -> PCB2)",
+            "mpn": "Dual ESP32-S3 HW I2C0 (PCB1) + I2C1 (Brow FPC -> PCB2 U21)",
             "cash_delta_cny": 0.0,
             "mass_delta_g": 0.0,
             "price_type": "ACTUAL_PUBLIC"
@@ -633,7 +687,7 @@
     "R3-S2D-PAID-POFV-OPTION": {
       "scenario_id": "R3-S2D-PAID-POFV-OPTION",
       "name": "R3-S2D: Conditional Paid 6L POFV (3-Design Panel ¥680) + Selective SMT + ME-01 Adopted",
-      "description": "Conditional scenario if 06_EDA proves 91 via-in-pad holes cannot be dog-boned under non-POFV Through-Hole; requires central SNAP-1 approval, zero free POFV assumption.",
+      "description": "Conditional scenario if 06_EDA proves 91 via-in-pad holes cannot be dog-boned under non-POFV Through-Hole.",
       "pack_variant": "PACK-142",
       "build_sets": 1,
       "price_mode": "catalog_live",
@@ -742,7 +796,7 @@
         "applied_ecos": [
           {
             "eco_id": "ECO-FW01-01A",
-            "mpn": "Dual ESP32-S3 HW I2C0 (PCB1) + I2C1 (Brow FPC -> PCB2)",
+            "mpn": "Dual ESP32-S3 HW I2C0 (PCB1) + I2C1 (Brow FPC -> PCB2 U21)",
             "cash_delta_cny": 0.0,
             "mass_delta_g": 0.0,
             "price_type": "ACTUAL_PUBLIC"
@@ -761,7 +815,7 @@
     "R3-S3-POST-RFQ-ASSUMPTION": {
       "scenario_id": "R3-S3-POST-RFQ-ASSUMPTION",
       "name": "R3-S3: Post-RFQ Domestic Target (ASSUMPTION ONLY — 5 RFQs Unquoted, Paid PCB)",
-      "description": "Target scenario assuming all 5 domestic RFQs close at public market bands + Lab Dual-Stencil + Paid 2x6L+1x4L PCB + all 15 UNDER_REWORK locked + ¥150 reserve intact.",
+      "description": "Target scenario assuming all 5 domestic RFQs close at public market bands + Lab Dual-Stencil.",
       "pack_variant": "PACK-142",
       "build_sets": 1,
       "price_mode": "catalog_live",
@@ -872,7 +926,7 @@
         "applied_ecos": [
           {
             "eco_id": "ECO-FW01-01A",
-            "mpn": "Dual ESP32-S3 HW I2C0 (PCB1) + I2C1 (Brow FPC -> PCB2)",
+            "mpn": "Dual ESP32-S3 HW I2C0 (PCB1) + I2C1 (Brow FPC -> PCB2 U21)",
             "cash_delta_cny": 0.0,
             "mass_delta_g": 0.0,
             "price_type": "ACTUAL_PUBLIC"
@@ -891,7 +945,7 @@
     "R3-S4-HIGH-RISK-P90": {
       "scenario_id": "R3-S4-HIGH-RISK-P90",
       "name": "R3-S4: High-Risk P90 (3 Separate Paid 6L Orders + Full 2-Side SMT + Worst-Case RFQ + Hazmat)",
-      "description": "Upper-bound financial exposure: 3 separate 6L orders (¥1,140), full 2-side SMT (¥710.20), worst-case 5-group RFQ + overseas LiPo hazmat freight (+¥160) + FW-01 ECOs.",
+      "description": "Upper-bound exposure: 3 separate 6L orders (¥1,140), full 2-side SMT (¥710.20), worst-case RFQs + hazmat.",
       "pack_variant": "PACK-142",
       "build_sets": 1,
       "price_mode": "catalog_live",
@@ -986,7 +1040,7 @@
         "applied_ecos": [
           {
             "eco_id": "ECO-FW01-01B",
-            "mpn": "TI TCA9543APWR (2-Ch I2C Switch, TSSOP-14 / alt PCA9543A)",
+            "mpn": "TI TCA9543APWR (2-Ch I2C Switch, TSSOP-14)",
             "cash_delta_cny": 18.02,
             "mass_delta_g": 0.05,
             "price_type": "ACTUAL_PUBLIC"
@@ -1005,7 +1059,7 @@
     "R3-HDI-1STEP-BACKUP": {
       "scenario_id": "R3-HDI-1STEP-BACKUP",
       "name": "R3-HDI: 6L 1-Step Blind/Buried HDI Backup Study (HARD BUDGET VIOLATION vs ¥3,000)",
-      "description": "Proves mathematically why 1+4+1 laser blind/buried HDI (¥4,880 PCB NRE alone) blows the ¥3,000 A0 hard cap and must remain Backup Research only.",
+      "description": "Proves 1+4+1 laser blind/buried HDI (¥4,880 PCB alone) blows ¥3,000 cap.",
       "pack_variant": "PACK-142",
       "build_sets": 1,
       "price_mode": "catalog_live",
@@ -1114,7 +1168,7 @@
         "applied_ecos": [
           {
             "eco_id": "ECO-FW01-01A",
-            "mpn": "Dual ESP32-S3 HW I2C0 (PCB1) + I2C1 (Brow FPC -> PCB2)",
+            "mpn": "Dual ESP32-S3 HW I2C0 (PCB1) + I2C1 (Brow FPC -> PCB2 U21)",
             "cash_delta_cny": 0.0,
             "mass_delta_g": 0.0,
             "price_type": "ACTUAL_PUBLIC"
@@ -1133,7 +1187,7 @@
     "R3-S5-PILOT-QTY5-AMORTIZED": {
       "scenario_id": "R3-S5-PILOT-QTY5-AMORTIZED",
       "name": "R3-S5: QTY=5 Pilot Batch Per-Set Amortized Cash (Paid 2x6L+1x4L + Selective SMT + Post-RFQ)",
-      "description": "Clearly separated QTY=5 pilot amortization (NOT QTY=1 cash!) showing how fixed PCB/FPC/SMT/MOQ overhead drops per-set cost below ¥2,000 target.",
+      "description": "Clearly separated QTY=5 pilot amortization (NOT QTY=1 cash!).",
       "pack_variant": "PACK-142",
       "build_sets": 5,
       "price_mode": "catalog_live",
@@ -1244,7 +1298,7 @@
         "applied_ecos": [
           {
             "eco_id": "ECO-FW01-01A",
-            "mpn": "Dual ESP32-S3 HW I2C0 (PCB1) + I2C1 (Brow FPC -> PCB2)",
+            "mpn": "Dual ESP32-S3 HW I2C0 (PCB1) + I2C1 (Brow FPC -> PCB2 U21)",
             "cash_delta_cny": 0.0,
             "mass_delta_g": 0.0,
             "price_type": "ACTUAL_PUBLIC"
@@ -1257,6 +1311,1118 @@
             "price_type": "ACTUAL_PUBLIC"
           }
         ],
+        "formal_quote_status": "0.0% formal vendor quotes (5/5 RFQs BLOCKED)"
+      }
+    }
+  },
+  "ic01_r6r3_scenarios": {
+    "IC01-S0-MASTER-NOMINAL": {
+      "scenario_id": "IC01-S0-MASTER-NOMINAL",
+      "name": "IC01-S0: 00_MASTER R6-R3 ECO Staging Nominal (INVALIDATED: U5-29=¥150 free POFV!)",
+      "description": "Exact arithmetic reproduction of 00_MASTER BOM_r6r3_master_integrated.csv (63 lines, +36 parts = ¥2,766.62 PACK-142). Formally INVALIDATED: retains ¥150 PCB, omits VAT/overseas freight/new F.Cu extended SMT fees, and contains broken active XO OT201640MJBA4SL.",
+      "pack_variant": "PACK-142",
+      "build_sets": 1,
+      "price_mode": "reference",
+      "assembly_profile": "JLC_ECON_1SIDE_NOMINAL",
+      "assembly_breakdown_cny": {
+        "engineering_fee_cny": 50.0,
+        "stencil_fee_cny": 40.0,
+        "extended_feeder_fee_cny": 200.0,
+        "solder_joint_fee_cny": 5.4,
+        "xray_fee_cny": 0.0,
+        "total_cny": 300.0
+      },
+      "pcb_fpc_profile": "HIST_INVALID_150_PROMO",
+      "applied_candidates": [],
+      "includes_deferred_rework_items": false,
+      "channels_used": [
+        "DIGIKEY_US",
+        "DOMESTIC_FREIGHT",
+        "DOMESTIC_GREY_MARKET_RISK",
+        "DOMESTIC_SZ_1688",
+        "JLC_CN",
+        "LCSC_CN",
+        "MOUSER_US",
+        "RESERVE",
+        "RFQ01_GREPOW_DIRECT",
+        "RFQ02_DOMESTIC_CELL",
+        "RFQ03_DOMESTIC_POGO",
+        "RFQ04_JLC3DP_CN",
+        "RFQ05_DOMESTIC_ACOUSTIC"
+      ],
+      "totals": {
+        "line_count": 63,
+        "single_set_theoretical_bom_cny": 2079.21,
+        "order_lines_ex_vat_cny": 2766.62,
+        "added_china_vat_13pct_cny": 0.0,
+        "order_lines_tax_incl_cny": 2766.62,
+        "overseas_digikey_freight_cny": 0.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 2766.62,
+        "per_set_cash_cny": 2766.62,
+        "total_mass_g": 40.168,
+        "under_3000_cap": true,
+        "headroom_vs_3000_cny": 233.38,
+        "gap_vs_2000_target_cny": 766.62,
+        "reached_2000_target": false,
+        "eco_incremental_cash_cny": 0.0,
+        "eco_incremental_mass_g": 0.0
+      },
+      "by_engineering_status_cny": {
+        "CONFIRMED": 998.12,
+        "CANDIDATE": 1587.35,
+        "UNDER_REWORK": 181.15
+      },
+      "by_engineering_status_counts": {
+        "CONFIRMED": 26,
+        "CANDIDATE": 19,
+        "UNDER_REWORK": 18
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1371.62,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1395.0
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 49.6,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 50.4
+      },
+      "by_category_cny": {
+        "Active_IC": 511.95,
+        "Battery": 355.0,
+        "Mechanical": 341.0,
+        "Fab_PCBA": 300.0,
+        "Connector": 197.0,
+        "Rework_Val": 180.0,
+        "Dock_Atom": 166.48,
+        "Fab_PCB": 150.0,
+        "Reserve": 150.0,
+        "Passive_RF": 125.19,
+        "Fab_FPC": 120.0,
+        "Sensor_Audio": 110.0,
+        "Logistics": 60.0
+      },
+      "r3_process_meta": {
+        "pcb_profile_id": "HIST_INVALID_150_PROMO",
+        "process_tier": "INVALID_FREE_ASSUMPTION",
+        "pcb_rigid_cny": 150.0,
+        "fpc_flex_cny": 120.0,
+        "dock_2l_pcb_cny": 20.0,
+        "lead_time_days": "4-6",
+        "valid_for_r3_baseline": false,
+        "applied_ecos": [],
+        "formal_quote_status": "0.0% formal vendor quotes (5/5 RFQs BLOCKED)"
+      }
+    },
+    "IC01-S1-AUDITED-TH-DEFAULT": {
+      "scenario_id": "IC01-S1-AUDITED-TH-DEFAULT",
+      "name": "IC01-S1: Audited R6-R3 ECO Staging Baseline — Paid 6L TH Panel + 36 New Parts + Passive XTAL Fix",
+      "description": "True QTY=1 tax-included cash for 63-line R6-R3 ECO Staging: paid 6L TH 3-design panel (¥620) + 5-pc FPC (¥135) + IC01 audited 1-side SMT (¥490.76 incl. +3 new PCB2 F.Cu Extended MPNs) + 13% VAT + ¥180 overseas freight + zero-part ECO-02/03 (no PCA9306) + passive 2016 XTAL fix (CAND-34).",
+      "pack_variant": "PACK-142",
+      "build_sets": 1,
+      "price_mode": "catalog_live",
+      "assembly_profile": "IC01_JLC_ECON_1SIDE_AUDITED",
+      "assembly_breakdown_cny": {
+        "engineering_fee_cny": 50.0,
+        "stencil_fee_cny": 55.0,
+        "extended_feeder_fee_cny": 380.0,
+        "solder_joint_fee_cny": 5.76,
+        "xray_fee_cny": 0.0,
+        "total_cny": 490.76
+      },
+      "pcb_fpc_profile": "R3_TH_PAID_PANEL3",
+      "applied_candidates": [
+        "CAND-34"
+      ],
+      "includes_deferred_rework_items": false,
+      "channels_used": [
+        "DIGIKEY_US",
+        "DOMESTIC_FREIGHT",
+        "DOMESTIC_GREY_MARKET_RISK",
+        "DOMESTIC_SZ_1688",
+        "JLC_CN",
+        "LCSC_CN",
+        "MOUSER_US",
+        "RESERVE",
+        "RFQ01_GREPOW_DIRECT",
+        "RFQ02_DOMESTIC_CELL",
+        "RFQ03_DOMESTIC_POGO",
+        "RFQ04_JLC3DP_CN",
+        "RFQ05_DOMESTIC_ACOUSTIC"
+      ],
+      "totals": {
+        "line_count": 63,
+        "single_set_theoretical_bom_cny": 2739.96,
+        "order_lines_ex_vat_cny": 3349.24,
+        "added_china_vat_13pct_cny": 88.71,
+        "order_lines_tax_incl_cny": 3437.96,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3617.96,
+        "per_set_cash_cny": 3617.96,
+        "total_mass_g": 40.168,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -617.96,
+        "gap_vs_2000_target_cny": 1617.96,
+        "reached_2000_target": false,
+        "eco_incremental_cash_cny": 0.0,
+        "eco_incremental_mass_g": 0.0
+      },
+      "by_engineering_status_cny": {
+        "CONFIRMED": 1388.69,
+        "CANDIDATE": 2000.67,
+        "UNDER_REWORK": 228.6
+      },
+      "by_engineering_status_counts": {
+        "CONFIRMED": 26,
+        "CANDIDATE": 19,
+        "UNDER_REWORK": 18
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 2042.96,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1575.0
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 56.5,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 43.5
+      },
+      "by_category_cny": {
+        "Fab_PCB": 620.0,
+        "Active_IC": 519.71,
+        "Fab_PCBA": 490.76,
+        "Battery": 355.0,
+        "Mechanical": 341.0,
+        "Logistics": 240.0,
+        "Rework_Val": 180.0,
+        "Connector": 166.49,
+        "Dock_Atom": 165.59,
+        "Reserve": 150.0,
+        "Passive_RF": 144.41,
+        "Fab_FPC": 135.0,
+        "Sensor_Audio": 110.0
+      },
+      "r3_process_meta": {
+        "pcb_profile_id": "R3_TH_PAID_PANEL3",
+        "process_tier": "R3_DEFAULT_6L_TH_STD",
+        "pcb_rigid_cny": 620.0,
+        "fpc_flex_cny": 135.0,
+        "dock_2l_pcb_cny": 15.0,
+        "lead_time_days": "4-6",
+        "valid_for_r3_baseline": true,
+        "applied_ecos": [],
+        "formal_quote_status": "0.0% formal vendor quotes (5/5 RFQs BLOCKED)"
+      }
+    },
+    "IC01-S2A-EXEC-SPLIT4L-CONSERVATIVE": {
+      "scenario_id": "IC01-S2A-EXEC-SPLIT4L-CONSERVATIVE",
+      "name": "IC01-S2A: Executable IC01 Through-Hole (2x6L+1x4L) + Selective Core SMT (5 RFQs Unreduced)",
+      "description": "Paid 2x6L+1x4L PCB (¥560), Selective Core SMT (¥237.70; lab mounts discrete 36 new parts via 0.08mm stencil), verified LCSC alts + passive XTAL (CAND-34), 18 UNDER_REWORK locked, 5 RFQs unreduced.",
+      "pack_variant": "PACK-142",
+      "build_sets": 1,
+      "price_mode": "catalog_live",
+      "assembly_profile": "JLC_SELECTIVE_CORE_SMT",
+      "assembly_breakdown_cny": {
+        "engineering_fee_cny": 50.0,
+        "stencil_fee_cny": 65.0,
+        "extended_feeder_fee_cny": 120.0,
+        "solder_joint_fee_cny": 2.7,
+        "xray_fee_cny": 0.0,
+        "total_cny": 237.7
+      },
+      "pcb_fpc_profile": "R3_TH_SPLIT_2X6L_1X4L",
+      "applied_candidates": [
+        "CAND-01",
+        "CAND-02",
+        "CAND-03",
+        "CAND-05",
+        "CAND-34",
+        "CAND-07",
+        "CAND-08",
+        "CAND-09",
+        "CAND-11",
+        "CAND-16"
+      ],
+      "includes_deferred_rework_items": false,
+      "channels_used": [
+        "DIGIKEY_US",
+        "DOMESTIC_FREIGHT",
+        "DOMESTIC_SZ_1688",
+        "JLC_CN",
+        "LCSC_CN",
+        "MOUSER_US",
+        "RESERVE",
+        "RFQ01_GREPOW_DIRECT",
+        "RFQ02_DOMESTIC_CELL",
+        "RFQ03_DOMESTIC_POGO",
+        "RFQ04_JLC3DP_CN",
+        "RFQ05_DOMESTIC_ACOUSTIC"
+      ],
+      "totals": {
+        "line_count": 63,
+        "single_set_theoretical_bom_cny": 2266.18,
+        "order_lines_ex_vat_cny": 2823.28,
+        "added_china_vat_13pct_cny": 73.25,
+        "order_lines_tax_incl_cny": 2896.53,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3076.53,
+        "per_set_cash_cny": 3076.53,
+        "total_mass_g": 40.168,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -76.53,
+        "gap_vs_2000_target_cny": 1076.53,
+        "reached_2000_target": false,
+        "eco_incremental_cash_cny": 0.0,
+        "eco_incremental_mass_g": 0.0
+      },
+      "by_engineering_status_cny": {
+        "CONFIRMED": 1263.33,
+        "CANDIDATE": 1584.6,
+        "UNDER_REWORK": 228.6
+      },
+      "by_engineering_status_counts": {
+        "CONFIRMED": 26,
+        "CANDIDATE": 19,
+        "UNDER_REWORK": 18
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1586.53,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1490.0
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 51.6,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 48.4
+      },
+      "by_category_cny": {
+        "Fab_PCB": 560.0,
+        "Active_IC": 449.61,
+        "Battery": 355.0,
+        "Mechanical": 341.0,
+        "Fab_PCBA": 237.7,
+        "Logistics": 228.0,
+        "Rework_Val": 180.0,
+        "Reserve": 150.0,
+        "Connector": 139.45,
+        "Dock_Atom": 130.59,
+        "Passive_RF": 128.18,
+        "Fab_FPC": 95.0,
+        "Sensor_Audio": 82.0
+      },
+      "r3_process_meta": {
+        "pcb_profile_id": "R3_TH_SPLIT_2X6L_1X4L",
+        "process_tier": "R3_DEFAULT_6L_TH_STD_SPLIT4L",
+        "pcb_rigid_cny": 560.0,
+        "fpc_flex_cny": 95.0,
+        "dock_2l_pcb_cny": 5.0,
+        "lead_time_days": "4-6",
+        "valid_for_r3_baseline": true,
+        "applied_ecos": [],
+        "formal_quote_status": "0.0% formal vendor quotes (5/5 RFQs BLOCKED)"
+      }
+    },
+    "IC01-S2B-EXEC-WITH-ME02-ADOPTED": {
+      "scenario_id": "IC01-S2B-EXEC-WITH-ME02-ADOPTED",
+      "name": "IC01-S2B: IC01 Recommended Executable — Paid 2x6L+1x4L + Selective SMT + ME-02 Zero-Tooling",
+      "description": "Recommended executable path on 63-line R6-R3 (+36 parts): paid 2x6L+1x4L (¥560), Selective Core SMT (¥237.70), passive XTAL CAND-34, ME-02 adopted MECH-05/11, 18 UNDER_REWORK locked, battery/speaker RFQs unreduced.",
+      "pack_variant": "PACK-142",
+      "build_sets": 1,
+      "price_mode": "catalog_live",
+      "assembly_profile": "JLC_SELECTIVE_CORE_SMT",
+      "assembly_breakdown_cny": {
+        "engineering_fee_cny": 50.0,
+        "stencil_fee_cny": 65.0,
+        "extended_feeder_fee_cny": 120.0,
+        "solder_joint_fee_cny": 2.7,
+        "xray_fee_cny": 0.0,
+        "total_cny": 237.7
+      },
+      "pcb_fpc_profile": "R3_TH_SPLIT_2X6L_1X4L",
+      "applied_candidates": [
+        "CAND-01",
+        "CAND-02",
+        "CAND-03",
+        "CAND-05",
+        "CAND-34",
+        "CAND-07",
+        "CAND-08",
+        "CAND-09",
+        "CAND-11",
+        "CAND-16",
+        "CAND-14",
+        "CAND-15",
+        "CAND-18",
+        "CAND-19"
+      ],
+      "includes_deferred_rework_items": false,
+      "channels_used": [
+        "DIGIKEY_US",
+        "DOMESTIC_FREIGHT",
+        "DOMESTIC_SZ_1688",
+        "JLC_CN",
+        "LCSC_CN",
+        "MOUSER_US",
+        "RESERVE",
+        "RFQ01_GREPOW_DIRECT",
+        "RFQ02_DOMESTIC_CELL",
+        "RFQ03_DOMESTIC_POGO",
+        "RFQ04_JLC3DP_CN",
+        "RFQ05_DOMESTIC_ACOUSTIC"
+      ],
+      "totals": {
+        "line_count": 63,
+        "single_set_theoretical_bom_cny": 2142.18,
+        "order_lines_ex_vat_cny": 2649.28,
+        "added_china_vat_13pct_cny": 73.25,
+        "order_lines_tax_incl_cny": 2722.53,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 2902.53,
+        "per_set_cash_cny": 2902.53,
+        "total_mass_g": 40.168,
+        "under_3000_cap": true,
+        "headroom_vs_3000_cny": 97.47,
+        "gap_vs_2000_target_cny": 902.53,
+        "reached_2000_target": false,
+        "eco_incremental_cash_cny": 0.0,
+        "eco_incremental_mass_g": 0.0
+      },
+      "by_engineering_status_cny": {
+        "CONFIRMED": 1263.33,
+        "CANDIDATE": 1410.6,
+        "UNDER_REWORK": 228.6
+      },
+      "by_engineering_status_counts": {
+        "CONFIRMED": 26,
+        "CANDIDATE": 19,
+        "UNDER_REWORK": 18
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1586.53,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1316.0
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 54.7,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 45.3
+      },
+      "by_category_cny": {
+        "Fab_PCB": 560.0,
+        "Active_IC": 449.61,
+        "Battery": 355.0,
+        "Fab_PCBA": 237.7,
+        "Logistics": 228.0,
+        "Mechanical": 199.0,
+        "Rework_Val": 180.0,
+        "Reserve": 150.0,
+        "Connector": 139.45,
+        "Passive_RF": 128.18,
+        "Dock_Atom": 98.59,
+        "Fab_FPC": 95.0,
+        "Sensor_Audio": 82.0
+      },
+      "r3_process_meta": {
+        "pcb_profile_id": "R3_TH_SPLIT_2X6L_1X4L",
+        "process_tier": "R3_DEFAULT_6L_TH_STD_SPLIT4L",
+        "pcb_rigid_cny": 560.0,
+        "fpc_flex_cny": 95.0,
+        "dock_2l_pcb_cny": 5.0,
+        "lead_time_days": "4-6",
+        "valid_for_r3_baseline": true,
+        "applied_ecos": [],
+        "formal_quote_status": "0.0% formal vendor quotes (5/5 RFQs BLOCKED)"
+      }
+    },
+    "IC01-S2C-EXEC-LAB-SELF-ASM": {
+      "scenario_id": "IC01-S2C-EXEC-LAB-SELF-ASM",
+      "name": "IC01-S2C: Executable Low-Cash — Paid 2x6L+1x4L + Lab Dual-Stencil (0.08mm) + ME-02",
+      "description": "Lowest-cash executable QTY=1 path on 63-line R6-R3 using 0.08mm dual stainless stencils (requires CW2015 TDFN-8 & FS8205A approval + microscope for SOD-923/0201).",
+      "pack_variant": "PACK-142",
+      "build_sets": 1,
+      "price_mode": "catalog_live",
+      "assembly_profile": "LAB_SELF_DUAL_STENCIL",
+      "assembly_breakdown_cny": {
+        "engineering_fee_cny": 0.0,
+        "stencil_fee_cny": 80.0,
+        "extended_feeder_fee_cny": 0.0,
+        "solder_joint_fee_cny": 0.0,
+        "xray_fee_cny": 0.0,
+        "total_cny": 80.0
+      },
+      "pcb_fpc_profile": "R3_TH_SPLIT_2X6L_1X4L",
+      "applied_candidates": [
+        "CAND-01",
+        "CAND-02",
+        "CAND-03",
+        "CAND-05",
+        "CAND-34",
+        "CAND-07",
+        "CAND-08",
+        "CAND-09",
+        "CAND-11",
+        "CAND-16",
+        "CAND-14",
+        "CAND-15",
+        "CAND-18",
+        "CAND-19"
+      ],
+      "includes_deferred_rework_items": false,
+      "channels_used": [
+        "DIGIKEY_US",
+        "DOMESTIC_FREIGHT",
+        "DOMESTIC_SZ_1688",
+        "JLC_CN",
+        "LCSC_CN",
+        "MOUSER_US",
+        "RESERVE",
+        "RFQ01_GREPOW_DIRECT",
+        "RFQ02_DOMESTIC_CELL",
+        "RFQ03_DOMESTIC_POGO",
+        "RFQ04_JLC3DP_CN",
+        "RFQ05_DOMESTIC_ACOUSTIC"
+      ],
+      "totals": {
+        "line_count": 63,
+        "single_set_theoretical_bom_cny": 1984.48,
+        "order_lines_ex_vat_cny": 2491.58,
+        "added_china_vat_13pct_cny": 73.25,
+        "order_lines_tax_incl_cny": 2564.83,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 2744.83,
+        "per_set_cash_cny": 2744.83,
+        "total_mass_g": 40.168,
+        "under_3000_cap": true,
+        "headroom_vs_3000_cny": 255.17,
+        "gap_vs_2000_target_cny": 744.83,
+        "reached_2000_target": false,
+        "eco_incremental_cash_cny": 0.0,
+        "eco_incremental_mass_g": 0.0
+      },
+      "by_engineering_status_cny": {
+        "CONFIRMED": 1263.33,
+        "CANDIDATE": 1252.9,
+        "UNDER_REWORK": 228.6
+      },
+      "by_engineering_status_counts": {
+        "CONFIRMED": 26,
+        "CANDIDATE": 19,
+        "UNDER_REWORK": 18
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1428.83,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1316.0
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 52.1,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 47.9
+      },
+      "by_category_cny": {
+        "Fab_PCB": 560.0,
+        "Active_IC": 449.61,
+        "Battery": 355.0,
+        "Logistics": 228.0,
+        "Mechanical": 199.0,
+        "Rework_Val": 180.0,
+        "Reserve": 150.0,
+        "Connector": 139.45,
+        "Passive_RF": 128.18,
+        "Dock_Atom": 98.59,
+        "Fab_FPC": 95.0,
+        "Sensor_Audio": 82.0,
+        "Fab_PCBA": 80.0
+      },
+      "r3_process_meta": {
+        "pcb_profile_id": "R3_TH_SPLIT_2X6L_1X4L",
+        "process_tier": "R3_DEFAULT_6L_TH_STD_SPLIT4L",
+        "pcb_rigid_cny": 560.0,
+        "fpc_flex_cny": 95.0,
+        "dock_2l_pcb_cny": 5.0,
+        "lead_time_days": "4-6",
+        "valid_for_r3_baseline": true,
+        "applied_ecos": [],
+        "formal_quote_status": "0.0% formal vendor quotes (5/5 RFQs BLOCKED)"
+      }
+    },
+    "IC01-S2D-PAID-POFV-OPTION": {
+      "scenario_id": "IC01-S2D-PAID-POFV-OPTION",
+      "name": "IC01-S2D: Conditional Paid 6L POFV (¥680) + Selective SMT + ME-02 Adopted",
+      "description": "Conditional scenario if 06_EDA proves non-POFV routing cannot converge on SNAP-1; zero free POFV assumption.",
+      "pack_variant": "PACK-142",
+      "build_sets": 1,
+      "price_mode": "catalog_live",
+      "assembly_profile": "JLC_SELECTIVE_CORE_SMT",
+      "assembly_breakdown_cny": {
+        "engineering_fee_cny": 50.0,
+        "stencil_fee_cny": 65.0,
+        "extended_feeder_fee_cny": 120.0,
+        "solder_joint_fee_cny": 2.7,
+        "xray_fee_cny": 0.0,
+        "total_cny": 237.7
+      },
+      "pcb_fpc_profile": "R3_POFV_PAID_PANEL3",
+      "applied_candidates": [
+        "CAND-01",
+        "CAND-02",
+        "CAND-03",
+        "CAND-05",
+        "CAND-34",
+        "CAND-07",
+        "CAND-08",
+        "CAND-09",
+        "CAND-11",
+        "CAND-16",
+        "CAND-14",
+        "CAND-15",
+        "CAND-18",
+        "CAND-19"
+      ],
+      "includes_deferred_rework_items": false,
+      "channels_used": [
+        "DIGIKEY_US",
+        "DOMESTIC_FREIGHT",
+        "DOMESTIC_SZ_1688",
+        "JLC_CN",
+        "LCSC_CN",
+        "MOUSER_US",
+        "RESERVE",
+        "RFQ01_GREPOW_DIRECT",
+        "RFQ02_DOMESTIC_CELL",
+        "RFQ03_DOMESTIC_POGO",
+        "RFQ04_JLC3DP_CN",
+        "RFQ05_DOMESTIC_ACOUSTIC"
+      ],
+      "totals": {
+        "line_count": 63,
+        "single_set_theoretical_bom_cny": 2312.18,
+        "order_lines_ex_vat_cny": 2819.28,
+        "added_china_vat_13pct_cny": 73.25,
+        "order_lines_tax_incl_cny": 2892.53,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3072.53,
+        "per_set_cash_cny": 3072.53,
+        "total_mass_g": 40.168,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -72.53,
+        "gap_vs_2000_target_cny": 1072.53,
+        "reached_2000_target": false,
+        "eco_incremental_cash_cny": 0.0,
+        "eco_incremental_mass_g": 0.0
+      },
+      "by_engineering_status_cny": {
+        "CONFIRMED": 1433.33,
+        "CANDIDATE": 1410.6,
+        "UNDER_REWORK": 228.6
+      },
+      "by_engineering_status_counts": {
+        "CONFIRMED": 26,
+        "CANDIDATE": 19,
+        "UNDER_REWORK": 18
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1756.53,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1316.0
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 57.2,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 42.8
+      },
+      "by_category_cny": {
+        "Fab_PCB": 680.0,
+        "Active_IC": 449.61,
+        "Battery": 355.0,
+        "Fab_PCBA": 237.7,
+        "Logistics": 228.0,
+        "Mechanical": 199.0,
+        "Rework_Val": 180.0,
+        "Reserve": 150.0,
+        "Connector": 139.45,
+        "Fab_FPC": 135.0,
+        "Passive_RF": 128.18,
+        "Dock_Atom": 108.59,
+        "Sensor_Audio": 82.0
+      },
+      "r3_process_meta": {
+        "pcb_profile_id": "R3_POFV_PAID_PANEL3",
+        "process_tier": "CONDITIONAL_6L_TH_PAID_POFV",
+        "pcb_rigid_cny": 680.0,
+        "fpc_flex_cny": 135.0,
+        "dock_2l_pcb_cny": 15.0,
+        "lead_time_days": "5-7",
+        "valid_for_r3_baseline": true,
+        "applied_ecos": [],
+        "formal_quote_status": "0.0% formal vendor quotes (5/5 RFQs BLOCKED)"
+      }
+    },
+    "IC01-S3-POST-RFQ-ASSUMPTION": {
+      "scenario_id": "IC01-S3-POST-RFQ-ASSUMPTION",
+      "name": "IC01-S3: Post-RFQ Domestic Target (ASSUMPTION ONLY — 5 RFQs Open, 18 UNDER_REWORK Locked)",
+      "description": "Target assumption if 5 domestic RFQs close at market bands + paid 2x6L+1x4L + Lab Dual-Stencil + ¥150 reserve intact.",
+      "pack_variant": "PACK-142",
+      "build_sets": 1,
+      "price_mode": "catalog_live",
+      "assembly_profile": "LAB_SELF_DUAL_STENCIL",
+      "assembly_breakdown_cny": {
+        "engineering_fee_cny": 0.0,
+        "stencil_fee_cny": 80.0,
+        "extended_feeder_fee_cny": 0.0,
+        "solder_joint_fee_cny": 0.0,
+        "xray_fee_cny": 0.0,
+        "total_cny": 80.0
+      },
+      "pcb_fpc_profile": "R3_TH_SPLIT_2X6L_1X4L",
+      "applied_candidates": [
+        "CAND-01",
+        "CAND-02",
+        "CAND-03",
+        "CAND-05",
+        "CAND-34",
+        "CAND-07",
+        "CAND-08",
+        "CAND-09",
+        "CAND-11",
+        "CAND-16",
+        "CAND-14",
+        "CAND-15",
+        "CAND-18",
+        "CAND-19",
+        "CAND-12",
+        "CAND-13",
+        "CAND-17"
+      ],
+      "includes_deferred_rework_items": false,
+      "channels_used": [
+        "DIGIKEY_US",
+        "DOMESTIC_FREIGHT",
+        "DOMESTIC_SZ_1688",
+        "JLC_CN",
+        "LCSC_CN",
+        "MOUSER_US",
+        "RESERVE",
+        "RFQ01_GREPOW_DIRECT",
+        "RFQ02_DOMESTIC_CELL",
+        "RFQ04_JLC3DP_CN",
+        "RFQ05_DOMESTIC_ACOUSTIC"
+      ],
+      "totals": {
+        "line_count": 63,
+        "single_set_theoretical_bom_cny": 1872.48,
+        "order_lines_ex_vat_cny": 2313.58,
+        "added_china_vat_13pct_cny": 73.25,
+        "order_lines_tax_incl_cny": 2386.83,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 2566.83,
+        "per_set_cash_cny": 2566.83,
+        "total_mass_g": 40.168,
+        "under_3000_cap": true,
+        "headroom_vs_3000_cny": 433.17,
+        "gap_vs_2000_target_cny": 566.83,
+        "reached_2000_target": false,
+        "eco_incremental_cash_cny": 0.0,
+        "eco_incremental_mass_g": 0.0
+      },
+      "by_engineering_status_cny": {
+        "CONFIRMED": 1263.33,
+        "CANDIDATE": 1074.9,
+        "UNDER_REWORK": 228.6
+      },
+      "by_engineering_status_counts": {
+        "CONFIRMED": 26,
+        "CANDIDATE": 19,
+        "UNDER_REWORK": 18
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1428.83,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1138.0
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 55.7,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 44.3
+      },
+      "by_category_cny": {
+        "Fab_PCB": 560.0,
+        "Active_IC": 449.61,
+        "Battery": 245.0,
+        "Logistics": 228.0,
+        "Mechanical": 199.0,
+        "Rework_Val": 180.0,
+        "Reserve": 150.0,
+        "Passive_RF": 128.18,
+        "Dock_Atom": 98.59,
+        "Fab_FPC": 95.0,
+        "Connector": 87.45,
+        "Fab_PCBA": 80.0,
+        "Sensor_Audio": 66.0
+      },
+      "r3_process_meta": {
+        "pcb_profile_id": "R3_TH_SPLIT_2X6L_1X4L",
+        "process_tier": "R3_DEFAULT_6L_TH_STD_SPLIT4L",
+        "pcb_rigid_cny": 560.0,
+        "fpc_flex_cny": 95.0,
+        "dock_2l_pcb_cny": 5.0,
+        "lead_time_days": "4-6",
+        "valid_for_r3_baseline": true,
+        "applied_ecos": [],
+        "formal_quote_status": "0.0% formal vendor quotes (5/5 RFQs BLOCKED)"
+      }
+    },
+    "IC01-S4-HIGH-RISK-P90": {
+      "scenario_id": "IC01-S4-HIGH-RISK-P90",
+      "name": "IC01-S4: High-Risk P90 (3 Separate 6L Orders + IC01 Full 2-Side SMT + Worst-Case RFQ + Hazmat)",
+      "description": "Upper-bound exposure on 63-line R6-R3: 3 separate 6L orders (¥1,140), IC01 2-side SMT (¥761.28), worst-case RFQs + hazmat + fallback I2C mux.",
+      "pack_variant": "PACK-142",
+      "build_sets": 1,
+      "price_mode": "catalog_live",
+      "assembly_profile": "IC01_JLC_STD_2SIDE_FULL",
+      "assembly_breakdown_cny": {
+        "engineering_fee_cny": 300.0,
+        "stencil_fee_cny": 120.0,
+        "extended_feeder_fee_cny": 290.0,
+        "solder_joint_fee_cny": 11.28,
+        "xray_fee_cny": 40.0,
+        "total_cny": 761.28
+      },
+      "pcb_fpc_profile": "R3_TH_3_SEPARATE_ORDERS",
+      "applied_candidates": [
+        "CAND-35"
+      ],
+      "includes_deferred_rework_items": false,
+      "channels_used": [
+        "DIGIKEY_US",
+        "DOMESTIC_FREIGHT",
+        "DOMESTIC_GREY_MARKET_RISK",
+        "DOMESTIC_SZ_1688",
+        "JLC_CN",
+        "LCSC_CN",
+        "MOUSER_US",
+        "RESERVE",
+        "RFQ01_GREPOW_DIRECT",
+        "RFQ02_DOMESTIC_CELL",
+        "RFQ03_DOMESTIC_POGO",
+        "RFQ04_JLC3DP_CN",
+        "RFQ05_DOMESTIC_ACOUSTIC"
+      ],
+      "totals": {
+        "line_count": 63,
+        "single_set_theoretical_bom_cny": 3562.53,
+        "order_lines_ex_vat_cny": 4706.32,
+        "added_china_vat_13pct_cny": 89.89,
+        "order_lines_tax_incl_cny": 4796.22,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 160.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 5154.24,
+        "per_set_cash_cny": 5154.24,
+        "total_mass_g": 40.218,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -2154.24,
+        "gap_vs_2000_target_cny": 3154.24,
+        "reached_2000_target": false,
+        "eco_incremental_cash_cny": 18.02,
+        "eco_incremental_mass_g": 0.05
+      },
+      "by_engineering_status_cny": {
+        "CONFIRMED": 1938.69,
+        "CANDIDATE": 2968.93,
+        "UNDER_REWORK": 228.6
+      },
+      "by_engineering_status_counts": {
+        "CONFIRMED": 26,
+        "CANDIDATE": 19,
+        "UNDER_REWORK": 18
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 2891.74,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 2262.5
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 56.1,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 43.9
+      },
+      "by_category_cny": {
+        "Fab_PCB": 1140.0,
+        "Fab_PCBA": 761.28,
+        "Battery": 710.0,
+        "Active_IC": 519.71,
+        "Logistics": 400.0,
+        "Mechanical": 381.0,
+        "Connector": 242.49,
+        "Dock_Atom": 207.09,
+        "Rework_Val": 180.0,
+        "Fab_FPC": 160.0,
+        "Passive_RF": 154.65,
+        "Reserve": 150.0,
+        "Sensor_Audio": 130.0
+      },
+      "r3_process_meta": {
+        "pcb_profile_id": "R3_TH_3_SEPARATE_ORDERS",
+        "process_tier": "R3_DEFAULT_6L_TH_STD_SEPARATE",
+        "pcb_rigid_cny": 1140.0,
+        "fpc_flex_cny": 160.0,
+        "dock_2l_pcb_cny": 20.0,
+        "lead_time_days": "4-6",
+        "valid_for_r3_baseline": true,
+        "applied_ecos": [
+          {
+            "eco_id": "ECO-FW01-01B",
+            "mpn": "TI TCA9543APWR (2-Ch I2C Switch, TSSOP-14)",
+            "cash_delta_cny": 18.02,
+            "mass_delta_g": 0.05,
+            "price_type": "ACTUAL_PUBLIC"
+          }
+        ],
+        "formal_quote_status": "0.0% formal vendor quotes (5/5 RFQs BLOCKED)"
+      }
+    },
+    "IC01-HDI-1STEP-BACKUP": {
+      "scenario_id": "IC01-HDI-1STEP-BACKUP",
+      "name": "IC01-HDI: 6L 1-Step Blind/Buried HDI Backup Study (HARD BUDGET VIOLATION vs ¥3,000)",
+      "description": "Proves 1+4+1 laser blind/buried HDI (¥4,880 PCB alone) violates ¥3,000 hard cap on IC01 R6-R3.",
+      "pack_variant": "PACK-142",
+      "build_sets": 1,
+      "price_mode": "catalog_live",
+      "assembly_profile": "JLC_SELECTIVE_CORE_SMT",
+      "assembly_breakdown_cny": {
+        "engineering_fee_cny": 50.0,
+        "stencil_fee_cny": 65.0,
+        "extended_feeder_fee_cny": 120.0,
+        "solder_joint_fee_cny": 2.7,
+        "xray_fee_cny": 0.0,
+        "total_cny": 237.7
+      },
+      "pcb_fpc_profile": "R3_HDI_1STEP_BACKUP",
+      "applied_candidates": [
+        "CAND-01",
+        "CAND-02",
+        "CAND-03",
+        "CAND-05",
+        "CAND-34",
+        "CAND-07",
+        "CAND-08",
+        "CAND-09",
+        "CAND-11",
+        "CAND-16",
+        "CAND-14",
+        "CAND-15",
+        "CAND-18",
+        "CAND-19"
+      ],
+      "includes_deferred_rework_items": false,
+      "channels_used": [
+        "DIGIKEY_US",
+        "DOMESTIC_FREIGHT",
+        "DOMESTIC_SZ_1688",
+        "JLC_CN",
+        "LCSC_CN",
+        "MOUSER_US",
+        "RESERVE",
+        "RFQ01_GREPOW_DIRECT",
+        "RFQ02_DOMESTIC_CELL",
+        "RFQ03_DOMESTIC_POGO",
+        "RFQ04_JLC3DP_CN",
+        "RFQ05_DOMESTIC_ACOUSTIC"
+      ],
+      "totals": {
+        "line_count": 63,
+        "single_set_theoretical_bom_cny": 6542.18,
+        "order_lines_ex_vat_cny": 7049.28,
+        "added_china_vat_13pct_cny": 73.25,
+        "order_lines_tax_incl_cny": 7122.53,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 7302.53,
+        "per_set_cash_cny": 7302.53,
+        "total_mass_g": 40.168,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -4302.53,
+        "gap_vs_2000_target_cny": 5302.53,
+        "reached_2000_target": false,
+        "eco_incremental_cash_cny": 0.0,
+        "eco_incremental_mass_g": 0.0
+      },
+      "by_engineering_status_cny": {
+        "CONFIRMED": 5663.33,
+        "CANDIDATE": 1410.6,
+        "UNDER_REWORK": 228.6
+      },
+      "by_engineering_status_counts": {
+        "CONFIRMED": 26,
+        "CANDIDATE": 19,
+        "UNDER_REWORK": 18
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 5986.53,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1316.0
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 82.0,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 18.0
+      },
+      "by_category_cny": {
+        "Fab_PCB": 4880.0,
+        "Active_IC": 449.61,
+        "Battery": 355.0,
+        "Fab_PCBA": 237.7,
+        "Logistics": 228.0,
+        "Mechanical": 199.0,
+        "Rework_Val": 180.0,
+        "Fab_FPC": 160.0,
+        "Reserve": 150.0,
+        "Connector": 139.45,
+        "Passive_RF": 128.18,
+        "Dock_Atom": 113.59,
+        "Sensor_Audio": 82.0
+      },
+      "r3_process_meta": {
+        "pcb_profile_id": "R3_HDI_1STEP_BACKUP",
+        "process_tier": "BACKUP_RESEARCH_6L_HDI_1STEP",
+        "pcb_rigid_cny": 4880.0,
+        "fpc_flex_cny": 160.0,
+        "dock_2l_pcb_cny": 20.0,
+        "lead_time_days": "8-14",
+        "valid_for_r3_baseline": false,
+        "applied_ecos": [],
+        "formal_quote_status": "0.0% formal vendor quotes (5/5 RFQs BLOCKED)"
+      }
+    },
+    "IC01-S5-PILOT-QTY5-AMORTIZED": {
+      "scenario_id": "IC01-S5-PILOT-QTY5-AMORTIZED",
+      "name": "IC01-S5: QTY=5 Pilot Batch Per-Set Amortized Cash (Paid 2x6L+1x4L + Selective SMT + Post-RFQ)",
+      "description": "Clearly separated QTY=5 pilot amortization on 63-line R6-R3 (NOT QTY=1 cash!).",
+      "pack_variant": "PACK-142",
+      "build_sets": 5,
+      "price_mode": "catalog_live",
+      "assembly_profile": "JLC_SELECTIVE_CORE_SMT",
+      "assembly_breakdown_cny": {
+        "engineering_fee_cny": 50.0,
+        "stencil_fee_cny": 65.0,
+        "extended_feeder_fee_cny": 120.0,
+        "solder_joint_fee_cny": 13.5,
+        "xray_fee_cny": 0.0,
+        "total_cny": 248.5
+      },
+      "pcb_fpc_profile": "R3_TH_SPLIT_2X6L_1X4L",
+      "applied_candidates": [
+        "CAND-01",
+        "CAND-02",
+        "CAND-03",
+        "CAND-05",
+        "CAND-34",
+        "CAND-07",
+        "CAND-08",
+        "CAND-09",
+        "CAND-11",
+        "CAND-16",
+        "CAND-14",
+        "CAND-15",
+        "CAND-18",
+        "CAND-19",
+        "CAND-12",
+        "CAND-13",
+        "CAND-17"
+      ],
+      "includes_deferred_rework_items": false,
+      "channels_used": [
+        "DIGIKEY_US",
+        "DOMESTIC_FREIGHT",
+        "DOMESTIC_SZ_1688",
+        "JLC_CN",
+        "LCSC_CN",
+        "MOUSER_US",
+        "RESERVE",
+        "RFQ01_GREPOW_DIRECT",
+        "RFQ02_DOMESTIC_CELL",
+        "RFQ04_JLC3DP_CN",
+        "RFQ05_DOMESTIC_ACOUSTIC"
+      ],
+      "totals": {
+        "line_count": 63,
+        "single_set_theoretical_bom_cny": 1227.78,
+        "order_lines_ex_vat_cny": 6690.56,
+        "added_china_vat_13pct_cny": 232.62,
+        "order_lines_tax_incl_cny": 6923.15,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 7103.15,
+        "per_set_cash_cny": 1420.63,
+        "total_mass_g": 40.168,
+        "under_3000_cap": true,
+        "headroom_vs_3000_cny": 1579.37,
+        "gap_vs_2000_target_cny": -579.37,
+        "reached_2000_target": true,
+        "eco_incremental_cash_cny": 0.0,
+        "eco_incremental_mass_g": 0.0
+      },
+      "by_engineering_status_cny": {
+        "CONFIRMED": 2758.44,
+        "CANDIDATE": 3649.35,
+        "UNDER_REWORK": 695.36
+      },
+      "by_engineering_status_counts": {
+        "CONFIRMED": 26,
+        "CANDIDATE": 19,
+        "UNDER_REWORK": 18
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 3116.15,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 3987.0
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 43.9,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 56.1
+      },
+      "by_category_cny": {
+        "Active_IC": 1518.16,
+        "Reserve": 900.0,
+        "Rework_Val": 760.0,
+        "Battery": 696.0,
+        "Mechanical": 645.0,
+        "Fab_PCB": 560.0,
+        "Dock_Atom": 401.77,
+        "Passive_RF": 359.03,
+        "Connector": 355.69,
+        "Sensor_Audio": 336.0,
+        "Fab_PCBA": 248.5,
+        "Logistics": 228.0,
+        "Fab_FPC": 95.0
+      },
+      "r3_process_meta": {
+        "pcb_profile_id": "R3_TH_SPLIT_2X6L_1X4L",
+        "process_tier": "R3_DEFAULT_6L_TH_STD_SPLIT4L",
+        "pcb_rigid_cny": 560.0,
+        "fpc_flex_cny": 95.0,
+        "dock_2l_pcb_cny": 5.0,
+        "lead_time_days": "4-6",
+        "valid_for_r3_baseline": true,
+        "applied_ecos": [],
         "formal_quote_status": "0.0% formal vendor quotes (5/5 RFQs BLOCKED)"
       }
     }
