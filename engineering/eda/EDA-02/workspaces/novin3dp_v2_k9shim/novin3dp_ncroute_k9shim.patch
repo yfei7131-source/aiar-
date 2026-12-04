@@ -1,0 +1,87 @@
+--- upstream/ncroute.py
++++ k9shim/ncroute.py
+@@ -262,24 +262,69 @@
+ 
+ 
+ def clusters(net):
++    # KiCad 9.0.9 SWIG compat shim: CONNECTIVITY_DATA.GetConnectedItems lacks std::vector<KICAD_T> Python binding.
++    # Compute exact connected components of pads + vias + tracks of `net` via geometric copper adjacency.
+     items = list(by_net[net]) + [t for t in tr_by_net[net] if t.GetClass() == 'PCB_VIA']
++    tracks = [t for t in tr_by_net[net] if t.GetClass() != 'PCB_VIA']
+     if len(items) < 2:
+         return []
+-    ids = {}
+-    groups = []
+-    for it in items:
+-        k = it.m_Uuid.AsString()
+-        if k in ids:
+-            continue
+-        g = len(groups)
+-        mem = [it]
+-        ids[k] = g
+-        for o in conn.GetConnectedItems(it):
+-            ok = o.m_Uuid.AsString()
+-            if o.GetNetCode() == it.GetNetCode() and ok not in ids and (o.GetClass() in ('PAD', 'PCB_VIA')):
+-                ids[ok] = g
+-                mem.append(o)
+-        groups.append(mem)
++    n_it = len(items)
++    n_tr = len(tracks)
++    par = list(range(n_it + n_tr))
++    def find(a):
++        while par[a] != a:
++            par[a] = par[par[a]]; a = par[a]
++        return a
++    def union(a, b_):
++        ra, rb = find(a), find(b_)
++        if ra != rb: par[ra] = rb
++    # Track-track endpoint adjacency (same layer, <= 0.02mm)
++    pt_buckets = collections.defaultdict(list)
++    for ti, tr in enumerate(tracks):
++        lay = tr.GetLayer()
++        for q in (tr.GetStart(), tr.GetEnd()):
++            bx, by = int(round(q.x / 20000)), int(round(q.y / 20000))
++            for dx in (-1, 0, 1):
++                for dy in (-1, 0, 1):
++                    for prev_ti in pt_buckets.get((lay, bx + dx, by + dy), ()):
++                        union(n_it + ti, n_it + prev_ti)
++            pt_buckets[(lay, bx, by)].append(ti)
++    # Item (pad/via) to track & item-to-item adjacency
++    for ii, it in enumerate(items):
++        is_via = (it.GetClass() == 'PCB_VIA')
++        if is_via:
++            vx, vy = it.GetPosition().x, it.GetPosition().y
++            vr = it.GetWidth(pcbnew.F_Cu) // 2 + 25000
++            for ti, tr in enumerate(tracks):
++                for q in (tr.GetStart(), tr.GetEnd()):
++                    if abs(q.x - vx) <= vr and abs(q.y - vy) <= vr:
++                        union(ii, n_it + ti); break
++        else:
++            bb = it.GetBoundingBox()
++            bb.Inflate(25000)
++            for ti, tr in enumerate(tracks):
++                if not it.IsOnLayer(tr.GetLayer()):
++                    continue
++                for q in (tr.GetStart(), tr.GetEnd()):
++                    if bb.Contains(q):
++                        union(ii, n_it + ti); break
++    for i in range(n_it):
++        if items[i].GetClass() == 'PCB_VIA':
++            vx, vy = items[i].GetPosition().x, items[i].GetPosition().y
++            vr = items[i].GetWidth(pcbnew.F_Cu) // 2 + 25000
++            for j in range(n_it):
++                if i == j: continue
++                if items[j].GetClass() == 'PAD':
++                    bb = items[j].GetBoundingBox(); bb.Inflate(vr)
++                    if bb.Contains(items[i].GetPosition()):
++                        union(i, j)
++                else:
++                    if math.hypot(items[j].GetPosition().x - vx, items[j].GetPosition().y - vy) <= vr * 2:
++                        union(i, j)
++    gmap = collections.defaultdict(list)
++    for ii, it in enumerate(items):
++        gmap[find(ii)].append(it)
++    groups = list(gmap.values())
+     # merge groups that share members found later
+     out = []
+     for g in groups:

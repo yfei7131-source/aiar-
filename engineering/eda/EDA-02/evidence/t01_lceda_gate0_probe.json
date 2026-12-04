@@ -1,0 +1,82 @@
+{
+  "SYS_FileManager.importProjectByProjectFile": {
+    "rc": 0,
+    "stdout": "{\"ok\":true,\"value\":{\"title\":\"使用工程文件导入工程\",\"remarks\":\"暂不支持提取库的相关配置，如果需求提取库，将会按照默认配置提取\",\"visibility\":\"beta\",\"params\":[{\"name\":\"projectFile\",\"type\":\"File\",\"description\":\"工程文件\",\"required\":true},{\"name\":\"fileType\",\"type\":\"\\\"JLCEDA\\\" | \\\"JLCEDA Pro\\\" | \\\"EasyEDA\\\" | \\\"EasyEDA Pro\\\" | \\\"Allegro\\\" | \\\"OrCAD\\\" | \\\"EAGLE\\\" | \\\"KiCad\\\" | \\\"PADS\\\" | \\\"LTspice\\\"\",\"description\":\"文件类型\",\"required\":false},{\"name\":\"props\",\"type\":\"{ importOption?: ESYS_ImportProjectImportOption; schematicObjectStyle?: ESYS_ImportProjectSchematicObjectStyle; associateFootprint?: boolean; associate3DModel?: boolean; importFootprintNotesLayer?: boolean }\",\"description\":\"导入参数，参考 EDA 前端 **导入** 窗口内的配置项\",\"required\":false},{\"name\":\"saveTo\",\"type\":\"{ operation: \\\"New Project\\\"; newProjectOwnerTeamUuid: string; newProjectOwnerFolderUuid?: string; newProjectName?: string; newProjectFriendlyName?: string; newProjectDescription?: string; newProjectCollaborationMode?: EDMT_ProjectCollaborationMode } | { operation: \\\"Existing Project\\\"; existingProjectUuid: string } | { operation: \\\"Offline Client Local Path\\\"; folderPath: string; fileFormat?: EDMT_ProjectFileFormat }\",\"description\":\"保存到工程参数\\n\\n`Offline Client Local Path` 仅离线客户端可用，该形态在 `folderPath` 下创建客户端本地工程，\\n同名工程已存在时报错不覆盖，该形态需要启用扩展的外部交互权限，如若未启用将始终 `throw Error`\\n\\n该形态支持通过 `fileFormat` 指定落盘格式：`EPRJ2` 为单文件数据库格式，`EPRJ3` 为文件夹 + 多文件格式；\\n省略时默认 `EPRJ3`\",\"required\":false},{\"name\":\"librariesImportSetting\",\"type\":\"{ ownerTeamUuid: string; deviceClassification?: Array<string>; symbolClassification?: Array<string>; footprintClassification?: Array<string>; createDeviceForSingleSymbol?: boolean; updateExistingLibrariesWithTheSameName?: boolean }\",\"description\":\"库导入配置\",\"required\":false}],\"returns\":{\"type\":\"IDMT_BriefProjectItem\",\"description\":\"导入的工程的简略工程属性\\n\\n`Offline Client Local Path` 形态的字段语义（客户端本地工程）：\\n- `uuid` 为客户端本地工程标识（工程文件绝对路径的 SHA-256），可用于打开工程、在客户端工程列表中定位；\\n- `friendlyName` 为本地工程名；\\n- `teamUuid` 填充的是本地用户 UUID（离线客户端无团队概念，语义为工程归属者）；\\n- `folderUuid` 恒为 `undefined`（离线客户端无文件夹概念）\"},\"isAsync\":true},\"logs\":[],\"durationMs\":236}",
+    "stderr": ""
+  },
+  "PCB_Document.importAutoRouteSesFile": {
+    "rc": 0,
+    "stdout": "{\"ok\":true,\"value\":{\"title\":\"导入自动布线文件（SES）\",\"remarks\":\"可以使用 {@link SYS_FileSystem.openReadFileDialog} 读入文件\",\"visibility\":\"beta\",\"params\":[{\"name\":\"autoRouteFile\",\"type\":\"File\",\"description\":\"欲导入的 SES 文件\",\"required\":true}],\"returns\":{\"type\":\"boolean\",\"description\":\"导入操作是否成功\"},\"isAsync\":true},\"logs\":[],\"durationMs\":127}",
+    "stderr": ""
+  },
+  "PCB_Document.save": {
+    "rc": 0,
+    "stdout": "{\"ok\":true,\"value\":{\"title\":\"保存文档\",\"remarks\":\"在 headless / 无头环境下，本接口可能返回 `true` 但实际未真正落盘（如网络 / 上传链路异常），\\n对落盘结果敏感的流程应通过 {@link SYS_FileSystem | 文件系统接口} 二次核验\",\"visibility\":\"public\",\"params\":[],\"returns\":{\"type\":\"boolean\",\"description\":\"保存操作是否成功，保存失败、上传失败等错误均返回 `false`\"},\"example\":\"```javascript\\n// 1. 创建测试 PCB 并打开（保存作用于当前激活的 PCB）\\nconst pcbUuid = await eda.dmt_Pcb.createPcb();\\nawait new Promise(r => setTimeout(r, 1500));\\nawait eda.dmt_EditorControl.openDocument(pcbUuid);\\nawait new Promise(r => setTimeout(r, 1000));\\n\\n// 2. 保存当前 PCB\\nconst saved = await eda.pcb_Document.save();\\nconsole.log('saved:', saved);\\n\\n// 3. 清理测试 PCB\\nawait eda.dmt_Pcb.deletePcb(pcbUuid);\\n```\",\"isAsync\":true},\"logs\":[],\"durationMs\":162}",
+    "stderr": ""
+  },
+  "PCB_Layer.setTheNumberOfCopperLayers": {
+    "rc": 0,
+    "stdout": "{\"ok\":true,\"value\":{\"title\":\"设置铜箔层数\",\"remarks\":\"新建的 PCB 文档默认拥有两层铜箔层\",\"visibility\":\"beta\",\"params\":[{\"name\":\"numberOfLayers\",\"type\":\"2 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 20 | 22 | 24 | 26 | 28 | 30 | 32\",\"description\":\"层数\",\"required\":true}],\"returns\":{\"type\":\"boolean\",\"description\":\"操作是否成功\"},\"example\":\"```javascript\\n// 1. 记录调整前的信号层（铜箔层）数量\\nconst before = (await eda.pcb_Layer.getAllLayers()).filter(l => l.type === 'SIGNAL').length;\\n\\n// 2. 将铜箔层数调整为 4 层，新增 INNER_1（15）、INNER_2（16）两个内层\\nconst setResult = await eda.pcb_Layer.setTheNumberOfCopperLayers(4);\\n\\n// 3. 确认内层已加入图层列表\\nconst afterLayers = await eda.pcb_Layer.getAllLayers();\\nconst after = afterLayers.filter(l => l.type === 'SIGNAL').length;\\nconst inner1 = afterLayers.find(l => l.id === 15);\\n\\n// 4. 恢复为 2 层板，移除空的内层（内层上有图元时无法减少层数）\\nconst restoreResult = await eda.pcb_Layer.setTheNumberOfCopperLayers(2);\\n\\nconsole.log('setResult:', setResult);\\nconsole.log('copperCountBefore:', before, '→ copperCountAfter:', after);\\nconsole.log('inner1Name:', inner1?.name);\\nconsole.log('restoreResult:', restoreResult);\\n```\",\"isAsync\":true},\"logs\":[],\"durationMs\":210}",
+    "stderr": ""
+  },
+  "PCB_Layer.getStackup": {
+    "rc": 0,
+    "stdout": "{\"ok\":true,\"value\":{\"title\":\"读取当前 PCB 的物理叠层与铜厚\",\"remarks\":\"返回层序、铜厚、介质厚度、材料与介电常数等物理参数\\n\\nADD since EDA v4.1.93\",\"visibility\":\"beta\",\"params\":[],\"returns\":{\"type\":\"IPCB_Stackup\",\"description\":\"物理叠层数据\"},\"isAsync\":true},\"logs\":[],\"durationMs\":137}",
+    "stderr": ""
+  },
+  "PCB_PrimitiveVia.create": {
+    "rc": 0,
+    "stdout": "{\"ok\":true,\"value\":{\"title\":\"创建过孔\",\"visibility\":\"public\",\"params\":[{\"name\":\"net\",\"type\":\"string\",\"description\":\"网络名称\",\"required\":true},{\"name\":\"x\",\"type\":\"number\",\"description\":\"坐标 X\",\"required\":true},{\"name\":\"y\",\"type\":\"number\",\"description\":\"坐标 Y\",\"required\":true},{\"name\":\"holeDiameter\",\"type\":\"number\",\"description\":\"孔径\",\"required\":true},{\"name\":\"diameter\",\"type\":\"number\",\"description\":\"外径\",\"required\":true},{\"name\":\"viaType\",\"type\":\"EPCB_PrimitiveViaType\",\"description\":\"过孔类型\",\"required\":false},{\"name\":\"designRuleBlindViaName\",\"type\":\"string | null\",\"description\":\"盲埋孔设计规则项名称，定义过孔的开始层与结束层，`null` 表示非盲埋孔\",\"required\":false},{\"name\":\"solderMaskExpansion\",\"type\":\"IPCB_PrimitiveSolderMaskAndPasteMaskExpansion | null\",\"description\":\"阻焊/助焊扩展，`null` 表示跟随规则\",\"required\":false},{\"name\":\"primitiveLock\",\"type\":\"boolean\",\"description\":\"是否锁定\",\"required\":false}],\"returns\":{\"type\":\"IPCB_PrimitiveVia\",\"description\":\"过孔图元对象\"},\"example\":\"```javascript\\n// 1. 生成随机放置坐标，避免与画布上已有的过孔重合\\nconst x = 2000 + Math.floor(Math.random() * 100000);\\nconst y = 2000 + Math.floor(Math.random() * 100000);\\n\\n// 2. 创建通孔：孔径 20mil、外径 40mil，不挂网络、不锁定（viaType 省略时默认通孔 0）\\nconst via = await eda.pcb_PrimitiveVia.create('', x, y, 20, 40);\\n\\n// 3. 创建类保留现场，不删除图元\\nconsole.log('primitiveId:', via.getState_PrimitiveId());\\nconsole.log('primitiveType:', via.getState_PrimitiveType());\\nconsole.log('net:', via.getState_Net());\\nconsole.log('holeDiameter:', via.getState_HoleDiameter());\\nconsole.log('diameter:', via.getState_Diameter());\\nconsole.log('x:', via.getState_X(), 'y:', via.getState_Y());\\n```\",\"isAsync\":true},\"logs\":[],\"durationMs\":158}",
+    "stderr": ""
+  },
+  "PCB_Drc.checkDetailed": {
+    "rc": 0,
+    "stdout": "{\"ok\":true,\"value\":{\"title\":\"执行 DRC 检查并返回展平明细\",\"remarks\":\"结果可能不完整：存在检查失败的规则时，将以 `INCOMPLETE_RESULT` 错误抛出，不得视为检查通过\\n\\nADD since EDA v4.1.93\",\"visibility\":\"beta\",\"params\":[{\"name\":\"options\",\"type\":\"IPCB_DrcCheckDetailedOptions\",\"description\":\"检查参数\",\"required\":false}],\"returns\":{\"type\":\"IPCB_DrcResult\",\"description\":\"DRC 结果\"},\"isAsync\":true},\"logs\":[],\"durationMs\":133}",
+    "stderr": ""
+  },
+  "PCB_ManufactureData.getGerberFile": {
+    "rc": 0,
+    "stdout": "{\"ok\":true,\"value\":{\"title\":\"获取 PCB 制版文件（Gerber）\",\"remarks\":\"可以使用 {@link SYS_FileSystem.saveFile} 接口将文件导出到本地文件系统\\n\\n默认参数与编辑器「导出 PCB 制版文件」弹窗的 **一键导出** 选项保持一致（单位 `MM`、数字格式 `4:5`、导出板内真实使用的层及钻孔图层等）\",\"visibility\":\"beta\",\"params\":[{\"name\":\"fileName\",\"type\":\"string\",\"description\":\"文件名\",\"required\":false},{\"name\":\"colorSilkscreen\",\"type\":\"boolean\",\"description\":\"是否生成彩色丝印制造文件（嘉立创专用文件）\",\"required\":false},{\"name\":\"unit\",\"type\":\"\\\"mm\\\" | \\\"inch\\\"\",\"description\":\"单位\",\"required\":false},{\"name\":\"digitalFormat\",\"type\":\"{ integerNumber: number; decimalNumber: number }\",\"description\":\"数字格式，默认 `4:5`；使用英制（`ESYS_Unit.INCH`）时建议 `3:6`\",\"required\":false},{\"name\":\"other\",\"type\":\"{ metallicDrillingInformation: boolean; nonMetallicDrillingInformation: boolean; drillTable: boolean; flyingProbeTestingFile: boolean }\",\"description\":\"其它\",\"required\":false},{\"name\":\"layers\",\"type\":\"Array<{ layerId: EPCB_LayerId; isMirror: boolean }>\",\"description\":\"导出层，默认则与编辑器一键导出一致（板内真实使用的层 + 钻孔图层）\",\"required\":false},{\"name\":\"objects\",\"type\":\"Array<\\\"Pad\\\" | \\\"Via\\\" | \\\"Track\\\" | \\\"Text\\\" | \\\"Image\\\" | \\\"Dimension\\\" | \\\"BoardOutline\\\" | \\\"BoardCutout\\\" | \\\"CopperFilled\\\" | \\\"SolidRegion\\\" | \\\"FPCStiffener\\\" | \\\"Line\\\" | \\\"PlaneZone\\\" | \\\"ComponentProperty\\\" | \\\"ComponentSilkscreen\\\" | \\\"TearDrop\\\">\",\"description\":\"导出对象，默认则按照嘉立创生产需求导出\",\"required\":false}],\"returns\":{\"type\":\"File | undefined\",\"description\":\"PCB 制版文件数据\"},\"example\":\"```javascript\\n// 导出默认的 Gerber 文件\\nconst gerberFile = await eda.pcb_ManufactureData.getGerberFile('MyBoard_Gerber');\\nif (gerberFile) {\\n    console.log('Gerber 文件已生成:', gerberFile);\\n}\\n\\n// 导出并保存到本地\\nconst gerberFile = await eda.pcb_ManufactureData.getGerberFile(\\n    'MyBoard_Gerber',\\n    false,\\n    ESYS_Unit.MILLIMETER,\\n    { integerNumber: 4, decimalNumber: 6 }\\n);\\nif (gerberFile) {\\n    await eda.sys_FileSystem.saveFile(gerberFile,'Gerber.zip');\\n}\\n\\n// 自定义导出层和对象\\nconst gerberFile = await eda.pcb_ManufactureData.getGerberFile(\\n    'Custom_Gerber',\\n    false,\\n    ESYS_Unit.INCH,\\n    { integerNumber: 3, decimalNumber: 5 },\\n    { metallicDrillingInformation: true, nonMetallicDrillingInformation: true, drillTable: false, flyingProbeTestingFile: false },\\n    [{ layerId: EPCB_LayerId.TOP, isMirror: false }, { layerId: EPCB_LayerId.BOTTOM, isMirror: false }, { layerId: EPCB_LayerId.BOARD_OUTLINE, isMirror: false }],\\n    ['Pad', 'Via', 'Track', 'BoardOutline']\\n);\\n```\",\"isAsync\":true},\"logs\":[],\"durationMs\":154}",
+    "stderr": ""
+  },
+  "PCB_ManufactureData.getIpcD356AFile": {
+    "rc": 0,
+    "stdout": "{\"ok\":true,\"value\":{\"title\":\"获取 IPC-D-356A 文件\",\"remarks\":\"可以使用 {@link SYS_FileSystem.saveFile} 接口将文件导出到本地文件系统\",\"visibility\":\"beta\",\"params\":[{\"name\":\"fileName\",\"type\":\"string\",\"description\":\"文件名\",\"required\":false}],\"returns\":{\"type\":\"File | undefined\",\"description\":\"IPC-D-356A 文件数据\"},\"example\":\"```javascript\\nconst ipcFile = await eda.pcb_ManufactureData.getIpcD356AFile('IPC_D356A_Test');\\nif (ipcFile) {\\n    await eda.sys_FileSystem.saveFile(ipcFile);\\n}\\n```\",\"isAsync\":true},\"logs\":[],\"durationMs\":139}",
+    "stderr": ""
+  },
+  "PCB_Document_all": {
+    "rc": 0,
+    "stdout": "{\"ok\":true,\"value\":{\"title\":\"PCB & 封装 / 文档操作类\",\"remarks\":\"对设计文档总体进行的操作\",\"visibility\":\"public\",\"methods\":[{\"name\":\"importChanges\",\"comment\":\"从原理图导入变更\",\"visibility\":\"public\"},{\"name\":\"importAutoRouteJsonFile\",\"comment\":\"导入自动布线文件（JSON）\",\"visibility\":\"beta\"},{\"name\":\"importAutoRouteSesFile\",\"comment\":\"导入自动布线文件（SES）\",\"visibility\":\"beta\"},{\"name\":\"importAutoLayoutJsonFile\",\"comment\":\"导入自动布局文件（JSON）\",\"visibility\":\"beta\"},{\"name\":\"save\",\"comment\":\"保存文档\",\"visibility\":\"public\"},{\"name\":\"getCalculatingRatlineStatus\",\"comment\":\"获取当前飞线计算功能状态\",\"visibility\":\"public\"},{\"name\":\"startCalculatingRatline\",\"comment\":\"启动飞线计算功能\",\"visibility\":\"public\"},{\"name\":\"stopCalculatingRatline\",\"comment\":\"停止飞线计算功能\",\"visibility\":\"public\"},{\"name\":\"convertCanvasOriginToDataOrigin\",\"comment\":\"输入画布坐标返回该坐标对应的数据坐标\",\"visibility\":\"public\"},{\"name\":\"convertDataOriginToCanvasOrigin\",\"comment\":\"输入数据坐标返回该坐标对应的画布坐标\",\"visibility\":\"public\"},{\"name\":\"getCanvasOrigin\",\"comment\":\"获取画布原点相对于数据原点的偏移坐标\",\"visibility\":\"public\"},{\"name\":\"setCanvasOrigin\",\"comment\":\"设置画布原点相对于数据原点的偏移坐标\",\"visibility\":\"public\"},{\"name\":\"navigateToCoordinates\",\"comment\":\"定位到画布坐标\",\"visibility\":\"public\"},{\"name\":\"navigateToRegion\",\"comment\":\"定位到画布区域\",\"visibility\":\"beta\"},{\"name\":\"getPrimitiveAtPoint\",\"comment\":\"获取坐标点的图元\",\"visibility\":\"beta\"},{\"name\":\"getPrimitivesInRegion\",\"comment\":\"获取区域内所有图元\",\"visibility\":\"beta\"},{\"name\":\"getRatlines\",\"comment\":\"分页读取飞线\",\"visibility\":\"beta\"},{\"name\":\"zoomToBoardOutline\",\"comment\":\"缩放到板框（适应板框）\",\"visibility\":\"beta\"},{\"name\":\"getCurrentFilterConfiguration\",\"comment\":\"获取当前画布过滤器配置\",\"visibility\":\"beta\"},{\"name\":\"clearRouting\",\"comment\":\"清除布线\",\"visibility\":\"beta\"},{\"name\":\"autoRouting\",\"comment\":\"自动布线\",\"visibility\":\"beta\"},{\"name\":\"autoLayout\",\"comment\":\"自动布局\",\"visibility\":\"beta\"},{\"name\":\"startAutoRouting\",\"comment\":\"以作业模型启动自动布线\",\"visibility\":\"beta\"},{\"name\":\"startAutoLayout\",\"comment\":\"以作业模型启动自动布局\",\"visibility\":\"beta\"},{\"name\":\"getAutoJobStatus\",\"comment\":\"查询自动布线 / 自动布局作业状态\",\"visibility\":\"beta\"},{\"name\":\"cancelAutoJob\",\"comment\":\"取消自动布线 / 自动布局作业\",\"visibility\":\"beta\"},{\"name\":\"getAutoJobLog\",\"comment\":\"获取自动布线 / 自动布局作业日志\",\"visibility\":\"beta\"},{\"name\":\"beginCommandGroup\",\"comment\":\"打开命令组\",\"visibility\":\"beta\"},{\"name\":\"commitCommandGroup\",\"comment\":\"提交命令组\",\"visibility\":\"beta\"},{\"name\":\"rollbackCommandGroup\",\"comment\":\"回滚未提交的命令组\",\"visibility\":\"beta\"},{\"name\":\"undoLastCommandGroup\",\"comment\":\"撤销最近一个命令组\",\"visibility\":\"beta\"},{\"name\":\"redoLastCommandGroup\",\"comment\":\"重做最近一个命令组\",\"visibility\":\"beta\"},{\"name\":\"fanout\",\"comment\":\"批量扇出\",\"visibility\":\"beta\"}],\"callPath\":\"pcb_Document\"},\"logs\":[],\"durationMs\":165}",
+    "stderr": ""
+  },
+  "open": {
+    "rc": 0,
+    "stdout": "{\"ok\":true,\"value\":{\"sessionId\":\"7a8ac9c5-94f5-42fb-a21a-2e4c89b2bfa2\",\"renderId\":2,\"path\":\"\",\"headless\":true},\"logs\":[],\"durationMs\":559}",
+    "stderr": ""
+  },
+  "invoke:getCurrentProjectInfo": {
+    "rc": 0,
+    "stdout": "{\"ok\":true,\"value\":null,\"logs\":[],\"durationMs\":1225}",
+    "stderr": ""
+  },
+  "invoke:getAllTeamsInfo": {
+    "rc": 0,
+    "stdout": "{\"ok\":true,\"value\":[],\"logs\":[],\"durationMs\":150}",
+    "stderr": ""
+  },
+  "invoke:getEnvVersion": {
+    "rc": 0,
+    "stdout": "{\"ok\":true,\"value\":{\"ver\":\"4.1.97\",\"isOnline\":false,\"isHalfOffline\":true,\"isOffline\":false},\"logs\":[],\"durationMs\":25}",
+    "stderr": ""
+  },
+  "invoke:createProject_check_doc": {
+    "rc": 0,
+    "stdout": "{\"ok\":true,\"value\":\"function\",\"logs\":[],\"durationMs\":86}",
+    "stderr": ""
+  },
+  "close": {
+    "rc": 0,
+    "stdout": "{\"ok\":true,\"value\":{\"sessionId\":\"7a8ac9c5-94f5-42fb-a21a-2e4c89b2bfa2\",\"status\":\"closed\",\"headless\":true},\"logs\":[],\"durationMs\":8}",
+    "stderr": ""
+  }
+}
