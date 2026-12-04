@@ -1,8 +1,11 @@
 {
-  "suite": "EDA-03_PatchEngineV3_01QA_AdmissionSuite",
+  "suite": "EDA-03_IC01_PatchEngineV3_01QA_AdmissionSuite",
+  "engine_version": "3.1.0-ic01",
+  "qa_admission_self_signed": false,
+  "requires_independent_01_qa_signoff": true,
   "overall_status": "PASS",
-  "passed_count": 9,
-  "total_count": 9,
+  "passed_count": 13,
+  "total_count": 13,
   "results": [
     {
       "test_id": "T1_CLI_PCB_ALIAS_DRY_RUN",
@@ -58,8 +61,8 @@
       "passed": true,
       "exit_code": 1,
       "failed_gates": [
-        "GATE2_NEW_DRC_ERRORS:0->3",
-        "GATE3_NEW_DRC_WARNINGS:59->60:{'track_dangling': 1}",
+        "GATE2_NEW_DRC_ERRORS:0->3(new_ids=3)",
+        "GATE3_NEW_DRC_WARNINGS:59->60(new_ids=1)",
         "GATE4_UNCONNECTED_REGRESSION:72->73"
       ]
     },
@@ -68,7 +71,7 @@
       "passed": true,
       "exit_code": 1,
       "failed_gates": [
-        "GATE3_NEW_DRC_WARNINGS:59->60:{'track_dangling': 1}"
+        "GATE3_NEW_DRC_WARNINGS:59->60(new_ids=1)"
       ]
     },
     {
@@ -76,6 +79,65 @@
       "passed": true,
       "ripup_code": "RIPUP_WITHOUT_SIGNED_WHITELIST",
       "bbvia_code": "UNAUTHORIZED_BLIND_BURIED_VIA"
+    },
+    {
+      "test_id": "T10_UNCONNECTED_REGRESSION_ROLLED_BACK",
+      "passed": true,
+      "exit_code": 1,
+      "victim_net": "CSA_IN_LB",
+      "drc_before": [
+        0,
+        0,
+        59,
+        72
+      ],
+      "drc_after": [
+        0,
+        0,
+        67,
+        87
+      ],
+      "failed_gates": [
+        "GATE3_NEW_DRC_WARNINGS:59->67(new_ids=8)",
+        "GATE4_UNCONNECTED_REGRESSION:72->87"
+      ]
+    },
+    {
+      "test_id": "T11_FP_MOVE_PADNET_AND_008004_DETECTED",
+      "passed": true,
+      "exit_code": 1,
+      "failed_gates": [
+        "GATE1_NEW_SHORTS:2(new=2)",
+        "GATE2_NEW_DRC_ERRORS:0->9(new_ids=9)",
+        "GATE6_RULES_FOOTPRINTS_OR_KEEPOUTS_CHANGED:fp=True,keepout=False,pro=True,dru=False",
+        "GATE7_NETLIST_PARITY_CHANGED:new_parity=4,pad_ok=False,qa_nl_ok=False",
+        "GATE8_FORBIDDEN_008004_PASSIVE:1"
+      ]
+    },
+    {
+      "test_id": "T12_QA02_CANONICAL_HASH_AND_WHITELIST_GATE",
+      "passed": true,
+      "pcb1_qa02_netlist_sha_exact_match": true,
+      "pcb1_computed_netlist_sha256": "3e478a9e3cc01282dd0c26bb3d659804edc4d2c05ea83f463298d40889b76691",
+      "whitelist_exit_code": 1,
+      "failed_gates": [
+        "GATE5_UNAUTHORIZED_COPPER_MUTATION:mut=0,out_wl=['GND'],locked=[]"
+      ]
+    },
+    {
+      "test_id": "T13_STRICT_SIPI_AND_SCM_PROCESS_GUARDS",
+      "passed": true,
+      "thin_power_failed_gates": [
+        "GATE1_NEW_SHORTS:2(new=2)",
+        "GATE2_NEW_DRC_ERRORS:0->2(new_ids=2)",
+        "GATE8_THIN_POWER_DAISY_CHAIN:1"
+      ],
+      "via_in_pad_failed_gates": [
+        "GATE1_NEW_SHORTS:2(new=2)",
+        "GATE2_NEW_DRC_ERRORS:0->8(new_ids=8)",
+        "GATE8_NEW_VIA_IN_PAD_FORBIDDEN:1",
+        "GATE8_VIA_BELOW_PROCESS_MIN:1"
+      ]
     }
   ]
 }

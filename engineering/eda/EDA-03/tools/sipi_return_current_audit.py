@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """
-ZYD HALO EDA-03 — SI/PI, Return-Path, Current-Carrying & Blocker Map Auditor (`sipi_return_current_audit.py`).
+ZYD HALO EDA-03 (IC01) — SI/PI, Return-Path, Current-Carrying, Via-DFM & Blocker Auditor (`sipi_return_current_audit.py` v3.1.0-ic01).
 
 Enforces the R3 engineering truth principle: "DRC零错误不等于SI/PI通过".
-Audits:
-  1. Stackup & copper pour discipline (rejects blind 6-layer full pours; verifies In1.Cu/In4.Cu GND
-     return reference planes, In3.Cu VSYS power plane, and 6-layer ANT1 RF clearance window).
-  2. Power/Ground anti-daisy-chain & current/IR-drop check (rejects routing GND/VSYS/VBUS_5V via
-     long thin signal traces; computes 1oz outer / 0.5oz inner sheet-resistance IR drop).
-  3. High-speed & RF path check (`USB_DP/USB_DM`, `XTAL_P/XTAL_N`, `RF_50OHM`, `RF_ANT`):
-     connectivity, length matching skew, layer transitions, and GND return via proximity.
-  4. Geometric Blocker Map & Minimal Local Whitelist Extractor for all remaining unconnected ratlines.
+Aligned with `04_ME` (`MECHANICAL_INTERFACE.json` v2.0), `05_SCM` (`pcb_process_matrix_r3.json`, `JLC06081H`),
+and `00_MASTER` R3 active-cutoff 36-component power topology:
+  1. `JLC06081H` stackup & copper pour discipline (`F.Cu/B.Cu` zero blind full pours; `In1.Cu/In4.Cu` GND return planes;
+     `In3.Cu` `VSYS` power plane; `ANT1` 6L RF clearance & `0.35 mm` rail keepout verification).
+  2. Power/Ground anti-daisy-chain & IR-drop check across all R3 power rails (4 battery branches + `DRAIN_*` + `VSYS` +
+     `VBUS_5V` + `GND` + `3V3`/`1V8`; 1 oz outer = `0.50 mOhm/sq`, 0.5 oz inner = `1.00 mOhm/sq`).
+  3. High-speed & RF path check (`USB_DP/USB_DM`, `XTAL_P/XTAL_N`, `RF_50OHM`, `RF_ANT`, `I2C1_SCL/SDA`, `I2S_*`).
+  4. `05_SCM` Via-DFM audit: counts existing vs newly added via-in-pad (SMD overlap) and `<0.10 mm` annular ring vias.
+  5. Geometric Blocker Map & Minimal Local Whitelist Extractor for all remaining unconnected ratlines.
 """
 from __future__ import annotations
 
@@ -18,22 +19,30 @@ import json
 import math
 from collections import Counter, defaultdict
 from pathlib import Path
-from typing import Any, Dict, List, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 import pcbnew
 
 POWER_RAILS_RATED_A = {
-    "GND": 0.60,
-    "VSYS": 0.50,
+    "GND": 0.65,
+    "VSYS": 0.55,
     "VBUS_5V": 0.50,
     "V5_POGO_L": 0.50,
     "VBAT_SW_RB": 0.50,
     "VBAT_SW_RR": 0.50,
     "VBAT_SW_LB": 0.50,
     "VBAT_SW_LR": 0.50,
+    "DRAIN_RB": 0.50,
+    "DRAIN_RR": 0.50,
+    "DRAIN_LB": 0.50,
+    "DRAIN_LR": 0.50,
     "3V3": 0.25,
     "SW_3V3": 0.25,
     "1V8": 0.15,
+    "VCC_CMP_RB": 0.05,
+    "VCC_CMP_RR": 0.05,
+    "VCC_CMP_LB": 0.05,
+    "VCC_CMP_LR": 0.05,
 }
 STRICT_NO_THIN_DAISY_NETS = {"GND", "VSYS", "VBUS_5V", "V5_POGO_L"}
 
@@ -55,11 +64,69 @@ def _point_seg_dist(px: float, py: float, x1: float, y1: float, x2: float, y2: f
     return math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
 
 
+def audit_via_dfm(b: pcbnew.BOARD, min_std_ring_mm: float = 0.10) -> Dict[str, Any]:
+    """Audits every via on `b` for SMD via-in-pad collisions and `<0.10 mm` annular ring (aligned with `05_SCM`)."""
+    smd_boxes = []
+    for fp in b.GetFootprints():
+        ref = fp.GetReference()
+        for pad in fp.Pads():
+            if pad.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
+                continue
+            bb = pad.GetBoundingBox()
+            smd_boxes.append((
+                ref, pad.GetNumber(),
+                pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetTop()),
+                pcbnew.ToMM(bb.GetRight()), pcbnew.ToMM(bb.GetBottom()),
+            ))
+
+    total_vias = 0
+    drill_in_smd = 0
+    ring_touch_smd = 0
+    below_std_ring = 0
+    for item in b.GetTracks():
+        if item.GetClass() != "PCB_VIA":
+            continue
+        total_vias += 1
+        p = item.GetPosition()
+        vx, vy = pcbnew.ToMM(p.x), pcbnew.ToMM(p.y)
+        dia = pcbnew.ToMM(item.GetWidth(pcbnew.F_Cu))
+        drl = pcbnew.ToMM(item.GetDrill())
+        ring = (dia - drl) / 2.0
+        if ring + 1e-6 < min_std_ring_mm:
+            below_std_ring += 1
+        r_drl = drl / 2.0
+        r_pad = dia / 2.0
+        hit_drl = False
+        hit_pad = False
+        for _, _, x1, y1, x2, y2 in smd_boxes:
+            if (x1 - r_drl) <= vx <= (x2 + r_drl) and (y1 - r_drl) <= vy <= (y2 + r_drl):
+                hit_drl = True
+                hit_pad = True
+                break
+            if (x1 - r_pad) <= vx <= (x2 + r_pad) and (y1 - r_pad) <= vy <= (y2 + r_pad):
+                hit_pad = True
+        if hit_drl:
+            drill_in_smd += 1
+        if hit_pad:
+            ring_touch_smd += 1
+
+    return {
+        "total_vias": total_vias,
+        "vias_drill_inside_smd_pad": drill_in_smd,
+        "vias_ring_touching_smd_pad": ring_touch_smd,
+        "vias_below_0p10mm_std_ring": below_std_ring,
+        "via_in_pad_ratio_pct": round(100.0 * drill_in_smd / max(1, total_vias), 1),
+    }
+
+
 def audit_sipi_and_blockers(
     board_key: str,
     base_pcb_path: Path,
     cand_pcb_path: Path,
     cand_drc_json_path: Path,
+    mech_spec_path: Optional[Path] = None,
+    process_manifest: Optional[Path] = None,
+    process_tier: str = "R3_DEFAULT_6L_TH_STD",
 ) -> Dict[str, Any]:
     b0 = pcbnew.LoadBoard(str(base_pcb_path))
     b1 = pcbnew.LoadBoard(str(cand_pcb_path))
@@ -69,7 +136,7 @@ def audit_sipi_and_blockers(
     cand_tracks = Counter(_track_sig(b1, t) for t in b1.GetTracks() if t.GetClass() == "PCB_TRACK")
     added_tracks_counter = cand_tracks - base_tracks
 
-    # 1. Plane & Stackup Discipline Check
+    # 1. Plane & JLC06081H Stackup Discipline Check
     zones_summary = []
     outer_full_pour_violation = False
     ant_keepout_zone_violation = False
@@ -89,7 +156,6 @@ def audit_sipi_and_blockers(
         if lay in ("F.Cu", "B.Cu") and bbox_area > 0.50 * board_area_mm2:
             outer_full_pour_violation = True
         if board_key == "PCB1":
-            # Verify polygon does not intrude deep into ANT1 keepout (x < 5.0 and y < 4.0)
             for px, py in pts:
                 if px < 4.8 and py < 3.8:
                     ant_keepout_zone_violation = True
@@ -117,18 +183,22 @@ def audit_sipi_and_blockers(
     )
 
     # 2. Power / Ground Anti-Daisy-Chain & Current / IR-Drop Audit
-    added_pwr_by_net: Dict[str, Dict[str, Any]] = defaultdict(lambda: {"added_len_mm": 0.0, "min_w_mm": 99.0, "thin_len_mm": 0.0, "est_r_mohm": 0.0})
+    added_pwr_by_net: Dict[str, Dict[str, Any]] = defaultdict(
+        lambda: {"added_len_mm": 0.0, "min_w_mm": 99.0, "thin_len_mm": 0.0, "narrow_lt_0p25_mm": 0.0, "est_r_mohm": 0.0}
+    )
     for (net, lay, w, p1, p2), cnt in added_tracks_counter.items():
         if net not in POWER_RAILS_RATED_A:
             continue
         seg_len = math.hypot(p2[0] - p1[0], p2[1] - p1[1]) * cnt
-        r_sq_mohm = 0.50 if lay in ("F.Cu", "B.Cu") else 1.00  # 1oz outer, 0.5oz inner
+        r_sq_mohm = 0.50 if lay in ("F.Cu", "B.Cu") else 1.00  # JLC06081H: 1oz outer, 0.5oz inner
         seg_r_mohm = r_sq_mohm * (seg_len / max(0.05, w))
         rec = added_pwr_by_net[net]
         rec["added_len_mm"] += seg_len
         rec["min_w_mm"] = min(rec["min_w_mm"], w)
         if w < 0.16:
             rec["thin_len_mm"] += seg_len
+        if w < 0.25:
+            rec["narrow_lt_0p25_mm"] += seg_len
         rec["est_r_mohm"] += seg_r_mohm
 
     thin_daisy_violations = []
@@ -137,6 +207,7 @@ def audit_sipi_and_blockers(
         rec = added_pwr_by_net.get(net)
         added_len = round(rec["added_len_mm"], 3) if rec else 0.0
         thin_len = round(rec["thin_len_mm"], 3) if rec else 0.0
+        narrow_len = round(rec["narrow_lt_0p25_mm"], 3) if rec else 0.0
         min_w = round(rec["min_w_mm"], 3) if (rec and rec["min_w_mm"] < 90) else None
         r_mohm = round(rec["est_r_mohm"], 2) if rec else 0.0
         vdrop_mv = round(r_mohm * rated_i, 2)
@@ -148,6 +219,7 @@ def audit_sipi_and_blockers(
             "plane_layers": sorted(zone_layers_by_net.get(net, set())),
             "added_trace_len_mm": added_len,
             "added_thin_len_lt_0p16_mm": thin_len,
+            "added_narrow_len_lt_0p25_mm": narrow_len,
             "added_min_width_mm": min_w,
             "added_trace_est_r_mohm": r_mohm,
             "added_trace_est_ir_drop_mv": vdrop_mv,
@@ -175,7 +247,7 @@ def audit_sipi_and_blockers(
     pwr_unconn_remaining = {n: unconn_by_net[n] for n in POWER_RAILS_RATED_A if unconn_by_net.get(n, 0) > 0}
     pi_status = "PASS" if (plane_discipline_pass and not thin_daisy_violations and not pwr_unconn_remaining) else "FAIL"
 
-    # 3. High-Speed Differential & RF Return-Path Check
+    # 3. High-Speed Differential, RF & I2C1/I2S Return-Path Check
     def net_geom(net_name: str) -> Dict[str, Any]:
         segs = [t for t in b1.GetTracks() if t.GetClass() == "PCB_TRACK" and t.GetNetname() == net_name]
         vias = [v for v in b1.GetTracks() if v.GetClass() == "PCB_VIA" and v.GetNetname() == net_name]
@@ -203,29 +275,20 @@ def audit_sipi_and_blockers(
                 si_status = "FAIL"
             hs_rf_audit[f"{p_net}/{n_net}"] = {
                 "status": "PASS" if pair_pass else ("BLOCKED_UNCONNECTED" if u_sum > 0 else "FAIL_SKEW_OR_REF"),
-                "p": gp,
-                "n": gn,
-                "skew_mm": skew,
-                "max_allowed_skew_mm": max_skew,
-                "adjacent_gnd_reference_ok": ref_ok,
+                "p": gp, "n": gn, "skew_mm": skew, "max_allowed_skew_mm": max_skew, "adjacent_gnd_reference_ok": ref_ok,
             }
         for rf_n in ("RF_50OHM", "RF_ANT"):
             grf = net_geom(rf_n)
-            # Nearest GND stitching via to RF pads/vias
             rf_pts = [
                 (pcbnew.ToMM(t.GetStart().x), pcbnew.ToMM(t.GetStart().y))
                 for t in b1.GetTracks()
                 if t.GetClass() == "PCB_TRACK" and t.GetNetname() == rf_n
             ]
-            min_gnd_via_dist = None
-            if rf_pts and gnd_via_pts:
-                min_gnd_via_dist = round(min(math.hypot(rx - gx, ry - gy) for rx, ry in rf_pts for gx, gy in gnd_via_pts), 3)
-            rf_pass = (
-                grf["unconnected"] == 0
-                and grf["min_width_mm"] >= 0.12
-                and has_in1_gnd
-                and not ant_keepout_zone_violation
+            min_gnd_via_dist = (
+                round(min(math.hypot(rx - gx, ry - gy) for rx, ry in rf_pts for gx, gy in gnd_via_pts), 3)
+                if (rf_pts and gnd_via_pts) else None
             )
+            rf_pass = (grf["unconnected"] == 0 and grf["min_width_mm"] >= 0.12 and has_in1_gnd and not ant_keepout_zone_violation)
             if not rf_pass:
                 si_status = "FAIL"
             hs_rf_audit[rf_n] = {
@@ -235,28 +298,30 @@ def audit_sipi_and_blockers(
                 "ant_6l_keepout_clean": not ant_keepout_zone_violation,
                 "nearest_gnd_stitch_via_mm": min_gnd_via_dist,
             }
-    else:
-        # PCB2 high-speed / audio digital bus check (I2S_BCLK, I2S_LRCLK, I2S_DIN, I2S_DOUT, I2C_SCL, I2C_SDA)
-        for sig in ("I2S_BCLK", "I2S_LRCLK", "I2S_DIN", "I2S_DOUT", "I2C_SCL", "I2C_SDA"):
+    elif board_key == "PCB2":
+        for sig in ("I2S_BCLK", "I2S_LRCLK", "I2S_DIN", "I2S_DOUT", "I2C_SCL", "I2C_SDA", "I2C1_SCL", "I2C1_SDA"):
+            if not b1.FindNet(sig):
+                continue
             gs = net_geom(sig)
             ok_s = (gs["unconnected"] == 0 and has_in1_gnd and has_in4_gnd)
             if not ok_s:
                 si_status = "FAIL"
             hs_rf_audit[sig] = {"status": "PASS" if ok_s else "BLOCKED_UNCONNECTED", **gs}
 
-    # 4. Geometric Blocker Map & Local Rip-up Whitelist Candidate Extraction (within 0.95mm of unconnected endpoints)
+    # 4. Via-DFM Audit (Base vs Cand) aligned with `05_SCM`
+    via_dfm_base = audit_via_dfm(b0)
+    via_dfm_cand = audit_via_dfm(b1)
+
+    # 5. Geometric Blocker Map & Local Rip-up Whitelist Candidate Extraction
     legacy_track_objs = []
     for t in b0.GetTracks():
         if t.GetClass() == "PCB_TRACK":
             s, e = t.GetStart(), t.GetEnd()
             legacy_track_objs.append({
-                "net": t.GetNetname(),
-                "layer": b0.GetLayerName(t.GetLayer()),
+                "net": t.GetNetname(), "layer": b0.GetLayerName(t.GetLayer()),
                 "width_mm": round(pcbnew.ToMM(t.GetWidth()), 4),
-                "x1": round(pcbnew.ToMM(s.x), 4),
-                "y1": round(pcbnew.ToMM(s.y), 4),
-                "x2": round(pcbnew.ToMM(e.x), 4),
-                "y2": round(pcbnew.ToMM(e.y), 4),
+                "x1": round(pcbnew.ToMM(s.x), 4), "y1": round(pcbnew.ToMM(s.y), 4),
+                "x2": round(pcbnew.ToMM(e.x), 4), "y2": round(pcbnew.ToMM(e.y), 4),
             })
     legacy_via_objs = []
     for v in b0.GetTracks():
@@ -264,8 +329,7 @@ def audit_sipi_and_blockers(
             p = v.GetPosition()
             legacy_via_objs.append({
                 "net": v.GetNetname(),
-                "x": round(pcbnew.ToMM(p.x), 4),
-                "y": round(pcbnew.ToMM(p.y), 4),
+                "x": round(pcbnew.ToMM(p.x), 4), "y": round(pcbnew.ToMM(p.y), 4),
                 "diameter_mm": round(pcbnew.ToMM(v.GetWidth(pcbnew.F_Cu)), 4),
                 "drill_mm": round(pcbnew.ToMM(v.GetDrill()), 4),
             })
@@ -273,7 +337,10 @@ def audit_sipi_and_blockers(
     blocker_entries = []
     blocking_legacy_net_freq: Counter[str] = Counter()
     priority_whitelist_candidates: Dict[Tuple[Any, ...], Dict[str, Any]] = {}
-    PRIORITY_BLOCKED_TARGETS = {"USB_DP", "USB_DM", "XTAL_P", "XTAL_N", "I2C_SCL", "I2C_SDA", "I2S_BCLK", "I2S_LRCLK", "I2S_DIN", "VBUS_5V", "1V8"}
+    PRIORITY_BLOCKED_TARGETS = {
+        "USB_DP", "USB_DM", "XTAL_P", "XTAL_N", "I2C_SCL", "I2C_SDA", "I2C1_SCL", "I2C1_SDA",
+        "I2S_BCLK", "I2S_LRCLK", "I2S_DIN", "I2S_DOUT", "VBUS_5V", "1V8", "3V3",
+    }
 
     for pu in parsed_unconn:
         u_net = pu["net"]
@@ -296,12 +363,10 @@ def audit_sipi_and_blockers(
                 if lv["net"] == u_net:
                     continue
                 dv = math.hypot(px - lv["x"], py - lv["y"])
-                # For 0.20mm drill + 0.20mm min_hole_clearance + 0.35mm new via = 0.475mm center-to-center wall!
                 if dv <= 0.95:
                     near_vias.append({**lv, "dist_mm": round(dv, 3)})
                     blocking_legacy_net_freq[lv["net"]] += 1
 
-        # Keep top closest 5 tracks & 5 vias per unconnected ratline for concise traceability
         near_tracks.sort(key=lambda x: x["dist_mm"])
         near_vias.sort(key=lambda x: x["dist_mm"])
         root_cause = (
@@ -321,19 +386,16 @@ def audit_sipi_and_blockers(
     whitelist_proposal = []
     for _, val in sorted(priority_whitelist_candidates.items(), key=lambda kv: (kv[1]["min_dist_mm"], kv[1]["net"])):
         whitelist_proposal.append({
-            "net": val["net"],
-            "layer": val["layer"],
-            "width_mm": val["width_mm"],
-            "x1": val["x1"],
-            "y1": val["y1"],
-            "x2": val["x2"],
-            "y2": val["y2"],
+            "net": val["net"], "layer": val["layer"], "width_mm": val["width_mm"],
+            "x1": val["x1"], "y1": val["y1"], "x2": val["x2"], "y2": val["y2"],
             "min_dist_to_blocked_pad_mm": val["min_dist_mm"],
             "unlocks_priority_nets": sorted(val["blocks_targets"]),
         })
 
     return {
         "board": board_key,
+        "stackup_reference": "JLC06081H (Sig1-GND2-Sig3-PWR4-GND5-Sig6)",
+        "process_tier": process_tier,
         "drc_zero_errors_is_not_sipi_pass": True,
         "overall_sipi_status": "PASS" if (pi_status == "PASS" and si_status == "PASS") else "FAIL_OPEN_BLOCKERS",
         "plane_and_stackup_audit": {
@@ -354,6 +416,11 @@ def audit_sipi_and_blockers(
         "high_speed_and_rf_audit": {
             "status": si_status,
             "signals": hs_rf_audit,
+        },
+        "via_dfm_audit": {
+            "base": via_dfm_base,
+            "candidate": via_dfm_cand,
+            "added_vias_in_smd_pad": max(0, via_dfm_cand["vias_drill_inside_smd_pad"] - via_dfm_base["vias_drill_inside_smd_pad"]),
         },
         "blocker_summary": {
             "total_unconnected_remaining": len(parsed_unconn),
