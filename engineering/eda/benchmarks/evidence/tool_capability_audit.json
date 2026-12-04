@@ -1,0 +1,68 @@
+{
+  "audit_date": "2026-12-04",
+  "host_os": "Windows 11 + WSL2 Ubuntu-24.04",
+  "policy": "Empirical local probes only; no remote browser; no unverified format conversion; no infinite version thrashing.",
+  "tools_audited": [
+    {
+      "tool": "KiCad 9.0.9 (WSL Ubuntu-24.04 Native)",
+      "binaries": ["/usr/bin/kicad-cli", "/usr/bin/python3 (pcbnew 9.0.9)"],
+      "control_status": "FULL_HEADLESS_OPERATIONAL",
+      "human_interventions_required": 0,
+      "capabilities": {
+        "api_cli": "PASS (pcbnew 9.0.9 + kicad-cli 9.0.9)",
+        "schematic_edit_and_erc": "PASS (S-expr edit + native kicad-cli sch erc rc=0)",
+        "placement_edit": "PASS (footprint SetPosition/SetOrientationDegrees/Flip)",
+        "routing_tracks_and_vias": "PASS (6-layer PCB_TRACK + POFV PCB_VIA)",
+        "copper_zones_pour_fill": "PASS (ZONE + ZONE_FILLER.Fill() native polygon refill)",
+        "dsn_ses_interchange": "PASS (ExportSpecctraDSN & ImportSpecctraSES verified)",
+        "save_and_reload": "PASS (saves native KiCad 9 format version 20241229)",
+        "native_drc_and_gerber": "PASS (kicad-cli pcb drc rc=0; 11 Gerbers exported rc=0)",
+        "cross_version_compatibility": "PASS (KiCad 9.0.9 rc=0 AND KiCad 10.0.7 rc=0)"
+      },
+      "recommended_role": "PRIMARY_EXECUTION_ENGINE"
+    },
+    {
+      "tool": "KiCad 10.0.7 (Windows Native)",
+      "binaries": [
+        "D:\\AI-AR眼镜\\codex-tools\\kicad-10.0.7\\bin\\kicad-cli.exe",
+        "D:\\AI-AR眼镜\\codex-tools\\kicad-10.0.7\\bin\\python.exe (pcbnew 10.0.7)"
+      ],
+      "control_status": "HEADLESS_OPERATIONAL_READ_ONLY_COMPAT_RISK_ON_WRITE",
+      "human_interventions_required": 0,
+      "capabilities": {
+        "api_cli": "PASS (pcbnew 10.0.7 + kicad-cli 10.0.7)",
+        "read_kicad9_boards": "PASS (kicad-cli pcb drc on KiCad 9 file rc=0)",
+        "save_kicad9_compatibility": "FAIL_COMPAT_UPGRADE (SaveBoard forces header version 20260206; KiCad 9.0.9 fails to load with rc=3!)"
+      },
+      "recommended_role": "AUXILIARY_READONLY_CROSS_VERIFIER_ONLY (NEVER SAVE BASELINE PCBs)"
+    },
+    {
+      "tool": "嘉立创EDA专业版 (LCEDA-Pro v41.2.1) + easyeda-agent (v1.17.0 / v1.20.0)",
+      "binaries": [
+        "D:\\lceda-pro\\lceda-pro.exe (v41.2.1-jlc-sa-win-x64.6)",
+        "D:\\AI-AR眼镜\\产品设计\\AI眼镜\\PCB设计agent或skiil\\easyeda_windows_amd64.exe (v1.17.0)",
+        "C:\\Users\\Admin（无密码）\\.local\\bin\\easyeda.exe (v1.20.0)"
+      ],
+      "control_status": "LIVE_EDITOR_BLOCKED_NO_CONNECTOR_WINDOW",
+      "human_interventions_required": "Mandatory manual GUI login + .eext sideload + '允许外部交互' toggle + interactive popup recovery",
+      "empirical_blocker_evidence": {
+        "daemon_start": "PASS on 127.0.0.1:60832",
+        "health_connector_check": "FAIL: '没有 EasyEDA 窗口连上 daemon' (windows: [])",
+        "live_action_catalog": "202 typed actions (90 pcb, 45 schematic); 100% of PCB/SCH write actions require needsWindow=true",
+        "lceda_pro_connector_installed": false,
+        "offline_solver_scope": "easyeda pcb route solve runs headless, BUT strictly 2-layer TOP/BOTTOM single-layer zero-via (drops 386/1271 inner-layer tracks on PCB1, cannot represent 6L HDI In1..In4, persists 0 copper to PCB without live window)"
+      },
+      "conversion_gate": {
+        "status": "GATED_OFF_FORBIDDEN_AS_BASELINE",
+        "reasons": [
+          "No typed kicad import or export action in easyeda-agent v1.20.0 action catalog",
+          "Raw SDK eda.sys_FileManager.importProjectByProjectFile is @beta and empirically known (project-import.md / issue #203) to return undefined with zero effect on Windows desktop LCEDA-Pro",
+          "No KiCad .kicad_pcb/.kicad_dru export API (only native .epro2 export)",
+          "easyeda pcb export-dsn explicitly drops keep-out regions",
+          "LCEDA-Pro does not resolve the 6-layer HDI bottleneck compared to native KiCad 9.0.9 headless execution"
+        ]
+      },
+      "recommended_role": "AUXILIARY_REFERENCE_ONLY (Skill discipline & offline single-layer check reference; NOT for ZYD HALO 6L KiCad baseline mutation)"
+    }
+  ]
+}
