@@ -1,0 +1,96 @@
+{
+  "metadata": {
+    "profile_version": "2026-12-04-scm02-ic01-r3-v2",
+    "inherits_from": "sourcing/data/mfg_profiles.json (commit 0bb61a0365580cce815f883fd13f7c383b189379)",
+    "currency": "CNY",
+    "policy": "R3/IC01 defaults to 6L Standard Through-Hole paid pricing (NO free POFV or 0-CNY coupon assumptions; historical 266.78 / 263.28 / Master 2,766.62 nominal headroom formally invalidated)."
+  },
+  "assembly_profiles_ic01": {
+    "IC01_JLC_ECON_1SIDE_AUDITED": {
+      "label": "IC01 Audited JLC Econ 1-Side SMT (16 Base + 3 New R6-R3 PCB2 F.Cu Extended MPNs @ ¥20) + Fine 0.08mm B.Cu Stencil",
+      "engineering_fee_cny": 50.0,
+      "stencil_fee_cny": 55.0,
+      "extended_part_fee_per_mpn_cny": 20.0,
+      "assumed_extended_mpns": 19,
+      "solder_joints": 384,
+      "joint_fee_cny": 0.015,
+      "xray_fee_cny": 0.0,
+      "override_total_cny": null,
+      "yield_risk": "MEDIUM (Accounts for +3 new JLC Extended MPNs on PCB2 F.Cu: RB521CM-30T2R, 1.0k 0201, 330R 0201; MMDT3946V-TP & MCP6566T-E/LT not on LCSC -> DIY/consigned; 18 added B.Cu parts on PCB1 require microscope reflow)"
+    },
+    "IC01_JLC_STD_2SIDE_FULL": {
+      "label": "IC01 JLC Standard Full 2-Side SMT (24 Base + 5 New R6-R3 Extended MPNs) + 2 Stencils + BGA X-Ray",
+      "engineering_fee_cny": 300.0,
+      "stencil_fee_cny": 120.0,
+      "extended_part_fee_per_mpn_cny": 10.0,
+      "assumed_extended_mpns": 29,
+      "solder_joints": 752,
+      "joint_fee_cny": 0.015,
+      "xray_fee_cny": 40.0,
+      "override_total_cny": null,
+      "yield_risk": "LOW-MEDIUM (Highest turnkey yield for 36 added parts; MCP6566T-E/LT & MMDT3946V-TP still require global/consigned sourcing since not on LCSC)"
+    }
+  },
+  "pcb_fpc_profiles_r3": {
+    "HIST_INVALID_150_PROMO": {
+      "label": "Historical R6-R2 / Master R6-R3 Nominal (INVALIDATED: assumed ¥150 free 6L POFV 3-board panel)",
+      "pcb_rigid_cny": 150.0,
+      "fpc_flex_cny": 120.0,
+      "dock_2l_pcb_cny": 20.0,
+      "process_tier": "INVALID_FREE_ASSUMPTION",
+      "lead_time_days": "4-6",
+      "price_type": "ENGINEERING_ESTIMATE",
+      "valid_for_r3_baseline": false
+    },
+    "R3_TH_PAID_PANEL3": {
+      "label": "R3 Default: 6L 0.8mm ENIG Standard Through-Hole (Declared 3-Design Stamp-Hole Panel, Paid) + 5-Piece FPC (incl. ME-02 L_QR_FPC_8P)",
+      "pcb_rigid_cny": 620.0,
+      "fpc_flex_cny": 135.0,
+      "dock_2l_pcb_cny": 15.0,
+      "process_tier": "R3_DEFAULT_6L_TH_STD",
+      "lead_time_days": "4-6",
+      "price_type": "ACTUAL_PUBLIC",
+      "valid_for_r3_baseline": true
+    },
+    "R3_TH_SPLIT_2X6L_1X4L": {
+      "label": "R3 Recommended Cost-Down: PCB1+PCB2 6L 0.8mm ENIG Through-Hole (2-Design Panel ¥500) + PCB3 4L 0.8mm ENIG w/ USB-C U-Slot (¥60) + 5-Piece FPC (¥95)",
+      "pcb_rigid_cny": 560.0,
+      "fpc_flex_cny": 95.0,
+      "dock_2l_pcb_cny": 5.0,
+      "process_tier": "R3_DEFAULT_6L_TH_STD_SPLIT4L",
+      "lead_time_days": "4-6",
+      "price_type": "ACTUAL_PUBLIC",
+      "valid_for_r3_baseline": true
+    },
+    "R3_POFV_PAID_PANEL3": {
+      "label": "R3 Conditional Option: 6L 0.8mm ENIG Mechanical Through-Hole + Paid POFV (JLCPCB Declared 3-Design Panel ¥680) + 5-Piece FPC (¥135)",
+      "pcb_rigid_cny": 680.0,
+      "fpc_flex_cny": 135.0,
+      "dock_2l_pcb_cny": 15.0,
+      "process_tier": "CONDITIONAL_6L_TH_PAID_POFV",
+      "lead_time_days": "5-7",
+      "price_type": "ACTUAL_PUBLIC",
+      "valid_for_r3_baseline": true
+    },
+    "R3_TH_3_SEPARATE_ORDERS": {
+      "label": "Conservative Zero-Panel Risk: 3 Separate Paid 6L 0.8mm ENIG Orders (3x¥380=¥1,140) + 5-Piece RA FPC (¥160)",
+      "pcb_rigid_cny": 1140.0,
+      "fpc_flex_cny": 160.0,
+      "dock_2l_pcb_cny": 20.0,
+      "process_tier": "R3_DEFAULT_6L_TH_STD_SEPARATE",
+      "lead_time_days": "4-6",
+      "price_type": "ACTUAL_PUBLIC",
+      "valid_for_r3_baseline": true
+    },
+    "R3_HDI_1STEP_BACKUP": {
+      "label": "Backup Research ONLY (DISQUALIFIED FOR R3 DEFAULT): 6L 1+4+1 Laser Blind/Buried HDI (PCB1+2 ¥4,800 + PCB3 4L ¥80) + 5-Piece FPC (¥160)",
+      "pcb_rigid_cny": 4880.0,
+      "fpc_flex_cny": 160.0,
+      "dock_2l_pcb_cny": 20.0,
+      "process_tier": "BACKUP_RESEARCH_6L_HDI_1STEP",
+      "lead_time_days": "8-14",
+      "price_type": "ENGINEERING_ESTIMATE",
+      "valid_for_r3_baseline": false
+    }
+  }
+}
