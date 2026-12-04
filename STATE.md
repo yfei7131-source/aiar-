@@ -1,16 +1,16 @@
 # ZYD HALO — 研发进度快照
 
 日期：2026-12-04
-状态：INT-02 / CR01-R5-R4 LOCAL NATIVE EXECUTION COMPLETE / TOOLCHAIN-GATE-01 LOCAL CAPABILITY ACCEPTED / BROWSER UNVERIFIED / RECTIFICATION REQUIRED / NOT FROZEN / NOT FOR FAB
+状态：INT-02 / CR01-R5-R5 RECEIVED / LOCAL NATIVE VALIDATION PENDING / TOOLCHAIN-GATE-01 LOCAL CAPABILITY ACCEPTED / BROWSER UNVERIFIED / RECTIFICATION REQUIRED / NOT FROZEN / NOT FOR FAB
 
 本文件是管理进度快照，不是正式工程基线。依据负责人已确认的七项产品方向及会话内独立审核记录更新。负责人已明确批准在现有公开仓库同步原始工程和验证结果，不再限制为管理资料；仅在实际二进制提交及核验后标记已上传。
 
 ## 阶段状态
 - INT-00：完成。
 - INT-01：条件收口，原始工程门禁继承。
-- INT-02：七项产品方向已确认（7/7），CR01 至 CR01-R5-R4 已进行独立会话审核；R5-R4为最新候选，已完成本地原生执行及独立审核，不通过冻结验收。
+- INT-02：七项产品方向已确认（7/7），CR01 至 CR01-R5-R4 已进行独立会话审核；R5-R4为最近完成独立审核版本；R5-R5已交付并预审，待本地原生验证，不通过冻结验收。
 - 当前优先候选：统一硬件平台研究（U4）；U1 保留备选，均未冻结。
-- 当前步骤：TOOLCHAIN-GATE-01 本地原生工具能力验收通过（ngspice、KiCad、FreeCAD），浏览器未验证；真实工程设计仍未通过。R5-R3本地14/14输出检查完成；R5-R4本地20/20原生输出检查通过，联合求解本地跳过；R5-R5定向整改任务已下发，R5-R4两个原始ZIP完整同步至仓库，待Gemini执行，详见 research/INT-02/CR01-R5-R5/TASK.md。暂停全量重复研究。
+- 当前步骤：TOOLCHAIN-GATE-01 本地原生工具能力验收通过（ngspice、KiCad、FreeCAD），浏览器未验证；真实工程设计仍未通过。R5-R3本地14/14输出检查完成；R5-R4本地20/20原生输出检查通过，联合求解本地跳过；R5-R5已交付并预审，原始ZIP已同步，待本地增量原生验证，详见 research/INT-02/CR01-R5-R5/TASK.md。暂停全量重复研究。
 - INT-03及后续EVT、DVT/PVT：未放行。
 - 管理阶段收口比例：2/11（18.2%，含条件收口）；非实际产品完成率。
 
@@ -83,3 +83,6 @@ CR01-R5-R4-LOCAL哈希由本次结果ZIP计算；CR01-R5-R4哈希沿用已校验
 
 ## R5-R4 原始工程完整同步（最新）
 两份原始ZIP按原文件名提交至 `research/INT-02/CR01-R5-R4/`，保留原始字节；原始工程68,279 bytes，结果包561,481 bytes。两份本地CRC、SHA-256及Git blob哈希均一致。归档索引binary_uploaded更新为true。R5-R5输入文件传输阻塞解除，实际工程执行及验收仍待完成，研发状态不变。此前管理记录中的未上传说明为当时的历史状态。
+
+## CR01-R5-R5 交付预审（最新）
+42份文件、41/41清单校验通过，两份R5-R4继承输入哈希一致。原始ZIP完整提交至 research/INT-02/CR01-R5-R5/ZYD_HALO_INT-02-CR01-R5-R5_Targeted_Closure_Package(1).zip。三板167走线/122过孔保留，5处封装及5段走线实际修改，原生DRC待验证。四份回归网表仅路径改变；TB5行为稳压器缺输入电流反馈，新电源BOM未同步PCB/结构，不能宣称真实供电通过。D08及13/7/10/6/2门禁阶段分配仅提案，拟A0冻结前7项仍未闭环，另需T01/T02证据。A0现金估算2688.02元，5组RFQ未闭环，2000元优化目标不变。下一步本地增量验证，CAD旧名义几何不复跑。38门禁原状态、最近评分80/100、管理18.2%不变。详见 research/INT-02/CR01-R5-R5/PRE_REVIEW.md。
