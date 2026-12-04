@@ -1,0 +1,127 @@
+#include "halo/core/fw_app.h"
+#include <string.h>
+
+static void task_poll_battery_and_thermal(void *ctx, uint64_t now_ms) {
+    halo_fw_app_t *app = (halo_fw_app_t *)ctx;
+    (void)halo_bat_poll(&app->bat, app->hal, &app->board_cfg);
+    (void)halo_pwr_poll_thermal(&app->pwr, app->hal, &app->bat, &app->board_cfg);
+
+    /* Safety faults preempt normal work via HIGH-priority queue events. */
+    if (app->bat.wet_cutoff_left || app->bat.wet_cutoff_right) {
+        halo_event_t ev = { HALO_EV_WET_FAULT, HALO_EV_PRIO_HIGH, now_ms, 0u, 0u };
+        (void)halo_evq_push(&app->evq, &ev);
+        halo_proto_revoke_consent_and_media(&app->proto, app->hal, &app->pwr);
+    } else if ((app->fsm.fault_mask & (HALO_FAULT_WET_LEFT | HALO_FAULT_WET_RIGHT)) != 0u) {
+        halo_event_t ev = { HALO_EV_FAULT_CLEARED, HALO_EV_PRIO_HIGH, now_ms,
+                            HALO_FAULT_WET_LEFT | HALO_FAULT_WET_RIGHT, 0u };
+        (void)halo_evq_push(&app->evq, &ev);
+    }
+
+    if (app->bat.any_hw_prot_tripped) {
+        halo_event_t ev = { HALO_EV_HW_PROT_FAULT, HALO_EV_PRIO_HIGH, now_ms, 0u, 0u };
+        (void)halo_evq_push(&app->evq, &ev);
+        halo_proto_revoke_consent_and_media(&app->proto, app->hal, &app->pwr);
+    } else if ((app->fsm.fault_mask & HALO_FAULT_HW_BAT_PROT) != 0u) {
+        halo_event_t ev = { HALO_EV_FAULT_CLEARED, HALO_EV_PRIO_HIGH, now_ms, HALO_FAULT_HW_BAT_PROT, 0u };
+        (void)halo_evq_push(&app->evq, &ev);
+    }
+
+    if (app->pwr.thermal_state == HALO_THERM_SHUTDOWN) {
+        halo_event_t ev = { HALO_EV_THERMAL_SHUTDOWN, HALO_EV_PRIO_HIGH, now_ms, 0u, 0u };
+        (void)halo_evq_push(&app->evq, &ev);
+        halo_proto_revoke_consent_and_media(&app->proto, app->hal, &app->pwr);
+    } else if ((app->fsm.fault_mask & HALO_FAULT_THERMAL_SHUTDOWN) != 0u) {
+        halo_event_t ev = { HALO_EV_FAULT_CLEARED, HALO_EV_PRIO_HIGH, now_ms, HALO_FAULT_THERMAL_SHUTDOWN, 0u };
+        (void)halo_evq_push(&app->evq, &ev);
+    }
+
+    if (app->bat.low_battery_latched && app->fsm.state != HALO_STATE_LOW_BATTERY && app->fsm.state != HALO_STATE_FAULT) {
+        halo_event_t ev = { HALO_EV_LOW_BATTERY, HALO_EV_PRIO_HIGH, now_ms, app->bat.vsys_mv, app->bat.aggregate_soc_pct };
+        (void)halo_evq_push(&app->evq, &ev);
+        halo_proto_revoke_consent_and_media(&app->proto, app->hal, &app->pwr);
+    } else if (!app->bat.low_battery_latched && app->fsm.state == HALO_STATE_LOW_BATTERY) {
+        halo_event_t ev = { HALO_EV_BATTERY_RECOVERED, HALO_EV_PRIO_NORMAL, now_ms, app->bat.vsys_mv, app->bat.aggregate_soc_pct };
+        (void)halo_evq_push(&app->evq, &ev);
+    }
+}
+
+static void task_protocol_housekeeping(void *ctx, uint64_t now_ms) {
+    halo_fw_app_t *app = (halo_fw_app_t *)ctx;
+    halo_proto_tick(&app->proto, app->hal, &app->pwr, now_ms);
+}
+
+halo_status_t halo_fw_app_init(halo_fw_app_t *app, const halo_board_config_t *cfg,
+                               const halo_hal_t *hal, const char *device_id,
+                               const char *shared_secret) {
+    if (!app || !cfg || !hal || !hal->time.now_ms) return HALO_ERR_INVALID_ARG;
+    memset(app, 0, sizeof(*app));
+    app->board_cfg = *cfg;
+    app->hal = hal;
+
+    uint64_t now_ms = hal->time.now_ms(hal->time.ctx);
+    halo_evq_init(&app->evq);
+    halo_sched_init(&app->sched, 5000u, now_ms);
+    halo_bat_init(&app->bat, &app->board_cfg);
+    halo_pwr_init(&app->pwr);
+    halo_fsm_init(&app->fsm, now_ms);
+    halo_proto_init(&app->proto, device_id, shared_secret);
+
+    (void)halo_sched_register(&app->sched, "bat_therm_poll", task_poll_battery_and_thermal, app, 100u, now_ms);
+    (void)halo_sched_register(&app->sched, "proto_housekeep", task_protocol_housekeeping, app, 250u, now_ms);
+
+    /* Initial sensor sample before leaving BOOT. */
+    task_poll_battery_and_thermal(app, now_ms);
+    halo_event_t boot_done = { HALO_EV_BOOT_COMPLETE, HALO_EV_PRIO_NORMAL, now_ms, 0u, 0u };
+    (void)halo_evq_push(&app->evq, &boot_done);
+
+    app->initialized = true;
+    halo_fw_app_step(app);
+    return HALO_OK;
+}
+
+void halo_fw_app_step(halo_fw_app_t *app) {
+    if (!app || !app->initialized) return;
+    uint64_t now_ms = app->hal->time.now_ms(app->hal->time.ctx);
+    (void)halo_sched_tick(&app->sched, now_ms);
+
+    halo_event_t ev;
+    while (halo_evq_pop(&app->evq, &ev)) {
+        if (ev.type == HALO_EV_BUTTON_HOLD_3S_PAIRING) {
+            halo_proto_open_pairing_window(&app->proto, ev.timestamp_ms, 30000u);
+        } else if (ev.type == HALO_EV_BUTTON_HOLD_1S_REVOKE) {
+            halo_proto_revoke_consent_and_media(&app->proto, app->hal, &app->pwr);
+        } else if (ev.type == HALO_EV_BLE_DISCONNECTED) {
+            halo_proto_on_disconnect(&app->proto, app->hal, &app->fsm, &app->pwr, ev.timestamp_ms);
+        } else {
+            halo_fsm_handle_event(&app->fsm, &ev);
+        }
+    }
+}
+
+void halo_fw_app_button_action(halo_fw_app_t *app, halo_event_type_t btn_ev) {
+    if (!app || !app->initialized) return;
+    uint64_t now_ms = app->hal->time.now_ms(app->hal->time.ctx);
+    halo_event_t ev = { btn_ev, HALO_EV_PRIO_HIGH, now_ms, 0u, 0u };
+    (void)halo_evq_push(&app->evq, &ev);
+    halo_fw_app_step(app);
+}
+
+void halo_fw_app_on_ble_disconnect(halo_fw_app_t *app) {
+    if (!app || !app->initialized) return;
+    uint64_t now_ms = app->hal->time.now_ms(app->hal->time.ctx);
+    halo_event_t ev = { HALO_EV_BLE_DISCONNECTED, HALO_EV_PRIO_HIGH, now_ms, 0u, 0u };
+    (void)halo_evq_push(&app->evq, &ev);
+    halo_fw_app_step(app);
+}
+
+size_t halo_fw_app_handle_protocol(halo_fw_app_t *app, const char *req_json, size_t req_len,
+                                   char *resp_json, size_t resp_cap) {
+    if (!app || !app->initialized) return 0u;
+    /* Refresh telemetry before answering any protocol request. */
+    uint64_t now_ms = app->hal->time.now_ms(app->hal->time.ctx);
+    task_poll_battery_and_thermal(app, now_ms);
+    halo_fw_app_step(app);
+    return halo_proto_handle_json(&app->proto, &app->board_cfg, app->hal,
+                                  &app->fsm, &app->bat, &app->pwr,
+                                  req_json, req_len, resp_json, resp_cap);
+}

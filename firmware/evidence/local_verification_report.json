@@ -1,0 +1,181 @@
+{
+  "timestamp_utc": "2026-12-04T08:10:03Z",
+  "host_os": "Windows 11",
+  "python_version": "3.14.6",
+  "toolchain": {
+    "mode": "wsl",
+    "distro": "Ubuntu-24.04",
+    "cc": "wsl:gcc",
+    "version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "hardware_status": "NOT_FROZEN_HOST_MOCK_ONLY_NO_REAL_BOARD_CLAIMED",
+  "steps": {
+    "c11_build": {
+      "exit_code": 0,
+      "stdout": "rm -rf build\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/bsp/bsp_profiles.c -o build/src/bsp/bsp_profiles.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/sha256_hmac.c -o build/src/core/sha256_hmac.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/event_queue.c -o build/src/core/event_queue.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/scheduler.c -o build/src/core/scheduler.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/battery_mgr.c -o build/src/core/battery_mgr.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/power_mgr.c -o build/src/core/power_mgr.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/state_machine.c -o build/src/core/state_machine.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/protocol_engine.c -o build/src/core/protocol_engine.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/fw_app.c -o build/src/core/fw_app.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/drivers/mock/hal_mock.c -o build/src/drivers/mock/hal_mock.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/drivers/esp32s3_stub/esp32s3_hal_adapter.c -o build/src/drivers/esp32s3_stub/esp32s3_hal_adapter.o\nar rcs build/libzyd_halo_fw_core.a build/src/bsp/bsp_profiles.o build/src/core/sha256_hmac.o build/src/core/event_queue.o build/src/core/scheduler.o build/src/core/battery_mgr.o build/src/core/power_mgr.o build/src/core/state_machine.o build/src/core/protocol_engine.o build/src/core/fw_app.o build/src/drivers/mock/hal_mock.o build/src/drivers/esp32s3_stub/esp32s3_hal_adapter.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude tests/test_fw_core.c build/libzyd_halo_fw_core.a -o build/zyd_halo_host_tests\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude src/app/main_sim_cli.c build/libzyd_halo_fw_core.a -o build/zyd_halo_fw_sim",
+      "stderr": "wsl: 检测到 localhost 代理配置，但未镜像到 WSL。NAT 模式下的 WSL 不支持 localhost 代理。"
+    },
+    "c11_host_and_fault_injection_tests": {
+      "exit_code": 0,
+      "stdout": "[PASS] test_sha256_and_hmac_kat\n[PASS] test_bsp_unfrozen_profiles_and_esp32_guard\n[PASS] test_event_queue_priority_and_bounds\n[PASS] test_scheduler_and_watchdog\n[PASS] test_fsm_lifecycle_and_fault_latch\n[PASS] test_4battery_hotswap_and_3p20v_hysteresis\n[PASS] test_thermal_governor_and_a1_power_gating\n[PASS] test_fault_injection_hw_prot_wet_i2c_and_ble_drop\nALL C11 FIRMWARE CORE & FAULT INJECTION TESTS PASSED (8/8)",
+      "stderr": "wsl: 检测到 localhost 代理配置，但未镜像到 WSL。NAT 模式下的 WSL 不支持 localhost 代理。"
+    },
+    "c11_shared_protocol_vectors": {
+      "exit_code": 0,
+      "result": {
+        "suite": "c11_firmware_core_shared_protocol_vectors",
+        "status": "PASS",
+        "vectors_passed": 12,
+        "vectors_total": 12,
+        "vectors": [
+          {
+            "vector_id": "TV-01-HELLO-COMPAT",
+            "category": "discovery_negotiation",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-02-HELLO-MAJOR-MISMATCH",
+            "category": "upgrade_compatibility",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-03-UNAUTH-REJECTED",
+            "category": "authentication",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-04-AUTH-BAD-HMAC-AND-VALID-HMAC-AND-REPLAY",
+            "category": "authentication",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-05-DEVICE-STATUS-4BAT-THERMAL",
+            "category": "device_status",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-06-VOICE-BLE-LOWRATE-OK-AND-PCM-REJECTED",
+            "category": "voice_channel_separation",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-07-MEDIA-PRIVACY-AND-PAIRING-GATES",
+            "category": "privacy_and_media_security",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-08-AI-RESULT-DELIVERY-AND-A0-FALLBACK",
+            "category": "ai_result",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-09-ABNORMAL-MALFORMED-UNKNOWN-DUP-ID",
+            "category": "error_handling",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-10-4BAT-HOTSWAP-LOWBAT-THERMAL-WET-POWERLOCK",
+            "category": "safety_and_power",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-11-DISCONNECT-REVOKE-AND-RECONNECT-STALE-EPOCH",
+            "category": "disconnect_reconnect",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-12-OTA-LOWBAT-AND-DIGEST-CHECK",
+            "category": "ota_maintenance",
+            "status": "PASS"
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "python_mock_device_protocol_suite": {
+      "exit_code": 0,
+      "result": {
+        "suite": "zyd_halo_device_protocol_v1",
+        "status": "PASS",
+        "schema_check": {
+          "test": "protocol_schema_integrity",
+          "status": "PASS",
+          "operations_count": 22,
+          "error_codes_count": 39
+        },
+        "shared_vectors_passed": 12,
+        "shared_vectors_total": 12,
+        "vectors": [
+          {
+            "vector_id": "TV-01-HELLO-COMPAT",
+            "category": "discovery_negotiation",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-02-HELLO-MAJOR-MISMATCH",
+            "category": "upgrade_compatibility",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-03-UNAUTH-REJECTED",
+            "category": "authentication",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-04-AUTH-BAD-HMAC-AND-VALID-HMAC-AND-REPLAY",
+            "category": "authentication",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-05-DEVICE-STATUS-4BAT-THERMAL",
+            "category": "device_status",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-06-VOICE-BLE-LOWRATE-OK-AND-PCM-REJECTED",
+            "category": "voice_channel_separation",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-07-MEDIA-PRIVACY-AND-PAIRING-GATES",
+            "category": "privacy_and_media_security",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-08-AI-RESULT-DELIVERY-AND-A0-FALLBACK",
+            "category": "ai_result",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-09-ABNORMAL-MALFORMED-UNKNOWN-DUP-ID",
+            "category": "error_handling",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-10-4BAT-HOTSWAP-LOWBAT-THERMAL-WET-POWERLOCK",
+            "category": "safety_and_power",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-11-DISCONNECT-REVOKE-AND-RECONNECT-STALE-EPOCH",
+            "category": "disconnect_reconnect",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-12-OTA-LOWBAT-AND-DIGEST-CHECK",
+            "category": "ota_maintenance",
+            "status": "PASS"
+          }
+        ],
+        "wifi_media_e2e": {
+          "test": "wifi_media_end_to_end_and_security",
+          "status": "PASS",
+          "verified_jpeg_bytes": 24576,
+          "ota_bytes": 3328
+        }
+      },
+      "stderr": ""
+    }
+  },
+  "overall_status": "PASS"
+}
