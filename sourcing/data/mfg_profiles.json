@@ -1,0 +1,104 @@
+{
+  "metadata": {
+    "profile_version": "2026-12-04-scm01-r1",
+    "currency": "CNY",
+    "note": "Reusable manufacturing, PCBA assembly, logistics, tax, and RFQ risk profiles for QTY=1 and pilot batch cash modeling."
+  },
+  "assembly_profiles": {
+    "JLC_ECON_1SIDE_NOMINAL": {
+      "label": "Reference Baseline Nominal (JLC Econ 1-Side + B.Cu Stencil)",
+      "engineering_fee_cny": 50.0,
+      "stencil_fee_cny": 40.0,
+      "extended_part_fee_per_mpn_cny": 12.5,
+      "assumed_extended_mpns": 16,
+      "solder_joints": 360,
+      "joint_fee_cny": 0.015,
+      "xray_fee_cny": 0.0,
+      "override_total_cny": 300.0,
+      "yield_risk": "MEDIUM (Extended feeder fee underestimated vs ¥20/MPN actual Econ rate)"
+    },
+    "JLC_ECON_1SIDE_AUDITED": {
+      "label": "Audited JLC Econ 1-Side SMT (Real ¥20/MPN Extended Fees) + B.Cu Stencil",
+      "engineering_fee_cny": 50.0,
+      "stencil_fee_cny": 55.0,
+      "extended_part_fee_per_mpn_cny": 20.0,
+      "assumed_extended_mpns": 16,
+      "solder_joints": 360,
+      "joint_fee_cny": 0.015,
+      "xray_fee_cny": 0.0,
+      "override_total_cny": null,
+      "yield_risk": "LOW-MEDIUM (Exposes ¥320 extended-part feeder fees on 16 F.Cu extended MPNs)"
+    },
+    "JLC_SELECTIVE_CORE_SMT": {
+      "label": "JLC Selective Core SMT (6 Fine-Pitch QFN/LGA/WSON/BGA Only) + Dual Stencil Hand-Finish",
+      "engineering_fee_cny": 50.0,
+      "stencil_fee_cny": 65.0,
+      "extended_part_fee_per_mpn_cny": 20.0,
+      "assumed_extended_mpns": 6,
+      "solder_joints": 180,
+      "joint_fee_cny": 0.015,
+      "xray_fee_cny": 0.0,
+      "override_total_cny": null,
+      "yield_risk": "LOW (Factory reflows QFN-56/LGA-14/WSON-8/DSBGA-9; lab finishes SC70/SOT23/connectors)"
+    },
+    "LAB_SELF_DUAL_STENCIL": {
+      "label": "100% Lab Self-Assembly (F.Cu + B.Cu Frameless Laser Steel Stencils + Hot-Plate/Hot-Air)",
+      "engineering_fee_cny": 0.0,
+      "stencil_fee_cny": 80.0,
+      "extended_part_fee_per_mpn_cny": 0.0,
+      "assumed_extended_mpns": 0,
+      "solder_joints": 0,
+      "joint_fee_cny": 0.0,
+      "xray_fee_cny": 0.0,
+      "override_total_cny": null,
+      "yield_risk": "MEDIUM-HIGH unless DSBGA-9 BQ27427 is swapped to TDFN-8 CW2015CHBD; requires stereo microscope & experienced rework engineer"
+    },
+    "JLC_STD_2SIDE_FULL": {
+      "label": "JLC Standard Full 2-Side SMT + 2 Stencils + BGA X-Ray",
+      "engineering_fee_cny": 300.0,
+      "stencil_fee_cny": 120.0,
+      "extended_part_fee_per_mpn_cny": 10.0,
+      "assumed_extended_mpns": 24,
+      "solder_joints": 680,
+      "joint_fee_cny": 0.015,
+      "xray_fee_cny": 40.0,
+      "override_total_cny": null,
+      "yield_risk": "VERY LOW (Highest first-pass yield, highest QTY=1 cash)"
+    }
+  },
+  "pcb_fpc_profiles": {
+    "BASELINE_JLC_PROMO": {
+      "pcb_6l_0p8mm_cny": 150.0,
+      "fpc_2l_0p11mm_cny": 120.0,
+      "dock_2l_pcb_cny": 20.0,
+      "note": "Inherited R6-R1 baseline assuming JLC domestic promo/coupon for 6L ENIG+POFV"
+    },
+    "OPTIMIZED_JLC_COUPON": {
+      "pcb_6l_0p8mm_cny": 150.0,
+      "fpc_2l_0p11mm_cny": 80.0,
+      "dock_2l_pcb_cny": 5.0,
+      "note": "Conservative 6L kept at ¥150 (no risky ¥0 assumption on 0.8mm thin board); panelized 4-piece 2L FPC <=10x10cm ¥80; 2L Dock coupon ¥5"
+    },
+    "WORST_CASE_NO_COUPON": {
+      "pcb_6l_0p8mm_cny": 400.0,
+      "fpc_2l_0p11mm_cny": 160.0,
+      "dock_2l_pcb_cny": 20.0,
+      "note": "Non-promo paid 6L 0.8mm ENIG + RA copper FPC surcharge"
+    }
+  },
+  "logistics_profiles": {
+    "domestic_base_cny": 60.0,
+    "domestic_consolidated_cny": 48.0,
+    "overseas_digikey_express_cny": 180.0,
+    "overseas_hazmat_lipo_cny": 160.0
+  },
+  "rfq_worst_case_overrides_cny": {
+    "U5-28": 300.0,
+    "U5-27": 410.0,
+    "U5-18": 160.0,
+    "U5-37": 74.0,
+    "U5-32": 280.0,
+    "U5-38": 77.5,
+    "U5-15": 60.0
+  }
+}
