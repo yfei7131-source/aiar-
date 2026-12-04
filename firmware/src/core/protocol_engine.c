@@ -259,11 +259,12 @@ static bool parse_semver(const char *s, int *maj, int *min, int *pat) {
     return true;
 }
 
-/* ---- Error Name Lookup (Synced with DEVICE_PROTOCOL.json v1.1.0) ---- */
+/* ---- Error Name Lookup (100% Synced with DEVICE_PROTOCOL.json v1.1.0, 47 codes) ---- */
 static const char *proto_err_name(int code, bool *retryable_out) {
     bool retry = false;
     const char *name = "ERR_UNKNOWN";
     switch (code) {
+        case 0:    name = "OK"; break;
         case 1001: name = "ERR_MALFORMED_FRAME"; break;
         case 1002: name = "ERR_INVALID_FIELD"; break;
         case 1003: name = "ERR_PROTOCOL_VERSION_UNSUPPORTED"; break;
@@ -275,10 +276,12 @@ static const char *proto_err_name(int code, bool *retryable_out) {
         case 1103: name = "ERR_AUTH_NONCE_INVALID"; retry = true; break;
         case 1104: name = "ERR_STALE_SESSION_EPOCH"; retry = true; break;
         case 1105: name = "ERR_SESSION_EXPIRED"; retry = true; break;
+        case 1106: name = "ERR_BLE_ENCRYPTION_REQUIRED"; retry = true; break;
         case 1201: name = "ERR_INVALID_STATE"; retry = true; break;
         case 1202: name = "ERR_DEVICE_BUSY"; retry = true; break;
         case 1203: name = "ERR_DUPLICATE_REQUEST_ID"; break;
         case 1204: name = "ERR_QUEUE_FULL"; retry = true; break;
+        case 1205: name = "ERR_TIMEOUT"; retry = true; break;
         case 1301: name = "ERR_NO_CONSENT"; break;
         case 1302: name = "ERR_PRIVACY_UNVERIFIED"; break;
         case 1303: name = "ERR_PAIRING_WINDOW_REQUIRED"; retry = true; break;
@@ -287,26 +290,27 @@ static const char *proto_err_name(int code, bool *retryable_out) {
         case 1403: name = "ERR_WET_STATE_FAULT"; break;
         case 1404: name = "ERR_HW_BATTERY_PROTECTION"; break;
         case 1405: name = "ERR_POWER_MODE_LOCKED"; break;
-        case 1406: name = "ERR_BATTERY_TELEMETRY_UNAVAILABLE"; retry = true; break;
-        case 1407: name = "ERR_I2C_ADDRESS_CONFLICT"; break;
-        case 1408: name = "ERR_SENSOR_LEVEL_MISMATCH"; break;
+        case 1406: name = "ERR_HW_UNFROZEN"; break;
         case 1501: name = "ERR_CHANNEL_BANDWIDTH_EXCEEDED"; break;
         case 1502: name = "ERR_MEDIA_SESSION_NOT_OPEN"; retry = true; break;
         case 1503: name = "ERR_CAMERA_FAILED"; retry = true; break;
         case 1504: name = "ERR_AUDIO_STREAM_NOT_FOUND"; break;
         case 1505: name = "ERR_WIFI_START_FAILED"; retry = true; break;
+        case 1506: name = "ERR_FRAME_NOT_FOUND"; break;
+        case 1507: name = "ERR_INVALID_RANGE"; break;
+        case 1508: name = "ERR_MEDIA_REVOKED"; break;
         case 1509: name = "ERR_AUDIO_SEQ_GAP"; retry = true; break;
         case 1510: name = "ERR_AUDIO_FLOW_CONTROL_PAUSE"; retry = true; break;
-        case 1511: name = "ERR_AUDIO_LENGTH_MISMATCH"; retry = true; break;
+        case 1511: name = "ERR_AUDIO_LENGTH_MISMATCH"; break;
         case 1601: name = "ERR_OTA_NOT_PREPARED"; break;
         case 1602: name = "ERR_OTA_IMAGE_TOO_LARGE"; break;
         case 1603: name = "ERR_OTA_DIGEST_MISMATCH"; retry = true; break;
         case 1604: name = "ERR_OTA_LOW_BATTERY"; retry = true; break;
         case 1605: name = "ERR_DFU_SEQ_OUT_OF_ORDER"; retry = true; break;
         case 1606: name = "ERR_DFU_TRANSPORT_UNVERIFIED"; break;
-        case 1607: name = "ERR_DFU_FLASH_WRITE_FAILED"; retry = true; break;
+        case 1607: name = "ERR_DFU_SIGNATURE_REQUIRED"; break;
         case 1608: name = "ERR_DFU_ROLLBACK_TRIGGERED"; break;
-        case 1609: name = "ERR_DFU_ABORTED_RECOVERED"; retry = true; break;
+        case 1609: name = "ERR_DFU_ABORTED"; retry = true; break;
         default: break;
     }
     if (retryable_out) *retryable_out = retry;

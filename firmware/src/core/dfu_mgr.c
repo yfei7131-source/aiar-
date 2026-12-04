@@ -67,8 +67,8 @@ halo_status_t halo_dfu_prepare(halo_dfu_mgr_t *dfu,
     if (hal && hal->usbc.ota_begin) {
         if (hal->usbc.ota_begin(hal->usbc.ctx, image_size_bytes, image_sha256,
                                 slot_name, sizeof(slot_name)) != HALO_OK) {
-            dfu->last_error_code = 1607;
-            if (proto_err_out) *proto_err_out = 1607;
+            dfu->last_error_code = 1609;
+            if (proto_err_out) *proto_err_out = 1609;
             return HALO_ERR_IO;
         }
     }
@@ -121,8 +121,8 @@ halo_status_t halo_dfu_write_chunk(halo_dfu_mgr_t *dfu,
     }
     if (hal && hal->usbc.ota_write_chunk) {
         if (hal->usbc.ota_write_chunk(hal->usbc.ctx, data, len) != HALO_OK) {
-            halo_dfu_abort(dfu, hal, 1607);
-            if (proto_err_out) *proto_err_out = 1607;
+            halo_dfu_abort(dfu, hal, 1609);
+            if (proto_err_out) *proto_err_out = 1609;
             return HALO_ERR_IO;
         }
     }
@@ -164,8 +164,8 @@ halo_status_t halo_dfu_commit(halo_dfu_mgr_t *dfu,
 
     if (hal && hal->usbc.ota_commit) {
         if (hal->usbc.ota_commit(hal->usbc.ctx, dfu->expected_sha256) != HALO_OK) {
-            halo_dfu_abort(dfu, hal, 1607);
-            if (proto_err_out) *proto_err_out = 1607;
+            halo_dfu_abort(dfu, hal, 1609);
+            if (proto_err_out) *proto_err_out = 1609;
             return HALO_ERR_IO;
         }
     }

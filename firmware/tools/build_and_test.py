@@ -7,12 +7,14 @@ and Real Hardware Board Testing (BLOCKED while ESP-IDF / EVT board / HW freeze a
 
 Runs:
   1. Strict C11 firmware core build (-std=c11 -Wall -Wextra -Werror -Wpedantic)
-  2. C11 host unit & fault-injection test suite (11/11 tests including I2C router, BMI270 guard, 4-bat observability, DFU SHA-256)
-  3. C11 compiled firmware binary cross-verification against ALL 18 shared protocol vectors (TV-01..TV-18)
-  4. Python simulated glasses device schema + 18 shared vectors + Wi-Fi media & DFU E2E suite
-  5. Cross-window E2E regression with unmodified SW-01 (commit d53a5c2cc2) against live FW-02 v1.1.0 simulator
-  6. Honest target MCU cross-build probe (ESP-IDF / xtensa-esp32s3-elf-gcc) & real board gate check
-  7. Writes structured JSON evidence report to firmware/evidence/local_verification_report.json
+  2. C11 host unit & fault-injection test suite (12/12 tests including I2C router, R6-R3 ECO BSP, BMI270 guard, 4-bat observability, DFU SHA-256)
+  3. C11-to-Spec error-code parity audit (all 47 codes: exact code, name, and retryable flag against DEVICE_PROTOCOL.json v1.1.0)
+  4. C11 compiled firmware binary cross-verification against ALL 18 shared protocol vectors (TV-01..TV-18)
+  5. Python simulated glasses device schema + 18 shared vectors + Wi-Fi media & DFU E2E suite
+  6. Cross-window E2E regression with unmodified SW-01 (commit d53a5c2cc2) against live FW-02 v1.1.0 simulator
+  7. Cross-window IC01 live E2E against SW-02 (commit 25aa20bb15): Suite A unmodified v1.0.0 + Suite B v1.1.0 DFU/audio/faults
+  8. Honest target MCU cross-build probe (ESP-IDF / xtensa-esp32s3-elf-gcc), real board gate check (BLOCKED), and IC01-3 SNAP-1 gate (WAIT_INPUT)
+  9. Writes structured JSON evidence report to firmware/evidence/local_verification_report.json
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from __future__ import annotations
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -29,9 +32,12 @@ from typing import Any, Dict, List, Tuple
 
 FW_DIR = Path(__file__).resolve().parent.parent
 REPO_DIR = FW_DIR.parent
+SPEC_PATH = REPO_DIR / "interfaces" / "device_protocol" / "DEVICE_PROTOCOL.json"
+PROTO_ENGINE_C = FW_DIR / "src" / "core" / "protocol_engine.c"
 VECTORS_PATH = REPO_DIR / "interfaces" / "device_protocol" / "test_vectors" / "protocol_vectors.json"
 PY_PROTO_TESTS = REPO_DIR / "interfaces" / "device_protocol" / "tests" / "run_protocol_tests.py"
 SW01_E2E_TESTS = FW_DIR / "tests" / "run_sw01_e2e_compat.py"
+SW02_E2E_TESTS = FW_DIR / "tests" / "run_sw02_e2e_compat.py"
 EVIDENCE_DIR = FW_DIR / "evidence"
 
 
@@ -99,10 +105,49 @@ def _probe_esp32s3_toolchain(tc: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _verify_c11_spec_error_code_parity() -> Dict[str, Any]:
+    spec_data = json.loads(SPEC_PATH.read_text(encoding="utf-8"))
+    spec_errors = spec_data.get("error_codes", {})
+    c_src = PROTO_ENGINE_C.read_text(encoding="utf-8")
+    m_fn = re.search(r"proto_err_name\s*\([^)]*\)\s*\{(.*?)default:", c_src, re.DOTALL)
+    if not m_fn:
+        return {"status": "FAIL", "error": "proto_err_name switch block not found in protocol_engine.c"}
+    block = m_fn.group(1)
+    matches = re.findall(r'case\s+(\d+):\s*name\s*=\s*"([A-Z0-9_]+)";(.*?)break;', block)
+    c11_map: Dict[int, Dict[str, Any]] = {}
+    for code_s, name, tail in matches:
+        c11_map[int(code_s)] = {"name": name, "retryable": ("retry = true" in tail)}
+    spec_map = {int(k): {"name": v["name"], "retryable": bool(v["retryable"])} for k, v in spec_errors.items()}
+    missing = sorted(set(spec_map) - set(c11_map))
+    extra = sorted(set(c11_map) - set(spec_map))
+    mismatched_names = [
+        {"code": c, "spec": spec_map[c]["name"], "c11": c11_map[c]["name"]}
+        for c in sorted(set(spec_map) & set(c11_map))
+        if spec_map[c]["name"] != c11_map[c]["name"]
+    ]
+    mismatched_retryable = [
+        {"code": c, "name": spec_map[c]["name"], "spec_retryable": spec_map[c]["retryable"], "c11_retryable": c11_map[c]["retryable"]}
+        for c in sorted(set(spec_map) & set(c11_map))
+        if spec_map[c]["retryable"] != c11_map[c]["retryable"]
+    ]
+    ok = (not missing) and (not extra) and (not mismatched_names) and (not mismatched_retryable)
+    return {
+        "status": "PASS" if ok else "FAIL",
+        "spec_version": spec_data.get("version"),
+        "spec_error_code_count": len(spec_map),
+        "c11_error_code_count": len(c11_map),
+        "missing_in_c11": missing,
+        "extra_private_in_c11": extra,
+        "mismatched_names": mismatched_names,
+        "mismatched_retryable": mismatched_retryable,
+    }
+
+
 def main() -> int:
     tc = _detect_toolchain()
     report: Dict[str, Any] = {
-        "round": "INT-02-CR01-R5-R6-R3",
+        "round": "INT-02-CR01-R5-R6-R3-IC01",
+        "central_main_baseline": "81b03afa7c0262f8b7ad2db6edc483978b0614c8",
         "window": "02_FW (FW-02)",
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "host_os": f"{platform.system()} {platform.release()}",
@@ -151,7 +196,14 @@ def main() -> int:
         print("C11 HOST TESTS FAILED:\n", out, err, file=sys.stderr)
         return rc
 
-    # 3. Cross-verify compiled C11 binary against all 18 shared protocol test vectors
+    # 3. C11-to-Spec error-code parity audit (all 47 codes: code, name, retryable)
+    parity = _verify_c11_spec_error_code_parity()
+    report["steps"]["c11_spec_error_code_parity"] = parity
+    if parity.get("status") != "PASS":
+        print("C11 SPEC ERROR CODE PARITY FAILED:\n", json.dumps(parity, indent=2), file=sys.stderr)
+        return 1
+
+    # 4. Cross-verify compiled C11 binary against all 18 shared protocol test vectors
     c11_vec_cmd = [
         sys.executable,
         str(FW_DIR / "tests" / "run_c11_protocol_vectors.py"),
@@ -170,7 +222,7 @@ def main() -> int:
         print("C11 PROTOCOL VECTOR TESTS FAILED:\n", out, err, file=sys.stderr)
         return rc
 
-    # 4. Run Python simulated glasses device end-to-end protocol + Wi-Fi media + DFU tests
+    # 5. Run Python simulated glasses device end-to-end protocol + Wi-Fi media + DFU tests
     rc, out, err = _run([sys.executable, str(PY_PROTO_TESTS)])
     report["steps"]["python_mock_device_protocol_suite"] = {
         "status": "PASS" if rc == 0 else "FAIL",
@@ -183,7 +235,7 @@ def main() -> int:
         print("PYTHON PROTOCOL SUITE FAILED:\n", out, err, file=sys.stderr)
         return rc
 
-    # 5. Cross-window E2E regression: unmodified SW-01 (v1.0.0) against live FW-02 (v1.1.0) simulator
+    # 6. Cross-window E2E regression: unmodified SW-01 (v1.0.0) against live FW-02 (v1.1.0) simulator
     rc, out, err = _run([sys.executable, str(SW01_E2E_TESTS)])
     report["steps"]["cross_window_sw01_e2e_compat"] = {
         "status": "PASS" if rc == 0 else "FAIL",
@@ -196,32 +248,62 @@ def main() -> int:
         print("SW-01 CROSS-WINDOW E2E FAILED:\n", out, err, file=sys.stderr)
         return rc
 
-    # 6. Target MCU cross-build probe & Real Hardware Board test (honest BLOCKED reporting)
+    # 7. Cross-window IC01 live E2E: SW-02 (commit 25aa20bb15) Suite A (v1.0.0) + Suite B (v1.1.0)
+    rc, out, err = _run([sys.executable, str(SW02_E2E_TESTS)])
+    report["steps"]["cross_window_sw02_ic01_live_e2e"] = {
+        "status": "PASS" if rc == 0 else "FAIL",
+        "command": "python3 firmware/tests/run_sw02_e2e_compat.py",
+        "exit_code": rc,
+        "result": json.loads(out) if rc == 0 and out.strip().startswith("{") else out.strip(),
+        "stderr": err.strip(),
+    }
+    if rc != 0:
+        print("SW-02 IC01 CROSS-WINDOW E2E FAILED:\n", out, err, file=sys.stderr)
+        return rc
+
+    # 8. Target MCU cross-build probe, Real Hardware Board test (BLOCKED), & IC01-3 SNAP-1 gate (WAIT_INPUT)
     mcu_probe = _probe_esp32s3_toolchain(tc)
     report["steps"]["target_mcu_esp32s3_cross_build"] = mcu_probe
     report["steps"]["real_hardware_board_and_usbc_physical_test"] = {
         "status": "BLOCKED",
         "blocking_reasons": [
             "No EVT physical board exists (NOT FROZEN / NOT FOR FAB).",
-            "WAIT_contracts_HARDWARE_INTERFACE: pins_frozen=false, I2C dual-bus vs TCA9543A unconfirmed, BMI270 1.8V/3.3V ECO pending, TUSB320L J_TAIL_3 I2C ECO pending.",
+            "WAIT_contracts_HARDWARE_INTERFACE: pins_frozen=false; 00_MASTER eco_staging_candidate @ 79af0b6 still has 5 critical/high PCB netlist defects (F1..F5) and is ECO_STAGED_NOT_SNAP1.",
             "USB-C physical CDC/DFU transport is NOT verified (usbc_physical_transport_verified=false).",
+        ],
+    }
+    report["steps"]["ic01_3_snap1_regression"] = {
+        "status": "WAIT_INPUT",
+        "wait_artifact": "WAIT_SNAP1_BASELINE_LOCK_AND_HARDWARE_INTERFACE",
+        "required_upstream_window": "00_MASTER (agent/master-r5-r6-r3)",
+        "current_observed_00_master_commit": "79af0b682544151acf443e313ee51a359d41c285",
+        "current_observed_00_master_status": "ECO_STAGED_NOT_SNAP1",
+        "required_files": [
+            "contracts/BASELINE_LOCK.json (SNAP_1=PUBLISHED, QA/ME/SCM/FW sign-offs closed)",
+            "contracts/HARDWARE_INTERFACE.json (SNAP-1 with pins_frozen=true, F1..F5 PCB netlist fixes closed, final MCU/GPIO/I2C/ADC1/TUSB320L/BMI270 table)",
         ],
     }
 
     report["verification_tiers"] = {
-        "host_c11_unit_and_fault_injection": "PASS",
+        "host_c11_unit_and_fault_injection_12_of_12": "PASS",
+        "c11_spec_error_code_parity_47_of_47": "PASS",
         "host_c11_and_python_shared_vectors_18_of_18": "PASS",
         "cross_window_sw01_v100_e2e_compat": "PASS",
+        "cross_window_sw02_ic01_v100_and_v110_e2e": "PASS",
         "target_mcu_esp32s3_cross_build": mcu_probe["status"],
         "real_hardware_board_and_usbc_physical_test": "BLOCKED",
+        "ic01_3_snap1_incremental_regression": "WAIT_INPUT",
     }
+    report["ic01_1_status"] = "PASS"
+    report["ic01_3_status"] = "WAIT_INPUT"
     report["overall_host_simulation_status"] = "PASS"
     report["overall_hardware_bringup_status"] = "BLOCKED"
+    report["overall_window_exit_status"] = "WAIT_INPUT"
 
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     out_file = EVIDENCE_DIR / "local_verification_report.json"
     out_file.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"HOST SIMULATION & CROSS-WINDOW E2E PASSED; TARGET MCU & REAL BOARD HONESTLY MARKED BLOCKED. Report: {out_file}")
+    print(f"IC01-1 HOST SIMULATION, PARITY & SW-01/SW-02 E2E PASSED; MCU/BOARD BLOCKED; IC01-3 WAIT_INPUT. Report: {out_file}")
     return 0
 
 

@@ -74,6 +74,7 @@ void halo_bsp_get_host_mock_config(halo_board_config_t *out);
 void halo_bsp_get_candidate_s3fh4r2_pack142_config(halo_board_config_t *out);
 void halo_bsp_get_candidate_s3pico_n8r2_pack149_config(halo_board_config_t *out);
 void halo_bsp_get_candidate_s3pico_pack149_config(halo_board_config_t *out);
+void halo_bsp_get_candidate_r6r3_eco_unfrozen_config(halo_board_config_t *out);
 const char *halo_bsp_pack_name(halo_pack_profile_t pack);
 const char *halo_bsp_i2c_topo_name(halo_i2c_topo_t topo);
 bool halo_bsp_is_ready_for_real_hw_flash(const halo_board_config_t *cfg);

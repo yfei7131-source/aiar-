@@ -112,6 +112,31 @@ void halo_bsp_get_candidate_s3pico_pack149_config(halo_board_config_t *out) {
     out->usbc_physical_transport_verified = false;
 }
 
+/* Models 00_MASTER (79af0b6) eco_staging_candidate topology (STILL UNFROZEN / WAIT_SNAP1):
+ * - ECO-02: Dual hardware I2C0 (PCB1 U6=0x55, U2=0x20, U3=0x68) + I2C1 (PCB2 U21=0x55)
+ * - ECO-03: U3 BMI270 VDDIO moved 1V8 -> 3V3 (bmi270_vddio_matched = true)
+ * - ECO-07: U35 TUSB320L GPIO standalone UFP (usbc_tusb320l_i2c_routed = false)
+ * - All physical ESP32-S3 QFN-56 pins remain HALO_PIN_UNASSIGNED until SNAP-1 / pre-fab remap. */
+void halo_bsp_get_candidate_r6r3_eco_unfrozen_config(halo_board_config_t *out) {
+    if (!out) return;
+    halo_bsp_get_candidate_s3fh4r2_pack142_config(out);
+    out->profile_name = "A0_CANDIDATE_R6R3_ECO_STAGING_UNFROZEN";
+    out->i2c_topology = HALO_I2C_TOPO_DUAL_BUS;
+    out->i2c_bus_pcb1 = 0u;
+    out->i2c_bus_pcb2 = 1u;
+    out->i2c_addr_bq27427_right = 0x55u;
+    out->i2c_addr_bq27427_left = 0x55u;
+    out->i2c_addr_tca6408a = 0x20u;
+    out->i2c_addr_bmi270 = 0x68u;
+    out->i2c_addr_tusb320l = HALO_I2C_ADDR_UNCONFIRMED;
+    out->bmi270_vddio_matched = true;
+    out->usbc_tusb320l_i2c_routed = false;
+    out->usbc_physical_transport_verified = false;
+    out->skin_ntc_valid_mask = 0x00u; /* Skin NTCs not yet routed in eco_staging_candidate */
+    out->pins_frozen = false;
+    out->hardware_validated = false;
+}
+
 const char *halo_bsp_pack_name(halo_pack_profile_t pack) {
     switch (pack) {
         case HALO_PACK_PACK142: return "PACK-142";

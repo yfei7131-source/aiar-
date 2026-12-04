@@ -473,10 +473,47 @@ static int test_fault_injection_hw_prot_wet_i2c_and_ble_drop(void) {
     return 0;
 }
 
+static int test_r6r3_eco_candidate_bsp_and_router_alignment(void) {
+    halo_board_config_t cfg;
+    halo_mock_hw_t hw;
+    halo_i2c_router_t router;
+
+    halo_bsp_get_candidate_r6r3_eco_unfrozen_config(&cfg);
+    halo_mock_hw_init(&hw);
+
+    /* Must remain strictly unfrozen / NOT ready for real HW flash while pins are unassigned. */
+    EXPECT_TRUE(!cfg.pins_frozen && !cfg.hardware_validated);
+    EXPECT_TRUE(!cfg.usbc_physical_transport_verified);
+    EXPECT_TRUE(!halo_bsp_is_ready_for_real_hw_flash(&cfg));
+    EXPECT_TRUE(cfg.i2c_topology == HALO_I2C_TOPO_DUAL_BUS);
+    EXPECT_TRUE(cfg.bmi270_vddio_matched == true);
+    EXPECT_TRUE(cfg.usbc_tusb320l_i2c_routed == false);
+    EXPECT_TRUE(cfg.skin_ntc_valid_mask == 0x00u);
+
+    /* Dual-bus I2C0/I2C1 resolves U6/U21 0x55 without conflict, allows BMI270 (3V3), blocks TUSB320L I2C. */
+    EXPECT_TRUE(halo_i2c_router_init(&router, &cfg, &hw.hal.i2c) == HALO_OK);
+    EXPECT_TRUE(!router.conflict_0x55_detected);
+    EXPECT_TRUE(!router.bmi270_level_fault);
+
+    uint8_t v = 0u;
+    EXPECT_TRUE(halo_i2c_router_read_reg(&router, HALO_I2C_DEV_BQ27427_RIGHT, 0x04u, &v, 1u) == HALO_OK);
+    EXPECT_TRUE(hw.i2c_last_bus_id == 0u && hw.i2c_last_addr == 0x55u);
+    EXPECT_TRUE(halo_i2c_router_read_reg(&router, HALO_I2C_DEV_BQ27427_LEFT, 0x04u, &v, 1u) == HALO_OK);
+    EXPECT_TRUE(hw.i2c_last_bus_id == 1u && hw.i2c_last_addr == 0x55u);
+    EXPECT_TRUE(halo_i2c_router_read_reg(&router, HALO_I2C_DEV_BMI270, 0x00u, &v, 1u) == HALO_OK);
+    EXPECT_TRUE(hw.i2c_last_bus_id == 0u && hw.i2c_last_addr == 0x68u && v == 0x24u);
+    EXPECT_TRUE(halo_i2c_router_read_reg(&router, HALO_I2C_DEV_TUSB320L, 0x08u, &v, 1u) == HALO_ERR_HW_UNFROZEN);
+
+    /* Guarded ESP32-S3 BMI270 init still refuses real target bring-up while pins_frozen == false. */
+    EXPECT_TRUE(halo_esp32s3_bmi270_init_guarded(&cfg, &router) == HALO_ERR_HW_UNFROZEN);
+    return 0;
+}
+
 int main(void) {
     RUN_TEST(test_sha256_and_hmac_kat);
     RUN_TEST(test_bsp_unfrozen_profiles_and_esp32_guard);
     RUN_TEST(test_i2c_router_dual_bus_mux_and_0x55_conflict_guard);
+    RUN_TEST(test_r6r3_eco_candidate_bsp_and_router_alignment);
     RUN_TEST(test_event_queue_priority_and_bounds);
     RUN_TEST(test_scheduler_and_watchdog);
     RUN_TEST(test_fsm_lifecycle_and_fault_latch);

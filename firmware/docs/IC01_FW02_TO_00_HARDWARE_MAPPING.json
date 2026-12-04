@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0.0-ic01",
+  "task_id": "INT-02-CR01-R5-R6-R3-IC01",
+  "phase": "IC01-1",
+  "sender_window": "02_FW",
+  "sender_branch": "agent/fw-02",
+  "recipient_window": "00_MASTER",
+  "governance_status": "NOT_FROZEN_NOT_FOR_FAB",
+  "hardware_topology_authority": "00_MASTER (02_FW provides verified evidence, sign-offs, and recommendations; unconfirmed items remain OPEN)",
+  "audited_inputs": {
+    "central_main_commit": "81b03afa7c0262f8b7ad2db6edc483978b0614c8",
+    "master_r3_commit": "79af0b682544151acf443e313ee51a359d41c285",
+    "audited_files": [
+      "contracts/HARDWARE_INTERFACE.json",
+      "contracts/BASELINE_LOCK.json",
+      "engineering/master_r5_r6_r3/eco_staging_candidate/ECO_CHANGE_LOG.csv",
+      "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB1_Right_Main_r6r3_eco_staging.kicad_pcb",
+      "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r3_eco_staging.kicad_pcb",
+      "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB3_Right_Tail_USBC_r6r3_eco_staging.kicad_pcb"
+    ]
+  },
+  "wait_signoff_responses": {
+    "WAIT_FW02_I2C1_GPIO_CONFIRM": {
+      "decision": "CONDITIONAL_APPROVE",
+      "endorsed_topology": "DUAL_BUS_I2C0_I2C1 (DEC_A1 / ECO-02: zero new IC, I2C0 on PCB1 U6/U2/U3, I2C1 on U1.30/31 -> J_FPC_R1.12/13 -> J_FPC_L1.12/13 -> PCB2 U21)",
+      "verified_in_eco_staging": true,
+      "required_pre_snap1_fixes": [
+        "Add 2x 2.2k-4.7k pull-ups on PCB1 I2C0 (I2C_SDA/I2C_SCL to 3V3) — currently 0 pull-ups instantiated.",
+        "Add 2x 4.7k pull-ups on PCB2 I2C1 (I2C1_SDA/I2C1_SCL to 3V3) — currently 0 pull-ups instantiated."
+      ],
+      "gpio_diff_recommendation": "Confirm GPIO17/18 for I2C1; recommend shifting I2C0 from GPIO8/9 to GPIO9/10 (or GPIO21/48) to preserve 8 contiguous ADC1 channels (GPIO1..8) for 4-cell + 2x skin NTC + 2x EXT_ID.",
+      "status": "OPEN_PENDING_00_SNAP1_LOCK"
+    },
+    "WAIT_FW02_ADC1_4CELL_DECISION": {
+      "decision": "RECOMMEND_SNAP1_ADC1_WITH_EXPLICIT_OPEN_FALLBACK",
+      "preferred_option_snap1": {
+        "channels": [
+          {"signal": "ADC_VBAT_RB", "mcu_gpio": "GPIO1 (ADC1_CH0)", "circuit": "1M/1M + 100nF (<=2.2uA)", "board": "PCB1"},
+          {"signal": "ADC_VBAT_RR", "mcu_gpio": "GPIO2 (ADC1_CH1)", "circuit": "1M/1M + 100nF (<=2.2uA)", "board": "PCB1"},
+          {"signal": "ADC_VBAT_LB", "mcu_gpio": "GPIO3 (ADC1_CH2)", "circuit": "1M/1M + 100nF via J_FPC_L1.14 -> J_FPC_R1.14", "board": "PCB2->PCB1"},
+          {"signal": "ADC_VBAT_LR", "mcu_gpio": "GPIO4 (ADC1_CH3)", "circuit": "1M/1M + 100nF via J_FPC_L1.15 -> J_FPC_R1.15", "board": "PCB2->PCB1"},
+          {"signal": "SKIN_NTC_R", "mcu_gpio": "GPIO5 (ADC1_CH4)", "circuit": "10k NTC + 10k pull-up to 3V3", "board": "PCB1"},
+          {"signal": "SKIN_NTC_L", "mcu_gpio": "GPIO6 (ADC1_CH5)", "circuit": "10k NTC + 10k pull-up to 3V3 via brow FPC", "board": "PCB2->PCB1"}
+        ],
+        "strict_rule": "ADC1 ONLY (GPIO1..GPIO10); NEVER ADC2 (disabled during Wi-Fi)."
+      },
+      "acceptable_fallback_if_deferred_to_evtb": "Keep four_cell_independent_sampling = OPEN / NOT_VERIFIED in SNAP-1; operate A0 EVT-A in VSYS-only dual-gauge mode (U6 on I2C0, U21 on I2C1) with firmware honestly reporting per-cell measurement_state=unavailable and fault code 2012.",
+      "current_hardware_status": "OPEN / NOT_VERIFIED"
+    },
+    "WAIT_FW02_TUSB320L_MODE_CONFIRM": {
+      "decision": "APPROVED_STANDALONE_UFP_FOR_A0",
+      "endorsed_decision": "DEC_A5 / ECO-07: U35 TUSB320L in GPIO standalone UFP mode (PORT=GND, ADDR=NC/GND), avoiding expansion of 10-pin J_TAIL_1/J_TAIL_3.",
+      "verified_in_eco_staging": true,
+      "open_items": [
+        "Confirm VBUS_5V attachment sensing path to U1 or U2 TCA6408A (so firmware knows USB-C charger is attached).",
+        "usbc_physical_transport_verified MUST remain false until real EVT hardware CDC/DFU bring-up."
+      ]
+    },
+    "DEC_A2_BMI270_LEVEL_DOMAIN": {
+      "decision": "APPROVED_3V3_WITH_STRAP_CHECK",
+      "verified_in_eco_staging": true,
+      "eco_03_confirmed": "U3.1 moved 1V8 -> 3V3 (eliminates +1.2V ESD clamp overvoltage).",
+      "open_pre_fab_items": [
+        "Replace logical placeholder U3 footprint with real Bosch LGA-14 before fab.",
+        "Bind both VDD (Pin 8) and VDDIO (Pin 5) to 3V3, tie CSB (Pin 12) = 3V3 (I2C select), tie SDO (Pin 1) = GND (0x68), route INT1 (Pin 4) to U1 or U2."
+      ]
+    }
+  },
+  "four_battery_topology_and_observability_map": [
+    {
+      "slot": "right_base",
+      "code": "RB",
+      "role": "base_fixed",
+      "board": "PCB1",
+      "cc_limit_ma": 38,
+      "charger_ic": "U7 (BQ25170DSGR, NTC_RB->U7.5, STAT/CE unrouted)",
+      "hw_protector_ic": "U9 (BQ29700/703 autonomous, no digital pin)",
+      "ideal_diode_r6r3": "U15 (MCP6566T-E/LT) + Q_OFF_RB (MMDT3946V-TP) + D_PD_RB/D_BEN_RB + Q_REV_RB",
+      "wet_cutoff_hw": "N/A (internal fixed cell)",
+      "presence_detect": "ALWAYS_SEATED_FIXED",
+      "gauge_mapping_current": "U6 (BQ27427YZFR @ I2C0 0x55) senses VSYS ONLY (SRN/SRP NC)",
+      "independent_cell_sampling": "OPEN / NOT_VERIFIED"
+    },
+    {
+      "slot": "right_detachable",
+      "code": "RR",
+      "role": "detachable_pogo",
+      "board": "PCB3 -> J_TAIL -> PCB1",
+      "cc_limit_ma": 58,
+      "charger_ic": "U8 (BQ25170DSGR, NTC_RR via J_TAIL.7->U8.5, STAT/CE unrouted)",
+      "hw_protector_ic": "U10 (BQ29700/703 autonomous, no digital pin)",
+      "ideal_diode_r6r3": "U18 (MCP6566T-E/LT) + Q_OFF_RR (MMDT3946V-TP) + D_PD_RR/D_BEN_RR + Q_REV_RR",
+      "wet_cutoff_hw": "U36 (TLV7031) + U37 (TPS22919) on PCB3 — DEFECTS F1/F2/F3: U36.5 3V3 undriven, VTH_1V65 floating, WET_INT floating",
+      "presence_detect": "DET_R_REM (J_POGO_R.5 -> J_TAIL.8 -> U1.17 & U2.4) — ROUTED",
+      "gauge_mapping_current": "U6 (BQ27427YZFR @ I2C0 0x55) senses VSYS ONLY (SRN/SRP NC)",
+      "independent_cell_sampling": "OPEN / NOT_VERIFIED"
+    },
+    {
+      "slot": "left_base",
+      "code": "LB",
+      "role": "base_fixed",
+      "board": "PCB2",
+      "cc_limit_ma": 89,
+      "charger_ic": "U22 (BQ25170DSGR, NTC_LB->U22.5, STAT/CE unrouted)",
+      "hw_protector_ic": "U24 (BQ29700/703 autonomous, no digital pin)",
+      "ideal_diode_r6r3": "U31 (MCP6566T-E/LT) + Q_OFF_LB (MMDT3946V-TP) + D_PD_LB/D_BEN_LB + Q_REV_LB",
+      "wet_cutoff_hw": "N/A (internal fixed cell)",
+      "presence_detect": "ALWAYS_SEATED_FIXED",
+      "gauge_mapping_current": "U21 (BQ27427YZFR @ I2C1 0x55) senses VSYS ONLY (SRN/SRP NC)",
+      "independent_cell_sampling": "OPEN / NOT_VERIFIED"
+    },
+    {
+      "slot": "left_detachable",
+      "code": "LR",
+      "role": "detachable_pogo",
+      "board": "PCB2",
+      "cc_limit_ma": 58,
+      "charger_ic": "U23 (BQ25170DSGR, NTC_LR->U23.5, STAT/CE unrouted)",
+      "hw_protector_ic": "U25 (BQ29700/703 autonomous, no digital pin)",
+      "ideal_diode_r6r3": "U34 (MCP6566T-E/LT) + Q_OFF_LR (MMDT3946V-TP) + D_PD_LR/D_BEN_LR + Q_REV_LR",
+      "wet_cutoff_hw": "U27 (TLV7031) + U28 (TPS22919) on PCB2 — DEFECTS F2/F3: VTH_1V65 floating, WET_EN_L not wired to J_FPC_L1",
+      "presence_detect": "DET_L_REM (J_POGO_L.5 -> J_FPC_L1.10 -> J_FPC_R2.8 -> U1.18 & U2.5) — ROUTED",
+      "gauge_mapping_current": "U21 (BQ27427YZFR @ I2C1 0x55) senses VSYS ONLY (SRN/SRP NC)",
+      "independent_cell_sampling": "OPEN / NOT_VERIFIED"
+    }
+  ],
+  "eco_staging_netlist_defects_discovered_by_fw02": [
+    {
+      "id": "FW02-AUDIT-F1",
+      "severity": "CRITICAL",
+      "board": "PCB3",
+      "net": "3V3",
+      "evidence": "3V3 net on PCB3 contains only ['U36.5']; J_TAIL_3 has NO 3V3 pin and PCB3 has no local 3V3 regulator.",
+      "recommendation": "Rewire U36.5 (TLV7031, 1.6-5.5V rated) from 3V3 -> VSYS (J_TAIL_3.2)."
+    },
+    {
+      "id": "FW02-AUDIT-F2",
+      "severity": "CRITICAL",
+      "board": "PCB2, PCB3",
+      "net": "VTH_1V65",
+      "evidence": "VTH_1V65 is a single-pin floating net on both PCB2 (['U27.2']) and PCB3 (['U36.2']).",
+      "recommendation": "Add 0201 resistive threshold dividers + decoupling cap on both PCB2 (from 3V3) and PCB3 (from VSYS)."
+    },
+    {
+      "id": "FW02-AUDIT-F3",
+      "severity": "HIGH",
+      "board": "PCB1, PCB2, PCB3",
+      "net": "WET_INT / WET_EN_L / WET_EN_R",
+      "evidence": "PCB3 WET_INT=['J_TAIL_3.9'] is isolated from WET_EN_R=['U36.3','U37.3']; PCB2 WET_EN_L=['U27.3','U28.3'] is absent from J_FPC_L1.",
+      "recommendation": "Route WET_FAULT_L via J_FPC_L1.16 -> J_FPC_R1.16 and tap WET_EN_R -> J_TAIL_3.9 (via Schottky/open-drain or swap to TLV7041 open-drain) so U1 observes both wet cutoffs."
+    },
+    {
+      "id": "FW02-AUDIT-F4",
+      "severity": "HIGH",
+      "board": "PCB1, PCB2",
+      "net": "I2C_SDA, I2C_SCL, I2C1_SDA, I2C1_SCL",
+      "evidence": "Zero pull-up resistors instantiated on PCB1 I2C0 or PCB1/PCB2 I2C1 nets.",
+      "recommendation": "Add 2x 2.2k-4.7k (0201) pull-ups on PCB1 I2C0 to 3V3 and 2x 4.7k (0201) pull-ups on PCB2 I2C1 to 3V3."
+    },
+    {
+      "id": "FW02-AUDIT-F5",
+      "severity": "MEDIUM",
+      "board": "PCB1",
+      "net": "BTN_MAIN, PRIVACY_LED_SENSE, IMU_INT1, OPT_DET, VSYS_OPT_EN, VBUS_DET",
+      "evidence": "Control/safety signals required by D01-D07 firmware architecture are not yet assigned on U1/U2.",
+      "recommendation": "Assign low-speed digital controls/senses to spare U2 TCA6408A P2..P5; assign BTN_MAIN & IMU_INT1 to U1."
+    }
+  ],
+  "esp32s3_gpio_diff_recommendations": {
+    "opi_psram_conflict_warning": "00_MASTER draft assigns SPI_OPT_MOSI/CLK/CS_R to GPIO35/36/37, which are internally occupied on ESP32-S3-PICO-1-N8R8 (Octal PSRAM). Relocating SPI_OPT to GPIO38/47/48/43 preserves pin-compatible upgrade from 4MB/2MB FH4R2 to 8MB/8MB PICO-N8R8.",
+    "adc1_budget_preservation": "Shifting I2C0 off GPIO8/9 to GPIO9/10 (or GPIO21/48) keeps GPIO1..GPIO8 free as 8 contiguous ADC1 channels (4x cell VBAT + 2x skin NTC + 2x EXT_ID).",
+    "hard_forbidden_pins": ["GPIO26", "GPIO27", "GPIO28", "GPIO29", "GPIO30", "GPIO31", "GPIO32"],
+    "strapping_guard_pins": {"GPIO0": "boot_mode", "GPIO3": "jtag_sel", "GPIO45": "vdd_spi_3v3_must_stay_low", "GPIO46": "rom_log"}
+  },
+  "ic01_3_wait_inputs": [
+    {
+      "wait_id": "WAIT_SNAP1_BASELINE_LOCK_AND_HARDWARE_INTERFACE",
+      "owner": "00_MASTER",
+      "required_files": [
+        "contracts/BASELINE_LOCK.json (with SNAP_1 status = PUBLISHED)",
+        "contracts/HARDWARE_INTERFACE.json (with SNAP-1 locked decisions & SHA-256)"
+      ],
+      "impact": "Blocks IC01-3 SNAP-1 incremental firmware regression; IC01-1 host/protocol tasks are UNBLOCKED and PASS."
+    }
+  ]
+}
