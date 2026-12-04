@@ -46,7 +46,12 @@ from .spice_audit_r3 import (
     audit_tb7_uvlo,
     audit_waveform_sampling,
 )
-from .interface_audit import PINNED_COMMITS_R3, verify_cross_branch_interfaces
+from .interface_audit import (
+    PINNED_COMMITS_IC01,
+    PINNED_COMMITS_R3,
+    verify_cross_branch_interfaces,
+    verify_ic01_cross_branch_contracts,
+)
 
 __all__ = [
     "audit_schematic",
@@ -85,5 +90,7 @@ __all__ = [
     "audit_tb5_energy_and_convergence",
     "audit_tb7_uvlo",
     "PINNED_COMMITS_R3",
+    "PINNED_COMMITS_IC01",
     "verify_cross_branch_interfaces",
+    "verify_ic01_cross_branch_contracts",
 ]

@@ -102,11 +102,12 @@ python -m zyd_qa spice-r3 --spice-dir <dir> [--tb5-cir <f>] [--pz3-json <f>] [--
 ### 2.5 `interface-check` *(QA-02 Cross-Branch & Handoff WAIT Verifier)*
 
 ```text
-python -m zyd_qa interface-check --repo <dir> [--pinned-only] [--out <f>]
+python -m zyd_qa interface-check --repo <dir> [--profile r3|ic01] [--pinned-only] [--out <f>]
 ```
 
-- Read-only `git show <commit>:<path>` audit of pinned commits (`FW-01 <-> SW-01` protocol version + all `verified_artifacts` SHA-256/byte counts + `source_commit`, `ME-01` `MECHANICAL_INTERFACE.json`, `SCM-01` `SOURCING_CANDIDATES.csv` + forbidden `008004` screening, `EDA-01` API doc & `EDA-02` patch JSONs).
-- Checks pending R3 shared contracts (`contracts/BASELINE_LOCK.json`, `contracts/HARDWARE_INTERFACE.json`) and downstream snapshots (`SNAP-0`, `SNAP-1`, `FINAL`, hardened 06 patch tool, `SNAP-1` patch), emitting explicit `WAIT_<artifact>` entries in `waits` and returning `BLOCKED` (`exit_code=3`) unless `--pinned-only` is passed.
+- `--profile r3` (default): Read-only `git show <commit>:<path>` audit of R2/R3-start pinned commits (`FW-01 <-> SW-01` protocol + all `verified_artifacts` SHA-256/byte counts, `ME-01`, `SCM-01` + `008004` screening, `EDA-01`/`EDA-02`).
+- `--profile ic01`: Read-only audit across all 7 IC01 `AGENT_INDEX.json` (`81b03afa`) commits (`00_MASTER` shared contracts & contract↔BOM naming check, `FW-02 v1.1.0 <-> SW-02` alignment/lag check, `ME-02 v2.0`, `SCM-02` candidates + incremental ECO BOM + `008004`, `EDA-03` v3 tool hashes) and explicit `WAIT_INPUT` (`BLOCKED`, `exit_code=3`) tracking for IC01-2/3 (`WAIT_06_V3_SECURITY_FIX`, `WAIT_00_SNAP_1`, `WAIT_03_SW_FW02_V110_SYNC`, `WAIT_06_SNAP1_ROUTING_PATCH`, `WAIT_00_FINAL_CANDIDATE`).
+- Independent tool admission decisions are recorded in `engineering/qa/QA_ADMISSION.json` (sole writer: `01_QA`).
 
 ### 2.6 QA-01 Core Subcommands *(Preserved 100% Compatible)*
 

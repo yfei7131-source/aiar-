@@ -386,6 +386,19 @@ class TestQA02AdmissionAndFaultInjection(unittest.TestCase):
         self.assertEqual(cli_main(["drc-diff", "--base-drc", str(d1), "--cand-drc", str(d1), "--quiet"]), 0)
         self.assertEqual(cli_main(["drc-diff", "--base-drc", str(d1), "--cand-drc", str(d2), "--quiet"]), 1)
 
+    def test_ic01_cross_branch_pins_and_missing_repo_handling(self) -> None:
+        """Verify IC01 pinned commit registry matches AGENT_INDEX.json (81b03afa) and fails closed on empty git dir."""
+        from zyd_qa.checks.interface_audit import PINNED_COMMITS_IC01, verify_ic01_cross_branch_contracts
+
+        self.assertEqual(PINNED_COMMITS_IC01["mgmt_anchor"], "81b03afa7c0262f8b7ad2db6edc483978b0614c8")
+        self.assertEqual(PINNED_COMMITS_IC01["00_MASTER"], "79af0b682544151acf443e313ee51a359d41c285")
+        self.assertEqual(PINNED_COMMITS_IC01["06_EDA"], "b7574026d975a7edf1d95a07ec4011dcab1c63a5")
+        checks, waits = verify_ic01_cross_branch_contracts(self.tmp, require_downstream_handoffs=True)
+        # On a non-git temp dir, contract checks fail closed (FAIL) and downstream handoffs are BLOCKED
+        self.assertTrue(any(c.status == Status.FAIL for c in checks))
+        self.assertTrue(any(w["wait_id"] == "WAIT_06_V3_SECURITY_FIX" for w in waits))
+        self.assertTrue(any(w["wait_id"] == "WAIT_00_SNAP_1" for w in waits))
+
 
 if __name__ == "__main__":
     unittest.main()

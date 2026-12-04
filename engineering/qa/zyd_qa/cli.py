@@ -15,7 +15,7 @@ from .checks.consistency import (
 )
 from .checks.diff_guard import diff_package_suite, diff_pcb_pair, diff_rules, diff_spice_stimulus
 from .checks.drc_erc import analyze_drc_json, analyze_erc_json, check_kicad_drc_erc_suite, compare_drc_normalized
-from .checks.interface_audit import verify_cross_branch_interfaces
+from .checks.interface_audit import verify_cross_branch_interfaces, verify_ic01_cross_branch_contracts
 from .checks.kicad_native_pipeline import run_kicad9_zone_fill_and_drc
 from .checks.native_results import (
     R5R5_UNCONN_BASELINE,
@@ -315,11 +315,17 @@ def _cmd_spice_r3(args: argparse.Namespace) -> int:
 
 
 def _cmd_interface_check(args: argparse.Namespace) -> int:
-    checks, waits = verify_cross_branch_interfaces(
-        Path(args.repo),
-        require_r3_handoffs=not args.pinned_only,
-    )
-    rep = ValidationReport(command="interface-check", checks=checks, waits=waits)
+    if args.profile == "ic01":
+        checks, waits = verify_ic01_cross_branch_contracts(
+            Path(args.repo),
+            require_downstream_handoffs=not args.pinned_only,
+        )
+    else:
+        checks, waits = verify_cross_branch_interfaces(
+            Path(args.repo),
+            require_r3_handoffs=not args.pinned_only,
+        )
+    rep = ValidationReport(command=f"interface-check:{args.profile}", checks=checks, waits=waits)
     return _emit_report(rep, args.out, quiet=args.quiet)
 
 
@@ -490,7 +496,8 @@ def build_parser() -> argparse.ArgumentParser:
     # interface-check (QA-02 cross-branch read-only interface & WAIT contract check)
     p_ic = sub.add_parser("interface-check", help="Read-only cross-branch contract & pending WAIT handoff check")
     p_ic.add_argument("--repo", default=".")
-    p_ic.add_argument("--pinned-only", action="store_true", help="Do not fail/block overall status on pending R3 WAIT artifacts")
+    p_ic.add_argument("--profile", choices=["r3", "ic01"], default="r3", help="Anchor profile: r3 (R2/R3-start) or ic01 (AGENT_INDEX 81b03afa)")
+    p_ic.add_argument("--pinned-only", action="store_true", help="Do not fail/block overall status on pending WAIT artifacts")
     p_ic.add_argument("--out", default=None)
     p_ic.add_argument("--quiet", action="store_true")
     p_ic.set_defaults(func=_cmd_interface_check)

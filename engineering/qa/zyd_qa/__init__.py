@@ -20,6 +20,7 @@ from .provenance import (
     verify_manifest_json,
 )
 from .checks import (
+    PINNED_COMMITS_IC01,
     PINNED_COMMITS_R3,
     admit_patch_atomic,
     analyze_drc_json,
@@ -56,6 +57,7 @@ from .checks import (
     normalize_drc_violations,
     run_kicad9_zone_fill_and_drc,
     verify_cross_branch_interfaces,
+    verify_ic01_cross_branch_contracts,
     verify_patch_manifest_hashes,
 )
 from .runner import ToolInfo, detect_tools, run_oneclick_validation
@@ -113,7 +115,9 @@ __all__ = [
     "audit_tb5_energy_and_convergence",
     "audit_tb7_uvlo",
     "PINNED_COMMITS_R3",
+    "PINNED_COMMITS_IC01",
     "verify_cross_branch_interfaces",
+    "verify_ic01_cross_branch_contracts",
     "ToolInfo",
     "detect_tools",
     "run_oneclick_validation",
