@@ -1,0 +1,28 @@
+* ZYD HALO INT-02-CR01-R5-R6-R1 — MOD1: Ideal Diode Polarity, Supply OR-ing, ESD & Power-Off Fail-Safe
+.include ../lib/halo_real_devices_r6r3.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+V_SRC drain_oc 0 PWL(0 3.30 1.99m 3.30 2.00m 0.00 3.00m 0.00)
+R_SRC drain_oc drain_nd 0.670
+V_BUS vsys_nd  0 PWL(0 3.20 0.99m 3.20 1.04m 4.35 1.99m 4.35 2.00m 0.00 3.00m 0.00)
+X_ID  drain_nd vsys_nd 0 FAST_IDEAL_DIODE_R6R3 PARAMS: VOS_CMP=0.0
+
+.tran 0.2u 3m 0 0.5u
+.control
+set wr_vecnames
+run
+let i_src = -i(V_SRC)
+let i_rev = max(0, -i_src)
+let cm_p  = v(x_id.vcc_cmp) - v(x_id.cmp_inp)
+let cm_m  = v(x_id.vcc_cmp) - v(x_id.cmp_inm)
+wrdata ../raw_outputs/mod1_r6r3_ideal_diode.txt v(drain_nd) v(vsys_nd) v(x_id.vcc_cmp) v(x_id.cmp_inp) v(x_id.cmp_inm) v(x_id.gate_rev) i_src
+meas tran i_fwd_avg   AVG i_src from=0.2m to=0.9m
+meas tran i_rev_pk    MIN i_src from=0.95m to=2.0m
+meas tran q_rev_mod1  INTEG i_rev from=0.95m to=1.20m
+meas tran vcc_min     MIN v(x_id.vcc_cmp) from=0.1m to=1.95m
+meas tran cm_margin_p MIN cm_p from=0.1m to=1.95m
+meas tran cm_margin_m MIN cm_m from=0.1m to=1.95m
+meas tran i_failsafe  AVG i_src from=2.2m to=3.0m
+quit
+.endc
+.end
