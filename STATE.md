@@ -75,6 +75,7 @@ CR01-R5-R4-LOCAL哈希由本次结果ZIP计算；CR01-R5-R4哈希沿用已校验
 | CR01-R5-R3-LOCAL | 295736 | 90e9a46211398f4e25f71414ca02d13fabd150e6fde9f3de6f1c4f33e82984bd |
 | CR01-R5-R4 | 68279 | 7f54000c8b74ffc7823fecd6e3a16881cb848affd88e4bea0c4a8aae066753f9 |
 | CR01-R5-R4-LOCAL | 561481 | 7eb0d6bd3d440c37c33bd78d7dc4da9107318cc198a7cb9c4b7c47dc44ab7304 |
+| CR01-R5-R6-R2 | 3358738 | 9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df |
 
 ## 归档边界
 本次仅更新公开整机融合仓库管理快照及校验索引，不修改正式整机工程、独立结构、独立自主光学仓库，不覆盖历史原始STATE及其他文件，不启动采购、EDA、投板或冻结。详细工程包及续话资料另行本地保存。历史INT-01原始ZIP及INT-01G-R1未在本次上传。
@@ -95,4 +96,4 @@ CR01-R5-R4-LOCAL哈希由本次结果ZIP计算；CR01-R5-R4哈希沿用已校验
 ## 2026-12-04 最新 R5-R6-R2 MASTER 管理快照（覆盖上文历史状态，不是工程冻结）
 - R5-R6-R1、R5-R6-R2 已进行会话独立审核，R2为最新候选，仍需整改。R2原生归档：DRC规则错误0、短接0、ERC错误/警告0、未连接188（电源8）；PCB2最终交付与执行输入字节不一致，原生验证未覆盖最终交付版本。历史M09失败及比较器欠压倒灌风险未关闭。机械名义247/247，成本估算2736.72/2811.72元，5组RFQ仍阻塞。
 - 七窗口7/7已交付；专项PR #1–#6均开放未合并，见 `research/INT-02/CR01-R5-R6-R2/AGENT_STATUS.md`。管理进度18.2%、38项门禁6 PASS/29 OPEN/1 CONDITIONAL/1 FAIL/1 BLOCKED、最近评分82/100保留；A0成熟度粗估70–80%，最终AR35–45%。
-- 本次仅同步管理审核记录及原始包校验索引；原始ZIP二进制未上传，R1完整归档也待同步。详情 `research/INT-02/CR01-R5-R6-R2/REVIEW.md`、`research/INT-02/CR01-R5-R6-R2/ARCHIVE_INDEX.json`。后续提示词须Gemini交叉审核，未放行INT-03，不冻结不投板。
+- R5-R6-R2 原始二进制包已实际归档至 `main` 分支 `research/INT-02/CR01-R5-R6-R2/ZYD_HALO_INT-02-CR01-R5-R6-R2_MASTER_Package.zip`（commit `77dfd875555edf1d85869b786f047dd7cb9642f3`，3,358,738 bytes，SHA-256 `9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df`，远端 Git blob SHA-1 `d8e07c4655830d0aef3f477938817856fdefed68` 校验一致，`ARCHIVE_INDEX.json` 已更新 `binary_uploaded: true`）；R1 完整归档仍待同步。详情 `research/INT-02/CR01-R5-R6-R2/REVIEW.md`、`research/INT-02/CR01-R5-R6-R2/ARCHIVE_INDEX.json`。后续提示词须Gemini交叉审核，PR #1–#6 维持开放未合并，未放行INT-03，不冻结不投板。
