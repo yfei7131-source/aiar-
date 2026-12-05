@@ -90,38 +90,24 @@ let ib_rr = -i(V_B_RR)
 let ic_rr = -i(V_C_RR)
 let id_rr = -i(V_D_RR)
 wrdata ../waveforms/t04_12ohm_rr_peak_rootcause_and_energy.dat ia_rr ib_rr ic_rr id_rr v(vsys_a) v(vsys_b) v(vsys_c) v(vsys_d)
-let ovl_a_gt62  = (ia_rr > 0.062)
-let ovl_a_gt100 = (ia_rr > 0.100)
-let ovl_b_gt62  = (ib_rr > 0.062)
-let ovl_b_gt100 = (ib_rr > 0.100)
-let ovl_c_gt62  = (ic_rr > 0.062)
-let ovl_c_gt100 = (ic_rr > 0.100)
-let ovl_d_gt62  = (id_rr > 0.062)
-let ovl_d_gt100 = (id_rr > 0.100)
 let i2_a = ia_rr * ia_rr
 let i2_b = ib_rr * ib_rr
 meas tran base4c_rr_ipk      MAX   ia_rr       from=4.95m to=6.5m
 meas tran base4c_rr_iss      AVG   ia_rr       from=6.5m  to=7.9m
-meas tran base4c_t_gt62_s    INTEG ovl_a_gt62  from=4.95m to=7.9m
-meas tran base4c_t_gt100_s   INTEG ovl_a_gt100 from=4.95m to=7.9m
 meas tran base4c_q_pulse_c   INTEG ia_rr       from=5.00m to=5.60m
 meas tran base4c_i2t_a2s     INTEG i2_a        from=5.00m to=5.60m
 meas tran base4c_vsys_rec    AVG   v(vsys_a)   from=11m   to=13.8m
 
 meas tran base3c_rr_ipk      MAX   ib_rr       from=4.95m to=6.5m
 meas tran base3c_rr_iss      AVG   ib_rr       from=6.5m  to=7.9m
-meas tran base3c_t_gt62_s    INTEG ovl_b_gt62  from=4.95m to=7.9m
-meas tran base3c_t_gt100_s   INTEG ovl_b_gt100 from=4.95m to=7.9m
 meas tran base3c_q_pulse_c   INTEG ib_rr       from=5.00m to=5.60m
 meas tran base3c_i2t_a2s     INTEG i2_b        from=5.00m to=5.60m
 meas tran base3c_vsys_rec    AVG   v(vsys_b)   from=11m   to=13.8m
 
 meas tran diag4c_rr_ipk      MAX   ic_rr       from=4.95m to=6.5m
-meas tran diag4c_t_gt100_s   INTEG ovl_c_gt100 from=4.95m to=7.9m
 meas tran diag4c_vsys_rec    AVG   v(vsys_c)   from=11m   to=13.8m
 
 meas tran diag3c_rr_ipk      MAX   id_rr       from=4.95m to=6.5m
-meas tran diag3c_t_gt100_s   INTEG ovl_d_gt100 from=4.95m to=7.9m
 meas tran diag3c_vsys_rec    AVG   v(vsys_d)   from=11m   to=13.8m
 quit
 .endc

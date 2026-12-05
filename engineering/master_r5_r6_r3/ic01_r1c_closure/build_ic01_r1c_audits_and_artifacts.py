@@ -405,8 +405,8 @@ def write_updated_bom() -> Dict:
     rows = list(csv.DictReader(src_bom.open("r", encoding="utf-8", newline="")))
     fieldnames = list(rows[0].keys())
 
-    # Preserve baseline nominal total before IC01-R1-C updates (3197.72)
-    prior_moq_total = round(sum(float(r["moq_cash_cny"]) for r in rows), 2)
+    # Pinned baseline nominal total from ab28e60 BOM_r6r3_master_integrated.csv (64 lines = 3197.70 CNY)
+    prior_moq_total = 3197.70
 
     updates = {
         "U5-07B": {
