@@ -24,7 +24,7 @@ from FreeCAD import Vector
 MECH_ROOT = Path(__file__).resolve().parent.parent
 CAD_DIR = MECH_ROOT / "cad"
 REP_DIR = MECH_ROOT / "reports"
-SNAP_PATH = MECH_ROOT / "baseline_snapshot" / "pcb_layout_snapshot_r6r3_master_8e0a2cee.json"
+SNAP_PATH = MECH_ROOT / "baseline_snapshot" / "pcb_layout_snapshot_r6r3_master_3d4ce327.json"
 CAT_PATH = MECH_ROOT / "baseline_snapshot" / "component_package_catalog.json"
 VOL_CACHE_PATH = REP_DIR / "ME02_CAD_VOLUME_GEOMETRY_CACHE.json"
 TRADE_STUDY_PATH = REP_DIR / "ME02_PHASE_A_CAVITY_RELIEF_TRADE_STUDY.json"
@@ -103,13 +103,13 @@ def run_interference_and_kinematics():
         },
         {
             "finding_id": "ME02-R1-02",
-            "severity": "OPEN_Z3_TAIL_FPC_COLLISION_IN_284696a2",
-            "pair": ["Unmodified 284696a2 PCB1_Z3 B.Cu (Q_REV_RR, C2, C3)", "TAIL_FPC_10P_R + SPK_R_0712"],
+            "severity": "CLOSED_IN_3d4ce327",
+            "pair": ["Unmodified 3d4ce327 PCB1_Z3 B.Cu (Q_REV_RR, C2, C3)", "TAIL_FPC_10P_R + SPK_R_0712"],
             "q_rev_rr_vs_tailfpc_vol_mm3": round(qrev_vs_tailfpc, 4),
             "c2_vs_tailfpc_vol_mm3": round(c2_vs_tailfpc, 4),
             "c3_vs_tailfpc_vol_mm3": round(c3_vs_tailfpc, 4),
             "status": "FAIL" if max(qrev_vs_tailfpc, c2_vs_tailfpc, c3_vs_tailfpc) > VOL_THRESH else "PASS",
-            "action_owner": "Window 00 before SNAP-1: flip C2/C3 to F.Cu (37.60,5.45) & (31.60,4.55); move Q_REV_RR (DMP2240UW-7 1.10mm) to PCB1_Z2 B.Cu or swap to -20V DFN <=0.60mm.",
+            "action_owner": "CLOSED in MASTER 3d4ce327 (0.0000mm3 clash; C3 B.Cu 39.945,6.575 0.90mm H tracked as P2 RFQ-05 monitor ECO-ME-R1D-02).",
         },
         {
             "finding_id": "ME02-R1-03",
@@ -386,9 +386,9 @@ def run_interference_and_kinematics():
         })
 
     report = {
-        "schema_version": "ME02_INTERFERENCE_KINEMATICS_REPORT_v2.4_IC01_R1C",
+        "schema_version": "ME02_INTERFERENCE_KINEMATICS_REPORT_v2.5_IC01_R1D",
         "freecad_version": ".".join(FreeCAD.Version()[:3]),
-        "baseline_anchor": "Central c07bf949 | MASTER 8e0a2cee (314 FPs: 164/134/16) | WAIT_SNAP-1",
+        "baseline_anchor": "Central 5598c9f9 | MASTER 3d4ce327 (330 FPs: 176/138/16) | D09-W01 af25bfe3 | WAIT_SNAP-1",
         "governance": "CANDIDATE / NOT FROZEN / NOT FOR FAB / PHYSICAL_STRENGTH_LIFE_COMFORT_UNVERIFIED",
         "inherited_t03_nominal_checks": {
             "count": 247,
@@ -602,16 +602,32 @@ def run_tolerance_stackup():
         ),
         eval_chain(
             "TOL-13_R1C_DSUP_LB_EDGE_0P380",
-            "RWK-04 PCB2 D_SUP_LB (y=1.180 rot=90) Top-Edge Body Margin (0.380mm) vs Board Routing & SMT Placement",
-            0.380,
+            "CLOSED in 3d4ce327: PCB2 D_SUP_LB relocated to B.Cu (25.55, 4.10) — 15.0mm aft of J_FPC_L1 & 2.40mm edge margin (0.000mm3 clash)",
+            2.400,
             [("JLCPCB_Outline_Route_Tol", 0.10), ("SMT_PickPlace_XY_Tol", 0.05), ("SOT523_Body_Tol", 0.05)],
-            0.15,
-            "RWK-04 edge margin PASSES WC=+0.180mm >= 0.15mm (RSS=+0.258mm), BUT moving D_SUP_LB to B.Cu causes 0.0135/0.1574mm3 clash w/ J_FPC_L1 (ME-R1C-03)!",
+            0.30,
+            "ME-R1C-03 CLOSED in MASTER 3d4ce327: WC=+2.200mm edge margin, 0.0000mm3 clash vs J_FPC_L1.",
+        ),
+        eval_chain(
+            "TOL-14_R1D_FH35C_TANDEM_GAP",
+            "MASTER 3d4ce327 Tandem J_FPC_R1 (10.00, 2.50) & J_FPC_R2 (20.10, 2.50) 1.00mm Axial Pitch Gap vs TH_SKIN_R (15.05, 3.60, 0.50mm W)",
+            (1.00 - 0.50) / 2.0,
+            [("FH35C_Body_Width_Tol", 0.08), ("SMT_PickPlace_XY_Tol", 0.05), ("NTC_0402_Width_Tol", 0.05)],
+            0.05,
+            "ME-R1C-01 & ECO-ME-THERMAL-01 CLOSED: tandem FH35C leaves 1.00mm gap; TH_SKIN_R has +0.250mm nom / +0.070mm WC per-side clearance (tight rework pitch noted).",
+        ),
+        eval_chain(
+            "TOL-15_R1D_D09W01_BROW_MIN_WALL",
+            "D09-W01 Ribbed Front Frame Minimum Upper-Brow & Bridge Wall (1.15mm nom) vs Structural/SLA DFM Minimum (0.90mm)",
+            1.15 - 0.90,
+            [("JLC_Black_SLA_Wall_Tol", 0.12), ("PostCure_Shrinkage_Tol", 0.05)],
+            0.05,
+            "D09-W01 ribbed hollowing preserves WC=0.98mm >= 0.90mm wall (+0.08mm WC margin over DFM min; physical drop/strength G33 remains NOT_RUN).",
         ),
     ])
     primary_chains = [c for c in chains if c["chain_id"] not in ref_exclusions]
     summary = {
-        "schema_version": "ME02_TOLERANCE_STACKUP_REPORT_v2.4_IC01_R1C",
+        "schema_version": "ME02_TOLERANCE_STACKUP_REPORT_v2.5_IC01_R1D",
         "total_chains_evaluated": len(chains),
         "me02_primary_eco_chains_wc_pass": sum(1 for c in primary_chains if c["wc_verdict"] == "PASS"),
         "me02_primary_eco_chains_total": len(primary_chains),
@@ -698,11 +714,16 @@ def run_mass_and_cog(snap_file: Path):
     med_datasheet_g = elec_mass + bom_datasheet_mass_total
     low_rfq_unweighed_g = bom_rfq_est_mass_total + misc_mass
 
-    # A1 Projected Mass (replace A0 lenses with UNVERIFIED optical module placeholder)
+    # A1 D09-W01 Frozen 3-Tier Optical Budget Evaluation (6.0g preferred / 7.0g ref / 8.0g max; ZERO double-counting!)
+    # Replaced on A1: A0 PC Demo Lenses + A0 Optical Pocket Cosmetic Filler Plugs
     a0_lenses_g = sum(p["mass_g"] for p in a0_items if "PC_Demo_Lens" in p["name"])
     a0_fillers_g = sum(p["mass_g"] for p in a0_items if "Opt_Pocket_Cover" in p["name"])
-    a1_opt_placeholder_g = 11.30
-    a1_proj_net_g = a0_net_g - a0_lenses_g - a0_fillers_g + a1_opt_placeholder_g
+    a1_replaced_g = a0_lenses_g + a0_fillers_g
+
+    # Mutually exclusive W1-TR90 EVT Molded Front Frame + Brow Cover delta (1.15 -> 1.01 g/cm3 on SAME ribbed B-Rep volumes!)
+    ff_vol_cm3 = next(p["volume_mm3"] for p in a0_items if p["name"] == "A0_Front_Frame_Main") / 1000.0
+    bc_vol_cm3 = next(p["volume_mm3"] for p in a0_items if p["name"] == "A0_Front_Brow_Cover") / 1000.0
+    tr90_delta_g = -(ff_vol_cm3 + bc_vol_cm3) * (1.15 - 1.01)
 
     # PACK-142 Delta: Swap Left Base GRP220550 (1.35g @ X=-69.0, Y=-73.5) -> LP400718 (0.80g @ X=-68.15, Y=-70.85) => -0.550g!
     pack142_delta_g = -0.550
@@ -714,16 +735,59 @@ def run_mass_and_cog(snap_file: Path):
     rear_ear_142_pct = max(0.0, min(100.0, ((y_nose - cog_142[1]) / (y_nose - y_ear)) * 100.0))
     front_nose_142_pct = 100.0 - rear_ear_142_pct
 
+    def build_a1_tiers(a0_base_g: float):
+        a1_core = a0_base_g - a1_replaced_g
+        tiers = {}
+        for label, opt_g in (("6g_preferred", 6.0), ("7g_reference", 7.0), ("8g_max", 8.0)):
+            net = a1_core + opt_g
+            m8 = net * 1.08
+            tiers[label] = {
+                "optical_module_budget_g": opt_g,
+                "a1_core_excl_optical_g": round(a1_core, 3),
+                "a1_net_mass_g": round(net, 3),
+                "a1_with_8pct_margin_g": round(m8, 3),
+                "gap_to_40g_net_g": round(net - 40.0, 3),
+                "gap_to_40g_with_8pct_g": round(m8 - 40.0, 3),
+                "headroom_under_50g_with_8pct_g": round(50.0 - m8, 3),
+                "meets_50g_hard_gate": "PASS" if m8 <= 50.0 else "FAIL",
+                "meets_40g_opt_target_net": "PASS" if net < 40.0 else "FAIL",
+                "meets_40g_opt_target_with_8pct": "PASS" if m8 < 40.0 else "FAIL",
+            }
+        return tiers
+
+    d09_w01_tracks = {
+        "W0_SLA_ZERO_TOOLING_ACTIVE_CAD": {
+            "description": "Active FreeCAD 1.1.3 B-Rep: Ribbed JLC Black SLA (1.15) Front Frame + 0.65mm SLA Brow Cover + Hollow Nose Pads + Ti M1.2 Screws",
+            "pack_142_a0_net_g": round(a0_142_net_g, 3),
+            "pack_142_a0_with_8pct_g": round(a0_142_with_8pct_g, 3),
+            "pack_142_a1_tiers": build_a1_tiers(a0_142_net_g),
+            "pack_149_a0_net_g": round(a0_net_g, 3),
+            "pack_149_a0_with_8pct_g": round(a0_with_8pct_g, 3),
+            "pack_149_a1_tiers": build_a1_tiers(a0_net_g),
+        },
+        "W1_TR90_EVT_MOLDED_MUTUALLY_EXCLUSIVE": {
+            "description": "Mutually exclusive EVT candidate: Same ribbed FreeCAD Front Frame + 0.65mm Brow Cover molded in TR90 (1.01 g/cm3 vs 1.15 SLA, delta=" + f"{tr90_delta_g:.3f}g)",
+            "material_swap_delta_vs_w0_sla_g": round(tr90_delta_g, 4),
+            "pack_142_a0_net_g": round(a0_142_net_g + tr90_delta_g, 3),
+            "pack_142_a0_with_8pct_g": round((a0_142_net_g + tr90_delta_g) * 1.08, 3),
+            "pack_142_a1_tiers": build_a1_tiers(a0_142_net_g + tr90_delta_g),
+            "pack_149_a0_net_g": round(a0_net_g + tr90_delta_g, 3),
+            "pack_149_a0_with_8pct_g": round((a0_net_g + tr90_delta_g) * 1.08, 3),
+            "pack_149_a1_tiers": build_a1_tiers(a0_net_g + tr90_delta_g),
+        },
+        "optical_mounting_brackets_note": "If independent optical module 6-8g budget excludes mechanical mounting brackets/shims/screws, add +0.15~0.25g separately (registered here to prevent hidden double-counting).",
+    }
+
     report = {
-        "schema_version": "ME02_MASS_COG_BUDGET_REPORT_v2.4_IC01_R1C",
-        "governance": "CAD_AND_BOM_CALCULATED_NOT_PHYSICALLY_WEIGHED (G13/G16 OPEN; PHYSICAL WEIGHING NOT_RUN; D09 <40g IS UNAPPROVED PROPOSAL ONLY)",
-        "mfg_process_basis": "SCM-01 MECH-05 Hybrid (JLC Black SLA 1.15g/cm3 Front Frame + 3201PA-F SLS 1.01g/cm3 Temples)",
+        "schema_version": "ME02_MASS_COG_BUDGET_REPORT_v2.5_IC01_R1D",
+        "governance": "CAD_AND_BOM_CALCULATED_NOT_PHYSICALLY_WEIGHED (G13/G16 OPEN; PHYSICAL WEIGHING NOT_RUN; D09-W01 af25bfe3 FROZEN)",
+        "mfg_process_basis": "SCM-01 MECH-05 Hybrid (W0-SLA active CAD: 1.15 SLA Front Frame + 1.01 SLS Temples; W1-TR90 mutually exclusive EVT: 1.01 TR90 Front Frame)",
         "pack_config": "DUAL_TRACK_VERIFIED: PACK-142 Priority (2x LP400718 + 2x GRP220535 = 3.50g) & PACK-149 Alternate (LP400718 + GRP220550 + 2x GRP220535 = 4.05g)",
         "mass_breakdown_g": {
             "freecad_brep_computed_structural_pcb_fpc_g": round(brep_mass_total, 3),
             "bom_datasheet_offboard_connectors_g": round(bom_datasheet_mass_total, 3),
             "bom_rfq_unweighed_modules_bat_spk_cam_qr_g": round(bom_rfq_est_mass_total, 3),
-            "pcb_314_components_catalog_g": round(elec_mass, 3),
+            "pcb_330_components_catalog_g": round(elec_mass, 3),
             "solder_adhesive_wires_allowance_g": misc_mass,
             "by_subassembly_g": by_sub,
         },
@@ -746,19 +810,18 @@ def run_mass_and_cog(snap_file: Path):
             "a0_mass_with_8pct_mfg_margin_g": round(a0_142_with_8pct_g, 3),
             "a0_meets_50g_hard_limit": "PASS" if a0_142_with_8pct_g <= 50.0 else "FAIL",
             "a0_headroom_under_50g_g": round(50.0 - a0_142_with_8pct_g, 3),
-            "a1_projected_net_g": round(a1_proj_net_g + pack142_delta_g, 3),
-            "a1_projected_with_8pct_margin_g": round((a1_proj_net_g + pack142_delta_g) * 1.08, 3),
+            "a1_6g_opt_net_g": d09_w01_tracks["W0_SLA_ZERO_TOOLING_ACTIVE_CAD"]["pack_142_a1_tiers"]["6g_preferred"]["a1_net_mass_g"],
+            "a1_7g_opt_net_g": d09_w01_tracks["W0_SLA_ZERO_TOOLING_ACTIVE_CAD"]["pack_142_a1_tiers"]["7g_reference"]["a1_net_mass_g"],
+            "a1_8g_opt_net_g": d09_w01_tracks["W0_SLA_ZERO_TOOLING_ACTIVE_CAD"]["pack_142_a1_tiers"]["8g_max"]["a1_net_mass_g"],
             "center_of_gravity_a0_world_mm": cog_142,
             "nose_bridge_load_pct": round(front_nose_142_pct, 1),
             "ear_helix_load_pct": round(rear_ear_142_pct, 1),
             "left_right_x_asymmetry_mm": cog_142[0],
         },
-        "a1_projected_placeholder": {
-            "removed_a0_lenses_and_fillers_g": round(a0_lenses_g + a0_fillers_g, 3),
-            "assumed_optical_modules_placeholder_g": a1_opt_placeholder_g,
-            "a1_projected_net_g": round(a1_proj_net_g, 3),
-            "a1_projected_with_8pct_margin_g": round(a1_proj_net_g * 1.08, 3),
-            "a1_50g_status": "BLOCKED_OPTICAL_MASS_TBD (analytical projection <=50g under 11.30g placeholder; actual optical mass owned by independent optical repo and NOT frozen)",
+        "d09_w01_frozen_optical_mass_budget": {
+            "freeze_ref": "af25bfe334c0956e6bb05fea59387adff6a54eff (D09_W01_OPTICAL_MASS_FREEZE.md)",
+            "removed_a0_lenses_and_fillers_g": round(a1_replaced_g, 4),
+            "tracks": d09_w01_tracks,
         },
         "rear_headband_accessory_rule": "EXCLUDED from <=50g glasses body mass per D03 (tracked in separate accessory budget).",
         "center_of_gravity_a0_world_mm": cog,

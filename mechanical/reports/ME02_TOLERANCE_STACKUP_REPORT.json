@@ -1,8 +1,8 @@
 {
-  "schema_version": "ME02_TOLERANCE_STACKUP_REPORT_v2.4_IC01_R1C",
-  "total_chains_evaluated": 19,
-  "me02_primary_eco_chains_wc_pass": 17,
-  "me02_primary_eco_chains_total": 17,
+  "schema_version": "ME02_TOLERANCE_STACKUP_REPORT_v2.5_IC01_R1D",
+  "total_chains_evaluated": 21,
+  "me02_primary_eco_chains_wc_pass": 19,
+  "me02_primary_eco_chains_total": 19,
   "historical_mjf_failure_proven": true,
   "mech_only_m2_wc_tightness_proven": true,
   "nts4101p_z2_fcu_wc_pass": true,
@@ -515,13 +515,13 @@
     },
     {
       "chain_id": "TOL-13_R1C_DSUP_LB_EDGE_0P380",
-      "description": "RWK-04 PCB2 D_SUP_LB (y=1.180 rot=90) Top-Edge Body Margin (0.380mm) vs Board Routing & SMT Placement",
-      "nominal_clearance_mm": 0.38,
+      "description": "CLOSED in 3d4ce327: PCB2 D_SUP_LB relocated to B.Cu (25.55, 4.10) — 15.0mm aft of J_FPC_L1 & 2.40mm edge margin (0.000mm3 clash)",
+      "nominal_clearance_mm": 2.4,
       "wc_half_band_mm": 0.2,
       "rss_3sigma_half_band_mm": 0.122,
-      "wc_min_clearance_mm": 0.18,
-      "rss_min_clearance_mm": 0.258,
-      "min_required_mm": 0.15,
+      "wc_min_clearance_mm": 2.2,
+      "rss_min_clearance_mm": 2.278,
+      "min_required_mm": 0.3,
       "wc_verdict": "PASS",
       "rss_verdict": "PASS",
       "contributors": [
@@ -538,7 +538,57 @@
           "tol_pm_mm": 0.05
         }
       ],
-      "process_note": "RWK-04 edge margin PASSES WC=+0.180mm >= 0.15mm (RSS=+0.258mm), BUT moving D_SUP_LB to B.Cu causes 0.0135/0.1574mm3 clash w/ J_FPC_L1 (ME-R1C-03)!"
+      "process_note": "ME-R1C-03 CLOSED in MASTER 3d4ce327: WC=+2.200mm edge margin, 0.0000mm3 clash vs J_FPC_L1."
+    },
+    {
+      "chain_id": "TOL-14_R1D_FH35C_TANDEM_GAP",
+      "description": "MASTER 3d4ce327 Tandem J_FPC_R1 (10.00, 2.50) & J_FPC_R2 (20.10, 2.50) 1.00mm Axial Pitch Gap vs TH_SKIN_R (15.05, 3.60, 0.50mm W)",
+      "nominal_clearance_mm": 0.25,
+      "wc_half_band_mm": 0.18,
+      "rss_3sigma_half_band_mm": 0.107,
+      "wc_min_clearance_mm": 0.07,
+      "rss_min_clearance_mm": 0.143,
+      "min_required_mm": 0.05,
+      "wc_verdict": "PASS",
+      "rss_verdict": "PASS",
+      "contributors": [
+        {
+          "feature": "FH35C_Body_Width_Tol",
+          "tol_pm_mm": 0.08
+        },
+        {
+          "feature": "SMT_PickPlace_XY_Tol",
+          "tol_pm_mm": 0.05
+        },
+        {
+          "feature": "NTC_0402_Width_Tol",
+          "tol_pm_mm": 0.05
+        }
+      ],
+      "process_note": "ME-R1C-01 & ECO-ME-THERMAL-01 CLOSED: tandem FH35C leaves 1.00mm gap; TH_SKIN_R has +0.250mm nom / +0.070mm WC per-side clearance (tight rework pitch noted)."
+    },
+    {
+      "chain_id": "TOL-15_R1D_D09W01_BROW_MIN_WALL",
+      "description": "D09-W01 Ribbed Front Frame Minimum Upper-Brow & Bridge Wall (1.15mm nom) vs Structural/SLA DFM Minimum (0.90mm)",
+      "nominal_clearance_mm": 0.25,
+      "wc_half_band_mm": 0.17,
+      "rss_3sigma_half_band_mm": 0.13,
+      "wc_min_clearance_mm": 0.08,
+      "rss_min_clearance_mm": 0.12,
+      "min_required_mm": 0.05,
+      "wc_verdict": "PASS",
+      "rss_verdict": "PASS",
+      "contributors": [
+        {
+          "feature": "JLC_Black_SLA_Wall_Tol",
+          "tol_pm_mm": 0.12
+        },
+        {
+          "feature": "PostCure_Shrinkage_Tol",
+          "tol_pm_mm": 0.05
+        }
+      ],
+      "process_note": "D09-W01 ribbed hollowing preserves WC=0.98mm >= 0.90mm wall (+0.08mm WC margin over DFM min; physical drop/strength G33 remains NOT_RUN)."
     }
   ]
 }

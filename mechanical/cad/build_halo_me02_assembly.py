@@ -28,7 +28,7 @@ import Part
 from FreeCAD import Rotation, Vector
 
 MECH_ROOT = Path(__file__).resolve().parent.parent
-SNAP_PATH = MECH_ROOT / "baseline_snapshot" / "pcb_layout_snapshot_r6r3_master_8e0a2cee.json"
+SNAP_PATH = MECH_ROOT / "baseline_snapshot" / "pcb_layout_snapshot_r6r3_master_3d4ce327.json"
 CAT_PATH = MECH_ROOT / "baseline_snapshot" / "component_package_catalog.json"
 CAD_DIR = MECH_ROOT / "cad"
 SUB_DIR = CAD_DIR / "subassemblies"
@@ -216,11 +216,12 @@ def build_component_local_shape(pkg: dict) -> Part.Shape:
         return ring_out.cut(ring_in)
 
     if style == "zif_conn":
-        # Hirose FH35C-25S-0.3SHW(50) ZIF connector with back-flip actuator bar
-        base = Part.makeBox(bx, by, hz * 0.72, Vector(-bx / 2, -by / 2, 0.0))
-        act = Part.makeBox(bx - 0.80, by * 0.42, hz * 0.28, Vector(-(bx - 0.80) / 2, -by / 2 + 0.15, hz * 0.72))
-        ear_l = Part.makeBox(0.45, 1.4, 0.25, Vector(-bx / 2 - 0.45, -0.7, 0.0))
-        ear_r = Part.makeBox(0.45, 1.4, 0.25, Vector(bx / 2, -0.7, 0.0))
+        # Hirose FH35C-25S-0.3SHW(50) ZIF connector: official total width A=9.10mm INCLUDES +/-0.45mm metal retention tabs!
+        core_w = max(1.0, bx - 0.90)
+        base = Part.makeBox(core_w, by, hz * 0.72, Vector(-core_w / 2.0, -by / 2.0, 0.0))
+        act = Part.makeBox(max(1.0, bx - 1.20), by * 0.42, hz * 0.28, Vector(-max(1.0, bx - 1.20) / 2.0, -by / 2.0 + 0.15, hz * 0.72))
+        ear_l = Part.makeBox(0.45, min(1.4, by * 0.65), 0.25, Vector(-bx / 2.0, -min(1.4, by * 0.65) / 2.0, 0.0))
+        ear_r = Part.makeBox(0.45, min(1.4, by * 0.65), 0.25, Vector(bx / 2.0 - 0.45, -min(1.4, by * 0.65) / 2.0, 0.0))
         return base.fuse(act).fuse(ear_l).fuse(ear_r)
 
     if style == "b2b_conn":
@@ -358,8 +359,11 @@ def map_pcb_local_to_world(shape: Part.Shape, board_id: str, x_pcb: float, y_pcb
 # ---------------------------------------------------------------------------
 # 2. Structural Shell & Mechanism Builders
 # ---------------------------------------------------------------------------
-def build_front_frame_assembly():
-    """Build SA01: Front frame with D02 lens rims, nose pads, camera bezel, optical pockets, A0 lenses."""
+def build_front_frame_assembly(lightweight: bool = True):
+    """Build SA01: Front frame with D02 lens rims, nose pads, camera bezel, optical pockets, A0 lenses.
+    When lightweight=True (D09-W01 candidate), applies ribbed internal brow/bridge hollowing, front rim
+    depth bevel (identical silhouette), 0.65mm brow cover, and hollow air-cushion nose pads.
+    """
     parts = {}
 
     # Brow main bar (sleek front brow: X=-72..+72, Y=-1.5..+4.8, Z=-3.8..+6.0)
@@ -394,9 +398,9 @@ def build_front_frame_assembly():
     cam_pocket = Part.makeBox(6.8, 5.2, 3.9, Vector(-3.4, -0.4, 0.2))
     cam_lens_bore = Part.makeCylinder(1.65, 3.2, Vector(0.0, 2.2, 2.15), Vector(0, 1, 0))
     led_bore = Part.makeCylinder(0.85, 3.2, Vector(4.6, 2.2, 2.15), Vector(0, 1, 0))
-    # Cut adjustable A1 optical engine pockets (R: X=45.7..62.3, L: X=-62.3..-45.7, Y=-10.6..+4.3, Z=-3.8..+3.8)
-    opt_cut_r = Part.makeBox(16.6, 15.0, 7.6, Vector(45.7, -10.7, -3.8))
-    opt_cut_l = Part.makeBox(16.6, 15.0, 7.6, Vector(-62.3, -10.7, -3.8))
+    # Cut adjustable A1 optical engine pockets (R: X=45.7..62.3, L: X=-62.3..-45.7, Y=-11.35..+4.3, Z=-3.8..+3.8; open rear for cosmetic filler/engine insertion!)
+    opt_cut_r = Part.makeBox(16.6, 15.65, 7.6, Vector(45.7, -11.35, -3.8))
+    opt_cut_l = Part.makeBox(16.6, 15.65, 7.6, Vector(-62.3, -11.35, -3.8))
     # Cut hidden hinge stator & dynamic FPC passage slots in endpiece cheeks (X=64.7..70.5, Y=-12.0..-7.0, Z=-3.5..+3.5)
     hng_slot_r = Part.makeBox(5.8, 5.2, 7.0, Vector(64.7, -12.0, -3.5))
     hng_slot_l = Part.makeBox(5.8, 5.2, 7.0, Vector(-70.5, -12.0, -3.5))
@@ -417,10 +421,30 @@ def build_front_frame_assembly():
         .cut(df40_cut_r)
         .cut(df40_cut_l)
     )
+
+    if lightweight:
+        # D09-W01 Actual CAD Structural Lightweighting (zero silhouette change, zero optical/FPC/camera compromise):
+        # 1) 4x ribbed upper-brow internal pockets per side (1.80mm cross-ribs, >=1.15mm top/front walls, merges cleanly into FPC roof)
+        for sgn in (1.0, -1.0):
+            for x0, x1 in ((6.2, 13.8), (15.6, 23.6), (25.4, 33.4), (35.2, 43.2)):
+                px = x0 if sgn > 0 else -x1
+                frame_solid = frame_solid.cut(Part.makeBox(x1 - x0, 4.20, 2.65, Vector(px, -0.55, 2.20)))
+            # 2) Optical-bay upper brow roof relief (keeps 1.15mm solid roof over A1 optical pocket)
+            px_opt = 46.5 if sgn > 0 else -61.8
+            frame_solid = frame_solid.cut(Part.makeBox(15.3, 4.05, 1.05, Vector(px_opt, -0.40, 3.80)))
+            # 3) Twin nasal bridge relief pockets (preserves 3.60mm central spine, 1.15mm front wall, 1.20mm lower arch)
+            px_br = 1.8 if sgn > 0 else -7.6
+            frame_solid = frame_solid.cut(Part.makeBox(5.8, 3.95, 2.80, Vector(px_br, -1.50, -5.30)))
+        # 4) Lower lens-rim front & rear contour relief (reduces rim depth 4.80->3.80mm, preserves 1.10mm front & 1.00mm rear groove walls!)
+        rim_front_trim = Part.makeBox(140.0, 1.05, 36.0, Vector(-70.0, 2.55, -39.8))
+        rim_rear_trim = Part.makeBox(140.0, 0.25, 34.0, Vector(-70.0, -1.50, -39.8))
+        frame_solid = frame_solid.cut(rim_front_trim).cut(rim_rear_trim)
+
     parts["A0_Front_Frame_Main"] = frame_solid
 
-    # Rear snap-in Brow Cover sealing Brow FPC channel (Y=-1.50..-0.60, 0.90mm thick -> +0.40mm clear of lenses!)
-    brow_cov = Part.makeBox(88.6, 0.90, 7.3, Vector(-44.3, -1.50, -2.65))
+    # Rear snap-in Brow Cover sealing Brow FPC channel (D09-W01: 0.65mm thick vs 0.90mm baseline; flush Y=-1.50!)
+    brow_cov_t = 0.65 if lightweight else 0.90
+    brow_cov = Part.makeBox(88.6, brow_cov_t, 7.3, Vector(-44.3, -1.50, -2.65))
     brow_cov = brow_cov.cut(Part.makeBox(7.2, 1.2, 4.2, Vector(37.9, -1.6, -0.6))).cut(
         Part.makeBox(7.2, 1.2, 4.2, Vector(-45.1, -1.6, -0.6))
     )
@@ -438,12 +462,15 @@ def build_front_frame_assembly():
     parts["A0_PC_Demo_Lens_R"] = lens_r
     parts["A0_PC_Demo_Lens_L"] = lens_l
 
-    # Ergonomic Nose Pads (Silicone pads + Ti wire arms)
+    # Ergonomic Nose Pads (Silicone pads + Ti wire arms; D09-W01 hollow air-cushion chamber for comfort & -0.055g)
     pad_r = Part.makeBox(3.2, 5.5, 11.0, Vector(6.2, -7.2, -19.5))
     pad_r = safe_fillet(pad_r, 1.2, pad_r.Edges)
-    arm_r = Part.makeCylinder(0.45, 5.5, Vector(8.2, -1.6, -11.5), Vector(-0.2, -0.95, -0.25))
     pad_l = Part.makeBox(3.2, 5.5, 11.0, Vector(-9.4, -7.2, -19.5))
     pad_l = safe_fillet(pad_l, 1.2, pad_l.Edges)
+    if lightweight:
+        pad_r = pad_r.cut(Part.makeBox(1.5, 3.2, 7.4, Vector(6.2 + 0.85, -7.2 + 1.15, -19.5 + 1.8)))
+        pad_l = pad_l.cut(Part.makeBox(1.5, 3.2, 7.4, Vector(-9.4 + 0.85, -7.2 + 1.15, -19.5 + 1.8)))
+    arm_r = Part.makeCylinder(0.45, 5.5, Vector(8.2, -1.6, -11.5), Vector(-0.2, -0.95, -0.25))
     arm_l = Part.makeCylinder(0.45, 5.5, Vector(-8.2, -1.6, -11.5), Vector(0.2, -0.95, -0.25))
     parts["Nose_Pad_Assy_R"] = pad_r.fuse(arm_r)
     parts["Nose_Pad_Assy_L"] = pad_l.fuse(arm_l)
@@ -528,8 +555,8 @@ def build_hidden_hinge(side: str):
             Vector(69.5, -3.00, 0.0),
             Vector(69.8, -10.50, 0.0),
             Vector(69.6, -12.50, 0.0),   # Smooth 1.90mm+ dynamic bend zone
-            Vector(68.2, -15.50, 0.0),
-            Vector(68.2, -19.50, 0.0),   # Enters PCB1 B.Cu rear of ANT1!
+            Vector(67.55, -15.50, 0.0),
+            Vector(67.55, -19.50, 0.0),  # Enters PCB1 B.Cu corridor cleanly (+0.35mm clear of D_WET_L/D_BEN_RR!)
         ]
         bs = Part.BSplineCurve()
         bs.interpolate(pts)
@@ -554,8 +581,8 @@ def build_hidden_hinge(side: str):
             Vector(-69.5, -3.00, 0.0),
             Vector(-69.8, -10.50, 0.0),
             Vector(-69.6, -12.50, 0.0),
-            Vector(-68.2, -15.50, 0.0),
-            Vector(-68.2, -19.50, 0.0),
+            Vector(-67.55, -15.50, 0.0),
+            Vector(-67.55, -19.50, 0.0),
         ]
         bs = Part.BSplineCurve()
         bs.interpolate(pts)
@@ -856,8 +883,10 @@ def build_pcb_substrates():
 def main():
     parser = argparse.ArgumentParser(description="Build ZYD HALO ME-02 FreeCAD 1.1.3 Master Assembly.")
     parser.add_argument("--snapshot", type=str, default=str(SNAP_PATH), help="Path to PCB layout snapshot JSON")
+    parser.add_argument("--baseline-geometry", action="store_true", help="Build pre-D09-W01 solid baseline geometry instead of lightweight candidate")
     args = parser.parse_args()
     snap_file = Path(args.snapshot)
+    lightweight = not args.baseline_geometry
 
     snap = json.loads(snap_file.read_text(encoding="utf-8"))
     cat = json.loads(CAT_PATH.read_text(encoding="utf-8"))
@@ -880,7 +909,7 @@ def main():
             exported_lib_steps.add(stp_name)
 
     # 2. Build all structural & mechanical subassemblies
-    sa01 = build_front_frame_assembly()
+    sa01 = build_front_frame_assembly(lightweight=lightweight)
     hinge_r = build_hidden_hinge("R")
     hinge_l = build_hidden_hinge("L")
     sa04 = {**hinge_r, **hinge_l}
@@ -913,18 +942,23 @@ def main():
         Part.export([tmp_obj], str(LIB_DIR / stp_name))
         doc.removeObject(tmp_obj.Name)
 
-    # 3. Place ALL real PCB footprints from active snapshot (263 FPs on ab28e60, prefix-agnostic)!
+    # 3. Place ALL real PCB footprints from active snapshot (330 FPs on MASTER 3d4ce327, prefix-agnostic)!
     pcb_comp_shapes = {"PCB1": [], "PCB2": [], "PCB3": []}
     manifest_rows = []
-    snap_tag = snap.get("snapshot_tag") or snap.get("baseline_tag") or "R5-R6-R3_IC01_R1_MASTER_ab28e60c"
+    snap_tag = snap.get("snapshot_tag") or snap.get("baseline_tag") or "R5-R6-R3_IC01_R1D_MASTER_3d4ce327"
+    is_legacy_z3_conflict_snap = any(k in snap_tag for k in ("ab28e60", "284696a"))
 
-    # Clean ME-02 IC01-R1-B target coordinates for the 4 colliding parts in ab28e60 (Q_REV_RR is now CLOSED in ab28e60!)
-    z3_target_overrides = {
-        ("PCB1", "C2"): (37.60, 5.40, 0.0, "F.Cu"),
-        ("PCB1", "C3"): (31.60, 4.50, 90.0, "F.Cu"),
-        ("PCB3", "R_WET_SNS_R"): (10.20, 1.25, 0.0, "B.Cu"),
-        ("PCB3", "R_VTH_R2"): (11.40, 1.25, 0.0, "B.Cu"),
-    }
+    # Legacy IC01-R1-B target coordinates (ONLY applied if rebuilding old ab28e60/284696a snapshots; 3d4ce327 has 0 collisions!)
+    z3_target_overrides = (
+        {
+            ("PCB1", "C2"): (37.60, 5.40, 0.0, "F.Cu"),
+            ("PCB1", "C3"): (31.60, 4.50, 90.0, "F.Cu"),
+            ("PCB3", "R_WET_SNS_R"): (10.20, 1.25, 0.0, "B.Cu"),
+            ("PCB3", "R_VTH_R2"): (11.40, 1.25, 0.0, "B.Cu"),
+        }
+        if is_legacy_z3_conflict_snap
+        else {}
+    )
 
     for bid in ("PCB1", "PCB2", "PCB3"):
         board_data = snap["boards"][bid]
@@ -1182,8 +1216,8 @@ def main():
         ("SA04", "HINGE_FPC_DYN_L", "U5-30", "PI_RA_Cu_2L", "REAL_COMPONENT_MODEL", 2.20, hinge_l["HINGE_FPC_DYN_L"]),
         ("SA02", "TAIL_FPC_10P_R", "U5-30", "PI_RA_Cu_2L", "REAL_COMPONENT_MODEL", 2.20, internals["TAIL_FPC_10P_R"]),
         ("SA03", "L_QR_FPC_8P_L", "U5-30", "PI_RA_Cu_2L", "REAL_COMPONENT_MODEL", 2.20, internals["L_QR_FPC_8P_L"]),
-        ("SA02", "Fasteners_M1p2_Set_R", "U5-33", "SUS304", "REAL_COMPONENT_MODEL", 7.93, temple_r["Fasteners_M1p2_Set_R"]),
-        ("SA03", "Fasteners_M1p2_Set_L", "U5-33", "SUS304", "REAL_COMPONENT_MODEL", 7.93, temple_l["Fasteners_M1p2_Set_L"]),
+        ("SA02", "Fasteners_M1p2_Set_R", "U5-33", "Ti-6Al-4V" if lightweight else "SUS304", "REAL_COMPONENT_MODEL", 4.43 if lightweight else 7.93, temple_r["Fasteners_M1p2_Set_R"]),
+        ("SA03", "Fasteners_M1p2_Set_L", "U5-33", "Ti-6Al-4V" if lightweight else "SUS304", "REAL_COMPONENT_MODEL", 4.43 if lightweight else 7.93, temple_l["Fasteners_M1p2_Set_L"]),
         ("SA05", "QR_Magnets_N52_R", "U5-18", "N52SH", "REAL_COMPONENT_MODEL", 7.50, qr_r["QR_Magnets_N52_R"]),
         ("SA05", "QR_Magnets_N52_L", "U5-18", "N52SH", "REAL_COMPONENT_MODEL", 7.50, qr_l["QR_Magnets_N52_L"]),
         ("SA05", "QR_Slide_Latch_R", "U5-33", "POM_C", "REAL_COMPONENT_MODEL", 1.41, qr_r["QR_Slide_Latch_R"]),
@@ -1222,8 +1256,9 @@ def main():
     (REP_DIR / "ME02_CAD_VOLUME_GEOMETRY_CACHE.json").write_text(
         json.dumps(
             {
-                "schema_version": "ME02_CAD_VOLUME_GEOMETRY_CACHE_v2.0",
+                "schema_version": "ME02_CAD_VOLUME_GEOMETRY_CACHE_v2.5_IC01_R1D",
                 "freecad_version": ".".join(FreeCAD.Version()[:3]),
+                "d09_w01_lightweight_active": lightweight,
                 "snapshot_file": str(snap_file.name),
                 "snapshot_baseline_tag": snap_tag,
                 "fcstd_size_bytes": fcstd_path.stat().st_size,

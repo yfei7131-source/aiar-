@@ -89,7 +89,7 @@ def add_title_block(fig, sheet_no: str, title: str, subtitle: str):
     )
     fig.text(
         0.99, 0.008,
-        "ME-02-v2.4-IC01-R1C | MASTER 8e0a2cee (314 FPs) | FreeCAD 1.1.3 Native B-Rep | Physical Strength, Fatigue, Thermal & Comfort UNVERIFIED",
+        "ME-02-v2.5-IC01-R1D | MASTER 3d4ce327 (330 FPs) | D09-W01 af25bfe3 | FreeCAD 1.1.3 Native B-Rep | Physical Strength, Fatigue, Thermal & Comfort UNVERIFIED",
         ha="right", fontsize=7.5, color="#64748B",
     )
 
@@ -104,12 +104,13 @@ def save_sheet(fig, dxf: SimpleDXFWriter, stem: str):
 def make_dwg_01():
     dxf = SimpleDXFWriter()
     mass_rep = json.loads((REP_DIR / "ME02_MASS_COG_BUDGET_REPORT.json").read_text(encoding="utf-8")) if (REP_DIR / "ME02_MASS_COG_BUDGET_REPORT.json").exists() else {}
-    cog = mass_rep.get("center_of_gravity_a0_world_mm", [0.8, -40.5, -4.5])
-    a0_net = mass_rep.get("a0_net_mass_g", 40.0)
-    a0_m8 = mass_rep.get("a0_mass_with_8pct_mfg_margin_g", 43.2)
+    p142 = mass_rep.get("pack_142_priority_mass_and_cog", {})
+    cog = p142.get("center_of_gravity_a0_world_mm", mass_rep.get("center_of_gravity_a0_world_mm", [1.9, -41.2, -4.6]))
+    a0_net = p142.get("a0_net_mass_g", mass_rep.get("a0_net_mass_g", 37.5))
+    a0_m8 = p142.get("a0_mass_with_8pct_mfg_margin_g", mass_rep.get("a0_mass_with_8pct_mfg_margin_g", 40.5))
 
     fig, axes = plt.subplots(1, 3, figsize=(18, 6.2))
-    add_title_block(fig, "DWG-01", "Master Overall Orthographic & Envelope Dimensions", f"PACK-149 MECH-05 | A0 Net {a0_net:.2f}g (+8%={a0_m8:.2f}g <= 50g) | CoG=({cog[0]:.1f}, {cog[1]:.1f}, {cog[2]:.1f}) mm")
+    add_title_block(fig, "DWG-01", "Master Overall Orthographic & Envelope Dimensions", f"D09-W01 PACK-142 W0-SLA | A0 Net {a0_net:.2f}g (+8%={a0_m8:.2f}g <= 50g) | CoG=({cog[0]:.1f}, {cog[1]:.1f}, {cog[2]:.1f}) mm")
 
     # 1. Front View (X-Z)
     ax = axes[0]
@@ -473,12 +474,92 @@ def make_dwg_05():
     save_sheet(fig, dxf, "DWG_05_Optical_Reservation_Camera_Acoustics")
 
 
+def make_dwg_06():
+    dxf = SimpleDXFWriter()
+    audit_path = REP_DIR / "ME02_IC01_R1D_MASTER_3d4ce327_AUDIT.json"
+    audit = json.loads(audit_path.read_text(encoding="utf-8")) if audit_path.exists() else {}
+    d09 = audit.get("m02_d09_w01_actual_cad_reduction", {})
+    w0_d = d09.get("W0_SLA_zero_tooling_delta_breakdown_g", {}).get("TOTAL_NET_REDUCTION_g", -2.18)
+    w1_d = d09.get("W1_TR90_evt_molded_delta_breakdown_g", {}).get("TOTAL_NET_REDUCTION_g", -3.33)
+    vol_b = d09.get("front_frame_vol_baseline_mm3", 9410.0)
+    vol_l = d09.get("front_frame_vol_d09w01_mm3", 7800.0)
+
+    fig, axes = plt.subplots(1, 2, figsize=(16.5, 6.2))
+    add_title_block(
+        fig, "DWG-06", "D09-W01 Ribbed Hollow Front Frame Lightweighting & Section Stiffness",
+        f"Front Frame Vol: {vol_b:.1f} -> {vol_l:.1f} mm3 | W0-SLA Delta={w0_d:.2f}g | W1-TR90 Delta={w1_d:.2f}g | Identical Exterior Silhouette",
+    )
+
+    # Left: Rear Elevation (X-Z) showing 4x ribbed pockets/side + optical roof pockets + twin bridge pockets
+    ax = axes[0]
+    ax.set_title("REAR ELEVATION (X-Z, BROW COVER REMOVED): D09-W01 RIBBED POCKETS", fontsize=10, fontweight="bold")
+    ax.add_patch(patches.Rectangle((-72, -3.8), 144, 9.8, fc="#E2E8F0", ec="#0F172A", lw=1.2))
+    ax.add_patch(patches.Rectangle((-10, -6.5), 20, 10.0, fc="#E2E8F0", ec="#0F172A", lw=1.0))
+    dxf.add_rect(-72, -3.8, 144, 9.8, "BROW")
+    # FPC channel
+    ax.add_patch(patches.Rectangle((-66, -2.2), 132, 4.4, fc="#FEF3C7", ec="#D97706", lw=0.8, alpha=0.65, label="Brow FPC Channel (Z=-2.2..+2.2)"))
+    # 4x ribbed brow pockets per side
+    for sgn in (1.0, -1.0):
+        for i, (x0, x1) in enumerate(((6.2, 13.8), (15.6, 23.6), (25.4, 33.4), (35.2, 43.2))):
+            px = x0 if sgn > 0 else -x1
+            lbl = "Upper Brow Ribbed Pockets (1.8mm ribs, >=1.15mm wall)" if (sgn > 0 and i == 0) else None
+            ax.add_patch(patches.Rectangle((px, 2.20), x1 - x0, 2.65, fc="#FCA5A5", ec="#B91C1C", lw=1.0, label=lbl))
+            dxf.add_rect(px, 2.20, x1 - x0, 2.65, "D09_POCKET")
+        px_opt = 46.5 if sgn > 0 else -61.8
+        ax.add_patch(patches.Rectangle((px_opt, 3.80), 15.3, 1.05, fc="#93C5FD", ec="#1D4ED8", lw=1.0, label="Opt-Bay Roof Relief (1.15mm top wall)" if sgn > 0 else None))
+        dxf.add_rect(px_opt, 3.80, 15.3, 1.05, "D09_OPT_ROOF")
+        px_br = 1.8 if sgn > 0 else -7.6
+        ax.add_patch(patches.Rectangle((px_br, -5.30), 5.8, 2.80, fc="#86EFAC", ec="#15803D", lw=1.0, label="Twin Bridge Pockets (3.6mm Central Spine)" if sgn > 0 else None))
+        dxf.add_rect(px_br, -5.30, 5.8, 2.80, "D09_BRIDGE")
+    ax.add_patch(patches.Rectangle((-3.4, 0.2), 6.8, 3.9, fc="#1E293B", ec="#0F172A", label="OV5640 Cam Pocket (Protected)"))
+    draw_dim(ax, (6.2, 4.85), (13.8, 4.85), "7.6", offset=3.0)
+    draw_dim(ax, (13.8, 4.85), (15.6, 4.85), "1.8 Rib", offset=6.2, color="#B91C1C")
+    draw_dim(ax, (-1.8, -5.3), (1.8, -5.3), "3.6 Spine", offset=-3.8, color="#15803D")
+    ax.set_xlim(-78, 78)
+    ax.set_ylim(-18, 16)
+    ax.set_aspect("equal")
+    ax.grid(True, alpha=0.25)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, -0.34), ncol=2, fontsize=7.0)
+    ax.set_xlabel("X (mm)")
+    ax.set_ylabel("Z (mm)")
+
+    # Right: Cross-Section A-A at X=20.0mm (Y-Z) showing Brow Wall Thickness, 0.65mm Cover & Lower Rim Relief
+    ax = axes[1]
+    ax.set_title("SECTION A-A (X=20mm & X=34mm RIM): WALLS & 0.65mm BROW COVER", fontsize=10, fontweight="bold")
+    # Baseline outline (dashed)
+    ax.add_patch(patches.Rectangle((-1.5, -3.8), 6.3, 9.8, fc="none", ec="#94A3B8", lw=1.0, ls="--", label="Pre-D09-W01 Solid Envelope"))
+    # Lightweight Brow solid cross-section
+    ax.add_patch(patches.Rectangle((3.65, -3.8), 1.15, 9.8, fc="#CBD5E1", ec="#0F172A", lw=1.1, label="D09-W01 Ribbed Brow Shell (>=1.15mm)"))
+    ax.add_patch(patches.Rectangle((-1.5, 4.85), 6.3, 1.15, fc="#CBD5E1", ec="#0F172A", lw=1.1))
+    ax.add_patch(patches.Rectangle((-1.5, -3.8), 5.15, 1.60, fc="#CBD5E1", ec="#0F172A", lw=1.1))
+    # Pocket highlight
+    ax.add_patch(patches.Rectangle((-0.55, 2.20), 4.20, 2.65, fc="#FEE2E2", ec="#DC2626", lw=1.0, ls=":", label="D09-W01 Upper Hollow Pocket"))
+    # Brow Cover (0.65mm vs 0.90mm)
+    ax.add_patch(patches.Rectangle((-1.50, -2.65), 0.65, 7.30, fc="#60A5FA", ec="#1D4ED8", lw=1.1, label="0.65mm Snap Brow Cover (-0.17g SLA / -0.22g TR90)"))
+    # Brow FPC
+    ax.add_patch(patches.Rectangle((1.75, -1.90), 0.20, 3.80, fc="#F97316", ec="#9A3412", lw=1.0, label="Brow FPC (Protected)"))
+    draw_dim(ax, (3.65, 6.0), (4.80, 6.0), "1.15 Front", offset=1.2)
+    draw_dim(ax, (4.80, 4.85), (4.80, 6.00), "1.15 Top", offset=1.0, horizontal=False)
+    draw_dim(ax, (-1.50, -2.65), (-0.85, -2.65), "0.65 Cov", offset=-1.8, color="#1D4ED8")
+    ax.set_xlim(-4.5, 8.8)
+    ax.set_ylim(-7.5, 9.5)
+    ax.set_aspect("equal")
+    ax.grid(True, alpha=0.25)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, -0.36), ncol=1, fontsize=7.0)
+    ax.set_xlabel("Y (mm, +Front)")
+    ax.set_ylabel("Z (mm, +Up)")
+
+    fig.tight_layout(rect=[0, 0.03, 1, 0.89])
+    save_sheet(fig, dxf, "DWG_06_D09W01_Ribbed_Lightweight_Front_Frame")
+
+
 def main():
     make_dwg_01()
     make_dwg_02()
     make_dwg_03()
     make_dwg_04()
     make_dwg_05()
+    make_dwg_06()
     print("DRAWINGS_GENERATED:", len(list(DWG_DIR.glob("*"))), "files in", DWG_DIR)
 
 

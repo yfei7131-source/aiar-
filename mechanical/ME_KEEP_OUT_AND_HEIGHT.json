@@ -1,13 +1,14 @@
 {
-  "schema_version": "ME_KEEP_OUT_AND_HEIGHT_v2.4_IC01_R1C",
-  "governance_status": "CANDIDATE / NOT FROZEN / NOT FOR FAB / DIRECTLY CONSUMABLE BY 00_MASTER & 06_EDA",
+  "schema_version": "ME_KEEP_OUT_AND_HEIGHT_v2.5_IC01_R1D",
+  "governance_status": "CANDIDATE / NOT FROZEN / NOT FOR FAB / CONDITIONAL_PASS ON MASTER 3d4ce327",
   "anchors": {
-    "central_main_commit": "c07bf949cba802f962a12e9d8d50810e81f4612f",
-    "master_00_audited_commit": "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d",
+    "central_main_commit": "5598c9f9df619263907b5635363e2d331b556205",
+    "master_00_audited_commit": "3d4ce32749dae698642bde1d545bfbd4ad7fc2ce",
+    "d09_w01_freeze_commit": "af25bfe334c0956e6bb05fea59387adff6a54eff",
     "pcb_sha256_audited": {
-      "PCB1": "a5019d1d8ac2fa8cda224f5bb792784fb49fb1ecb6d74a9866821fa2094dd506",
-      "PCB2": "bb3342cb9dfe31dfa539edab3822b5b1558e6a57f11a2876bc8ebce3ed70f150",
-      "PCB3": "97807cae6b51949ec921a89766d9e8c6d096b3b20c6469e74a0cee608dc34419"
+      "PCB1": "15062d13518508d0602f02630f463ad74dbcf2935682dc5fcc52d344538f8b60",
+      "PCB2": "80d1f8a5440f86caf36b4515626973bb65bb094065cbd4a939cd0ac459d03ece",
+      "PCB3": "6353f0922ba8000adfafa51beb469c63c50620b6f0264573c2703b8ee86ea2b6"
     }
   },
   "board_outlines_and_stackup": {
@@ -40,9 +41,9 @@
         "b_cu_faces": "-X_world (INBOARD)",
         "datum_notch_synced_8e0a2cee": {"id": "DN_PCB3_1", "edge": "y=0", "x_span_mm": [2.90, 4.10], "y_span_mm": [0.00, 0.45], "tol_mm": 0.08, "collisions": 0},
         "usbc_midmount_uslot": {
-          "status_in_8e0a2cee": "RWK-02 CLOSED; RWK-03 U-SLOT & 4x TH STAKES CLOSED (P1 edge margins ME-R1C-06 on J_TAIL_3/U36/U37)",
+          "status_in_3d4ce327": "FULLY CLOSED (RWK-02/03 & ME-R1C-06 CLOSED; 0/16 clashes; J_TAIL_3 0.310mm P2 advisory)",
           "locked_mpn": "GCT USB4505-03-0-A (1.00mm offset above 0.80mm F.Cu, 3.16mm outer H, 4x TH shell stakes S1..S4)",
-          "verified_8e0a2cee_slot_mm": {"x_span": [4.73, 13.97], "width": 9.24, "y_span": [2.75, 7.40], "depth": 4.65, "corner_r": 0.40},
+          "verified_3d4ce327_slot_mm": {"x_span": [4.73, 13.97], "width": 9.24, "y_span": [2.75, 7.40], "depth": 4.65, "corner_r": 0.40},
           "j_usb_xy_mm": [9.35, 5.30],
           "b_cu_rear_lower_shell_keepout_mm": {"x_span": [4.73, 13.97], "y_span": [1.80, 7.40], "verified_collisions": 0}
         }
@@ -51,10 +52,10 @@
   },
   "height_limit_zones_mm": {
     "PCB1": [
-      {"zone_id": "PCB1_Z1_ANTENNA_FRONT", "x_span_mm": [0.0, 5.5], "y_span_mm": [0.0, 7.80], "f_cu_max_h_mm": 1.35, "b_cu_max_h_mm": 0.35},
-      {"zone_id": "PCB1_Z2_CORE_FRONT", "x_span_mm": [5.5, 32.0], "y_span_mm": [0.0, 7.80], "f_cu_max_h_mm": 1.05, "b_cu_max_h_mm": 1.50, "notes": "U1 (0.90), CSD85301Q2 (0.55), NTS4101PT1G (1.00 max), J_TAIL_1 (1.50) PASS."},
-      {"zone_id": "PCB1_Z3_TAIL_FPC_CORRIDOR", "x_span_mm": [32.0, 42.0], "y_span_mm": [2.30, 5.50], "f_cu_max_h_mm": 1.05, "b_cu_max_h_mm": 0.65, "notes": "STRICT 0.65mm B.Cu CAP (D_SUP_RB 0.78mm collides 0.0913mm3 -> ME-R1C-02 REWORK!)."},
-      {"zone_id": "PCB1_Z3_SPEAKER_OUTSIDE_FPC", "x_span_mm": [32.0, 42.0], "y_span_mm": [[0.35, 2.30], [5.50, 7.45]], "f_cu_max_h_mm": 1.10, "b_cu_max_h_mm": 0.85, "notes": "F.Cu allows MK1 DMM-4026-B-I2S-R up to 1.10mm MAX via ME-02 local APG_R relief cutout (Y=-55.5..-50.3)."}
+      {"zone_id": "PCB1_Z1_ANTENNA_FRONT", "x_span_mm": [0.0, 5.0], "y_span_mm": [0.0, 3.80], "f_cu_max_h_mm": 1.35, "b_cu_max_h_mm": 0.35, "notes": "Scoped strictly to ANT1 ceramic RF keepout region (y<3.8mm); 0 violations in 3d4ce327."},
+      {"zone_id": "PCB1_Z2_CORE_FRONT", "x_span_mm": [5.0, 32.0], "y_span_mm": [0.0, 7.80], "f_cu_max_h_mm": 1.05, "b_cu_max_h_mm": 1.50, "notes": "Tandem J_FPC_R1 (10.00,2.50) & J_FPC_R2 (20.10,2.50), TH_SKIN_R (15.05,3.60), U1, CSD85301Q2, NTS4101PT1G, J_TAIL_1 PASS (0 clashes)."},
+      {"zone_id": "PCB1_Z3_TAIL_FPC_CORRIDOR", "x_span_mm": [32.0, 42.0], "y_span_mm": [2.30, 5.50], "f_cu_max_h_mm": 1.05, "b_cu_max_h_mm": 0.65, "notes": "ME-R1C-02 CLOSED in 3d4ce327 (D_SUP_RB moved to F.Cu; Q_SHED_R 0.55<=0.65mm PASS; 0 clashes)."},
+      {"zone_id": "PCB1_Z3_SPEAKER_OUTSIDE_FPC", "x_span_mm": [32.0, 42.0], "y_span_mm": [[0.35, 2.30], [5.50, 7.45]], "f_cu_max_h_mm": 1.10, "b_cu_max_h_mm": 0.85, "notes": "F.Cu allows MK1 DMM-4026-B-I2S-R up to 1.10mm MAX via ME-02 local APG_R relief cutout (Y=-55.5..-50.3). B.Cu C3 (0.90mm) has 0 clash (+0.15mm to SPK_R; P2 monitor ECO-ME-R1D-02)."}
     ],
     "PCB2": [
       {"zone_id": "PCB2_Z1_FULL_LENGTH", "x_span_mm": [0.0, 30.0], "y_span_mm": [0.0, 7.40], "f_cu_max_h_mm": 1.15, "b_cu_max_h_mm": 1.85, "notes": "MK2 DMM-4026-B-I2S-R (1.10mm max), NTS4101PT1G (1.00mm max), J_FPC_L1 (0.90mm + 1.85mm flip clearance) PASS height."}
