@@ -44,6 +44,32 @@ static void init_common_unfrozen_defaults(halo_board_config_t *cfg) {
     cfg->cell_adc_vbat_routed = false;
     cfg->skin_ntc_routed = false;
     cfg->charger_stat_ce_routed = false;
+
+    /* IC01-R1-C Candidate Tiered Safety Limits (UNAPPROVED CANDIDATES — NOT FROZEN!) */
+    cfg->power_criteria_frozen = false;
+    cfg->enforce_pack142_400mw_always = false;
+    cfg->tier4_lowsoc_cap_mw = 400u;     /* Conservative PACK-142 default (rejects 450 mW fail!) */
+    cfg->tier3_degraded_cap_mw = 320u;   /* 3-cell candidate ceiling */
+    cfg->tier3_shed_budget_us = 2000u;   /* 2.0 ms candidate */
+    cfg->tier2_degraded_cap_mw = 220u;   /* 2-cell candidate ceiling */
+    cfg->tier2_shed_budget_us = 500u;    /* 0.5 ms candidate (requires HW fast-shed assist!) */
+    cfg->tier1_emergency_cap_mw = 120u;  /* 1-cell emergency controlled safe shutdown */
+
+    cfg->boot0_gpio = HALO_PIN_UNASSIGNED;
+    cfg->uart0_tx_gpio = HALO_PIN_UNASSIGNED;
+    cfg->uart0_rx_gpio = HALO_PIN_UNASSIGNED;
+    cfg->i2c0_sda_gpio = HALO_PIN_UNASSIGNED;
+    cfg->i2c0_scl_gpio = HALO_PIN_UNASSIGNED;
+    cfg->i2c1_sda_gpio = HALO_PIN_UNASSIGNED;
+    cfg->i2c1_scl_gpio = HALO_PIN_UNASSIGNED;
+    cfg->spi_opt_clk_gpio = HALO_PIN_UNASSIGNED;
+    cfg->spi_opt_mosi_gpio = HALO_PIN_UNASSIGNED;
+    cfg->spi_opt_cs_l_gpio = HALO_PIN_UNASSIGNED;
+    cfg->spi_opt_cs_r_gpio = HALO_PIN_UNASSIGNED;
+    cfg->hw_fast_shed_assist_present = false;
+    cfg->u2_int_routed_to_mcu = false;
+    cfg->tusb320l_gnd_pin10_verified = false;
+    cfg->contract_netlist_pin_parity_verified = false;
 }
 
 void halo_bsp_get_host_mock_config(halo_board_config_t *out) {
@@ -100,6 +126,7 @@ void halo_bsp_get_candidate_s3pico_n8r2_pack149_config(halo_board_config_t *out)
     out->detach_cell_mah = 47u;
     out->detach_cell_max_mv = 4350u;
     out->cont_power_budget_mw = 688u;
+    out->tier4_lowsoc_cap_mw = 545u; /* PACK-149 4-cell low-SOC candidate (3V3_min=3.028V @ 3.20V) */
     out->pins_frozen = false;
     out->hardware_validated = false;
     out->usbc_physical_transport_verified = false;
@@ -119,6 +146,7 @@ void halo_bsp_get_candidate_s3pico_pack149_config(halo_board_config_t *out) {
     out->detach_cell_mah = 47u;
     out->detach_cell_max_mv = 4350u;
     out->cont_power_budget_mw = 688u;
+    out->tier4_lowsoc_cap_mw = 545u; /* PACK-149 4-cell low-SOC candidate (3V3_min=3.028V @ 3.20V) */
     out->pins_frozen = false;
     out->hardware_validated = false;
     out->usbc_physical_transport_verified = false;
@@ -168,6 +196,86 @@ void halo_bsp_get_candidate_ic01_r1_unfrozen_config(halo_board_config_t *out) {
     out->skin_ntc_routed = true;
     out->charger_stat_ce_routed = false;
     out->skin_ntc_valid_mask = 0x00u; /* Uncalibrated & missing PCB1 filter caps (FW02-R1-M07) */
+    out->pins_frozen = false;
+    out->hardware_validated = false;
+    out->usbc_physical_transport_verified = false;
+}
+
+/* Models 00_MASTER IC01-R1-C candidate (8e0a2cee97a2b8948fa9090ac93d2801814a4d3d, NOT FROZEN / REWORK):
+ * - Real QFN-56 physical pins extracted directly from 8e0a2cee PCB1/PCB2/PCB3 native netlists:
+ *   GPIO0(Pin5)=BOOT0, ADC1 GPIO1/2/4/7(Pins 6,7,9,12)=4x VBAT 1M/1M+10nF, GPIO5/6(Pins 10,11)=Skin NTC,
+ *   GPIO8(Pin13)=SPI_OPT_CS_L, GPIO9/10(Pins 14,15)=I2C0(2.2k PU), GPIO11/12/13(Pins 16,17,18)=DET_R/L+WET_INT,
+ *   GPIO17/18(Pins 23,24)=I2C1(4.7k PU), GPIO19/20(Pins 25,26)=USB_DM/DP, GPIO21(Pin27)=BTN_MAIN,
+ *   GPIO48/47/33(Pins 36,37,38)=SPI_OPT_CS_R/MOSI/IMU_INT1, GPIO38(Pin43)=SPI_OPT_CLK,
+ *   GPIO39..42(Pins 44,45,47,48)=I2S, GPIO43/44(Pins 49,50)=UART0.
+ * - PACK-142 400 vs 450 mW audit: REJECTS 450 mW (ngspice 3V3_min=2.900V FAIL); locks conservative
+ *   400 mW candidate cap (3V3_min=3.023V nom / 3.057V +30% ESR). ALL thresholds are UNAPPROVED CANDIDATES!
+ * - REWORK blockers open on 8e0a2cee:
+ *   * FW02-R1C-D01 (CRITICAL): PCB3 U35 TUSB320LAIRWBR Pin 6 (OUT3/INT_N) shorted to GND & Pin 10 (GND) NC!
+ *   * FW02-R1C-D02 (CRITICAL): contracts/HARDWARE_INTERFACE.json pin numbers contradict PCB1.net + Pin 38=GPIO33 Octal-PSRAM hazard!
+ *   * FW02-R1C-D03 (HIGH): U2_INT_N unconnected to U1 + no hardware fast-shed assist for 0.5 ms 2-cell budget!
+ *   Therefore pins_frozen, hardware_validated, tusb320l_gnd_pin10_verified, contract_netlist_pin_parity_verified
+ *   ALL remain FALSE so halo_bsp_is_ready_for_real_hw_flash() strictly blocks flashing! */
+void halo_bsp_get_candidate_ic01_r1c_unfrozen_config(halo_board_config_t *out, halo_pack_profile_t pack) {
+    if (!out) return;
+    halo_bsp_get_candidate_ic01_r1_unfrozen_config(out);
+    out->pack_profile = pack;
+    if (pack == HALO_PACK_PACK149 || pack == HALO_PACK_PACK149_HR) {
+        out->profile_name = "A0_CANDIDATE_IC01_R1C_8E0A2CEE_PACK149_UNFROZEN";
+        out->detach_cell_mah = 47u;
+        out->cont_power_budget_mw = 545u;
+        out->tier4_lowsoc_cap_mw = 545u;
+        out->enforce_pack142_400mw_always = false;
+    } else {
+        out->profile_name = "A0_CANDIDATE_IC01_R1C_8E0A2CEE_PACK142_UNFROZEN";
+        out->detach_cell_mah = 31u;
+        out->cont_power_budget_mw = 400u;     /* Conservative 400 mW candidate (450 mW REJECTED!) */
+        out->tier4_lowsoc_cap_mw = 400u;
+        out->enforce_pack142_400mw_always = true;
+    }
+    out->power_criteria_frozen = false;
+    out->tier3_degraded_cap_mw = 320u;
+    out->tier3_shed_budget_us = 2000u;
+    out->tier2_degraded_cap_mw = 220u;
+    out->tier2_shed_budget_us = 500u;
+    out->tier1_emergency_cap_mw = 120u;
+
+    /* Real verified U1 ESP32-S3FH4R2 QFN-56 GPIOs from 8e0a2cee:PCB1.net */
+    out->boot0_gpio = 0;         /* Pin 5  */
+    out->uart0_tx_gpio = 43;     /* Pin 49 */
+    out->uart0_rx_gpio = 44;     /* Pin 50 */
+    out->i2c0_sda_gpio = 9;      /* Pin 14 (PCB1 2.2k PU: U6 0x55, U2 0x20, U3 0x68) */
+    out->i2c0_scl_gpio = 10;     /* Pin 15 */
+    out->i2c1_sda_gpio = 17;     /* Pin 23 (PCB2 4.7k PU: U21 0x55) */
+    out->i2c1_scl_gpio = 18;     /* Pin 24 */
+    out->spi_opt_cs_l_gpio = 8;  /* Pin 13 */
+    out->spi_opt_cs_r_gpio = 48; /* Pin 36 (GPIO48 / SPICLK_N; 3.3V on FH4R2) */
+    out->spi_opt_mosi_gpio = 47; /* Pin 37 (GPIO47 / SPICLK_P; 3.3V on FH4R2) */
+    out->spi_opt_clk_gpio = 38;  /* Pin 43 */
+
+    /* Direct MCU GPIO signals from 8e0a2cee:PCB1.net (TCA6408A expanded pins stay UNASSIGNED on MCU) */
+    out->gpio_map[HALO_SIG_BTN_MAIN] = 21;     /* Pin 27 (PCB1.net: BTN_MAIN; NOT IMU_INT1!) */
+    out->gpio_map[HALO_SIG_DET_R_REM] = 11;    /* Pin 16 (Direct IRQ + U2.P0) */
+    out->gpio_map[HALO_SIG_DET_L_REM] = 12;    /* Pin 17 (Direct IRQ + U2.P1) */
+    out->gpio_map[HALO_SIG_WET_FAULT_L] = 13;  /* Pin 18 (Shared active-low WET_INT wired-OR; L isolated via U2.P5) */
+    out->gpio_map[HALO_SIG_WET_FAULT_R] = 13;  /* Pin 18 (Shared active-low WET_INT wired-OR; R = WET_INT && !WET_EN_L_low) */
+    out->gpio_map[HALO_SIG_IMU_INT1] = 33;     /* Pin 38 (GPIO33: OK on FH4R2 Quad-PSRAM, BLOCKED on Octal R8!) */
+    /* U2 TCA6408A (0x20) pins: P2=PRIVACY_LED_SENSE, P3=OPT_DET, P4=VSYS_OPT_EN, P5=WET_EN_L, P6=VBUS_DET
+     * U2.11 INT# is NOT routed to U1; 4x BQ25170 STAT/CE & MAX98357A SD_MODE are NOT MCU-routed. */
+
+    /* Real ADC1 channels (GPIO1..GPIO7 -> ADC1_CH0..CH6; avoids ADC2 Wi-Fi conflict) */
+    out->adc_map[HALO_ADC_NTC_CELL_RB] = 1;    /* Pin 6  GPIO1 -> ADC1_CH0 (VBAT_RB 1M/1M + 10nF) */
+    out->adc_map[HALO_ADC_NTC_CELL_RR] = 2;    /* Pin 7  GPIO2 -> ADC1_CH1 (VBAT_RR 1M/1M + 100nF) */
+    out->adc_map[HALO_ADC_NTC_CELL_LR] = 4;    /* Pin 9  GPIO4 -> ADC1_CH3 (VBAT_LR 1M/1M + 100nF) */
+    out->adc_map[HALO_ADC_NTC_SKIN_R] = 5;     /* Pin 10 GPIO5 -> ADC1_CH4 (TH_SKIN_R 10k + 100nF) */
+    out->adc_map[HALO_ADC_NTC_SKIN_L] = 6;     /* Pin 11 GPIO6 -> ADC1_CH5 (TH_SKIN_L 10k + 100nF) */
+    out->adc_map[HALO_ADC_NTC_CELL_LB] = 7;    /* Pin 12 GPIO7 -> ADC1_CH6 (VBAT_LB 1M/1M + 10nF) */
+
+    out->skin_ntc_valid_mask = 0x03u; /* M07 filter caps closed in 8e0a2cee, but still uncalibrated until EVT */
+    out->hw_fast_shed_assist_present = false;
+    out->u2_int_routed_to_mcu = false;
+    out->tusb320l_gnd_pin10_verified = false;
+    out->contract_netlist_pin_parity_verified = false;
     out->pins_frozen = false;
     out->hardware_validated = false;
     out->usbc_physical_transport_verified = false;
@@ -248,6 +356,9 @@ bool halo_bsp_is_ready_for_real_hw_flash(const halo_board_config_t *cfg) {
         return false;
     }
     if (!cfg->bmi270_vddio_matched) {
+        return false;
+    }
+    if (!cfg->tusb320l_gnd_pin10_verified || !cfg->contract_netlist_pin_parity_verified) {
         return false;
     }
     if (cfg->i2c_topology == HALO_I2C_TOPO_DUAL_BUS &&

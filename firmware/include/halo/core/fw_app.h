@@ -33,6 +33,8 @@ void halo_fw_app_step(halo_fw_app_t *app);
 void halo_fw_app_button_action(halo_fw_app_t *app, halo_event_type_t btn_ev);
 void halo_fw_app_on_ble_disconnect(halo_fw_app_t *app);
 void halo_fw_app_set_i2c_faults(halo_fw_app_t *app, bool conflict_0x55, bool bmi270_level_fault);
+void halo_fw_app_on_rt_safety_irq(halo_fw_app_t *app, bool det_r_present, bool det_l_present, bool wet_int_active);
+void halo_fw_app_on_watchdog_or_sensor_fault(halo_fw_app_t *app, uint32_t trigger_bits);
 void halo_fw_app_set_audio_backpressure(halo_fw_app_t *app, uint8_t rx_buffer_pct, bool force_pause);
 size_t halo_fw_app_handle_protocol(halo_fw_app_t *app, const char *req_json, size_t req_len,
                                    char *resp_json, size_t resp_cap);

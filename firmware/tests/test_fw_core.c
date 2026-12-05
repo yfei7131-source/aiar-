@@ -560,12 +560,169 @@ static int test_ic01_r1_eco_adc_ntc_and_d09_power_adaptation(void) {
     return 0;
 }
 
+static int test_ic01_r1c_real_pinout_bsp_and_pack142_400mw_conservative_cap(void) {
+    halo_board_config_t cfg142, cfg149;
+    halo_mock_hw_t hw;
+    halo_fw_app_t app142, app149;
+
+    halo_bsp_get_candidate_ic01_r1c_unfrozen_config(&cfg142, HALO_PACK_PACK142);
+    halo_bsp_get_candidate_ic01_r1c_unfrozen_config(&cfg149, HALO_PACK_PACK149);
+
+    /* Governance redlines: MUST remain unfrozen & blocked for flash while D01/D02 open & unapproved. */
+    EXPECT_TRUE(!cfg142.pins_frozen && !cfg142.hardware_validated && !cfg142.power_criteria_frozen);
+    EXPECT_TRUE(!cfg142.tusb320l_gnd_pin10_verified && !cfg142.contract_netlist_pin_parity_verified);
+    EXPECT_TRUE(!cfg142.hw_fast_shed_assist_present && !cfg142.u2_int_routed_to_mcu);
+    EXPECT_TRUE(!halo_bsp_is_ready_for_real_hw_flash(&cfg142));
+    EXPECT_TRUE(!halo_bsp_is_ready_for_real_hw_flash(&cfg149));
+
+    /* Real QFN-56 physical pin alignment extracted from 8e0a2cee:PCB1.net */
+    EXPECT_TRUE(cfg142.boot0_gpio == 0);
+    EXPECT_TRUE(cfg142.uart0_tx_gpio == 43 && cfg142.uart0_rx_gpio == 44);
+    EXPECT_TRUE(cfg142.i2c0_sda_gpio == 9 && cfg142.i2c0_scl_gpio == 10);
+    EXPECT_TRUE(cfg142.i2c1_sda_gpio == 17 && cfg142.i2c1_scl_gpio == 18);
+    EXPECT_TRUE(cfg142.gpio_map[HALO_SIG_BTN_MAIN] == 21);
+    EXPECT_TRUE(cfg142.gpio_map[HALO_SIG_DET_R_REM] == 11 && cfg142.gpio_map[HALO_SIG_DET_L_REM] == 12);
+    EXPECT_TRUE(cfg142.gpio_map[HALO_SIG_WET_FAULT_L] == 13 && cfg142.gpio_map[HALO_SIG_WET_FAULT_R] == 13);
+    EXPECT_TRUE(cfg142.gpio_map[HALO_SIG_IMU_INT1] == 33);
+    EXPECT_TRUE(cfg142.spi_opt_cs_l_gpio == 8 && cfg142.spi_opt_cs_r_gpio == 48 &&
+                cfg142.spi_opt_mosi_gpio == 47 && cfg142.spi_opt_clk_gpio == 38);
+    EXPECT_TRUE(cfg142.adc_map[HALO_ADC_NTC_CELL_RB] == 1 && cfg142.adc_map[HALO_ADC_NTC_CELL_RR] == 2 &&
+                cfg142.adc_map[HALO_ADC_NTC_CELL_LR] == 4 && cfg142.adc_map[HALO_ADC_NTC_CELL_LB] == 7 &&
+                cfg142.adc_map[HALO_ADC_NTC_SKIN_R] == 5 && cfg142.adc_map[HALO_ADC_NTC_SKIN_L] == 6);
+
+    /* PACK-142 conservative 400 mW candidate cap (REJECTS 450 mW / 480 mW M1_A0_WIFI4 on battery!) */
+    EXPECT_TRUE(cfg142.tier4_lowsoc_cap_mw == 400u && cfg142.enforce_pack142_400mw_always);
+    EXPECT_TRUE(cfg142.tier3_degraded_cap_mw == 320u && cfg142.tier3_shed_budget_us == 2000u);
+    EXPECT_TRUE(cfg142.tier2_degraded_cap_mw == 220u && cfg142.tier2_shed_budget_us == 500u);
+    EXPECT_TRUE(cfg142.tier1_emergency_cap_mw == 120u);
+    EXPECT_TRUE(cfg149.tier4_lowsoc_cap_mw == 545u);
+
+    halo_mock_hw_init(&hw);
+    EXPECT_TRUE(halo_fw_app_init(&app142, &cfg142, &hw.hal, "ic01-r1c-142", "secret") == HALO_OK);
+    int perr = 0;
+    /* 480 mW M1_A0_WIFI4 exceeds conservative 400 mW PACK-142 cap -> MUST be rejected! */
+    EXPECT_TRUE(halo_pwr_request_mode(&app142.pwr, HALO_PMODE_M1_A0_WIFI4, &app142.bat, &perr) == HALO_ERR_SAFETY_LOCKOUT);
+    EXPECT_TRUE(perr == 1401);
+    EXPECT_TRUE(app142.bat.effective_power_cap_mw == 400u);
+
+    /* PACK-149 4-cell candidate (545 mW cap) permits 480 mW M1_A0_WIFI4 when 4 cells are healthy. */
+    EXPECT_TRUE(halo_fw_app_init(&app149, &cfg149, &hw.hal, "ic01-r1c-149", "secret") == HALO_OK);
+    EXPECT_TRUE(halo_pwr_request_mode(&app149.pwr, HALO_PMODE_M1_A0_WIFI4, &app149.bat, &perr) == HALO_OK);
+    EXPECT_TRUE(app149.bat.effective_power_cap_mw == 545u);
+    return 0;
+}
+
+static int test_ic01_r1c_four_battery_tiered_rt_shedding_and_wet_irq(void) {
+    halo_board_config_t cfg;
+    halo_mock_hw_t hw;
+    halo_fw_app_t app;
+
+    halo_bsp_get_candidate_ic01_r1c_unfrozen_config(&cfg, HALO_PACK_PACK149);
+    halo_mock_hw_init(&hw);
+    EXPECT_TRUE(halo_fw_app_init(&app, &cfg, &hw.hal, "ic01-r1c-rt", "secret") == HALO_OK);
+
+    /* Start concurrent Wi-Fi + A1 optical active load (M2A = 520 mW <= 545 mW on 4-cell PACK-149). */
+    hw.opt_det_present = true;
+    halo_mock_hw_advance_ms(&hw, 100u);
+    halo_fw_app_step(&app);
+    int perr = 0;
+    EXPECT_TRUE(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M2A_A1_BLE2M, &app.bat, &perr) == HALO_OK);
+    hw.wifi_active = true;
+    hw.opt_rail_enabled = true;
+    app.proto.media_active = true;
+
+    /* 1) 4-cell -> 3-cell via immediate DET_R_REM IRQ (bypasses 100 ms poll!):
+     *    Must clamp to 320 mW (2 ms candidate), shed M2A -> M0_A0_IDLE, cut OPT rail & stop Wi-Fi AP. */
+    halo_fw_app_on_rt_safety_irq(&app, false, true, false);
+    EXPECT_TRUE(app.bat.active_tier == HALO_TIER_3CELL_DEGRADED);
+    EXPECT_TRUE(app.bat.effective_power_cap_mw == 320u);
+    EXPECT_TRUE(app.bat.active_shed_budget_us == 2000u);
+    EXPECT_TRUE(app.pwr.current_mode == HALO_PMODE_M0_A0_IDLE);
+    EXPECT_TRUE(app.pwr.wifi_tx_throttled == true);
+    EXPECT_TRUE(!hw.wifi_active && !hw.opt_rail_enabled && !app.proto.media_active);
+    EXPECT_TRUE(!app.pwr.emergency_shutdown_initiated);
+    EXPECT_TRUE(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M1_A0_WIFI4, &app.bat, &perr) == HALO_ERR_SAFETY_LOCKOUT);
+
+    /* 2) 3-cell -> 2-cell via DET_L_REM IRQ:
+     *    Must clamp to 220 mW (0.5 ms candidate), mute audio, keep OPT/Wi-Fi off. */
+    halo_fw_app_on_rt_safety_irq(&app, false, false, false);
+    EXPECT_TRUE(app.bat.active_tier == HALO_TIER_2CELL_DEGRADED);
+    EXPECT_TRUE(app.bat.effective_power_cap_mw == 220u);
+    EXPECT_TRUE(app.bat.active_shed_budget_us == 500u);
+    EXPECT_TRUE(app.pwr.audio_muted_for_shed == true);
+    EXPECT_TRUE(!app.pwr.emergency_shutdown_initiated);
+
+    /* 3) 2-cell -> 1-cell emergency (lose LB base cell as well -> only RB remains):
+     *    Must clamp to 120 mW and initiate mandatory controlled safe shutdown! */
+    halo_mock_inject_cell(&hw, HALO_CELL_RIGHT_DETACHABLE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
+    halo_mock_inject_cell(&hw, HALO_CELL_LEFT_DETACHABLE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
+    halo_mock_inject_cell(&hw, HALO_CELL_LEFT_BASE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
+    halo_mock_hw_advance_ms(&hw, 100u);
+    halo_fw_app_step(&app);
+    EXPECT_TRUE(app.bat.active_tier == HALO_TIER_1CELL_EMERGENCY);
+    EXPECT_TRUE(app.bat.effective_power_cap_mw == 120u);
+    EXPECT_TRUE(app.bat.emergency_shutdown_required == true);
+    EXPECT_TRUE(app.pwr.emergency_shutdown_initiated == true);
+    EXPECT_TRUE(app.pwr.current_mode == HALO_PMODE_M0_A0_IDLE);
+
+    /* 4) Wet IRQ during concurrent load -> immediate 0 mW lockout & FAULT state. */
+    halo_mock_hw_init(&hw);
+    EXPECT_TRUE(halo_fw_app_init(&app, &cfg, &hw.hal, "ic01-r1c-wet", "secret") == HALO_OK);
+    hw.wifi_active = true;
+    hw.opt_rail_enabled = true;
+    app.proto.media_active = true;
+    halo_fw_app_on_rt_safety_irq(&app, true, true, true);
+    EXPECT_TRUE(app.bat.active_tier == HALO_TIER_0CELL_LOCKOUT);
+    EXPECT_TRUE(app.bat.effective_power_cap_mw == 0u);
+    EXPECT_TRUE(app.fsm.state == HALO_STATE_FAULT);
+    EXPECT_TRUE(!hw.wifi_active && !hw.opt_rail_enabled && !app.proto.media_active);
+    return 0;
+}
+
+static int test_ic01_r1c_comm_sensor_and_watchdog_fault_failsafe(void) {
+    halo_board_config_t cfg;
+    halo_mock_hw_t hw;
+    halo_fw_app_t app;
+
+    halo_bsp_get_candidate_ic01_r1c_unfrozen_config(&cfg, HALO_PACK_PACK149);
+    halo_mock_hw_init(&hw);
+    EXPECT_TRUE(halo_fw_app_init(&app, &cfg, &hw.hal, "ic01-r1c-fi", "secret") == HALO_OK);
+    int perr = 0;
+    EXPECT_TRUE(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M1_A0_WIFI4, &app.bat, &perr) == HALO_OK);
+
+    /* 1) Single I2C0 comm fault during active load -> fail-safe derate to <=220 mW (tier 2) & shed Wi-Fi. */
+    halo_fw_app_on_watchdog_or_sensor_fault(&app, HALO_RT_TRIG_I2C_COMM_FAULT);
+    EXPECT_TRUE(app.bat.active_tier == HALO_TIER_2CELL_DEGRADED);
+    EXPECT_TRUE(app.bat.effective_power_cap_mw == 220u);
+    EXPECT_TRUE(app.pwr.current_mode == HALO_PMODE_M0_A0_IDLE);
+    EXPECT_TRUE(!app.pwr.emergency_shutdown_initiated);
+
+    /* 2) Persistent (>=3) I2C/ADC sensor failure -> escalate to 1-cell emergency controlled shutdown (<=120 mW). */
+    halo_fw_app_on_watchdog_or_sensor_fault(&app, HALO_RT_TRIG_I2C_COMM_FAULT);
+    halo_fw_app_on_watchdog_or_sensor_fault(&app, HALO_RT_TRIG_ADC_SENSOR_FAULT);
+    EXPECT_TRUE(app.bat.active_tier == HALO_TIER_1CELL_EMERGENCY);
+    EXPECT_TRUE(app.bat.effective_power_cap_mw == 120u);
+    EXPECT_TRUE(app.pwr.emergency_shutdown_initiated == true);
+
+    /* 3) Firmware watchdog panic -> immediate 0 mW lockout & FAULT state. */
+    halo_mock_hw_init(&hw);
+    EXPECT_TRUE(halo_fw_app_init(&app, &cfg, &hw.hal, "ic01-r1c-wdt", "secret") == HALO_OK);
+    halo_fw_app_on_watchdog_or_sensor_fault(&app, HALO_RT_TRIG_WATCHDOG_FAULT);
+    EXPECT_TRUE(app.bat.active_tier == HALO_TIER_0CELL_LOCKOUT);
+    EXPECT_TRUE(app.pwr.emergency_shutdown_initiated == true);
+    EXPECT_TRUE(app.fsm.state == HALO_STATE_FAULT);
+    return 0;
+}
+
 int main(void) {
     RUN_TEST(test_sha256_and_hmac_kat);
     RUN_TEST(test_bsp_unfrozen_profiles_and_esp32_guard);
     RUN_TEST(test_i2c_router_dual_bus_mux_and_0x55_conflict_guard);
     RUN_TEST(test_r6r3_eco_candidate_bsp_and_router_alignment);
     RUN_TEST(test_ic01_r1_eco_adc_ntc_and_d09_power_adaptation);
+    RUN_TEST(test_ic01_r1c_real_pinout_bsp_and_pack142_400mw_conservative_cap);
+    RUN_TEST(test_ic01_r1c_four_battery_tiered_rt_shedding_and_wet_irq);
+    RUN_TEST(test_ic01_r1c_comm_sensor_and_watchdog_fault_failsafe);
     RUN_TEST(test_event_queue_priority_and_bounds);
     RUN_TEST(test_scheduler_and_watchdog);
     RUN_TEST(test_fsm_lifecycle_and_fault_latch);

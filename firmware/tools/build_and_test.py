@@ -85,24 +85,118 @@ def _wsl_prefix(tc: Dict[str, Any]) -> List[str]:
     return ["wsl", "--"]
 
 
-def _probe_esp32s3_toolchain(tc: Dict[str, Any]) -> Dict[str, Any]:
+def _run_esp32s3_target_build(tc: Dict[str, Any]) -> Dict[str, Any]:
     idf_host = shutil.which("idf.py")
     xtensa_host = shutil.which("xtensa-esp32s3-elf-gcc")
     idf_wsl = ""
     xtensa_wsl = ""
+    xtensa_bin_dir = ""
     if tc["mode"] == "wsl":
         _, out1, _ = _run(_wsl_prefix(tc) + ["bash", "-lc", "command -v idf.py || true"])
-        _, out2, _ = _run(_wsl_prefix(tc) + ["bash", "-lc", "command -v xtensa-esp32s3-elf-gcc || true"])
+        _, out2, _ = _run(_wsl_prefix(tc) + ["bash", "-lc", "command -v xtensa-esp32s3-elf-gcc || ls -1 $HOME/esp-toolchain/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc 2>/dev/null || true"])
         idf_wsl = out1.strip()
-        xtensa_wsl = out2.strip()
-    available = bool(idf_host or xtensa_host or idf_wsl or xtensa_wsl)
+        xtensa_wsl = out2.strip().splitlines()[-1].strip() if out2.strip() else ""
+        if xtensa_wsl:
+            xtensa_bin_dir = str(Path(xtensa_wsl).parent).replace("\\", "/")
+
+    if not (xtensa_host or xtensa_wsl):
+        log_path = EVIDENCE_DIR / "esp32s3_target_build_log.txt"
+        EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+        log_path.write_text(
+            "ESP32-S3 TARGET CROSS-BUILD PROBE: BLOCKED\n"
+            "idf.py found: False\nxtensa-esp32s3-elf-gcc found: False\n",
+            encoding="utf-8",
+        )
+        return {
+            "status": "BLOCKED",
+            "idf_py_found": bool(idf_host or idf_wsl),
+            "xtensa_esp32s3_gcc_found": False,
+            "esp_idf_full_app_image_status": "BLOCKED",
+            "blocking_reasons": [
+                "ESP-IDF (idf.py) and xtensa-esp32s3-elf-gcc are NOT installed on this host or WSL2 environment.",
+            ],
+        }
+
+    # Execute REAL xtensa-esp32s3-elf-gcc cross-compilation of firmware core + BSP + 4-cell safety + ESP32-S3 adapter
+    if tc["mode"] == "wsl":
+        wsl_fw = _win_to_wsl_path(FW_DIR)
+        prefix_path = f'export PATH="{xtensa_bin_dir}:$PATH" && ' if xtensa_bin_dir else ""
+        ver_rc, ver_out, _ = _run(_wsl_prefix(tc) + ["bash", "-lc", f"{prefix_path}xtensa-esp32s3-elf-gcc --version | head -n 1 && xtensa-esp32s3-elf-size --version | head -n 1"])
+        cmd_str = f"wsl -d {tc.get('distro') or 'default'} -- bash -lc \"{prefix_path}cd '{wsl_fw}' && rm -rf build_esp32s3 && make esp32s3-target\""
+        rc, out, err = _run(_wsl_prefix(tc) + ["bash", "-lc", f"{prefix_path}cd '{wsl_fw}' && rm -rf build_esp32s3 && make esp32s3-target"])
+    else:
+        ver_rc, ver_out, _ = _run(["xtensa-esp32s3-elf-gcc", "--version"])
+        cmd_str = "make esp32s3-target"
+        rc, out, err = _run(["make", "esp32s3-target"], cwd=FW_DIR)
+
+    EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+    log_path = EVIDENCE_DIR / "esp32s3_target_build_log.txt"
+    log_content = (
+        f"Command: {cmd_str}\n"
+        f"Toolchain Version:\n{ver_out.strip()}\n"
+        f"Exit Code: {rc}\n"
+        f"--- STDOUT ---\n{out.strip()}\n"
+        f"--- STDERR ---\n{err.strip()}\n"
+    )
+    log_path.write_text(log_content, encoding="utf-8")
+
+    # Parse Berkeley size lines (archive TOTALS + linked ELF) & copy clean artifacts into firmware/evidence/esp32s3_target/
+    size_summary: Dict[str, Any] = {}
+    for line in out.splitlines():
+        m_tot = re.match(r"^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+([0-9a-fA-F]+)\s+\(TOTALS\)\s*$", line)
+        if m_tot:
+            size_summary["archive_all_12_modules_total"] = {
+                "text_bytes": int(m_tot.group(1)),
+                "data_bytes": int(m_tot.group(2)),
+                "bss_bytes": int(m_tot.group(3)),
+                "dec_total_bytes": int(m_tot.group(4)),
+                "hex_total": m_tot.group(5),
+            }
+        m = re.match(r"^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+([0-9a-fA-F]+)\s+(.+zyd_halo_fw_esp32s3_core\.elf)\s*$", line)
+        if m:
+            size_summary["linked_core_elf_gc_sections"] = {
+                "text_bytes": int(m.group(1)),
+                "data_bytes": int(m.group(2)),
+                "bss_bytes": int(m.group(3)),
+                "dec_total_bytes": int(m.group(4)),
+                "hex_total": m.group(5),
+                "elf_path": m.group(6).strip(),
+            }
+
+    target_ev_dir = EVIDENCE_DIR / "esp32s3_target"
+    target_ev_dir.mkdir(parents=True, exist_ok=True)
+    artifacts: Dict[str, Any] = {}
+    for fname in [
+        "libzyd_halo_fw_core_esp32s3.a",
+        "zyd_halo_fw_esp32s3_core.elf",
+        "zyd_halo_fw_esp32s3_core.map",
+    ]:
+        src_p = FW_DIR / "build_esp32s3" / fname
+        if src_p.exists():
+            dst_p = target_ev_dir / fname
+            shutil.copy2(src_p, dst_p)
+            raw = dst_p.read_bytes()
+            artifacts[f"firmware/evidence/esp32s3_target/{fname}"] = {
+                "size_bytes": len(raw),
+                "sha256": hashlib.sha256(raw).hexdigest(),
+            }
+
     return {
-        "status": "NOT_RUN" if available else "BLOCKED",
+        "status": "PASS" if rc == 0 else "FAIL",
+        "scope": "Real Xtensa LX7 ESP32-S3 C11 bare-core library + target ELF cross-compilation (NOT full ESP-IDF FreeRTOS/Wi-Fi flashable app)",
         "idf_py_found": bool(idf_host or idf_wsl),
-        "xtensa_esp32s3_gcc_found": bool(xtensa_host or xtensa_wsl),
-        "blocking_reasons": [] if available else [
-            "ESP-IDF (idf.py) and xtensa-esp32s3-elf-gcc are NOT installed on this host or WSL2 environment.",
-            "WAIT_contracts_HARDWARE_INTERFACE: MCU candidate (ESP32-S3FH4R2 vs PICO-1-N8R2/N8R8), pinout, and I2C topology are NOT FROZEN.",
+        "xtensa_esp32s3_gcc_found": True,
+        "toolchain_version": ver_out.strip().splitlines()[0] if ver_rc == 0 and ver_out.strip() else "unknown",
+        "size_tool_version": ver_out.strip().splitlines()[1] if ver_rc == 0 and len(ver_out.strip().splitlines()) > 1 else "unknown",
+        "command": cmd_str,
+        "exit_code": rc,
+        "memory_footprint": size_summary,
+        "artifacts": artifacts,
+        "build_log": "firmware/evidence/esp32s3_target_build_log.txt",
+        "esp_idf_full_app_image_status": "BLOCKED",
+        "esp_idf_blocking_reasons": [
+            "Full ESP-IDF v5.x SDK (FreeRTOS/NimBLE/esp_wifi) is not installed locally.",
+            "Hardware remains NOT FROZEN (FW02-R1C-D01 PCB3:U35 Pin 6/10 GND defect; FW02-R1C-D02 contract vs netlist U1 pinout conflict).",
         ],
     }
 
@@ -190,10 +284,10 @@ def _verify_ic01_r1_deliverables() -> Dict[str, Any]:
 def main() -> int:
     tc = _detect_toolchain()
     report: Dict[str, Any] = {
-        "round": "INT-02-CR01-R5-R6-R3-IC01-R1",
-        "task_id": "IC01-R1-B-02",
-        "central_main_baseline": "463ca538407612e8be88fa1afe76e46fcd3cb837",
-        "sole_master_input_commit": "ab28e60cec9fb773c69b2308f06a00530b010cae",
+        "round": "INT-02-CR01-R5-R6-R3-IC01-R1-C",
+        "task_id": "IC01-R1-C-VERIFY-02",
+        "central_main_baseline": "c07bf949cba802f962a12e9d8d50810e81f4612f",
+        "sole_master_input_commit": "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d",
         "window": "02_FW (FW-02)",
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "host_os": f"{platform.system()} {platform.release()}",
@@ -314,47 +408,59 @@ def main() -> int:
         print("IC01-R1 DELIVERABLES CHECK FAILED:\n", json.dumps(ic01_r1_chk, indent=2), file=sys.stderr)
         return 1
 
-    # 9. Target MCU cross-build probe, Real Hardware Board test (BLOCKED), & IC01-R1 SNAP-1 signoff gate (REWORK / WAIT_INPUT)
-    mcu_probe = _probe_esp32s3_toolchain(tc)
-    report["steps"]["target_mcu_esp32s3_cross_build"] = mcu_probe
-    report["steps"]["real_hardware_board_and_usbc_physical_test"] = {
+    # 9. Real ESP32-S3 target core cross-build, Real Hardware Board timing test (BLOCKED), & IC01-R1-C signoff gate
+    mcu_build = _run_esp32s3_target_build(tc)
+    report["steps"]["target_mcu_esp32s3_cross_build"] = mcu_build
+    if mcu_build.get("status") == "FAIL":
+        print("ESP32-S3 TARGET CROSS-BUILD FAILED!", file=sys.stderr)
+        return 1
+
+    report["steps"]["real_hardware_board_realtime_timing_and_usbc_test"] = {
         "status": "BLOCKED",
         "blocking_reasons": [
-            "No EVT physical board exists (NOT FROZEN / NOT FOR FAB).",
-            "00_MASTER ab28e60cec9fb773c69b2308f06a00530b010cae hardware signoff verdict = REWORK (4 CRITICAL + 4 HIGH defects: FW02-R1-M01..M08).",
+            "No physical EVT board exists (NOT FROZEN / NOT FOR FAB). Host simulation, theoretical latency modeling, and target cross-compilation CANNOT substitute for physical target board real-time timing measurement.",
+            "2-cell <=0.5 ms actual load-shedding cannot be guaranteed purely in firmware under Wi-Fi TX/Flash-write/I2C0 contention without hardware fast-shed assist ECO.",
+            "00_MASTER 8e0a2cee97a2b8948fa9090ac93d2801814a4d3d has 2 CRITICAL hardware defects (FW02-R1C-D01 PCB3:U35 Pin 6/10 GND defect; FW02-R1C-D02 contract vs netlist U1 pinout conflict) -> HW interface signoff = REWORK.",
             "USB-C physical CDC/DFU transport is NOT verified (usbc_physical_transport_verified=false).",
         ],
     }
-    report["steps"]["ic01_r1_snap1_signoff_gate"] = {
+    report["steps"]["ic01_r1c_hardware_interface_signoff_gate"] = {
         "status": "REWORK",
-        "wait_artifact": "WAIT_MASTER_REWORK_M01_TO_M08_AND_SNAP1",
+        "wait_artifact": "WAIT_MASTER_REWORK_D01_D02_D03_AND_OWNER_CRITERIA_RULING",
         "required_upstream_window": "00_MASTER (agent/master-r5-r6-r3)",
-        "audited_00_master_commit": "ab28e60cec9fb773c69b2308f06a00530b010cae",
-        "signoff_file": "firmware/docs/ic01_r1/FW_HARDWARE_SIGNOFF.json",
+        "audited_00_master_commit": "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d",
+        "signoff_file": "firmware/docs/ic01_r1c/FW_IC01_R1C_SIGNOFF.json",
         "blocking_rework_ids": [
-            "FW02-R1-M01 (CRITICAL: real vendor pinouts + mandatory passives on U1/U2/U3/U6/U21/U27/U28/U35/U36/U37)",
-            "FW02-R1-M02 (CRITICAL: RB521CM-30T2R SOD-923/VMN2M 1=K 2=A polarity reversed on all 10 diodes)",
-            "FW02-R1-M03 (CRITICAL: BAT_RR_N open-circuited between PCB3 J_POGO_R.3 and PCB1 Q2.1)",
-            "FW02-R1-M04 (CRITICAL: missing GPIO0 BOOT/DFU strap, GPIO3/43/44 conflicts, unspecified C_X1/C_X2)",
-            "FW02-R1-M05 (HIGH: VBUS_DET 100k/100k = 2.25V < TCA6408A VIH=2.31V at 4.5V VBUS)",
-            "FW02-R1-M06 (HIGH: J_USB MPN/pinout mismatch between PCB3.net USB4505 and contract/BOM USB4110)",
-            "FW02-R1-M07 (HIGH: zero filter caps on ADC_SKIN_R/L; Brow FPC EMI pickup)",
-            "FW02-R1-M08 (HIGH: floating TCA6408A P2/P3/P4 without external pulls; DET_R_REM ESD)",
+            "FW02-R1C-D01 (CRITICAL: PCB3 U35 TUSB320LAIRWBR Pin 6 OUT3/INT_N shorted to GND and Pin 10 GND floating/NC)",
+            "FW02-R1C-D02 (CRITICAL: contracts/HARDWARE_INTERFACE.json & COMPONENT_DATASHEET_EVIDENCE.json U1 pinout contradicts PCB1.net; Pin 38 GPIO33 conflicts if Octal-PSRAM R8 SKU substituted)",
+            "FW02-R1C-D03 (HIGH: Pure-SW cannot guarantee <=0.5 ms 2-cell actual load-shed under Wi-Fi/Flash/I2C0 contention; U2.11 INT# unconnected to U1; HW fast-shed ECO proposed)",
+            "FW02-R1C-D04 (MEDIUM: PACK-142 400 vs 450 mW discrepancy in POWER_M09_T02_NATIVE_RESULTS.json:103; FW locks conservative 400 mW candidate)",
         ],
     }
 
     report["verification_tiers"] = {
-        "host_c11_unit_and_fault_injection_13_of_13": "PASS",
+        "host_c11_unit_and_fault_injection_16_of_16": "PASS",
         "c11_spec_error_code_parity_47_of_47": "PASS",
         "host_c11_and_python_shared_vectors_18_of_18": "PASS",
         "cross_window_sw01_v100_e2e_compat": "PASS",
         "cross_window_sw02_ic01_v100_and_v110_e2e": "PASS",
         "ic01_r1_deliverables_and_protocol_immutability": "PASS",
-        "target_mcu_esp32s3_cross_build": mcu_probe["status"],
-        "real_hardware_board_and_usbc_physical_test": "BLOCKED",
-        "ic01_r1_hardware_interface_signoff": "REWORK",
+        "target_mcu_esp32s3_core_cross_build": mcu_build["status"],
+        "target_mcu_esp_idf_full_app_image": mcu_build.get("esp_idf_full_app_image_status", "BLOCKED"),
+        "four_cell_safety_control_logic_host_fi": "PASS",
+        "four_cell_2cell_0p5ms_sw_only_wcet_guarantee": "REWORK_HW_ASSIST_REQUIRED",
+        "real_hardware_board_realtime_timing_test": "BLOCKED",
+        "ic01_r1c_hardware_interface_signoff": "REWORK",
     }
-    report["ic01_r1_b_02_signoff_verdict"] = "REWORK"
+    report["ic01_r1c_verify_02_verdicts"] = {
+        "target_compilation_core_xtensa_gcc": mcu_build["status"],
+        "target_compilation_full_esp_idf": "BLOCKED",
+        "realtime_performance_physical_board": "BLOCKED",
+        "realtime_performance_2cell_0p5ms_sw_only": "REWORK_HW_ASSIST_REQUIRED",
+        "safety_control_deterministic_logic": "PASS_HOST_SIM_CANDIDATE_UNFROZEN",
+        "hardware_interface_signoff_8e0a2cee": "REWORK",
+        "protocol_v1_1_0_and_app_v0_2_1_compat": "PASS_NO_CHANGE",
+    }
     report["protocol_v1_1_0_change_required"] = False
     report["overall_host_simulation_status"] = "PASS"
     report["overall_hardware_bringup_status"] = "BLOCKED"
@@ -363,7 +469,7 @@ def main() -> int:
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     out_file = EVIDENCE_DIR / "local_verification_report.json"
     out_file.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"IC01-R1-B-02 HOST REGRESSION (13/13, 47/47, 18/18, SW-01/02) PASSED; TARGET MCU BLOCKED; HW SIGNOFF=REWORK. Report: {out_file}")
+    print(f"IC01-R1-C-VERIFY-02 HOST (16/16, 47/47, 18/18, SW-01/02) PASS; ESP32-S3 CORE CROSS-BUILD={mcu_build['status']}; FULL ESP-IDF & REAL-BOARD TIMING=BLOCKED; HW SIGNOFF=REWORK. Report: {out_file}")
     return 0
 
 

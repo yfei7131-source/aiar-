@@ -47,6 +47,18 @@ typedef struct {
     int16_t max_cell_temp_c_x10;
     uint32_t sample_error_count;
 
+    /* IC01-R1-C Four-Battery Deterministic Real-Time Safety State (CANDIDATE / NOT FROZEN) */
+    uint8_t present_cell_count;
+    uint8_t active_healthy_cell_count;
+    halo_cell_tier_t active_tier;
+    uint16_t effective_power_cap_mw;
+    uint16_t active_shed_budget_us;
+    bool strict_tier4_cap_active;
+    bool emergency_shutdown_required;
+    bool safe_state_latched;
+    uint32_t rt_trigger_mask;
+    uint32_t consecutive_comm_or_sensor_faults;
+
     uint16_t active_fault_codes[HALO_MAX_ACTIVE_FAULT_CODES];
     size_t active_fault_count;
 } halo_battery_mgr_t;
@@ -54,9 +66,14 @@ typedef struct {
 void halo_bat_init(halo_battery_mgr_t *bm, const halo_board_config_t *cfg);
 halo_status_t halo_bat_poll(halo_battery_mgr_t *bm, const halo_hal_t *hal, const halo_board_config_t *cfg);
 void halo_bat_set_hw_bus_faults(halo_battery_mgr_t *bm, bool conflict_0x55, bool bmi270_level_fault);
+void halo_bat_on_rt_gpio_irq(halo_battery_mgr_t *bm, const halo_board_config_t *cfg,
+                             bool det_r_present, bool det_l_present, bool wet_int_active);
+void halo_bat_on_comm_or_sensor_fault(halo_battery_mgr_t *bm, const halo_board_config_t *cfg,
+                                      uint32_t trigger_bits);
 void halo_bat_refresh_fault_codes(halo_battery_mgr_t *bm, uint8_t skin_ntc_valid_mask, int thermal_state);
 
 const char *halo_bat_priority_name(halo_discharge_priority_t p);
+const char *halo_bat_tier_name(halo_cell_tier_t tier);
 const char *halo_bat_slot_name(halo_cell_slot_t slot);
 const char *halo_bat_meas_state_name(halo_meas_state_t st);
 const char *halo_bat_charger_state_name(halo_charger_state_t st);

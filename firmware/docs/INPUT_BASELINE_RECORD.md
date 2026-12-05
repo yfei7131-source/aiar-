@@ -1,37 +1,28 @@
-# ZYD HALO FW-02 输入基线与约束记录（`IC01-R1-B-02`）
+# ZYD HALO FW-02 上游输入基线锁定记录（`IC01-R1-C-VERIFY-02`）
 
-- **维护责任人**：`02_FW`（`02-嵌入式固件-FW`，统一通信协议唯一维护者）
-- **基线仓库**：`https://github.com/yfei7131-source/aiar-`
-- **中央管理基线 (`main`)**：`463ca538407612e8be88fa1afe76e46fcd3cb837`
-- **唯一 MASTER 硬件输入**：`ab28e60cec9fb773c69b2308f06a00530b010cae`（彻底弃用旧版 `284696a`）
-- **工作分支**：`agent/fw-02`（前序 HEAD：`9a7a83e9d28686cb756dd8e4893bd07287e12479`，候选 PR `#12` 保持 `OPEN`；独占写入 `firmware/` 与 `interfaces/device_protocol/`）
-- **治理红线**：**`NOT FROZEN / NOT FOR FAB`**｜`SNAP-1 BLOCKED`
-- **本轮签认结论**：**`REWORK`**（`IF-01..IF-09` = `REWORK`，`IF-10` 协议 `v1.1.0` = `PASS` / 保持 `03_SW` 暂停，`IF-11` ESP32-S3 目标编译 = `BLOCKED`）
+- **执行窗口**：`02_FW`（`02-嵌入式固件-FW`，唯一设备通信协议责任人）
+- **仓库**：`https://github.com/yfei7131-source/aiar-`
+- **工作分支**：`agent/fw-02`（起始 HEAD：`77ff499434d67cc8094db820ef6042b7a71ef368`，PR `#12` 保持 `OPEN`）
+- **中央管理基线（`main`）**：`c07bf949cba802f962a12e9d8d50810e81f4612f`
+- **唯一 MASTER 固定输入（`agent/master-r5-r6-r3`）**：`8e0a2cee97a2b8948fa9090ac93d2801814a4d3d`
+- **治理状态**：`NOT_FROZEN_NOT_FOR_FAB`（不合并主干、不冻结硬件、不修改正式硬件、不启动 `03_SW`）
 
----
+## 已核验的只读输入文件与 SHA-256 绑定
 
-## 1. 绑定上游提交与 SHA-256 核验清单（`463ca538` & `ab28e60c`）
-
-完整机读清单见 `firmware/docs/baseline_manifest.json` 与 `firmware/docs/ic01_r1/FW_HARDWARE_SIGNOFF.json`。
-
-| 来源 Commit | 仓库路径 | 字节数 | SHA-256 |
+| Commit | 仓库相对路径 | 字节数 | SHA-256 |
 |---|---|---:|---|
-| `463ca538` (`main`) | `STATE.md` | 21,214 | `698013655e08a0493231bbab20af729408dfed0f9b23cb59fb5c610b996c59ea` |
-| `463ca538` (`main`) | `research/INT-02/CR01-R5-R6-R3/IC01-R1/CENTRAL_REVIEW.md` | 2,463 | `2d353c701dfa0b96d3f0f7ea8a3eadab25542405615d3bb6e9b9ff792f2cbfd4` |
-| `463ca538` (`main`) | `research/INT-02/CR01-R5-R6-R3/IC01-R1/JOINT_SIGNOFF_PLAN.md` | 956 | `04c839d395b61c1ca47818d2d8940cc79351a162a1c38b0173565d8a05f26dc3` |
-| `463ca538` (`main`) | `research/INT-02/CR01-R5-R6-R3/IC01-R1/AGENT_INDEX.json` | 1,794 | `d259ab25e091727827dca1004352d33b1ec2278e9a81df3db644f8ab7d657b4f` |
-| `ab28e60c` (`00_MASTER`) | `contracts/HARDWARE_INTERFACE.json` (`v1.2.0-ic01-r1`) | 67,663 | `4f37c1f659a028f1d1087ecd5d0d160e735ddb3a0f7cf5723856215c9c4f06f9` |
-| `ab28e60c` (`00_MASTER`) | `contracts/BASELINE_LOCK.json` | 31,512 | `5da6c6277add465229d9f1100d8e86338852eaced07963f35555fcdfdb9abdf2` |
-| `ab28e60c` (`00_MASTER`) | `engineering/master_r5_r6_r3/ic01_r1_convergence/MASTER_ECO_DELTA.json` | 23,874 | `46c5227d3d1a13fd4158976dbfc6c82cc11e22eabf23f646183f0a4882836fb5` |
-| `ab28e60c` (`00_MASTER`) | `engineering/master_r5_r6_r3/eco_staging_candidate/BOM_r6r3_master_integrated.csv` | 15,643 | `8139cf34afe6986a4807a1d284c5150b51d0df44282fc8a48779b6a16aea6f1c` |
-| `ab28e60c` (`00_MASTER`) | `PCB1_Right_Main_r6r3_eco_staging.net` / `.kicad_sch` / `.kicad_pcb` | 193,618 / 441,840 / 363,212 | `5e418f38...` / `adb5c2a8...` / `b0c4ae77...` |
-| `ab28e60c` (`00_MASTER`) | `PCB2_Left_Sub_30mm_r6r3_eco_staging.net` / `.kicad_sch` / `.kicad_pcb` | 164,184 / 356,271 / 305,763 | `1e110585...` / `f77f5af2...` / `abd913a6...` |
-| `ab28e60c` (`00_MASTER`) | `PCB3_Right_Tail_USBC_r6r3_eco_staging.net` / `.kicad_sch` / `.kicad_pcb` | 22,759 / 55,638 / 47,975 | `42776324...` / `6c782914...` / `97a9f68b...` |
-| `6b7d4934` (`03_SW`) | `software/app/PROTOCOL_DEPENDENCY.json` (`v1.1.0`, `PAUSED`) | 3,045 | `5287184057c37de6692e8e48b2215dd58f32bf33cc9aa9c8730eac8c44a9d7be` |
-
----
-
-## 2. 显式阻塞与等待条件（`WAIT_INPUT` / `REWORK` / `BLOCKED`）
-
-1. **`WAIT_MASTER_REWORK_M01_TO_M08_AND_SNAP1`**：须待 `00_MASTER` 修复 `FW02-R1-M01..M08`（4 CRITICAL + 4 HIGH）并发布新快照后，由 `02_FW` 仅针对受影响项执行增量复验与最终 `SNAP-1` 签认。
-2. **`WAIT_ESP_IDF_TOOLCHAIN_AND_EVT_BOARD`**：目标 MCU 交叉编译与实板/USB-C 物理验证诚实保持 `BLOCKED`。
+| `c07bf949` | `STATE.md` | 23729 | `5e5d6992934fec3100acb63aca4492c127a6d3c5d6f0a37ae905c24c3cc305b2` |
+| `c07bf949` | `research/INT-02/CR01-R5-R6-R3/IC01-R1-C/AGENT_INDEX.json` | 1469 | `6a56e03a02d5339a9b2e1944abcae2e5a53cced9d6bbd87d4d0b2a10d97238f2` |
+| `c07bf949` | `research/INT-02/CR01-R5-R6-R3/IC01-R1-C/CENTRAL_REVIEW.md` | 4009 | `e9f5454412ce2576cad70f0f5b6307c3ce8eeda4ac7ec0c54e0bf5e71d4a9892` |
+| `c07bf949` | `research/INT-02/CR01-R5-R6-R3/IC01-R1-C/VERIFY_TASK_PLAN.md` | 3175 | `762d8fa0cf437a44eefbdaab79315f813753bd81bd6aefeb86ffdd68205c1243` |
+| `8e0a2cee` | `contracts/BASELINE_LOCK.json` | 33566 | `87a67877d0b161cd1651cc22e3051ec2dadcf347a205449b06556ebb2aac9afa` |
+| `8e0a2cee` | `contracts/HARDWARE_INTERFACE.json` | 74528 | `6e4c1968398c50733e05d4014dfed96865052913da027d9fb70fc68b4d26f680` |
+| `8e0a2cee` | `engineering/master_r5_r6_r3/ic01_r1c_closure/CENTRAL_ECO_CLOSURE_MATRIX.csv` | 10492 | `92c2ed4949f157db874219000f9640220f2039803c1d78eeaf14c3e803b6b895` |
+| `8e0a2cee` | `engineering/master_r5_r6_r3/ic01_r1c_closure/REAL_PIN_MAPPING_AUDIT.json` | 25462 | `4c12f7db999f9def124442022306ad2c1f9114636aaad1f2b2a2a7eb9ae31fde` |
+| `8e0a2cee` | `engineering/master_r5_r6_r3/ic01_r1c_closure/COMPONENT_DATASHEET_EVIDENCE.json` | 12640 | `8af886b55c2662bd578ac26c585743ca013bdd64162017d9066c96beb9bc7903` |
+| `8e0a2cee` | `engineering/master_r5_r6_r3/ic01_r1c_closure/D08B_UNIFIED_CRITERIA_PROPOSAL.md` | 12090 | `eccfd5b0e5c21e25e661c031bafbbc8bf8c05c98f05d6abf95dbf70b708cda70` |
+| `8e0a2cee` | `engineering/master_r5_r6_r3/ic01_r1c_closure/POWER_M09_T02_NATIVE_RESULTS.json` | 16031 | `65d4b6b6020195f191e368f37cc0b57d43881b665f23d719d7773cbeac5ef162` |
+| `8e0a2cee` | `engineering/master_r5_r6_r3/ic01_r1c_closure/UPDATED_BOM.csv` | 17212 | `668c76393a0b6d8e41cc6ef3df6a306aaea4c930028c5ef3ce3ded43e5d0053d` |
+| `8e0a2cee` | `engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB1_Right_Main_r6r3_eco_staging.net` | 236930 | `b3790beb9096912ed607d76d8a1ec82c9ebb8b7340b68a2b9670e8d8681036fb` |
+| `8e0a2cee` | `engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r3_eco_staging.net` | 187086 | `a83d38035a79ca2b43d4dcad6e3772bb0cbd4a675837424e089230c24ed87b32` |
+| `8e0a2cee` | `engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB3_Right_Tail_USBC_r6r3_eco_staging.net` | 28903 | `629a7401dec8efb639d971e7a78a788896a4fdfaeec0bb1fb979800517a6486b` |

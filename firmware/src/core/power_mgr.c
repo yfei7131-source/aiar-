@@ -12,6 +12,73 @@ void halo_pwr_init(halo_power_mgr_t *pm) {
     pm->opt_det_present = false;
     pm->ext_accessory = HALO_EXT_ACC_DAILY_MINI;
     pm->derated = false;
+    pm->enforced_power_cap_mw = 545u;
+    pm->emergency_shutdown_initiated = false;
+    pm->wifi_tx_throttled = false;
+    pm->audio_muted_for_shed = false;
+    pm->rt_shed_count = 0u;
+    pm->last_shed_trigger_mask = HALO_RT_TRIG_NONE;
+}
+
+/* Deterministic O(1) real-time load-shed enforcement path (zero dynamic allocation).
+ * Enforces candidate cell-tier power caps (4-cell 400/545mW, 3-cell 320mW, 2-cell 220mW, 1-cell 120mW shutdown)
+ * and immediate wet/HW-prot/watchdog load cutoff. */
+halo_status_t halo_pwr_enforce_rt_safety(halo_power_mgr_t *pm, const halo_battery_mgr_t *bm,
+                                         const halo_hal_t *hal, const halo_board_config_t *cfg) {
+    if (!pm || !bm || !cfg) return HALO_ERR_INVALID_ARG;
+
+    pm->enforced_power_cap_mw = bm->effective_power_cap_mw;
+
+    bool external_neckband = (pm->ext_accessory == HALO_EXT_ACC_PACK_EXT_NECKBAND);
+    bool wet_or_hw = bm->wet_cutoff_left || bm->wet_cutoff_right || bm->any_hw_prot_tripped;
+    bool must_emergency_shutdown = bm->emergency_shutdown_required ||
+                                   (bm->active_tier <= HALO_TIER_1CELL_EMERGENCY && !bm->usbc_power_present) ||
+                                   ((bm->rt_trigger_mask & HALO_RT_TRIG_WATCHDOG_FAULT) != 0u);
+    bool must_shed_load = wet_or_hw || must_emergency_shutdown ||
+                          (!bm->usbc_power_present && !external_neckband &&
+                           (bm->active_tier <= HALO_TIER_2CELL_DEGRADED ||
+                            ((bm->active_tier == HALO_TIER_3CELL_DEGRADED || bm->strict_tier4_cap_active) &&
+                             halo_pwr_mode_mw(pm->current_mode) > bm->effective_power_cap_mw)));
+
+    if (must_shed_load) {
+        pm->current_mode = HALO_PMODE_M0_A0_IDLE;
+        pm->derated = true;
+        pm->wifi_tx_throttled = true;
+        pm->audio_muted_for_shed = (bm->active_tier <= HALO_TIER_2CELL_DEGRADED) || wet_or_hw || must_emergency_shutdown;
+        pm->rt_shed_count++;
+        pm->last_shed_trigger_mask = bm->rt_trigger_mask;
+        if (hal && hal->power_hw.set_opt_rail_enable) {
+            (void)hal->power_hw.set_opt_rail_enable(hal->power_hw.ctx, false);
+        }
+        if (hal && hal->wireless.wifi_stop_media_ap) {
+            (void)hal->wireless.wifi_stop_media_ap(hal->wireless.ctx);
+        }
+        if (pm->audio_muted_for_shed && hal && hal->audio.stop_playback) {
+            (void)hal->audio.stop_playback(hal->audio.ctx);
+        }
+    } else if (bm->active_tier == HALO_TIER_4CELL_NORMAL && !wet_or_hw) {
+        pm->wifi_tx_throttled = false;
+        pm->audio_muted_for_shed = false;
+    }
+
+    if (must_emergency_shutdown) {
+        pm->emergency_shutdown_initiated = true;
+        pm->current_mode = HALO_PMODE_M0_A0_IDLE;
+        pm->derated = true;
+        if (hal && hal->power_hw.set_opt_rail_enable) {
+            (void)hal->power_hw.set_opt_rail_enable(hal->power_hw.ctx, false);
+        }
+        if (hal && hal->wireless.wifi_stop_media_ap) {
+            (void)hal->wireless.wifi_stop_media_ap(hal->wireless.ctx);
+        }
+        if (hal && hal->audio.stop_playback) {
+            (void)hal->audio.stop_playback(hal->audio.ctx);
+        }
+    } else if (!bm->safe_state_latched && bm->active_tier >= HALO_TIER_2CELL_DEGRADED) {
+        pm->emergency_shutdown_initiated = false;
+    }
+
+    return HALO_OK;
 }
 
 halo_status_t halo_pwr_poll_thermal(halo_power_mgr_t *pm, const halo_hal_t *hal,
@@ -51,13 +118,18 @@ halo_status_t halo_pwr_poll_thermal(halo_power_mgr_t *pm, const halo_hal_t *hal,
         }
     } else {
         pm->thermal_state = HALO_THERM_NORMAL;
-        pm->derated = (bm->priority == HALO_DISCHARGE_BASE_ONLY_DERATED);
+        pm->derated = (bm->priority == HALO_DISCHARGE_BASE_ONLY_DERATED) ||
+                      (bm->active_tier <= HALO_TIER_3CELL_DEGRADED);
     }
+
+    /* Enforce IC01-R1-C deterministic 4-battery tiered safety ceiling BEFORE setting A1 optical rail. */
+    (void)halo_pwr_enforce_rt_safety(pm, bm, hal, cfg);
 
     /* Enforce A1 optical power rail gate (ICD-01 / ICD-03 / ICD-07). */
     if (hal->power_hw.set_opt_rail_enable) {
         bool allow_opt_rail = pm->opt_det_present &&
                               halo_bat_is_safe_for_high_power(bm) &&
+                              !pm->emergency_shutdown_initiated &&
                               pm->thermal_state != HALO_THERM_SHUTDOWN &&
                               pm->current_mode >= HALO_PMODE_M2A_A1_BLE2M;
         (void)hal->power_hw.set_opt_rail_enable(hal->power_hw.ctx, allow_opt_rail);
@@ -101,6 +173,19 @@ halo_status_t halo_pwr_request_mode(halo_power_mgr_t *pm, halo_power_mode_t requ
         if (pm->thermal_state == HALO_THERM_CRITICAL_THROTTLE || pm->thermal_state == HALO_THERM_SHUTDOWN) {
             if (proto_err_out) *proto_err_out = 1402;
             return HALO_ERR_SAFETY_LOCKOUT;
+        }
+        /* IC01-R1-C tiered 4-battery candidate ceiling enforcement (3-cell 320mW, 2-cell 220mW,
+         * 1-cell 120mW shutdown, PACK-142 conservative 400mW low-SOC/strict cap). */
+        if (!bm->usbc_power_present && pm->ext_accessory != HALO_EXT_ACC_PACK_EXT_NECKBAND) {
+            if (bm->emergency_shutdown_required || bm->active_tier <= HALO_TIER_1CELL_EMERGENCY) {
+                if (proto_err_out) *proto_err_out = 1401;
+                return HALO_ERR_SAFETY_LOCKOUT;
+            }
+            if ((bm->active_tier <= HALO_TIER_3CELL_DEGRADED || bm->strict_tier4_cap_active) &&
+                halo_pwr_mode_mw(requested) > bm->effective_power_cap_mw) {
+                if (proto_err_out) *proto_err_out = 1401;
+                return HALO_ERR_SAFETY_LOCKOUT;
+            }
         }
     }
 

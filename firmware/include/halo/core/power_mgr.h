@@ -34,9 +34,19 @@ typedef struct {
     bool opt_det_present;
     halo_ext_accessory_t ext_accessory;
     bool derated;
+
+    /* IC01-R1-C Deterministic Real-Time Load-Shed Control State */
+    uint16_t enforced_power_cap_mw;
+    bool emergency_shutdown_initiated;
+    bool wifi_tx_throttled;
+    bool audio_muted_for_shed;
+    uint32_t rt_shed_count;
+    uint32_t last_shed_trigger_mask;
 } halo_power_mgr_t;
 
 void halo_pwr_init(halo_power_mgr_t *pm);
+halo_status_t halo_pwr_enforce_rt_safety(halo_power_mgr_t *pm, const halo_battery_mgr_t *bm,
+                                         const halo_hal_t *hal, const halo_board_config_t *cfg);
 halo_status_t halo_pwr_poll_thermal(halo_power_mgr_t *pm, const halo_hal_t *hal,
                                     const halo_battery_mgr_t *bm, const halo_board_config_t *cfg);
 halo_status_t halo_pwr_request_mode(halo_power_mgr_t *pm, halo_power_mode_t requested,

@@ -75,9 +75,36 @@ typedef struct {
     uint16_t skin_ntc_pullup_ohm;          /* 10000 Ohm (R_SKIN_R/L) */
     uint16_t skin_ntc_r25_ohm;             /* 10000 Ohm (NCP15XH103F03RC @ 25C) */
     uint16_t skin_ntc_beta_k;              /* 3380 K (B25/50) */
-    bool cell_adc_vbat_routed;             /* true in IC01-R1 ab28e60 netlist */
-    bool skin_ntc_routed;                  /* true in IC01-R1 ab28e60 netlist */
-    bool charger_stat_ce_routed;           /* false in IC01-R1: 4x BQ25170 STAT/CE unwired (D09 gap) */
+    bool cell_adc_vbat_routed;             /* true in IC01-R1/R1-C netlists */
+    bool skin_ntc_routed;                  /* true in IC01-R1/R1-C netlists */
+    bool charger_stat_ce_routed;           /* false: 4x BQ25170 STAT/CE unwired (D09 gap) */
+
+    /* IC01-R1-C Candidate Real-Time Safety Ceilings (UNAPPROVED CANDIDATES — NOT FROZEN!) */
+    bool power_criteria_frozen;            /* MUST stay false until Central Owner ruling */
+    bool enforce_pack142_400mw_always;     /* true on IC01-R1-C PACK-142 conservative profile */
+    uint16_t tier4_lowsoc_cap_mw;          /* 400 mW (PACK-142 conservative; 450 mW REJECTED) / 545 mW (PACK-149) */
+    uint16_t tier3_degraded_cap_mw;        /* 320 mW candidate */
+    uint16_t tier3_shed_budget_us;         /* 2000 us (2.0 ms) candidate */
+    uint16_t tier2_degraded_cap_mw;        /* 220 mW candidate */
+    uint16_t tier2_shed_budget_us;         /* 500 us (0.5 ms) candidate (SW-only unachievable -> HW ECO needed) */
+    uint16_t tier1_emergency_cap_mw;       /* 120 mW candidate controlled safe shutdown */
+
+    /* IC01-R1-C 8e0a2cee Verified Real Bus/Control GPIO Map & Hardware Audit Guards */
+    int16_t boot0_gpio;
+    int16_t uart0_tx_gpio;
+    int16_t uart0_rx_gpio;
+    int16_t i2c0_sda_gpio;
+    int16_t i2c0_scl_gpio;
+    int16_t i2c1_sda_gpio;
+    int16_t i2c1_scl_gpio;
+    int16_t spi_opt_clk_gpio;
+    int16_t spi_opt_mosi_gpio;
+    int16_t spi_opt_cs_l_gpio;
+    int16_t spi_opt_cs_r_gpio;
+    bool hw_fast_shed_assist_present;          /* false in 8e0a2cee -> ECO proposed for 0.5ms 2-cell shed */
+    bool u2_int_routed_to_mcu;                 /* false in 8e0a2cee -> U2.11 INT# unconnected to U1 */
+    bool tusb320l_gnd_pin10_verified;          /* false in 8e0a2cee -> FW02-R1C-D01 Pin 6/10 wiring defect */
+    bool contract_netlist_pin_parity_verified; /* false in 8e0a2cee -> FW02-R1C-D02 contract vs netlist conflict */
 } halo_board_config_t;
 
 void halo_bsp_get_host_mock_config(halo_board_config_t *out);
@@ -86,6 +113,7 @@ void halo_bsp_get_candidate_s3pico_n8r2_pack149_config(halo_board_config_t *out)
 void halo_bsp_get_candidate_s3pico_pack149_config(halo_board_config_t *out);
 void halo_bsp_get_candidate_r6r3_eco_unfrozen_config(halo_board_config_t *out);
 void halo_bsp_get_candidate_ic01_r1_unfrozen_config(halo_board_config_t *out);
+void halo_bsp_get_candidate_ic01_r1c_unfrozen_config(halo_board_config_t *out, halo_pack_profile_t pack);
 uint16_t halo_bsp_adc_mv_to_vbat_mv(uint16_t adc_mv, const halo_board_config_t *cfg);
 bool halo_bsp_skin_ntc_mv_to_c_x10(uint16_t adc_mv, uint16_t vdd_mv, const halo_board_config_t *cfg,
                                    int16_t *temp_c_x10_out);

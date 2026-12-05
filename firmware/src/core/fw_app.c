@@ -123,6 +123,44 @@ void halo_fw_app_set_i2c_faults(halo_fw_app_t *app, bool conflict_0x55, bool bmi
     halo_fw_app_step(app);
 }
 
+/* IC01-R1-C Deterministic Real-Time IRQ Entry (bypasses 100 ms periodic scheduler!).
+ * Called immediately on DET_R_REM (GPIO11), DET_L_REM (GPIO12), or WET_INT (GPIO13) edge. */
+void halo_fw_app_on_rt_safety_irq(halo_fw_app_t *app, bool det_r_present, bool det_l_present, bool wet_int_active) {
+    if (!app || !app->initialized) return;
+    uint64_t now_ms = app->hal->time.now_ms(app->hal->time.ctx);
+    halo_bat_on_rt_gpio_irq(&app->bat, &app->board_cfg, det_r_present, det_l_present, wet_int_active);
+    (void)halo_pwr_enforce_rt_safety(&app->pwr, &app->bat, app->hal, &app->board_cfg);
+    halo_bat_refresh_fault_codes(&app->bat, app->board_cfg.skin_ntc_valid_mask, (int)app->pwr.thermal_state);
+
+    if (wet_int_active) {
+        halo_event_t ev = { HALO_EV_WET_FAULT, HALO_EV_PRIO_HIGH, now_ms, 0u, 0u };
+        (void)halo_evq_push(&app->evq, &ev);
+        halo_proto_revoke_consent_and_media(&app->proto, app->hal, &app->pwr);
+    } else if (app->pwr.emergency_shutdown_initiated) {
+        halo_event_t ev = { HALO_EV_LOW_BATTERY, HALO_EV_PRIO_HIGH, now_ms, app->bat.vsys_mv, app->bat.active_healthy_cell_count };
+        (void)halo_evq_push(&app->evq, &ev);
+        halo_proto_revoke_consent_and_media(&app->proto, app->hal, &app->pwr);
+    } else if (app->bat.active_tier <= HALO_TIER_3CELL_DEGRADED) {
+        /* Shed active Wi-Fi media / high-power modes immediately on 3-cell or 2-cell drop. */
+        halo_proto_revoke_consent_and_media(&app->proto, app->hal, &app->pwr);
+    }
+    halo_fw_app_step(app);
+}
+
+void halo_fw_app_on_watchdog_or_sensor_fault(halo_fw_app_t *app, uint32_t trigger_bits) {
+    if (!app || !app->initialized) return;
+    uint64_t now_ms = app->hal->time.now_ms(app->hal->time.ctx);
+    halo_bat_on_comm_or_sensor_fault(&app->bat, &app->board_cfg, trigger_bits);
+    (void)halo_pwr_enforce_rt_safety(&app->pwr, &app->bat, app->hal, &app->board_cfg);
+    halo_bat_refresh_fault_codes(&app->bat, app->board_cfg.skin_ntc_valid_mask, (int)app->pwr.thermal_state);
+    if (app->pwr.emergency_shutdown_initiated || (trigger_bits & HALO_RT_TRIG_WATCHDOG_FAULT) != 0u) {
+        halo_event_t ev = { HALO_EV_HW_PROT_FAULT, HALO_EV_PRIO_HIGH, now_ms, trigger_bits, 0u };
+        (void)halo_evq_push(&app->evq, &ev);
+        halo_proto_revoke_consent_and_media(&app->proto, app->hal, &app->pwr);
+    }
+    halo_fw_app_step(app);
+}
+
 void halo_fw_app_set_audio_backpressure(halo_fw_app_t *app, uint8_t rx_buffer_pct, bool force_pause) {
     if (!app || !app->initialized) return;
     halo_proto_set_audio_backpressure(&app->proto, rx_buffer_pct, force_pause);

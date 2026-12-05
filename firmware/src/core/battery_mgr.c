@@ -21,9 +21,143 @@ void halo_bat_init(halo_battery_mgr_t *bm, const halo_board_config_t *cfg) {
     bm->priority = HALO_DISCHARGE_DETACHABLE_PRIMARY;
     bm->aggregate_soc_state = HALO_MEAS_UNAVAILABLE;
     bm->max_cell_temp_c_x10 = 250;
+    bm->present_cell_count = 4u;
+    bm->active_healthy_cell_count = 4u;
+    bm->active_tier = HALO_TIER_4CELL_NORMAL;
+    bm->effective_power_cap_mw = cfg->tier4_lowsoc_cap_mw > 0u ? cfg->tier4_lowsoc_cap_mw : cfg->cont_power_budget_mw;
+    bm->active_shed_budget_us = 0u;
+    bm->strict_tier4_cap_active = cfg->enforce_pack142_400mw_always;
+    bm->emergency_shutdown_required = false;
+    bm->safe_state_latched = false;
+    bm->rt_trigger_mask = HALO_RT_TRIG_NONE;
+    bm->consecutive_comm_or_sensor_faults = 0u;
     for (int i = 0; i < HALO_CELL_COUNT; ++i) {
         bm->prev_present[i] = true;
     }
+}
+
+static void recompute_rt_cell_tier(halo_battery_mgr_t *bm, const halo_board_config_t *cfg) {
+    if (!bm || !cfg) return;
+    bool wet_any = bm->wet_cutoff_left || bm->wet_cutoff_right;
+    bool hard_lockout = wet_any || bm->any_hw_prot_tripped ||
+                        ((bm->rt_trigger_mask & HALO_RT_TRIG_WATCHDOG_FAULT) != 0u);
+
+    uint8_t healthy = bm->active_healthy_cell_count;
+    if (hard_lockout) {
+        bm->active_tier = HALO_TIER_0CELL_LOCKOUT;
+        bm->effective_power_cap_mw = 0u;
+        bm->active_shed_budget_us = 0u;
+        bm->emergency_shutdown_required = (!bm->usbc_power_present) ||
+                                          ((bm->rt_trigger_mask & HALO_RT_TRIG_WATCHDOG_FAULT) != 0u) ||
+                                          (wet_any && healthy == 0u);
+        bm->safe_state_latched = true;
+        return;
+    }
+
+    if (bm->usbc_power_present) {
+        /* External USB-C supplies system bus; retain safe cap visibility without forced shutdown. */
+        bm->active_tier = (healthy >= 4u) ? HALO_TIER_4CELL_NORMAL :
+                          (healthy == 3u) ? HALO_TIER_3CELL_DEGRADED :
+                          (healthy == 2u) ? HALO_TIER_2CELL_DEGRADED :
+                          (healthy == 1u) ? HALO_TIER_1CELL_EMERGENCY : HALO_TIER_0CELL_LOCKOUT;
+        bm->effective_power_cap_mw = cfg->cont_power_budget_mw;
+        bm->active_shed_budget_us = 0u;
+        bm->emergency_shutdown_required = false;
+        return;
+    }
+
+    /* Fail-safe derating on active comm/sensor anomalies (I2C/ADC failure -> never assume 4 healthy cells). */
+    if (bm->consecutive_comm_or_sensor_faults >= 3u ||
+        ((bm->rt_trigger_mask & HALO_RT_TRIG_ADC_SENSOR_FAULT) != 0u)) {
+        if (healthy > 1u) healthy = 1u;
+    } else if (bm->i2c_conflict_0x55 ||
+               ((bm->rt_trigger_mask & HALO_RT_TRIG_I2C_COMM_FAULT) != 0u)) {
+        if (healthy > 2u) healthy = 2u;
+    }
+
+    if (healthy >= 4u) {
+        bm->active_tier = HALO_TIER_4CELL_NORMAL;
+        bool low_soc_regime = (bm->vsys_mv > 0u && bm->vsys_mv <= cfg->sw_recovery_voltage_mv) ||
+                              (bm->aggregate_soc_state != HALO_MEAS_UNAVAILABLE && bm->aggregate_soc_pct <= 25u);
+        bm->strict_tier4_cap_active = cfg->enforce_pack142_400mw_always ||
+                                      (cfg->pack_profile == HALO_PACK_PACK142 && low_soc_regime);
+        bm->effective_power_cap_mw = bm->strict_tier4_cap_active
+                                         ? (cfg->tier4_lowsoc_cap_mw > 0u ? cfg->tier4_lowsoc_cap_mw : 400u)
+                                         : cfg->cont_power_budget_mw;
+        bm->active_shed_budget_us = 0u;
+        bm->emergency_shutdown_required = false;
+    } else if (healthy == 3u) {
+        bm->active_tier = HALO_TIER_3CELL_DEGRADED;
+        bm->effective_power_cap_mw = cfg->tier3_degraded_cap_mw > 0u ? cfg->tier3_degraded_cap_mw : 320u;
+        bm->active_shed_budget_us = cfg->tier3_shed_budget_us > 0u ? cfg->tier3_shed_budget_us : 2000u;
+        bm->emergency_shutdown_required = false;
+        bm->rt_trigger_mask |= HALO_RT_TRIG_CELL_LOSS;
+    } else if (healthy == 2u) {
+        bm->active_tier = HALO_TIER_2CELL_DEGRADED;
+        bm->effective_power_cap_mw = cfg->tier2_degraded_cap_mw > 0u ? cfg->tier2_degraded_cap_mw : 220u;
+        bm->active_shed_budget_us = cfg->tier2_shed_budget_us > 0u ? cfg->tier2_shed_budget_us : 500u;
+        bm->emergency_shutdown_required = false;
+        bm->rt_trigger_mask |= HALO_RT_TRIG_CELL_LOSS;
+    } else if (healthy == 1u) {
+        bm->active_tier = HALO_TIER_1CELL_EMERGENCY;
+        bm->effective_power_cap_mw = cfg->tier1_emergency_cap_mw > 0u ? cfg->tier1_emergency_cap_mw : 120u;
+        bm->active_shed_budget_us = 0u;
+        bm->emergency_shutdown_required = true;
+        bm->safe_state_latched = true;
+        bm->rt_trigger_mask |= HALO_RT_TRIG_CELL_LOSS;
+    } else {
+        bm->active_tier = HALO_TIER_0CELL_LOCKOUT;
+        bm->effective_power_cap_mw = 0u;
+        bm->active_shed_budget_us = 0u;
+        bm->emergency_shutdown_required = true;
+        bm->safe_state_latched = true;
+        bm->rt_trigger_mask |= HALO_RT_TRIG_CELL_LOSS;
+    }
+}
+
+/* Deterministic O(1) IRQ fast-path (ZERO heap, ZERO I2C blocking).
+ * Invoked directly from DET_R_REM (GPIO11), DET_L_REM (GPIO12), or WET_INT (GPIO13) edge ISR. */
+void halo_bat_on_rt_gpio_irq(halo_battery_mgr_t *bm, const halo_board_config_t *cfg,
+                             bool det_r_present, bool det_l_present, bool wet_int_active) {
+    if (!bm || !cfg) return;
+    if (!det_r_present) {
+        bm->cells[HALO_CELL_RIGHT_DETACHABLE].present = false;
+        bm->rt_trigger_mask |= HALO_RT_TRIG_DET_R_REM_IRQ;
+        bm->hotswap_event_edge = true;
+    }
+    if (!det_l_present) {
+        bm->cells[HALO_CELL_LEFT_DETACHABLE].present = false;
+        bm->rt_trigger_mask |= HALO_RT_TRIG_DET_L_REM_IRQ;
+        bm->hotswap_event_edge = true;
+    }
+    if (wet_int_active) {
+        /* WET_INT is wired-OR across L and R; fail safe on BOTH sides until U2.P5 isolates side. */
+        bm->wet_cutoff_left = true;
+        bm->wet_cutoff_right = true;
+        bm->rt_trigger_mask |= HALO_RT_TRIG_WET_INT_IRQ;
+    }
+
+    uint8_t healthy = 0u;
+    for (int i = 0; i < HALO_CELL_COUNT; ++i) {
+        if (bm->cells[i].present && bm->cells[i].hw_prot_flags == HALO_HW_PROT_NONE) {
+            healthy++;
+        }
+    }
+    bm->present_cell_count = healthy;
+    bm->active_healthy_cell_count = healthy;
+    bm->hotswap_in_progress = (!det_r_present || !det_l_present);
+    recompute_rt_cell_tier(bm, cfg);
+}
+
+void halo_bat_on_comm_or_sensor_fault(halo_battery_mgr_t *bm, const halo_board_config_t *cfg,
+                                      uint32_t trigger_bits) {
+    if (!bm || !cfg) return;
+    bm->rt_trigger_mask |= trigger_bits;
+    if ((trigger_bits & (HALO_RT_TRIG_I2C_COMM_FAULT | HALO_RT_TRIG_ADC_SENSOR_FAULT)) != 0u) {
+        bm->consecutive_comm_or_sensor_faults++;
+        bm->sample_error_count++;
+    }
+    recompute_rt_cell_tier(bm, cfg);
 }
 
 void halo_bat_set_hw_bus_faults(halo_battery_mgr_t *bm, bool conflict_0x55, bool bmi270_level_fault) {
@@ -186,6 +320,39 @@ halo_status_t halo_bat_poll(halo_battery_mgr_t *bm, const halo_hal_t *hal, const
 
     bm->max_cell_temp_c_x10 = any_temp_valid ? max_t : 250;
     bm->hotswap_in_progress = (det_present_count < 2u);
+    bm->present_cell_count = (uint8_t)present_count;
+
+    uint8_t healthy_cells = 0u;
+    for (int i = 0; i < HALO_CELL_COUNT; ++i) {
+        const halo_cell_sample_t *c = &bm->cells[i];
+        bool side_wet = ((i == HALO_CELL_LEFT_BASE || i == HALO_CELL_LEFT_DETACHABLE) && bm->wet_cutoff_left) ||
+                        ((i == HALO_CELL_RIGHT_BASE || i == HALO_CELL_RIGHT_DETACHABLE) && bm->wet_cutoff_right);
+        bool v_valid = (c->meas_state != HALO_MEAS_UNAVAILABLE) && ((c->valid_mask & HALO_CELL_VALID_VOLTAGE) != 0u);
+        bool v_ok = (!v_valid) || (c->voltage_mv > 3000u);
+        if (c->present && c->hw_prot_flags == HALO_HW_PROT_NONE && !side_wet && v_ok) {
+            healthy_cells++;
+        }
+    }
+    bm->active_healthy_cell_count = healthy_cells;
+    if (bm->any_hw_prot_tripped) {
+        bm->rt_trigger_mask |= HALO_RT_TRIG_HW_PROT_FAULT;
+    }
+    if (bm->wet_cutoff_left || bm->wet_cutoff_right) {
+        bm->rt_trigger_mask |= HALO_RT_TRIG_WET_INT_IRQ;
+    } else {
+        bm->rt_trigger_mask &= ~HALO_RT_TRIG_WET_INT_IRQ;
+    }
+    if (!bm->any_hw_prot_tripped) {
+        bm->rt_trigger_mask &= ~HALO_RT_TRIG_HW_PROT_FAULT;
+    }
+    if (bm->unknown_channel_mask == 0u && !bm->i2c_conflict_0x55) {
+        bm->consecutive_comm_or_sensor_faults = 0u;
+        bm->rt_trigger_mask &= ~(HALO_RT_TRIG_I2C_COMM_FAULT | HALO_RT_TRIG_ADC_SENSOR_FAULT);
+    } else if (present_count > 0u && usable_soc_count == 0u && max_v == 0u) {
+        bm->consecutive_comm_or_sensor_faults++;
+        bm->rt_trigger_mask |= HALO_RT_TRIG_ADC_SENSOR_FAULT;
+    }
+    recompute_rt_cell_tier(bm, cfg);
 
     if (bm->usbc_power_present) {
         bm->priority = HALO_DISCHARGE_EXTERNAL_USB;
@@ -251,6 +418,17 @@ const char *halo_bat_priority_name(halo_discharge_priority_t p) {
         case HALO_DISCHARGE_BASE_ONLY_DERATED: return "BASE_ONLY_DERATED";
         case HALO_DISCHARGE_EXTERNAL_USB: return "EXTERNAL_USB";
         default: return "BASE_BACKUP";
+    }
+}
+
+const char *halo_bat_tier_name(halo_cell_tier_t tier) {
+    switch (tier) {
+        case HALO_TIER_4CELL_NORMAL: return "TIER_4CELL_NORMAL";
+        case HALO_TIER_3CELL_DEGRADED: return "TIER_3CELL_DEGRADED_320MW_CAND";
+        case HALO_TIER_2CELL_DEGRADED: return "TIER_2CELL_DEGRADED_220MW_CAND";
+        case HALO_TIER_1CELL_EMERGENCY: return "TIER_1CELL_EMERGENCY_120MW_SHUTDOWN";
+        case HALO_TIER_0CELL_LOCKOUT:
+        default: return "TIER_0CELL_LOCKOUT";
     }
 }
 

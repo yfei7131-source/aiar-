@@ -44,6 +44,27 @@ typedef enum {
     HALO_CELL_ROLE_DETACHABLE = 1
 } halo_cell_role_t;
 
+/* IC01-R1-C Four-Battery Real-Time Safety Tiers (CANDIDATE THRESHOLDS — NOT FROZEN). */
+typedef enum {
+    HALO_TIER_0CELL_LOCKOUT = 0,     /* 0 healthy cells or wet/HW-prot lockout -> 0 mW shutdown */
+    HALO_TIER_1CELL_EMERGENCY = 1,   /* 1 active cell -> <=120 mW candidate safe shutdown */
+    HALO_TIER_2CELL_DEGRADED = 2,    /* 2 active cells -> <=220 mW / <=0.5 ms candidate (needs HW assist) */
+    HALO_TIER_3CELL_DEGRADED = 3,    /* 3 active cells -> <=320 mW / <=2.0 ms candidate */
+    HALO_TIER_4CELL_NORMAL = 4       /* 4 active cells -> PACK-142 <=400 mW / PACK-149 <=545 mW candidate */
+} halo_cell_tier_t;
+
+/* Real-time safety trigger reason bitmask (O(1) deterministic IRQ / fault path). */
+#define HALO_RT_TRIG_NONE              (0x0000u)
+#define HALO_RT_TRIG_DET_R_REM_IRQ     (1u << 0)
+#define HALO_RT_TRIG_DET_L_REM_IRQ     (1u << 1)
+#define HALO_RT_TRIG_WET_INT_IRQ       (1u << 2)
+#define HALO_RT_TRIG_CELL_LOSS         (1u << 3)
+#define HALO_RT_TRIG_I2C_COMM_FAULT    (1u << 4)
+#define HALO_RT_TRIG_ADC_SENSOR_FAULT  (1u << 5)
+#define HALO_RT_TRIG_WATCHDOG_FAULT    (1u << 6)
+#define HALO_RT_TRIG_THERMAL_CRITICAL  (1u << 7)
+#define HALO_RT_TRIG_HW_PROT_FAULT     (1u << 8)
+
 /* Explicit observability state (FW-02): NEVER disguise estimates/unavail as real measurements. */
 typedef enum {
     HALO_MEAS_MEASURED = 0,

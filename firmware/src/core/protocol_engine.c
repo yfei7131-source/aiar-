@@ -377,7 +377,7 @@ static bool is_nonce_used(const halo_proto_engine_t *pe, const char *nonce) {
 }
 
 static void mark_nonce_used(halo_proto_engine_t *pe, const char *nonce) {
-    snprintf(pe->used_nonces[pe->used_nonce_head], 33u, "%s", nonce);
+    snprintf(pe->used_nonces[pe->used_nonce_head], 33u, "%.32s", nonce);
     pe->used_nonce_head = (pe->used_nonce_head + 1u) % HALO_PROTO_USED_NONCE_CAP;
     if (pe->used_nonce_count < HALO_PROTO_USED_NONCE_CAP) pe->used_nonce_count++;
 }
