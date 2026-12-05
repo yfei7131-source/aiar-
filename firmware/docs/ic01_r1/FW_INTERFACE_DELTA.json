@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0.0-ic01-r1-b-02",
+  "task_id": "IC01-R1-B-02",
+  "window": "02_FW (FW-02)",
+  "generated_at_utc": "2026-12-05T07:25:00Z",
+  "bound_master_commit": "ab28e60cec9fb773c69b2308f06a00530b010cae",
+  "bound_central_main_commit": "463ca538407612e8be88fa1afe76e46fcd3cb837",
+  "protocol_compatibility_ruling": {
+    "protocol_id": "zyd.halo.device_protocol",
+    "current_version": "1.1.0",
+    "protocol_change_required": false,
+    "breaking_changes": 0,
+    "additive_changes": 0,
+    "window_03_sw_directive": "KEEP_PAUSED",
+    "rationale": "DEVICE_PROTOCOL.json v1.1.0 already supports 4-cell individual voltage/observability states (measured/estimated/unavailable), 2x skin NTC + 4x cell thermal zones, wet-state fault 1403 & structured fault codes 2001..2016, VBUS power status, and DFU transport verification flags (usbc_physical_transport_verified=false). All IC01-R1 hardware ECOs are absorbed cleanly beneath the C11 HAL/BSP layer with ZERO wire-protocol impact. Do NOT trigger APP refactor.",
+    "unchanged_core_protocol_artifacts": {
+      "interfaces/device_protocol/DEVICE_PROTOCOL.json": {
+        "bytes": 51041,
+        "sha256": "0109b982ce8a08d8314d6d83be5a510501228503e9c534f70b6c4c56223cf83b"
+      },
+      "interfaces/device_protocol/test_vectors/protocol_vectors.json": {
+        "bytes": 41193,
+        "sha256": "634fe506ddfc95dd8f30445049015f3106e977459f38b102333fb18f10b1f52e"
+      },
+      "interfaces/device_protocol/simulator/mock_glasses_device.py": {
+        "bytes": 84290,
+        "sha256": "bd8e8306bdb162e20321d0c40b120fbbff08968e555c3fc455f55fb41f03e486"
+      },
+      "interfaces/device_protocol/simulator/mock_client.py": {
+        "bytes": 7811,
+        "sha256": "189949a02fecb4c220fa7d806d1d7e941fc6337592efa08f622a3683f9f72153"
+      }
+    },
+    "sw02_latest_observed_alignment": {
+      "branch": "agent/sw-02",
+      "commit": "6b7d4934c4ec42394aa3d0737991bcefb84baadf",
+      "dependency_file": "software/app/PROTOCOL_DEPENDENCY.json",
+      "dependency_sha256": "5287184057c37de6692e8e48b2215dd58f32bf33cc9aa9c8730eac8c44a9d7be",
+      "protocol_version_consumed": "1.1.0",
+      "private_fields_added": false
+    }
+  },
+  "firmware_internal_bsp_and_hal_deltas": [
+    {
+      "delta_id": "FW-DELTA-01",
+      "file": "firmware/include/halo/bsp/bsp_board_config.h",
+      "change_type": "ADDITIVE_MINIMAL",
+      "eco_trigger": "ECO-R1-05 + D09",
+      "summary": "Added ECO-driven analog/power config fields (adc_vbat_div_num_kohm, adc_vbat_div_den_kohm, skin_ntc_pullup_ohm, skin_ntc_r25_ohm, skin_ntc_beta_k, cell_adc_vbat_routed, skin_ntc_routed, charger_stat_ce_routed) and declared halo_bsp_get_candidate_ic01_r1_unfrozen_config(), halo_bsp_adc_mv_to_vbat_mv(), and halo_bsp_skin_ntc_mv_to_c_x10()."
+    },
+    {
+      "delta_id": "FW-DELTA-02",
+      "file": "firmware/src/bsp/bsp_profiles.c",
+      "change_type": "ADDITIVE_MINIMAL",
+      "eco_trigger": "ECO-R1-01..07 + D09",
+      "summary": "Implemented halo_bsp_get_candidate_ic01_r1_unfrozen_config() bound to 00_MASTER ab28e60 (strictly pins_frozen=false, hardware_validated=false, usbc_physical_transport_verified=false, charger_stat_ce_routed=false, cell_adc_vbat_routed=true, skin_ntc_routed=true, skin_ntc_valid_mask=0x00 until EVT cal), plus malloc-free integer 1M/1M ADC1 voltage scaler and NCP15XH103F03RC (B=3380K) piecewise-linear temperature LUT."
+    },
+    {
+      "delta_id": "FW-DELTA-03",
+      "file": "firmware/src/core/battery_mgr.c",
+      "change_type": "BEHAVIOR_GUARD_MINIMAL",
+      "eco_trigger": "ECO-R1-05 + D09-FW-01",
+      "summary": "Gated hal->power_hw.set_charge_enable() on cfg->charger_stat_ce_routed so IC01-R1 hardware (where 4x BQ25170 STAT/CE are unwired) honestly preserves HALO_CHG_UNKNOWN and does not falsely assume hardware charge pause succeeded; host mock sets charger_stat_ce_routed=true preserving 100% compatibility with all 12 existing unit tests and 18 protocol vectors."
+    },
+    {
+      "delta_id": "FW-DELTA-04",
+      "file": "firmware/src/core/power_mgr.c",
+      "change_type": "SAFETY_ADAPTATION_MINIMAL",
+      "eco_trigger": "ECO-R1-05 + D09-T02 / D09-FW-01",
+      "summary": "Added D09 charge-while-wear thermal safety guard: when usbc_power_present==true AND !cfg->charger_stat_ce_routed AND thermal_state>=HALO_THERM_WARN_DERATE, firmware immediately sheds active MCU/Wi-Fi/A1 load to HALO_PMODE_M0_A0_IDLE (derated=true) to compensate for un-throttlable BQ25170 linear charging heat."
+    },
+    {
+      "delta_id": "FW-DELTA-05",
+      "file": "firmware/tests/test_fw_core.c",
+      "change_type": "INCREMENTAL_TEST",
+      "eco_trigger": "IC01-R1-B-02 Task #7",
+      "summary": "Preserved all 12/12 existing host unit & fault-injection tests unmodified; added 13th incremental unit test test_ic01_r1_eco_adc_ntc_and_d09_power_adaptation covering IC01-R1 BSP safety guards, 1M/1M ADC1 scaling, NCP15XH103F03RC LUT accuracy (25/35/41/55C), charger_stat_ce_routed=false honesty, and D09 charge-while-wear active-load shedding."
+    }
+  ],
+  "reused_unmodified_firmware_core": [
+    "firmware/src/core/protocol_engine.c (47/47 error codes verified unchanged)",
+    "firmware/src/core/dfu_mgr.c",
+    "firmware/src/core/event_queue.c",
+    "firmware/src/core/scheduler.c",
+    "firmware/src/core/state_machine.c",
+    "firmware/src/core/sha256_hmac.c",
+    "firmware/src/core/fw_app.c",
+    "firmware/src/drivers/i2c/i2c_router.c",
+    "firmware/src/drivers/mock/hal_mock.c",
+    "firmware/src/drivers/esp32s3_stub/esp32s3_hal_adapter.c"
+  ]
+}

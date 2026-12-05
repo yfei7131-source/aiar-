@@ -1,0 +1,220 @@
+{
+  "schema": "zyd_halo.fw_rt_safety_audit.v1",
+  "task_id": "IC01-R1-C-VERIFY-02",
+  "window": "02_FW",
+  "governance_status": "NOT_FROZEN_NOT_FOR_FAB",
+  "criteria_approval_status": "UNAPPROVED_CANDIDATE_THRESHOLDS_ONLY_NOT_FROZEN_PRODUCT_CRITERIA",
+  "bound_inputs": {
+    "central_main_baseline": "c07bf949cba802f962a12e9d8d50810e81f4612f",
+    "sole_master_input_commit": "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d"
+  },
+  "candidate_tiered_safety_matrix_unfrozen": [
+    {
+      "tier_enum": "HALO_TIER_4CELL_NORMAL",
+      "active_healthy_cells": 4,
+      "pack142_candidate_cap_mw": 400,
+      "pack149_candidate_cap_mw": 545,
+      "shed_budget_ms": null,
+      "firmware_control_action": "Normal operation within conservative candidate cap (PACK-142 strictly capped at 400 mW, rejecting M1_A0_WIFI4 480 mW on battery; PACK-149 capped at 545 mW). 450 mW REJECTED.",
+      "approval_status": "UNAPPROVED_CANDIDATE"
+    },
+    {
+      "tier_enum": "HALO_TIER_3CELL_DEGRADED",
+      "active_healthy_cells": 3,
+      "candidate_cap_mw": 320,
+      "shed_budget_ms": 2.0,
+      "ngspice_reference_v3v3_min_V": {
+        "shed_2p0ms_nom": 3.023695,
+        "shed_2p0ms_esr130": 3.007608,
+        "shed_5p0ms_nom": 2.437768
+      },
+      "firmware_control_action": "Immediate O(1) DET_R/L_REM GPIO IRQ fast-path -> clamp to M0_A0_IDLE (<=220 mW), cut VSYS_OPT_EN, stop Wi-Fi media AP, throttle Wi-Fi TX, revoke active media session.",
+      "sw_only_wcet_verdict": "MARGINAL_CONDITIONAL_HW_ASSIST_RECOMMENDED",
+      "approval_status": "UNAPPROVED_CANDIDATE"
+    },
+    {
+      "tier_enum": "HALO_TIER_2CELL_DEGRADED",
+      "active_healthy_cells": 2,
+      "candidate_cap_mw": 220,
+      "shed_budget_ms": 0.5,
+      "ngspice_reference_v3v3_min_V": {
+        "shed_0p5ms_220mw": 3.022979,
+        "shed_2p0ms_220mw": 2.435287,
+        "overbudget_320mw_at_0p5ms": 0.8592526
+      },
+      "firmware_control_action": "Immediate O(1) IRQ fast-path -> clamp to M0_A0_IDLE (<=220 mW), cut VSYS_OPT_EN, stop Wi-Fi media AP, throttle Wi-Fi TX, mute audio playback.",
+      "sw_only_wcet_verdict": "REWORK_HW_ASSIST_REQUIRED (pure firmware CANNOT guarantee <=0.5 ms worst-case actual load shedding)",
+      "approval_status": "UNAPPROVED_CANDIDATE"
+    },
+    {
+      "tier_enum": "HALO_TIER_1CELL_EMERGENCY",
+      "active_healthy_cells": 1,
+      "candidate_cap_mw": 120,
+      "shed_budget_ms": 0.0,
+      "firmware_control_action": "Mandatory controlled safe shutdown: cut VSYS_OPT_EN, stop Wi-Fi AP, mute audio, flush fault state, enter safe shutdown/deep-sleep lockout.",
+      "sw_only_wcet_verdict": "PASS_HOST_CONTROL_LOGIC_BLOCKED_REAL_BOARD",
+      "approval_status": "UNAPPROVED_CANDIDATE"
+    },
+    {
+      "tier_enum": "HALO_TIER_0CELL_LOCKOUT",
+      "active_healthy_cells": 0,
+      "candidate_cap_mw": 0,
+      "shed_budget_ms": 0.0,
+      "firmware_control_action": "Immediate 0 mW safety lockout & FAULT latch (also triggered on WET_INT GPIO13 active-LOW, BQ2970x HW_PROT, or watchdog panic).",
+      "sw_only_wcet_verdict": "PASS_HOST_CONTROL_LOGIC_HW_PRIMARY_WET_CUTOFF",
+      "approval_status": "UNAPPROVED_CANDIDATE"
+    }
+  ],
+  "pack142_400mw_vs_450mw_inconsistency_audit": {
+    "issue_id": "FW02-R1C-D04",
+    "ngspice_t05a_ground_truth_8e0a2cee": {
+      "PACK142_4c_545mW_nom_v3v3_min_V": -0.07996051,
+      "PACK142_4c_450mW_nom_v3v3_min_V": 2.900337,
+      "PACK142_4c_400mW_nom_v3v3_min_V": 3.023414,
+      "PACK142_4c_400mW_ESR130_v3v3_min_V": 3.057381
+    },
+    "conflicting_locations_audited": [
+      {
+        "file": "engineering/master_r5_r6_r3/ic01_r1c_closure/POWER_M09_T02_NATIVE_RESULTS.json",
+        "line": 103,
+        "quoted_value": "PACK-142 450mW",
+        "status": "ERRONEOUS_CONTRADICTS_LINE_84_WHICH_FAILS_AT_2.900V"
+      },
+      {
+        "file": "engineering/master_r5_r6_r3/ic01_r1c_closure/D08B_UNIFIED_CRITERIA_PROPOSAL.md",
+        "lines": "71-72, 82, 108-109",
+        "quoted_value": "450 mW FAIL (2.900 V); 400 mW PASS (3.023 V / 3.057 V)",
+        "status": "CONSISTENT_400MW"
+      },
+      {
+        "file": "contracts/HARDWARE_INTERFACE.json",
+        "line": 1928,
+        "quoted_value": "PACK-142 (192mA): MUST cap <=400 mW",
+        "status": "CONSISTENT_400MW"
+      },
+      {
+        "file": "engineering/master_r5_r6_r3/ic01_r1c_closure/UPDATED_BOM.csv & MECHANICAL_DELTA_AND_THERMAL.md",
+        "lines": "36 / 36",
+        "quoted_value": "PACK-142 <= 400 mW @ 3.20 V",
+        "status": "CONSISTENT_400MW"
+      },
+      {
+        "file": "firmware/src/bsp/bsp_profiles.c (legacy pre-IC01-R1-C profile)",
+        "lines": "62, 83",
+        "quoted_value": "545 mW legacy value",
+        "status": "SUPERSEDED_BY_IC01_R1C_CONSERVATIVE_400MW_PROFILE"
+      }
+    ],
+    "firmware_ruling": "REJECT 450 mW; ENFORCE conservative 400 mW UNAPPROVED CANDIDATE ceiling for PACK-142 in halo_bsp_get_candidate_ic01_r1c_unfrozen_config(). Never silently adopt looser value."
+  },
+  "end_to_end_worst_case_latency_budget_esp32s3": {
+    "target_mcu": "ESP32-S3FH4R2 @ 240 MHz dual-core FreeRTOS (theoretical analytical WCET; physical target measurement = BLOCKED)",
+    "stages": [
+      {
+        "stage": "1. Physical Pogo Disconnect & Contact Bounce (DET_R_REM/DET_L_REM)",
+        "nominal_us": 5,
+        "worst_case_us": 3000,
+        "notes": "Immediate un-debounced rising-edge trigger takes ~1-5 us (used for immediate fail-safe shed latch, with debounced recovery only); if debounced prior to shed, adds 1-3 ms."
+      },
+      {
+        "stage": "2. GPIO Edge ISR Entry (IRAM_ATTR, Level-3 Priority)",
+        "nominal_us": 5,
+        "worst_case_us": 1500,
+        "notes": "Normal IRAM ISR latency 2-8 us; HOWEVER SPI-Flash write/erase (NVS/OTA) disables Flash cache & non-IRAM ISRs for 200-1500 us if Flash writes occur on battery."
+      },
+      {
+        "stage": "3. FreeRTOS ISR -> Highest-Priority Safety Task Wakeup",
+        "nominal_us": 30,
+        "worst_case_us": 400,
+        "notes": "Context switch 15-50 us nominal; up to 150-400 us under Wi-Fi/BLE ISR nesting and PSRAM/Flash cache miss."
+      },
+      {
+        "stage": "4A. Control Output: Cut A1 Optical Rail (VSYS_OPT_EN via U2 TCA6408A on I2C0 400 kHz)",
+        "nominal_us": 180,
+        "worst_case_us": 10000,
+        "notes": "Idle I2C0 write ~120-250 us; if I2C0 is busy with BMI270/BQ27427 transaction or recovering from NACK/clock-stretch, blocks 1.5-10.0 ms! Direct MCU GPIO would cut this to <1 us."
+      },
+      {
+        "stage": "4B. Control Output: Mute Audio (MAX98357A SD_MODE hardwired via R_SDMODE_L/R)",
+        "nominal_us": 1000,
+        "worst_case_us": 2000,
+        "notes": "SD_MODE is NOT MCU-gated; zeroing I2S DMA buffers takes 1-2 ms audio frame."
+      },
+      {
+        "stage": "4C. Actual Load Drop: Abort In-Flight Wi-Fi 4 TX PA Burst (~300-400 mW peak on 3V3)",
+        "nominal_us": 1500,
+        "worst_case_us": 8000,
+        "notes": "ESP-IDF Wi-Fi driver cannot instantaneously cut an in-flight 802.11n MPDU/ACK RF PA burst mid-packet; physical rail current drop takes 1.5-8.0 ms."
+      }
+    ],
+    "total_sw_only_e2e_actual_power_drop_us": {
+      "best_case_no_wifi_tx_no_flash_idle_i2c": 220,
+      "worst_case_concurrent_wifi_audio_i2c_flash": 12000,
+      "meets_3cell_2000us_candidate_worst_case": false,
+      "meets_2cell_500us_candidate_worst_case": false
+    },
+    "honest_conclusion": "Pure software control CANNOT guarantee <=0.5 ms worst-case actual load shedding for 2-cell drop (and <=2.0 ms for 3-cell drop is NOT guaranteed during concurrent Wi-Fi TX bursts, I2C0 contention, or Flash writes). Hardware fast-protection assist is MANDATORY before freezing 0.5 ms / 2.0 ms criteria."
+  },
+  "fault_coverage_matrix": [
+    {
+      "scenario": "Concurrent Wi-Fi + A1 optical active load during 4->3->2->1 cell cascade",
+      "fw_test_verified": "test_ic01_r1c_four_battery_tiered_rt_shedding_and_wet_irq (PASS host FI)",
+      "real_board_status": "BLOCKED"
+    },
+    {
+      "scenario": "Interrupt contention / SPI-Flash cache disable during DET_L/R_REM edge",
+      "fw_mitigation": "IRAM_ATTR Level-3 ISR + forbid OTA/NVS Flash writes on low-SOC/degraded battery (halo_bat_is_safe_for_ota)",
+      "real_board_status": "BLOCKED"
+    },
+    {
+      "scenario": "I2C0/I2C1 communication NACK / bus hang during load shedding",
+      "fw_test_verified": "test_ic01_r1c_comm_sensor_and_watchdog_fault_failsafe (PASS: transient -> <=220 mW, >=3 faults -> <=120 mW shutdown)",
+      "real_board_status": "BLOCKED"
+    },
+    {
+      "scenario": "ADC1 open/short rail sensor fault (VBAT/Skin NTC)",
+      "fw_test_verified": "test_ic01_r1_eco_adc_ntc_and_d09_power_adaptation + test_ic01_r1c_comm_sensor_and_watchdog_fault_failsafe (PASS: fail-safe escalation to 120 mW shutdown)",
+      "real_board_status": "BLOCKED"
+    },
+    {
+      "scenario": "Firmware hang / watchdog timeout panic",
+      "fw_test_verified": "test_scheduler_and_watchdog + test_ic01_r1c_comm_sensor_and_watchdog_fault_failsafe (PASS: 0 mW lockout + FAULT latch)",
+      "real_board_status": "BLOCKED"
+    },
+    {
+      "scenario": "Left/Right wet fault (WET_INT GPIO13 active-LOW)",
+      "fw_test_verified": "test_ic01_r1c_four_battery_tiered_rt_shedding_and_wet_irq (PASS: immediate 0 mW lockout; HW TLV7031+TPS22919 remains primary)",
+      "real_board_status": "BLOCKED"
+    }
+  ],
+  "hardware_fast_protection_eco_proposals_for_00_master": [
+    {
+      "eco_id": "ECO-FW02-RT-01",
+      "priority": "HIGH",
+      "target_boards": ["PCB1", "PCB2"],
+      "proposal": "Add hardware fast-shed logic (<50 us): gate VSYS_OPT_EN and MAX98357A SD_MODE via hardware AND-gate / VSYS fast undervoltage comparator (~3.15 V threshold) OR DET_R_REM/DET_L_REM hardware signals so A1 optical + Class-D speaker loads shed autonomously in <50 us without waiting for MCU/RTOS/I2C0.",
+      "owner": "00_MASTER"
+    },
+    {
+      "eco_id": "ECO-FW02-RT-02",
+      "priority": "HIGH",
+      "target_boards": ["PCB1"],
+      "proposal": "Increase local low-ESR bulk hold-up capacitance on VSYS/buck input (+47-100 uF) to extend 2-cell 545->220 mW brownout hold-up window from 0.5 ms to >=3.0-5.0 ms, accommodating ESP32-S3 Wi-Fi PA packet-completion latency.",
+      "owner": "00_MASTER"
+    },
+    {
+      "eco_id": "ECO-FW02-RT-03",
+      "priority": "MEDIUM",
+      "target_boards": ["PCB1"],
+      "proposal": "Move VSYS_OPT_EN off U2 TCA6408A (I2C0) to a direct ESP32-S3 GPIO (eliminating 1.5-10 ms I2C0 contention), add direct MCU GPIO control for MAX98357A SD_MODE, and route U2.11 INT# to a spare U1 GPIO.",
+      "owner": "00_MASTER"
+    },
+    {
+      "eco_id": "ECO-FW02-RT-04",
+      "priority": "MEDIUM",
+      "target_boards": ["SYSTEM_POLICY"],
+      "proposal": "Adopt conservative pre-emptive TX power policy: cap battery-mode sustained power at <=220 mW whenever any detachable cell SOC < 20% or cell count < 4, and restrict Flash/NVS writes to USB-C or 4-cell SOC >= 30%.",
+      "owner": "00_MASTER + 02_FW + CENTRAL_OWNER"
+    }
+  ]
+}
