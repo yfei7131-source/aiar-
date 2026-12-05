@@ -127,7 +127,7 @@ def write_all_ic01_r1c_footprints(fp_lib_dir: Path) -> None:
         encoding="utf-8",
     )
 
-    # 6. Hirose FH35C-25S-0.3SHW(50) — REAL staggered 0.60mm same-row pitch (13 front + 12 rear; B=6.60, C=7.20, 0.30mm gap!)
+    # 6. Hirose FH35C-25S-0.3SHW(50) — REAL staggered 0.60mm same-row pitch + official 9.10x4.20mm CLOSED actuator envelope (ME-R1C-01!)
     fh_pads = []
     for k in range(13):
         pnum = 2 * k + 1  # 1, 3, ..., 25 (front row, C=7.20mm)
@@ -138,10 +138,10 @@ def write_all_ic01_r1c_footprints(fp_lib_dir: Path) -> None:
         px = round(-3.30 + k * 0.60, 3)
         fh_pads.append(f'  (pad "{pnum}" smd roundrect (at {px:.3f} -1.250) (size 0.300 0.800) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))')
     (fp_lib_dir / "FH35C_25S_0P3SHW_HIROSE_IPC.kicad_mod").write_text(
-        _hdr("FH35C_25S_0P3SHW_HIROSE_IPC", "Hirose FH35C-25S-0.3SHW(50) 25P 0.30mm Back-Flip ZIF (Staggered 0.60mm same-row pitch, B=6.60 C=7.20, 0.30mm gap, H=0.90mm)", "FH35C-25S-0.3SHW(50)", "FH35C-25S-0.3SHW(50)")
-        + '  (fp_rect (start -4.550 -1.900) (end 4.550 1.900) (stroke (width 0.06) (type solid)) (layer "F.Fab"))\n'
-        + '  (fp_rect (start -4.600 -1.720) (end 4.600 1.680) (stroke (width 0.05) (type solid)) (layer "F.CrtYd"))\n'
-        + '  (fp_circle (center -4.050 1.250) (end -3.950 1.250) (stroke (width 0.06) (type solid)) (fill solid) (layer "F.SilkS"))\n'
+        _hdr("FH35C_25S_0P3SHW_HIROSE_IPC", "Hirose FH35C-25S-0.3SHW(50) 25P 0.30mm Back-Flip ZIF (Staggered 0.60mm pitch, 9.10x4.20mm CLOSED actuator body, H=0.90mm)", "FH35C-25S-0.3SHW(50)", "FH35C-25S-0.3SHW(50)")
+        + '  (fp_rect (start -4.550 -2.100) (end 4.550 2.100) (stroke (width 0.06) (type solid)) (layer "F.Fab"))\n'
+        + '  (fp_rect (start -4.600 -2.120) (end 4.600 2.120) (stroke (width 0.05) (type solid)) (layer "F.CrtYd"))\n'
+        + '  (fp_circle (center -4.250 1.250) (end -4.170 1.250) (stroke (width 0.06) (type solid)) (fill solid) (layer "F.SilkS"))\n'
         + "\n".join(fh_pads) + "\n)\n",
         encoding="utf-8",
     )
@@ -337,38 +337,47 @@ def write_all_ic01_r1c_footprints(fp_lib_dir: Path) -> None:
         encoding="utf-8",
     )
 
-    # 16. TI CSD85301Q2 WSON-6 (2.00x2.00x0.55mm, 0.65mm pitch — ACTIVE DigiKey tens-of-thousands replacement for 0-stock CSD85302L!)
+    # 16. TI CSD85301Q2 WSON-6 DLV0006A (2.00x2.00x0.55mm, 0.65mm pitch + dual bottom exposed Drain thermal pads D1/D2 per TI SLPS521A!)
+    # Official TI SLPS521A pinout: 1=S1, 2=G1, 3=D2 (+ bottom pad D2), 4=S2, 5=G2, 6=D1 (+ bottom pad D1).
+    # Peripheral pins x=+-0.825 width=0.46 (inner edge +-0.595); dual bottom drain pads x=0.000 width=0.52 (outer edge +-0.260) -> 0.335mm clearance!
     csd_pads = []
     for i in range(3):
         y = round(-0.65 + i * 0.65, 3)
-        csd_pads.append(f'  (pad "{i+1}" smd roundrect (at -0.825 {y:.3f}) (size 0.550 0.350) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))')
+        csd_pads.append(f'  (pad "{i+1}" smd roundrect (at -0.825 {y:.3f}) (size 0.460 0.320) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))')
     for i in range(3):
         y = round(0.65 - i * 0.65, 3)
-        csd_pads.append(f'  (pad "{4+i}" smd roundrect (at 0.825 {y:.3f}) (size 0.550 0.350) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))')
+        csd_pads.append(f'  (pad "{4+i}" smd roundrect (at 0.825 {y:.3f}) (size 0.460 0.320) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))')
+    # Exposed bottom Drain thermal pads tied to D1 (Pin 6, top) and D2 (Pin 3, bottom) — enforces DRC copper keepout under package!
+    csd_pads.append('  (pad "6" smd roundrect (at 0.000 -0.450) (size 0.520 0.660) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.10))')
+    csd_pads.append('  (pad "3" smd roundrect (at 0.000  0.450) (size 0.520 0.660) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.10))')
     (fp_lib_dir / "WSON6_CSD85301Q2_IPC.kicad_mod").write_text(
-        _hdr("WSON6_CSD85301Q2_IPC", "TI CSD85301Q2 Dual 20V 5A 23mOhm N-MOSFET WSON-6 (2.00x2.00x0.55mm, 0.65mm pitch; replaces 0-stock CSD85302L)", "CSD85301Q2", "CSD85301Q2")
+        _hdr("WSON6_CSD85301Q2_IPC", "TI CSD85301Q2 Dual 20V 5A 23mOhm N-MOSFET WSON-6 DLV (2.00x2.00x0.55mm, 1=S1,2=G1,3=D2,4=S2,5=G2,6=D1 + bottom D1/D2 thermal pads)", "CSD85301Q2", "CSD85301Q2")
         + '  (fp_rect (start -1.000 -1.000) (end 1.000 1.000) (stroke (width 0.05) (type solid)) (layer "F.Fab"))\n'
-        + '  (fp_rect (start -1.150 -1.050) (end 1.150 1.050) (stroke (width 0.04) (type solid)) (layer "F.CrtYd"))\n'
+        + '  (fp_rect (start -1.120 -1.050) (end 1.120 1.050) (stroke (width 0.04) (type solid)) (layer "F.CrtYd"))\n'
         + "\n".join(csd_pads) + "\n)\n",
         encoding="utf-8",
     )
 
-    # 17. PUI Audio DMM-4026-B-I2S-R (7-pin Bottom-Port I2S MEMS Mic, 4.00x3.00x1.00mm, ACTIVE DigiKey thousands in stock!)
-    # Acoustic port centered at (-0.75, 0.00) matching H_MK1_ACOUSTIC (35.15,2.10) when MK1=(35.90,2.10) & H_MK2 (23.75,2.00) when MK2=(24.50,2.00)!
+    # 17. PUI Audio DMM-4026-B-I2S-R (7-pin Bottom-Port I2S MEMS Mic, 4.00x3.00x1.00mm typ / 1.10mm max, CONTINUOUS 360-deg CLOSED GND acoustic seal ring!)
+    # Acoustic port centered at (-0.75, 0.00), NPTH dia=0.90mm (r=0.45mm).
+    # Continuous closed GND acoustic seal ring (4 overlapping bars all assigned Pad "2" GND -> 0.000mm corner gaps!):
+    #   Outer rect: x=[-1.68, +0.18], y=[-1.15, +1.15]; ring width=0.26mm -> Inner opening x=[-1.42, -0.08] (1.34mm), y=[-0.89, +0.89] (1.78mm) around 0.90mm hole!
+    #   Signal pads 1 (L/R), 3 (WS), 4 (SCK), 5 (SD), 7 (VDD) shifted cleanly clear of ring (x_min = 0.65 - 0.225 = 0.425 -> 0.245mm >> 0.09mm clearance!).
     (fp_lib_dir / "LGA7_DMM4026_B_I2S_IPC.kicad_mod").write_text(
-        _hdr("LGA7_DMM4026_B_I2S_IPC", "PUI Audio DMM-4026-B-I2S-R Bottom-Port I2S MEMS Mic (4.00x3.00x1.00mm, 7-pad + acoustic seal ring @ x=-0.75; replaces EOL ICS-43434; rejects top-port MSM261S4030H0R)", "DMM-4026-B-I2S-R", "DMM-4026-B-I2S-R")
+        _hdr("LGA7_DMM4026_B_I2S_IPC", "PUI Audio DMM-4026-B-I2S-R Bottom-Port I2S MEMS Mic (4.00x3.00x1.00mm typ/1.10mm max, 7-pad + CONTINUOUS 360-deg CLOSED GND acoustic seal ring @ x=-0.75)", "DMM-4026-B-I2S-R", "DMM-4026-B-I2S-R")
         + '  (fp_rect (start -2.000 -1.500) (end 2.000 1.500) (stroke (width 0.06) (type solid)) (layer "F.Fab"))\n'
         + '  (fp_rect (start -2.050 -1.550) (end 2.050 1.550) (stroke (width 0.05) (type solid)) (layer "F.CrtYd"))\n'
-        + '  (fp_circle (center -0.750 0.000) (end 0.050 0.000) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))\n'
-        + '  (pad "2" smd roundrect (at -1.620  0.000) (size 0.280 1.250) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))\n'
-        + '  (pad "2" smd roundrect (at  0.120  0.000) (size 0.280 1.250) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))\n'
-        + '  (pad "1" smd roundrect (at  0.550 -1.050) (size 0.550 0.550) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))\n'
-        + '  (pad "2" smd roundrect (at -0.750 -1.050) (size 0.550 0.550) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))\n'
-        + '  (pad "3" smd roundrect (at  1.450 -1.050) (size 0.550 0.550) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))\n'
-        + '  (pad "4" smd roundrect (at  1.450  0.000) (size 0.550 0.550) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))\n'
-        + '  (pad "5" smd roundrect (at  1.450  1.050) (size 0.550 0.550) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))\n'
-        + '  (pad "6" smd roundrect (at -0.750  1.050) (size 0.550 0.550) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))\n'
-        + '  (pad "7" smd roundrect (at  0.550  1.050) (size 0.550 0.550) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))\n'
+        + '  (fp_circle (center -0.750 0.000) (end -0.300 0.000) (stroke (width 0.08) (type solid)) (fill none) (layer "F.Fab"))\n'
+        + '  (pad "2" smd rect (at -1.550  0.000) (size 0.260 2.300) (layers "F.Cu" "F.Paste" "F.Mask"))\n'
+        + '  (pad "2" smd rect (at  0.050  0.000) (size 0.260 2.300) (layers "F.Cu" "F.Paste" "F.Mask"))\n'
+        + '  (pad "2" smd rect (at -0.750 -1.020) (size 1.860 0.260) (layers "F.Cu" "F.Paste" "F.Mask"))\n'
+        + '  (pad "2" smd rect (at -0.750  1.020) (size 1.860 0.260) (layers "F.Cu" "F.Paste" "F.Mask"))\n'
+        + '  (pad "6" smd roundrect (at -0.750  1.020) (size 0.400 0.260) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.10))\n'
+        + '  (pad "1" smd roundrect (at  0.650 -1.020) (size 0.450 0.450) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))\n'
+        + '  (pad "3" smd roundrect (at  1.450 -1.020) (size 0.450 0.450) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))\n'
+        + '  (pad "4" smd roundrect (at  1.450  0.000) (size 0.450 0.450) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))\n'
+        + '  (pad "5" smd roundrect (at  1.450  1.020) (size 0.450 0.450) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))\n'
+        + '  (pad "7" smd roundrect (at  0.650  1.020) (size 0.450 0.450) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))\n'
         + ')\n',
         encoding="utf-8",
     )
@@ -487,6 +496,18 @@ def write_all_ic01_r1c_footprints(fp_lib_dir: Path) -> None:
         + '  (fp_rect (start -1.850 -0.950) (end 1.850 0.950) (stroke (width 0.04) (type solid)) (layer "F.CrtYd"))\n'
         + '  (pad "1" smd roundrect (at -1.250 0.000) (size 1.100 1.600) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.10))\n'
         + '  (pad "2" smd roundrect (at  1.250 0.000) (size 1.100 1.600) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.10))\n'
+        + ')\n',
+        encoding="utf-8",
+    )
+
+    # 27. IPC-7351 Density-C SOT-23-3 (2.90x1.30x1.10mm, 0.95mm pitch — replaces legacy 0.22x0.30 placeholder pads on DMG2301L-7 & REF3312AIDBZR!)
+    (fp_lib_dir / "SOT23_3_IPC.kicad_mod").write_text(
+        _hdr("SOT23_3_IPC", "IPC-7351 Density-C SOT-23-3 / TI DBZ (2.90x1.30x1.10mm, 0.95mm pitch: DMG2301L-7 1=G/2=S/3=D, REF3312AIDBZR 1=IN/2=OUT/3=GND)", "SOT-23-3")
+        + '  (fp_rect (start -1.450 -0.650) (end 1.450 0.650) (stroke (width 0.05) (type solid)) (layer "F.Fab"))\n'
+        + '  (fp_rect (start -1.480 -1.320) (end 1.480 1.320) (stroke (width 0.04) (type solid)) (layer "F.CrtYd"))\n'
+        + '  (pad "1" smd roundrect (at -0.950  0.950) (size 0.550 0.650) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.20))\n'
+        + '  (pad "2" smd roundrect (at  0.950  0.950) (size 0.550 0.650) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.20))\n'
+        + '  (pad "3" smd roundrect (at  0.000 -0.950) (size 0.550 0.650) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.20))\n'
         + ')\n',
         encoding="utf-8",
     )

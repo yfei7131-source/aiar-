@@ -1,1943 +1,2075 @@
 {
-  "schema_version": "1.3.0-ic01-r1c",
+  "schema_version": "1.4.0-ic01-r1d",
   "contract_path": "contracts/HARDWARE_INTERFACE.json",
   "owner_window": "00_MASTER",
-  "updated_at": "2026-12-05",
-  "governance_status": "NOT FROZEN / NOT FOR FAB / SNAP-1 BLOCKED (Awaiting 01/02/04/05 IC01-R1-C Sign-Off + 06_EDA v3.2 QA Admission + Owner Rulings)",
+  "updated_at": "2026-12-06",
+  "auto_generated_from_live_kicad_pcb": true,
+  "cad_doc_drift_count": 0,
+  "governance_status": "NOT FROZEN / NOT FOR FAB / SNAP-1 BLOCKED (IC01-R1-D-00 Candidate Awaiting Independent 01/02/04/05 Re-Verification + 06_EDA v3.2 QA Admission + Owner Rulings)",
   "baseline_lock_ref": "contracts/BASELINE_LOCK.json",
-  "input_commits_consumed": {
-    "central_management_main": "72420069cd2ab8ac27e9b2ac2e45d0053932aa71",
-    "00_MASTER_input_head": "284696a2eaba8f5ec571d78a3637cde177cfd4d5",
-    "01_QA_02": "23f32b1906c1cc6852b3aa209dce26c4e537d36b",
-    "02_FW_02": "9a7a83e9d28686cb756dd8e4893bd07287e12479",
-    "03_SW_02": "6b7d4934c4ec42394aa3d0737991bcefb84baadf",
-    "04_ME_02": "1fc5cd71f022fb81bed2afdc49448f2cc9be657c",
-    "05_SCM_02": "c06ee9d2799cf8aaa89e17522edb2a3563c84f19",
-    "06_EDA_03": "6f13e44cc94765f04e1b8fa7be0f8ee1ddecb02e"
+  "pinned_inputs_consumed": {
+    "central_management_main": "766991b12b18b8e2159a32af91771153b0055c11",
+    "00_MASTER_input_head": "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d",
+    "01_QA": "9a023b40296d11aea2bec5cca1f818e052622cfb",
+    "02_FW": "f6c03fb2c6eddce65eba578de4e1580f0f588762",
+    "04_ME": "03612870b6f33c5854a4080fc176f814b948004c",
+    "05_SCM": "d536d05a20905ecdc97a97b51f43c7cdffcc4c3b"
   },
-  "phase_a_pre_decisions": {
-    "DEC_A1_dual_bq27427_i2c_conflict": {
-      "problem": "U6 (PCB1 BQ27427) and U21 (PCB2 BQ27427) share fixed 7-bit I2C address 0x55 on shared I2C_SDA/I2C_SCL.",
-      "decision": "ZERO_NEW_PART_DUAL_I2C_SPLIT: Leverage ESP32-S3's 2 native hardware I2C controllers (I2C0 + I2C1). Keep I2C0 (I2C_SDA/I2C_SCL) on PCB1 (U6 @ 0x55, U2 TCA6408A @ 0x20, U3 BMI270 @ 0x68, brow FPC pins 4/5) so EDA-02's existing PCB1 I2C routes stay valid; assign dedicated I2C1 (I2C1_SDA/I2C1_SCL) on U1 spare pads 30/31 -> J_FPC_R1 pins 12/13 -> brow FPC -> J_FPC_L1 pins 12/13 -> U21 (PCB2 BQ27427_L @ 0x55). Zero I2C MUX IC required!",
-      "new_parts_added": 0,
-      "status": "IMPLEMENTED_WITH_PULLUPS_IN_IC01_R1_AWAITING_FW02_FINAL_ACK"
-    },
-    "DEC_A2_bmi270_vddio_domain": {
-      "problem": "PRE-SNAP wired U3 (BMI270) pin 1 VDDIO to 1V8 while I2C_SDA/I2C_SCL are pulled up to 3V3 (exceeds VDDIO+0.3V=2.1V absolute maximum, causing ESD diode back-powering into 1V8).",
-      "decision": "ZERO_NEW_PART_RAIL_FIX: Move U3 pin 1 from 1V8 to 3V3 (Bosch BMI270 datasheet supports VDDIO = 1.2..3.6V, VDD = 1.71..3.6V). Eliminates level shifter IC and ESD clamp violation cleanly.",
-      "new_parts_added": 0,
-      "status": "STAGED_IN_ECO_CANDIDATE"
-    },
-    "DEC_A3_u11_right_amp_i2s_bug": {
-      "problem": "PRE-SNAP wired PCB1 U11 (MAX98357A right speaker amp) pin 1 DIN to I2S_DIN (microphone bus) instead of I2S_DOUT (PCB2 U20 left amp uses I2S_DOUT).",
-      "decision": "Rewire U11 pin 1 from I2S_DIN -> I2S_DOUT.",
-      "new_parts_added": 0,
-      "status": "STAGED_IN_ECO_CANDIDATE"
-    },
-    "DEC_A4_pcb2_3v3_entry_missing": {
-      "problem": "PRE-SNAP PCB2 J_FPC_L1 did not carry 3V3 from PCB1 (even though PCB2 MK2 and U27 TLV7031 require 3V3).",
-      "decision": "Assign J_FPC_L1 pin 11 to 3V3 (matching J_FPC_R1 pin 11 across brow FPC).",
-      "new_parts_added": 0,
-      "status": "STAGED_IN_ECO_CANDIDATE"
-    },
-    "DEC_A5_tusb320l_pcb3_mode": {
-      "problem": "PCB3 U35 (TUSB320L) pads 5/6 were labeled I2C_SDA/I2C_SCL locally on PCB3, but 10-pin J_TAIL_1/J_TAIL_3 does not carry I2C.",
-      "decision": "Default to TUSB320L GPIO standalone UFP CC-detection mode (PORT=GND, ADDR=NC/GND -> zero I2C pins required across J_TAIL). Optional I2C telemetry logged as OPEN_FIELD_03 for FW-02 sign-off.",
-      "new_parts_added": 0,
-      "status": "DEFAULT_LOCKED_AWAITING_FW02_CONFIRMATION"
-    },
-    "DEC_A6_four_battery_topology_and_sampling": {
-      "topology": "4-cell parallel-OR-ed distributed architecture: Right Base (RB, fixed, 38mA CC), Right Rear (RR, detachable pogo, 58mA CC), Left Base (LB, fixed, 89mA CC), Left Rear (LR, detachable pogo, 58mA CC).",
-      "protection_coverage_per_cell": {
-        "charger": "Dedicated BQ25170DSGR per cell (U7 RB, U8 RR, U22 LB, U23 LR) with local 10k NTC TS monitoring",
-        "primary_cell_protector": "Dedicated BQ29700/BQ29703 per cell (U9 RB, U10 RR, U24 LB, U25 LR) driving back-to-back low-side FETs",
-        "discharge_cc_limiter": "Dedicated SGM8199A2 + TLV9041 + DMG2301L PZ3-opt CC loop + MMDT3906 split-base hot-plug clamp per cell",
-        "reverse_blocking_ideal_diode_r6r3": "RECTIFIED in R6-R3 + IC01-R1: MCP6566T-E/LT (SC70-5 Open-Drain UVLO High-Z) + onsemi NST3946DXV6T1G (SOT-563 complementary PNP+NPN one-shot) + 2x ROHM RB521CM-30T2R (SOD-923/VMN2M; ZERO BAT54S!) + active -20V 83mOhm 0.90mm onsemi NTS4101PT1G -> verified -20.87uA peak / -0.651uA SS @ 5.5V fault in ngspice-42."
-      },
-      "four_cell_independent_sampling_status": "STAGED_IN_IC01_R1_HARDWARE_NETLIST / OPEN_ON_SILICON_UNTIL_EVT (4x 1M/1M+100nF ADC1 dividers + 2x Skin NTCs now wired to U1.33..35,37,38,39 via J_FPC_L1/R1.14/15/17; silicon calibration NOT_RUN)",
-      "sampling_gap_honest_disclosure": "IC01-R1 closed the schematic/PCB wiring gap by instantiating 4x 1M/1M+100nF ADC1 cell dividers (RB/RR/LB/LR) and 2x Skin NTCs (TH_SKIN_R/L) plus dual BQ27427 (U6 I2C0 0x55, U21 I2C1 0x55 on VSYS). Physical ADC accuracy, calibration, and thermal bring-up remain OPEN until EVT hardware.",
-      "proposed_adc1_expansion_for_snap1": {
-        "strict_rule": "MUST use ESP32-S3 ADC1 ONLY (GPIO1..GPIO10) — NEVER ADC2 (disabled when Wi-Fi active).",
-        "proposed_channels": [
-          {
-            "signal": "ADC_VBAT_RB",
-            "mcu_target": "ESP32-S3 GPIO1 (ADC1_CH0)",
-            "divider": "1M / 1M + 100nF (<=2.2uA)",
-            "board": "PCB1"
-          },
-          {
-            "signal": "ADC_VBAT_RR",
-            "mcu_target": "ESP32-S3 GPIO2 (ADC1_CH1)",
-            "divider": "1M / 1M + 100nF (<=2.2uA)",
-            "board": "PCB1"
-          },
-          {
-            "signal": "ADC_VBAT_LB",
-            "mcu_target": "ESP32-S3 GPIO3 (ADC1_CH2) via brow FPC pin 14",
-            "divider": "1M / 1M + 100nF",
-            "board": "PCB2 -> PCB1"
-          },
-          {
-            "signal": "ADC_VBAT_LR",
-            "mcu_target": "ESP32-S3 GPIO4 (ADC1_CH3) via brow FPC pin 15",
-            "divider": "1M / 1M + 100nF",
-            "board": "PCB2 -> PCB1"
-          }
-        ],
-        "decision_needed": "Confirm with 02_FW whether 4x resistive ADC1 taps + brow FPC pins 14/15 are required in SNAP-1 or deferred to EVT-B."
-      }
-    },
-    "DEC_A7_me01_pre_interferences": {
-      "J_TAIL_1_relocation": "Relocated PCB1 B.Cu J_TAIL_1 from (36.20, 3.90) -> (29.50, 3.90) mm (dx=-6.70 mm), clearing 5.960 mm^3 SPK_R_0712 collision and MK1 2.20 mm acoustic gasket ring.",
-      "MK2_symmetry": "RESOLVED IN IC01/IC01-R1 (ME-02 MK2-A): Relocated MK2 to PCB2 F.Cu (24.50, 2.00) + Dia 0.90mm NPTH (23.75, 2.00) + cleared Dia 2.20mm B.Cu gasket; L/R axial offset reduced 29.7mm -> 11.4mm.",
-      "PCB3_usbc_cutout_and_datums": "IMPLEMENTED IN IC01-R1: PCB3 9.10x4.65mm (R=0.30mm) mid-mount U-slot + rear-row 16P J_USB @ (9.35, 5.30); top-edge datum notches aligned to ME-02 v2.1 (PCB1 25.50 / PCB2 12.00 / PCB3 3.50 mm); Q_REV_RR moved to Z2 F.Cu clearing TAIL_FPC_10P_R (0.0000mm3)."
-    },
-    "DEC_A8_scm01_bom_and_process": {
-      "Y1_crystal_fix": "P0 DOA FIXED IN IC01-R1: Retracted active CMOS oscillator OT201640MJBA4SL; replaced with true passive 40MHz +/-10ppm 7.5pF crystal HD-Crystal 7D040000E01 (LCSC C648970, alt Epson FA-128 40.0000MF10Z-K3) on real IPC CCW 2016 footprint.",
-      "power_rectification_bom_additions": "4x MCP6566T-E/LT (SC70-5), 4x onsemi NTS4101PT1G (-20V 83mOhm 0.90mm), 4x onsemi NST3946DXV6T1G (SOT-563), 10x ROHM RB521CM-30T2R (SOD-923: 8x active turn-off + 2x D_WET_L/R; NO BAT54S), 24x 0201 power passives + 31x 0201 IC01-R1 FW-02 passives + 2x existing U5-26 0402 Skin NTCs.",
-      "scm01_candidates_pending_electrical_signoff": [
-        "ICS-43434 (EOL) -> INMP441/SPH0645/IM73A135 (requires footprint/acoustic verification)",
-        "CSD85302L (0 stock) -> SiA517DJ/DMN2058U dual N-FET (requires BQ2970x Ron/Rds_on verification)",
-        "TCA6408ARSVR (OOS) -> PCAL6408A/TCA6408APWR",
-        "2450AT18A100E (OOS) -> 2450AT18B100E/Johanson matching",
-        "USB4505-03-0-A (GCT) vs USB4105/HRO TYPE-C-31-M-12 (mid-mount footprint check)"
-      ],
-      "pcb_fab_policy": "Default Paid 6L FR-4 0.8mm Standard TH (PCB1+PCB2, 0.20/0.40mm target, 0.09/0.09mm) + 4L 0.8mm ENIG (PCB3 w/ USB-C U-slot) = ¥560 per 05_SCM c06ee9d2 & 04_ME approval; legacy ¥150 free-POFV INVALIDATED."
+  "mcu_sku_lock": {
+    "part_number": "ESP32-S3FH4R2",
+    "package": "QFN-56 7x7x0.90mm + Pad 57 GND EPAD",
+    "flash_psram": "4MB Quad-SPI 3.3V Flash + 2MB Quad-SPI PSRAM (internal)",
+    "prohibited_skus": [
+      "ESP32-S3R8",
+      "ESP32-S3R8V",
+      "Any Octal-SPI PSRAM SKU (consumes GPIO33-37!)"
+    ],
+    "critical_irq_pins": {
+      "U1.39_GPIO34": "U2_INT_N (TCA6408A active-low IRQ, 10k pull-up to 3V3)",
+      "U1.40_GPIO35": "HW_SHED_N (Autonomous <50us HW fast-shed open-drain IRQ; triggers <=3.0-3.5ms FW Wi-Fi TX abort)"
     }
   },
-  "i2c_bus_map": {
-    "I2C0": {
-      "controller": "ESP32-S3 I2C0",
-      "logical_mcu_pads": {
-        "SDA": "U1.4",
-        "SCL": "U1.5"
-      },
-      "physical_esp32s3_target_gpio": "GPIO9 (SDA) / GPIO10 (SCL) [aligned w/ 02_FW 9a7a83e9 to keep GPIO1..GPIO8 contiguous ADC1!]",
-      "voltage_V": 3.3,
-      "pullups": "INSTANTIATED IN IC01-R1: R_I2C0_SDA, R_I2C0_SCL = 2.2k 0201 to 3V3 on PCB1",
-      "frequency_kHz": 400,
-      "devices": [
-        {
-          "ref": "U6",
-          "mpn": "BQ27427YZFR",
-          "board": "PCB1",
-          "addr_7bit": "0x55",
-          "function": "Right/system VSYS fuel gauge (NOTE: SRN/SRP NC)"
-        },
-        {
-          "ref": "U2",
-          "mpn": "TCA6408ARSVR",
-          "board": "PCB1",
-          "addr_7bit": "0x20",
-          "function": "8-bit GPIO expander (DET_R_REM, DET_L_REM, future optical/cam ctrl)"
-        },
-        {
-          "ref": "U3",
-          "mpn": "BMI270",
-          "board": "PCB1",
-          "addr_7bit": "0x68",
-          "function": "6-axis IMU (VDDIO fixed to 3V3 in R6-R3; SDO=GND -> 0x68)"
-        },
-        {
-          "ref": "CAM_OPT",
-          "mpn": "TBD (OV2640/GC0308)",
-          "board": "Brow FPC",
-          "addr_7bit": "0x30 or 0x21",
-          "function": "Camera SCCB (A0 optional; verify 1.8V vs 3.3V IO before connecting!)"
-        }
-      ]
-    },
-    "I2C1": {
-      "controller": "ESP32-S3 I2C1",
-      "logical_mcu_pads": {
-        "SDA": "U1.30 (was GPIO_30)",
-        "SCL": "U1.31 (was GPIO_31)"
-      },
-      "physical_esp32s3_target_gpio": "GPIO17 (SDA) / GPIO18 (SCL) [proposed, confirm with FW-02]",
-      "fpc_routing": "J_FPC_R1.12/13 -> Brow FPC -> J_FPC_L1.12/13",
-      "voltage_V": 3.3,
-      "pullups": "INSTANTIATED IN IC01-R1: R_I2C1_SDA, R_I2C1_SCL = 4.7k 0201 to 3V3 on PCB2 (adjacent to U21)",
-      "frequency_kHz": 100,
-      "devices": [
-        {
-          "ref": "U21",
-          "mpn": "BQ27427YZFR",
-          "board": "PCB2",
-          "addr_7bit": "0x55",
-          "function": "Left/system VSYS fuel gauge (zero-conflict dedicated bus!)"
-        }
-      ]
+  "hardware_fast_shed_engine_fw02_r1c_d03": {
+    "new_active_ic_mpns": 0,
+    "comparator": "PCB1:U19 MCP6566T-E/LT (VSYS divider 220k/150k + 4.7M hysteresis vs VREF_1V25 -> V_trip=3.083V)",
+    "audio_mute_drivers": [
+      "PCB1:Q_SHED_R (NST3946DXV6T1G -> clamps SDMODE_R to 0.0063V)",
+      "PCB2:Q_SHED_L (NST3946DXV6T1G via J_FPC_R1.20<->J_FPC_L1.18 HW_SHED_N -> clamps SDMODE_L)"
+    ],
+    "instant_detach_and_opt_shed": [
+      "PCB1:D_SHED_DET (RB521CM-30T2R from DET_L_REM)",
+      "PCB1:D_SHED_OPT (RB521CM-30T2R clamping VSYS_OPT_EN via R_OPT_SER=10k)"
+    ],
+    "ngspice42_verified_latency_envelope_model_only": {
+      "p142_4c_candidate": "<=400mW (450mW=2.900V FAIL counterexample preserved)",
+      "p142_3c_n1_candidate": "<=320mW (3.107V PASS @ 5ms)",
+      "p142_2c_candidate": "<=220mW (3.066V PASS @ 3ms FW ISR abort; 2.974V dip / 3.124V rec @ 5ms; 2.350V FAIL @ 12ms; 0.108V FAIL SW-only)",
+      "p142_1c_steady_shutdown": "<=100mW steady flush/sleep (3.142V PASS; live detach from 400mW=1.179V FAIL counterexample)",
+      "approval_status": "UNAPPROVED_MODEL_CANDIDATES_PENDING_OWNER_D08B_AND_PHYSICAL_CELL_SOA"
     }
   },
-  "mcu_platform_mapping": {
-    "primary_platform": "U4: ESP32-S3FH4R2 (QFN-56, 7x7 mm, 4MB Flash + 2MB PSRAM, 2x I2C, 2x I2S, 10x ADC1, Native USB-FS)",
-    "fallback_platform": "U1: nRF5340 (retained as backup per D01-D07; not instantiated in current PCB1)",
-    "CLOSED_IN_IC01_R1C_REAL_DATASHEET_PINOUTS": {
-      "severity": "BLOCKER_BEFORE_INT03_FAB",
-      "affected_footprints": [
-        "U1 (HALO_R6R2:ESP32_S3FH4R2)",
-        "J_USB (HALO_R6R2:USB4110_MID)",
-        "U6/U21 (BQ27427 WCSP-9)",
-        "U3 (BMI270 LGA-14)"
-      ],
-      "finding": "PRE-SNAP pad numbering on U1 (e.g. 1=3V3, 25=XTAL_P, 27=RF_50OHM) and J_USB (1..8 linear, 9..16 NC) are logical placeholders rather than vendor physical pinouts (Espressif ESP32-S3 QFN-56 has Pin 2=LNA_IN, Pin 39/40=XTAL, Pin 13/14=GPIO19/20 USB_D-/D+; GCT USB4110 has A1..B12 symmetric pins). Physical vendor pinout replacement is MANDATORY before any PCB fabrication release."
-    },
-    "logical_to_physical_esp32s3_gpio_plan": [
-      {
-        "net": "ADC_VBAT_RB",
-        "r6r3_pad": "U1.33",
-        "target_esp32s3_gpio": "GPIO1 (ADC1_CH0)",
-        "dir": "ANALOG_IN",
-        "v": "0..2.2",
-        "notes": "IC01-R1: 1M/1M+100nF divider on PCB1"
-      },
-      {
-        "net": "ADC_VBAT_RR",
-        "r6r3_pad": "U1.34",
-        "target_esp32s3_gpio": "GPIO2 (ADC1_CH1)",
-        "dir": "ANALOG_IN",
-        "v": "0..2.2",
-        "notes": "IC01-R1: 1M/1M+100nF divider on PCB1"
-      },
-      {
-        "net": "ADC_VBAT_LB",
-        "r6r3_pad": "U1.35",
-        "target_esp32s3_gpio": "GPIO3 (ADC1_CH2)",
-        "dir": "ANALOG_IN",
-        "v": "0..2.2",
-        "notes": "IC01-R1: 1M/1M+100nF PCB2 via J_FPC_L1/R1.14"
-      },
-      {
-        "net": "ADC_VBAT_LR",
-        "r6r3_pad": "U1.37",
-        "target_esp32s3_gpio": "GPIO4 (ADC1_CH3)",
-        "dir": "ANALOG_IN",
-        "v": "0..2.2",
-        "notes": "IC01-R1: 1M/1M+100nF PCB2 via J_FPC_L1/R1.15"
-      },
-      {
-        "net": "ADC_SKIN_R",
-        "r6r3_pad": "U1.38",
-        "target_esp32s3_gpio": "GPIO5 (ADC1_CH4)",
-        "dir": "ANALOG_IN",
-        "v": "0..3.3",
-        "notes": "IC01-R1: TH_SKIN_R 10k NTC + 10k PU on PCB1 (D05)"
-      },
-      {
-        "net": "ADC_SKIN_L",
-        "r6r3_pad": "U1.39",
-        "target_esp32s3_gpio": "GPIO6 (ADC1_CH5)",
-        "dir": "ANALOG_IN",
-        "v": "0..3.3",
-        "notes": "IC01-R1: TH_SKIN_L 10k NTC + 10k PU PCB2 via J_FPC_L1/R1.17 (D05)"
-      },
-      {
-        "net": "EXT_ID_RESV",
-        "r6r3_pad": "U1.43,45 (spare)",
-        "target_esp32s3_gpio": "GPIO7/GPIO8 (ADC1_CH6/7)",
-        "dir": "ANALOG_IN",
-        "v": "0..3.3",
-        "notes": "Preserved contiguous ADC1 channels per 02_FW"
-      },
-      {
-        "net": "I2C_SDA",
-        "r6r3_pad": "U1.4",
-        "target_esp32s3_gpio": "GPIO9",
-        "dir": "BIDIR_OD",
-        "v": 3.3,
-        "notes": "I2C0 SDA (2.2k PU on PCB1; shifted off GPIO8 per 02_FW)"
-      },
-      {
-        "net": "I2C_SCL",
-        "r6r3_pad": "U1.5",
-        "target_esp32s3_gpio": "GPIO10",
-        "dir": "OUT_OD",
-        "v": 3.3,
-        "notes": "I2C0 SCL (2.2k PU on PCB1)"
-      },
-      {
-        "net": "DET_R_REM",
-        "r6r3_pad": "U1.17",
-        "target_esp32s3_gpio": "GPIO11",
-        "dir": "IN",
-        "v": 3.3,
-        "notes": "Right detachable battery detect (also U2.4)"
-      },
-      {
-        "net": "DET_L_REM",
-        "r6r3_pad": "U1.18",
-        "target_esp32s3_gpio": "GPIO12",
-        "dir": "IN",
-        "v": 3.3,
-        "notes": "Left detachable battery detect (also U2.5)"
-      },
-      {
-        "net": "WET_INT",
-        "r6r3_pad": "U1.19",
-        "target_esp32s3_gpio": "GPIO13",
-        "dir": "IN_IRQ_ACTIVE_LOW",
-        "v": 3.3,
-        "notes": "IC01-R1: Wired-OR via D_WET_R (PCB3) + D_WET_L (PCB1) + 100k PU; L/R isolated via U2.10 WET_EN_L!"
-      },
-      {
-        "net": "CAM_PCLK",
-        "r6r3_pad": "U1.14",
-        "target_esp32s3_gpio": "GPIO14",
-        "dir": "IN",
-        "v": 3.3,
-        "notes": "Camera PCLK"
-      },
-      {
-        "net": "CAM_VSYNC",
-        "r6r3_pad": "U1.15",
-        "target_esp32s3_gpio": "GPIO15",
-        "dir": "IN",
-        "v": 3.3,
-        "notes": "Camera VSYNC"
-      },
-      {
-        "net": "CAM_HREF",
-        "r6r3_pad": "U1.16",
-        "target_esp32s3_gpio": "GPIO16",
-        "dir": "IN",
-        "v": 3.3,
-        "notes": "Camera HREF"
-      },
-      {
-        "net": "I2C1_SDA",
-        "r6r3_pad": "U1.30",
-        "target_esp32s3_gpio": "GPIO17",
-        "dir": "BIDIR_OD",
-        "v": 3.3,
-        "notes": "I2C1 SDA to PCB2 U21 (4.7k PU on PCB2)"
-      },
-      {
-        "net": "I2C1_SCL",
-        "r6r3_pad": "U1.31",
-        "target_esp32s3_gpio": "GPIO18",
-        "dir": "OUT_OD",
-        "v": 3.3,
-        "notes": "I2C1 SCL to PCB2 U21 (4.7k PU on PCB2)"
-      },
-      {
-        "net": "USB_DM",
-        "r6r3_pad": "U1.20",
-        "target_esp32s3_gpio": "GPIO19 (fixed)",
-        "dir": "BIDIR_DIFF",
-        "v": 3.3,
-        "notes": "Native USB D-"
-      },
-      {
-        "net": "USB_DP",
-        "r6r3_pad": "U1.21",
-        "target_esp32s3_gpio": "GPIO20 (fixed)",
-        "dir": "BIDIR_DIFF",
-        "v": 3.3,
-        "notes": "Native USB D+"
-      },
-      {
-        "net": "BTN_MAIN",
-        "r6r3_pad": "U1.41",
-        "target_esp32s3_gpio": "GPIO21",
-        "dir": "IN_IRQ",
-        "v": 3.3,
-        "notes": "IC01-R1: Temple tactile main button via J_FPC_R2.11"
-      },
-      {
-        "net": "IMU_INT1",
-        "r6r3_pad": "U1.42",
-        "target_esp32s3_gpio": "GPIO44",
-        "dir": "IN_IRQ",
-        "v": 3.3,
-        "notes": "IC01-R1: BMI270 U3.4 interrupt"
-      },
-      {
-        "net": "SPI_OPT_CLK",
-        "r6r3_pad": "U1.10",
-        "target_esp32s3_gpio": "GPIO38",
-        "dir": "OUT",
-        "v": 3.3,
-        "notes": "Moved off GPIO35/36/37 for Octal PSRAM (PICO-1-N8R8) compat per 02_FW!"
-      },
-      {
-        "net": "SPI_OPT_MOSI",
-        "r6r3_pad": "U1.11",
-        "target_esp32s3_gpio": "GPIO47",
-        "dir": "OUT",
-        "v": 3.3,
-        "notes": "Octal PSRAM safe"
-      },
-      {
-        "net": "SPI_OPT_CS_R",
-        "r6r3_pad": "U1.12",
-        "target_esp32s3_gpio": "GPIO48",
-        "dir": "OUT",
-        "v": 3.3,
-        "notes": "Octal PSRAM safe"
-      },
-      {
-        "net": "SPI_OPT_CS_L",
-        "r6r3_pad": "U1.13",
-        "target_esp32s3_gpio": "GPIO43",
-        "dir": "OUT",
-        "v": 3.3,
-        "notes": "Octal PSRAM safe"
-      },
-      {
-        "net": "I2S_DIN",
-        "r6r3_pad": "U1.9",
-        "target_esp32s3_gpio": "GPIO39",
-        "dir": "IN",
-        "v": 3.3,
-        "notes": "Dual MEMS mic RX (MK1 + MK2)"
-      },
-      {
-        "net": "I2S_DOUT",
-        "r6r3_pad": "U1.8",
-        "target_esp32s3_gpio": "GPIO40",
-        "dir": "OUT",
-        "v": 3.3,
-        "notes": "Stereo speaker TX (U11 + U20)"
-      },
-      {
-        "net": "I2S_BCLK",
-        "r6r3_pad": "U1.6",
-        "target_esp32s3_gpio": "GPIO41",
-        "dir": "OUT",
-        "v": 3.3,
-        "notes": "I2S BCLK"
-      },
-      {
-        "net": "I2S_LRCLK",
-        "r6r3_pad": "U1.7",
-        "target_esp32s3_gpio": "GPIO42",
-        "dir": "OUT",
-        "v": 3.3,
-        "notes": "I2S LRCLK"
-      }
-    ]
+  "dual_bq27427_series_sense_hw_pin_05": {
+    "PCB1_U6_C3_BAT": "VSYS_SRC_R",
+    "PCB1_U6_C2_SRX": "VSYS",
+    "PCB1_U6_series_verified": true,
+    "PCB2_U21_C3_BAT": "VSYS_SRC_L",
+    "PCB2_U21_C2_SRX": "VSYS",
+    "PCB2_U21_series_verified": true
   },
-  "connectors_pin_by_pin": {
+  "cross_board_connectors_live": {
     "J_FPC_R1": {
-      "board": "PCB1",
-      "mpn": "FH35C-25S-0.3SHW(50)",
-      "layer": "B.Cu",
-      "xy_mm": [
-        10.3,
-        5.8
-      ],
-      "pins": [
-        {
-          "pin": "1",
-          "presnap_net": "VSYS",
-          "r6r3_net": "VSYS",
-          "direction": "PWR_BUS",
-          "voltage_domain_V": "3.10..4.35",
-          "max_current_mA": 500,
-          "power_and_hotswap_state": "Live from 4x OR-ed battery branches (hot-swap protected)",
-          "eco_change": null
-        },
-        {
-          "pin": "2",
-          "presnap_net": "VBUS_5V",
-          "r6r3_net": "VBUS_5V",
-          "direction": "PWR_IN",
-          "voltage_domain_V": "5.00 (4.5..5.5)",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Live only when USB-C charger attached; feeds 4x BQ25170 & pogo wet-gated switches",
-          "eco_change": null
-        },
-        {
-          "pin": "3",
-          "presnap_net": "GND",
-          "r6r3_net": "GND",
-          "direction": "PWR_REF",
-          "voltage_domain_V": "0.0",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Common system ground",
-          "eco_change": null
-        },
-        {
-          "pin": "4",
-          "presnap_net": "I2C_SDA",
-          "r6r3_net": "I2C_SDA",
-          "direction": "BIDIR_OD",
-          "voltage_domain_V": "3.30 (pull-up)",
-          "max_current_mA": 5,
-          "power_and_hotswap_state": "I2C0 bus on 3V3 domain (U6 BQ27427_R 0x55, U2 TCA6408A 0x20, U3 BMI270 0x68)",
-          "eco_change": null
-        },
-        {
-          "pin": "5",
-          "presnap_net": "I2C_SCL",
-          "r6r3_net": "I2C_SCL",
-          "direction": "OUT_OD",
-          "voltage_domain_V": "3.30 (pull-up)",
-          "max_current_mA": 5,
-          "power_and_hotswap_state": "I2C0 clock on 3V3 domain (400 kHz target)",
-          "eco_change": null
-        },
-        {
-          "pin": "6",
-          "presnap_net": "SPI_OPT_CLK",
-          "r6r3_net": "SPI_OPT_CLK",
-          "direction": "OUT",
-          "voltage_domain_V": "1.80/3.30_TBD",
-          "max_current_mA": 10,
-          "power_and_hotswap_state": "Optical display SPI clock (A0 unpopulated, reserved for AR module)",
-          "eco_change": null
-        },
-        {
-          "pin": "7",
-          "presnap_net": "SPI_OPT_MOSI",
-          "r6r3_net": "SPI_OPT_MOSI",
-          "direction": "OUT",
-          "voltage_domain_V": "1.80/3.30_TBD",
-          "max_current_mA": 10,
-          "power_and_hotswap_state": "Optical display SPI MOSI",
-          "eco_change": null
-        },
-        {
-          "pin": "8",
-          "presnap_net": "SPI_OPT_CS_R",
-          "r6r3_net": "SPI_OPT_CS_R",
-          "direction": "OUT",
-          "voltage_domain_V": "1.80/3.30_TBD",
-          "max_current_mA": 5,
-          "power_and_hotswap_state": "Right optical CS (active low)",
-          "eco_change": null
-        },
-        {
-          "pin": "9",
-          "presnap_net": "SPI_OPT_CS_L",
-          "r6r3_net": "SPI_OPT_CS_L",
-          "direction": "OUT",
-          "voltage_domain_V": "1.80/3.30_TBD",
-          "max_current_mA": 5,
-          "power_and_hotswap_state": "Left optical CS (active low)",
-          "eco_change": null
-        },
-        {
-          "pin": "10",
-          "presnap_net": "1V8",
-          "r6r3_net": "1V8",
-          "direction": "PWR_OUT",
-          "voltage_domain_V": "1.80 (+/-2%)",
-          "max_current_mA": 150,
-          "power_and_hotswap_state": "LDO LP5907 output from 3V3 (camera/optical core)",
-          "eco_change": null
-        },
-        {
-          "pin": "11",
-          "presnap_net": "3V3",
-          "r6r3_net": "3V3",
-          "direction": "PWR_OUT",
-          "voltage_domain_V": "3.30 (+/-3%)",
-          "max_current_mA": 400,
-          "power_and_hotswap_state": "Buck TPS62A01 output from VSYS (100% duty pass-through at low SOC)",
-          "eco_change": null
-        },
-        {
-          "pin": "12",
-          "presnap_net": "NC",
-          "r6r3_net": "I2C1_SDA",
-          "direction": "BIDIR_OD",
-          "voltage_domain_V": "3.30 (pull-up)",
-          "max_current_mA": 5,
-          "power_and_hotswap_state": "Dedicated I2C1 bus to PCB2 U21 BQ27427_L (0x55) — zero-new-part conflict fix",
-          "eco_change": "ECO-02: dedicated I2C1 to PCB2 U21"
-        },
-        {
-          "pin": "13",
-          "presnap_net": "NC",
-          "r6r3_net": "I2C1_SCL",
-          "direction": "OUT_OD",
-          "voltage_domain_V": "3.30 (pull-up)",
-          "max_current_mA": 5,
-          "power_and_hotswap_state": "Dedicated I2C1 clock to PCB2 U21 BQ27427_L (100/400 kHz)",
-          "eco_change": "ECO-02: dedicated I2C1 to PCB2 U21"
-        },
-        {
-          "pin": "14",
-          "presnap_net": "NC",
-          "r6r3_net": "ADC_VBAT_LB",
-          "direction": "ANALOG_IN",
-          "voltage_domain_V": "0..2.2",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": "IC01-R1: ADC_VBAT_LB"
-        },
-        {
-          "pin": "15",
-          "presnap_net": "NC",
-          "r6r3_net": "ADC_VBAT_LR",
-          "direction": "ANALOG_IN",
-          "voltage_domain_V": "0..2.2",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": "IC01-R1: ADC_VBAT_LR"
-        },
-        {
-          "pin": "16",
-          "presnap_net": "NC",
-          "r6r3_net": "WET_EN_L",
-          "direction": "IN",
-          "voltage_domain_V": "3.30",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": "IC01-R1: WET_EN_L"
-        },
-        {
-          "pin": "17",
-          "presnap_net": "NC",
-          "r6r3_net": "ADC_SKIN_L",
-          "direction": "ANALOG_IN",
-          "voltage_domain_V": "0..3.3",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": "IC01-R1: ADC_SKIN_L"
-        },
-        {
-          "pin": "18",
-          "presnap_net": "NC",
-          "r6r3_net": "OPT_DET",
-          "direction": "IN",
-          "voltage_domain_V": "3.30",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": "IC01-R1: OPT_DET"
-        },
-        {
-          "pin": "19",
-          "presnap_net": "NC",
-          "r6r3_net": "VSYS_OPT_EN",
-          "direction": "OUT",
-          "voltage_domain_V": "3.30",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": "IC01-R1: VSYS_OPT_EN"
-        },
-        {
-          "pin": "20",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "21",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "22",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "23",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "24",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "25",
-          "presnap_net": "GND",
-          "r6r3_net": "GND",
-          "direction": "PWR_REF",
-          "voltage_domain_V": "0.0",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Common system ground",
-          "eco_change": null
-        }
-      ]
+      "1": "VSYS",
+      "2": "VBUS_5V",
+      "3": "GND",
+      "4": "I2C_SDA",
+      "5": "I2C_SCL",
+      "6": "SPI_OPT_CLK",
+      "7": "SPI_OPT_MOSI",
+      "8": "SPI_OPT_CS_R",
+      "9": "SPI_OPT_CS_L",
+      "10": "1V8",
+      "11": "3V3",
+      "12": "I2C1_SDA",
+      "13": "I2C1_SCL",
+      "14": "ADC_VBAT_LB",
+      "15": "ADC_VBAT_LR",
+      "16": "WET_EN_L",
+      "17": "ADC_SKIN_L",
+      "18": "OPT_DET",
+      "19": "VSYS_OPT_EN",
+      "20": "HW_SHED_N",
+      "21": "",
+      "22": "",
+      "23": "",
+      "24": "",
+      "25": "GND"
     },
     "J_FPC_R2": {
-      "board": "PCB1",
-      "mpn": "FH35C-25S-0.3SHW(50)",
-      "layer": "B.Cu",
-      "xy_mm": [
-        10.3,
-        2.0
-      ],
-      "pins": [
-        {
-          "pin": "1",
-          "presnap_net": "CAM_PCLK",
-          "r6r3_net": "CAM_PCLK",
-          "direction": "IN",
-          "voltage_domain_V": "1.80/3.30_TBD",
-          "max_current_mA": 5,
-          "power_and_hotswap_state": "Camera pixel clock (verify DVP level vs OV2640/GC0308)",
-          "eco_change": null
-        },
-        {
-          "pin": "2",
-          "presnap_net": "CAM_VSYNC",
-          "r6r3_net": "CAM_VSYNC",
-          "direction": "IN",
-          "voltage_domain_V": "1.80/3.30_TBD",
-          "max_current_mA": 5,
-          "power_and_hotswap_state": "Camera VSYNC",
-          "eco_change": null
-        },
-        {
-          "pin": "3",
-          "presnap_net": "CAM_HREF",
-          "r6r3_net": "CAM_HREF",
-          "direction": "IN",
-          "voltage_domain_V": "1.80/3.30_TBD",
-          "max_current_mA": 5,
-          "power_and_hotswap_state": "Camera HREF",
-          "eco_change": null
-        },
-        {
-          "pin": "4",
-          "presnap_net": "I2S_BCLK",
-          "r6r3_net": "I2S_BCLK",
-          "direction": "OUT",
-          "voltage_domain_V": "3.30",
-          "max_current_mA": 10,
-          "power_and_hotswap_state": "Shared I2S bit clock to U11, U20, MK1, MK2",
-          "eco_change": null
-        },
-        {
-          "pin": "5",
-          "presnap_net": "I2S_LRCLK",
-          "r6r3_net": "I2S_LRCLK",
-          "direction": "OUT",
-          "voltage_domain_V": "3.30",
-          "max_current_mA": 10,
-          "power_and_hotswap_state": "Shared I2S word select (L/R)",
-          "eco_change": null
-        },
-        {
-          "pin": "6",
-          "presnap_net": "I2S_DOUT",
-          "r6r3_net": "I2S_DOUT",
-          "direction": "OUT",
-          "voltage_domain_V": "3.30",
-          "max_current_mA": 10,
-          "power_and_hotswap_state": "MCU speaker audio TX -> U11 (fixed from I2S_DIN!) & U20 MAX98357A",
-          "eco_change": null
-        },
-        {
-          "pin": "7",
-          "presnap_net": "I2S_DIN",
-          "r6r3_net": "I2S_DIN",
-          "direction": "IN",
-          "voltage_domain_V": "3.30",
-          "max_current_mA": 5,
-          "power_and_hotswap_state": "Dual MEMS mic RX <- MK1 (R) & MK2 (L) (stereo L/R select)",
-          "eco_change": null
-        },
-        {
-          "pin": "8",
-          "presnap_net": "DET_L_REM",
-          "r6r3_net": "DET_L_REM",
-          "direction": "IN",
-          "voltage_domain_V": "3.30 (pull-up)",
-          "max_current_mA": 2,
-          "power_and_hotswap_state": "Hot-swap left detachable temple detect (active low on insert)",
-          "eco_change": null
-        },
-        {
-          "pin": "9",
-          "presnap_net": "WET_INT",
-          "r6r3_net": "WET_INT",
-          "direction": "IN_IRQ",
-          "voltage_domain_V": "3.30",
-          "max_current_mA": 2,
-          "power_and_hotswap_state": "Pogo moisture/wet fault interrupt (active low/high per TLV7031)",
-          "eco_change": null
-        },
-        {
-          "pin": "10",
-          "presnap_net": "NC",
-          "r6r3_net": "PRIVACY_LED_SENSE",
-          "direction": "IN",
-          "voltage_domain_V": "3.30",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": "IC01-R1: PRIVACY_LED_SENSE"
-        },
-        {
-          "pin": "11",
-          "presnap_net": "NC",
-          "r6r3_net": "BTN_MAIN",
-          "direction": "IN_IRQ",
-          "voltage_domain_V": "3.30",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": "IC01-R1: BTN_MAIN"
-        },
-        {
-          "pin": "12",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "13",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "14",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "15",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "16",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "17",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "18",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "19",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "20",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "21",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "22",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "23",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "24",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "25",
-          "presnap_net": "GND",
-          "r6r3_net": "GND",
-          "direction": "PWR_REF",
-          "voltage_domain_V": "0.0",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Common system ground",
-          "eco_change": null
-        }
-      ]
+      "1": "CAM_PCLK",
+      "2": "CAM_VSYNC",
+      "3": "CAM_HREF",
+      "4": "I2S_BCLK",
+      "5": "I2S_LRCLK",
+      "6": "I2S_DOUT",
+      "7": "I2S_DIN",
+      "8": "DET_L_REM",
+      "9": "WET_INT",
+      "10": "PRIVACY_LED_SENSE",
+      "11": "BTN_MAIN",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": "",
+      "20": "",
+      "21": "",
+      "22": "",
+      "23": "",
+      "24": "",
+      "25": "GND"
     },
     "J_FPC_L1": {
-      "board": "PCB2",
-      "mpn": "FH35C-25S-0.3SHW(50)",
-      "layer": "B.Cu",
-      "xy_mm": [
-        4.9,
-        3.7
-      ],
-      "pins": [
-        {
-          "pin": "1",
-          "presnap_net": "VSYS",
-          "r6r3_net": "VSYS",
-          "direction": "PWR_BUS",
-          "voltage_domain_V": "3.10..4.35",
-          "max_current_mA": 500,
-          "power_and_hotswap_state": "Live from 4x OR-ed battery branches (hot-swap protected)",
-          "eco_change": null
-        },
-        {
-          "pin": "2",
-          "presnap_net": "VBUS_5V",
-          "r6r3_net": "VBUS_5V",
-          "direction": "PWR_IN",
-          "voltage_domain_V": "5.00 (4.5..5.5)",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Live only when USB-C charger attached; feeds 4x BQ25170 & pogo wet-gated switches",
-          "eco_change": null
-        },
-        {
-          "pin": "3",
-          "presnap_net": "GND",
-          "r6r3_net": "GND",
-          "direction": "PWR_REF",
-          "voltage_domain_V": "0.0",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Common system ground",
-          "eco_change": null
-        },
-        {
-          "pin": "4",
-          "presnap_net": "I2C_SDA",
-          "r6r3_net": "I2C_SDA",
-          "direction": "BIDIR_OD",
-          "voltage_domain_V": "3.30 (pull-up)",
-          "max_current_mA": 5,
-          "power_and_hotswap_state": "I2C0 bus on 3V3 domain (U6 BQ27427_R 0x55, U2 TCA6408A 0x20, U3 BMI270 0x68)",
-          "eco_change": null
-        },
-        {
-          "pin": "5",
-          "presnap_net": "I2C_SCL",
-          "r6r3_net": "I2C_SCL",
-          "direction": "OUT_OD",
-          "voltage_domain_V": "3.30 (pull-up)",
-          "max_current_mA": 5,
-          "power_and_hotswap_state": "I2C0 clock on 3V3 domain (400 kHz target)",
-          "eco_change": null
-        },
-        {
-          "pin": "6",
-          "presnap_net": "I2S_BCLK",
-          "r6r3_net": "I2S_BCLK",
-          "direction": "OUT",
-          "voltage_domain_V": "3.30",
-          "max_current_mA": 10,
-          "power_and_hotswap_state": "Shared I2S bit clock to U11, U20, MK1, MK2",
-          "eco_change": null
-        },
-        {
-          "pin": "7",
-          "presnap_net": "I2S_LRCLK",
-          "r6r3_net": "I2S_LRCLK",
-          "direction": "OUT",
-          "voltage_domain_V": "3.30",
-          "max_current_mA": 10,
-          "power_and_hotswap_state": "Shared I2S word select (L/R)",
-          "eco_change": null
-        },
-        {
-          "pin": "8",
-          "presnap_net": "I2S_DOUT",
-          "r6r3_net": "I2S_DOUT",
-          "direction": "OUT",
-          "voltage_domain_V": "3.30",
-          "max_current_mA": 10,
-          "power_and_hotswap_state": "MCU speaker audio TX -> U11 (fixed from I2S_DIN!) & U20 MAX98357A",
-          "eco_change": null
-        },
-        {
-          "pin": "9",
-          "presnap_net": "I2S_DIN",
-          "r6r3_net": "I2S_DIN",
-          "direction": "IN",
-          "voltage_domain_V": "3.30",
-          "max_current_mA": 5,
-          "power_and_hotswap_state": "Dual MEMS mic RX <- MK1 (R) & MK2 (L) (stereo L/R select)",
-          "eco_change": null
-        },
-        {
-          "pin": "10",
-          "presnap_net": "DET_L_REM",
-          "r6r3_net": "DET_L_REM",
-          "direction": "IN",
-          "voltage_domain_V": "3.30 (pull-up)",
-          "max_current_mA": 2,
-          "power_and_hotswap_state": "Hot-swap left detachable temple detect (active low on insert)",
-          "eco_change": null
-        },
-        {
-          "pin": "11",
-          "presnap_net": "NC",
-          "r6r3_net": "3V3",
-          "direction": "PWR_OUT",
-          "voltage_domain_V": "3.30 (+/-3%)",
-          "max_current_mA": 400,
-          "power_and_hotswap_state": "Buck TPS62A01 output from VSYS (100% duty pass-through at low SOC)",
-          "eco_change": "ECO-02B: deliver 3V3 rail onto PCB2 for MK2 & U27"
-        },
-        {
-          "pin": "12",
-          "presnap_net": "NC",
-          "r6r3_net": "I2C1_SDA",
-          "direction": "BIDIR_OD",
-          "voltage_domain_V": "3.30 (pull-up)",
-          "max_current_mA": 5,
-          "power_and_hotswap_state": "Dedicated I2C1 bus to PCB2 U21 BQ27427_L (0x55) — zero-new-part conflict fix",
-          "eco_change": "ECO-02: dedicated I2C1 to U21 BQ27427_L"
-        },
-        {
-          "pin": "13",
-          "presnap_net": "NC",
-          "r6r3_net": "I2C1_SCL",
-          "direction": "OUT_OD",
-          "voltage_domain_V": "3.30 (pull-up)",
-          "max_current_mA": 5,
-          "power_and_hotswap_state": "Dedicated I2C1 clock to PCB2 U21 BQ27427_L (100/400 kHz)",
-          "eco_change": "ECO-02: dedicated I2C1 to U21 BQ27427_L"
-        },
-        {
-          "pin": "14",
-          "presnap_net": "NC",
-          "r6r3_net": "ADC_VBAT_LB",
-          "direction": "ANALOG_OUT",
-          "voltage_domain_V": "0..2.2",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": "IC01-R1: ADC_VBAT_LB"
-        },
-        {
-          "pin": "15",
-          "presnap_net": "NC",
-          "r6r3_net": "ADC_VBAT_LR",
-          "direction": "ANALOG_OUT",
-          "voltage_domain_V": "0..2.2",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": "IC01-R1: ADC_VBAT_LR"
-        },
-        {
-          "pin": "16",
-          "presnap_net": "NC",
-          "r6r3_net": "WET_EN_L",
-          "direction": "OUT",
-          "voltage_domain_V": "3.30",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": "IC01-R1: WET_EN_L"
-        },
-        {
-          "pin": "17",
-          "presnap_net": "NC",
-          "r6r3_net": "ADC_SKIN_L",
-          "direction": "ANALOG_OUT",
-          "voltage_domain_V": "0..3.3",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": "IC01-R1: ADC_SKIN_L"
-        },
-        {
-          "pin": "18",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "19",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "20",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "21",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "22",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "23",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "24",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "25",
-          "presnap_net": "GND",
-          "r6r3_net": "GND",
-          "direction": "PWR_REF",
-          "voltage_domain_V": "0.0",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Common system ground",
-          "eco_change": null
-        }
-      ]
+      "1": "VSYS",
+      "2": "VBUS_5V",
+      "3": "GND",
+      "4": "",
+      "5": "",
+      "6": "I2S_BCLK",
+      "7": "I2S_LRCLK",
+      "8": "I2S_DOUT",
+      "9": "I2S_DIN",
+      "10": "DET_L_REM",
+      "11": "3V3",
+      "12": "I2C1_SDA",
+      "13": "I2C1_SCL",
+      "14": "ADC_VBAT_LB",
+      "15": "ADC_VBAT_LR",
+      "16": "WET_EN_L",
+      "17": "ADC_SKIN_L",
+      "18": "HW_SHED_N",
+      "19": "",
+      "20": "",
+      "21": "",
+      "22": "",
+      "23": "",
+      "24": "",
+      "25": "GND"
     },
-    "J_TAIL_1": {
-      "board": "PCB1",
-      "mpn": "DF40C-10DP-0.4V",
-      "layer": "B.Cu",
-      "presnap_xy_mm": [
-        36.2,
-        3.9
-      ],
-      "r6r3_xy_mm": [
-        29.5,
-        3.9
-      ],
-      "eco_note": "ECO-06: Relocated dx=-6.70 mm to clear SPK_R_0712 (5.960 mm^3 clash) and MK1 2.20 mm gasket ring.",
-      "pins": [
-        {
-          "pin": "1",
-          "presnap_net": "VBUS_5V",
-          "r6r3_net": "VBUS_5V",
-          "direction": "PWR_IN",
-          "voltage_domain_V": "5.00 (4.5..5.5)",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Live only when USB-C charger attached; feeds 4x BQ25170 & pogo wet-gated switches",
-          "eco_change": null
-        },
-        {
-          "pin": "2",
-          "presnap_net": "VSYS",
-          "r6r3_net": "VSYS",
-          "direction": "PWR_BUS",
-          "voltage_domain_V": "3.10..4.35",
-          "max_current_mA": 500,
-          "power_and_hotswap_state": "Live from 4x OR-ed battery branches (hot-swap protected)",
-          "eco_change": null
-        },
-        {
-          "pin": "3",
-          "presnap_net": "GND",
-          "r6r3_net": "GND",
-          "direction": "PWR_REF",
-          "voltage_domain_V": "0.0",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Common system ground",
-          "eco_change": null
-        },
-        {
-          "pin": "4",
-          "presnap_net": "USB_DP",
-          "r6r3_net": "USB_DP",
-          "direction": "BIDIR_DIFF",
-          "voltage_domain_V": "3.30 (USB 2.0 FS)",
-          "max_current_mA": 15,
-          "power_and_hotswap_state": "USB-C D+ direct to ESP32-S3 native USB-Serial/JTAG/DFU",
-          "eco_change": null
-        },
-        {
-          "pin": "5",
-          "presnap_net": "USB_DM",
-          "r6r3_net": "USB_DM",
-          "direction": "BIDIR_DIFF",
-          "voltage_domain_V": "3.30 (USB 2.0 FS)",
-          "max_current_mA": 15,
-          "power_and_hotswap_state": "USB-C D- direct to ESP32-S3 native USB-Serial/JTAG/DFU",
-          "eco_change": null
-        },
-        {
-          "pin": "6",
-          "presnap_net": "VBAT_SW_RR",
-          "r6r3_net": "VBAT_SW_RR",
-          "direction": "PWR_CELL",
-          "voltage_domain_V": "3.00..4.35",
-          "max_current_mA": 100,
-          "power_and_hotswap_state": "Hot-swap detachable right rear cell positive (CC-limited 58mA, MCP6566+MMDT3946 ideal diode)",
-          "eco_change": null
-        },
-        {
-          "pin": "7",
-          "presnap_net": "NTC_RR",
-          "r6r3_net": "NTC_RR",
-          "direction": "ANALOG_IN",
-          "voltage_domain_V": "0..3.30",
-          "max_current_mA": 1,
-          "power_and_hotswap_state": "10k NTC to U8 BQ25170 TS pin (NOT routed to MCU ADC1 today)",
-          "eco_change": null
-        },
-        {
-          "pin": "8",
-          "presnap_net": "DET_R_REM",
-          "r6r3_net": "DET_R_REM",
-          "direction": "IN",
-          "voltage_domain_V": "3.30 (pull-up)",
-          "max_current_mA": 2,
-          "power_and_hotswap_state": "Hot-swap right detachable temple detect (active low on insert)",
-          "eco_change": null
-        },
-        {
-          "pin": "9",
-          "presnap_net": "WET_INT",
-          "r6r3_net": "WET_INT",
-          "direction": "IN_IRQ",
-          "voltage_domain_V": "3.30",
-          "max_current_mA": 2,
-          "power_and_hotswap_state": "Pogo moisture/wet fault interrupt (active low/high per TLV7031)",
-          "eco_change": null
-        },
-        {
-          "pin": "10",
-          "presnap_net": "GND",
-          "r6r3_net": "GND",
-          "direction": "PWR_REF",
-          "voltage_domain_V": "0.0",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Common system ground",
-          "eco_change": null
-        }
-      ]
-    },
-    "J_POGO_R": {
-      "board": "PCB3",
-      "mpn": "CN-8PIN-MAG-QR",
-      "layer": "F.Cu",
-      "xy_mm": [
-        15.55,
-        3.7
-      ],
-      "pins": [
-        {
-          "pin": "1",
-          "presnap_net": "V5_POGO_R",
-          "r6r3_net": "V5_POGO_R",
-          "direction": "PWR_OUT_SW",
-          "voltage_domain_V": "5.00 (gated)",
-          "max_current_mA": 500,
-          "power_and_hotswap_state": "Wet-gated 5V pogo charge power (OFF when wet or unplugged)",
-          "eco_change": null
-        },
-        {
-          "pin": "2",
-          "presnap_net": "VBAT_SW_RR",
-          "r6r3_net": "VBAT_SW_RR",
-          "direction": "PWR_CELL",
-          "voltage_domain_V": "3.00..4.35",
-          "max_current_mA": 100,
-          "power_and_hotswap_state": "Hot-swap detachable right rear cell positive (CC-limited 58mA, MCP6566+MMDT3946 ideal diode)",
-          "eco_change": null
-        },
-        {
-          "pin": "3",
-          "presnap_net": "BAT_RR_N",
-          "r6r3_net": "BAT_RR_N",
-          "direction": "PWR_CELL_N",
-          "voltage_domain_V": "0..0.3",
-          "max_current_mA": 100,
-          "power_and_hotswap_state": "Protected cell negative (via BQ2970x back-to-back FETs)",
-          "eco_change": null
-        },
-        {
-          "pin": "4",
-          "presnap_net": "NTC_RR",
-          "r6r3_net": "NTC_RR",
-          "direction": "ANALOG_IN",
-          "voltage_domain_V": "0..3.30",
-          "max_current_mA": 1,
-          "power_and_hotswap_state": "10k NTC to U8 BQ25170 TS pin (NOT routed to MCU ADC1 today)",
-          "eco_change": null
-        },
-        {
-          "pin": "5",
-          "presnap_net": "DET_R_REM",
-          "r6r3_net": "DET_R_REM",
-          "direction": "IN",
-          "voltage_domain_V": "3.30 (pull-up)",
-          "max_current_mA": 2,
-          "power_and_hotswap_state": "Hot-swap right detachable temple detect (active low on insert)",
-          "eco_change": null
-        },
-        {
-          "pin": "6",
-          "presnap_net": "WET_PAD_R",
-          "r6r3_net": "WET_PAD_R",
-          "direction": "ANALOG_SENS",
-          "voltage_domain_V": "0..3.30",
-          "max_current_mA": 1,
-          "power_and_hotswap_state": "Right pogo wet-sense pad (1.65V comparator threshold)",
-          "eco_change": null
-        },
-        {
-          "pin": "7",
-          "presnap_net": "GND",
-          "r6r3_net": "GND",
-          "direction": "PWR_REF",
-          "voltage_domain_V": "0.0",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Common system ground",
-          "eco_change": null
-        },
-        {
-          "pin": "8",
-          "presnap_net": "GND",
-          "r6r3_net": "GND",
-          "direction": "PWR_REF",
-          "voltage_domain_V": "0.0",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Common system ground",
-          "eco_change": null
-        }
-      ]
-    },
-    "J_POGO_L": {
-      "board": "PCB2",
-      "mpn": "CN-8PIN-MAG-QR",
-      "layer": "F.Cu",
-      "xy_mm": [
-        28.4,
-        3.7
-      ],
-      "pins": [
-        {
-          "pin": "1",
-          "presnap_net": "V5_POGO_L",
-          "r6r3_net": "V5_POGO_L",
-          "direction": "PWR_OUT_SW",
-          "voltage_domain_V": "5.00 (gated)",
-          "max_current_mA": 500,
-          "power_and_hotswap_state": "Wet-gated 5V pogo charge power (OFF when wet or unplugged)",
-          "eco_change": null
-        },
-        {
-          "pin": "2",
-          "presnap_net": "VBAT_SW_LR",
-          "r6r3_net": "VBAT_SW_LR",
-          "direction": "PWR_CELL",
-          "voltage_domain_V": "3.00..4.35",
-          "max_current_mA": 100,
-          "power_and_hotswap_state": "Hot-swap detachable left rear cell positive (CC-limited 58mA, MCP6566+MMDT3946 ideal diode)",
-          "eco_change": null
-        },
-        {
-          "pin": "3",
-          "presnap_net": "BAT_LR_N",
-          "r6r3_net": "BAT_LR_N",
-          "direction": "PWR_CELL_N",
-          "voltage_domain_V": "0..0.3",
-          "max_current_mA": 100,
-          "power_and_hotswap_state": "Protected cell negative (via BQ2970x back-to-back FETs)",
-          "eco_change": null
-        },
-        {
-          "pin": "4",
-          "presnap_net": "NTC_LR",
-          "r6r3_net": "NTC_LR",
-          "direction": "ANALOG_IN",
-          "voltage_domain_V": "0..3.30",
-          "max_current_mA": 1,
-          "power_and_hotswap_state": "10k NTC to U23 BQ25170 TS pin (NOT routed to MCU ADC1 today)",
-          "eco_change": null
-        },
-        {
-          "pin": "5",
-          "presnap_net": "DET_L_REM",
-          "r6r3_net": "DET_L_REM",
-          "direction": "IN",
-          "voltage_domain_V": "3.30 (pull-up)",
-          "max_current_mA": 2,
-          "power_and_hotswap_state": "Hot-swap left detachable temple detect (active low on insert)",
-          "eco_change": null
-        },
-        {
-          "pin": "6",
-          "presnap_net": "WET_PAD_L",
-          "r6r3_net": "WET_PAD_L",
-          "direction": "ANALOG_SENS",
-          "voltage_domain_V": "0..3.30",
-          "max_current_mA": 1,
-          "power_and_hotswap_state": "Left pogo wet-sense pad (1.65V comparator threshold)",
-          "eco_change": null
-        },
-        {
-          "pin": "7",
-          "presnap_net": "GND",
-          "r6r3_net": "GND",
-          "direction": "PWR_REF",
-          "voltage_domain_V": "0.0",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Common system ground",
-          "eco_change": null
-        },
-        {
-          "pin": "8",
-          "presnap_net": "GND",
-          "r6r3_net": "GND",
-          "direction": "PWR_REF",
-          "voltage_domain_V": "0.0",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Common system ground",
-          "eco_change": null
-        }
-      ]
-    },
-    "J_USB": {
-      "board": "PCB3",
-      "mpn": "GCT USB4505-03-0-A",
-      "layer": "F.Cu",
-      "xy_mm": [
-        9.35,
-        3.7
-      ],
-      "pins": [
-        {
-          "pin": "1",
-          "presnap_net": "GND",
-          "r6r3_net": "GND",
-          "direction": "PWR_REF",
-          "voltage_domain_V": "0.0",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Common system ground",
-          "eco_change": null
-        },
-        {
-          "pin": "2",
-          "presnap_net": "VBUS_5V",
-          "r6r3_net": "VBUS_5V",
-          "direction": "PWR_IN",
-          "voltage_domain_V": "5.00 (4.5..5.5)",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Live only when USB-C charger attached; feeds 4x BQ25170 & pogo wet-gated switches",
-          "eco_change": null
-        },
-        {
-          "pin": "3",
-          "presnap_net": "CC1",
-          "r6r3_net": "CC1",
-          "direction": "ANALOG_CC",
-          "voltage_domain_V": "0..5.50",
-          "max_current_mA": 5,
-          "power_and_hotswap_state": "USB-C CC1 to U35 TUSB320L (standalone UFP Rd 5.1k)",
-          "eco_change": null
-        },
-        {
-          "pin": "4",
-          "presnap_net": "USB_DP",
-          "r6r3_net": "USB_DP",
-          "direction": "BIDIR_DIFF",
-          "voltage_domain_V": "3.30 (USB 2.0 FS)",
-          "max_current_mA": 15,
-          "power_and_hotswap_state": "USB-C D+ direct to ESP32-S3 native USB-Serial/JTAG/DFU",
-          "eco_change": null
-        },
-        {
-          "pin": "5",
-          "presnap_net": "USB_DM",
-          "r6r3_net": "USB_DM",
-          "direction": "BIDIR_DIFF",
-          "voltage_domain_V": "3.30 (USB 2.0 FS)",
-          "max_current_mA": 15,
-          "power_and_hotswap_state": "USB-C D- direct to ESP32-S3 native USB-Serial/JTAG/DFU",
-          "eco_change": null
-        },
-        {
-          "pin": "6",
-          "presnap_net": "CC2",
-          "r6r3_net": "CC2",
-          "direction": "ANALOG_CC",
-          "voltage_domain_V": "0..5.50",
-          "max_current_mA": 5,
-          "power_and_hotswap_state": "USB-C CC2 to U35 TUSB320L (standalone UFP Rd 5.1k)",
-          "eco_change": null
-        },
-        {
-          "pin": "7",
-          "presnap_net": "VBUS_5V",
-          "r6r3_net": "VBUS_5V",
-          "direction": "PWR_IN",
-          "voltage_domain_V": "5.00 (4.5..5.5)",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Live only when USB-C charger attached; feeds 4x BQ25170 & pogo wet-gated switches",
-          "eco_change": null
-        },
-        {
-          "pin": "8",
-          "presnap_net": "GND",
-          "r6r3_net": "GND",
-          "direction": "PWR_REF",
-          "voltage_domain_V": "0.0",
-          "max_current_mA": 1000,
-          "power_and_hotswap_state": "Common system ground",
-          "eco_change": null
-        },
-        {
-          "pin": "9",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "10",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "11",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "12",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "13",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "14",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "15",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        },
-        {
-          "pin": "16",
-          "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
-          "max_current_mA": 0,
-          "power_and_hotswap_state": "Active-Controlled/Verified-IC01-R1-C",
-          "eco_change": null
-        }
-      ]
-    }
-  },
-  "open_fields_requiring_resolution": [
-    {
-      "id": "OPEN_01",
-      "field": "four_cell_independent_adc1_sampling",
-      "owner": "02_FW + 00_MASTER",
-      "blocking_phase": "SNAP-1 / EVT",
-      "description": "Decide whether to add 4x high-Z voltage dividers + brow FPC pins 14/15 to ESP32-S3 ADC1 (GPIO1..4) in SNAP-1 or keep VSYS-only gauge telemetry for A0."
-    },
-    {
-      "id": "OPEN_02",
-      "field": "esp32s3_physical_gpio_lock",
-      "owner": "02_FW + 00_MASTER",
-      "blocking_phase": "SNAP-1 / Pre-INT-03",
-      "description": "Sign off physical Espressif QFN-56 GPIO mapping (avoiding Flash/PSRAM SPI pins and strapping pin glitches) and replace logical placeholder footprints on U1/J_USB/U6/U21/U3 before fab."
-    },
-    {
-      "id": "OPEN_03",
-      "field": "tusb320l_standalone_vs_i2c",
-      "owner": "02_FW",
-      "blocking_phase": "SNAP-1",
-      "description": "Confirm default GPIO standalone UFP mode on PCB3 U35 (avoids expanding 10-pin J_TAIL_1/J_TAIL_3)."
-    },
-    {
-      "id": "OPEN_04",
-      "field": "mk2_near_ear_relocation",
-      "owner": "04_ME + 00_MASTER",
-      "blocking_phase": "SNAP-1",
-      "description": "Confirm whether PCB2 MK2 stays at (6.20, 1.90) or relocates to x=24.50 mm for bilateral near-ear acoustic symmetry."
-    },
-    {
-      "id": "OPEN_05",
-      "field": "camera_and_optical_io_voltage_domain",
-      "owner": "00_MASTER + 02_FW",
-      "blocking_phase": "EVT-B / Optical Integration",
-      "description": "Lock camera sensor MPN (OV2640 vs GC0308 vs GC2145) and verify whether DVP/SCCB & optical SPI require 1.8V level shifting vs 3.3V IO."
-    },
-    {
-      "id": "OPEN_06",
-      "field": "eol_and_oos_part_electrical_qualification",
-      "owner": "05_SCM + 00_MASTER",
-      "blocking_phase": "Pre-Procurement",
-      "description": "Electrically qualify SCM-01 substitutes for ICS-43434 (EOL), CSD85302L (0 stock), TCA6408ARSVR, and 2450AT18A100E."
-    }
-  ],
-  "task_id": "INT-02-CR01-R5-R6-R3-IC01-R1",
-  "ic01_cross_window_closures": {
-    "power_safety_and_m09": {
-      "m09_historical_tb3a": "2.330011 V < 3.90 V -> FAIL (PRESERVED UNMODIFIED; proven by Ohm's Law: 58.5mA CC * 44.96 Ohm = 2.63V max; reaching 3.90V requires 86.74mA > 62mA 2C cell limit; T02 OPEN, D08-B UNAPPROVED)",
-      "m09_four_branch_parallel_system_proof": "4.327598 V >= 3.90 V under identical 44.96 Ohm TB3-A permanent load (98.045mA balanced across RB=22.76 / RR=21.55 / LB=32.20 / LR=21.55 mA; supplementary system proof, does NOT replace historical M09 gate)",
-      "m09_proposed_tb3b": "4.198225 V >= 3.90 V -> PASS_CANDIDATE_PENDING_OWNER_D08B",
-      "tb7_uvlo_and_unplug": "MCP6566T-E/LT + onsemi NST3946DXV6T1G + 2x ROHM RB521CM-30T2R + 6x 0201 + onsemi NTS4101PT1G -> -20.87 uA peak @ 4.35V, -0.651 uA SS @ 5.50V (3.64x Vds margin); BJT SOA 100% PASS (<5.5V/40V, <11mA/200mA)",
-      "comparator_ruling": "LOCK MCP6566T-E/LT (47ns, -19.1uA / 0.037nC in IC01 TB6); REJECT TLV7041DCKR (3.0us, -331.5mA / 3,632.7nC = 97,693x worse!)",
-      "qrev_u5_05b_ruling": "LOCKED IN IC01-R1: Active -20V 83mOhm 0.90mm onsemi NTS4101PT1G (TB5 3V3_min=2.976108V, +1.061mV better than NRND DMP2160UW-7 and +5.088mV better than DMP2240UW-7; 3.64x Vds margin at 5.5V fault; -8V NTS2101PT1G withdrawn)",
-      "fw02_wet_cutoff_f1_f2_f3_proof": "PASS in ngspice-42: PCB3 U36.5 -> VSYS, VTH_1V65 dividers on PCB2/PCB3, Schottky OR-diodes D_WET_L/R -> WET_INT; dry WET_INT=3.3106V (0 overvoltage back-feed); R or L wet pulls WET_EN=0.0025V & WET_INT=0.1404V with opposite side isolated (3.30V/4.35V).",
-      "low_soc_fw_cutoff_confirmed": "ngspice TB5 confirms 3.05V cell @ 140mA drops 3V3 to 2.976V (<3.00V ESP32-S3 VDD_min); 02_FW MUST enforce 3.20V 0% SOC cutoff for A0 (TPS62A01 100% pass-through) or evaluate Buck-Boost for EVT-B.",
-      "bjt_pinout_polarity_lock": "onsemi NST3946DXV6T1G locked as primary (Pin1=E_PNP(VSYS), 2=B_PNP(N_BP), 3=C_NPN(N_CN), 4=E_NPN(GND), 5=B_NPN(N_BN), 6=C_PNP(N_QPC)). Diodes/MCC MMDT3946V is 180-deg rotated!"
-    },
-    "mechanical_ecos_implemented_in_ic01_r1_candidate": {
-      "ECO_ME_01A": "IMPLEMENTED & VERIFIED: PCB1 J_TAIL_1 @ B.Cu (29.50, 3.90), SPK_R clash 6.693 -> 0.0000 mm^3, MK1 gasket 0.0000 mm^3.",
-      "ECO_ME_01_QREV_RR": "IMPLEMENTED & VERIFIED IN IC01-R1 (04_ME IC01-ECO-01 P0): Q_REV_RR moved out of PCB1_Z3 B.Cu (0.2812 mm^3 TAIL_FPC clash -> 0.0000 mm^3) onto PCB1_Z2 F.Cu (18.635, 5.575, <=1.05mm height zone); 0.55mm Q_HP_RB swapped to B.Cu.",
-      "ECO_ME_02": "IMPLEMENTED & VERIFIED (MPN LOCK PENDING 04_ME/05_SCM): PCB3 Edge.Cuts 9.10x4.65mm (R=0.30mm) mid-mount U-slot cut; J_USB real rear-row 16P footprint @ (9.35, 5.30), FR-4 clash 32.542 -> 0.0000 mm^3. Legacy BOM GCT USB4505-03-0-A (top-mount) flagged for lock to GCT USB4505-GF-A or USB4510-GF-A before SNAP-1.",
-      "ECO_ME_03": "IMPLEMENTED & VERIFIED: PCB2 MK2 moved (6.20, 1.90) -> (24.50, 2.00) (L/R offset 29.7mm -> 11.4mm), Dia 0.90mm NPTH @ (23.75, 2.00), J_FPC_L1 clash 2.149 -> 0.0000 mm^3.",
-      "ECO_ME_04": "IMPLEMENTED & VERIFIED IN IC01-R1 (ME-02 v2.1 DATUM ALIGNMENT): Top-edge 1.20x0.45mm datum notches aligned to exact ME-02 v2.1 slots: PCB1 (x=25.50), PCB2 (x=12.00), PCB3 (x=3.50); MK1 Dia 0.90mm NPTH @ (35.15, 2.10) + cleared Dia 2.20mm B.Cu gasket; all 71 added IPC parts satisfy >=0.35mm top/bottom pad rail keepout.",
-      "ECO_ME_05": "VERIFIED: All 36 power + 35 FW-02 added parts <= 0.90mm (NTS4101PT1G 0.90mm <= 0.95mm Z2 F.Cu; SOT-563 0.55mm; SOD-923 0.40mm; 0201 0.33mm); rejected tall T520A107 (1.80mm) & DMP2045U-7 (1.10mm SOT-23)."
-    },
-    "firmware_protocol_v1_1_0_alignment": {
-      "fw_protocol_version": "1.1.0 (agent/fw-02 @ 9a7a83e9)",
-      "i2c_topology": "HALO_I2C_TOPO_DUAL_BUS (I2C0 on PCB1 w/ 2.2k PU: U6 0x55, U2 0x20, U3 0x68; I2C1 via Brow FPC J_FPC_R1/L1 pins 12/13 -> PCB2 U21 0x55 w/ 4.7k PU). Zero new IC!",
-      "bmi270_vddio_matched_in_staging": true,
-      "bmi270_fab_note": "Staging U3.1 moved 1V8->3V3 and U3.4 wired to IMU_INT1 (U1.42); physical LGA-14 vendor footprint replacement before fab MUST tie Pin5(VDDIO)=3V3, Pin12(CSB)=3V3, Pin1(SDO)=GND (0x68), Pin6/7=GND, Pin8(VDD)=1V8 or 3V3.",
-      "four_cell_observability_honest_state": {
-        "DET_R_REM_and_DET_L_REM": "WIRED_IN_IC01_R1 (U1.17/18 + U2.4/5)",
-        "WET_INT_and_WET_EN_L_isolation": "WIRED_AND_NGSPICE_VERIFIED_IN_IC01_R1 (D_WET_R/L -> WET_INT U1.19 + WET_EN_L -> U2.10 via J_FPC_L1/R1.16)",
-        "per_cell_V_RB_RR_LB_LR": "WIRED_IN_IC01_R1_NETLIST / SILICON_OPEN_UNTIL_EVT (4x 1M/1M+100nF dividers -> U1.33/34/35/37 GPIO1..4; calibration NOT_RUN)",
-        "four_bq25170_STAT_CE": "UNAVAILABLE_ON_CURRENT_HW (kept minimal per 02_FW; charger IC STAT/CE not routed to TCA6408A)",
-        "two_skin_NTCs_for_D05": "WIRED_IN_IC01_R1_NETLIST / SILICON_OPEN_UNTIL_EVT (TH_SKIN_R/L + 10k -> U1.38/39 GPIO5..6)",
-        "PRIVACY_LED_SENSE_OPT_DET_VSYS_OPT_EN_VBUS_DET_BTN_MAIN_IMU_INT1": "WIRED_IN_IC01_R1_NETLIST (U2.6/7/9/11 + U1.41/42 + EN_RST RC; awaiting 02_FW formal sign-off & EVT bring-up)"
+    "J_TAIL_1_and_3": [
+      {
+        "pin": "1",
+        "PCB1_J_TAIL_1": "VBUS_5V",
+        "PCB3_J_TAIL_3": "VBUS_5V",
+        "match": true
       },
-      "mcu_flash_decision_open": "ESP32-S3FH4R2 (4MB Flash, 4,000+ LCSC stock) remains baseline; ESP32-S3-PICO-1-N8R2 (8MB Flash, ~620 DigiKey, +¥47.84 MOQ; N8R8 LCSC 0 stock) logged OPEN pending 02_FW OTA partition budget confirmation. SPI_OPT moved off GPIO35/36/37 for Octal PSRAM forward compatibility."
-    }
-  },
-  "bound_ic01_r1_artifacts": {
-    "master_eco_delta": "engineering/master_r5_r6_r3/ic01_r1_convergence/MASTER_ECO_DELTA.json",
-    "snap1_readiness": "engineering/master_r5_r6_r3/ic01_r1_convergence/SNAP1_READINESS.json",
-    "pcb_sha256": {
-      "PCB1": "b0c4ae773d61969a7b4e783093ea043d6a225a4c62825e9fbbcb0c03ee6d9259",
-      "PCB2": "abd913a6181e695b7d7938dcf9a36d05235c32ba2458d633d8b9617139b10952",
-      "PCB3": "97a9f68be843a21fd6cc2364def5f8258d6b7726c2bd0a63ac82b2db5e62fdb7"
-    },
-    "sch_sha256": {
-      "PCB1": "adb5c2a8bfbd890379e6172a54a05ec3382d5639d8f418461d42838557b33cef",
-      "PCB2": "f77f5af2aac9a5604d09d100525741df0a7158f25b9fe842fa5acdee4c9f7ca9",
-      "PCB3": "6c78291450d53dcb8f87db38a9a259f6a802710e5e55bca174a0e2d009f26b2c"
-    },
-    "netlist_sha256": {
-      "PCB1": "5e418f38889ef229b92af0227a1e4521291f74a3cecd4e63cd61d028262955e0",
-      "PCB2": "1e110585d9454d562778dd4bd6e3064976a22179affa7ca7164b76eda9ae7802",
-      "PCB3": "4277632452b39559133deb171ccb1d30ba7dd3eec92037ec6e129b4c9ec75401"
-    }
-  },
-  "tca6408a_u2_gpio_expander_map": {
-    "ref": "U2",
-    "mpn": "TCA6408ARSVR",
-    "bus": "I2C0 (0x20)",
-    "voltage_V": 3.3,
-    "pins": {
-      "P0 (U2.4)": {
-        "net": "DET_R_REM",
-        "dir": "IN",
-        "desc": "Right detachable battery presence"
+      {
+        "pin": "2",
+        "PCB1_J_TAIL_1": "VSYS",
+        "PCB3_J_TAIL_3": "VSYS",
+        "match": true
       },
-      "P1 (U2.5)": {
-        "net": "DET_L_REM",
-        "dir": "IN",
-        "desc": "Left detachable battery presence"
+      {
+        "pin": "3",
+        "PCB1_J_TAIL_1": "GND",
+        "PCB3_J_TAIL_3": "GND",
+        "match": true
       },
-      "P2 (U2.6)": {
-        "net": "PRIVACY_LED_SENSE",
-        "dir": "IN",
-        "desc": "IC01-R1: Camera privacy LED hardware interlock via J_FPC_R2.10"
+      {
+        "pin": "4",
+        "PCB1_J_TAIL_1": "USB_DP",
+        "PCB3_J_TAIL_3": "USB_DP",
+        "match": true
       },
-      "P3 (U2.7)": {
-        "net": "OPT_DET",
-        "dir": "IN",
-        "desc": "IC01-R1: A1 optical module presence detect via J_FPC_R1.18"
+      {
+        "pin": "5",
+        "PCB1_J_TAIL_1": "USB_DM",
+        "PCB3_J_TAIL_3": "USB_DM",
+        "match": true
       },
-      "P4 (U2.9)": {
-        "net": "VSYS_OPT_EN",
-        "dir": "OUT",
-        "desc": "IC01-R1: A1 optical rail load-switch enable via J_FPC_R1.19"
+      {
+        "pin": "6",
+        "PCB1_J_TAIL_1": "VBAT_SW_RR",
+        "PCB3_J_TAIL_3": "VBAT_SW_RR",
+        "match": true
       },
-      "P5 (U2.10)": {
-        "net": "WET_EN_L",
-        "dir": "IN",
-        "desc": "IC01-R1: Left pogo wet-cutoff monitor (LOW=Left wet; isolates L vs R when WET_INT fires!)"
+      {
+        "pin": "7",
+        "PCB1_J_TAIL_1": "NTC_RR",
+        "PCB3_J_TAIL_3": "NTC_RR",
+        "match": true
       },
-      "P6 (U2.11)": {
-        "net": "VBUS_DET",
-        "dir": "IN",
-        "desc": "IC01-R1: USB-C VBUS_5V attach detect via 100k/100k divider (2.5V HIGH)"
+      {
+        "pin": "8",
+        "PCB1_J_TAIL_1": "DET_R_REM",
+        "PCB3_J_TAIL_3": "DET_R_REM",
+        "match": true
       },
-      "P7 (U2.12)": {
-        "net": "SPARE_P7",
-        "dir": "RESV",
-        "desc": "Reserved"
+      {
+        "pin": "9",
+        "PCB1_J_TAIL_1": "WET_INT",
+        "PCB3_J_TAIL_3": "WET_INT",
+        "match": true
+      },
+      {
+        "pin": "10",
+        "PCB1_J_TAIL_1": "BAT_RR_N",
+        "PCB3_J_TAIL_3": "BAT_RR_N",
+        "match": true
       }
-    }
-  },
-  "ic01_r1_closures_summary": {
-    "fw02_f1_to_f5_netlist_bugs": "ALL 5 CLOSED IN IC01-R1 SCHEMATIC & PCB (verified KiCad 9 DRC/ERC/netlist + ngspice-42)",
-    "scm02_p0_doa_y1_crystal": "CLOSED (active XO retracted -> passive 7D040000E01 + IPC CCW 2016 footprint)",
-    "scm02_me02_u5_05b_qrev": "CLOSED (NTS4101PT1G -20V 83mOhm 0.90mm active MOSFET; -8V NTS2101PT1G withdrawn; Q_REV_RR moved to Z2 F.Cu)",
-    "qa02_m0_blk_01_02_03": "CLOSED IN IC01-R1 (U1/U11/U20 GND EPADs, U6/U21 3x3 DSBGA-9, SC70_5_MCP6566_IPC, HALO_IC01.kicad_sym 0 lib_symbol_issues, legacy Schottky references scrubbed)",
-    "m09_power_gate_honest_status": "HISTORICAL TB3-A = 2.330011V FAIL PRESERVED UNMODIFIED (T02 OPEN, D08-B UNAPPROVED); 4-branch parallel system proof = 4.327598V under same 44.96 Ohm load",
-    "snap1_readiness": "BLOCKED / WAIT_INPUT (awaiting 01_QA v3.1+ admission, 02/04/05 IC01-R1 signoffs, and central owner D08-B/process/whitelist ruling)"
-  },
-  "updated_date": "2026-12-05",
-  "updated_by": "00_MASTER (IC01-R1-C-00 Unified Hardware ECO Closure)",
-  "pins_frozen": false,
-  "ic01_r1c_hardware_convergence_summary": {
-    "input_master_commit": "ab28e60cec9fb773c69b2308f06a00530b010cae",
-    "central_main_anchor": "a31048136ead71a37c71d03144a5169e0b8bf92b",
-    "peer_signoff_inputs_consumed": {
-      "01_QA": "4bd8abcdc814e5bc62783452b7a6b22d495df809",
-      "02_FW": "77ff499434d67cc8094db820ef6042b7a71ef368",
-      "04_ME": "b00fd78019b48ca0e567f432983d09c4c64a6fa0",
-      "05_SCM": "bc3fefc8921a8a499305162baeab492f13c9b62e"
-    },
-    "native_kicad9_totals": {
-      "footprints": 314,
-      "drc_errors": 0,
-      "drc_shorts": 0,
-      "drc_dangling": 0,
-      "drc_schematic_parity": 0,
-      "drc_warnings": 149,
-      "erc_errors": 0,
-      "erc_warnings": 0,
-      "pcb3_stackup_layers": 4
-    },
-    "esp32_s3_verified_qfn56_pin_map": {
-      "mpn": "ESP32-S3FH4R2 (QFN-56 7x7mm + Pad 57 GND EPAD)",
-      "pin_4_CHIP_PU": "EN_RST (10k PU + 1uF + TP_EN_RST)",
-      "pin_27_GPIO0": "BOOT0 (10k PU + TP_BOOT0 — Hardware USB-DFU Recovery CLOSED FW02-R1-M04)",
-      "pin_37_GPIO43_U0TXD": "U0TXD -> TP_U0TX (freed from SPI_OPT_CS_L!)",
-      "pin_38_GPIO44_U0RXD": "U0RXD -> TP_U0RX (freed from IMU_INT1!)",
-      "pin_41_GPIO3": "NC (strapping pin freed from ADC_VBAT_LB!)",
-      "adc1_six_channels_no_wifi_conflict": {
-        "GPIO1_pin39_ADC1_CH0": "ADC_VBAT_RB (1M/1M 1% + 100nF)",
-        "GPIO2_pin40_ADC1_CH1": "ADC_VBAT_RR (1M/1M 1% + 100nF)",
-        "GPIO4_pin5_ADC1_CH3": "ADC_VBAT_LR (1M/1M 1% + 100nF PCB2 + 10nF PCB1)",
-        "GPIO5_pin6_ADC1_CH4": "ADC_SKIN_R (NCP15XH103F03RC + 10k 1% PU + 100nF)",
-        "GPIO6_pin7_ADC1_CH5": "ADC_SKIN_L (NCP15XH103F03RC + 10k 1% PU + 100nF)",
-        "GPIO7_pin8_ADC1_CH6": "ADC_VBAT_LB (1M/1M 1% + 100nF PCB2 + 10nF PCB1 — moved off GPIO3!)"
-      },
-      "spi_optical_and_imu": {
-        "GPIO8_pin9": "SPI_OPT_CS_L (moved off GPIO43 U0TXD!)",
-        "GPIO21_pin23": "IMU_INT1 (moved off GPIO44 U0RXD!)",
-        "GPIO12_13_14_pins13_14_15": "SPI_OPT_CLK / MOSI / CS_R"
-      },
-      "dual_i2c_buses": {
-        "I2C0_GPIO9_10_pins10_11": "PCB1 local (U2 TCA6408A 0x20, U3 BMI270 0x68 VDDIO=3V3, U6 BQ27427 0x55; 2.2k PU)",
-        "I2C1_GPIO17_18_pins18_19": "PCB2 remote via J_FPC_R1/L1.12/13 (U21 BQ27427 0x55; 4.7k PU; J_FPC_L1.4/5 NC)"
-      },
-      "usb_fs_native_dfu": {
-        "GPIO19_pin21": "USB_DM",
-        "GPIO20_pin22": "USB_DP"
-      },
-      "xtal_40mhz_passive": {
-        "pin53_XTAL_N": "XTAL_N",
-        "pin54_XTAL_P": "XTAL_P",
-        "crystal": "7D040000E01 (7.5pF CCW) + C_X1/C_X2 10pF C0G 5%"
-      }
-    },
-    "tca6408a_verified_uqfn16_rsv_0x20": {
-      "pin1_RESET_N": "10k PU to 3V3",
-      "pin11_INT_N": "10k PU to 3V3",
-      "pin14_VCCP": "3V3",
-      "pin15_VCCI": "3V3",
-      "pin16_ADDR": "GND (0x20)",
-      "P0_pin2": "DET_R_REM (PCB3 ESD TPD1E10B06DPYR)",
-      "P1_pin3": "DET_L_REM (PCB2 ESD USBLC6)",
-      "P2_pin4": "PRIVACY_LED_SENSE (100k PD fail-safe OFF)",
-      "P3_pin5": "OPT_DET (100k PU fail-safe A0 absent)",
-      "P4_pin7": "VSYS_OPT_EN (100k PD fail-safe OFF at reset)",
-      "P5_pin8": "WET_EN_L (L/R moisture isolation)",
-      "P6_pin9": "VBUS_DET (100k/150k 1% -> 2.70..3.30V > 2.38V VIH across 4.5..5.5V VBUS!)"
-    },
-    "locked_usbc_and_jtail_interface": {
-      "J_USB_mpn": "GCT USB4505-03-0-A (16P Mid-Mount, 1.00mm offset, H=3.16mm, 9.24x4.65mm R=0.40mm U-slot, 4x Plated TH shell stakes S1..S4)",
-      "J_USB_xy_pcb3": [
-        9.35,
-        5.3
-      ],
-      "J_TAIL_1_to_J_TAIL_3_10P": {
-        "1": "VBUS_5V",
-        "2": "VSYS",
-        "3": "GND",
-        "4": "USB_DP",
-        "5": "USB_DM",
-        "6": "VBAT_SW_RR",
-        "7": "NTC_RR",
-        "8": "DET_R_REM",
-        "9": "WET_INT",
-        "10": "BAT_RR_N"
-      },
-      "BAT_RR_N_closed": true
-    },
-    "locked_mems_mic_and_protector_fets": {
-      "MK1_MK2": "PUI Audio DMM-4026-B-I2S-R (Active Bottom-Port I2S LGA-7 4.0x3.0x1.00mm <= 1.05mm; MK1 L/R=3V3 Right, MK2 L/R=GND Left; rejected top-port 1.25mm MSM261S4030H0R)",
-      "Q1_Q2_Q5_Q6": "TI CSD85301Q2 (Active WSON-6 2.0x2.0x0.55mm replacing 0-stock CSD85302L) paired with BQ29700/703DSER (VSS=BAT_*_N, BAT=330R+100nF, V-=2.2k->GND)",
-      "RB521CM_30T2R_10x": "ROHM VMN2M/SOD-923 Pin 1=Cathode(K), Pin 2=Anode(A) verified 10/10",
-      "Q_REV_4x": "onsemi NTS4101PT1G (SC70-3/SOT-323, -20V, 83mOhm typ, H=0.90mm typ / 1.00mm max Case 419)"
-    },
-    "fw_power_load_shed_tiered_contract_d08b_proposal": {
-      "4_cell_lowsoc_3v20": "PACK-149 (243mA): <=545 mW PASS (3V3_min=3.028V) | PACK-142 (192mA): MUST cap <=400 mW (3V3_min=3.023V; 545mW collapses!)",
-      "3_cell_n1_noLB_154mA": "<=320 mW within t_shed <= 2.0 ms (3V3_min=3.024V nom / 3.008V +30% ESR PASS; >=5ms browns out)",
-      "2_cell_right_only_96mA": "<=220 mW within t_shed <= 0.5 ms (3V3_min=3.023V PASS; 320mW collapses to 0.859V!)",
-      "1_cell_emergency": "<=120 mW (RR/LR 58mA) / <=75 mW (RB 38mA) -> controlled shutdown",
-      "d08b_approval_status": "UNAPPROVED_PROPOSAL_PENDING_OWNER_RULING",
-      "t02_status": "OPEN_EVT_PHYSICAL_BENCH"
-    },
-    "d09_a0_disclosures": [
-      "U6/U21 BQ27427 monitor post-OR VSYS (no per-cell coulomb counting); 4x ADC1 dividers provide per-cell voltage observability.",
-      "4x BQ25170 STAT/CE unwired on A0; FW uses VBUS_DET + Skin NTC active load shedding.",
-      "ESP32-S3FH4R2 4MB Flash limits dual-slot OTA to <=1.5MiB/slot (8MB ESP32-S3-PICO-1-N8R2 queued for EVT-B/A1).",
-      "TH_SKIN_R/L on PCB B.Cu are board-proxy thermal sensors requiring EVT IR/thermocouple calibration delta (+3..7C est).",
-      "Protocol DEVICE_PROTOCOL.json v1.1.0 unchanged (03_SW stays PAUSED)."
     ]
+  },
+  "live_ic_and_active_pin_tables_auto_extracted": {
+    "PCB1": {
+      "ANT1": {
+        "value": "2450AT18A100E",
+        "footprint": "HALO_R6R3_REAL:ANT_2450AT18A100E_3216_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          2.75,
+          2.15
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "RF_ANT",
+          "2": "GND"
+        }
+      },
+      "D_BEN_RB": {
+        "value": "RB521CM-30T2R",
+        "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          4.19,
+          5.21
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "N_BN_RB",
+          "2": "GND"
+        }
+      },
+      "D_BEN_RR": {
+        "value": "RB521CM-30T2R",
+        "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          2.21,
+          6.625
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "N_BN_RR",
+          "2": "GND"
+        }
+      },
+      "D_DIS_RB": {
+        "value": "BAT54T-7-F",
+        "footprint": "HALO_R6R2:BAT54T_SOD523",
+        "layer": "F.Cu",
+        "xy_mm": [
+          23.6,
+          3.8
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "CSA_IN_RB",
+          "2": "HP_NODE_RB"
+        }
+      },
+      "D_DIS_RR": {
+        "value": "BAT54T-7-F",
+        "footprint": "HALO_R6R2:BAT54T_SOD523",
+        "layer": "F.Cu",
+        "xy_mm": [
+          15.8,
+          3.4
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "CSA_IN_RR",
+          "2": "HP_NODE_RR"
+        }
+      },
+      "D_PD_RB": {
+        "value": "RB521CM-30T2R",
+        "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          4.59,
+          7.01
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "CMP_OUT_RB",
+          "2": "N_DPD_RB"
+        }
+      },
+      "D_PD_RR": {
+        "value": "RB521CM-30T2R",
+        "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          3.21,
+          6.625
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "CMP_OUT_RR",
+          "2": "N_DPD_RR"
+        }
+      },
+      "D_SHED_DET": {
+        "value": "RB521CM-30T2R",
+        "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          1.21,
+          6.625
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "N_SHED_DRV",
+          "2": "DET_L_REM"
+        }
+      },
+      "D_SHED_OPT": {
+        "value": "RB521CM-30T2R",
+        "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          1.21,
+          5.065
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "HW_SHED_N",
+          "2": "VSYS_OPT_EN"
+        }
+      },
+      "D_SUP_RB": {
+        "value": "BAT54CT-7-F",
+        "footprint": "HALO_R6R2:BAT54CT_SOT523",
+        "layer": "F.Cu",
+        "xy_mm": [
+          28.4,
+          3.8
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "DRAIN_RB",
+          "2": "VSYS_SRC_R",
+          "3": "VCC_CMP_RB"
+        }
+      },
+      "D_SUP_RR": {
+        "value": "BAT54CT-7-F",
+        "footprint": "HALO_R6R2:BAT54CT_SOT523",
+        "layer": "B.Cu",
+        "xy_mm": [
+          33.0,
+          1.2
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "DRAIN_RR",
+          "2": "VSYS_SRC_R",
+          "3": "VCC_CMP_RR"
+        }
+      },
+      "D_WET_L": {
+        "value": "RB521CM-30T2R",
+        "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          2.21,
+          5.065
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "WET_EN_L",
+          "2": "WET_INT"
+        }
+      },
+      "J_BAT_RB": {
+        "value": "Base Cell Pads",
+        "footprint": "HALO_R6R2:BAT_PAD_3P",
+        "layer": "F.Cu",
+        "xy_mm": [
+          39.8,
+          5.7
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VBAT_SW_RB",
+          "2": "BAT_RB_N",
+          "3": "NTC_RB"
+        }
+      },
+      "J_FPC_R1": {
+        "value": "FH35C-25S-0.3SHW(50)",
+        "footprint": "HALO_R6R3_REAL:FH35C_25S_0P3SHW_HIROSE_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          10.0,
+          2.5
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VSYS",
+          "2": "VBUS_5V",
+          "3": "GND",
+          "4": "I2C_SDA",
+          "5": "I2C_SCL",
+          "6": "SPI_OPT_CLK",
+          "7": "SPI_OPT_MOSI",
+          "8": "SPI_OPT_CS_R",
+          "9": "SPI_OPT_CS_L",
+          "10": "1V8",
+          "11": "3V3",
+          "12": "I2C1_SDA",
+          "13": "I2C1_SCL",
+          "14": "ADC_VBAT_LB",
+          "15": "ADC_VBAT_LR",
+          "16": "WET_EN_L",
+          "17": "ADC_SKIN_L",
+          "18": "OPT_DET",
+          "19": "VSYS_OPT_EN",
+          "20": "HW_SHED_N",
+          "21": "",
+          "22": "",
+          "23": "",
+          "24": "",
+          "25": "GND"
+        }
+      },
+      "J_FPC_R2": {
+        "value": "FH35C-25S-0.3SHW(50)",
+        "footprint": "HALO_R6R3_REAL:FH35C_25S_0P3SHW_HIROSE_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          20.1,
+          2.5
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "CAM_PCLK",
+          "2": "CAM_VSYNC",
+          "3": "CAM_HREF",
+          "4": "I2S_BCLK",
+          "5": "I2S_LRCLK",
+          "6": "I2S_DOUT",
+          "7": "I2S_DIN",
+          "8": "DET_L_REM",
+          "9": "WET_INT",
+          "10": "PRIVACY_LED_SENSE",
+          "11": "BTN_MAIN",
+          "12": "",
+          "13": "",
+          "14": "",
+          "15": "",
+          "16": "",
+          "17": "",
+          "18": "",
+          "19": "",
+          "20": "",
+          "21": "",
+          "22": "",
+          "23": "",
+          "24": "",
+          "25": "GND"
+        }
+      },
+      "J_SPK_R": {
+        "value": "0712 Speaker Pads",
+        "footprint": "HALO_R6R2:SPK_PAD_2P",
+        "layer": "F.Cu",
+        "xy_mm": [
+          39.8,
+          2.0
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "SPK_R_P",
+          "2": "SPK_R_N"
+        }
+      },
+      "J_TAIL_1": {
+        "value": "DF40C-10DP-0.4V(51)",
+        "footprint": "HALO_R6R3_REAL:DF40C_10P_0P4V_HIROSE_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          29.5,
+          3.9
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VBUS_5V",
+          "2": "VSYS",
+          "3": "GND",
+          "4": "USB_DP",
+          "5": "USB_DM",
+          "6": "VBAT_SW_RR",
+          "7": "NTC_RR",
+          "8": "DET_R_REM",
+          "9": "WET_INT",
+          "10": "BAT_RR_N"
+        }
+      },
+      "MK1": {
+        "value": "DMM-4026-B-I2S-R",
+        "footprint": "HALO_R6R3_REAL:LGA7_DMM4026_B_I2S_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          35.9,
+          2.1
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "3V3",
+          "2": "GND",
+          "3": "I2S_LRCLK",
+          "4": "I2S_BCLK",
+          "5": "I2S_DIN",
+          "6": "GND",
+          "7": "3V3"
+        }
+      },
+      "Q1": {
+        "value": "CSD85301Q2",
+        "footprint": "HALO_R6R3_REAL:WSON6_CSD85301Q2_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          28.55,
+          1.75
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GND",
+          "2": "G_CHG_RB",
+          "3": "PROT_MID_RB",
+          "4": "BAT_RB_N",
+          "5": "G_DSG_RB",
+          "6": "PROT_MID_RB"
+        }
+      },
+      "Q2": {
+        "value": "CSD85301Q2",
+        "footprint": "HALO_R6R3_REAL:WSON6_CSD85301Q2_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          28.55,
+          5.85
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GND",
+          "2": "G_CHG_RR",
+          "3": "PROT_MID_RR",
+          "4": "BAT_RR_N",
+          "5": "G_DSG_RR",
+          "6": "PROT_MID_RR"
+        }
+      },
+      "Q3": {
+        "value": "DMG2301L-7",
+        "footprint": "HALO_R6R3_REAL:SOT23_3_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          16.35,
+          6.08
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GATE_RB",
+          "2": "CSA_IN_RB",
+          "3": "DRAIN_RB"
+        }
+      },
+      "Q4": {
+        "value": "DMG2301L-7",
+        "footprint": "HALO_R6R3_REAL:SOT23_3_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          19.5,
+          6.08
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GATE_RR",
+          "2": "CSA_IN_RR",
+          "3": "DRAIN_RR"
+        }
+      },
+      "Q_HP_RB": {
+        "value": "MMDT3906V-7",
+        "footprint": "HALO_R6R3_REAL:SOT563_NST3946DXV6_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          39.61,
+          1.325
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "CSA_IN_RB",
+          "2": "HP_B1_RB",
+          "3": "ERR_INP_RB",
+          "4": "CSA_IN_RB",
+          "5": "HP_B2_RB",
+          "6": "GATE_RB"
+        }
+      },
+      "Q_HP_RR": {
+        "value": "MMDT3906V-7",
+        "footprint": "HALO_R6R3_REAL:SOT563_NST3946DXV6_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          35.41,
+          6.485
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "CSA_IN_RR",
+          "2": "HP_B1_RR",
+          "3": "ERR_INP_RR",
+          "4": "CSA_IN_RR",
+          "5": "HP_B2_RR",
+          "6": "GATE_RR"
+        }
+      },
+      "Q_OFF_RB": {
+        "value": "NST3946DXV6T1G",
+        "footprint": "HALO_R6R3_REAL:SOT563_NST3946DXV6_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          36.045,
+          4.49
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VSYS_SRC_R",
+          "2": "N_BP_RB",
+          "3": "N_CN_RB",
+          "4": "GND",
+          "5": "N_BN_RB",
+          "6": "N_QPC_RB"
+        }
+      },
+      "Q_OFF_RR": {
+        "value": "NST3946DXV6T1G",
+        "footprint": "HALO_R6R3_REAL:SOT563_NST3946DXV6_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          40.445,
+          4.25
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VSYS_SRC_R",
+          "2": "N_BP_RR",
+          "3": "N_CN_RR",
+          "4": "GND",
+          "5": "N_BN_RR",
+          "6": "N_QPC_RR"
+        }
+      },
+      "Q_REV_RB": {
+        "value": "NTS4101PT1G",
+        "footprint": "HALO_R6R3_REAL:SOT323_SC70_3_NTS4101P_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          21.05,
+          6.22
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GATE_REV_RB",
+          "2": "VSYS_SRC_R",
+          "3": "DRAIN_RB"
+        }
+      },
+      "Q_REV_RR": {
+        "value": "NTS4101PT1G",
+        "footprint": "HALO_R6R3_REAL:SOT323_SC70_3_NTS4101P_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          18.65,
+          5.85
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GATE_REV_RR",
+          "2": "VSYS_SRC_R",
+          "3": "DRAIN_RR"
+        }
+      },
+      "Q_SHED_R": {
+        "value": "NST3946DXV6T1G",
+        "footprint": "HALO_R6R3_REAL:SOT563_NST3946DXV6_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          38.245,
+          3.53
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "3V3",
+          "2": "N_SHED_PB",
+          "3": "SDMODE_R",
+          "4": "GND",
+          "5": "N_SHED_NB",
+          "6": "N_SHED_DRV"
+        }
+      },
+      "TH_SKIN_R": {
+        "value": "NCP15XH103F03RC",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0402_1005M_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          15.05,
+          3.6
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "ADC_SKIN_R",
+          "2": "GND"
+        }
+      },
+      "U1": {
+        "value": "ESP32-S3FH4R2",
+        "footprint": "HALO_R6R3_REAL:QFN56_ESP32S3_EPAD_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          10.2,
+          3.9
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "RF_50OHM",
+          "2": "3V3",
+          "3": "3V3",
+          "4": "EN_RST",
+          "5": "BOOT0",
+          "6": "ADC_VBAT_RB",
+          "7": "ADC_VBAT_RR",
+          "8": "",
+          "9": "ADC_VBAT_LR",
+          "10": "ADC_SKIN_R",
+          "11": "ADC_SKIN_L",
+          "12": "ADC_VBAT_LB",
+          "13": "SPI_OPT_CS_L",
+          "14": "I2C_SDA",
+          "15": "I2C_SCL",
+          "16": "DET_R_REM",
+          "17": "DET_L_REM",
+          "18": "WET_INT",
+          "19": "CAM_PCLK",
+          "20": "3V3",
+          "21": "CAM_VSYNC",
+          "22": "CAM_HREF",
+          "23": "I2C1_SDA",
+          "24": "I2C1_SCL",
+          "25": "USB_DM",
+          "26": "USB_DP",
+          "27": "BTN_MAIN",
+          "28": "",
+          "29": "VDD_SPI_U1",
+          "30": "",
+          "31": "",
+          "32": "",
+          "33": "",
+          "34": "",
+          "35": "",
+          "36": "SPI_OPT_CS_R",
+          "37": "SPI_OPT_MOSI",
+          "38": "IMU_INT1",
+          "39": "U2_INT_N",
+          "40": "HW_SHED_N",
+          "41": "",
+          "42": "",
+          "43": "SPI_OPT_CLK",
+          "44": "I2S_DIN",
+          "45": "I2S_DOUT",
+          "46": "3V3",
+          "47": "I2S_BCLK",
+          "48": "I2S_LRCLK",
+          "49": "U0TXD",
+          "50": "U0RXD",
+          "51": "",
+          "52": "",
+          "53": "XTAL_N",
+          "54": "XTAL_P",
+          "55": "3V3",
+          "56": "3V3",
+          "57": "GND"
+        }
+      },
+      "U10": {
+        "value": "BQ29703DSER",
+        "footprint": "HALO_R6R3_REAL:WSON6_BQ2970X_DSE_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          26.2,
+          5.85
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "",
+          "2": "G_CHG_RR",
+          "3": "G_DSG_RR",
+          "4": "BAT_RR_N",
+          "5": "BQ_BAT_RR",
+          "6": "BQ_VM_RR"
+        }
+      },
+      "U11": {
+        "value": "MAX98357AETE+T",
+        "footprint": "HALO_R6R3_REAL:TQFN16_MAX98357A_EPAD_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          31.9,
+          2.25
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "I2S_DOUT",
+          "2": "GND",
+          "3": "GND",
+          "4": "SDMODE_R",
+          "5": "",
+          "6": "",
+          "7": "VSYS",
+          "8": "VSYS",
+          "9": "SPK_R_P",
+          "10": "SPK_R_N",
+          "11": "GND",
+          "12": "",
+          "13": "",
+          "14": "I2S_LRCLK",
+          "15": "GND",
+          "16": "I2S_BCLK",
+          "17": "GND"
+        }
+      },
+      "U12": {
+        "value": "REF3312AIDBZR",
+        "footprint": "HALO_R6R3_REAL:SOT23_3_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          22.65,
+          6.08
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VSYS",
+          "2": "VREF_1V25",
+          "3": "GND"
+        }
+      },
+      "U13": {
+        "value": "SGM8199A2XC6G/TR",
+        "footprint": "HALO_R6R3_REAL:SC70_6_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          6.55,
+          6.08
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GND",
+          "2": "GND",
+          "3": "VBAT_SW_RB",
+          "4": "VBAT_SW_RB",
+          "5": "CSA_IN_RB",
+          "6": "CSA_RB"
+        }
+      },
+      "U14": {
+        "value": "TLV9041IDCKR",
+        "footprint": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          8.9,
+          6.08
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "ERR_INP_RB",
+          "2": "GND",
+          "3": "ERR_INM_RB",
+          "4": "OP_OUT_RB",
+          "5": "VBAT_SW_RB"
+        }
+      },
+      "U15": {
+        "value": "MCP6566T-E/LT",
+        "footprint": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          26.05,
+          2.05
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "CMP_OUT_RB",
+          "2": "GND",
+          "3": "CMP_INP_RB",
+          "4": "CMP_INM_RB",
+          "5": "VCC_CMP_RB"
+        }
+      },
+      "U16": {
+        "value": "SGM8199A2XC6G/TR",
+        "footprint": "HALO_R6R3_REAL:SC70_6_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          11.25,
+          6.08
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GND",
+          "2": "GND",
+          "3": "VBAT_SW_RR",
+          "4": "VBAT_SW_RR",
+          "5": "CSA_IN_RR",
+          "6": "CSA_RR"
+        }
+      },
+      "U17": {
+        "value": "TLV9041IDCKR",
+        "footprint": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          13.6,
+          6.08
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "ERR_INP_RR",
+          "2": "GND",
+          "3": "ERR_INM_RR",
+          "4": "OP_OUT_RR",
+          "5": "VBAT_SW_RR"
+        }
+      },
+      "U18": {
+        "value": "MCP6566T-E/LT",
+        "footprint": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          26.05,
+          5.95
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "CMP_OUT_RR",
+          "2": "GND",
+          "3": "CMP_INP_RR",
+          "4": "CMP_INM_RR",
+          "5": "VCC_CMP_RR"
+        }
+      },
+      "U19": {
+        "value": "MCP6566T-E/LT",
+        "footprint": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          35.8,
+          5.8
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "HW_SHED_N",
+          "2": "GND",
+          "3": "VSYS_SNS",
+          "4": "VREF_1V25",
+          "5": "VSYS"
+        }
+      },
+      "U2": {
+        "value": "TCA6408ARSVR",
+        "footprint": "HALO_R6R3_REAL:UQFN16_TCA6408ARSV_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          15.7,
+          1.65
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "U2_RESET_N",
+          "2": "DET_R_REM",
+          "3": "DET_L_REM",
+          "4": "PRIVACY_LED_SENSE",
+          "5": "OPT_DET",
+          "6": "GND",
+          "7": "VSYS_OPT_EN_MCU",
+          "8": "WET_EN_L",
+          "9": "VBUS_DET",
+          "10": "",
+          "11": "U2_INT_N",
+          "12": "I2C_SCL",
+          "13": "I2C_SDA",
+          "14": "3V3",
+          "15": "3V3",
+          "16": "GND"
+        }
+      },
+      "U3": {
+        "value": "BMI270",
+        "footprint": "HALO_R6R3_REAL:LGA14_BMI270_BOSCH_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          15.7,
+          5.65
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GND",
+          "2": "",
+          "3": "",
+          "4": "IMU_INT1",
+          "5": "3V3",
+          "6": "GND",
+          "7": "GND",
+          "8": "3V3",
+          "9": "",
+          "10": "",
+          "11": "",
+          "12": "3V3",
+          "13": "I2C_SCL",
+          "14": "I2C_SDA"
+        }
+      },
+      "U4": {
+        "value": "TPS62A01DRLR",
+        "footprint": "HALO_R6R3_REAL:SOT563_TPS62A01_DRL_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          18.6,
+          1.55
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GND",
+          "2": "SW_3V3",
+          "3": "VSYS",
+          "4": "VSYS",
+          "5": "FB_3V3",
+          "6": ""
+        }
+      },
+      "U5": {
+        "value": "LP5907SNX-1.8/NOPB",
+        "footprint": "HALO_R6R3_REAL:X2SON4_LP5907_DQN_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          18.6,
+          3.55
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "1V8",
+          "2": "GND",
+          "3": "3V3",
+          "4": "3V3"
+        }
+      },
+      "U6": {
+        "value": "BQ27427YZFR",
+        "footprint": "HALO_R6R3_REAL:DSBGA9_BQ27427YZFR_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          20.8,
+          3.95
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "A1": "FG_GPOUT_R",
+          "A2": "I2C_SDA",
+          "A3": "I2C_SCL",
+          "B1": "FG_BIN_R",
+          "B2": "GND",
+          "B3": "FG_VDD_R",
+          "C1": "GND",
+          "C2": "VSYS",
+          "C3": "VSYS_SRC_R"
+        }
+      },
+      "U7": {
+        "value": "BQ25170DSGR",
+        "footprint": "HALO_R6R3_REAL:WSON8_BQ25170DSGR_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          23.55,
+          1.75
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VBUS_5V",
+          "2": "ISET_RB",
+          "3": "NTC_RB",
+          "4": "GND",
+          "5": "",
+          "6": "",
+          "7": "VSET_RB",
+          "8": "VBAT_SW_RB",
+          "9": "GND"
+        }
+      },
+      "U8": {
+        "value": "BQ25170DSGR",
+        "footprint": "HALO_R6R3_REAL:WSON8_BQ25170DSGR_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          23.55,
+          5.85
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VBUS_5V",
+          "2": "ISET_RR",
+          "3": "NTC_RR",
+          "4": "GND",
+          "5": "",
+          "6": "",
+          "7": "VSET_RR",
+          "8": "VBAT_SW_RR",
+          "9": "GND"
+        }
+      },
+      "U9": {
+        "value": "BQ29700DSER",
+        "footprint": "HALO_R6R3_REAL:WSON6_BQ2970X_DSE_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          26.2,
+          1.75
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "",
+          "2": "G_CHG_RB",
+          "3": "G_DSG_RB",
+          "4": "BAT_RB_N",
+          "5": "BQ_BAT_RB",
+          "6": "BQ_VM_RB"
+        }
+      },
+      "Y1": {
+        "value": "7D040000E01",
+        "footprint": "HALO_R6R3_REAL:XTAL_2016_4P_CCW_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          2.2,
+          5.8
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "XTAL_P",
+          "2": "GND",
+          "3": "XTAL_N",
+          "4": "GND"
+        }
+      }
+    },
+    "PCB2": {
+      "D1": {
+        "value": "USBLC6-2SC6",
+        "footprint": "HALO_R6R3_REAL:SOT23_6_USBLC6_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          6.2,
+          2.0
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "WET_PAD_L",
+          "2": "GND",
+          "3": "DET_L_REM",
+          "4": "DET_L_REM",
+          "5": "V5_POGO_L",
+          "6": "WET_PAD_L"
+        }
+      },
+      "D_BEN_LB": {
+        "value": "RB521CM-30T2R",
+        "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          7.41,
+          1.13
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "N_BN_LB",
+          "2": "GND"
+        }
+      },
+      "D_BEN_LR": {
+        "value": "RB521CM-30T2R",
+        "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          4.21,
+          1.13
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "N_BN_LR",
+          "2": "GND"
+        }
+      },
+      "D_DIS_LB": {
+        "value": "BAT54T-7-F",
+        "footprint": "HALO_R6R2:BAT54T_SOD523",
+        "layer": "F.Cu",
+        "xy_mm": [
+          3.545,
+          0.885
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "CSA_IN_LB",
+          "2": "HP_NODE_LB"
+        }
+      },
+      "D_DIS_LR": {
+        "value": "BAT54T-7-F",
+        "footprint": "HALO_R6R2:BAT54T_SOD523",
+        "layer": "F.Cu",
+        "xy_mm": [
+          3.745,
+          6.045
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "CSA_IN_LR",
+          "2": "HP_NODE_LR"
+        }
+      },
+      "D_PD_LB": {
+        "value": "RB521CM-30T2R",
+        "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          17.01,
+          3.65
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "CMP_OUT_LB",
+          "2": "N_DPD_LB"
+        }
+      },
+      "D_PD_LR": {
+        "value": "RB521CM-30T2R",
+        "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          5.81,
+          1.13
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "CMP_OUT_LR",
+          "2": "N_DPD_LR"
+        }
+      },
+      "D_SUP_LB": {
+        "value": "BAT54CT-7-F",
+        "footprint": "HALO_R6R2:BAT54CT_SOT523",
+        "layer": "B.Cu",
+        "xy_mm": [
+          25.55,
+          4.1
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "DRAIN_LB",
+          "2": "VSYS_SRC_L",
+          "3": "VCC_CMP_LB"
+        }
+      },
+      "D_SUP_LR": {
+        "value": "BAT54CT-7-F",
+        "footprint": "HALO_R6R2:BAT54CT_SOT523",
+        "layer": "B.Cu",
+        "xy_mm": [
+          28.8,
+          1.6
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "DRAIN_LR",
+          "2": "VSYS_SRC_L",
+          "3": "VCC_CMP_LR"
+        }
+      },
+      "J_BAT_LB": {
+        "value": "Base Cell Pads",
+        "footprint": "HALO_R6R2:BAT_PAD_3P",
+        "layer": "B.Cu",
+        "xy_mm": [
+          27.9,
+          3.7
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VBAT_SW_LB",
+          "2": "BAT_LB_N",
+          "3": "NTC_LB"
+        }
+      },
+      "J_FPC_L1": {
+        "value": "FH35C-25S-0.3SHW(50)",
+        "footprint": "HALO_R6R3_REAL:FH35C_25S_0P3SHW_HIROSE_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          4.95,
+          3.7
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VSYS",
+          "2": "VBUS_5V",
+          "3": "GND",
+          "4": "",
+          "5": "",
+          "6": "I2S_BCLK",
+          "7": "I2S_LRCLK",
+          "8": "I2S_DOUT",
+          "9": "I2S_DIN",
+          "10": "DET_L_REM",
+          "11": "3V3",
+          "12": "I2C1_SDA",
+          "13": "I2C1_SCL",
+          "14": "ADC_VBAT_LB",
+          "15": "ADC_VBAT_LR",
+          "16": "WET_EN_L",
+          "17": "ADC_SKIN_L",
+          "18": "HW_SHED_N",
+          "19": "",
+          "20": "",
+          "21": "",
+          "22": "",
+          "23": "",
+          "24": "",
+          "25": "GND"
+        }
+      },
+      "J_POGO_L": {
+        "value": "CN-8PIN-MAG-QR-SET",
+        "footprint": "HALO_R6R3_REAL:POGO_8P_QR_FLEX_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          28.4,
+          3.7
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "V5_POGO_L",
+          "2": "VBAT_SW_LR",
+          "3": "BAT_LR_N",
+          "4": "NTC_LR",
+          "5": "DET_L_REM",
+          "6": "WET_PAD_L",
+          "7": "GND",
+          "8": "GND"
+        }
+      },
+      "J_SPK_L": {
+        "value": "0712 Speaker Pads",
+        "footprint": "HALO_R6R2:SPK_PAD_2P",
+        "layer": "F.Cu",
+        "xy_mm": [
+          24.0,
+          5.6
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "SPK_L_P",
+          "2": "SPK_L_N"
+        }
+      },
+      "MK2": {
+        "value": "DMM-4026-B-I2S-R",
+        "footprint": "HALO_R6R3_REAL:LGA7_DMM4026_B_I2S_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          24.5,
+          2.0
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GND",
+          "2": "GND",
+          "3": "I2S_LRCLK",
+          "4": "I2S_BCLK",
+          "5": "I2S_DIN",
+          "6": "GND",
+          "7": "3V3"
+        }
+      },
+      "Q5": {
+        "value": "CSD85301Q2",
+        "footprint": "HALO_R6R3_REAL:WSON6_CSD85301Q2_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          14.05,
+          1.8
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GND",
+          "2": "G_CHG_LB",
+          "3": "PROT_MID_LB",
+          "4": "BAT_LB_N",
+          "5": "G_DSG_LB",
+          "6": "PROT_MID_LB"
+        }
+      },
+      "Q6": {
+        "value": "CSD85301Q2",
+        "footprint": "HALO_R6R3_REAL:WSON6_CSD85301Q2_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          14.05,
+          5.55
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GND",
+          "2": "G_CHG_LR",
+          "3": "PROT_MID_LR",
+          "4": "BAT_LR_N",
+          "5": "G_DSG_LR",
+          "6": "PROT_MID_LR"
+        }
+      },
+      "Q7": {
+        "value": "DMG2301L-7",
+        "footprint": "HALO_R6R3_REAL:SOT23_3_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          16.8,
+          1.8
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GATE_LB",
+          "2": "CSA_IN_LB",
+          "3": "DRAIN_LB"
+        }
+      },
+      "Q8": {
+        "value": "DMG2301L-7",
+        "footprint": "HALO_R6R3_REAL:SOT23_3_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          16.8,
+          5.55
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GATE_LR",
+          "2": "CSA_IN_LR",
+          "3": "DRAIN_LR"
+        }
+      },
+      "Q_HP_LB": {
+        "value": "MMDT3906V-7",
+        "footprint": "HALO_R6R3_REAL:SOT563_NST3946DXV6_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          22.1,
+          4.0
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "CSA_IN_LB",
+          "2": "HP_B1_LB",
+          "3": "ERR_INP_LB",
+          "4": "CSA_IN_LB",
+          "5": "HP_B2_LB",
+          "6": "GATE_LB"
+        }
+      },
+      "Q_HP_LR": {
+        "value": "MMDT3906V-7",
+        "footprint": "HALO_R6R3_REAL:SOT563_NST3946DXV6_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          26.265,
+          5.21
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "CSA_IN_LR",
+          "2": "HP_B1_LR",
+          "3": "ERR_INP_LR",
+          "4": "CSA_IN_LR",
+          "5": "HP_B2_LR",
+          "6": "GATE_LR"
+        }
+      },
+      "Q_OFF_LB": {
+        "value": "NST3946DXV6T1G",
+        "footprint": "HALO_R6R3_REAL:SOT563_NST3946DXV6_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          23.805,
+          4.23
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VSYS_SRC_L",
+          "2": "N_BP_LB",
+          "3": "N_CN_LB",
+          "4": "GND",
+          "5": "N_BN_LB",
+          "6": "N_QPC_LB"
+        }
+      },
+      "Q_OFF_LR": {
+        "value": "NST3946DXV6T1G",
+        "footprint": "HALO_R6R3_REAL:SOT563_NST3946DXV6_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          1.71,
+          6.33
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "VSYS_SRC_L",
+          "2": "N_BP_LR",
+          "3": "N_CN_LR",
+          "4": "GND",
+          "5": "N_BN_LR",
+          "6": "N_QPC_LR"
+        }
+      },
+      "Q_REV_LB": {
+        "value": "NTS4101PT1G",
+        "footprint": "HALO_R6R3_REAL:SOT323_SC70_3_NTS4101P_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          26.6,
+          1.38
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "GATE_REV_LB",
+          "2": "VSYS_SRC_L",
+          "3": "DRAIN_LB"
+        }
+      },
+      "Q_REV_LR": {
+        "value": "NTS4101PT1G",
+        "footprint": "HALO_R6R3_REAL:SOT323_SC70_3_NTS4101P_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          27.6,
+          6.02
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "GATE_REV_LR",
+          "2": "VSYS_SRC_L",
+          "3": "DRAIN_LR"
+        }
+      },
+      "Q_SHED_L": {
+        "value": "NST3946DXV6T1G",
+        "footprint": "HALO_R6R3_REAL:SOT563_NST3946DXV6_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          1.57,
+          1.13
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "3V3",
+          "2": "N_SHED_PBL",
+          "3": "SDMODE_L",
+          "4": "GND",
+          "5": "N_SHED_NBL",
+          "6": "N_SHED_DRVL"
+        }
+      },
+      "TH_SKIN_L": {
+        "value": "NCP15XH103F03RC",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0402_1005M_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          15.285,
+          3.645
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "ADC_SKIN_L",
+          "2": "GND"
+        }
+      },
+      "U20": {
+        "value": "MAX98357AETE+T",
+        "footprint": "HALO_R6R3_REAL:TQFN16_MAX98357A_EPAD_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          2.3,
+          3.7
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "I2S_DOUT",
+          "2": "GND",
+          "3": "GND",
+          "4": "SDMODE_L",
+          "5": "",
+          "6": "",
+          "7": "VSYS",
+          "8": "VSYS",
+          "9": "SPK_L_P",
+          "10": "SPK_L_N",
+          "11": "GND",
+          "12": "",
+          "13": "",
+          "14": "I2S_LRCLK",
+          "15": "GND",
+          "16": "I2S_BCLK",
+          "17": "GND"
+        }
+      },
+      "U21": {
+        "value": "BQ27427YZFR",
+        "footprint": "HALO_R6R3_REAL:DSBGA9_BQ27427YZFR_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          6.0,
+          5.4
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "A1": "FG_GPOUT_L",
+          "A2": "I2C1_SDA",
+          "A3": "I2C1_SCL",
+          "B1": "FG_BIN_L",
+          "B2": "GND",
+          "B3": "FG_VDD_L",
+          "C1": "GND",
+          "C2": "VSYS",
+          "C3": "VSYS_SRC_L"
+        }
+      },
+      "U22": {
+        "value": "BQ25170DSGR",
+        "footprint": "HALO_R6R3_REAL:WSON8_BQ25170DSGR_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          9.15,
+          1.8
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VBUS_5V",
+          "2": "ISET_LB",
+          "3": "NTC_LB",
+          "4": "GND",
+          "5": "",
+          "6": "",
+          "7": "VSET_LB",
+          "8": "VBAT_SW_LB",
+          "9": "GND"
+        }
+      },
+      "U23": {
+        "value": "BQ25170DSGR",
+        "footprint": "HALO_R6R3_REAL:WSON8_BQ25170DSGR_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          9.15,
+          5.55
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VBUS_5V",
+          "2": "ISET_LR",
+          "3": "NTC_LR",
+          "4": "GND",
+          "5": "",
+          "6": "",
+          "7": "VSET_LR",
+          "8": "VBAT_SW_LR",
+          "9": "GND"
+        }
+      },
+      "U24": {
+        "value": "BQ29700DSER",
+        "footprint": "HALO_R6R3_REAL:WSON6_BQ2970X_DSE_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          11.75,
+          1.8
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "",
+          "2": "G_CHG_LB",
+          "3": "G_DSG_LB",
+          "4": "BAT_LB_N",
+          "5": "BQ_BAT_LB",
+          "6": "BQ_VM_LB"
+        }
+      },
+      "U25": {
+        "value": "BQ29703DSER",
+        "footprint": "HALO_R6R3_REAL:WSON6_BQ2970X_DSE_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          11.75,
+          5.55
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "",
+          "2": "G_CHG_LR",
+          "3": "G_DSG_LR",
+          "4": "BAT_LR_N",
+          "5": "BQ_BAT_LR",
+          "6": "BQ_VM_LR"
+        }
+      },
+      "U26": {
+        "value": "REF3312AIDBZR",
+        "footprint": "HALO_R6R3_REAL:SOT23_3_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          17.0,
+          5.5
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VSYS",
+          "2": "VREF_L",
+          "3": "GND"
+        }
+      },
+      "U27": {
+        "value": "TLV7031DCKR",
+        "footprint": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          20.6,
+          1.8
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "WET_EN_L",
+          "2": "GND",
+          "3": "WET_PAD_L",
+          "4": "VTH_1V65",
+          "5": "3V3"
+        }
+      },
+      "U28": {
+        "value": "TPS22919DCKR",
+        "footprint": "HALO_R6R3_REAL:SC70_6_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          20.6,
+          5.5
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VBUS_5V",
+          "2": "GND",
+          "3": "WET_EN_L",
+          "4": "",
+          "5": "V5_POGO_L",
+          "6": "V5_POGO_L"
+        }
+      },
+      "U29": {
+        "value": "SGM8199A2XC6G/TR",
+        "footprint": "HALO_R6R3_REAL:SC70_6_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          10.75,
+          2.05
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GND",
+          "2": "GND",
+          "3": "VBAT_SW_LB",
+          "4": "VBAT_SW_LB",
+          "5": "CSA_IN_LB",
+          "6": "CSA_LB"
+        }
+      },
+      "U30": {
+        "value": "TLV9041IDCKR",
+        "footprint": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          13.7,
+          1.8
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "ERR_INP_LB",
+          "2": "GND",
+          "3": "ERR_INM_LB",
+          "4": "OP_OUT_LB",
+          "5": "VBAT_SW_LB"
+        }
+      },
+      "U31": {
+        "value": "MCP6566T-E/LT",
+        "footprint": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          19.9,
+          1.8
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "CMP_OUT_LB",
+          "2": "GND",
+          "3": "CMP_INP_LB",
+          "4": "CMP_INM_LB",
+          "5": "VCC_CMP_LB"
+        }
+      },
+      "U32": {
+        "value": "SGM8199A2XC6G/TR",
+        "footprint": "HALO_R6R3_REAL:SC70_6_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          11.0,
+          5.55
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GND",
+          "2": "GND",
+          "3": "VBAT_SW_LR",
+          "4": "VBAT_SW_LR",
+          "5": "CSA_IN_LR",
+          "6": "CSA_LR"
+        }
+      },
+      "U33": {
+        "value": "TLV9041IDCKR",
+        "footprint": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          13.7,
+          5.55
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "ERR_INP_LR",
+          "2": "GND",
+          "3": "ERR_INM_LR",
+          "4": "OP_OUT_LR",
+          "5": "VBAT_SW_LR"
+        }
+      },
+      "U34": {
+        "value": "MCP6566T-E/LT",
+        "footprint": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          19.9,
+          5.55
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "CMP_OUT_LR",
+          "2": "GND",
+          "3": "CMP_INP_LR",
+          "4": "CMP_INM_LR",
+          "5": "VCC_CMP_LR"
+        }
+      }
+    },
+    "PCB3": {
+      "D2": {
+        "value": "USBLC6-2SC6",
+        "footprint": "HALO_R6R3_REAL:SOT23_6_USBLC6_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          1.85,
+          5.35
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "USB_DP",
+          "2": "GND",
+          "3": "USB_DM",
+          "4": "USB_DM",
+          "5": "VBUS_5V",
+          "6": "USB_DP"
+        }
+      },
+      "D3_DET": {
+        "value": "TPD1E10B06DPYR",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0402_1005M_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          13.265,
+          1.335
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "DET_R_REM",
+          "2": "GND"
+        }
+      },
+      "D3_WET": {
+        "value": "TPD1E10B06DPYR",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0402_1005M_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          8.665,
+          1.335
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "WET_PAD_R",
+          "2": "GND"
+        }
+      },
+      "D_WET_R": {
+        "value": "RB521CM-30T2R",
+        "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          6.99,
+          0.74
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "WET_EN_R",
+          "2": "WET_INT"
+        }
+      },
+      "J_POGO_R": {
+        "value": "CN-8PIN-MAG-QR-SET",
+        "footprint": "HALO_R6R3_REAL:POGO_8P_QR_FLEX_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          16.05,
+          3.7
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "V5_POGO_R",
+          "2": "VBAT_SW_RR",
+          "3": "BAT_RR_N",
+          "4": "NTC_RR",
+          "5": "DET_R_REM",
+          "6": "WET_PAD_R",
+          "7": "GND",
+          "8": "GND"
+        }
+      },
+      "J_TAIL_3": {
+        "value": "DF40C-10DS-0.4V(51)",
+        "footprint": "HALO_R6R3_REAL:DF40C_10P_0P4V_HIROSE_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          2.0,
+          3.7
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "VBUS_5V",
+          "2": "VSYS",
+          "3": "GND",
+          "4": "USB_DP",
+          "5": "USB_DM",
+          "6": "VBAT_SW_RR",
+          "7": "NTC_RR",
+          "8": "DET_R_REM",
+          "9": "WET_INT",
+          "10": "BAT_RR_N"
+        }
+      },
+      "J_USB": {
+        "value": "USB4505-03-0-A",
+        "footprint": "HALO_R6R3_REAL:USB_C_MidMount_16P_GCT_USB4505_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          9.35,
+          5.3
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "GND",
+          "2": "VBUS_5V",
+          "3": "CC1",
+          "4": "USB_DP",
+          "5": "USB_DM",
+          "6": "",
+          "7": "",
+          "8": "USB_DM",
+          "9": "USB_DP",
+          "10": "CC2",
+          "11": "VBUS_5V",
+          "12": "GND",
+          "13": "VBUS_5V",
+          "14": "GND",
+          "15": "VBUS_5V",
+          "16": "GND",
+          "S1": "GND",
+          "S2": "GND",
+          "S3": "GND",
+          "S4": "GND"
+        }
+      },
+      "U35": {
+        "value": "TUSB320LAIRWBR",
+        "footprint": "HALO_R6R3_REAL:X2QFN12_TUSB320LAI_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          15.78,
+          4.9
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "CC1",
+          "2": "CC2",
+          "3": "GND",
+          "4": "TUSB_VBUS_DET",
+          "5": "",
+          "6": "",
+          "7": "",
+          "8": "",
+          "9": "",
+          "10": "GND",
+          "11": "GND",
+          "12": "VSYS"
+        }
+      },
+      "U36": {
+        "value": "TLV7031DCKR",
+        "footprint": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          15.55,
+          1.5
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "WET_EN_R",
+          "2": "GND",
+          "3": "WET_PAD_R",
+          "4": "VTH_1V65",
+          "5": "VSYS"
+        }
+      },
+      "U37": {
+        "value": "TPS22919DCKR",
+        "footprint": "HALO_R6R3_REAL:SC70_6_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          1.55,
+          1.55
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "VBUS_5V",
+          "2": "GND",
+          "3": "WET_EN_R",
+          "4": "",
+          "5": "V5_POGO_R",
+          "6": "V5_POGO_R"
+        }
+      }
+    }
   }
 }
