@@ -59,7 +59,13 @@ def _via_sig(v: Any) -> Tuple[Any, ...]:
 
 
 def force_refill_zones_kicad9(pcb_path: Path, base_pcb_for_sidecars: Optional[Path] = None) -> Dict[str, Any]:
-    """Refill all zones natively using KiCad 9.0.9 ZONE_FILLER while preserving exact .kicad_pro/.kicad_dru."""
+    """Refill all zones natively using KiCad 9.0.9 ZONE_FILLER on an isolated copy (refuses formal protected paths)."""
+    _v3_dir = Path(__file__).resolve().parents[2] / "EDA-03" / "tools"
+    if str(_v3_dir) not in sys.path:
+        sys.path.insert(0, str(_v3_dir))
+    import halo_trust_core as _htc
+    if _htc.is_formal_protected_path(pcb_path):
+        raise PermissionError(f"DIRECT_FORMAL_PCB_WRITE_PROHIBITED: {pcb_path}")
     src_sc = base_pcb_for_sidecars or pcb_path
     sidecars = {}
     for suf in (".kicad_pro", ".kicad_dru"):
@@ -244,61 +250,74 @@ def audit_candidate_board(
     whitelist_nets: Optional[Set[str]] = None,
     export_fab: bool = True,
 ) -> Dict[str, Any]:
+    """Read-only T03 audit: stages `cand_pcb` into an isolated temp copy so input PCBs are NEVER mutated (V311-CLI-02)."""
+    import tempfile as _tf
     out_dir.mkdir(parents=True, exist_ok=True)
-    # 1. Force zone refill on candidate (preserving .kicad_pro/.kicad_dru)
-    refill_info = force_refill_zones_kicad9(cand_pcb, base_pcb)
+    with _tf.TemporaryDirectory(prefix="eda02_ro_audit_") as _td:
+        _stage_dir = Path(_td)
+        staged_cand = _stage_dir / cand_pcb.name
+        shutil.copy2(cand_pcb, staged_cand)
+        for _suf in (".kicad_pro", ".kicad_dru", ".kicad_sch"):
+            _src_sc = cand_pcb.with_suffix(_suf)
+            if not _src_sc.exists():
+                _src_sc = base_pcb.with_suffix(_suf)
+            if _src_sc.exists():
+                shutil.copy2(_src_sc, staged_cand.with_suffix(_suf))
+        # 1. Force zone refill ONLY on the isolated temporary copy (input `cand_pcb` bytes stay 100% immutable!)
+        refill_info = force_refill_zones_kicad9(staged_cand, base_pcb)
 
-    # 2. Native KiCad 9.0.9 DRC on base & candidate
-    drc_base_p = out_dir / "drc_base.json"
-    drc_cand_p = out_dir / "drc_cand.json"
-    subprocess.run(["kicad-cli", "pcb", "drc", "--severity-all", "--all-track-errors", "--format", "json", "--output", str(drc_base_p), str(base_pcb)], check=True, capture_output=True)
-    subprocess.run(["kicad-cli", "pcb", "drc", "--severity-all", "--all-track-errors", "--format", "json", "--output", str(drc_cand_p), str(cand_pcb)], check=True, capture_output=True)
+        # 2. Native KiCad 9.0.9 DRC on base & isolated staged candidate
+        drc_base_p = out_dir / "drc_base.json"
+        drc_cand_p = out_dir / "drc_cand.json"
+        subprocess.run(["kicad-cli", "pcb", "drc", "--severity-all", "--all-track-errors", "--format", "json", "--output", str(drc_base_p), str(base_pcb)], check=True, capture_output=True)
+        subprocess.run(["kicad-cli", "pcb", "drc", "--severity-all", "--all-track-errors", "--format", "json", "--output", str(drc_cand_p), str(staged_cand)], check=True, capture_output=True)
 
-    def summarize_drc(p: Path) -> Dict[str, Any]:
-        d = json.loads(p.read_text(encoding="utf-8"))
-        errs = [v for v in d.get("violations", []) if v.get("severity") == "error"]
-        warns = [v for v in d.get("violations", []) if v.get("severity") == "warning"]
-        shorts = [v for v in errs if "short" in v.get("type", "").lower()]
-        return {
-            "errors": len(errs),
-            "shorts": len(shorts),
-            "warnings": len(warns),
-            "unconnected": len(d.get("unconnected_items", [])),
-            "error_types": dict(Counter(v.get("type") for v in errs)),
-            "warning_types": dict(Counter(v.get("type") for v in warns)),
+        def summarize_drc(p: Path) -> Dict[str, Any]:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            errs = [v for v in d.get("violations", []) if v.get("severity") == "error"]
+            warns = [v for v in d.get("violations", []) if v.get("severity") == "warning"]
+            shorts = [v for v in errs if "short" in v.get("type", "").lower()]
+            return {
+                "errors": len(errs),
+                "shorts": len(shorts),
+                "warnings": len(warns),
+                "unconnected": len(d.get("unconnected_items", [])),
+                "error_types": dict(Counter(v.get("type") for v in errs)),
+                "warning_types": dict(Counter(v.get("type") for v in warns)),
+            }
+
+        d0 = summarize_drc(drc_base_p)
+        d1 = summarize_drc(drc_cand_p)
+
+        # 3. Locked-copper & rule immutability audit
+        lock_rep = check_locked_copper_integrity(base_pcb, staged_cand, whitelist_nets)
+
+        # 4. QA-01 independent anti-gaming diff
+        qa01 = run_qa01_diff(base_pcb, staged_cand, drc_base_p, drc_cand_p, out_dir / "qa01_diff.json")
+
+        # 5. Platform-neutral Gerber + Drill + IPC-D-356 physical audit
+        fab = export_and_audit_physical_fab(base_pcb, staged_cand, out_dir / "fab_audit") if export_fab else None
+
+        rep = {
+            "base_pcb": str(base_pcb),
+            "cand_pcb": str(cand_pcb),
+            "read_only_isolated_audit": True,
+            "zone_refill": refill_info,
+            "drc_base": d0,
+            "drc_cand": d1,
+            "delta": {
+                "unconnected_delta": d1["unconnected"] - d0["unconnected"],
+                "net_resolved": max(0, d0["unconnected"] - d1["unconnected"] - d1["shorts"]),
+                "new_drc_errors": max(0, d1["errors"] - d0["errors"]),
+                "new_drc_warnings": max(0, d1["warnings"] - d0["warnings"]),
+                "new_shorts": max(0, d1["shorts"] - d0["shorts"]),
+            },
+            "locked_copper_audit": lock_rep,
+            "qa01_diff": qa01,
+            "physical_fab_audit": fab,
         }
-
-    d0 = summarize_drc(drc_base_p)
-    d1 = summarize_drc(drc_cand_p)
-
-    # 3. Locked-copper & rule immutability audit
-    lock_rep = check_locked_copper_integrity(base_pcb, cand_pcb, whitelist_nets)
-
-    # 4. QA-01 independent anti-gaming diff
-    qa01 = run_qa01_diff(base_pcb, cand_pcb, drc_base_p, drc_cand_p, out_dir / "qa01_diff.json")
-
-    # 5. Platform-neutral Gerber + Drill + IPC-D-356 physical audit
-    fab = export_and_audit_physical_fab(base_pcb, cand_pcb, out_dir / "fab_audit") if export_fab else None
-
-    rep = {
-        "base_pcb": str(base_pcb),
-        "cand_pcb": str(cand_pcb),
-        "zone_refill": refill_info,
-        "drc_base": d0,
-        "drc_cand": d1,
-        "delta": {
-            "unconnected_delta": d1["unconnected"] - d0["unconnected"],
-            "net_resolved": max(0, d0["unconnected"] - d1["unconnected"] - d1["shorts"]),
-            "new_drc_errors": max(0, d1["errors"] - d0["errors"]),
-            "new_drc_warnings": max(0, d1["warnings"] - d0["warnings"]),
-            "new_shorts": max(0, d1["shorts"] - d0["shorts"]),
-        },
-        "locked_copper_audit": lock_rep,
-        "qa01_diff": qa01,
-        "physical_fab_audit": fab,
-    }
-    (out_dir / "t03_audit_report.json").write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
-    return rep
+        (out_dir / "t03_audit_report.json").write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
+        return rep
 
 
 def main() -> int:

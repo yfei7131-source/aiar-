@@ -1461,16 +1461,20 @@ def execute_region_routing(
     max_states: int = 45000,
     keepouts: Optional[List[KeepoutBox]] = None,
     kicad_cli: str = "kicad-cli",
+    stage_tx_ctx: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """
-    Full closed-loop local layout/escape/routing execution on `region`:
-      1. Load board and run baseline native DRC to identify exact unconnected ratlines & errors.
-      2. Optional surgical `hole_clearance` via relocation inside `region`.
-      3. Optional inner-layer GND copper pour (`ZONE_FILLER`) + stitching vias inside `region`.
-      4. Multi-pass 6-layer A* routing connecting disconnected islands strictly inside `region`
-         (reusing all existing copper, 0 deleted valid tracks).
-      5. Refill zones, save KiCad 9 native `.kicad_pcb`, verify native DRC & zero-regression.
+    Full closed-loop local layout/escape/routing execution on `region`.
+    V311-CLI-02 Lockdown (`v3.2.0`): requires a verified in-process `StageTransactionContext`
+    proving execution is strictly inside an isolated staging directory governed by `v3.2.0`.
     """
+    if stage_tx_ctx is None or not hasattr(stage_tx_ctx, "assert_path_in_stage"):
+        raise PermissionError(
+            "DIRECT_UNAUTHENTICATED_PCB_WRITE_PROHIBITED: `router_6l_hdi.execute_region_routing` "
+            "may only execute inside a verified HALO v3.2.0 isolated StageTransactionContext."
+        )
+    stage_tx_ctx.assert_path_in_stage(output_pcb)
+
     output_pcb.parent.mkdir(parents=True, exist_ok=True)
     # Snapshot exact original .kicad_pro and .kicad_dru bytes (pcbnew.SaveBoard rewrites .kicad_pro!)
     orig_sidecars: Dict[str, bytes] = {}

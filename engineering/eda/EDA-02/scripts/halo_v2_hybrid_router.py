@@ -371,7 +371,11 @@ def run_halo_v2_hybrid(
     fastroute_max_time_s: int = 90,
     run_second_pass_all_nets: bool = True,
 ) -> Dict[str, Any]:
-    workdir.mkdir(parents=True, exist_ok=True)
+    raise PermissionError(
+        "LEGACY_MUTATION_ENTRYPOINT_DISABLED: `halo_v2_hybrid_router.py` (EDA-02 legacy router) is permanently "
+        "disabled under HALO v3.2.0 (`V311-CLI-02`). Use `halo_v3_sipi_router.py` or `halo_patch_engine_v3.py` "
+        "with Ed25519-signed target manifest, authorization grant, and trusted baseline."
+    )
     pro_bytes = input_pcb.with_suffix(".kicad_pro").read_bytes()
     dru_bytes = input_pcb.with_suffix(".kicad_dru").read_bytes()
     sch_src = input_pcb.with_suffix(".kicad_sch")
@@ -582,16 +586,17 @@ def run_halo_v2_hybrid(
 
 
 def main():
-    ap = argparse.ArgumentParser(description="HALO EDA Executor v2 (Hybrid Upgraded) 6L HDI Router")
-    ap.add_argument("--board-key", choices=["PCB1", "PCB2"], required=True)
-    ap.add_argument("--input", type=pathlib.Path, required=True)
-    ap.add_argument("--output", type=pathlib.Path, required=True)
-    ap.add_argument("--workdir", type=pathlib.Path, required=True)
-    ap.add_argument("--fastroute-time", type=int, default=90)
-    args = ap.parse_args()
-    rep = run_halo_v2_hybrid(args.board_key, args.input, args.output, args.workdir, args.fastroute_time)
-    (args.workdir / f"{args.board_key}_halo_v2_report.json").write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(json.dumps(rep, indent=2, ensure_ascii=False))
+    print(json.dumps({
+        "status": "FAIL",
+        "exit_code": 1,
+        "engine_version": "3.2.0",
+        "failure_code": "LEGACY_MUTATION_ENTRYPOINT_DISABLED",
+        "detail": (
+            "Legacy EDA-02 CLI `halo_v2_hybrid_router.py` is disabled under V311-CLI-02. "
+            "Use `halo_v3_sipi_router.py` or `halo_patch_engine_v3.py` v3.2.0."
+        ),
+    }, indent=2))
+    raise SystemExit(1)
 
 
 if __name__ == "__main__":

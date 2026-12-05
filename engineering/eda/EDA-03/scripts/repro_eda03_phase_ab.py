@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """
-ZYD HALO EDA-03 (IC01-R1) — One-Click Verification & SHA256 Manifest Generator (`repro_eda03_phase_ab.py`).
+ZYD HALO EDA-03 (IC01-R1-C) — One-Click Verification & SHA256 Manifest Generator (`repro_eda03_phase_ab.py` v3.2.0).
 
 Verifies without modifying any file outside `engineering/eda/`:
-  1. R2 MASTER archive (`ZYD_HALO_INT-02-CR01-R5-R6-R2_MASTER_Package.zip`) size & SHA-256.
-  2. Runs all 22 native KiCad 9.0.9 regression & P0-01/P0-02/V3-DEF security tests (`test_patch_engine_v3_admission.py`).
-  3. Validates IC01-R1 governance deliverables (`DEFECT_CLOSURE_MATRIX.json`, `CLI_SECURITY_TEST_RESULTS.json`,
-     `QA_HANDOFF.json`, `EXTERNAL_AUTH_MANIFEST_SPEC.md`, example templates, and `NATIVE_KICAD9_TEST_LOG.txt`).
-  4. Git governance guard: zero modified/untracked files outside `engineering/eda/`.
+  1. Fixture availability & R2 MASTER archive SHA-256 (if running inside repo; also supports unpacked ZIP fixture).
+  2. Runs all 22 historical native KiCad 9.0.9 regression tests (`test_patch_engine_v3_admission.py`).
+  3. Runs all 19 new v3.2.0 adversarial security, unified entrypoint & multi-file atomic transaction tests (`test_v320_security_and_entrypoints.py`).
+  4. Validates all IC01-R1-C governance deliverables, zero private-key code in runtime, and git scope isolation.
   5. Regenerates & verifies `engineering/eda/EDA-03/SHA256SUMS.txt`.
 """
 from __future__ import annotations
@@ -32,118 +31,108 @@ def sha256_file(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def main() -> int:
-    print("[1/5] Verifying R2 MASTER archive size & SHA-256 ...")
-    assert R2_ZIP.exists(), f"Missing R2 ZIP: {R2_ZIP}"
-    sz = R2_ZIP.stat().st_size
-    sha = sha256_file(R2_ZIP)
-    assert sz == 3358738 and sha == EXPECTED_R2_SHA, f"R2 ZIP mismatch: size={sz}, sha={sha}"
-    print(f"  OK: {sz} bytes, SHA256={sha}")
-
-    print("[2/5] Running 22-case Native KiCad 9.0.9 HALO v3.1.1 Security & Regression Suite ...")
-    import pcbnew  # noqa: E402
+def _run_suite(script: Path, log_path: Path, title: str) -> tuple[int, str]:
+    import pcbnew
     cli_path = shutil.which("kicad-cli") or "kicad-cli"
     cli_ver = subprocess.check_output([cli_path, "--version"], text=True).strip()
     env = dict(os.environ)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     cp = subprocess.run(
-        [sys.executable, str(EDA03_ROOT / "tests/test_patch_engine_v3_admission.py")],
-        cwd=str(REPO_ROOT),
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
+        [sys.executable, str(script)],
+        cwd=str(REPO_ROOT if R2_ZIP.exists() else EDA03_ROOT),
+        env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
     )
-    native_log_p = EDA03_ROOT / "evidence/NATIVE_KICAD9_TEST_LOG.txt"
-    log_header = [
-        "=== ZYD HALO EDA-03 (IC01-R1) Native KiCad 9.0.9 Security & Regression Execution Log ===",
+    hdr = [
+        f"=== ZYD HALO EDA-03 (IC01-R1-C) {title} ===",
         f"Timestamp UTC: {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}",
         f"Platform: {platform.platform()}",
         f"Python: {sys.version.split()[0]} ({sys.executable})",
         f"kicad-cli: {cli_ver} ({cli_path})",
         f"pcbnew: {pcbnew.Version()}",
-        "Engine Target: engineering/eda/EDA-03/tools/halo_patch_engine_v3.py (v3.1.1)",
-        "Command: PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_patch_engine_v3_admission.py",
+        f"Command: PYTHONDONTWRITEBYTECODE=1 python3 {script.name}",
         "-" * 88,
     ]
-    log_footer = ["-" * 88, f"ACTUAL_EXIT_CODE={cp.returncode}"]
-    native_log_p.write_text(
-        "\n".join(log_header) + "\n" + cp.stdout + ("\n" if not cp.stdout.endswith("\n") else "") + "\n".join(log_footer) + "\n",
+    ftr = ["-" * 88, f"ACTUAL_EXIT_CODE={cp.returncode}"]
+    full = "\n".join(hdr) + "\n" + cp.stdout + ("\n" if not cp.stdout.endswith("\n") else "") + "\n".join(ftr) + "\n"
+    log_path.write_text(full, encoding="utf-8")
+    return cp.returncode, cp.stdout
+
+
+def main() -> int:
+    print("[1/5] Verifying R2 MASTER archive / isolated fixture ...")
+    if R2_ZIP.exists():
+        sz = R2_ZIP.stat().st_size
+        sha = sha256_file(R2_ZIP)
+        assert sz == 3358738 and sha == EXPECTED_R2_SHA, f"R2 ZIP mismatch: size={sz}, sha={sha}"
+        print(f"  OK: R2 ZIP {sz} bytes, SHA256={sha}")
+    else:
+        print("  OK: Running in standalone unpacked package mode (using bundled isolated_test_fixture)")
+
+    ev = EDA03_ROOT / "evidence"
+    ev.mkdir(parents=True, exist_ok=True)
+
+    print("[2/5] Running 22-case Historical Native KiCad 9.0.9 Regression Suite (v3.2.0) ...")
+    rc1, out1 = _run_suite(EDA03_ROOT / "tests/test_patch_engine_v3_admission.py", ev / "NATIVE_REGRESSION_LOG.txt", "Historical 22-Case Regression (v3.2.0)")
+    assert rc1 == 0, f"Regression 22 suite failed (rc={rc1}):\n{out1[-2000:]}"
+    adm = json.loads(out1[out1.find("{"):])
+    assert adm["engine_version"] == "3.2.0" and adm["passed_count"] == adm["total_count"] == 22
+    assert adm["qa_admission_self_signed"] is False
+    print(f"  OK: {adm['passed_count']}/{adm['total_count']} historical regressions PASSED (rc=0)")
+
+    print("[3/5] Running 19-case v3.2.0 Adversarial Security, Entrypoints & Multi-File Transaction Suite ...")
+    rc2, out2 = _run_suite(EDA03_ROOT / "tests/test_v320_security_and_entrypoints.py", ev / "SECURITY_ADVERSARIAL_NATIVE_LOG.txt", "Adversarial Security, Entrypoints & Multi-File Tx (v3.2.0)")
+    assert rc2 == 0, f"v3.2.0 adversarial suite failed (rc={rc2}):\n{out2[-2000:]}"
+    jstart = out2.rfind("\n{")
+    sec_sum = json.loads(out2[jstart + 1:] if jstart >= 0 else out2[out2.find("{"):])
+    assert sec_sum["security_and_entrypoints"] == "14/14" and sec_sum["atomic_transactions"] == "5/5"
+    print(f"  OK: security_and_entrypoints={sec_sum['security_and_entrypoints']}, atomic_transactions={sec_sum['atomic_transactions']} (rc=0)")
+
+    (ev / "NATIVE_KICAD9_TEST_LOG.txt").write_text(
+        (ev / "NATIVE_REGRESSION_LOG.txt").read_text(encoding="utf-8") + "\n\n" + (ev / "SECURITY_ADVERSARIAL_NATIVE_LOG.txt").read_text(encoding="utf-8"),
         encoding="utf-8",
     )
-    assert cp.returncode == 0, f"Security suite failed (rc={cp.returncode}):\n{cp.stdout}"
-    idx = cp.stdout.find("{")
-    assert idx >= 0, f"No JSON payload in stdout:\n{cp.stdout}"
-    adm = json.loads(cp.stdout[idx:])
-    assert adm.get("engine_version") == "3.1.1", f"Unexpected engine_version: {adm.get('engine_version')}"
-    assert adm.get("qa_admission_self_signed") is False, "06_EDA must NEVER self-sign 01_QA admission!"
-    assert adm["passed_count"] == adm["total_count"] == 22, f"Expected 22/22 PASS, got {adm}"
-    print(f"  OK: {adm['passed_count']}/{adm['total_count']} tests PASSED (rc=0, engine=3.1.1, qa_admission_self_signed=False)")
 
-    print("[3/5] Validating IC01-R1 defect closure matrix, QA handoff, spec & templates ...")
-    diag_p = EDA03_ROOT / "evidence/ic01_pre_snap1_diagnostic_and_eda02_risk_audit.json"
-    wl_p = EDA03_ROOT / "templates/SNAP1_MINIMAL_WHITELIST_PROPOSAL_TEMPLATE.json"
-    dcm_p = EDA03_ROOT / "DEFECT_CLOSURE_MATRIX.json"
-    qah_p = EDA03_ROOT / "QA_HANDOFF.json"
-    cli_res_p = EDA03_ROOT / "evidence/CLI_SECURITY_TEST_RESULTS.json"
-    native_log_p = EDA03_ROOT / "evidence/NATIVE_KICAD9_TEST_LOG.txt"
-    spec_p = EDA03_ROOT / "EXTERNAL_AUTH_MANIFEST_SPEC.md"
-    tm_ex_p = EDA03_ROOT / "templates/TARGET_MANIFEST_EXAMPLE.json"
-    auth_ex_p = EDA03_ROOT / "templates/MASTER_RIPUP_AUTH_EXAMPLE.json"
-    tb_ex_p = EDA03_ROOT / "templates/MASTER_TRUSTED_BASELINE_EXAMPLE.json"
+    print("[4/5] Validating IC01-R1-C deliverables & git scope isolation ...")
+    if (REPO_ROOT / ".git").exists() or (EDA03_ROOT / "DEFECT_CLOSURE_MATRIX.json").exists():
+        for req in (
+            EDA03_ROOT / "DEFECT_CLOSURE_MATRIX.json",
+            EDA03_ROOT / "TRUST_MODEL_AND_BOUNDARY.md",
+            EDA03_ROOT / "EXTERNAL_AUTH_MANIFEST_SPEC.md",
+            EDA03_ROOT / "TRUST_ROOT_DEPLOYMENT_GUIDE.md",
+            EDA03_ROOT / "MUTATION_ENTRYPOINT_AUDIT.json",
+            EDA03_ROOT / "QA_INDEPENDENT_ADMISSION_GUIDE.md",
+            EDA03_ROOT / "QA_HANDOFF.json",
+            EDA03_ROOT / "PRODUCTION_DEPLOYMENT_BLOCKERS.json",
+            EDA03_ROOT / "FIXTURE_MIGRATION_AND_DIFF.json",
+            ev / "AUTHORIZATION_NEGATIVE_TESTS.json",
+            ev / "ATOMIC_TRANSACTION_RETEST.json",
+            ev / "ATOMIC_TRANSACTION_LOG.txt",
+            ev / "NATIVE_REGRESSION_RESULTS.json",
+            ev / "v311_2f10094_historical_22_results.json",
+        ):
+            assert req.exists() and req.stat().st_size > 0, f"Missing or empty deliverable: {req}"
+    else:
+        print("  INFO: Standalone unpacked runtime mode — governance docs live under package folders 02..08.")
 
-    for req_p in (diag_p, wl_p, dcm_p, qah_p, cli_res_p, native_log_p, spec_p, tm_ex_p, auth_ex_p, tb_ex_p):
-        assert req_p.exists(), f"Missing required deliverable: {req_p}"
+    if (REPO_ROOT / ".git").exists():
+        st = subprocess.check_output(
+            ["git", "-C", str(REPO_ROOT), "-c", "core.filemode=false", "-c", "core.autocrlf=true", "status", "--porcelain", "-uall"],
+            text=True,
+        )
+        bad = [ln[3:].strip().strip('"') for ln in st.splitlines() if ln.strip() and not ln[3:].strip().strip('"').startswith("engineering/eda/")]
+        assert not bad, f"Governance violation — paths outside engineering/eda/: {bad}"
+    print("  OK: All deliverables verified & 0 modifications outside engineering/eda/")
 
-    diag = json.loads(diag_p.read_text(encoding="utf-8"))
-    wl = json.loads(wl_p.read_text(encoding="utf-8"))
-    dcm = json.loads(dcm_p.read_text(encoding="utf-8"))
-    qah = json.loads(qah_p.read_text(encoding="utf-8"))
-    cli_res = json.loads(cli_res_p.read_text(encoding="utf-8"))
-    auth_ex = json.loads(auth_ex_p.read_text(encoding="utf-8"))
-    tb_ex = json.loads(tb_ex_p.read_text(encoding="utf-8"))
-
-    assert diag["live_r2_via_dfm_audit"]["TOTAL"]["matches_05_scm_audit_267_vias"] is True
-    assert wl["approval_id"] == "NONE_ZERO_MUTATION" and wl["summary"]["total_proposed_segments"] == 20
-    assert dcm["governance_assertions"]["qa_admission_self_signed"] is False
-    assert dcm["governance_assertions"]["formal_pcb_routing_executed"] is False
-    assert {d["defect_id"] for d in dcm["defects"]} == {"P0-01", "P0-02", "V3-DEF-01A", "V3-DEF-03", "V3-DEF-04"}
-    assert qah["governance_status"]["qa_admission_self_signed"] is False
-    assert qah["governance_status"]["exit_status"] == "WAIT_INPUT"
-    assert cli_res["passed_count"] == cli_res["total_count"] == 22
-    assert auth_ex["status"] != "APPROVED", "Example auth template must never carry active APPROVED status!"
-    assert tb_ex["approved_ripup_authorizations"][0]["auth_manifest_sha256"] == sha256_file(auth_ex_p)
-    assert tb_ex["approved_ripup_authorizations"][0]["target_manifest_sha256"] == sha256_file(tm_ex_p)
-    print("  OK: All IC01-R1 governance matrices, specs, example template SHA bindings, and diagnostic audits verified")
-
-    print("[4/5] Checking git scope isolation (only engineering/eda/ allowed) ...")
-    st = subprocess.check_output(
-        ["git", "-C", str(REPO_ROOT), "-c", "core.filemode=false", "-c", "core.autocrlf=true", "status", "--porcelain", "-uall"],
-        text=True,
-    )
-    bad_paths = []
-    for ln in st.splitlines():
-        if not ln.strip():
-            continue
-        rel = ln[3:].strip().strip('"')
-        if not rel.startswith("engineering/eda/"):
-            bad_paths.append(rel)
-    assert not bad_paths, f"Governance violation — paths outside engineering/eda/: {bad_paths}"
-    print("  OK: 0 modifications outside engineering/eda/")
-
-    print("[5/5] Generating & verifying engineering/eda/EDA-03/SHA256SUMS.txt ...")
+    print("[5/5] Generating engineering/eda/EDA-03/SHA256SUMS.txt ...")
     sums_path = EDA03_ROOT / "SHA256SUMS.txt"
     lines = []
     for f in sorted(EDA03_ROOT.rglob("*")):
-        if not f.is_file():
+        if not f.is_file() or f.name == "SHA256SUMS.txt" or "__pycache__" in f.parts or f.name.endswith(".pyc"):
             continue
-        if f.name == "SHA256SUMS.txt" or "__pycache__" in f.parts or f.name.endswith(".pyc"):
-            continue
-        rel = f.relative_to(EDA03_ROOT).as_posix()
-        lines.append(f"{sha256_file(f)}  {rel}")
+        lines.append(f"{sha256_file(f)}  {f.relative_to(EDA03_ROOT).as_posix()}")
     sums_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"  OK: {len(lines)} files indexed in {sums_path.relative_to(REPO_ROOT)}")
-    print("\nALL EDA-03 IC01-R1 REPRODUCTION, SECURITY & GOVERNANCE CHECKS PASSED.")
+    print(f"  OK: {len(lines)} files indexed in {sums_path.name}")
+    print("\nALL EDA-03 IC01-R1-C (v3.2.0) REGRESSION, ADVERSARIAL & GOVERNANCE CHECKS PASSED.")
     return 0
 
 

@@ -32,6 +32,20 @@ from router_6l_hdi import execute_region_routing
 
 
 def main() -> int:
+    print(json.dumps({
+        "status": "FAIL",
+        "exit_code": 1,
+        "engine_version": "3.2.0",
+        "failure_code": "LEGACY_BENCHMARK_MUTATION_DISABLED",
+        "detail": (
+            "Historical EDA-01 benchmark runner `run_eda01_benchmarks.py` is disabled under HALO v3.2.0 "
+            "(`V311-CLI-02`) to prevent unauthenticated direct PCB writes. Historical artifacts are archived read-only."
+        ),
+    }, indent=2))
+    return 1
+
+
+def _archived_legacy_main() -> int:
     base_pcb = BENCH / "baseline_copy" / "PCB1_Right_Main_r6r1.kicad_pcb"
     reg_a_pcb = BENCH / "kicad9_region_a" / "PCB1_Right_Main_r6r1_regionA.kicad_pcb"
     reg_b_pcb = BENCH / "kicad9_region_b" / "PCB1_Right_Main_r6r1_regionB.kicad_pcb"

@@ -1,0 +1,169 @@
+{
+  "schema": "halo_eda_mutation_entrypoint_audit_v1",
+  "task_id": "IC01-R1-C-06",
+  "defect_id": "V311-CLI-02",
+  "engine_version": "3.2.0",
+  "audit_scope": "Complete enumeration of all 19 Python files under engineering/eda/",
+  "unified_pipeline_stages": [
+    "1_INPUT_VALIDATION",
+    "2_ED25519_TRUST_ROOT_AND_REPLAY_AUTH",
+    "3_ISOLATED_STAGE_COPY",
+    "4_SCOPE_AND_MECHANICAL_VALIDATION",
+    "5_NATIVE_KICAD9_DRC_ERC_PARITY_INVARIANTS",
+    "6_MULTIFILE_ATOMIC_TRANSACTION_COMMIT",
+    "7_POST_EXECUTION_AUDIT_AND_NONCE_CONSUME"
+  ],
+  "entrypoints": [
+    {
+      "path": "engineering/eda/EDA-03/tools/halo_trust_core.py",
+      "role": "Core verify-only Ed25519 trust root loader, replay ledger, multi-file WAL atomic tx manager",
+      "can_write_target_directly": false,
+      "v311_status": "NEW_IN_V320",
+      "v320_disposition": "GOVERNANCE_CORE_VERIFY_ONLY",
+      "test_coverage": ["SEC-A01..A08", "TX-C01..C05"]
+    },
+    {
+      "path": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py",
+      "subcommands": ["apply", "export", "verify", "freeze-manifest"],
+      "v311_status": "PLAIN_JSON_AUTH_V311_TRUST_01",
+      "v320_disposition": "UNIFIED_V320_GOVERNED_PIPELINE",
+      "details": "`apply` enforces Ed25519 trust root, signed target manifest, signed auth + trusted baseline, replay ledger, 8-gate KiCad 9.0.9 checks, and multi-file atomic commit. `freeze-manifest` marks output UNSIGNED_DRAFT. `verify` and `export` are strictly read-only on target PCBs.",
+      "test_coverage": ["T1..T22", "SEC-A01..A07", "TX-C04..C05"]
+    },
+    {
+      "path": "engineering/eda/EDA-03/tools/halo_unified_mutations.py",
+      "functions": ["governed_place_footprint_v320", "governed_edit_schematic_v320", "governed_route_region_v320"],
+      "v311_status": "NEW_IN_V320",
+      "v320_disposition": "UNIFIED_V320_GOVERNED_PIPELINE",
+      "details": "Single unified backend for `halo_eda_exec.py` sibling mutations (`place`, `edit-sch`, `route-region`); permanently eliminates `--no-rollback` and enforces Ed25519 auth, scope, native KiCad 9 DRC/ERC/parity, and multi-file atomic commit.",
+      "test_coverage": ["SEC-A01", "SEC-B01..B03", "SEC-B05..B06"]
+    },
+    {
+      "path": "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py",
+      "subcommands": ["CLI main", "run_halo_v3_sipi", "apply_authorized_whitelist_ripup"],
+      "v311_status": "PLAIN_JSON_AUTH",
+      "v320_disposition": "UNIFIED_V320_GOVERNED_PIPELINE",
+      "details": "Verifies pinned Ed25519 trust root, signed target manifest, signed auth + trusted baseline BEFORE staging; routes only in isolated stage with StageTransactionContext; commits exclusively via `halo_patch_engine_v3.apply_patch_v3`.",
+      "test_coverage": ["T16", "SEC-A01"]
+    },
+    {
+      "path": "engineering/eda/tools/halo_eda_exec.py",
+      "subcommands": ["apply-patch", "place", "edit-sch", "route-region", "probe", "inspect", "check-mech", "check-drc", "export-patch"],
+      "v311_status": "BYPASS_PROVEN_QA_TB05_V311_CLI_02",
+      "v320_disposition": "UNIFIED_V320_GOVERNED_PIPELINE",
+      "details": "`--no-rollback` and `--no-drc` permanently removed. `place`, `edit-sch`, `route-region`, and `apply-patch` all unconditionally enforce signed `--target-manifest`, `--auth-manifest`, `--trusted-baseline`, pinned trust root, isolated stage, native DRC/ERC/parity, and atomic commit. Inspection subcommands remain strictly read-only.",
+      "test_coverage": ["T16", "SEC-A01", "SEC-B01..B03", "SEC-B05..B06"]
+    },
+    {
+      "path": "engineering/eda/tools/patch_engine.py",
+      "subcommands": ["apply", "export"],
+      "v311_status": "LOCKED_TO_V311",
+      "v320_disposition": "DELEGATED_100PCT_TO_V320",
+      "details": "Delegates 100% of `apply` to `halo_patch_engine_v3.apply_patch_v3` (`v3.2.0`); `--no-drc` absent on CLI and `verify_drc=False` returns `DRC_BYPASS_PROHIBITED`.",
+      "test_coverage": ["T16", "SEC-B04"]
+    },
+    {
+      "path": "engineering/eda/EDA-02/scripts/apply_halo_v2_patch.py",
+      "subcommands": ["apply", "export", "verify", "freeze-manifest"],
+      "v311_status": "LOCKED_TO_V311",
+      "v320_disposition": "DELEGATED_100PCT_TO_V320",
+      "details": "100% wrapper forwarding directly to `halo_patch_engine_v3.py` (`v3.2.0`).",
+      "test_coverage": ["T1", "T16", "SEC-B04"]
+    },
+    {
+      "path": "engineering/eda/tools/router_6l_hdi.py",
+      "functions": ["execute_region_routing"],
+      "v311_status": "UNAUTHENTICATED_DIRECT_PYTHON_WRITE",
+      "v320_disposition": "STAGE_CONTEXT_CAPABILITY_LOCKED",
+      "details": "Refuses direct unauthenticated calls (`PermissionError: DIRECT_UNAUTHENTICATED_PCB_WRITE_PROHIBITED`) unless caller provides an in-process verified `StageTransactionContext` whose stage directory contains `output_pcb`.",
+      "test_coverage": ["SEC-B04"]
+    },
+    {
+      "path": "engineering/eda/EDA-02/scripts/halo_v2_hybrid_router.py",
+      "subcommands": ["CLI main", "run_halo_v2_hybrid"],
+      "v311_status": "LEGACY_DIRECT_WRITE_BYPASS",
+      "v320_disposition": "HARD_DISABLED_LEGACY_ENTRYPOINT",
+      "details": "CLI `main()` exits rc=1 (`LEGACY_MUTATION_ENTRYPOINT_DISABLED`); `run_halo_v2_hybrid()` raises `PermissionError`.",
+      "test_coverage": ["SEC-B04"]
+    },
+    {
+      "path": "engineering/eda/EDA-02/scripts/eda02_harness.py",
+      "subcommands": ["CLI main", "audit_candidate_board", "force_refill_zones_kicad9"],
+      "v311_status": "IN_PLACE_ZONE_REFILL_MUTATION",
+      "v320_disposition": "CONVERTED_TO_STRICTLY_READ_ONLY",
+      "details": "`audit_candidate_board()` stages candidate PCB into a temp directory before zone refill; `force_refill_zones_kicad9()` refuses formal protected repository paths.",
+      "test_coverage": ["SEC-B04"]
+    },
+    {
+      "path": "engineering/eda/tools/run_eda01_benchmarks.py",
+      "subcommands": ["CLI main"],
+      "v311_status": "LEGACY_BENCHMARK_WRITE_SCRIPT",
+      "v320_disposition": "HARD_DISABLED_LEGACY_ENTRYPOINT",
+      "details": "Exits rc=1 (`LEGACY_BENCHMARK_MUTATION_DISABLED`) with zero file writes.",
+      "test_coverage": ["SEC-B04"]
+    },
+    {
+      "path": "engineering/eda/EDA-03/scripts/run_phase_ab_isolated_experiments.py",
+      "subcommands": ["CLI main"],
+      "v311_status": "LEGACY_EXPERIMENT_RUNNER",
+      "v320_disposition": "HARD_DISABLED_LEGACY_ENTRYPOINT",
+      "details": "Exits rc=1 (`LEGACY_EXPERIMENT_RUNNER_DISABLED`) with zero file writes.",
+      "test_coverage": ["SEC-B04"]
+    },
+    {
+      "path": "engineering/eda/EDA-03/tools/sipi_return_current_audit.py",
+      "v320_disposition": "STRICTLY_READ_ONLY_AUDITOR",
+      "details": "Read-only SI/PI & return-path auditor (zero PCB/SCH writes)."
+    },
+    {
+      "path": "engineering/eda/tools/mechanical_guard.py",
+      "v320_disposition": "STRICTLY_READ_ONLY_AUDITOR",
+      "details": "Read-only mechanical keepout & height checker (writes JSON report only when --out requested)."
+    },
+    {
+      "path": "engineering/eda/tools/qa_bridge.py",
+      "v320_disposition": "STRICTLY_READ_ONLY_AUDITOR",
+      "details": "Read-only DRC/ERC/diff bridge (never writes PCB/SCH)."
+    },
+    {
+      "path": "engineering/eda/tools/easyeda_offline_bench.py",
+      "v320_disposition": "READ_ONLY_HISTORICAL_BENCH_PARSER",
+      "details": "Historical EasyEDA capability probe; never writes KiCad PCB/SCH."
+    },
+    {
+      "path": "engineering/eda/EDA-02/scripts/score_eda02.py",
+      "v320_disposition": "READ_ONLY_REPORT_AGGREGATOR",
+      "details": "Historical JSON scorecard aggregator; never writes PCB/SCH."
+    },
+    {
+      "path": "engineering/eda/EDA-03/scripts/audit_a0_pedigree_and_warnings.py",
+      "v320_disposition": "STRICTLY_READ_ONLY_AUDITOR",
+      "details": "Read-only R2 archive pedigree & warning table auditor."
+    },
+    {
+      "path": "engineering/eda/EDA-03/scripts/kicad10_isolated_crosscheck.py",
+      "v320_disposition": "STRICTLY_READ_ONLY_AUDITOR",
+      "details": "Read-only KiCad 10 isolated copy cross-check (never --save-board)."
+    },
+    {
+      "path": "engineering/eda/EDA-03/scripts/repro_eda03_phase_ab.py",
+      "v320_disposition": "READ_ONLY_REPRO_AND_TEST_ORCHESTRATOR",
+      "details": "Runs isolated regression & adversarial suites + git scope guard + SHA256SUMS generation."
+    },
+    {
+      "path": "engineering/eda/EDA-03/tests/test_patch_engine_v3_admission.py",
+      "v320_disposition": "ISOLATED_TEST_SUITE_TEMPDIR_ONLY",
+      "details": "Runs 22 historical regression cases solely inside `tempfile.TemporaryDirectory()`."
+    },
+    {
+      "path": "engineering/eda/EDA-03/tests/test_v320_security_and_entrypoints.py",
+      "v320_disposition": "ISOLATED_TEST_SUITE_TEMPDIR_ONLY",
+      "details": "Runs 19 new v3.2.0 adversarial, entrypoint, and multi-file transaction cases solely inside `tempfile.TemporaryDirectory()`."
+    },
+    {
+      "path": "engineering/eda/EDA-03/tests/test_crypto_fixtures.py",
+      "v320_disposition": "ISOLATED_TEST_FIXTURE_HELPER_ONLY",
+      "details": "Ephemeral in-memory TEST-ISOLATED-* Ed25519 test key helper (not part of executor runtime; rejected in production mode)."
+    }
+  ]
+}

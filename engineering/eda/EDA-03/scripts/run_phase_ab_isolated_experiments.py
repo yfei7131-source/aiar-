@@ -37,6 +37,20 @@ import sipi_return_current_audit as sipi  # noqa: E402
 
 
 def main() -> int:
+    print(json.dumps({
+        "status": "FAIL",
+        "exit_code": 1,
+        "engine_version": "3.2.0",
+        "failure_code": "LEGACY_EXPERIMENT_RUNNER_DISABLED",
+        "detail": (
+            "Historical Phase A/B experiment runner `run_phase_ab_isolated_experiments.py` is disabled under "
+            "HALO v3.2.0 (`V311-CLI-02`). Use governed `halo_patch_engine_v3.py` / `halo_v3_sipi_router.py` v3.2.0."
+        ),
+    }, indent=2))
+    return 1
+
+
+def _archived_phase_ab_main() -> int:
     snap0_dir = EDA03_ROOT / "candidates_snap0_historical_migration"
     exp_dir = EDA03_ROOT / "isolated_experiments"
     evid_dir = EDA03_ROOT / "evidence"

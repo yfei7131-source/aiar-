@@ -1,6 +1,6 @@
 {
-  "schema": "halo_eda_qa_handoff_v1",
-  "task_id": "IC01-R1-06-EDA",
+  "schema": "halo_eda_qa_handoff_v2",
+  "task_id": "IC01-R1-C-06",
   "from_window": "06_EDA",
   "to_window": "01_QA",
   "cc_windows": [
@@ -12,95 +12,168 @@
   "pr_number": 13,
   "pr_url": "https://github.com/yfei7131-source/aiar-/pull/13",
   "reference_anchors": {
-    "central_main_commit": "72420069cd2ab8ac27e9b2ac2e45d0053932aa71",
-    "eda_previous_head": "6f13e44cc94765f04e1b8fa7be0f8ee1ddecb02e",
-    "qa_previous_audit_commit": "23f32b1906c1cc6852b3aa209dce26c4e537d36b"
+    "central_main_commit": "a31048136ead71a37c71d03144a5169e0b8bf92b",
+    "eda_previous_v311_head": "2f10094287a22597fafaa8f1b5ff03bcb714f80b",
+    "qa_empirical_retest_commit": "4bd8abcdc814e5bc62783452b7a6b22d495df809",
+    "master_readonly_reference_commit": "ab28e60cec9fb773c69b2308f06a00530b010cae"
   },
   "governance_status": {
-    "candidate_version": "3.1.1",
+    "candidate_version": "3.2.0",
+    "code_remediation_verdict": "PASS_V311_TRUST_01_AND_V311_CLI_02_CLOSED_IN_CODE",
+    "production_trust_root_status": "BLOCKED",
+    "production_trust_root_path": "/etc/zyd-halo/trust_root/master_trust_root.json",
     "qa_admission_self_signed": false,
+    "isolated_test_equals_production_admission": false,
     "requires_independent_01_qa_signoff": true,
     "formal_pcb_routing_executed": false,
-    "exit_status": "WAIT_INPUT",
-    "blocking_inputs_required_before_formal_routing": [
+    "exit_status": "WAIT_INPUT_AND_PRODUCTION_TRUST_ROOT_BLOCKED",
+    "blocking_conditions_for_formal_production_use": [
+      {
+        "owner": "SYSTEM_ADMIN_AND_00_MASTER_AND_01_QA",
+        "condition": "Deploy real offline-generated 00_MASTER Ed25519 public key trust root (`halo_trust_root_v2`, `PRODUCTION_MASTER_TRUST_ROOT`, `DEPLOYED`) to root-owned `0444` `/etc/zyd-halo/trust_root/master_trust_root.json` and provision `/var/lib/zyd-halo/`.",
+        "detail_file": "engineering/eda/EDA-03/PRODUCTION_DEPLOYMENT_BLOCKERS.json"
+      },
       {
         "owner": "01_QA",
-        "required_artifact": "QA_ADMISSION.json (`overall_status: PASS` against HALO EDA Executor v3.1.1 on branch agent/eda-03)",
-        "reason": "06_EDA does not self-sign safety admission; independent 01_QA re-verification of P0-01, P0-02, V3-DEF-01A, V3-DEF-03, and V3-DEF-04 is mandatory."
+        "condition": "Independently re-verify HALO EDA Executor v3.2.0 (`V311-TRUST-01`, `V311-CLI-02`, `TB-01`/`TB-02`/`TB-05` retests, multi-file rollback, and 22 historical regressions) and issue `engineering/qa/QA_ADMISSION.json` (`overall_status: PASS`).",
+        "detail_file": "engineering/eda/EDA-03/QA_INDEPENDENT_ADMISSION_GUIDE.md"
       },
       {
         "owner": "00_MASTER",
-        "required_artifact": "Signed SNAP-1 formal hardware release + `BASELINE_LOCK.json` + signed `halo_target_manifest_v1` (+ optional `halo_master_ripup_authorization_v1` & `halo_master_trusted_baseline_v1` if any minimal rip-up is approved)",
-        "reason": "Formal PCB routing is strictly prohibited before real SNAP-1 publication and QA admission PASS."
+        "condition": "Publish real SNAP-1 hardware release with Ed25519-signed `halo_target_manifest_v1` (+ optional signed `halo_master_authorization_v2` & `halo_master_trusted_baseline_v2`)."
       }
     ]
   },
   "candidate_source_artifacts": [
     {
+      "path": "engineering/eda/EDA-03/tools/halo_trust_core.py",
+      "role": "Verify-only Ed25519 trust root core, domain-separated signature verifier, persistent replay ledger, and write-ahead multi-file atomic transaction manager (v3.2.0)",
+      "sha256": "86613db50fc4ef1bc4c4c1e76a1b9f75ce08c3f520a91c8e72c62ee944591804"
+    },
+    {
       "path": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py",
-      "role": "Primary hardened atomic patch engine v3.1.1 (P0-01/P0-02/V3-DEF-01A/03/04 closure)",
-      "sha256": "dca2ee7e88d95b6d3c470cb2eac00b4c876886ed13a89639472b14bcf972181e"
+      "role": "Primary hardened atomic patch engine v3.2.0 wired 100% to halo_trust_core (zero unsigned legacy fallback)",
+      "sha256": "b62d5b28b64ac17792cae030e76bf51320dc5b4ea283857dc1bb0186969063aa"
+    },
+    {
+      "path": "engineering/eda/EDA-03/tools/halo_unified_mutations.py",
+      "role": "Unified 7-stage governed mutation pipeline for place, edit-sch (ERC + schematic parity + native KiCad 9 netlist topology), and route-region",
+      "sha256": "b94b9aae769168788d1f02eb283f74c05ca0d9cc738c11e9471073fff785bdc0"
     },
     {
       "path": "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py",
-      "role": "SI/PI 6L router v3.1.1 (mandatory external target manifest + trusted-baseline rip-up verification)",
-      "sha256": "49d4433bf05c539b43841fc2a330e898f8e8e908a00e314bf8c21719d7fbcfdc"
-    },
-    {
-      "path": "engineering/eda/EDA-02/scripts/apply_halo_v2_patch.py",
-      "role": "Backward-compatible CLI wrapper delegated 100% to v3.1.1",
-      "sha256": "b847f347c961eeb02f523cb1887f90ca4a2304eef5d39d1b27d8fd7d0fb54877"
-    },
-    {
-      "path": "engineering/eda/tools/patch_engine.py",
-      "role": "Legacy EDA-01 CLI locked to v3.1.1 (`--no-drc` removed, `DRC_BYPASS_PROHIBITED`)",
-      "sha256": "677012469d52714a240f53ae174e8e7e5921c06b38aaa89d4297508b70eedca2"
+      "role": "SI/PI 6L router v3.2.0 requiring Ed25519 trust root + signed target manifest & authorization",
+      "sha256": "22a4c36a492d35fe715ce887ddd3d544452746f0ebe4277cb6b95fe1e4ec3104"
     },
     {
       "path": "engineering/eda/tools/halo_eda_exec.py",
-      "role": "Unified EDA CLI `apply-patch` locked to v3.1.1 (`--no-drc` removed)",
-      "sha256": "78aec94fd745a6ef3fd8d5ff8e9d14bfe7bd585864767db1462b435c3f81601d"
+      "role": "Unified EDA CLI v3.2.0 (`--no-rollback` & `--no-drc` permanently removed; all mutating subcommands routed to governed pipeline)",
+      "sha256": "2a534251d25712298f81cbda9e04d5abe8852a3a484e9e7e979016d60f5af0d2"
+    },
+    {
+      "path": "engineering/eda/tools/patch_engine.py",
+      "role": "Legacy EDA-01 CLI/API delegated 100% to v3.2.0 (`--no-drc` removed, `DRC_BYPASS_PROHIBITED`)",
+      "sha256": "c1de177fc1237203e1478ea82fa0beef6904fe44503b592a5409e0e5c8ea8b27"
+    },
+    {
+      "path": "engineering/eda/EDA-02/scripts/apply_halo_v2_patch.py",
+      "role": "Legacy EDA-02 CLI delegated 100% to v3.2.0",
+      "sha256": "67a000b56a2f85231fe2ba4b225767d544d8035b0c737c67eedc04b05d5f8cd0"
+    },
+    {
+      "path": "engineering/eda/tools/router_6l_hdi.py",
+      "role": "Region router locked to verified in-process StageTransactionContext (`DIRECT_UNAUTHENTICATED_PCB_WRITE_PROHIBITED`)",
+      "sha256": "017e65a4534907921866f8df4ac8c65cf29f81dc30951f2b355978ab01a024af"
+    },
+    {
+      "path": "engineering/eda/EDA-02/scripts/eda02_harness.py",
+      "role": "Read-only candidate auditor via isolated tempdir staging; zone refill refuses formal protected paths",
+      "sha256": "6c099f1274741bbe8c9276938f0d4c501058264b0457b138949d56e473cc923c"
+    },
+    {
+      "path": "engineering/eda/EDA-02/scripts/halo_v2_hybrid_router.py",
+      "role": "Legacy direct-write router hard-disabled (`LEGACY_MUTATION_ENTRYPOINT_DISABLED`)",
+      "sha256": "5569e69fd9581e626d3edbab37a2d1922ea7c146f7e617d7908732f7d5dd6be1"
+    },
+    {
+      "path": "engineering/eda/tools/run_eda01_benchmarks.py",
+      "role": "Legacy direct-write benchmark harness hard-disabled (`LEGACY_BENCHMARK_MUTATION_DISABLED`)",
+      "sha256": "e5f954f8d336ef6e2d3f4426b5d85a5e015fedc6033b65d2be3861465b9c674c"
+    },
+    {
+      "path": "engineering/eda/EDA-03/scripts/run_phase_ab_isolated_experiments.py",
+      "role": "Legacy experiment runner hard-disabled (`LEGACY_EXPERIMENT_RUNNER_DISABLED`)",
+      "sha256": "177fb10c3363d77e1e3b496ce06adf2874f59320ee86ac3c5fbebeb7dbd171da"
     }
   ],
-  "verification_and_spec_artifacts": {
-    "defect_closure_matrix": "engineering/eda/EDA-03/DEFECT_CLOSURE_MATRIX.json",
-    "cli_security_test_results": {
-      "path": "engineering/eda/EDA-03/evidence/CLI_SECURITY_TEST_RESULTS.json",
-      "sha256": "13c08e23339cea10d38ebfb078a73f4d2bf54fbbecc16241c8ea0f8f416e1052",
-      "passed_count": 22,
-      "total_count": 22,
-      "actual_exit_code": 0,
-      "elapsed_s": 64.77
+  "verification_and_governance_artifacts": {
+    "defect_closure_matrix": {
+      "path": "engineering/eda/EDA-03/DEFECT_CLOSURE_MATRIX.json",
+      "sha256": "c71b08408ef77cb54cd38cb743e0c90698b261eb5b1cb6242ef06e5b203088dc"
     },
-    "native_kicad9_test_log": {
-      "path": "engineering/eda/EDA-03/evidence/NATIVE_KICAD9_TEST_LOG.txt",
-      "sha256": "a769a976626c6344bcfdf35970114c8012d26895174e3cb01df5d4d9482f8bd9",
-      "kicad_version": "9.0.9"
+    "production_deployment_blockers": {
+      "path": "engineering/eda/EDA-03/PRODUCTION_DEPLOYMENT_BLOCKERS.json",
+      "sha256": "6cd58e8b3a1de539393aff450e01e35893c2613db01c9bb142e2459dddf868ef"
     },
-    "test_suite_script": {
-      "path": "engineering/eda/EDA-03/tests/test_patch_engine_v3_admission.py",
-      "sha256": "dfa2f9b48e1a2b7601673b9aeb67411a56681d3a854e7148879ffecfaf169b8d"
+    "mutation_entrypoint_audit": {
+      "path": "engineering/eda/EDA-03/MUTATION_ENTRYPOINT_AUDIT.json",
+      "sha256": "3d81b98e2e3f1b8e2e515296ace6548fbdda58c4cbcbbe7c92784b76c1e56141"
     },
+    "fixture_migration_and_diff": {
+      "path": "engineering/eda/EDA-03/FIXTURE_MIGRATION_AND_DIFF.json",
+      "sha256": "034cdb0f30ff5021b39c70f77e8a92aaa3ef335c544630fe61867f585f075d31"
+    },
+    "trust_model_and_boundary": "engineering/eda/EDA-03/TRUST_MODEL_AND_BOUNDARY.md",
     "external_auth_manifest_spec": "engineering/eda/EDA-03/EXTERNAL_AUTH_MANIFEST_SPEC.md",
-    "example_templates": [
-      "engineering/eda/EDA-03/templates/TARGET_MANIFEST_EXAMPLE.json",
-      "engineering/eda/EDA-03/templates/MASTER_RIPUP_AUTH_EXAMPLE.json",
-      "engineering/eda/EDA-03/templates/MASTER_TRUSTED_BASELINE_EXAMPLE.json"
+    "trust_root_deployment_guide": "engineering/eda/EDA-03/TRUST_ROOT_DEPLOYMENT_GUIDE.md",
+    "qa_independent_admission_guide": "engineering/eda/EDA-03/QA_INDEPENDENT_ADMISSION_GUIDE.md",
+    "historical_22_regression": {
+      "script": "engineering/eda/EDA-03/tests/test_patch_engine_v3_admission.py",
+      "results_json": "engineering/eda/EDA-03/evidence/NATIVE_REGRESSION_RESULTS.json",
+      "results_sha256": "158c94f56cdcad4e5d3fd5fbfe3cc974297526a047146e8193520ce30b6d1a7e",
+      "log": "engineering/eda/EDA-03/evidence/NATIVE_REGRESSION_LOG.txt",
+      "log_sha256": "6452764e28f60596e0d4f680088c78e1402c076e642672d7bcf9c2fcd8ec7503",
+      "passed": "22/22",
+      "exit_code": 0
+    },
+    "adversarial_security_14": {
+      "script": "engineering/eda/EDA-03/tests/test_v320_security_and_entrypoints.py",
+      "results_json": "engineering/eda/EDA-03/evidence/AUTHORIZATION_NEGATIVE_TESTS.json",
+      "results_sha256": "e1cf7808cd55840af995e664e6f1b210d53905dc804b403883878050d9dfcabf",
+      "log": "engineering/eda/EDA-03/evidence/SECURITY_ADVERSARIAL_NATIVE_LOG.txt",
+      "log_sha256": "f366081394e47c3f3ad7b68a878b675c05c1fea263c2630591d47011f011da63",
+      "passed": "14/14",
+      "exit_code": 0
+    },
+    "atomic_transaction_5": {
+      "script": "engineering/eda/EDA-03/tests/test_v320_security_and_entrypoints.py",
+      "results_json": "engineering/eda/EDA-03/evidence/ATOMIC_TRANSACTION_RETEST.json",
+      "results_sha256": "2d7add1c0473dfb923451c3a37b6ee9040b4b352c94298be929b070bdf5976e9",
+      "log": "engineering/eda/EDA-03/evidence/ATOMIC_TRANSACTION_LOG.txt",
+      "log_sha256": "a4a7b2afb3f6756ba93c764a6180f0a967eda69ab6a49c75925375808e3ed2f0",
+      "passed": "5/5",
+      "exit_code": 0
+    },
+    "example_templates_zero_private_keys": [
+      "engineering/eda/EDA-03/templates/TRUST_ROOT_EXAMPLE_SCHEMA.json",
+      "engineering/eda/EDA-03/templates/TARGET_MANIFEST_V2_EXAMPLE.json",
+      "engineering/eda/EDA-03/templates/MASTER_AUTH_GRANT_V2_EXAMPLE.json",
+      "engineering/eda/EDA-03/templates/MASTER_TRUSTED_BASELINE_V2_EXAMPLE.json"
     ],
-    "sha256_manifest": "engineering/eda/EDA-03/SHA256SUMS.txt",
-    "defect_closure_matrix_sha256": "bf6608e9b4bedab1303cbacc05cc0a6658764a680d1574accd3abd28d1bab665"
+    "sha256_manifest": "engineering/eda/EDA-03/SHA256SUMS.txt"
   },
   "qa_independent_reverification_entrypoints": {
-    "environment_required": "KiCad 9.0.9 (`kicad-cli --version` == 9.0.9, Python `pcbnew` 9.0.9)",
+    "environment_required": "Linux/WSL2, KiCad 9.0.9 (`kicad-cli --version` == 9.0.9, Python `pcbnew` 9.0.9), Python 3.12+, `cryptography` (Ed25519)",
     "step_1_verify_sha256_manifest": "cd engineering/eda/EDA-03 && sha256sum -c SHA256SUMS.txt",
-    "step_2_run_full_22_case_native_security_suite": "PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_patch_engine_v3_admission.py",
-    "step_3_run_one_click_repro_and_scope_guard": "PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/scripts/repro_eda03_phase_ab.py",
-    "step_4_recommended_qa_independent_adversarial_probes": [
-      "P0-01 probe (QA-V3-ADV-02): Invoke `halo_patch_engine_v3.py apply` WITHOUT `--target-manifest`, with empty `{}`, with `--target-manifest == --patch`, and with a v3 patch omitting `target_manifest` against tampered DRU+SCH -> must reject before any write with target & sentinel bytes 100% unchanged.",
-      "P0-02 probe (QA-V3-ADV-01): Invoke `halo_patch_engine_v3.py apply` with a patch containing forged `authorized_ripup_whitelist.approval_id`, with `--auth-manifest` missing `--trusted-baseline`, with self-signed `06_EDA` auth, with expired UTC timestamp, and with mismatched object UUID -> must reject with zero byte drift.",
-      "V3-DEF-01A positive probe: Invoke `halo_patch_engine_v3.py apply` with valid `00_MASTER` `--auth-manifest` + `--trusted-baseline` removing 1 track and replacing with 2 collinear segments -> must exit 0 and reload cleanly in KiCad 9.0.9 `pcbnew` without SWIG crash.",
-      "V3-DEF-03 per-net probe: Invoke `apply`/`verify` with a candidate regressing any single net's unconnected count -> must trigger `GATE4_PER_NET_UNCONNECTED_REGRESSION` and roll back.",
-      "Alt-CLI bypass probe: Invoke `apply_halo_v2_patch.py apply`, `engineering/eda/tools/patch_engine.py apply --no-drc`, `engineering/eda/tools/halo_eda_exec.py apply-patch --no-drc`, and `halo_v3_sipi_router.py` without `--target-manifest` -> all must fail with non-zero exit code."
+    "step_2_run_historical_22_native_regression": "PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_patch_engine_v3_admission.py",
+    "step_3_run_19_security_entrypoints_and_tx_suite": "PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_v320_security_and_entrypoints.py",
+    "step_4_run_one_click_repro": "PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/scripts/repro_eda03_phase_ab.py",
+    "step_5_recommended_independent_qa_probes": [
+      "Production fail-closed check (NO --isolated-test-mode): invoke apply/place/edit-sch/route-region/sipi_router -> MUST exit rc=3 (`PRODUCTION_TRUST_ROOT_UNDEPLOYED`) with 0 writes.",
+      "TB-01 dual-forge retest: forge unsigned auth + trusted baseline -> MUST exit rc=3 in production and rc=1 (`TARGET_MANIFEST_UNSIGNED_REJECTED` / `TRUSTED_BASELINE_UNSIGNED_REJECTED`) in isolated test mode.",
+      "TB-02 self-minted relaxed-DRU retest: relax `.kicad_dru` to 0.05mm + run `freeze-manifest` -> output MUST carry `UNSIGNED_DRAFT_REQUIRES_00_MASTER_ED25519_SIGNATURE` and `apply` MUST reject (`TARGET_MANIFEST_UNSIGNED_REJECTED`).",
+      "TB-05 sibling CLI retest: `halo_eda_exec.py place ... --no-rollback` MUST exit rc=2; `place` C4 +0.5mm with signed isolated auth MUST roll back on DRC (`PLACE_VERIFICATION_GATES_FAILED`); `edit-sch --rename-label GND=GND_HIJACKED` MUST roll back (`SCHEMATIC_VERIFICATION_GATES_FAILED`).",
+      "Independent Ed25519 key test: sign with QA's own attacker Ed25519 key (unknown key_id AND spoofed key_id), replay a consumed valid grant, inject `HALO_TRUST_ROOT` env var, and attempt `--isolated-test-mode` on a formal repo path -> ALL MUST reject with 0 byte drift."
     ]
   }
 }

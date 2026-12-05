@@ -49,9 +49,10 @@ sys.path.insert(0, str(EDA_ROOT / "EDA-03" / "tools"))
 import router_6l_hdi as halo_r  # noqa: E402
 import halo_v2_hybrid_router as hv2  # noqa: E402
 import halo_patch_engine_v3 as hp3  # noqa: E402
+import halo_trust_core as htc  # noqa: E402
 import sipi_return_current_audit as sipi  # noqa: E402
 
-ROUTER_VERSION = "3.1.1"
+ROUTER_VERSION = "3.2.0"
 FASTROUTE_CANDIDATES = [
     Path("/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_eda02_candidates_src/fastroute-0.1.16/extracted/fastroute-0.1.16-linux-x64/fastroute"),
     Path(os.environ.get("FASTROUTE_BIN", "")) if os.environ.get("FASTROUTE_BIN") else Path("/nonexistent"),
@@ -327,6 +328,7 @@ def route_selected_signal_nets_astar(
     dru_bytes: bytes,
     max_states: int = 100000,
     mech_spec_path: Optional[Path] = None,
+    stage_tx_ctx: Optional[htc.StageTransactionContext] = None,
 ) -> Dict[str, Any]:
     b = pcbnew.LoadBoard(str(pcb_path))
     bb = b.GetBoardEdgesBoundingBox()
@@ -350,6 +352,7 @@ def route_selected_signal_nets_astar(
         grid_step_mm=0.05,
         max_states=max_states,
         keepouts=kos,
+        stage_tx_ctx=stage_tx_ctx,
     )
     pcb_path.with_suffix(".kicad_pro").write_bytes(pro_bytes)
     pcb_path.with_suffix(".kicad_dru").write_bytes(dru_bytes)
@@ -369,9 +372,11 @@ def apply_authorized_whitelist_ripup(
     target_manifest_path: Path,
     pro_bytes: bytes,
     dru_bytes: bytes,
+    trust_root: htc.TrustRootContext,
     explicit_lib_root: Optional[Path] = None,
+    replay_ledger_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Applies ONLY MASTER-approved rip-ups verified against `--trusted-baseline` & live UUIDs (P0-02, KiCad 9 SWIG-safe)."""
+    """Applies ONLY Ed25519-verified MASTER rip-ups bound to pinned trust root & live UUIDs (v3.2.0)."""
     b = pcbnew.LoadBoard(str(pcb_path))
     live_m = hp3.build_target_manifest(pcb_path, b, explicit_lib_root)
     ext_tm = json.loads(target_manifest_path.read_text(encoding="utf-8"))
@@ -379,7 +384,7 @@ def apply_authorized_whitelist_ripup(
     req_t = [o for o in auth_obj.get("authorized_objects", []) if o.get("object_type") == "PCB_TRACK"]
     req_v = [o for o in auth_obj.get("authorized_objects", []) if o.get("object_type") == "PCB_VIA"]
     req_a = [o for o in auth_obj.get("authorized_objects", []) if o.get("object_type") == "PCB_ARC"]
-    ok, err_code, info = hp3.verify_external_ripup_authorization(
+    ok, err_code, info = hp3.verify_signed_patch_authorization(
         auth_manifest_path=auth_manifest_path,
         trusted_baseline_path=trusted_baseline_path,
         target_manifest_path=target_manifest_path,
@@ -390,6 +395,9 @@ def apply_authorized_whitelist_ripup(
         req_vias=req_v,
         req_arcs=req_a,
         external_target_manifest=ext_tm,
+        trust_root=trust_root,
+        replay_ledger_path=replay_ledger_path,
+        base_operation="route_region",
     )
     if not ok:
         raise ValueError(f"External rip-up authorization rejected ({err_code}): {info}")
@@ -422,32 +430,93 @@ def run_halo_v3_sipi(
     in2_mode: str = "signal",
     target_manifest_path: Optional[Path] = None,
     trusted_baseline_path: Optional[Path] = None,
+    replay_ledger_path: Optional[Path] = None,
+    isolated_test_mode: bool = False,
+    isolated_test_trust_root: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    workdir.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     proc_rules = hp3.load_process_rules_from_manifest(process_manifest, process_tier)
 
-    if target_manifest_path is None or not target_manifest_path.exists():
-        raise ValueError("HALO v3.1.1 requires mandatory existing external --target-manifest (P0-01).")
-    ext_tm_obj = json.loads(target_manifest_path.read_text(encoding="utf-8"))
+    # V311-TRUST-01: Load pinned cryptographic trust root & verify signed target manifest + auth BEFORE staging!
+    trust_ctx, tr_err, tr_rc, tr_det = htc.load_pinned_trust_root(
+        isolated_test_mode=isolated_test_mode,
+        isolated_test_trust_root=isolated_test_trust_root,
+        target_paths_to_guard=[input_pcb, output_pcb],
+    )
+    if trust_ctx is None:
+        return {
+            "router_version": ROUTER_VERSION,
+            "board": board_key,
+            "atomic_8gate_verification": {
+                "status": "BLOCKED" if tr_rc == htc.EXIT_BLOCKED else "FAIL",
+                "exit_code": tr_rc,
+                "failure_code": tr_err,
+                "detail": tr_det,
+            },
+            "sipi_and_blocker_audit": {"overall_sipi_status": "NOT_RUN", "plane_and_stackup_audit": {"status": "NOT_RUN"}, "power_integrity_audit": {"thin_power_daisy_chain_violations": []}},
+        }
+
+    ok_tm_env, err_tm_env, ext_tm_obj, _ = htc.verify_signed_target_manifest_envelope(
+        target_manifest_path=target_manifest_path, patch_path=None, trust_root=trust_ctx
+    )
+    if not ok_tm_env or ext_tm_obj is None:
+        return {
+            "router_version": ROUTER_VERSION,
+            "board": board_key,
+            "atomic_8gate_verification": {"status": "FAIL", "exit_code": htc.EXIT_FAIL, "failure_code": err_tm_env},
+            "sipi_and_blocker_audit": {"overall_sipi_status": "NOT_RUN", "plane_and_stackup_audit": {"status": "NOT_RUN"}, "power_integrity_audit": {"thin_power_daisy_chain_violations": []}},
+        }
+
     b_precheck = pcbnew.LoadBoard(str(input_pcb))
     live_m_pre = hp3.build_target_manifest(input_pcb, b_precheck, explicit_lib_root, process_manifest)
     ok_tm, err_tm, det_tm = hp3.validate_target_manifest_strict(ext_tm_obj, live_m_pre, "EXTERNAL_TARGET_MANIFEST", require_schema_version=True)
     if not ok_tm:
-        raise ValueError(f"HALO v3.1.1 external target manifest rejected ({err_tm}): {det_tm}")
-    snap_ver = str(ext_tm_obj.get("snapshot_version") or "PRE-SNAP")
+        return {
+            "router_version": ROUTER_VERSION,
+            "board": board_key,
+            "atomic_8gate_verification": {"status": "FAIL", "exit_code": htc.EXIT_FAIL, "failure_code": err_tm, "mismatches": det_tm},
+            "sipi_and_blocker_audit": {"overall_sipi_status": "NOT_RUN", "plane_and_stackup_audit": {"status": "NOT_RUN"}, "power_integrity_audit": {"thin_power_daisy_chain_violations": []}},
+        }
 
-    # Stage isolated copy with libraries so warning checks use exact library resolution
+    live_hashes = {
+        "pcb_sha256": live_m_pre["target_pcb_sha256"],
+        "sch_sha256": live_m_pre["target_sch_sha256"],
+        "pro_sha256": live_m_pre["target_pro_sha256"],
+        "dru_sha256": live_m_pre["target_dru_sha256"],
+        "netlist_sha256": live_m_pre["qa_canonical_netlist_sha256"],
+        "fp_lib_table_sha256": live_m_pre.get("fp_lib_table_sha256"),
+        "footprints_tree_sha256": live_m_pre.get("footprint_libs_digest"),
+    }
+    ok_au, err_au, au_info = htc.verify_signed_authorization_bundle(
+        auth_manifest_path=whitelist_path,
+        trusted_baseline_path=trusted_baseline_path,
+        target_manifest_path=target_manifest_path,
+        target_manifest_obj=ext_tm_obj,
+        trust_root=trust_ctx,
+        required_operations={"route_region"},
+        live_target_hashes=live_hashes,
+        replay_ledger_path=replay_ledger_path,
+    )
+    if not ok_au:
+        return {
+            "router_version": ROUTER_VERSION,
+            "board": board_key,
+            "atomic_8gate_verification": {"status": "FAIL", "exit_code": htc.EXIT_FAIL, "failure_code": err_au, "detail": au_info},
+            "sipi_and_blocker_audit": {"overall_sipi_status": "NOT_RUN", "plane_and_stackup_audit": {"status": "NOT_RUN"}, "power_integrity_audit": {"thin_power_daisy_chain_violations": []}},
+        }
+
+    snap_ver = str(ext_tm_obj.get("snapshot_version") or "PRE-SNAP")
+    workdir.mkdir(parents=True, exist_ok=True)
     stage_pcb = hp3.stage_isolated_project(input_pcb, workdir / "stage", explicit_lib_root)
+    stage_ctx = htc.StageTransactionContext(workdir / "stage", au_info["approval_id"], "route_region")
     pro_bytes = stage_pcb.with_suffix(".kicad_pro").read_bytes()
     dru_bytes = stage_pcb.with_suffix(".kicad_dru").read_bytes()
 
-    ripup_info = {"approval_id": "NONE_ZERO_MUTATION", "removed_objects": 0}
-    if whitelist_path:
-        if trusted_baseline_path is None:
-            raise ValueError("HALO v3.1.1 requires independent MASTER --trusted-baseline alongside --auth-manifest (P0-02).")
+    ripup_info = {"approval_id": au_info["approval_id"], "removed_objects": 0}
+    if whitelist_path and au_info["auth_obj"].get("authorized_objects"):
         ripup_info = apply_authorized_whitelist_ripup(
-            stage_pcb, whitelist_path, trusted_baseline_path, target_manifest_path, pro_bytes, dru_bytes, explicit_lib_root
+            stage_pcb, whitelist_path, trusted_baseline_path, target_manifest_path,
+            pro_bytes, dru_bytes, trust_ctx, explicit_lib_root, replay_ledger_path,
         )
 
     b_init = pcbnew.LoadBoard(str(stage_pcb))
@@ -471,6 +540,7 @@ def run_halo_v3_sipi(
         forbidden_nets=PLANE_ONLY_RAILS,
         pro_bytes=pro_bytes, dru_bytes=dru_bytes, max_states=120000,
         mech_spec_path=mech_spec_path,
+        stage_tx_ctx=stage_ctx,
     )
     hv2.prune_violating_new_copper(stage_pcb, p1_uuids, pro_bytes, dru_bytes, net_level_rollback=True)
     p1_s = round(time.time() - t_p1, 2)
@@ -535,6 +605,7 @@ def run_halo_v3_sipi(
         forbidden_nets=PLANE_ONLY_RAILS,
         pro_bytes=pro_bytes, dru_bytes=dru_bytes, max_states=100000,
         mech_spec_path=mech_spec_path,
+        stage_tx_ctx=stage_ctx,
     )
     hv2.prune_violating_new_copper(stage_pcb, p3_base_uuids, pro_bytes, dru_bytes, net_level_rollback=True)
     dangling_removed = hv2.prune_dangling_new_copper(stage_pcb, protected_uuids, pro_bytes, dru_bytes)
@@ -599,6 +670,10 @@ def run_halo_v3_sipi(
         target_manifest_path=target_manifest_path,
         auth_manifest_path=whitelist_path,
         trusted_baseline_path=trusted_baseline_path,
+        replay_ledger_path=replay_ledger_path,
+        isolated_test_mode=isolated_test_mode,
+        isolated_test_trust_root=isolated_test_trust_root,
+        base_operation="route_region",
     )
 
     # Run SI/PI + Return-Path + Blocker Audit
@@ -639,8 +714,11 @@ def main() -> int:
     ap.add_argument("--workdir", type=Path, required=True)
     ap.add_argument("--target-manifest", "--manifest", dest="target_manifest", type=Path, required=True, help="Mandatory external target hash manifest (P0-01)")
     ap.add_argument("--fastroute-time", type=int, default=60)
-    ap.add_argument("--auth-manifest", "--whitelist", dest="auth_manifest", type=Path, default=None, help="Independent MASTER rip-up authorization manifest (P0-02)")
-    ap.add_argument("--trusted-baseline", dest="trusted_baseline", type=Path, default=None, help="Independent MASTER trusted baseline binding auth_manifest_sha256 (P0-02)")
+    ap.add_argument("--auth-manifest", "--whitelist", dest="auth_manifest", type=Path, default=None, help="MANDATORY Ed25519-signed authorization manifest (`halo_master_authorization_v2`)")
+    ap.add_argument("--trusted-baseline", dest="trusted_baseline", type=Path, default=None, help="MANDATORY Ed25519-signed trusted baseline (`halo_master_trusted_baseline_v2`)")
+    ap.add_argument("--replay-ledger", dest="replay_ledger", type=Path, default=None)
+    ap.add_argument("--isolated-test-mode", action="store_true")
+    ap.add_argument("--isolated-test-trust-root", dest="isolated_test_trust_root", type=Path, default=None)
     ap.add_argument("--lib-root", type=Path, default=None)
     ap.add_argument("--mech-spec", type=Path, default=None, help="Optional 04_ME MECHANICAL_INTERFACE.json v2.0")
     ap.add_argument("--process-manifest", type=Path, default=None, help="Optional 05_SCM pcb_process_matrix_r3.json")
@@ -651,20 +729,25 @@ def main() -> int:
         args.board_key, args.input, args.output, args.workdir, args.fastroute_time,
         args.auth_manifest, args.lib_root, args.mech_spec, args.process_manifest, args.process_tier, args.in2_mode,
         target_manifest_path=args.target_manifest, trusted_baseline_path=args.trusted_baseline,
+        replay_ledger_path=args.replay_ledger,
+        isolated_test_mode=args.isolated_test_mode, isolated_test_trust_root=args.isolated_test_trust_root,
     )
+    args.workdir.mkdir(parents=True, exist_ok=True)
     out_j = args.workdir / f"{args.board_key}_halo_v3_full_report.json"
     out_j.write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
+    gv = rep["atomic_8gate_verification"]
     print(json.dumps({
         "router_version": ROUTER_VERSION,
         "board": rep["board"],
-        "gate_status": rep["atomic_8gate_verification"]["status"],
-        "drc_before": rep["atomic_8gate_verification"].get("drc_before_err_short_warn_unconn"),
-        "drc_after": rep["atomic_8gate_verification"].get("drc_after_err_short_warn_unconn"),
+        "gate_status": gv.get("status"),
+        "failure_code": gv.get("failure_code"),
+        "drc_before": gv.get("drc_before_err_short_warn_unconn"),
+        "drc_after": gv.get("drc_after_err_short_warn_unconn"),
         "sipi_status": rep["sipi_and_blocker_audit"]["overall_sipi_status"],
         "plane_audit": rep["sipi_and_blocker_audit"]["plane_and_stackup_audit"]["status"],
         "thin_power_violations": len(rep["sipi_and_blocker_audit"]["power_integrity_audit"]["thin_power_daisy_chain_violations"]),
     }, indent=2, ensure_ascii=False))
-    return 0 if rep["atomic_8gate_verification"]["status"] == "PASS" else 1
+    return int(gv.get("exit_code", 0 if gv.get("status") == "PASS" else 1))
 
 
 if __name__ == "__main__":

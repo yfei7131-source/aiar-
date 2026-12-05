@@ -1,36 +1,26 @@
 #!/usr/bin/env python3
 """
-ZYD HALO EDA-03 — Hardened Atomic KiCad 9 Patch Exporter, Applier & Verifier (`halo_patch_engine_v3.py` v3.1.1).
+ZYD HALO EDA-03 (IC01-R1-C) — Cryptographically Anchored Atomic KiCad 9 Patch Engine (`halo_patch_engine_v3.py` v3.2.0).
 
-IC01-R1 Security Defect Closure Release (closes P0-01/V3-DEF-02, P0-02/V3-DEF-01B, V3-DEF-01A, V3-DEF-03, V3-DEF-04):
-  1. P0-01 / V3-DEF-02 — UNCONDITIONAL MANDATORY EXTERNAL TARGET MANIFEST (`--target-manifest` / `--manifest`):
-       - Formal `apply` unconditionally requires an external target hash manifest JSON (separate from `--patch`,
-         no default, no optional fallback, no bypass via `--dry-run`, legacy v2 schema, alternative CLI, or exception).
-       - Rejects missing, empty, non-dict, incomplete, invalid-hex (must match `^[0-9a-f]{64}$`), or version-mismatched
-         manifests BEFORE mutating any byte (`target_pcb` & `--out` guaranteed byte-identical on any rejection).
-       - Mandatorily binds PCB, schematic, canonical `01_QA`-identical netlist, pad-net map, `.kicad_pro`, `.kicad_dru`,
-         protected library tables & library directory digests (`fp-lib-table`, `footprints/`, and `sym-lib-table`/`symbols/`),
-         footprint count, and stackup/process manifest. Cross-checks patch-embedded `target_manifest` against the external
-         manifest and against live target files.
-  2. P0-02 / V3-DEF-01B — INDEPENDENT EXTERNAL MASTER-APPROVED RIP-UP AUTHORIZATION (`--auth-manifest` + `--trusted-baseline`):
-       - Patch-internal `approval_id` is NEVER trusted as authorization.
-       - Any legacy copper removal (`tracks`, `vias`, `arcs`) requires BOTH an independent external `--auth-manifest`
-         (alias `--whitelist`, separate from `--patch` & `--target-manifest`) AND an independent `--trusted-baseline`
-         (`00_MASTER` `BASELINE_LOCK` / trusted anchor) pinning `auth_manifest_sha256`, `approval_id`, `approved_by == "00_MASTER"`,
-         `snapshot_version`, and `target_pcb_sha256`.
-       - Authorization binds target engineering hashes, `snapshot_version`, `expires_utc` (strict UTC expiration check),
-         `allowed_operations`, `allowed_nets`, and exact `authorized_objects` (matching BOTH live KiCad `object_id` UUID
-         AND canonical geometry). Executor NEVER generates or self-signs authorization manifests.
-  3. V3-DEF-01A — KiCad 9.0.9 SWIG-Safe Removal (`board.Delete(item)`):
-       - Eliminates `TypeError: 'SwigPyObject' object is not iterable` crash after `Remove()`; verified end-to-end on
-         both positive authorized rip-up + re-route commit and negative rollback paths.
-  4. V3-DEF-03 — Normalized 6-Bucket DRC Fingerprint Diff + Exclusions + Per-Net Unconnected Regression Gate:
-       - Passes `--severity-exclusions` when supported by `kicad-cli pcb drc --help`; forbids error/warning ID swaps,
-         hidden exclusions (`GATE3B`), total unconnected increase, AND per-net unconnected increase (`GATE4_PER_NET`).
-  5. V3-DEF-04 — Full Structural Invariant Coverage:
-       - Tracks `PCB_TRACK`, `PCB_VIA`, `PCB_ARC`, copper zones (forbids unauthorized deletion), keepout rule-areas,
-         footprint `(layer, x, y, rot, value, fpid)` + `008004` ban, and enforces all invariants on both `export` and `apply`.
-  6. Governance Honesty: `06_EDA` NEVER self-signs `01_QA` admission (`qa_admission_self_signed = false`).
+IC01-R1-C Security Closure Release (closes V311-TRUST-01 & V311-CLI-02, preserving all v3.1.1 invariants):
+  1. V311-TRUST-01 — INDEPENDENT Ed25519 CRYPTOGRAPHIC TRUST ROOT & REPLAY PROTECTION (`halo_trust_core.py`):
+       - Verify-only Ed25519 public-key cryptography (ZERO private keys or signing functions in executor runtime).
+       - Formal `apply` unconditionally verifies domain-separated Ed25519 signatures on `--target-manifest`,
+         `--auth-manifest`, AND `--trusted-baseline` against the OS-protected production trust root
+         (`/etc/zyd-halo/trust_root/master_trust_root.json`), with ZERO fallback to v3.1.1 unsigned JSON.
+       - Production trust root cannot be overridden via CLI, env vars, repo configs, or patches; fails closed
+         (`EXIT_BLOCKED=3`, `PRODUCTION_TRUST_ROOT_UNDEPLOYED`) when undeployed.
+       - Strict `PRODUCTION` vs `--isolated-test-mode` separation (`TEST-ISOLATED-*` keys rejected in production;
+         isolated test mode forbidden on formal repository paths).
+       - Lock-protected persistent anti-replay nonce ledger (`AUTH_REPLAY_DETECTED`).
+  2. V311-CLI-02 — UNIFIED MUTATION GOVERNANCE & MULTI-FILE ATOMIC TRANSACTIONS:
+       - All commits execute through `AtomicMultiFileTransaction` (write-ahead journal + fsync + backup +
+         mid-commit rollback + post-crash recovery + actual on-disk pre/post SHA-256 verification).
+       - `freeze-manifest` explicitly marks output as unsigned draft (`UNSIGNED_DRAFT_REQUIRES_00_MASTER_ED25519_SIGNATURE`).
+  3. Preserved v3.1.1 guarantees: 10+ field target binding, KiCad 9 SWIG-safe `board.Delete(item)`,
+     normalized 6-bucket DRC + `--severity-exclusions` + `GATE4_PER_NET_UNCONNECTED_REGRESSION`,
+     structural invariants (keepout, copper layers, `PCB_ARC`, copper zone delete ban, `008004`, outer pour),
+     and `qa_admission_self_signed = false`.
 """
 from __future__ import annotations
 
@@ -52,17 +42,22 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 import pcbnew
 
-ENGINE_VERSION = "3.1.1"
+_THIS_TOOLS_DIR = Path(__file__).resolve().parent
+if str(_THIS_TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(_THIS_TOOLS_DIR))
+import halo_trust_core as htc  # noqa: E402
+
+ENGINE_VERSION = "3.2.0"
 SUPPORTED_TARGET_MANIFEST_SCHEMAS = {"halo_target_manifest_v1"}
-SUPPORTED_TARGET_MANIFEST_VERSIONS = {"1.0.0", "3.1.1"}
-SUPPORTED_AUTH_MANIFEST_SCHEMAS = {"halo_master_ripup_authorization_v1"}
-SUPPORTED_AUTH_MANIFEST_VERSIONS = {"1.0.0"}
-SUPPORTED_TRUSTED_BASELINE_SCHEMAS = {"halo_master_trusted_baseline_v1", "1.0.0"}
+SUPPORTED_TARGET_MANIFEST_VERSIONS = {"1.0.0", "3.1.1", "3.2.0"}
+SUPPORTED_AUTH_MANIFEST_SCHEMAS = {"halo_master_authorization_v2"}
+SUPPORTED_AUTH_MANIFEST_VERSIONS = {"2.0.0"}
+SUPPORTED_TRUSTED_BASELINE_SCHEMAS = {"halo_master_trusted_baseline_v2"}
 ALLOWED_RIPUP_OPERATIONS = {"ripup_track", "ripup_via", "ripup_arc"}
-FORBIDDEN_APPROVAL_TOKENS = ("NONE", "PENDING", "UNAPPROVED", "FORGED", "SELF", "AUTO", "DUMMY", "BYPASS")
-ALLOWED_TRUSTED_ISSUERS = {"00_MASTER"}
-APPROVAL_ID_RE = re.compile(r"^MASTER-[A-Z0-9][A-Z0-9_-]{3,63}$")
-HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+FORBIDDEN_APPROVAL_TOKENS = htc.FORBIDDEN_APPROVAL_TOKENS
+ALLOWED_TRUSTED_ISSUERS = htc.ALLOWED_SIGNER_ROLES
+APPROVAL_ID_RE = htc.APPROVAL_ID_RE
+HEX64_RE = htc.HEX64_RE
 
 EXIT_PASS = 0
 EXIT_FAIL = 1
@@ -579,7 +574,7 @@ def _parse_iso_utc(ts: Any) -> Optional[datetime]:
         return None
 
 
-def verify_external_ripup_authorization(
+def verify_signed_patch_authorization(
     auth_manifest_path: Optional[Path],
     trusted_baseline_path: Optional[Path],
     target_manifest_path: Optional[Path],
@@ -590,305 +585,200 @@ def verify_external_ripup_authorization(
     req_vias: List[Dict[str, Any]],
     req_arcs: List[Dict[str, Any]],
     external_target_manifest: Dict[str, Any],
+    trust_root: htc.TrustRootContext,
+    replay_ledger_path: Optional[Path] = None,
+    base_operation: str = "apply_patch",
 ) -> Tuple[bool, Optional[str], Dict[str, Any]]:
     """
-    P0-02 / V3-DEF-01B airtight external authorization verifier:
-      - NEVER trusts patch-internal `approval_id`.
-      - Requires independent `--auth-manifest` (separate file from `--patch` & `--target-manifest`) AND
-        independent `--trusted-baseline` (`00_MASTER`-issued baseline lock binding exact `auth_manifest_sha256`).
-      - Validates issuer (`00_MASTER`), approval_id format, non-expiration (`expires_utc`), snapshot version,
-        target engineering hashes, `allowed_operations`, `allowed_nets`, and exact `authorized_objects`
-        (binding BOTH live KiCad UUID `object_id` AND canonical geometry).
+    V311-TRUST-01 / P0-02 cryptographic authorization verifier (`v3.2.0`):
+      - NEVER trusts patch-internal `approval_id` or unsigned JSON strings.
+      - Verifies Ed25519 signatures on `--trusted-baseline` and `--auth-manifest` against
+        pinned `trust_root`, plus unique anti-replay `nonce`, expiration, snapshot version,
+        target engineering hashes, and allowed operations.
+      - When legacy copper removal is requested, validates `allowed_nets`, live KiCad UUID
+        `object_id` + canonical geometry 1-to-1 matching, and removal caps.
     """
-    if auth_manifest_path is None:
-        return False, "MISSING_EXTERNAL_AUTH_MANIFEST", {"detail": "Rip-up requires independent external --auth-manifest (patch-internal approval_id is never trusted)."}
-    if not auth_manifest_path.exists():
-        return False, "EXTERNAL_AUTH_MANIFEST_NOT_FOUND", {"path": str(auth_manifest_path)}
-    if trusted_baseline_path is None:
-        return False, "MISSING_TRUSTED_BASELINE", {"detail": "Rip-up requires independent MASTER --trusted-baseline binding auth_manifest_sha256."}
-    if not trusted_baseline_path.exists():
-        return False, "TRUSTED_BASELINE_NOT_FOUND", {"path": str(trusted_baseline_path)}
+    required_ops: Set[str] = {base_operation}
+    if req_tracks:
+        required_ops.add("ripup_track")
+    if req_vias:
+        required_ops.add("ripup_via")
+    if req_arcs:
+        required_ops.add("ripup_arc")
 
-    # Anti-self-reference checks: auth, baseline, patch, and target manifest must be distinct files!
-    auth_res = auth_manifest_path.resolve()
-    base_res = trusted_baseline_path.resolve()
-    if patch_path is not None and auth_res == patch_path.resolve():
-        return False, "SELF_REFERENTIAL_AUTH_MANIFEST", {"detail": "--auth-manifest cannot be the same file as --patch."}
-    if patch_path is not None and base_res == patch_path.resolve():
-        return False, "SELF_REFERENTIAL_TRUSTED_BASELINE", {"detail": "--trusted-baseline cannot be the same file as --patch."}
-    if auth_res == base_res:
-        return False, "SELF_REFERENTIAL_TRUSTED_BASELINE", {"detail": "--trusted-baseline must be independent from --auth-manifest."}
-    if target_manifest_path is not None and auth_res == target_manifest_path.resolve():
-        return False, "SELF_REFERENTIAL_AUTH_MANIFEST", {"detail": "--auth-manifest cannot be the same file as --target-manifest."}
-    if target_manifest_path is not None and base_res == target_manifest_path.resolve():
-        return False, "SELF_REFERENTIAL_TRUSTED_BASELINE", {"detail": "--trusted-baseline cannot be the same file as --target-manifest."}
+    live_hashes = {
+        "pcb_sha256": live_manifest["target_pcb_sha256"],
+        "sch_sha256": live_manifest["target_sch_sha256"],
+        "pro_sha256": live_manifest["target_pro_sha256"],
+        "dru_sha256": live_manifest["target_dru_sha256"],
+        "netlist_sha256": live_manifest["qa_canonical_netlist_sha256"],
+        "fp_lib_table_sha256": live_manifest.get("fp_lib_table_sha256"),
+        "footprints_tree_sha256": live_manifest.get("footprint_libs_digest"),
+    }
+    ok_bundle, err_bundle, b_info = htc.verify_signed_authorization_bundle(
+        auth_manifest_path=auth_manifest_path,
+        trusted_baseline_path=trusted_baseline_path,
+        target_manifest_path=target_manifest_path,
+        target_manifest_obj=external_target_manifest,
+        trust_root=trust_root,
+        required_operations=required_ops,
+        live_target_hashes=live_hashes,
+        patch_path=patch_path,
+        replay_ledger_path=replay_ledger_path,
+    )
+    if not ok_bundle:
+        return False, err_bundle, b_info
 
-    try:
-        auth_raw = auth_manifest_path.read_bytes()
-        auth_sha = sha256_bytes(auth_raw)
-        auth = json.loads(auth_raw.decode("utf-8"))
-    except Exception as exc:
-        return False, "INVALID_AUTH_MANIFEST_JSON", {"error": str(exc)}
-
-    try:
-        base_raw = trusted_baseline_path.read_bytes()
-        base_sha = sha256_bytes(base_raw)
-        tbase = json.loads(base_raw.decode("utf-8"))
-    except Exception as exc:
-        return False, "INVALID_TRUSTED_BASELINE_JSON", {"error": str(exc)}
-
-    if not isinstance(auth, dict) or not isinstance(tbase, dict):
-        return False, "INVALID_AUTH_OR_BASELINE_STRUCTURE", {}
-
-    # 1. Validate Trusted Baseline (`00_MASTER` independent trust anchor)
-    tb_schema = str(tbase.get("schema") or tbase.get("schema_version") or "")
-    if tb_schema not in SUPPORTED_TRUSTED_BASELINE_SCHEMAS:
-        return False, "UNSUPPORTED_TRUSTED_BASELINE_SCHEMA", {"actual": tb_schema}
-    tb_owner = str(tbase.get("owner_window") or "")
-    if tb_owner not in ALLOWED_TRUSTED_ISSUERS:
-        return False, "UNTRUSTED_BASELINE_ISSUER", {"expected": sorted(ALLOWED_TRUSTED_ISSUERS), "actual": tb_owner}
-
-    tb_entries = tbase.get("approved_ripup_authorizations")
-    if not isinstance(tb_entries, list) or len(tb_entries) == 0:
-        return False, "TRUSTED_BASELINE_NO_APPROVED_AUTH", {"detail": "Trusted baseline lists zero approved rip-up authorizations."}
-
-    # 2. Validate External Auth Manifest schema, issuer, status, approval_id, and expiration
-    if auth.get("schema") not in SUPPORTED_AUTH_MANIFEST_SCHEMAS or auth.get("schema_version") not in SUPPORTED_AUTH_MANIFEST_VERSIONS:
-        return False, "AUTH_MANIFEST_VERSION_MISMATCH", {"schema": auth.get("schema"), "schema_version": auth.get("schema_version")}
-
-    approved_by = str(auth.get("approved_by") or "")
-    issuer_win = str(auth.get("issuer_window") or "")
-    auth_status = str(auth.get("status") or "")
-    approval_id = str(auth.get("approval_id") or "")
-    if approved_by not in ALLOWED_TRUSTED_ISSUERS or issuer_win not in ALLOWED_TRUSTED_ISSUERS or auth_status != "APPROVED":
-        return False, "UNTRUSTED_OR_UNAPPROVED_AUTH_MANIFEST", {
-            "approved_by": approved_by, "issuer_window": issuer_win, "status": auth_status
-        }
-    if not APPROVAL_ID_RE.fullmatch(approval_id) or any(tok in approval_id.upper() for tok in FORBIDDEN_APPROVAL_TOKENS):
-        return False, "INVALID_AUTH_APPROVAL_ID", {"approval_id": approval_id}
-
-    exp_dt = _parse_iso_utc(auth.get("expires_utc"))
-    now_utc = datetime.now(timezone.utc)
-    if exp_dt is None:
-        return False, "MISSING_OR_INVALID_AUTH_EXPIRY", {"expires_utc": auth.get("expires_utc")}
-    if exp_dt <= now_utc:
-        return False, "AUTH_MANIFEST_EXPIRED", {"expires_utc": auth.get("expires_utc"), "now_utc": now_utc.isoformat()}
-
-    # 3. Verify cryptographic binding of `auth_manifest_sha256` inside `00_MASTER` Trusted Baseline!
-    matched_tb_entry = None
-    for ent in tb_entries:
-        if not isinstance(ent, dict):
-            continue
-        if (
-            is_valid_sha256(ent.get("auth_manifest_sha256"))
-            and ent["auth_manifest_sha256"].lower() == auth_sha.lower()
-            and str(ent.get("approval_id") or "") == approval_id
-            and str(ent.get("approved_by") or "") in ALLOWED_TRUSTED_ISSUERS
-            and str(ent.get("status") or "") == "APPROVED"
-        ):
-            matched_tb_entry = ent
-            break
-
-    if matched_tb_entry is None:
-        return False, "AUTH_NOT_BOUND_IN_TRUSTED_BASELINE", {
-            "auth_manifest_sha256": auth_sha,
-            "approval_id": approval_id,
-            "trusted_baseline_sha256": base_sha,
-        }
-
-    # Check snapshot version consistency across Trusted Baseline <-> Auth Manifest <-> Target Manifest
-    auth_snap = str(auth.get("snapshot_version") or "")
-    tb_snap = str(matched_tb_entry.get("snapshot_version") or tbase.get("snapshot_version") or "")
-    tm_snap = str(external_target_manifest.get("snapshot_version") or "")
-    if not auth_snap or not tb_snap or auth_snap != tb_snap or (tm_snap and tm_snap != auth_snap):
-        return False, "AUTH_SNAPSHOT_VERSION_MISMATCH", {
-            "auth_snapshot": auth_snap, "trusted_baseline_snapshot": tb_snap, "target_manifest_snapshot": tm_snap
-        }
-
-    # Check trusted baseline target PCB & target manifest SHA bindings
-    tb_pcb_sha = matched_tb_entry.get("target_pcb_sha256")
-    if not is_valid_sha256(tb_pcb_sha) or tb_pcb_sha.lower() != live_manifest["target_pcb_sha256"].lower():
-        return False, "TRUSTED_BASELINE_TARGET_PCB_MISMATCH", {"expected": tb_pcb_sha, "actual": live_manifest["target_pcb_sha256"]}
-
-    if target_manifest_path is not None and matched_tb_entry.get("target_manifest_sha256") is not None:
-        tm_sha = sha256_file(target_manifest_path)
-        if not is_valid_sha256(matched_tb_entry["target_manifest_sha256"]) or matched_tb_entry["target_manifest_sha256"].lower() != tm_sha.lower():
-            return False, "TRUSTED_BASELINE_TARGET_MANIFEST_SHA_MISMATCH", {
-                "expected": matched_tb_entry["target_manifest_sha256"], "actual": tm_sha
-            }
-
-    # 4. Validate Auth Manifest target engineering bindings
-    tbind = auth.get("target_binding")
-    if not isinstance(tbind, dict):
-        return False, "AUTH_MISSING_TARGET_BINDING", {}
-    bind_checks = [
-        ("pcb_sha256", live_manifest["target_pcb_sha256"]),
-        ("sch_sha256", live_manifest["target_sch_sha256"]),
-        ("netlist_sha256", live_manifest["qa_canonical_netlist_sha256"]),
-        ("pro_sha256", live_manifest["target_pro_sha256"]),
-        ("dru_sha256", live_manifest["target_dru_sha256"]),
-    ]
-    for bk, live_val in bind_checks:
-        bv = tbind.get(bk)
-        if not is_valid_sha256(bv) or bv.lower() != str(live_val).lower():
-            return False, "AUTH_TARGET_BINDING_MISMATCH", {"field": bk, "expected": bv, "actual": live_val}
-    if target_manifest_path is not None:
-        tm_sha = sha256_file(target_manifest_path)
-        if not is_valid_sha256(tbind.get("target_manifest_sha256")) or tbind["target_manifest_sha256"].lower() != tm_sha.lower():
-            return False, "AUTH_TARGET_MANIFEST_SHA_MISMATCH", {"expected": tbind.get("target_manifest_sha256"), "actual": tm_sha}
-
-    # 5. Validate allowed_operations & allowed_nets
-    allowed_ops = auth.get("allowed_operations")
-    allowed_nets = auth.get("allowed_nets")
-    auth_objs = auth.get("authorized_objects")
-    if not isinstance(allowed_ops, list) or not allowed_ops or not set(allowed_ops).issubset(ALLOWED_RIPUP_OPERATIONS):
-        return False, "AUTH_INVALID_ALLOWED_OPERATIONS", {"allowed_operations": allowed_ops}
-    if not isinstance(allowed_nets, list) or not allowed_nets:
-        return False, "AUTH_INVALID_ALLOWED_NETS", {"allowed_nets": allowed_nets}
-    if not isinstance(auth_objs, list) or not auth_objs:
-        return False, "AUTH_EMPTY_AUTHORIZED_OBJECTS", {}
-
-    allowed_ops_set = set(allowed_ops)
-    allowed_nets_set = set(allowed_nets)
-
-    if req_tracks and "ripup_track" not in allowed_ops_set:
-        return False, "AUTH_OPERATION_OUT_OF_SCOPE", {"requested": "ripup_track", "allowed_operations": sorted(allowed_ops_set)}
-    if req_vias and "ripup_via" not in allowed_ops_set:
-        return False, "AUTH_OPERATION_OUT_OF_SCOPE", {"requested": "ripup_via", "allowed_operations": sorted(allowed_ops_set)}
-    if req_arcs and "ripup_arc" not in allowed_ops_set:
-        return False, "AUTH_OPERATION_OUT_OF_SCOPE", {"requested": "ripup_arc", "allowed_operations": sorted(allowed_ops_set)}
-
-    # Build live UUID -> canonical geometry index on target board
-    live_track_by_uuid: Dict[str, Tuple[Any, ...]] = {}
-    live_via_by_uuid: Dict[str, Tuple[Any, ...]] = {}
-    live_arc_by_uuid: Dict[str, Tuple[Any, ...]] = {}
-    for item in b_live.GetTracks():
-        uid = item.m_Uuid.AsString()
-        cls = item.GetClass()
-        if cls == "PCB_TRACK":
-            live_track_by_uuid[uid] = track_key(b_live, item)
-        elif cls == "PCB_VIA":
-            live_via_by_uuid[uid] = via_key(b_live, item)
-        elif cls == "PCB_ARC":
-            live_arc_by_uuid[uid] = arc_key(b_live, item)
-
-    # Index authorized objects: EVERY authorized object MUST specify valid live object_id (UUID) matching its geometry & net!
-    auth_track_slots: Dict[Tuple[Any, ...], List[str]] = defaultdict(list)
-    auth_via_slots: Dict[Tuple[Any, ...], List[str]] = defaultdict(list)
-    auth_arc_slots: Dict[Tuple[Any, ...], List[str]] = defaultdict(list)
-    seen_uids: Set[str] = set()
-
-    for obj in auth_objs:
-        if not isinstance(obj, dict):
-            return False, "AUTH_MALFORMED_OBJECT_ENTRY", {"entry": obj}
-        otype = obj.get("object_type")
-        oid = str(obj.get("object_id") or "").strip()
-        net = str(obj.get("net") or "")
-        if not oid:
-            return False, "AUTH_OBJECT_MISSING_ID", {"entry": obj}
-        if oid in seen_uids:
-            return False, "AUTH_DUPLICATE_OBJECT_ID", {"object_id": oid}
-        seen_uids.add(oid)
-        if net not in allowed_nets_set:
-            return False, "AUTH_OBJECT_NET_OUT_OF_SCOPE", {"object_id": oid, "net": net, "allowed_nets": sorted(allowed_nets_set)}
-        try:
-            if otype == "PCB_TRACK":
-                tk = _norm_track_dict(obj)
-                if oid not in live_track_by_uuid or live_track_by_uuid[oid] != tk:
-                    return False, "AUTH_OBJECT_ID_OR_GEOMETRY_MISMATCH", {"object_id": oid, "expected_key": list(tk), "live_key": list(live_track_by_uuid.get(oid, ()))}
-                auth_track_slots[tk].append(oid)
-            elif otype == "PCB_VIA":
-                vk = _norm_via_dict(obj)
-                if oid not in live_via_by_uuid or live_via_by_uuid[oid] != vk:
-                    return False, "AUTH_OBJECT_ID_OR_GEOMETRY_MISMATCH", {"object_id": oid, "expected_key": list(vk), "live_key": list(live_via_by_uuid.get(oid, ()))}
-                auth_via_slots[vk].append(oid)
-            elif otype == "PCB_ARC":
-                ak = _norm_arc_dict(obj)
-                if oid not in live_arc_by_uuid or live_arc_by_uuid[oid] != ak:
-                    return False, "AUTH_OBJECT_ID_OR_GEOMETRY_MISMATCH", {"object_id": oid, "expected_key": list(ak), "live_key": list(live_arc_by_uuid.get(oid, ()))}
-                auth_arc_slots[ak].append(oid)
-            else:
-                return False, "AUTH_UNSUPPORTED_OBJECT_TYPE", {"object_type": otype}
-        except (KeyError, TypeError, ValueError) as exc:
-            return False, "AUTH_MALFORMED_OBJECT_GEOMETRY", {"object_id": oid, "error": str(exc)}
-
-    # 6. Match EVERY requested removal in patch against authorized object slots (strict 1-to-1 UUID consumption!)
+    auth = b_info["auth_obj"]
     approved_track_uuids: List[str] = []
     approved_via_uuids: List[str] = []
     approved_arc_uuids: List[str] = []
+    allowed_nets_list = auth.get("allowed_nets")
+    allowed_nets_set: Optional[Set[str]] = set(allowed_nets_list) if isinstance(allowed_nets_list, list) and allowed_nets_list else None
 
-    for rt in req_tracks:
-        net = str(rt.get("net") or "")
-        if net not in allowed_nets_set:
-            return False, "AUTH_NET_OUT_OF_SCOPE", {"requested_net": net, "allowed_nets": sorted(allowed_nets_set)}
-        tk = _norm_track_dict(rt)
-        req_oid = str(rt.get("object_id") or "").strip()
-        avail = auth_track_slots.get(tk, [])
-        if not avail:
-            return False, "AUTH_OBJECT_MISMATCH", {"object_type": "PCB_TRACK", "requested": rt}
-        if req_oid:
-            if req_oid not in avail:
-                return False, "AUTH_OBJECT_ID_MISMATCH", {"requested_object_id": req_oid, "authorized_ids_for_geom": avail}
-            avail.remove(req_oid)
-            approved_track_uuids.append(req_oid)
-        else:
-            approved_track_uuids.append(avail.pop(0))
+    if req_tracks or req_vias or req_arcs:
+        auth_objs = auth.get("authorized_objects")
+        if allowed_nets_set is None:
+            return False, "AUTH_INVALID_ALLOWED_NETS", {"allowed_nets": allowed_nets_list}
+        if not isinstance(auth_objs, list) or not auth_objs:
+            return False, "AUTH_EMPTY_AUTHORIZED_OBJECTS", {}
 
-    for rv in req_vias:
-        net = str(rv.get("net") or "")
-        if net not in allowed_nets_set:
-            return False, "AUTH_NET_OUT_OF_SCOPE", {"requested_net": net, "allowed_nets": sorted(allowed_nets_set)}
-        vk = _norm_via_dict(rv)
-        req_oid = str(rv.get("object_id") or "").strip()
-        avail = auth_via_slots.get(vk, [])
-        if not avail:
-            return False, "AUTH_OBJECT_MISMATCH", {"object_type": "PCB_VIA", "requested": rv}
-        if req_oid:
-            if req_oid not in avail:
-                return False, "AUTH_OBJECT_ID_MISMATCH", {"requested_object_id": req_oid, "authorized_ids_for_geom": avail}
-            avail.remove(req_oid)
-            approved_via_uuids.append(req_oid)
-        else:
-            approved_via_uuids.append(avail.pop(0))
+        # Build live UUID -> canonical geometry index on target board
+        live_track_by_uuid: Dict[str, Tuple[Any, ...]] = {}
+        live_via_by_uuid: Dict[str, Tuple[Any, ...]] = {}
+        live_arc_by_uuid: Dict[str, Tuple[Any, ...]] = {}
+        for item in b_live.GetTracks():
+            uid = item.m_Uuid.AsString()
+            cls = item.GetClass()
+            if cls == "PCB_TRACK":
+                live_track_by_uuid[uid] = track_key(b_live, item)
+            elif cls == "PCB_VIA":
+                live_via_by_uuid[uid] = via_key(b_live, item)
+            elif cls == "PCB_ARC":
+                live_arc_by_uuid[uid] = arc_key(b_live, item)
 
-    for ra in req_arcs:
-        net = str(ra.get("net") or "")
-        if net not in allowed_nets_set:
-            return False, "AUTH_NET_OUT_OF_SCOPE", {"requested_net": net, "allowed_nets": sorted(allowed_nets_set)}
-        ak = _norm_arc_dict(ra)
-        req_oid = str(ra.get("object_id") or "").strip()
-        avail = auth_arc_slots.get(ak, [])
-        if not avail:
-            return False, "AUTH_OBJECT_MISMATCH", {"object_type": "PCB_ARC", "requested": ra}
-        if req_oid:
-            if req_oid not in avail:
-                return False, "AUTH_OBJECT_ID_MISMATCH", {"requested_object_id": req_oid, "authorized_ids_for_geom": avail}
-            avail.remove(req_oid)
-            approved_arc_uuids.append(req_oid)
-        else:
-            approved_arc_uuids.append(avail.pop(0))
+        auth_track_slots: Dict[Tuple[Any, ...], List[str]] = defaultdict(list)
+        auth_via_slots: Dict[Tuple[Any, ...], List[str]] = defaultdict(list)
+        auth_arc_slots: Dict[Tuple[Any, ...], List[str]] = defaultdict(list)
+        seen_uids: Set[str] = set()
 
-    # Enforce optional max caps
-    if "max_removed_tracks" in auth and len(approved_track_uuids) > int(auth["max_removed_tracks"]):
-        return False, "AUTH_REMOVAL_CAP_EXCEEDED", {"type": "tracks", "count": len(approved_track_uuids), "cap": auth["max_removed_tracks"]}
-    if "max_removed_vias" in auth and len(approved_via_uuids) > int(auth["max_removed_vias"]):
-        return False, "AUTH_REMOVAL_CAP_EXCEEDED", {"type": "vias", "count": len(approved_via_uuids), "cap": auth["max_removed_vias"]}
-    if "max_removed_arcs" in auth and len(approved_arc_uuids) > int(auth["max_removed_arcs"]):
-        return False, "AUTH_REMOVAL_CAP_EXCEEDED", {"type": "arcs", "count": len(approved_arc_uuids), "cap": auth["max_removed_arcs"]}
+        for obj in auth_objs:
+            if not isinstance(obj, dict):
+                return False, "AUTH_MALFORMED_OBJECT_ENTRY", {"entry": obj}
+            otype = obj.get("object_type")
+            oid = str(obj.get("object_id") or "").strip()
+            net = str(obj.get("net") or "")
+            if not oid:
+                return False, "AUTH_OBJECT_MISSING_ID", {"entry": obj}
+            if oid in seen_uids:
+                return False, "AUTH_DUPLICATE_OBJECT_ID", {"object_id": oid}
+            seen_uids.add(oid)
+            if net not in allowed_nets_set:
+                return False, "AUTH_OBJECT_NET_OUT_OF_SCOPE", {"object_id": oid, "net": net, "allowed_nets": sorted(allowed_nets_set)}
+            try:
+                if otype == "PCB_TRACK":
+                    tk = _norm_track_dict(obj)
+                    if oid not in live_track_by_uuid or live_track_by_uuid[oid] != tk:
+                        return False, "AUTH_OBJECT_ID_OR_GEOMETRY_MISMATCH", {"object_id": oid, "expected_key": list(tk), "live_key": list(live_track_by_uuid.get(oid, ()))}
+                    auth_track_slots[tk].append(oid)
+                elif otype == "PCB_VIA":
+                    vk = _norm_via_dict(obj)
+                    if oid not in live_via_by_uuid or live_via_by_uuid[oid] != vk:
+                        return False, "AUTH_OBJECT_ID_OR_GEOMETRY_MISMATCH", {"object_id": oid, "expected_key": list(vk), "live_key": list(live_via_by_uuid.get(oid, ()))}
+                    auth_via_slots[vk].append(oid)
+                elif otype == "PCB_ARC":
+                    ak = _norm_arc_dict(obj)
+                    if oid not in live_arc_by_uuid or live_arc_by_uuid[oid] != ak:
+                        return False, "AUTH_OBJECT_ID_OR_GEOMETRY_MISMATCH", {"object_id": oid, "expected_key": list(ak), "live_key": list(live_arc_by_uuid.get(oid, ()))}
+                    auth_arc_slots[ak].append(oid)
+                else:
+                    return False, "AUTH_UNSUPPORTED_OBJECT_TYPE", {"object_type": otype}
+            except (KeyError, TypeError, ValueError) as exc:
+                return False, "AUTH_MALFORMED_OBJECT_GEOMETRY", {"object_id": oid, "error": str(exc)}
+
+        for rt in req_tracks:
+            net = str(rt.get("net") or "")
+            if net not in allowed_nets_set:
+                return False, "AUTH_NET_OUT_OF_SCOPE", {"requested_net": net, "allowed_nets": sorted(allowed_nets_set)}
+            tk = _norm_track_dict(rt)
+            req_oid = str(rt.get("object_id") or "").strip()
+            avail = auth_track_slots.get(tk, [])
+            if not avail:
+                return False, "AUTH_OBJECT_MISMATCH", {"object_type": "PCB_TRACK", "requested": rt}
+            if req_oid:
+                if req_oid not in avail:
+                    return False, "AUTH_OBJECT_ID_MISMATCH", {"requested_object_id": req_oid, "authorized_ids_for_geom": avail}
+                avail.remove(req_oid)
+                approved_track_uuids.append(req_oid)
+            else:
+                approved_track_uuids.append(avail.pop(0))
+
+        for rv in req_vias:
+            net = str(rv.get("net") or "")
+            if net not in allowed_nets_set:
+                return False, "AUTH_NET_OUT_OF_SCOPE", {"requested_net": net, "allowed_nets": sorted(allowed_nets_set)}
+            vk = _norm_via_dict(rv)
+            req_oid = str(rv.get("object_id") or "").strip()
+            avail = auth_via_slots.get(vk, [])
+            if not avail:
+                return False, "AUTH_OBJECT_MISMATCH", {"object_type": "PCB_VIA", "requested": rv}
+            if req_oid:
+                if req_oid not in avail:
+                    return False, "AUTH_OBJECT_ID_MISMATCH", {"requested_object_id": req_oid, "authorized_ids_for_geom": avail}
+                avail.remove(req_oid)
+                approved_via_uuids.append(req_oid)
+            else:
+                approved_via_uuids.append(avail.pop(0))
+
+        for ra in req_arcs:
+            net = str(ra.get("net") or "")
+            if net not in allowed_nets_set:
+                return False, "AUTH_NET_OUT_OF_SCOPE", {"requested_net": net, "allowed_nets": sorted(allowed_nets_set)}
+            ak = _norm_arc_dict(ra)
+            req_oid = str(ra.get("object_id") or "").strip()
+            avail = auth_arc_slots.get(ak, [])
+            if not avail:
+                return False, "AUTH_OBJECT_MISMATCH", {"object_type": "PCB_ARC", "requested": ra}
+            if req_oid:
+                if req_oid not in avail:
+                    return False, "AUTH_OBJECT_ID_MISMATCH", {"requested_object_id": req_oid, "authorized_ids_for_geom": avail}
+                avail.remove(req_oid)
+                approved_arc_uuids.append(req_oid)
+            else:
+                approved_arc_uuids.append(avail.pop(0))
+
+        if "max_removed_tracks" in auth and len(approved_track_uuids) > int(auth["max_removed_tracks"]):
+            return False, "AUTH_REMOVAL_CAP_EXCEEDED", {"type": "tracks", "count": len(approved_track_uuids), "cap": auth["max_removed_tracks"]}
+        if "max_removed_vias" in auth and len(approved_via_uuids) > int(auth["max_removed_vias"]):
+            return False, "AUTH_REMOVAL_CAP_EXCEEDED", {"type": "vias", "count": len(approved_via_uuids), "cap": auth["max_removed_vias"]}
+        if "max_removed_arcs" in auth and len(approved_arc_uuids) > int(auth["max_removed_arcs"]):
+            return False, "AUTH_REMOVAL_CAP_EXCEEDED", {"type": "arcs", "count": len(approved_arc_uuids), "cap": auth["max_removed_arcs"]}
 
     return True, None, {
-        "approval_id": approval_id,
-        "approved_by": approved_by,
-        "snapshot_version": auth_snap,
-        "expires_utc": auth.get("expires_utc"),
-        "auth_manifest_sha256": auth_sha,
-        "trusted_baseline_sha256": base_sha,
-        "allowed_operations": sorted(allowed_ops_set),
-        "allowed_nets": sorted(allowed_nets_set),
+        "approval_id": b_info["approval_id"],
+        "nonce": b_info["nonce"],
+        "approved_by": b_info["approved_by"],
+        "snapshot_version": b_info["snapshot_version"],
+        "expires_utc": b_info["expires_utc"],
+        "auth_manifest_sha256": b_info["auth_manifest_sha256"],
+        "trusted_baseline_sha256": b_info["trusted_baseline_sha256"],
+        "target_manifest_sha256": b_info["target_manifest_sha256"],
+        "allowed_operations": b_info["allowed_operations"],
+        "allowed_nets": sorted(allowed_nets_set) if allowed_nets_set else [],
+        "auth_signature_meta": b_info["auth_signature_meta"],
+        "trusted_baseline_signature_meta": b_info["trusted_baseline_signature_meta"],
+        "replay_ledger_path": b_info["replay_ledger_path"],
         "approved_track_uuids": approved_track_uuids,
         "approved_via_uuids": approved_via_uuids,
         "approved_arc_uuids": approved_arc_uuids,
     }
+
+
+def verify_external_ripup_authorization(*args: Any, **kwargs: Any) -> Tuple[bool, Optional[str], Dict[str, Any]]:
+    """Backward-compatible alias requiring `trust_root` (v3.1.1 unsigned fallback removed)."""
+    if "trust_root" not in kwargs or kwargs["trust_root"] is None:
+        return False, "MISSING_CRYPTOGRAPHIC_TRUST_ROOT", {"detail": "v3.2.0 strictly requires a verified TrustRootContext."}
+    return verify_signed_patch_authorization(*args, **kwargs)
 
 
 def probe_kicad_cli() -> Dict[str, Any]:
@@ -1685,26 +1575,57 @@ def apply_patch_v3(
     target_manifest_path: Optional[Path] = None,
     auth_manifest_path: Optional[Path] = None,
     trusted_baseline_path: Optional[Path] = None,
+    replay_ledger_path: Optional[Path] = None,
+    isolated_test_mode: bool = False,
+    isolated_test_trust_root: Optional[Path] = None,
+    base_operation: str = "apply_patch",
+    tx_fail_after_index: Optional[int] = None,
 ) -> Dict[str, Any]:
     """
-    Hardened formal patch apply entrypoint (v3.1.1).
-    Unconditionally requires `target_manifest_path` (P0-01) and, for any rip-up, BOTH `auth_manifest_path`
-    AND `trusted_baseline_path` (P0-02). Fail-closed on every error/exception path with zero target/output drift.
+    Hardened formal patch apply entrypoint (`v3.2.0`).
+    Enforces:
+      - OS-protected production Ed25519 trust root (or explicitly separated isolated test trust root).
+      - Ed25519-signed `--target-manifest`, `--auth-manifest`, and `--trusted-baseline` (ZERO unsigned fallback).
+      - Lock-protected anti-replay nonce tracking.
+      - Isolated KiCad 9.0.9 staging, 8-gate zero-regression validation, and write-ahead multi-file atomic commit.
     """
     t_start = time.time()
     pre_target_sha = sha256_file(target_pcb) if (target_pcb and target_pcb.exists()) else None
+    pre_out_sha = sha256_file(output_pcb) if (output_pcb and output_pcb.exists()) else None
+    trust_ctx: Optional[htc.TrustRootContext] = None
+    verified_auth_info: Optional[Dict[str, Any]] = None
 
     def _fail(code: str, exit_code: int = EXIT_FAIL, rolled_back: bool = False, **extra: Any) -> Dict[str, Any]:
         post_target_sha = sha256_file(target_pcb) if (target_pcb and target_pcb.exists()) else None
+        post_out_sha = sha256_file(output_pcb) if (output_pcb and output_pcb.exists()) else None
+        before_map = {str(target_pcb): pre_target_sha}
+        after_map = {str(target_pcb): post_target_sha}
+        if output_pcb is not None:
+            before_map[str(output_pcb)] = pre_out_sha
+            after_map[str(output_pcb)] = post_out_sha
+        audit_rec = htc.build_post_execution_audit_record(
+            operation_type=base_operation,
+            trust_root=trust_ctx,
+            auth_info=verified_auth_info,
+            target_files_before=before_map,
+            target_files_after=after_map,
+            status="BLOCKED" if exit_code == EXIT_BLOCKED else "FAIL",
+            exit_code=exit_code,
+            failure_code=code,
+        )
         return {
             "status": "BLOCKED" if exit_code == EXIT_BLOCKED else "FAIL",
             "exit_code": exit_code,
             "engine_version": ENGINE_VERSION,
+            "execution_mode": trust_ctx.execution_mode if trust_ctx else ("ISOLATED_TEST_MODE_NOT_PRODUCTION_ADMISSION" if isolated_test_mode else "PRODUCTION"),
+            "production_trust_root_verified": bool(trust_ctx and trust_ctx.is_production),
             "qa_admission_self_signed": False,
             "requires_independent_01_qa_signoff": True,
             "failure_code": code,
             "rolled_back": rolled_back,
             "target_bytes_unchanged": (pre_target_sha == post_target_sha),
+            "output_bytes_unchanged": (pre_out_sha == post_out_sha),
+            "audit_record": audit_rec,
             **extra,
         }
 
@@ -1716,21 +1637,24 @@ def apply_patch_v3(
         if not dry_run and output_pcb is None:
             return _fail("MISSING_OUT_PATH", exit_code=EXIT_CLI_ERR)
 
-        # P0-01: Mandatory external target hash manifest — NEVER optional, NEVER skippable!
-        if target_manifest_path is None:
-            return _fail("MISSING_TARGET_MANIFEST", detail="Formal apply unconditionally requires external --target-manifest.")
-        if not target_manifest_path.exists():
-            return _fail("TARGET_MANIFEST_NOT_FOUND", path=str(target_manifest_path))
-        if target_manifest_path.resolve() == patch_path.resolve():
-            return _fail("SELF_REFERENTIAL_TARGET_MANIFEST", detail="--target-manifest must be an independent file separate from --patch.")
+        # V311-TRUST-01 Step 1: Load pinned cryptographic trust root BEFORE trusting any caller-supplied manifest or auth!
+        guard_targets = [target_pcb] + ([output_pcb] if output_pcb is not None else [])
+        trust_ctx, tr_err, tr_rc, tr_det = htc.load_pinned_trust_root(
+            isolated_test_mode=isolated_test_mode,
+            isolated_test_trust_root=isolated_test_trust_root,
+            target_paths_to_guard=guard_targets,
+        )
+        if trust_ctx is None:
+            return _fail(tr_err or "TRUST_ROOT_LOAD_FAILED", exit_code=tr_rc, trust_root_detail=tr_det)
 
-        try:
-            ext_manifest_raw = target_manifest_path.read_bytes()
-            if len(ext_manifest_raw.strip()) == 0:
-                return _fail("EMPTY_TARGET_MANIFEST", path=str(target_manifest_path))
-            ext_manifest_obj = json.loads(ext_manifest_raw.decode("utf-8"))
-        except Exception as exc:
-            return _fail("INVALID_TARGET_MANIFEST_JSON", error=str(exc))
+        # P0-01 + V311-TRUST-01 Step 2: Load & Ed25519-verify mandatory external `--target-manifest`!
+        ok_tm_env, err_tm_env, ext_manifest_obj, tm_sig_meta = htc.verify_signed_target_manifest_envelope(
+            target_manifest_path=target_manifest_path,
+            patch_path=patch_path,
+            trust_root=trust_ctx,
+        )
+        if not ok_tm_env or ext_manifest_obj is None:
+            return _fail(err_tm_env or "TARGET_MANIFEST_SIGNATURE_INVALID", signature_detail=tm_sig_meta)
 
         try:
             patch = json.loads(patch_path.read_text(encoding="utf-8"))
@@ -1768,14 +1692,13 @@ def apply_patch_v3(
         live_manifest = build_target_manifest(target_pcb, b_base_orig, explicit_lib_root, process_manifest)
         proc_rules = load_process_rules_from_manifest(process_manifest, process_tier)
 
-        # P0-01 Check A: Unconditionally validate EXTERNAL target manifest against schema, version, SHA format, completeness & live bytes!
+        # P0-01 Check A: Unconditionally validate signed EXTERNAL target manifest against schema, version, SHA format, completeness & live bytes!
         ok_ext, err_ext, det_ext = validate_target_manifest_strict(
             ext_manifest_obj, live_manifest, source_label="EXTERNAL_TARGET_MANIFEST", require_schema_version=True
         )
         if not ok_ext:
             return _fail(err_ext or "TARGET_MANIFEST_MISMATCH", mismatches=det_ext)
 
-        # Extract unwrapped external manifest dict for downstream checks
         eff_ext_manifest = (
             ext_manifest_obj["target_manifest"]
             if ("target_manifest" in ext_manifest_obj and isinstance(ext_manifest_obj["target_manifest"], dict) and "target_pcb_sha256" not in ext_manifest_obj)
@@ -1795,11 +1718,9 @@ def apply_patch_v3(
                     "TARGET_MANIFEST_VERSION_MISMATCH",
                     mismatches=[{"field": "snapshot_version", "external": eff_ext_manifest.get("snapshot_version"), "patch": patch_tm.get("snapshot_version")}],
                 )
-            # Verify patch `base_pcb_sha256` also matches external manifest
             if not is_valid_sha256(patch.get("base_pcb_sha256")) or patch["base_pcb_sha256"].lower() != eff_ext_manifest["target_pcb_sha256"].lower():
                 return _fail("TARGET_PCB_SHA256_MISMATCH", expected_pcb_sha256=eff_ext_manifest["target_pcb_sha256"], actual_pcb_sha256=patch.get("base_pcb_sha256"))
         else:
-            # Legacy v2 patch still MUST match base_pcb_sha256 against external manifest & live PCB
             if not is_valid_sha256(patch.get("base_pcb_sha256")) or patch["base_pcb_sha256"].lower() != eff_ext_manifest["target_pcb_sha256"].lower():
                 return _fail("TARGET_PCB_SHA256_MISMATCH", expected_pcb_sha256=eff_ext_manifest["target_pcb_sha256"], actual_pcb_sha256=patch.get("base_pcb_sha256"))
 
@@ -1813,7 +1734,6 @@ def apply_patch_v3(
             if vt == int(pcbnew.VIATYPE_MICROVIA) and not allow_uv:
                 return _fail("UNAUTHORIZED_MICROVIA", via=vi)
 
-        # P0-02: Verify external MASTER-approved rip-up authorization BEFORE staging or modifying ANY copper!
         rem_tracks_req = patch.get("removed_whitelisted_tracks", [])
         rem_vias_req = patch.get("removed_whitelisted_vias", [])
         rem_arcs_req = patch.get("removed_whitelisted_arcs", [])
@@ -1826,23 +1746,25 @@ def apply_patch_v3(
             rem_vias_req = [x for x in rem_vias_req if x.get("net") in nets_filter]
             rem_arcs_req = [x for x in rem_arcs_req if x.get("net") in nets_filter]
 
-        verified_auth_info: Optional[Dict[str, Any]] = None
-        if rem_tracks_req or rem_vias_req or rem_arcs_req:
-            ok_auth, err_auth, det_auth = verify_external_ripup_authorization(
-                auth_manifest_path=auth_manifest_path,
-                trusted_baseline_path=trusted_baseline_path,
-                target_manifest_path=target_manifest_path,
-                patch_path=patch_path,
-                live_manifest=live_manifest,
-                b_live=b_base_orig,
-                req_tracks=rem_tracks_req,
-                req_vias=rem_vias_req,
-                req_arcs=rem_arcs_req,
-                external_target_manifest=eff_ext_manifest,
-            )
-            if not ok_auth:
-                return _fail(err_auth or "UNAUTHORIZED_RIPUP", auth_error_detail=det_auth)
-            verified_auth_info = det_auth
+        # V311-TRUST-01 Step 3: Unconditionally verify Ed25519-signed `--auth-manifest` + `--trusted-baseline` + anti-replay!
+        ok_auth, err_auth, det_auth = verify_signed_patch_authorization(
+            auth_manifest_path=auth_manifest_path,
+            trusted_baseline_path=trusted_baseline_path,
+            target_manifest_path=target_manifest_path,
+            patch_path=patch_path,
+            live_manifest=live_manifest,
+            b_live=b_base_orig,
+            req_tracks=rem_tracks_req,
+            req_vias=rem_vias_req,
+            req_arcs=rem_arcs_req,
+            external_target_manifest=eff_ext_manifest,
+            trust_root=trust_ctx,
+            replay_ledger_path=replay_ledger_path,
+            base_operation=base_operation,
+        )
+        if not ok_auth:
+            return _fail(err_auth or "UNAUTHORIZED_OPERATION", auth_error_detail=det_auth)
+        verified_auth_info = det_auth
 
         # 3. Isolated temporary workspace execution (never mutates target or output in place!)
         with tempfile.TemporaryDirectory(prefix="halo_pv3_atomic_") as td:
@@ -2004,13 +1926,18 @@ def apply_patch_v3(
                 return _fail("UNKNOWN_NET_IN_PATCH", rolled_back=True, unknown_nets=sorted(set(unknown_nets)))
 
             if dry_run:
+                post_target_sha = sha256_file(target_pcb)
                 return {
                     "status": "NOT_RUN",
                     "exit_code": EXIT_NOT_RUN,
                     "engine_version": ENGINE_VERSION,
+                    "execution_mode": trust_ctx.execution_mode,
+                    "production_trust_root_verified": trust_ctx.is_production,
                     "qa_admission_self_signed": False,
                     "requires_independent_01_qa_signoff": True,
                     "dry_run": True,
+                    "nonce_consumed": False,
+                    "target_bytes_unchanged": (pre_target_sha == post_target_sha),
                     "patch_name": patch.get("patch_name"),
                     "target_pcb_sha256": live_manifest["target_pcb_sha256"],
                     "external_target_manifest_sha256": sha256_file(target_manifest_path),
@@ -2071,36 +1998,69 @@ def apply_patch_v3(
 
             passed = len(failed_gates) == 0
             output_sha = None
+            tx_summary: Optional[Dict[str, Any]] = None
             if passed and output_pcb is not None:
                 output_pcb = output_pcb.resolve()
                 output_pcb.parent.mkdir(parents=True, exist_ok=True)
-                tmp_out = output_pcb.parent / f".{output_pcb.name}.tmp_{os.getpid()}"
-                shutil.copy2(cand_stage_pcb, tmp_out)
-                os.replace(tmp_out, output_pcb)
+                tx = htc.AtomicMultiFileTransaction(output_pcb.parent)
+                tx.add_file_from_path(output_pcb, cand_stage_pcb)
                 for ext, orig_p in ((".kicad_pro", pro_p), (".kicad_dru", dru_p), (".kicad_sch", sch_p)):
                     dst_s = output_pcb.with_suffix(ext)
                     if not dst_s.exists():
-                        shutil.copy2(orig_p, dst_s)
+                        tx.add_file_from_path(dst_s, orig_p)
+                tx_summary = tx.commit(fail_after_index=tx_fail_after_index)
+                if not tx_summary.get("committed"):
+                    return _fail(
+                        "MULTI_FILE_ATOMIC_COMMIT_ROLLED_BACK",
+                        rolled_back=True,
+                        transaction_summary=tx_summary,
+                    )
                 output_sha = sha256_file(output_pcb)
+                # Record single-use replay nonce ONLY after verified atomic commit
+                htc.ReplayLedger(replay_ledger_path or htc.DEFAULT_PRODUCTION_REPLAY_LEDGER).record_consumed(
+                    approval_id=verified_auth_info["approval_id"],
+                    nonce=verified_auth_info["nonce"],
+                    auth_sha256=verified_auth_info["auth_manifest_sha256"],
+                    operation_type=base_operation,
+                    target_sha256=live_manifest["target_pcb_sha256"],
+                    transaction_id=tx_summary["tx_id"],
+                )
 
             post_target_sha = sha256_file(target_pcb)
+            post_out_sha = sha256_file(output_pcb) if (output_pcb and output_pcb.exists()) else None
+            audit_rec = htc.build_post_execution_audit_record(
+                operation_type=base_operation,
+                trust_root=trust_ctx,
+                auth_info=verified_auth_info,
+                target_files_before={str(target_pcb): pre_target_sha, **( {str(output_pcb): pre_out_sha} if output_pcb else {} )},
+                target_files_after={str(target_pcb): post_target_sha, **( {str(output_pcb): post_out_sha} if output_pcb else {} )},
+                status="PASS" if passed else "FAIL",
+                exit_code=EXIT_PASS if passed else EXIT_FAIL,
+                transaction_summary=tx_summary,
+            )
             return {
                 "status": "PASS" if passed else "FAIL",
                 "exit_code": EXIT_PASS if passed else EXIT_FAIL,
                 "engine_version": ENGINE_VERSION,
+                "execution_mode": trust_ctx.execution_mode,
+                "production_trust_root_verified": trust_ctx.is_production,
                 "qa_admission_self_signed": False,
                 "requires_independent_01_qa_signoff": True,
                 "passed": passed,
                 "rolled_back": not passed,
                 "target_bytes_unchanged": (pre_target_sha == post_target_sha),
+                "output_bytes_unchanged": (pre_out_sha == post_out_sha),
                 "failed_gates": failed_gates,
                 "patch_schema": schema,
                 "patch_name": patch.get("patch_name"),
                 "elapsed_s": round(time.time() - t_start, 3),
                 "tool_info": cli_info,
                 "external_target_manifest_sha256": sha256_file(target_manifest_path),
+                "target_manifest_signature_meta": tm_sig_meta,
                 "external_auth_verified": verified_auth_info is not None,
                 "external_auth_summary": verified_auth_info,
+                "transaction_summary": tx_summary,
+                "audit_record": audit_rec,
                 "qa_admission_target_hashes": live_manifest["qa_admission_target_hashes"],
                 "hashes": {
                     "target_pcb_sha256": live_manifest["target_pcb_sha256"],
@@ -2179,12 +2139,15 @@ def build_cli_parser() -> argparse.ArgumentParser:
     pe.add_argument("--lib-root", type=Path, default=None, help="Optional parent directory containing footprints/ and symbols/")
     pe.add_argument("--process-manifest", type=Path, default=None, help="Optional 05_SCM pcb_process_matrix_r3.json lock")
 
-    pa = sub.add_parser("apply", help="Validate mandatory external target manifest & MASTER auth, then atomically apply with 8-gate rollback")
+    pa = sub.add_parser("apply", help="Verify Ed25519-signed manifest/auth/baseline against pinned trust root, then atomically apply with 8-gate rollback")
     pa.add_argument("--target", "--pcb", dest="target", type=Path, required=True, help="Target baseline .kicad_pcb (--target or --pcb)")
     pa.add_argument("--patch", type=Path, required=True, help="Input patch JSON (v3 or v2)")
-    pa.add_argument("--target-manifest", "--manifest", dest="target_manifest", type=Path, required=True, help="MANDATORY external target hash manifest JSON (P0-01)")
-    pa.add_argument("--auth-manifest", "--whitelist", dest="auth_manifest", type=Path, default=None, help="Independent MASTER-approved rip-up authorization manifest JSON (required for ANY rip-up, P0-02)")
-    pa.add_argument("--trusted-baseline", dest="trusted_baseline", type=Path, default=None, help="Independent MASTER trusted baseline JSON binding auth_manifest_sha256 (required for ANY rip-up, P0-02)")
+    pa.add_argument("--target-manifest", "--manifest", dest="target_manifest", type=Path, required=True, help="MANDATORY Ed25519-signed external target hash manifest JSON")
+    pa.add_argument("--auth-manifest", "--whitelist", dest="auth_manifest", type=Path, default=None, help="MANDATORY Ed25519-signed external authorization grant JSON (`halo_master_authorization_v2`)")
+    pa.add_argument("--trusted-baseline", dest="trusted_baseline", type=Path, default=None, help="MANDATORY Ed25519-signed trusted baseline JSON (`halo_master_trusted_baseline_v2`)")
+    pa.add_argument("--replay-ledger", dest="replay_ledger", type=Path, default=None, help="Persistent anti-replay nonce ledger JSON path")
+    pa.add_argument("--isolated-test-mode", action="store_true", help="Explicit isolated test mode (FORBIDDEN on formal targets; never counts as production admission)")
+    pa.add_argument("--isolated-test-trust-root", dest="isolated_test_trust_root", type=Path, default=None, help="Isolated test-only Ed25519 trust root JSON (only valid with --isolated-test-mode)")
     pa.add_argument("--out", type=Path, default=None, help="Destination .kicad_pcb (optional when --dry-run is set)")
     pa.add_argument("--nets", default="", help="Optional comma-separated net subset filter")
     pa.add_argument("--locked-nets", default="", help="Optional comma-separated locked-copper nets")
@@ -2195,7 +2158,7 @@ def build_cli_parser() -> argparse.ArgumentParser:
     pa.add_argument("--strict-sipi", action="store_true", help="Enforce Gate 8 anti-thin-power-daisy-chain & anti-blind-outer-pour hard fail")
     pa.add_argument("--enforce-process-rules", action="store_true", help="Enforce Gate 8 via-in-pad & min via ring rules")
     pa.add_argument("--report", type=Path, default=None, help="Optional JSON audit & per-net ledger report path")
-    pa.add_argument("--dry-run", action="store_true", help="Verify external manifest, auth & baseline DRC without writing output")
+    pa.add_argument("--dry-run", action="store_true", help="Verify signed manifest, auth, trust root & baseline DRC without writing output or consuming nonce")
 
     pv = sub.add_parser("verify", help="Read-only 8-gate independent verification of a base vs candidate PCB pair")
     pv.add_argument("--base", "--target", "--pcb", dest="base", type=Path, required=True, help="Target baseline .kicad_pcb")
@@ -2217,9 +2180,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.cmd == "freeze-manifest":
         b = pcbnew.LoadBoard(str(args.target))
         m = build_target_manifest(args.target, b, args.lib_root, args.process_manifest, snapshot_version=args.snapshot_version)
+        m["signature_status"] = "UNSIGNED_DRAFT_REQUIRES_00_MASTER_ED25519_SIGNATURE"
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(m, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(json.dumps({"status": "PASS", "out": str(args.out), "manifest_sha256": sha256_file(args.out), "target_pcb_sha256": m["target_pcb_sha256"]}, indent=2))
+        print(json.dumps({
+            "status": "PASS",
+            "signature_status": "UNSIGNED_DRAFT_REQUIRES_00_MASTER_ED25519_SIGNATURE",
+            "out": str(args.out),
+            "manifest_sha256": sha256_file(args.out),
+            "target_pcb_sha256": m["target_pcb_sha256"],
+        }, indent=2))
         return EXIT_PASS
 
     if args.cmd == "export":
@@ -2253,6 +2223,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         target_manifest_path=args.target_manifest,
         auth_manifest_path=args.auth_manifest,
         trusted_baseline_path=args.trusted_baseline,
+        replay_ledger_path=args.replay_ledger,
+        isolated_test_mode=args.isolated_test_mode,
+        isolated_test_trust_root=args.isolated_test_trust_root,
     )
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)

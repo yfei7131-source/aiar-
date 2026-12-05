@@ -222,10 +222,13 @@ def apply_patch(
     auth_manifest_path: Optional[Path] = None,
     trusted_baseline_path: Optional[Path] = None,
     explicit_lib_root: Optional[Path] = None,
+    replay_ledger_path: Optional[Path] = None,
+    isolated_test_mode: bool = False,
+    isolated_test_trust_root: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
-    IC01-R1 Security Lockdown: Legacy EDA-01 `patch_engine.py` apply entrypoint is strictly delegated to
-    `halo_patch_engine_v3.py` (`v3.1.1`) so NO alternative CLI, default, or `--no-drc` flag can bypass P0-01/P0-02.
+    IC01-R1-C Security Lockdown: Legacy EDA-01 `patch_engine.py` apply entrypoint is strictly delegated to
+    `halo_patch_engine_v3.py` (`v3.2.0`) so NO alternative CLI, default, or `--no-drc` flag can bypass V311-TRUST-01/CLI-02.
     """
     import sys as _sys
     _v3_dir = Path(__file__).resolve().parent.parent / "EDA-03" / "tools"
@@ -240,7 +243,7 @@ def apply_patch(
             "passed": False,
             "rolled_back": False,
             "failure_code": "DRC_BYPASS_PROHIBITED",
-            "detail": "Bypassing DRC (`--no-drc`) is strictly prohibited under HALO v3.1.1.",
+            "detail": "Bypassing DRC (`--no-drc`) is strictly prohibited under HALO v3.2.0.",
         }
     return _hp3.apply_patch_v3(
         target_pcb=target_pcb,
@@ -252,11 +255,14 @@ def apply_patch(
         target_manifest_path=target_manifest_path,
         auth_manifest_path=auth_manifest_path,
         trusted_baseline_path=trusted_baseline_path,
+        replay_ledger_path=replay_ledger_path,
+        isolated_test_mode=isolated_test_mode,
+        isolated_test_trust_root=isolated_test_trust_root,
     )
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="ZYD HALO Selective Patch Engine (apply locked to HALO v3.1.1)")
+    ap = argparse.ArgumentParser(description="ZYD HALO Selective Patch Engine (apply locked to HALO v3.2.0)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p_exp = sub.add_parser("export")
@@ -272,6 +278,9 @@ def main() -> int:
     p_app.add_argument("--target-manifest", "--manifest", dest="target_manifest", type=Path, required=True)
     p_app.add_argument("--auth-manifest", "--whitelist", dest="auth_manifest", type=Path, default=None)
     p_app.add_argument("--trusted-baseline", dest="trusted_baseline", type=Path, default=None)
+    p_app.add_argument("--replay-ledger", dest="replay_ledger", type=Path, default=None)
+    p_app.add_argument("--isolated-test-mode", action="store_true")
+    p_app.add_argument("--isolated-test-trust-root", dest="isolated_test_trust_root", type=Path, default=None)
     p_app.add_argument("--out", type=Path, default=None)
     p_app.add_argument("--nets", default=None, help="Comma-separated net filter")
     p_app.add_argument("--lib-root", type=Path, default=None)
@@ -294,6 +303,9 @@ def main() -> int:
         auth_manifest_path=args.auth_manifest,
         trusted_baseline_path=args.trusted_baseline,
         explicit_lib_root=args.lib_root,
+        replay_ledger_path=args.replay_ledger,
+        isolated_test_mode=args.isolated_test_mode,
+        isolated_test_trust_root=args.isolated_test_trust_root,
     )
     print(json.dumps(res, indent=2, ensure_ascii=False))
     return int(res.get("exit_code", 1))

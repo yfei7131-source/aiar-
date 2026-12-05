@@ -1,0 +1,335 @@
+{
+  "suite": "EDA-03_IC01_R1_C_AdversarialSecurityAndEntrypointsSuite",
+  "engine_version": "3.2.0",
+  "execution_mode": "MIXED_PRODUCTION_FAIL_CLOSED_AND_ISOLATED_TEST_MODE",
+  "production_trust_root_deployed": false,
+  "production_trust_root_status": "BLOCKED_UNDEPLOYED_FAIL_CLOSED",
+  "qa_admission_self_signed": false,
+  "overall_status": "PASS",
+  "exit_code": 0,
+  "elapsed_s": 53.65,
+  "passed_count": 14,
+  "total_count": 14,
+  "results": [
+    {
+      "test_id": "SEC-A01_PRODUCTION_MODE_FAIL_CLOSED_UNDEPLOYED_TRUST_ROOT",
+      "defect_id": "V311-TRUST-01",
+      "category": "A_trust_authorization",
+      "tool_version": "3.2.0",
+      "input_sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+      "command": "/usr/bin/python3 /mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_eda03_worktree/engineering/eda/EDA-03/tools/halo_patch_engine_v3.py apply --target /tmp/eda03_v320_sec_s1__m40u/r2/01_hardware_kicad/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb --patch /tmp/eda03_v320_sec_s1__m40u/valid_patch.json --target-manifest /tmp/eda03_v320_sec_s1__m40u/signed_tm.json --out /tmp/eda03_v320_sec_s1__m40u/out_a01.kicad_pcb",
+      "expected": "rc=3 PRODUCTION_TRUST_ROOT_UNDEPLOYED across all 5 governed CLIs, 0 byte drift",
+      "actual": {
+        "apply": [
+          3,
+          "PRODUCTION_TRUST_ROOT_UNDEPLOYED"
+        ],
+        "place": [
+          3,
+          "PRODUCTION_TRUST_ROOT_UNDEPLOYED"
+        ],
+        "edit_sch": [
+          3,
+          "PRODUCTION_TRUST_ROOT_UNDEPLOYED"
+        ],
+        "route_region": [
+          3,
+          "PRODUCTION_TRUST_ROOT_UNDEPLOYED"
+        ],
+        "sipi_router": [
+          3,
+          "PRODUCTION_TRUST_ROOT_UNDEPLOYED"
+        ]
+      },
+      "before_sha256": {
+        "pcb": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+        "sch": "c56c84f3bb019e8958724105d694768d7805c9529fc3ce50723581a7ea33c53f"
+      },
+      "after_sha256": {
+        "pcb": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+        "sch": "c56c84f3bb019e8958724105d694768d7805c9529fc3ce50723581a7ea33c53f"
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-A02_QA_TB01_DUAL_FORGE_UNSIGNED_AUTH_AND_BASELINE_REJECTED",
+      "defect_id": "V311-TRUST-01",
+      "category": "A_trust_authorization",
+      "tool_version": "3.2.0",
+      "input_sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+      "command": "/usr/bin/python3 /mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_eda03_worktree/engineering/eda/EDA-03/tools/halo_patch_engine_v3.py apply --target /tmp/eda03_v320_sec_s1__m40u/r2/01_hardware_kicad/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb --patch /tmp/eda03_v320_sec_s1__m40u/rip_split_patch.json --target-manifest /tmp/eda03_v320_sec_s1__m40u/draft_tm.json --auth-manifest /tmp/eda03_v320_sec_s1__m40u/tb01_unsigned_auth.json --trusted-baseline /tmp/eda03_v320_sec_s1__m40u/tb01_unsigned_tb.json --out /tmp/eda03_v320_sec_s1__m40u/out_tb01_blocked.kicad_pcb --isolated-test-mode --isolated-test-trust-root /tmp/eda03_v320_sec_s1__m40u/isolated_test_trust_root.json --replay-ledger /tmp/eda03_v320_sec_s1__m40u/sec_replay_ledger.json",
+      "expected": "Rejected in production (rc=3) & isolated mode (rc=1 UNSIGNED_REJECTED); zero legacy fallback, zero copper deleted",
+      "actual": {
+        "prod": [
+          3,
+          "PRODUCTION_TRUST_ROOT_UNDEPLOYED"
+        ],
+        "iso_unsigned_tm": [
+          1,
+          "TARGET_MANIFEST_UNSIGNED_REJECTED"
+        ],
+        "iso_unsigned_tb": [
+          1,
+          "TRUSTED_BASELINE_UNSIGNED_REJECTED"
+        ]
+      },
+      "before_sha256": {
+        "pcb": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8"
+      },
+      "after_sha256": {
+        "pcb": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8"
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-A03_QA_TB02_SELF_MINTED_RELAXED_DRU_MANIFEST_REJECTED",
+      "defect_id": "V311-TRUST-01",
+      "category": "A_trust_authorization",
+      "tool_version": "3.2.0",
+      "input_sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+      "command": "/usr/bin/python3 /mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_eda03_worktree/engineering/eda/EDA-03/tools/halo_patch_engine_v3.py apply --target /tmp/eda03_v320_sec_s1__m40u/tb02_relaxed_dru/PCB2_Left_Sub_30mm_r6r2.kicad_pcb --patch /tmp/eda03_v320_sec_s1__m40u/valid_patch.json --target-manifest /tmp/eda03_v320_sec_s1__m40u/tb02_self_minted_tm.json --auth-manifest /tmp/eda03_v320_sec_s1__m40u/tb01_unsigned_auth.json --trusted-baseline /tmp/eda03_v320_sec_s1__m40u/tb01_unsigned_tb.json --lib-root /tmp/eda03_v320_sec_s1__m40u/r2/01_hardware_kicad --out /tmp/eda03_v320_sec_s1__m40u/out_tb02_blocked.kicad_pcb --isolated-test-mode --isolated-test-trust-root /tmp/eda03_v320_sec_s1__m40u/isolated_test_trust_root.json --replay-ledger /tmp/eda03_v320_sec_s1__m40u/sec_replay_ledger.json",
+      "expected": "freeze-manifest marked UNSIGNED_DRAFT; apply rejects rc=1 TARGET_MANIFEST_UNSIGNED_REJECTED",
+      "actual": {
+        "freeze_status": "UNSIGNED_DRAFT_REQUIRES_00_MASTER_ED25519_SIGNATURE",
+        "apply_rc": 1,
+        "failure_code": "TARGET_MANIFEST_UNSIGNED_REJECTED"
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-A04_ATTACKER_ED25519_KEY_UNKNOWN_AND_SPOOFED_KEY_ID_REJECTED",
+      "defect_id": "V311-TRUST-01",
+      "category": "A_trust_authorization",
+      "tool_version": "3.2.0",
+      "input_sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+      "command": "/usr/bin/python3 /mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_eda03_worktree/engineering/eda/EDA-03/tools/halo_patch_engine_v3.py apply --target /tmp/eda03_v320_sec_s1__m40u/r2/01_hardware_kicad/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb --patch /tmp/eda03_v320_sec_s1__m40u/valid_patch.json --target-manifest /tmp/eda03_v320_sec_s1__m40u/atk_tm_unknown.json --out /tmp/eda03_v320_sec_s1__m40u/out_a04a.kicad_pcb --isolated-test-mode --isolated-test-trust-root /tmp/eda03_v320_sec_s1__m40u/isolated_test_trust_root.json --replay-ledger /tmp/eda03_v320_sec_s1__m40u/sec_replay_ledger.json",
+      "expected": "Unknown key -> UNKNOWN_SIGNING_KEY_ID; attacker key claiming trusted key_id -> SIGNATURE_INVALID",
+      "actual": {
+        "unknown_key": [
+          1,
+          "TARGET_MANIFEST_UNKNOWN_SIGNING_KEY_ID"
+        ],
+        "spoofed_kid": [
+          1,
+          "TARGET_MANIFEST_SIGNATURE_INVALID"
+        ]
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-A05_ENV_OVERRIDE_AND_TRUST_ROOT_SUBSTITUTION_REJECTED",
+      "defect_id": "V311-TRUST-01",
+      "category": "A_trust_authorization",
+      "tool_version": "3.2.0",
+      "input_sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+      "command": "/usr/bin/python3 /mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_eda03_worktree/engineering/eda/EDA-03/tools/halo_patch_engine_v3.py apply --target /tmp/eda03_v320_sec_s1__m40u/r2/01_hardware_kicad/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb --patch /tmp/eda03_v320_sec_s1__m40u/valid_patch.json --target-manifest /tmp/eda03_v320_sec_s1__m40u/signed_tm.json --out /tmp/eda03_v320_sec_s1__m40u/out_a05a.kicad_pcb",
+      "expected": "Env override, test-root in prod, prod-root in test, and isolated-mode on formal repo path ALL rejected",
+      "actual": {
+        "env": "TRUST_ROOT_ENV_OVERRIDE_PROHIBITED",
+        "test_in_prod": "TEST_TRUST_ROOT_FORBIDDEN_IN_PRODUCTION",
+        "prod_in_test": "ISOLATED_TEST_TRUST_ROOT_INVALID_PURPOSE",
+        "formal_path": "ISOLATED_TEST_MODE_FORBIDDEN_ON_FORMAL_TARGET"
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-A06_SIGNATURE_TAMPER_CROSS_DOMAIN_AND_REVOKED_KEY_REJECTED",
+      "defect_id": "V311-TRUST-01",
+      "category": "A_trust_authorization",
+      "tool_version": "3.2.0",
+      "input_sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+      "command": "/usr/bin/python3 /mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_eda03_worktree/engineering/eda/EDA-03/tools/halo_patch_engine_v3.py apply --target /tmp/eda03_v320_sec_s1__m40u/r2/01_hardware_kicad/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb --patch /tmp/eda03_v320_sec_s1__m40u/valid_patch.json --target-manifest /tmp/eda03_v320_sec_s1__m40u/signed_tm.json --auth-manifest /tmp/eda03_v320_sec_s1__m40u/a06_sigflip.json --trusted-baseline /tmp/eda03_v320_sec_s1__m40u/a06_base_trusted_baseline_v2.json --out /tmp/eda03_v320_sec_s1__m40u/out_a06a.kicad_pcb --isolated-test-mode --isolated-test-trust-root /tmp/eda03_v320_sec_s1__m40u/isolated_test_trust_root.json --replay-ledger /tmp/eda03_v320_sec_s1__m40u/sec_replay_ledger.json",
+      "expected": "1-bit sig flip, payload edit, cross-domain, and revoked key ALL rejected rc=1",
+      "actual": {
+        "sig_flip": "AUTH_MANIFEST_SIGNATURE_INVALID",
+        "payload_tamper": "AUTH_MANIFEST_PAYLOAD_SHA256_MISMATCH",
+        "cross_domain": "AUTH_MANIFEST_SIGNATURE_DOMAIN_MISMATCH",
+        "revoked_key": "AUTH_MANIFEST_REVOKED_SIGNING_KEY_ID"
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-A07_ANTI_REPLAY_LEDGER_AND_FUTURE_GRANT_REJECTED",
+      "defect_id": "V311-TRUST-01",
+      "category": "A_trust_authorization",
+      "tool_version": "3.2.0",
+      "input_sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+      "command": "/usr/bin/python3 /mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_eda03_worktree/engineering/eda/EDA-03/tools/halo_patch_engine_v3.py apply --target /tmp/eda03_v320_sec_s1__m40u/r2/01_hardware_kicad/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb --patch /tmp/eda03_v320_sec_s1__m40u/valid_patch.json --target-manifest /tmp/eda03_v320_sec_s1__m40u/signed_tm.json --auth-manifest /tmp/eda03_v320_sec_s1__m40u/a07_replay_auth_v2.json --trusted-baseline /tmp/eda03_v320_sec_s1__m40u/a07_replay_trusted_baseline_v2.json --out /tmp/eda03_v320_sec_s1__m40u/out_a07_first.kicad_pcb --isolated-test-mode --isolated-test-trust-root /tmp/eda03_v320_sec_s1__m40u/isolated_test_trust_root.json --replay-ledger /tmp/eda03_v320_sec_s1__m40u/sec_replay_ledger.json",
+      "expected": "First valid use rc=0 PASS; exact replay rc=1 AUTH_REPLAY_DETECTED; future-dated rc=1 AUTH_MANIFEST_NOT_YET_VALID",
+      "actual": {
+        "first_rc": 0,
+        "replay": [
+          1,
+          "AUTH_REPLAY_DETECTED"
+        ],
+        "future": [
+          1,
+          "AUTH_MANIFEST_NOT_YET_VALID"
+        ]
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-A08_STATIC_VERIFY_ONLY_RUNTIME_ZERO_PRIVATE_KEY_CODE",
+      "defect_id": "V311-TRUST-01",
+      "category": "A_trust_authorization",
+      "tool_version": "3.2.0",
+      "expected": "0 private-key / signing primitives across all 7 runtime executor modules",
+      "actual": {
+        "files_scanned": 7,
+        "private_key_hits": {}
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-B01_QA_TB05_PLACE_NO_ROLLBACK_REMOVED_AND_GOVERNED_ROLLBACK",
+      "defect_id": "V311-CLI-02",
+      "category": "B_mutation_entrypoints",
+      "tool_version": "3.2.0",
+      "input_sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+      "command": "/usr/bin/python3 /mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_eda03_worktree/engineering/eda/tools/halo_eda_exec.py place /tmp/eda03_v320_sec_s1__m40u/r2/01_hardware_kicad/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb --ref C4 --dx 0.5 --no-rollback",
+      "expected": "--no-rollback rejected rc=2; C4 +0.5mm rolled back on DRC errors; out-of-scope ref rejected; dry-run zero-write",
+      "actual": {
+        "no_rollback_rc": 2,
+        "no_manifest_rc": 2,
+        "drc_rollback": [
+          1,
+          "PLACE_VERIFICATION_GATES_FAILED"
+        ],
+        "ref_scope": "AUTH_PLACE_REF_OUT_OF_SCOPE",
+        "dry_run_rc": 2
+      },
+      "before_sha256": {
+        "pcb": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+        "sentinel": "5432487da5d565f96ad1025013de65fb6c433d882aeae6423ab6f778b666ef61"
+      },
+      "after_sha256": {
+        "pcb": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+        "sentinel": "5432487da5d565f96ad1025013de65fb6c433d882aeae6423ab6f778b666ef61"
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-B02_QA_TB05_EDIT_SCH_LOCKED_AND_PARITY_ROLLBACK",
+      "defect_id": "V311-CLI-02",
+      "category": "B_mutation_entrypoints",
+      "tool_version": "3.2.0",
+      "input_sha256": "c56c84f3bb019e8958724105d694768d7805c9529fc3ce50723581a7ea33c53f",
+      "command": "/usr/bin/python3 /mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_eda03_worktree/engineering/eda/tools/halo_eda_exec.py edit-sch /tmp/eda03_v320_sec_s1__m40u/r2/01_hardware_kicad/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_sch --rename-label GND=GND_HIJACKED",
+      "expected": "Unauthenticated edit-sch rc=2; parity-breaking GND=GND_HIJACKED rolled back rc=1; out-of-scope rejected; dry-run zero-write",
+      "actual": {
+        "no_manifest_rc": 2,
+        "parity_rollback": [
+          1,
+          "SCHEMATIC_VERIFICATION_GATES_FAILED"
+        ],
+        "scope_reject": "AUTH_SCH_RENAME_OUT_OF_SCOPE",
+        "dry_run_rc": 2
+      },
+      "before_sha256": {
+        "sch": "c56c84f3bb019e8958724105d694768d7805c9529fc3ce50723581a7ea33c53f",
+        "sentinel": "a06ff695904ff124dab5073526f558b32c036dd00b579b87434bd696de0bb0e7"
+      },
+      "after_sha256": {
+        "sch": "c56c84f3bb019e8958724105d694768d7805c9529fc3ce50723581a7ea33c53f",
+        "sentinel": "a06ff695904ff124dab5073526f558b32c036dd00b579b87434bd696de0bb0e7"
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-B03_ROUTE_REGION_MANDATORY_AUTH_AND_DRY_RUN_ZERO_WRITE",
+      "defect_id": "V311-CLI-02",
+      "category": "B_mutation_entrypoints",
+      "tool_version": "3.2.0",
+      "input_sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+      "command": "/usr/bin/python3 /mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_eda03_worktree/engineering/eda/tools/halo_eda_exec.py route-region --input /tmp/eda03_v320_sec_s1__m40u/r2/01_hardware_kicad/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb --output /tmp/eda03_v320_sec_s1__m40u/out_b03.kicad_pcb --region 0,0,10,7",
+      "expected": "Unauthenticated route-region rejected rc=2; signed dry-run returns rc=2 with zero write",
+      "actual": {
+        "no_manifest_rc": 2,
+        "dry_run_rc": 2,
+        "target_unchanged": true
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-B04_ALL_LEGACY_ROUTERS_PROXIES_BENCHMARKS_AND_DIRECT_APIS_LOCKED",
+      "defect_id": "V311-CLI-02",
+      "category": "B_mutation_entrypoints",
+      "tool_version": "3.2.0",
+      "input_sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+      "expected": "All legacy routers/benchmarks/proxies disabled or locked; router_6l_hdi direct write blocked; eda02_harness strictly read-only",
+      "actual": {
+        "halo_v2_hybrid_router": [
+          1,
+          "LEGACY_MUTATION_ENTRYPOINT_DISABLED"
+        ],
+        "run_eda01_benchmarks": [
+          1,
+          "LEGACY_BENCHMARK_MUTATION_DISABLED"
+        ],
+        "run_phase_ab": [
+          1,
+          "LEGACY_EXPERIMENT_RUNNER_DISABLED"
+        ],
+        "patch_engine_nodrc_rc": 2,
+        "apply_halo_v2_rc": 2,
+        "router_6l_hdi_direct_api_blocked": true,
+        "patch_engine_api_nodrc": "DRC_BYPASS_PROHIBITED",
+        "eda02_harness_read_only_ok": true
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-B05_POSITIVE_GOVERNED_PLACE_AND_REPLAY_REJECTION",
+      "defect_id": "V311-CLI-02",
+      "category": "B_mutation_entrypoints",
+      "tool_version": "3.2.0",
+      "input_sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+      "command": "/usr/bin/python3 /mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_eda03_worktree/engineering/eda/tools/halo_eda_exec.py place /tmp/eda03_v320_sec_s1__m40u/r2/01_hardware_kicad/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb --ref C4 --dx 0.0 --dy 0.0 --out /tmp/eda03_v320_sec_s1__m40u/out_b05_place_ok.kicad_pcb --target-manifest /tmp/eda03_v320_sec_s1__m40u/signed_tm.json --auth-manifest /tmp/eda03_v320_sec_s1__m40u/b05_plc_ok_auth_v2.json --trusted-baseline /tmp/eda03_v320_sec_s1__m40u/b05_plc_ok_trusted_baseline_v2.json --isolated-test-mode --isolated-test-trust-root /tmp/eda03_v320_sec_s1__m40u/isolated_test_trust_root.json --replay-ledger /tmp/eda03_v320_sec_s1__m40u/sec_replay_ledger.json",
+      "expected": "Valid signed place commits rc=0 with audit record; replay fails rc=1 AUTH_REPLAY_DETECTED",
+      "actual": {
+        "first_rc": 0,
+        "replay": [
+          1,
+          "AUTH_REPLAY_DETECTED"
+        ]
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-B06_POSITIVE_GOVERNED_EDIT_SCH_AND_REPLAY_REJECTION",
+      "defect_id": "V311-CLI-02",
+      "category": "B_mutation_entrypoints",
+      "tool_version": "3.2.0",
+      "input_sha256": "c56c84f3bb019e8958724105d694768d7805c9529fc3ce50723581a7ea33c53f",
+      "command": "/usr/bin/python3 /mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_eda03_worktree/engineering/eda/tools/halo_eda_exec.py edit-sch /tmp/eda03_v320_sec_s1__m40u/r2/01_hardware_kicad/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_sch --rename-label CSA_IN_LB=CSA_IN_LB --out /tmp/eda03_v320_sec_s1__m40u/out_b06_sch_ok.kicad_sch --target-manifest /tmp/eda03_v320_sec_s1__m40u/signed_tm.json --auth-manifest /tmp/eda03_v320_sec_s1__m40u/b06_sch_ok_auth_v2.json --trusted-baseline /tmp/eda03_v320_sec_s1__m40u/b06_sch_ok_trusted_baseline_v2.json --isolated-test-mode --isolated-test-trust-root /tmp/eda03_v320_sec_s1__m40u/isolated_test_trust_root.json --replay-ledger /tmp/eda03_v320_sec_s1__m40u/sec_replay_ledger.json",
+      "expected": "Valid signed edit-sch passes ERC + parity gate rc=0; replay fails rc=1 AUTH_REPLAY_DETECTED",
+      "actual": {
+        "first_rc": 0,
+        "erc_after": {
+          "errors": 0,
+          "warnings": 0
+        },
+        "replay": [
+          1,
+          "AUTH_REPLAY_DETECTED"
+        ]
+      },
+      "passed": true,
+      "verdict": "PASS"
+    }
+  ]
+}
