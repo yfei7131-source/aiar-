@@ -389,23 +389,25 @@ def build_parser() -> argparse.ArgumentParser:
     ))
 
     p = sub.add_parser("apply-patch")
-    p.add_argument("--target", type=Path, required=True)
+    p.add_argument("--target", "--pcb", dest="target", type=Path, required=True)
     p.add_argument("--patch", type=Path, required=True)
+    p.add_argument("--target-manifest", "--manifest", dest="target_manifest", type=Path, required=True)
+    p.add_argument("--auth-manifest", "--whitelist", dest="auth_manifest", type=Path, default=None)
+    p.add_argument("--trusted-baseline", dest="trusted_baseline", type=Path, default=None)
     p.add_argument("--out", type=Path, default=None)
     p.add_argument("--nets", default=None)
+    p.add_argument("--lib-root", type=Path, default=None)
     p.add_argument("--dry-run", action="store_true")
-    p.add_argument("--no-zones", action="store_true")
-    p.add_argument("--no-relocations", action="store_true")
-    p.add_argument("--no-drc", action="store_true")
     p.set_defaults(func=lambda a: (
-        (lambda r: (print(json.dumps(r, indent=2)), 0 if r["passed"] else 2)[1])(
+        (lambda r: (print(json.dumps(r, indent=2, ensure_ascii=False)), int(r.get("exit_code", 1)))[1])(
             apply_patch(
                 a.target, a.patch, a.out,
-                nets_filter=set(a.nets.split(",")) if a.nets else None,
+                nets_filter={x.strip() for x in a.nets.split(",") if x.strip()} if a.nets else None,
                 dry_run=a.dry_run,
-                apply_zones=not a.no_zones,
-                apply_relocations=not a.no_relocations,
-                verify_drc=not a.no_drc,
+                target_manifest_path=a.target_manifest,
+                auth_manifest_path=a.auth_manifest,
+                trusted_baseline_path=a.trusted_baseline,
+                explicit_lib_root=a.lib_root,
             )
         )
     ))

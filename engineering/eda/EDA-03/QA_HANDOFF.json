@@ -1,0 +1,106 @@
+{
+  "schema": "halo_eda_qa_handoff_v1",
+  "task_id": "IC01-R1-06-EDA",
+  "from_window": "06_EDA",
+  "to_window": "01_QA",
+  "cc_windows": [
+    "00_MASTER",
+    "04_ME",
+    "05_SCM"
+  ],
+  "branch": "agent/eda-03",
+  "pr_number": 13,
+  "pr_url": "https://github.com/yfei7131-source/aiar-/pull/13",
+  "reference_anchors": {
+    "central_main_commit": "72420069cd2ab8ac27e9b2ac2e45d0053932aa71",
+    "eda_previous_head": "6f13e44cc94765f04e1b8fa7be0f8ee1ddecb02e",
+    "qa_previous_audit_commit": "23f32b1906c1cc6852b3aa209dce26c4e537d36b"
+  },
+  "governance_status": {
+    "candidate_version": "3.1.1",
+    "qa_admission_self_signed": false,
+    "requires_independent_01_qa_signoff": true,
+    "formal_pcb_routing_executed": false,
+    "exit_status": "WAIT_INPUT",
+    "blocking_inputs_required_before_formal_routing": [
+      {
+        "owner": "01_QA",
+        "required_artifact": "QA_ADMISSION.json (`overall_status: PASS` against HALO EDA Executor v3.1.1 on branch agent/eda-03)",
+        "reason": "06_EDA does not self-sign safety admission; independent 01_QA re-verification of P0-01, P0-02, V3-DEF-01A, V3-DEF-03, and V3-DEF-04 is mandatory."
+      },
+      {
+        "owner": "00_MASTER",
+        "required_artifact": "Signed SNAP-1 formal hardware release + `BASELINE_LOCK.json` + signed `halo_target_manifest_v1` (+ optional `halo_master_ripup_authorization_v1` & `halo_master_trusted_baseline_v1` if any minimal rip-up is approved)",
+        "reason": "Formal PCB routing is strictly prohibited before real SNAP-1 publication and QA admission PASS."
+      }
+    ]
+  },
+  "candidate_source_artifacts": [
+    {
+      "path": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py",
+      "role": "Primary hardened atomic patch engine v3.1.1 (P0-01/P0-02/V3-DEF-01A/03/04 closure)",
+      "sha256": "dca2ee7e88d95b6d3c470cb2eac00b4c876886ed13a89639472b14bcf972181e"
+    },
+    {
+      "path": "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py",
+      "role": "SI/PI 6L router v3.1.1 (mandatory external target manifest + trusted-baseline rip-up verification)",
+      "sha256": "49d4433bf05c539b43841fc2a330e898f8e8e908a00e314bf8c21719d7fbcfdc"
+    },
+    {
+      "path": "engineering/eda/EDA-02/scripts/apply_halo_v2_patch.py",
+      "role": "Backward-compatible CLI wrapper delegated 100% to v3.1.1",
+      "sha256": "b847f347c961eeb02f523cb1887f90ca4a2304eef5d39d1b27d8fd7d0fb54877"
+    },
+    {
+      "path": "engineering/eda/tools/patch_engine.py",
+      "role": "Legacy EDA-01 CLI locked to v3.1.1 (`--no-drc` removed, `DRC_BYPASS_PROHIBITED`)",
+      "sha256": "677012469d52714a240f53ae174e8e7e5921c06b38aaa89d4297508b70eedca2"
+    },
+    {
+      "path": "engineering/eda/tools/halo_eda_exec.py",
+      "role": "Unified EDA CLI `apply-patch` locked to v3.1.1 (`--no-drc` removed)",
+      "sha256": "78aec94fd745a6ef3fd8d5ff8e9d14bfe7bd585864767db1462b435c3f81601d"
+    }
+  ],
+  "verification_and_spec_artifacts": {
+    "defect_closure_matrix": "engineering/eda/EDA-03/DEFECT_CLOSURE_MATRIX.json",
+    "cli_security_test_results": {
+      "path": "engineering/eda/EDA-03/evidence/CLI_SECURITY_TEST_RESULTS.json",
+      "sha256": "13c08e23339cea10d38ebfb078a73f4d2bf54fbbecc16241c8ea0f8f416e1052",
+      "passed_count": 22,
+      "total_count": 22,
+      "actual_exit_code": 0,
+      "elapsed_s": 64.77
+    },
+    "native_kicad9_test_log": {
+      "path": "engineering/eda/EDA-03/evidence/NATIVE_KICAD9_TEST_LOG.txt",
+      "sha256": "a769a976626c6344bcfdf35970114c8012d26895174e3cb01df5d4d9482f8bd9",
+      "kicad_version": "9.0.9"
+    },
+    "test_suite_script": {
+      "path": "engineering/eda/EDA-03/tests/test_patch_engine_v3_admission.py",
+      "sha256": "dfa2f9b48e1a2b7601673b9aeb67411a56681d3a854e7148879ffecfaf169b8d"
+    },
+    "external_auth_manifest_spec": "engineering/eda/EDA-03/EXTERNAL_AUTH_MANIFEST_SPEC.md",
+    "example_templates": [
+      "engineering/eda/EDA-03/templates/TARGET_MANIFEST_EXAMPLE.json",
+      "engineering/eda/EDA-03/templates/MASTER_RIPUP_AUTH_EXAMPLE.json",
+      "engineering/eda/EDA-03/templates/MASTER_TRUSTED_BASELINE_EXAMPLE.json"
+    ],
+    "sha256_manifest": "engineering/eda/EDA-03/SHA256SUMS.txt",
+    "defect_closure_matrix_sha256": "bf6608e9b4bedab1303cbacc05cc0a6658764a680d1574accd3abd28d1bab665"
+  },
+  "qa_independent_reverification_entrypoints": {
+    "environment_required": "KiCad 9.0.9 (`kicad-cli --version` == 9.0.9, Python `pcbnew` 9.0.9)",
+    "step_1_verify_sha256_manifest": "cd engineering/eda/EDA-03 && sha256sum -c SHA256SUMS.txt",
+    "step_2_run_full_22_case_native_security_suite": "PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_patch_engine_v3_admission.py",
+    "step_3_run_one_click_repro_and_scope_guard": "PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/scripts/repro_eda03_phase_ab.py",
+    "step_4_recommended_qa_independent_adversarial_probes": [
+      "P0-01 probe (QA-V3-ADV-02): Invoke `halo_patch_engine_v3.py apply` WITHOUT `--target-manifest`, with empty `{}`, with `--target-manifest == --patch`, and with a v3 patch omitting `target_manifest` against tampered DRU+SCH -> must reject before any write with target & sentinel bytes 100% unchanged.",
+      "P0-02 probe (QA-V3-ADV-01): Invoke `halo_patch_engine_v3.py apply` with a patch containing forged `authorized_ripup_whitelist.approval_id`, with `--auth-manifest` missing `--trusted-baseline`, with self-signed `06_EDA` auth, with expired UTC timestamp, and with mismatched object UUID -> must reject with zero byte drift.",
+      "V3-DEF-01A positive probe: Invoke `halo_patch_engine_v3.py apply` with valid `00_MASTER` `--auth-manifest` + `--trusted-baseline` removing 1 track and replacing with 2 collinear segments -> must exit 0 and reload cleanly in KiCad 9.0.9 `pcbnew` without SWIG crash.",
+      "V3-DEF-03 per-net probe: Invoke `apply`/`verify` with a candidate regressing any single net's unconnected count -> must trigger `GATE4_PER_NET_UNCONNECTED_REGRESSION` and roll back.",
+      "Alt-CLI bypass probe: Invoke `apply_halo_v2_patch.py apply`, `engineering/eda/tools/patch_engine.py apply --no-drc`, `engineering/eda/tools/halo_eda_exec.py apply-patch --no-drc`, and `halo_v3_sipi_router.py` without `--target-manifest` -> all must fail with non-zero exit code."
+    ]
+  }
+}

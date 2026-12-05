@@ -1,33 +1,36 @@
 #!/usr/bin/env python3
 """
-ZYD HALO EDA-03 — Hardened Atomic KiCad 9 Patch Exporter, Applier & Verifier (`halo_patch_engine_v3.py` v3.1.0-ic01).
+ZYD HALO EDA-03 — Hardened Atomic KiCad 9 Patch Exporter, Applier & Verifier (`halo_patch_engine_v3.py` v3.1.1).
 
-Aligned 100% with `01_QA` (`QA-02`) independent admission (`patch_admission.py` + `drc_erc.py` + `kicad_native_pipeline.py`)
-and `05_SCM` (`pcb_process_matrix_r3.json`) manufacturing process locks:
-  1. Unconditional SHA-256 & 10-field canonical target bundle binding matching `01_QA` `compute_target_bundle_hashes()`
-     bit-for-bit (`pcb_sha256`, `sch_sha256`, `netlist_sha256`, `dru_sha256`, `pro_sha256`, `fp_lib_table_sha256`,
-     `sym_lib_table_sha256`, `footprints_tree_sha256`, `symbols_tree_sha256`, `process_manifest_sha256`). Zero bypass flags.
-  2. Isolated temporary workspace staging preserving `${KIPRJMOD}/../footprints` and `../symbols`.
-  3. Controlled KiCad 9 native `pcbnew.ZONE_FILLER` refill recording both `pre_refill_sha256` and `post_refill_sha256`;
-     dynamic `kicad-cli pcb drc --help` flag discovery (never forcing KiCad 10 `--refill-zones` onto KiCad 9; passes
-     `--severity-exclusions` when supported to block hidden exclusions).
-  4. Mandatory `--schematic-parity` execution; returns explicit `BLOCKED` (exit code 3) if schematic or CLI flag is
-     unavailable — never substitutes plain DRC. Works identically on legacy R2 (`199` pre-existing conflicts) and
-     R3 ECO / SNAP-1 (`0` pre-existing conflicts).
-  5. 8-Gate Zero-Regression Atomic Commit / Rollback (using normalized violation IDs, never totals alone!):
-       - Gate 1: `cand_shorts == 0` and `new_short_instances == 0`
-       - Gate 2: `cand_rule_errors <= base_rule_errors` and `new_rule_error_instances == 0` (catches error ID swaps)
-       - Gate 3: `cand_warnings <= base_warnings` and `new_warning_instances == 0` (catches warning ID swaps)
-       - Gate 3B: `cand_exclusions <= base_exclusions` and `new_exclusion_instances == 0` (blocks hidden exclusions)
-       - Gate 4: `cand_unconnected <= base_unconnected`
-       - Gate 5: `unauthorized_copper_mutated_count == 0` (legacy tracks, vias, AND copper zones protected; honors signed
-                 `authorized_ripup_whitelist`, `--locked-nets`, and `--whitelist-nets`)
-       - Gate 6: `footprints_unchanged == True` (ref, layer, x, y, rot, value, fpid), `keepouts_unchanged == True`,
-                 `pro_unchanged == True`, `dru_unchanged == True`
-       - Gate 7: `new_parity_instances == 0`, `pad_net_map_unchanged == True`, `qa_canonical_netlist_unchanged == True`
-       - Gate 8: `forbidden_008004_count == 0` (always enforced), plus SI/PI anti-thin-power-daisy-chain & process via
-                 (`via_in_pad_allowed`, min pad/annular ring) audit (enforced when `--strict-sipi` / `--enforce-process-rules`).
-  6. Governance honesty: `06_EDA` self-verification NEVER self-signs `01_QA` admission (`qa_admission_self_signed = false`).
+IC01-R1 Security Defect Closure Release (closes P0-01/V3-DEF-02, P0-02/V3-DEF-01B, V3-DEF-01A, V3-DEF-03, V3-DEF-04):
+  1. P0-01 / V3-DEF-02 — UNCONDITIONAL MANDATORY EXTERNAL TARGET MANIFEST (`--target-manifest` / `--manifest`):
+       - Formal `apply` unconditionally requires an external target hash manifest JSON (separate from `--patch`,
+         no default, no optional fallback, no bypass via `--dry-run`, legacy v2 schema, alternative CLI, or exception).
+       - Rejects missing, empty, non-dict, incomplete, invalid-hex (must match `^[0-9a-f]{64}$`), or version-mismatched
+         manifests BEFORE mutating any byte (`target_pcb` & `--out` guaranteed byte-identical on any rejection).
+       - Mandatorily binds PCB, schematic, canonical `01_QA`-identical netlist, pad-net map, `.kicad_pro`, `.kicad_dru`,
+         protected library tables & library directory digests (`fp-lib-table`, `footprints/`, and `sym-lib-table`/`symbols/`),
+         footprint count, and stackup/process manifest. Cross-checks patch-embedded `target_manifest` against the external
+         manifest and against live target files.
+  2. P0-02 / V3-DEF-01B — INDEPENDENT EXTERNAL MASTER-APPROVED RIP-UP AUTHORIZATION (`--auth-manifest` + `--trusted-baseline`):
+       - Patch-internal `approval_id` is NEVER trusted as authorization.
+       - Any legacy copper removal (`tracks`, `vias`, `arcs`) requires BOTH an independent external `--auth-manifest`
+         (alias `--whitelist`, separate from `--patch` & `--target-manifest`) AND an independent `--trusted-baseline`
+         (`00_MASTER` `BASELINE_LOCK` / trusted anchor) pinning `auth_manifest_sha256`, `approval_id`, `approved_by == "00_MASTER"`,
+         `snapshot_version`, and `target_pcb_sha256`.
+       - Authorization binds target engineering hashes, `snapshot_version`, `expires_utc` (strict UTC expiration check),
+         `allowed_operations`, `allowed_nets`, and exact `authorized_objects` (matching BOTH live KiCad `object_id` UUID
+         AND canonical geometry). Executor NEVER generates or self-signs authorization manifests.
+  3. V3-DEF-01A — KiCad 9.0.9 SWIG-Safe Removal (`board.Delete(item)`):
+       - Eliminates `TypeError: 'SwigPyObject' object is not iterable` crash after `Remove()`; verified end-to-end on
+         both positive authorized rip-up + re-route commit and negative rollback paths.
+  4. V3-DEF-03 — Normalized 6-Bucket DRC Fingerprint Diff + Exclusions + Per-Net Unconnected Regression Gate:
+       - Passes `--severity-exclusions` when supported by `kicad-cli pcb drc --help`; forbids error/warning ID swaps,
+         hidden exclusions (`GATE3B`), total unconnected increase, AND per-net unconnected increase (`GATE4_PER_NET`).
+  5. V3-DEF-04 — Full Structural Invariant Coverage:
+       - Tracks `PCB_TRACK`, `PCB_VIA`, `PCB_ARC`, copper zones (forbids unauthorized deletion), keepout rule-areas,
+         footprint `(layer, x, y, rot, value, fpid)` + `008004` ban, and enforces all invariants on both `export` and `apply`.
+  6. Governance Honesty: `06_EDA` NEVER self-signs `01_QA` admission (`qa_admission_self_signed = false`).
 """
 from __future__ import annotations
 
@@ -43,12 +46,24 @@ import sys
 import tempfile
 import time
 from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 import pcbnew
 
-ENGINE_VERSION = "3.1.0-ic01"
+ENGINE_VERSION = "3.1.1"
+SUPPORTED_TARGET_MANIFEST_SCHEMAS = {"halo_target_manifest_v1"}
+SUPPORTED_TARGET_MANIFEST_VERSIONS = {"1.0.0", "3.1.1"}
+SUPPORTED_AUTH_MANIFEST_SCHEMAS = {"halo_master_ripup_authorization_v1"}
+SUPPORTED_AUTH_MANIFEST_VERSIONS = {"1.0.0"}
+SUPPORTED_TRUSTED_BASELINE_SCHEMAS = {"halo_master_trusted_baseline_v1", "1.0.0"}
+ALLOWED_RIPUP_OPERATIONS = {"ripup_track", "ripup_via", "ripup_arc"}
+FORBIDDEN_APPROVAL_TOKENS = ("NONE", "PENDING", "UNAPPROVED", "FORGED", "SELF", "AUTO", "DUMMY", "BYPASS")
+ALLOWED_TRUSTED_ISSUERS = {"00_MASTER"}
+APPROVAL_ID_RE = re.compile(r"^MASTER-[A-Z0-9][A-Z0-9_-]{3,63}$")
+HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+
 EXIT_PASS = 0
 EXIT_FAIL = 1
 EXIT_NOT_RUN = 2
@@ -63,6 +78,24 @@ _RULE_TAG_RE = re.compile(r"(HALO_[A-Z0-9_]+|JLCPCB_[A-Z0-9_]+)")
 
 POWER_PREFIXES = ("VBAT", "VBUS", "VSYS", "V3V3", "V1V8", "V5V", "VDD", "VCC", "3V3", "1V8", "V5_POGO")
 STRICT_NO_THIN_DAISY_NETS = {"GND", "VSYS", "VBUS_5V", "V5_POGO_L"}
+
+REQUIRED_PROCESS_STACKUP_KEYS = (
+    "copper_layers_count",
+    "copper_layer_names",
+    "allow_blind_buried_vias",
+    "allow_microvias",
+    "dru_min_clearance_mm",
+    "dru_min_track_width_mm",
+    "dru_min_hole_to_hole_mm",
+    "dru_min_edge_clearance_mm",
+    "dru_min_via_diameter_mm",
+    "dru_min_hole_size_mm",
+    "dru_min_annular_width_mm",
+)
+
+
+def is_valid_sha256(val: Any) -> bool:
+    return isinstance(val, str) and bool(HEX64_RE.fullmatch(val.strip().lower()))
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -95,6 +128,16 @@ def track_key(b: pcbnew.BOARD, t: Any) -> Tuple[Any, ...]:
     return (t.GetNetname(), b.GetLayerName(t.GetLayer()), round(pcbnew.ToMM(t.GetWidth()), 4), p1, p2)
 
 
+def arc_key(b: pcbnew.BOARD, a: Any) -> Tuple[Any, ...]:
+    s, m, e = a.GetStart(), a.GetMid(), a.GetEnd()
+    p1 = (round(pcbnew.ToMM(s.x), 4), round(pcbnew.ToMM(s.y), 4))
+    pm = (round(pcbnew.ToMM(m.x), 4), round(pcbnew.ToMM(m.y), 4))
+    p2 = (round(pcbnew.ToMM(e.x), 4), round(pcbnew.ToMM(e.y), 4))
+    if p2 < p1:
+        p1, p2 = p2, p1
+    return (a.GetNetname(), b.GetLayerName(a.GetLayer()), round(pcbnew.ToMM(a.GetWidth()), 4), p1, pm, p2)
+
+
 def via_key(b: pcbnew.BOARD, v: Any) -> Tuple[Any, ...]:
     p = v.GetPosition()
     top_l, bot_l = v.TopLayer(), v.BottomLayer()
@@ -119,6 +162,36 @@ def legacy_v2_via_key(v: Any) -> Tuple[Any, ...]:
         round(pcbnew.ToMM(v.GetWidth(pcbnew.F_Cu)), 4),
         round(pcbnew.ToMM(v.GetDrill()), 4),
     )
+
+
+def _norm_track_dict(rt: Dict[str, Any]) -> Tuple[Any, ...]:
+    p1 = (round(float(rt["x1"]), 4), round(float(rt["y1"]), 4))
+    p2 = (round(float(rt["x2"]), 4), round(float(rt["y2"]), 4))
+    if p2 < p1:
+        p1, p2 = p2, p1
+    return (str(rt["net"]), str(rt["layer"]), round(float(rt["width_mm"]), 4), p1, p2)
+
+
+def _norm_via_dict(rv: Dict[str, Any]) -> Tuple[Any, ...]:
+    return (
+        str(rv["net"]),
+        int(rv.get("via_type", int(pcbnew.VIATYPE_THROUGH))),
+        str(rv.get("top_layer", "F.Cu")),
+        str(rv.get("bot_layer", "B.Cu")),
+        round(float(rv["x"]), 4),
+        round(float(rv["y"]), 4),
+        round(float(rv["diameter_mm"]), 4),
+        round(float(rv["drill_mm"]), 4),
+    )
+
+
+def _norm_arc_dict(ra: Dict[str, Any]) -> Tuple[Any, ...]:
+    p1 = (round(float(ra["x1"]), 4), round(float(ra["y1"]), 4))
+    pm = (round(float(ra["xm"]), 4), round(float(ra["ym"]), 4))
+    p2 = (round(float(ra["x2"]), 4), round(float(ra["y2"]), 4))
+    if p2 < p1:
+        p1, p2 = p2, p1
+    return (str(ra["net"]), str(ra["layer"]), round(float(ra["width_mm"]), 4), p1, pm, p2)
 
 
 def zone_dict(b: pcbnew.BOARD, z: Any) -> Dict[str, Any]:
@@ -241,7 +314,6 @@ def extract_process_stackup_manifest(b: pcbnew.BOARD, pro_path: Path, dru_path: 
 
 
 def load_process_rules_from_manifest(process_manifest: Optional[Path], tier_id: str = "R3_DEFAULT_6L_TH_STD") -> Dict[str, Any]:
-    """Loads optional `05_SCM` `pcb_process_matrix_r3.json` or custom process lock manifest."""
     defaults = {
         "tier_id": tier_id,
         "via_in_pad_allowed": False,
@@ -294,6 +366,7 @@ def build_target_manifest(
     b: pcbnew.BOARD,
     explicit_lib_root: Optional[Path] = None,
     process_manifest: Optional[Path] = None,
+    snapshot_version: str = "UNBOUND_LOCAL_SNAPSHOT",
 ) -> Dict[str, Any]:
     pcb_dir = pcb_path.resolve().parent
     sch_p = pcb_path.with_suffix(".kicad_sch")
@@ -333,6 +406,9 @@ def build_target_manifest(
     }
 
     return {
+        "manifest_schema": "halo_target_manifest_v1",
+        "manifest_version": "1.0.0",
+        "snapshot_version": snapshot_version,
         "target_pcb_name": pcb_path.name,
         "target_pcb_sha256": pcb_sha,
         "target_pcb_bytes": pcb_path.stat().st_size,
@@ -352,6 +428,466 @@ def build_target_manifest(
         "footprint_count": len(list(b.GetFootprints())),
         "process_stackup_manifest": extract_process_stackup_manifest(b, pro_p, dru_p),
         "qa_admission_target_hashes": qa_bundle_hashes,
+    }
+
+
+def validate_target_manifest_strict(
+    manifest_obj: Any,
+    live_manifest: Dict[str, Any],
+    source_label: str,
+    require_schema_version: bool = True,
+) -> Tuple[bool, Optional[str], List[Dict[str, Any]]]:
+    """
+    P0-01 / V3-DEF-02 strict validator:
+    Rejects missing, empty, non-dict, version-mismatched, incomplete, invalid-hex-SHA, or live-mismatched target manifests.
+    NEVER skips validation under any condition.
+    """
+    if not isinstance(manifest_obj, dict) or len(manifest_obj) == 0:
+        return False, f"MISSING_OR_EMPTY_{source_label}", [{"source": source_label, "detail": "Manifest must be a non-empty JSON object"}]
+
+    # Unwrap wrapper if user passed a file containing {"target_manifest": {...}}
+    eff = manifest_obj
+    if "target_manifest" in manifest_obj and isinstance(manifest_obj["target_manifest"], dict) and "target_pcb_sha256" not in manifest_obj:
+        eff = manifest_obj["target_manifest"]
+        if len(eff) == 0:
+            return False, f"MISSING_OR_EMPTY_{source_label}", [{"source": source_label, "detail": "Nested target_manifest is empty"}]
+
+    # 1. Schema, version & snapshot_version validation
+    if require_schema_version:
+        m_schema = eff.get("manifest_schema")
+        m_ver = eff.get("manifest_version")
+        if m_schema not in SUPPORTED_TARGET_MANIFEST_SCHEMAS:
+            return False, "TARGET_MANIFEST_VERSION_MISMATCH", [
+                {"source": source_label, "field": "manifest_schema", "expected": sorted(SUPPORTED_TARGET_MANIFEST_SCHEMAS), "actual": m_schema}
+            ]
+        if m_ver not in SUPPORTED_TARGET_MANIFEST_VERSIONS:
+            return False, "TARGET_MANIFEST_VERSION_MISMATCH", [
+                {"source": source_label, "field": "manifest_version", "expected": sorted(SUPPORTED_TARGET_MANIFEST_VERSIONS), "actual": m_ver}
+            ]
+        snap_v = eff.get("snapshot_version")
+        if not isinstance(snap_v, str) or not snap_v.strip():
+            return False, "INCOMPLETE_TARGET_MANIFEST", [
+                {"source": source_label, "field": "snapshot_version", "reason": "MISSING_OR_EMPTY"}
+            ]
+
+    # 2. Mandatory core 64-hex SHA-256 fields (PCB, SCH, PRO, DRU, netlist, pad-net map, protected footprint libraries)
+    mandatory_sha_fields = [
+        "target_pcb_sha256",
+        "target_sch_sha256",
+        "target_pro_sha256",
+        "target_dru_sha256",
+        "pad_net_map_sha256",
+        "qa_canonical_netlist_sha256",
+        "fp_lib_table_sha256",
+        "footprint_libs_digest",
+    ]
+    # Also require symbol library bindings whenever live project has them OR manifest declares them
+    for sym_f in ("sym_lib_table_sha256", "symbol_libs_digest"):
+        if live_manifest.get(sym_f) is not None or sym_f in eff:
+            mandatory_sha_fields.append(sym_f)
+    if live_manifest.get("process_manifest_sha256") is not None or eff.get("process_manifest_sha256") is not None:
+        mandatory_sha_fields.append("process_manifest_sha256")
+
+    missing_or_invalid: List[Dict[str, Any]] = []
+    for f in mandatory_sha_fields:
+        if f not in eff or eff.get(f) is None:
+            missing_or_invalid.append({"source": source_label, "field": f, "reason": "MISSING_OR_NULL"})
+        elif not is_valid_sha256(eff.get(f)):
+            missing_or_invalid.append({"source": source_label, "field": f, "reason": "INVALID_SHA256_FORMAT", "actual": eff.get(f)})
+
+    # 3. Mandatory structural fields: footprint_count & complete process_stackup_manifest
+    fp_cnt = eff.get("footprint_count")
+    if not isinstance(fp_cnt, int) or isinstance(fp_cnt, bool) or fp_cnt <= 0:
+        missing_or_invalid.append({"source": source_label, "field": "footprint_count", "reason": "INVALID_OR_MISSING_INT", "actual": fp_cnt})
+
+    psm = eff.get("process_stackup_manifest")
+    if not isinstance(psm, dict) or len(psm) == 0:
+        missing_or_invalid.append({"source": source_label, "field": "process_stackup_manifest", "reason": "MISSING_OR_EMPTY"})
+    else:
+        for pk in REQUIRED_PROCESS_STACKUP_KEYS:
+            if pk not in psm or psm.get(pk) is None:
+                missing_or_invalid.append({"source": source_label, "field": f"process_stackup_manifest.{pk}", "reason": "MISSING_OR_NULL"})
+
+    # 4. Mandatory `qa_admission_target_hashes` block consistency (must exist & agree internally!)
+    qah = eff.get("qa_admission_target_hashes")
+    if not isinstance(qah, dict) or len(qah) == 0:
+        missing_or_invalid.append({"source": source_label, "field": "qa_admission_target_hashes", "reason": "MISSING_OR_EMPTY"})
+    else:
+        qah_pairs = [
+            ("pcb_sha256", "target_pcb_sha256"),
+            ("sch_sha256", "target_sch_sha256"),
+            ("netlist_sha256", "qa_canonical_netlist_sha256"),
+            ("dru_sha256", "target_dru_sha256"),
+            ("pro_sha256", "target_pro_sha256"),
+            ("fp_lib_table_sha256", "fp_lib_table_sha256"),
+            ("footprints_tree_sha256", "footprint_libs_digest"),
+        ]
+        if "sym_lib_table_sha256" in mandatory_sha_fields:
+            qah_pairs.append(("sym_lib_table_sha256", "sym_lib_table_sha256"))
+        if "symbol_libs_digest" in mandatory_sha_fields:
+            qah_pairs.append(("symbols_tree_sha256", "symbol_libs_digest"))
+        if "process_manifest_sha256" in mandatory_sha_fields:
+            qah_pairs.append(("process_manifest_sha256", "process_manifest_sha256"))
+        for qk, mk in qah_pairs:
+            qv = qah.get(qk)
+            if not is_valid_sha256(qv):
+                missing_or_invalid.append({"source": source_label, "field": f"qa_admission_target_hashes.{qk}", "reason": "INVALID_OR_MISSING_SHA256"})
+            elif is_valid_sha256(eff.get(mk)) and qv.lower() != str(eff.get(mk)).lower():
+                missing_or_invalid.append({"source": source_label, "field": f"qa_admission_target_hashes.{qk}", "reason": "INTERNAL_SPLIT_BRAIN_MISMATCH"})
+
+    if missing_or_invalid:
+        has_bad_sha = any("INVALID_SHA256" in x.get("reason", "") or "INVALID_OR_MISSING_SHA256" in x.get("reason", "") for x in missing_or_invalid)
+        code = "INVALID_TARGET_MANIFEST_SHA" if has_bad_sha else "INCOMPLETE_TARGET_MANIFEST"
+        return False, code, missing_or_invalid
+
+    # 5. Live byte comparison against actual target PCB / SCH / PRO / DRU / netlist / protected libs / rules
+    mismatches: List[Dict[str, Any]] = []
+    if str(eff["target_pcb_sha256"]).lower() != str(live_manifest["target_pcb_sha256"]).lower():
+        return False, "TARGET_PCB_SHA256_MISMATCH", [
+            {"source": source_label, "field": "target_pcb_sha256", "expected": eff["target_pcb_sha256"], "actual": live_manifest["target_pcb_sha256"]}
+        ]
+
+    for f in mandatory_sha_fields:
+        if f == "target_pcb_sha256":
+            continue
+        live_v = live_manifest.get(f)
+        if live_v is None or str(eff[f]).lower() != str(live_v).lower():
+            mismatches.append({"source": source_label, "field": f, "expected": eff[f], "actual": live_v})
+
+    if eff["footprint_count"] != live_manifest["footprint_count"]:
+        mismatches.append({"source": source_label, "field": "footprint_count", "expected": eff["footprint_count"], "actual": live_manifest["footprint_count"]})
+    if eff["process_stackup_manifest"] != live_manifest["process_stackup_manifest"]:
+        mismatches.append({"source": source_label, "field": "process_stackup_manifest", "expected": eff["process_stackup_manifest"], "actual": live_manifest["process_stackup_manifest"]})
+
+    if mismatches:
+        return False, "TARGET_MANIFEST_MISMATCH", mismatches
+    return True, None, []
+
+
+def _parse_iso_utc(ts: Any) -> Optional[datetime]:
+    if not isinstance(ts, str) or not ts.strip():
+        return None
+    s = ts.strip()
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(s)
+        if dt.tzinfo is None:
+            return None
+        return dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def verify_external_ripup_authorization(
+    auth_manifest_path: Optional[Path],
+    trusted_baseline_path: Optional[Path],
+    target_manifest_path: Optional[Path],
+    patch_path: Optional[Path],
+    live_manifest: Dict[str, Any],
+    b_live: pcbnew.BOARD,
+    req_tracks: List[Dict[str, Any]],
+    req_vias: List[Dict[str, Any]],
+    req_arcs: List[Dict[str, Any]],
+    external_target_manifest: Dict[str, Any],
+) -> Tuple[bool, Optional[str], Dict[str, Any]]:
+    """
+    P0-02 / V3-DEF-01B airtight external authorization verifier:
+      - NEVER trusts patch-internal `approval_id`.
+      - Requires independent `--auth-manifest` (separate file from `--patch` & `--target-manifest`) AND
+        independent `--trusted-baseline` (`00_MASTER`-issued baseline lock binding exact `auth_manifest_sha256`).
+      - Validates issuer (`00_MASTER`), approval_id format, non-expiration (`expires_utc`), snapshot version,
+        target engineering hashes, `allowed_operations`, `allowed_nets`, and exact `authorized_objects`
+        (binding BOTH live KiCad UUID `object_id` AND canonical geometry).
+    """
+    if auth_manifest_path is None:
+        return False, "MISSING_EXTERNAL_AUTH_MANIFEST", {"detail": "Rip-up requires independent external --auth-manifest (patch-internal approval_id is never trusted)."}
+    if not auth_manifest_path.exists():
+        return False, "EXTERNAL_AUTH_MANIFEST_NOT_FOUND", {"path": str(auth_manifest_path)}
+    if trusted_baseline_path is None:
+        return False, "MISSING_TRUSTED_BASELINE", {"detail": "Rip-up requires independent MASTER --trusted-baseline binding auth_manifest_sha256."}
+    if not trusted_baseline_path.exists():
+        return False, "TRUSTED_BASELINE_NOT_FOUND", {"path": str(trusted_baseline_path)}
+
+    # Anti-self-reference checks: auth, baseline, patch, and target manifest must be distinct files!
+    auth_res = auth_manifest_path.resolve()
+    base_res = trusted_baseline_path.resolve()
+    if patch_path is not None and auth_res == patch_path.resolve():
+        return False, "SELF_REFERENTIAL_AUTH_MANIFEST", {"detail": "--auth-manifest cannot be the same file as --patch."}
+    if patch_path is not None and base_res == patch_path.resolve():
+        return False, "SELF_REFERENTIAL_TRUSTED_BASELINE", {"detail": "--trusted-baseline cannot be the same file as --patch."}
+    if auth_res == base_res:
+        return False, "SELF_REFERENTIAL_TRUSTED_BASELINE", {"detail": "--trusted-baseline must be independent from --auth-manifest."}
+    if target_manifest_path is not None and auth_res == target_manifest_path.resolve():
+        return False, "SELF_REFERENTIAL_AUTH_MANIFEST", {"detail": "--auth-manifest cannot be the same file as --target-manifest."}
+    if target_manifest_path is not None and base_res == target_manifest_path.resolve():
+        return False, "SELF_REFERENTIAL_TRUSTED_BASELINE", {"detail": "--trusted-baseline cannot be the same file as --target-manifest."}
+
+    try:
+        auth_raw = auth_manifest_path.read_bytes()
+        auth_sha = sha256_bytes(auth_raw)
+        auth = json.loads(auth_raw.decode("utf-8"))
+    except Exception as exc:
+        return False, "INVALID_AUTH_MANIFEST_JSON", {"error": str(exc)}
+
+    try:
+        base_raw = trusted_baseline_path.read_bytes()
+        base_sha = sha256_bytes(base_raw)
+        tbase = json.loads(base_raw.decode("utf-8"))
+    except Exception as exc:
+        return False, "INVALID_TRUSTED_BASELINE_JSON", {"error": str(exc)}
+
+    if not isinstance(auth, dict) or not isinstance(tbase, dict):
+        return False, "INVALID_AUTH_OR_BASELINE_STRUCTURE", {}
+
+    # 1. Validate Trusted Baseline (`00_MASTER` independent trust anchor)
+    tb_schema = str(tbase.get("schema") or tbase.get("schema_version") or "")
+    if tb_schema not in SUPPORTED_TRUSTED_BASELINE_SCHEMAS:
+        return False, "UNSUPPORTED_TRUSTED_BASELINE_SCHEMA", {"actual": tb_schema}
+    tb_owner = str(tbase.get("owner_window") or "")
+    if tb_owner not in ALLOWED_TRUSTED_ISSUERS:
+        return False, "UNTRUSTED_BASELINE_ISSUER", {"expected": sorted(ALLOWED_TRUSTED_ISSUERS), "actual": tb_owner}
+
+    tb_entries = tbase.get("approved_ripup_authorizations")
+    if not isinstance(tb_entries, list) or len(tb_entries) == 0:
+        return False, "TRUSTED_BASELINE_NO_APPROVED_AUTH", {"detail": "Trusted baseline lists zero approved rip-up authorizations."}
+
+    # 2. Validate External Auth Manifest schema, issuer, status, approval_id, and expiration
+    if auth.get("schema") not in SUPPORTED_AUTH_MANIFEST_SCHEMAS or auth.get("schema_version") not in SUPPORTED_AUTH_MANIFEST_VERSIONS:
+        return False, "AUTH_MANIFEST_VERSION_MISMATCH", {"schema": auth.get("schema"), "schema_version": auth.get("schema_version")}
+
+    approved_by = str(auth.get("approved_by") or "")
+    issuer_win = str(auth.get("issuer_window") or "")
+    auth_status = str(auth.get("status") or "")
+    approval_id = str(auth.get("approval_id") or "")
+    if approved_by not in ALLOWED_TRUSTED_ISSUERS or issuer_win not in ALLOWED_TRUSTED_ISSUERS or auth_status != "APPROVED":
+        return False, "UNTRUSTED_OR_UNAPPROVED_AUTH_MANIFEST", {
+            "approved_by": approved_by, "issuer_window": issuer_win, "status": auth_status
+        }
+    if not APPROVAL_ID_RE.fullmatch(approval_id) or any(tok in approval_id.upper() for tok in FORBIDDEN_APPROVAL_TOKENS):
+        return False, "INVALID_AUTH_APPROVAL_ID", {"approval_id": approval_id}
+
+    exp_dt = _parse_iso_utc(auth.get("expires_utc"))
+    now_utc = datetime.now(timezone.utc)
+    if exp_dt is None:
+        return False, "MISSING_OR_INVALID_AUTH_EXPIRY", {"expires_utc": auth.get("expires_utc")}
+    if exp_dt <= now_utc:
+        return False, "AUTH_MANIFEST_EXPIRED", {"expires_utc": auth.get("expires_utc"), "now_utc": now_utc.isoformat()}
+
+    # 3. Verify cryptographic binding of `auth_manifest_sha256` inside `00_MASTER` Trusted Baseline!
+    matched_tb_entry = None
+    for ent in tb_entries:
+        if not isinstance(ent, dict):
+            continue
+        if (
+            is_valid_sha256(ent.get("auth_manifest_sha256"))
+            and ent["auth_manifest_sha256"].lower() == auth_sha.lower()
+            and str(ent.get("approval_id") or "") == approval_id
+            and str(ent.get("approved_by") or "") in ALLOWED_TRUSTED_ISSUERS
+            and str(ent.get("status") or "") == "APPROVED"
+        ):
+            matched_tb_entry = ent
+            break
+
+    if matched_tb_entry is None:
+        return False, "AUTH_NOT_BOUND_IN_TRUSTED_BASELINE", {
+            "auth_manifest_sha256": auth_sha,
+            "approval_id": approval_id,
+            "trusted_baseline_sha256": base_sha,
+        }
+
+    # Check snapshot version consistency across Trusted Baseline <-> Auth Manifest <-> Target Manifest
+    auth_snap = str(auth.get("snapshot_version") or "")
+    tb_snap = str(matched_tb_entry.get("snapshot_version") or tbase.get("snapshot_version") or "")
+    tm_snap = str(external_target_manifest.get("snapshot_version") or "")
+    if not auth_snap or not tb_snap or auth_snap != tb_snap or (tm_snap and tm_snap != auth_snap):
+        return False, "AUTH_SNAPSHOT_VERSION_MISMATCH", {
+            "auth_snapshot": auth_snap, "trusted_baseline_snapshot": tb_snap, "target_manifest_snapshot": tm_snap
+        }
+
+    # Check trusted baseline target PCB & target manifest SHA bindings
+    tb_pcb_sha = matched_tb_entry.get("target_pcb_sha256")
+    if not is_valid_sha256(tb_pcb_sha) or tb_pcb_sha.lower() != live_manifest["target_pcb_sha256"].lower():
+        return False, "TRUSTED_BASELINE_TARGET_PCB_MISMATCH", {"expected": tb_pcb_sha, "actual": live_manifest["target_pcb_sha256"]}
+
+    if target_manifest_path is not None and matched_tb_entry.get("target_manifest_sha256") is not None:
+        tm_sha = sha256_file(target_manifest_path)
+        if not is_valid_sha256(matched_tb_entry["target_manifest_sha256"]) or matched_tb_entry["target_manifest_sha256"].lower() != tm_sha.lower():
+            return False, "TRUSTED_BASELINE_TARGET_MANIFEST_SHA_MISMATCH", {
+                "expected": matched_tb_entry["target_manifest_sha256"], "actual": tm_sha
+            }
+
+    # 4. Validate Auth Manifest target engineering bindings
+    tbind = auth.get("target_binding")
+    if not isinstance(tbind, dict):
+        return False, "AUTH_MISSING_TARGET_BINDING", {}
+    bind_checks = [
+        ("pcb_sha256", live_manifest["target_pcb_sha256"]),
+        ("sch_sha256", live_manifest["target_sch_sha256"]),
+        ("netlist_sha256", live_manifest["qa_canonical_netlist_sha256"]),
+        ("pro_sha256", live_manifest["target_pro_sha256"]),
+        ("dru_sha256", live_manifest["target_dru_sha256"]),
+    ]
+    for bk, live_val in bind_checks:
+        bv = tbind.get(bk)
+        if not is_valid_sha256(bv) or bv.lower() != str(live_val).lower():
+            return False, "AUTH_TARGET_BINDING_MISMATCH", {"field": bk, "expected": bv, "actual": live_val}
+    if target_manifest_path is not None:
+        tm_sha = sha256_file(target_manifest_path)
+        if not is_valid_sha256(tbind.get("target_manifest_sha256")) or tbind["target_manifest_sha256"].lower() != tm_sha.lower():
+            return False, "AUTH_TARGET_MANIFEST_SHA_MISMATCH", {"expected": tbind.get("target_manifest_sha256"), "actual": tm_sha}
+
+    # 5. Validate allowed_operations & allowed_nets
+    allowed_ops = auth.get("allowed_operations")
+    allowed_nets = auth.get("allowed_nets")
+    auth_objs = auth.get("authorized_objects")
+    if not isinstance(allowed_ops, list) or not allowed_ops or not set(allowed_ops).issubset(ALLOWED_RIPUP_OPERATIONS):
+        return False, "AUTH_INVALID_ALLOWED_OPERATIONS", {"allowed_operations": allowed_ops}
+    if not isinstance(allowed_nets, list) or not allowed_nets:
+        return False, "AUTH_INVALID_ALLOWED_NETS", {"allowed_nets": allowed_nets}
+    if not isinstance(auth_objs, list) or not auth_objs:
+        return False, "AUTH_EMPTY_AUTHORIZED_OBJECTS", {}
+
+    allowed_ops_set = set(allowed_ops)
+    allowed_nets_set = set(allowed_nets)
+
+    if req_tracks and "ripup_track" not in allowed_ops_set:
+        return False, "AUTH_OPERATION_OUT_OF_SCOPE", {"requested": "ripup_track", "allowed_operations": sorted(allowed_ops_set)}
+    if req_vias and "ripup_via" not in allowed_ops_set:
+        return False, "AUTH_OPERATION_OUT_OF_SCOPE", {"requested": "ripup_via", "allowed_operations": sorted(allowed_ops_set)}
+    if req_arcs and "ripup_arc" not in allowed_ops_set:
+        return False, "AUTH_OPERATION_OUT_OF_SCOPE", {"requested": "ripup_arc", "allowed_operations": sorted(allowed_ops_set)}
+
+    # Build live UUID -> canonical geometry index on target board
+    live_track_by_uuid: Dict[str, Tuple[Any, ...]] = {}
+    live_via_by_uuid: Dict[str, Tuple[Any, ...]] = {}
+    live_arc_by_uuid: Dict[str, Tuple[Any, ...]] = {}
+    for item in b_live.GetTracks():
+        uid = item.m_Uuid.AsString()
+        cls = item.GetClass()
+        if cls == "PCB_TRACK":
+            live_track_by_uuid[uid] = track_key(b_live, item)
+        elif cls == "PCB_VIA":
+            live_via_by_uuid[uid] = via_key(b_live, item)
+        elif cls == "PCB_ARC":
+            live_arc_by_uuid[uid] = arc_key(b_live, item)
+
+    # Index authorized objects: EVERY authorized object MUST specify valid live object_id (UUID) matching its geometry & net!
+    auth_track_slots: Dict[Tuple[Any, ...], List[str]] = defaultdict(list)
+    auth_via_slots: Dict[Tuple[Any, ...], List[str]] = defaultdict(list)
+    auth_arc_slots: Dict[Tuple[Any, ...], List[str]] = defaultdict(list)
+    seen_uids: Set[str] = set()
+
+    for obj in auth_objs:
+        if not isinstance(obj, dict):
+            return False, "AUTH_MALFORMED_OBJECT_ENTRY", {"entry": obj}
+        otype = obj.get("object_type")
+        oid = str(obj.get("object_id") or "").strip()
+        net = str(obj.get("net") or "")
+        if not oid:
+            return False, "AUTH_OBJECT_MISSING_ID", {"entry": obj}
+        if oid in seen_uids:
+            return False, "AUTH_DUPLICATE_OBJECT_ID", {"object_id": oid}
+        seen_uids.add(oid)
+        if net not in allowed_nets_set:
+            return False, "AUTH_OBJECT_NET_OUT_OF_SCOPE", {"object_id": oid, "net": net, "allowed_nets": sorted(allowed_nets_set)}
+        try:
+            if otype == "PCB_TRACK":
+                tk = _norm_track_dict(obj)
+                if oid not in live_track_by_uuid or live_track_by_uuid[oid] != tk:
+                    return False, "AUTH_OBJECT_ID_OR_GEOMETRY_MISMATCH", {"object_id": oid, "expected_key": list(tk), "live_key": list(live_track_by_uuid.get(oid, ()))}
+                auth_track_slots[tk].append(oid)
+            elif otype == "PCB_VIA":
+                vk = _norm_via_dict(obj)
+                if oid not in live_via_by_uuid or live_via_by_uuid[oid] != vk:
+                    return False, "AUTH_OBJECT_ID_OR_GEOMETRY_MISMATCH", {"object_id": oid, "expected_key": list(vk), "live_key": list(live_via_by_uuid.get(oid, ()))}
+                auth_via_slots[vk].append(oid)
+            elif otype == "PCB_ARC":
+                ak = _norm_arc_dict(obj)
+                if oid not in live_arc_by_uuid or live_arc_by_uuid[oid] != ak:
+                    return False, "AUTH_OBJECT_ID_OR_GEOMETRY_MISMATCH", {"object_id": oid, "expected_key": list(ak), "live_key": list(live_arc_by_uuid.get(oid, ()))}
+                auth_arc_slots[ak].append(oid)
+            else:
+                return False, "AUTH_UNSUPPORTED_OBJECT_TYPE", {"object_type": otype}
+        except (KeyError, TypeError, ValueError) as exc:
+            return False, "AUTH_MALFORMED_OBJECT_GEOMETRY", {"object_id": oid, "error": str(exc)}
+
+    # 6. Match EVERY requested removal in patch against authorized object slots (strict 1-to-1 UUID consumption!)
+    approved_track_uuids: List[str] = []
+    approved_via_uuids: List[str] = []
+    approved_arc_uuids: List[str] = []
+
+    for rt in req_tracks:
+        net = str(rt.get("net") or "")
+        if net not in allowed_nets_set:
+            return False, "AUTH_NET_OUT_OF_SCOPE", {"requested_net": net, "allowed_nets": sorted(allowed_nets_set)}
+        tk = _norm_track_dict(rt)
+        req_oid = str(rt.get("object_id") or "").strip()
+        avail = auth_track_slots.get(tk, [])
+        if not avail:
+            return False, "AUTH_OBJECT_MISMATCH", {"object_type": "PCB_TRACK", "requested": rt}
+        if req_oid:
+            if req_oid not in avail:
+                return False, "AUTH_OBJECT_ID_MISMATCH", {"requested_object_id": req_oid, "authorized_ids_for_geom": avail}
+            avail.remove(req_oid)
+            approved_track_uuids.append(req_oid)
+        else:
+            approved_track_uuids.append(avail.pop(0))
+
+    for rv in req_vias:
+        net = str(rv.get("net") or "")
+        if net not in allowed_nets_set:
+            return False, "AUTH_NET_OUT_OF_SCOPE", {"requested_net": net, "allowed_nets": sorted(allowed_nets_set)}
+        vk = _norm_via_dict(rv)
+        req_oid = str(rv.get("object_id") or "").strip()
+        avail = auth_via_slots.get(vk, [])
+        if not avail:
+            return False, "AUTH_OBJECT_MISMATCH", {"object_type": "PCB_VIA", "requested": rv}
+        if req_oid:
+            if req_oid not in avail:
+                return False, "AUTH_OBJECT_ID_MISMATCH", {"requested_object_id": req_oid, "authorized_ids_for_geom": avail}
+            avail.remove(req_oid)
+            approved_via_uuids.append(req_oid)
+        else:
+            approved_via_uuids.append(avail.pop(0))
+
+    for ra in req_arcs:
+        net = str(ra.get("net") or "")
+        if net not in allowed_nets_set:
+            return False, "AUTH_NET_OUT_OF_SCOPE", {"requested_net": net, "allowed_nets": sorted(allowed_nets_set)}
+        ak = _norm_arc_dict(ra)
+        req_oid = str(ra.get("object_id") or "").strip()
+        avail = auth_arc_slots.get(ak, [])
+        if not avail:
+            return False, "AUTH_OBJECT_MISMATCH", {"object_type": "PCB_ARC", "requested": ra}
+        if req_oid:
+            if req_oid not in avail:
+                return False, "AUTH_OBJECT_ID_MISMATCH", {"requested_object_id": req_oid, "authorized_ids_for_geom": avail}
+            avail.remove(req_oid)
+            approved_arc_uuids.append(req_oid)
+        else:
+            approved_arc_uuids.append(avail.pop(0))
+
+    # Enforce optional max caps
+    if "max_removed_tracks" in auth and len(approved_track_uuids) > int(auth["max_removed_tracks"]):
+        return False, "AUTH_REMOVAL_CAP_EXCEEDED", {"type": "tracks", "count": len(approved_track_uuids), "cap": auth["max_removed_tracks"]}
+    if "max_removed_vias" in auth and len(approved_via_uuids) > int(auth["max_removed_vias"]):
+        return False, "AUTH_REMOVAL_CAP_EXCEEDED", {"type": "vias", "count": len(approved_via_uuids), "cap": auth["max_removed_vias"]}
+    if "max_removed_arcs" in auth and len(approved_arc_uuids) > int(auth["max_removed_arcs"]):
+        return False, "AUTH_REMOVAL_CAP_EXCEEDED", {"type": "arcs", "count": len(approved_arc_uuids), "cap": auth["max_removed_arcs"]}
+
+    return True, None, {
+        "approval_id": approval_id,
+        "approved_by": approved_by,
+        "snapshot_version": auth_snap,
+        "expires_utc": auth.get("expires_utc"),
+        "auth_manifest_sha256": auth_sha,
+        "trusted_baseline_sha256": base_sha,
+        "allowed_operations": sorted(allowed_ops_set),
+        "allowed_nets": sorted(allowed_nets_set),
+        "approved_track_uuids": approved_track_uuids,
+        "approved_via_uuids": approved_via_uuids,
+        "approved_arc_uuids": approved_arc_uuids,
     }
 
 
@@ -389,10 +925,6 @@ def probe_kicad_cli() -> Dict[str, Any]:
 
 
 def stage_isolated_project(pcb_path: Path, stage_root: Path, explicit_lib_root: Optional[Path] = None) -> Path:
-    """
-    Stages `stage_root/kicad_project/<board.*>` plus `stage_root/footprints` & `stage_root/symbols`
-    so `${KIPRJMOD}/../footprints` and `${KIPRJMOD}/../symbols` resolve deterministically.
-    """
     kproj = stage_root / "kicad_project"
     kproj.mkdir(parents=True, exist_ok=True)
     src_dir = pcb_path.resolve().parent
@@ -571,15 +1103,19 @@ def run_native_drc_with_parity(staged_pcb: Path, cli_info: Dict[str, Any], out_j
 
 
 def per_net_board_stats(b: pcbnew.BOARD) -> Dict[str, Dict[str, Any]]:
-    stats: Dict[str, Dict[str, Any]] = defaultdict(lambda: {"tracks": 0, "copper_mm": 0.0, "vias": 0, "zones": 0})
+    stats: Dict[str, Dict[str, Any]] = defaultdict(lambda: {"tracks": 0, "arcs": 0, "copper_mm": 0.0, "vias": 0, "zones": 0})
     for t in b.GetTracks():
         n = t.GetNetname()
         if not n:
             continue
-        if t.GetClass() == "PCB_TRACK":
+        cls = t.GetClass()
+        if cls == "PCB_TRACK":
             stats[n]["tracks"] += 1
             stats[n]["copper_mm"] += pcbnew.ToMM(t.GetLength())
-        elif t.GetClass() == "PCB_VIA":
+        elif cls == "PCB_ARC":
+            stats[n]["arcs"] += 1
+            stats[n]["copper_mm"] += pcbnew.ToMM(t.GetLength())
+        elif cls == "PCB_VIA":
             stats[n]["vias"] += 1
     for z in b.Zones():
         if not z.GetIsRuleArea() and z.GetNetname():
@@ -598,7 +1134,7 @@ def build_net_ledger(
     s0 = per_net_board_stats(b_before)
     s1 = per_net_board_stats(b_after)
     all_nets = sorted(set(s0.keys()) | set(s1.keys()) | set(unconn_before.keys()) | set(unconn_after.keys()))
-    empty = {"tracks": 0, "copper_mm": 0.0, "vias": 0, "zones": 0}
+    empty = {"tracks": 0, "arcs": 0, "copper_mm": 0.0, "vias": 0, "zones": 0}
     ledger = []
     for n in all_nets:
         if not n:
@@ -613,6 +1149,8 @@ def build_net_ledger(
                 "unconnected_delta": u1 - u0,
                 "tracks_before": c0["tracks"],
                 "tracks_after": c1["tracks"],
+                "arcs_before": c0["arcs"],
+                "arcs_after": c1["arcs"],
                 "copper_mm_before": c0["copper_mm"],
                 "copper_mm_after": c1["copper_mm"],
                 "copper_mm_delta": round(c1["copper_mm"] - c0["copper_mm"], 4),
@@ -631,15 +1169,31 @@ def _audit_sipi_passive_and_process(
     added_vias: Counter[Tuple[Any, ...]],
     process_rules: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """Gate 8 audit: forbidden 008004 passives, thin power daisy-chaining, added via-in-pad & via ring checks."""
-    # 1. Forbidden 008004 passive check
     forbidden_008004 = []
     for fp in b_cand.GetFootprints():
         hay = f"{fp.GetFPIDAsString()} {fp.GetValue()}".lower()
         if "008004" in hay:
             forbidden_008004.append({"ref": fp.GetReference(), "fp": fp.GetFPIDAsString(), "value": fp.GetValue()})
 
-    # 2. Added power-rail trace width & thin daisy-chain audit
+    # Check blind outer F.Cu/B.Cu full pours (>50% board area)
+    bb = b_cand.GetBoardEdgesBoundingBox()
+    board_area_mm2 = max(1.0, pcbnew.ToMM(bb.GetWidth()) * pcbnew.ToMM(bb.GetHeight()))
+    outer_full_pour_zones = []
+    for z in b_cand.Zones():
+        if z.GetIsRuleArea():
+            continue
+        lay = b_cand.GetLayerName(z.GetLayer())
+        if lay not in ("F.Cu", "B.Cu"):
+            continue
+        ol = z.Outline().Outline(0)
+        pts = [(pcbnew.ToMM(ol.CPoint(i).x), pcbnew.ToMM(ol.CPoint(i).y)) for i in range(ol.PointCount())]
+        if pts:
+            xs = [p[0] for p in pts]
+            ys = [p[1] for p in pts]
+            area = (max(xs) - min(xs)) * (max(ys) - min(ys))
+            if area > 0.50 * board_area_mm2:
+                outer_full_pour_zones.append({"name": z.GetZoneName(), "net": z.GetNetname(), "layer": lay, "bbox_area_mm2": round(area, 2)})
+
     added_narrow_power_lt_0p25: Dict[str, Dict[str, Any]] = {}
     added_thin_daisy_lt_0p16: Dict[str, float] = defaultdict(float)
     for (net, lay, w, p1, p2), cnt in added_tracks.items():
@@ -661,21 +1215,17 @@ def _audit_sipi_passive_and_process(
         if ln > 2.5
     ]
 
-    # 3. Added via-in-pad (SMD pad intersection) & via annular ring vs process tier
     smd_pad_boxes = []
     for fp in b_cand.GetFootprints():
         ref = fp.GetReference()
         for pad in fp.Pads():
             if pad.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
                 continue
-            bb = pad.GetBoundingBox()
+            bb_p = pad.GetBoundingBox()
             smd_pad_boxes.append((
-                ref,
-                pad.GetNumber(),
-                pcbnew.ToMM(bb.GetLeft()),
-                pcbnew.ToMM(bb.GetTop()),
-                pcbnew.ToMM(bb.GetRight()),
-                pcbnew.ToMM(bb.GetBottom()),
+                ref, pad.GetNumber(),
+                pcbnew.ToMM(bb_p.GetLeft()), pcbnew.ToMM(bb_p.GetTop()),
+                pcbnew.ToMM(bb_p.GetRight()), pcbnew.ToMM(bb_p.GetBottom()),
             ))
 
     added_vias_in_smd_pad = []
@@ -692,15 +1242,14 @@ def _audit_sipi_passive_and_process(
             })
         for ref, pnum, x1, y1, x2, y2 in smd_pad_boxes:
             if (x1 - r_drill) <= vx <= (x2 + r_drill) and (y1 - r_drill) <= vy <= (y2 + r_drill):
-                added_vias_in_smd_pad.append({
-                    "net": net, "x": vx, "y": vy, "drill_mm": vdrill, "smd_pad": f"{ref}.{pnum}",
-                })
+                added_vias_in_smd_pad.append({"net": net, "x": vx, "y": vy, "drill_mm": vdrill, "smd_pad": f"{ref}.{pnum}"})
                 break
 
     return {
         "process_tier_id": process_rules.get("tier_id"),
         "via_in_pad_allowed": bool(process_rules.get("via_in_pad_allowed", False)),
         "forbidden_008004_hits": forbidden_008004,
+        "blind_outer_full_pour_zones": outer_full_pour_zones,
         "added_narrow_power_nets_lt_0p25mm": sorted(added_narrow_power_lt_0p25.values(), key=lambda x: x["net"]),
         "thin_power_daisy_chain_violations": thin_daisy_violations,
         "added_vias_in_smd_pad": added_vias_in_smd_pad,
@@ -715,6 +1264,7 @@ def _evaluate_8gates(
     drc_after: Dict[str, Any],
     authorized_removed_t: Counter[Tuple[Any, ...]],
     authorized_removed_v: Counter[Tuple[Any, ...]],
+    authorized_removed_a: Counter[Tuple[Any, ...]],
     pro_unchanged: bool,
     dru_unchanged: bool,
     process_rules: Dict[str, Any],
@@ -725,8 +1275,10 @@ def _evaluate_8gates(
 ) -> Dict[str, Any]:
     t0_orig = Counter(track_key(b_base_orig, t) for t in b_base_orig.GetTracks() if t.GetClass() == "PCB_TRACK")
     v0_orig = Counter(via_key(b_base_orig, v) for v in b_base_orig.GetTracks() if v.GetClass() == "PCB_VIA")
+    a0_orig = Counter(arc_key(b_base_orig, a) for a in b_base_orig.GetTracks() if a.GetClass() == "PCB_ARC")
     t1_after = Counter(track_key(b_after, t) for t in b_after.GetTracks() if t.GetClass() == "PCB_TRACK")
     v1_after = Counter(via_key(b_after, v) for v in b_after.GetTracks() if v.GetClass() == "PCB_VIA")
+    a1_after = Counter(arc_key(b_after, a) for a in b_after.GetTracks() if a.GetClass() == "PCB_ARC")
 
     z0_cu = copper_zone_counter(b_base_orig)
     z1_cu = copper_zone_counter(b_after)
@@ -735,14 +1287,20 @@ def _evaluate_8gates(
 
     added_tracks = t1_after - t0_orig
     added_vias = v1_after - v0_orig
+    added_arcs = a1_after - a0_orig
     unauth_tracks = (t0_orig - t1_after) - authorized_removed_t
     unauth_vias = (v0_orig - v1_after) - authorized_removed_v
+    unauth_arcs = (a0_orig - a1_after) - authorized_removed_a
     removed_cu_zones = z0_cu - z1_cu
-    unauth_mutated_count = sum(unauth_tracks.values()) + sum(unauth_vias.values()) + sum(removed_cu_zones.values())
+    unauth_mutated_count = (
+        sum(unauth_tracks.values())
+        + sum(unauth_vias.values())
+        + sum(unauth_arcs.values())
+        + sum(removed_cu_zones.values())
+    )
 
-    # Net-level whitelist & locked-copper enforcement (matching `01_QA` `audit_board_mutation`)
-    nets_added_cu = sorted({k[0] for k in added_tracks} | {k[0] for k in added_vias})
-    nets_removed_cu = sorted({k[0] for k in (t0_orig - t1_after)} | {k[0] for k in (v0_orig - v1_after)})
+    nets_added_cu = sorted({k[0] for k in added_tracks} | {k[0] for k in added_vias} | {k[0] for k in added_arcs})
+    nets_removed_cu = sorted({k[0] for k in (t0_orig - t1_after)} | {k[0] for k in (v0_orig - v1_after)} | {k[0] for k in (a0_orig - a1_after)})
     out_of_whitelist_nets: List[str] = []
     locked_net_violations: List[str] = []
     if whitelist_nets is not None:
@@ -763,7 +1321,11 @@ def _evaluate_8gates(
     pad_net_unchanged = pad_net_digest(b_base_orig) == pad_net_digest(b_after)
     qa_netlist_unchanged = compute_qa_canonical_netlist_sha256(b_base_orig) == compute_qa_canonical_netlist_sha256(b_after)
 
-    # Normalized DRC violation multiset diff across all 6 `01_QA` buckets
+    # Copper layer enablement immutability check
+    cu_layers_before = [b_base_orig.GetLayerName(i) for i in range(pcbnew.PCB_LAYER_ID_COUNT) if b_base_orig.IsLayerEnabled(i) and pcbnew.IsCopperLayer(i)]
+    cu_layers_after = [b_after.GetLayerName(i) for i in range(pcbnew.PCB_LAYER_ID_COUNT) if b_after.IsLayerEnabled(i) and pcbnew.IsCopperLayer(i)]
+    copper_layers_changed = cu_layers_before != cu_layers_after
+
     bn = drc_before["normalized_buckets"]
     cn = drc_after["normalized_buckets"]
     delta_by_bucket: Dict[str, Dict[str, int]] = {}
@@ -781,6 +1343,15 @@ def _evaluate_8gates(
             "resolved_instances": sum(removed_b.values()),
         }
         new_ids_by_bucket[bkt] = sorted(added_b.keys())[:25]
+
+    # V3-DEF-03: Per-net unconnected regression detection (prevents masking signal regressions via unrelated closures!)
+    u0_by_net = drc_before.get("unconnected_by_net", {})
+    u1_by_net = drc_after.get("unconnected_by_net", {})
+    per_net_unconn_regressed = {
+        net: {"before": u0_by_net.get(net, 0), "after": cnt_after}
+        for net, cnt_after in sorted(u1_by_net.items())
+        if cnt_after > u0_by_net.get(net, 0)
+    }
 
     sipi_proc = _audit_sipi_passive_and_process(b_base_orig, b_after, added_tracks, added_vias, process_rules)
 
@@ -803,13 +1374,15 @@ def _evaluate_8gates(
         failed_gates.append(
             f"GATE4_UNCONNECTED_REGRESSION:{delta_by_bucket['unconnected']['base']}->{delta_by_bucket['unconnected']['cand']}"
         )
+    if per_net_unconn_regressed:
+        failed_gates.append(f"GATE4_PER_NET_UNCONNECTED_REGRESSION:{sorted(per_net_unconn_regressed.keys())}")
     if unauth_mutated_count > 0 or out_of_whitelist_nets or locked_net_violations:
         failed_gates.append(
             f"GATE5_UNAUTHORIZED_COPPER_MUTATION:mut={unauth_mutated_count},out_wl={out_of_whitelist_nets},locked={locked_net_violations}"
         )
-    if fp_changed or keepout_changed or not pro_unchanged or not dru_unchanged:
+    if fp_changed or keepout_changed or copper_layers_changed or not pro_unchanged or not dru_unchanged:
         failed_gates.append(
-            f"GATE6_RULES_FOOTPRINTS_OR_KEEPOUTS_CHANGED:fp={fp_changed},keepout={keepout_changed},pro={not pro_unchanged},dru={not dru_unchanged}"
+            f"GATE6_RULES_FOOTPRINTS_KEEPOUTS_OR_LAYERS_CHANGED:fp={fp_changed},keepout={keepout_changed},cu_layers={copper_layers_changed},pro={not pro_unchanged},dru={not dru_unchanged}"
         )
     if (
         delta_by_bucket["schematic_parity"]["new_instances"] > 0
@@ -824,6 +1397,8 @@ def _evaluate_8gates(
         failed_gates.append(f"GATE8_FORBIDDEN_008004_PASSIVE:{len(sipi_proc['forbidden_008004_hits'])}")
     if strict_sipi and sipi_proc["thin_power_daisy_chain_violations"]:
         failed_gates.append(f"GATE8_THIN_POWER_DAISY_CHAIN:{len(sipi_proc['thin_power_daisy_chain_violations'])}")
+    if strict_sipi and sipi_proc["blind_outer_full_pour_zones"]:
+        failed_gates.append(f"GATE8_BLIND_OUTER_FULL_POUR:{len(sipi_proc['blind_outer_full_pour_zones'])}")
     if enforce_process_rules:
         if not sipi_proc["via_in_pad_allowed"] and sipi_proc["added_vias_in_smd_pad"]:
             failed_gates.append(f"GATE8_NEW_VIA_IN_PAD_FORBIDDEN:{len(sipi_proc['added_vias_in_smd_pad'])}")
@@ -834,11 +1409,13 @@ def _evaluate_8gates(
         "failed_gates": failed_gates,
         "delta_by_bucket": delta_by_bucket,
         "new_ids_sample": new_ids_by_bucket,
+        "per_net_unconnected_regressed": per_net_unconn_regressed,
         "unauthorized_copper_mutated_count": unauth_mutated_count,
         "out_of_whitelist_nets": out_of_whitelist_nets,
         "locked_net_violations": locked_net_violations,
         "fp_changed": fp_changed,
         "keepout_changed": keepout_changed,
+        "copper_layers_changed": copper_layers_changed,
         "pad_net_unchanged": pad_net_unchanged,
         "qa_netlist_unchanged": qa_netlist_unchanged,
         "sipi_and_process_audit": sipi_proc,
@@ -850,53 +1427,95 @@ def export_patch_v3(
     after_pcb: Path,
     out_patch: Path,
     patch_name: str,
-    whitelist_path: Optional[Path] = None,
+    auth_manifest_path: Optional[Path] = None,
     explicit_lib_root: Optional[Path] = None,
     process_manifest: Optional[Path] = None,
+    snapshot_version: str = "UNBOUND_LOCAL_SNAPSHOT",
 ) -> Dict[str, Any]:
+    """
+    Exports a manifest-locked v3 patch.
+    Note: Export NEVER signs or approves rip-up authority (`authorized_ripup_reference` is purely descriptive metadata;
+    formal `apply` enforces independent external MASTER `--auth-manifest` + `--trusted-baseline`).
+    Also enforces V3-DEF-04 export invariants: refuses deleted copper zones, keepout changes, footprint changes,
+    pad-net changes, 008004 passives, or unauthorized track/via/arc deletions.
+    """
     b0 = pcbnew.LoadBoard(str(base_pcb))
     b1 = pcbnew.LoadBoard(str(after_pcb))
 
-    manifest = build_target_manifest(base_pcb, b0, explicit_lib_root, process_manifest)
-    whitelist_data = json.loads(whitelist_path.read_text(encoding="utf-8")) if whitelist_path else {}
-    allowed_tracks = {
-        (x["net"], x["layer"], round(float(x["width_mm"]), 4),
-         tuple(sorted([(round(float(x["x1"]), 4), round(float(x["y1"]), 4)), (round(float(x["x2"]), 4), round(float(x["y2"]), 4))])))
-        for x in whitelist_data.get("authorized_tracks", [])
-    }
-    allowed_tracks_norm = {(n, l, w, p[0], p[1]) for (n, l, w, p) in allowed_tracks}
-    allowed_vias_norm = {
-        (x["net"], int(x.get("via_type", int(pcbnew.VIATYPE_THROUGH))), x.get("top_layer", "F.Cu"), x.get("bot_layer", "B.Cu"),
-         round(float(x["x"]), 4), round(float(x["y"]), 4), round(float(x["diameter_mm"]), 4), round(float(x["drill_mm"]), 4))
-        for x in whitelist_data.get("authorized_vias", [])
-    }
+    # V3-DEF-04 structural immutability checks on export
+    if footprint_map(b0) != footprint_map(b1):
+        raise ValueError("Refusing to export patch: footprint placement/value/FPID modified between base and after PCB.")
+    if pad_net_digest(b0) != pad_net_digest(b1) or compute_qa_canonical_netlist_sha256(b0) != compute_qa_canonical_netlist_sha256(b1):
+        raise ValueError("Refusing to export patch: pad netlist mutated between base and after PCB.")
+    if keepout_zone_counter(b0) != keepout_zone_counter(b1):
+        raise ValueError("Refusing to export patch: keepout rule-area zones modified between base and after PCB.")
+    if copper_zone_counter(b0) - copper_zone_counter(b1):
+        raise ValueError("Refusing to export patch: existing legacy copper zone deleted between base and after PCB.")
+    for fp in b1.GetFootprints():
+        if "008004" in f"{fp.GetFPIDAsString()} {fp.GetValue()}".lower():
+            raise ValueError(f"Refusing to export patch: forbidden 008004 passive detected on {fp.GetReference()}.")
+
+    manifest = build_target_manifest(base_pcb, b0, explicit_lib_root, process_manifest, snapshot_version=snapshot_version)
+
+    auth_data = json.loads(auth_manifest_path.read_text(encoding="utf-8")) if auth_manifest_path else {}
+    allowed_tracks_norm: Dict[Tuple[Any, ...], List[str]] = defaultdict(list)
+    allowed_vias_norm: Dict[Tuple[Any, ...], List[str]] = defaultdict(list)
+    allowed_arcs_norm: Dict[Tuple[Any, ...], List[str]] = defaultdict(list)
+    for obj in auth_data.get("authorized_objects", []):
+        ot = obj.get("object_type")
+        oid = str(obj.get("object_id") or "")
+        if ot == "PCB_TRACK":
+            allowed_tracks_norm[_norm_track_dict(obj)].append(oid)
+        elif ot == "PCB_VIA":
+            allowed_vias_norm[_norm_via_dict(obj)].append(oid)
+        elif ot == "PCB_ARC":
+            allowed_arcs_norm[_norm_arc_dict(obj)].append(oid)
 
     t0 = Counter(track_key(b0, t) for t in b0.GetTracks() if t.GetClass() == "PCB_TRACK")
     t1 = Counter(track_key(b1, t) for t in b1.GetTracks() if t.GetClass() == "PCB_TRACK")
     v0 = Counter(via_key(b0, v) for v in b0.GetTracks() if v.GetClass() == "PCB_VIA")
     v1 = Counter(via_key(b1, v) for v in b1.GetTracks() if v.GetClass() == "PCB_VIA")
+    a0 = Counter(arc_key(b0, a) for a in b0.GetTracks() if a.GetClass() == "PCB_ARC")
+    a1 = Counter(arc_key(b1, a) for a in b1.GetTracks() if a.GetClass() == "PCB_ARC")
 
     rem_tracks = []
     for k, cnt in sorted((t0 - t1).items()):
-        if k not in allowed_tracks_norm:
-            raise ValueError(f"Unauthorized legacy track deletion/modification detected outside whitelist: {k}")
+        avail = allowed_tracks_norm.get(k, [])
+        if len(avail) < cnt:
+            raise ValueError(f"Unauthorized legacy track deletion/modification detected outside external auth manifest: {k}")
         net, lay, w, p1, p2 = k
-        for _ in range(cnt):
-            rem_tracks.append({"net": net, "layer": lay, "width_mm": w, "x1": p1[0], "y1": p1[1], "x2": p2[0], "y2": p2[1]})
+        for i in range(cnt):
+            rem_tracks.append({"object_id": avail[i], "net": net, "layer": lay, "width_mm": w, "x1": p1[0], "y1": p1[1], "x2": p2[0], "y2": p2[1]})
 
     rem_vias = []
     for k, cnt in sorted((v0 - v1).items()):
-        if k not in allowed_vias_norm:
-            raise ValueError(f"Unauthorized legacy via deletion/modification detected outside whitelist: {k}")
+        avail = allowed_vias_norm.get(k, [])
+        if len(avail) < cnt:
+            raise ValueError(f"Unauthorized legacy via deletion/modification detected outside external auth manifest: {k}")
         net, vt, tl, bl, x, y, d, dr = k
-        for _ in range(cnt):
-            rem_vias.append({"net": net, "via_type": vt, "top_layer": tl, "bot_layer": bl, "x": x, "y": y, "diameter_mm": d, "drill_mm": dr})
+        for i in range(cnt):
+            rem_vias.append({"object_id": avail[i], "net": net, "via_type": vt, "top_layer": tl, "bot_layer": bl, "x": x, "y": y, "diameter_mm": d, "drill_mm": dr})
+
+    rem_arcs = []
+    for k, cnt in sorted((a0 - a1).items()):
+        avail = allowed_arcs_norm.get(k, [])
+        if len(avail) < cnt:
+            raise ValueError(f"Unauthorized legacy arc deletion/modification detected outside external auth manifest: {k}")
+        net, lay, w, p1, pm, p2 = k
+        for i in range(cnt):
+            rem_arcs.append({"object_id": avail[i], "net": net, "layer": lay, "width_mm": w, "x1": p1[0], "y1": p1[1], "xm": pm[0], "ym": pm[1], "x2": p2[0], "y2": p2[1]})
 
     added_tracks = []
     for k, cnt in sorted((t1 - t0).items()):
         net, lay, w, p1, p2 = k
         for _ in range(cnt):
             added_tracks.append({"net": net, "layer": lay, "width_mm": w, "x1": p1[0], "y1": p1[1], "x2": p2[0], "y2": p2[1]})
+
+    added_arcs = []
+    for k, cnt in sorted((a1 - a0).items()):
+        net, lay, w, p1, pm, p2 = k
+        for _ in range(cnt):
+            added_arcs.append({"net": net, "layer": lay, "width_mm": w, "x1": p1[0], "y1": p1[1], "xm": pm[0], "ym": pm[1], "x2": p2[0], "y2": p2[1]})
 
     added_vias = []
     allow_bb = manifest["process_stackup_manifest"]["allow_blind_buried_vias"]
@@ -921,10 +1540,12 @@ def export_patch_v3(
 
     nets_touched = sorted(
         {x["net"] for x in added_tracks}
+        | {x["net"] for x in added_arcs}
         | {x["net"] for x in added_vias}
         | {x["net"] for x in added_zones}
         | {x["net"] for x in rem_tracks}
         | {x["net"] for x in rem_vias}
+        | {x["net"] for x in rem_arcs}
     )
 
     patch = {
@@ -935,23 +1556,26 @@ def export_patch_v3(
         "base_pcb_sha256": manifest["target_pcb_sha256"],
         "qa_admission_target_hashes": manifest["qa_admission_target_hashes"],
         "target_manifest": manifest,
-        "authorized_ripup_whitelist": {
-            "approval_id": whitelist_data.get("approval_id", "NONE_ZERO_MUTATION"),
-            "approved_by": whitelist_data.get("approved_by", "NONE"),
-            "authorized_tracks": rem_tracks,
-            "authorized_vias": rem_vias,
+        "external_auth_required_for_ripup": bool(rem_tracks or rem_vias or rem_arcs),
+        "external_auth_reference_untrusted_hint": {
+            "note": "Informational only; formal apply NEVER trusts patch-internal authorization metadata.",
+            "referenced_auth_manifest_sha256": sha256_file(auth_manifest_path) if auth_manifest_path else None,
         },
         "summary": {
             "added_tracks": len(added_tracks),
+            "added_arcs": len(added_arcs),
             "added_vias": len(added_vias),
             "added_zones": len(added_zones),
             "removed_whitelisted_tracks": len(rem_tracks),
             "removed_whitelisted_vias": len(rem_vias),
+            "removed_whitelisted_arcs": len(rem_arcs),
             "nets_touched": nets_touched,
         },
         "removed_whitelisted_tracks": rem_tracks,
         "removed_whitelisted_vias": rem_vias,
+        "removed_whitelisted_arcs": rem_arcs,
         "added_tracks": added_tracks,
+        "added_arcs": added_arcs,
         "added_vias": added_vias,
         "added_zones": added_zones,
     }
@@ -997,7 +1621,6 @@ def verify_candidate_pair_v3(
         cand_stage = stage_isolated_project(base_pcb, tdp / "cand_stage", explicit_lib_root)
         shutil.copy2(candidate_pcb, cand_stage)
 
-        # Fill zones identically on both copies
         orig_pro_bytes = pro_p.read_bytes()
         orig_dru_bytes = dru_p.read_bytes()
         for sp in (base_stage, cand_stage):
@@ -1023,7 +1646,7 @@ def verify_candidate_pair_v3(
 
         ev = _evaluate_8gates(
             b_base_orig, b_after, drc_before, drc_after,
-            Counter(), Counter(), pro_ok, dru_ok, proc_rules,
+            Counter(), Counter(), Counter(), pro_ok, dru_ok, proc_rules,
             locked_nets=locked_nets, whitelist_nets=whitelist_nets,
             strict_sipi=strict_sipi, enforce_process_rules=enforce_process_rules,
         )
@@ -1040,6 +1663,7 @@ def verify_candidate_pair_v3(
             "tool_info": cli_info,
             "qa_admission_target_hashes": live_manifest["qa_admission_target_hashes"],
             "delta_by_bucket": ev["delta_by_bucket"],
+            "per_net_unconnected_regressed": ev["per_net_unconnected_regressed"],
             "new_ids_sample": ev["new_ids_sample"],
             "sipi_and_process_audit": ev["sipi_and_process_audit"],
         }
@@ -1058,441 +1682,475 @@ def apply_patch_v3(
     whitelist_nets: Optional[Set[str]] = None,
     strict_sipi: bool = False,
     enforce_process_rules: bool = False,
+    target_manifest_path: Optional[Path] = None,
+    auth_manifest_path: Optional[Path] = None,
+    trusted_baseline_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
+    """
+    Hardened formal patch apply entrypoint (v3.1.1).
+    Unconditionally requires `target_manifest_path` (P0-01) and, for any rip-up, BOTH `auth_manifest_path`
+    AND `trusted_baseline_path` (P0-02). Fail-closed on every error/exception path with zero target/output drift.
+    """
     t_start = time.time()
-    if not target_pcb.exists():
-        return {"status": "FAIL", "exit_code": EXIT_FAIL, "failure_code": "TARGET_PCB_NOT_FOUND", "rolled_back": False}
-    if not patch_path.exists():
-        return {"status": "FAIL", "exit_code": EXIT_FAIL, "failure_code": "PATCH_FILE_NOT_FOUND", "rolled_back": False}
-    if not dry_run and output_pcb is None:
-        return {"status": "FAIL", "exit_code": EXIT_CLI_ERR, "failure_code": "MISSING_OUT_PATH", "rolled_back": False}
+    pre_target_sha = sha256_file(target_pcb) if (target_pcb and target_pcb.exists()) else None
 
-    patch = json.loads(patch_path.read_text(encoding="utf-8"))
-    schema = patch.get("schema", "")
-    if schema not in ("halo_eda_patch_v3", "halo_eda_patch_v2"):
-        return {"status": "FAIL", "exit_code": EXIT_FAIL, "failure_code": f"UNSUPPORTED_PATCH_SCHEMA:{schema}", "rolled_back": False}
-
-    # 1. Unconditional Target PCB SHA-256 check (NEVER bypassable)
-    expected_pcb_sha = (
-        patch.get("qa_admission_target_hashes", {}).get("pcb_sha256")
-        or patch.get("target_manifest", {}).get("target_pcb_sha256")
-        or patch.get("base_pcb_sha256")
-    )
-    actual_pcb_sha = sha256_file(target_pcb)
-    if not expected_pcb_sha or actual_pcb_sha != expected_pcb_sha:
+    def _fail(code: str, exit_code: int = EXIT_FAIL, rolled_back: bool = False, **extra: Any) -> Dict[str, Any]:
+        post_target_sha = sha256_file(target_pcb) if (target_pcb and target_pcb.exists()) else None
         return {
-            "status": "FAIL",
-            "exit_code": EXIT_FAIL,
-            "failure_code": "TARGET_PCB_SHA256_MISMATCH",
-            "expected_pcb_sha256": expected_pcb_sha,
-            "actual_pcb_sha256": actual_pcb_sha,
-            "rolled_back": False,
+            "status": "BLOCKED" if exit_code == EXIT_BLOCKED else "FAIL",
+            "exit_code": exit_code,
+            "engine_version": ENGINE_VERSION,
+            "qa_admission_self_signed": False,
+            "requires_independent_01_qa_signoff": True,
+            "failure_code": code,
+            "rolled_back": rolled_back,
+            "target_bytes_unchanged": (pre_target_sha == post_target_sha),
+            **extra,
         }
 
-    # 2. Sidecar existence & schematic-parity readiness check
-    sch_p = target_pcb.with_suffix(".kicad_sch")
-    pro_p = target_pcb.with_suffix(".kicad_pro")
-    dru_p = target_pcb.with_suffix(".kicad_dru")
-    if not sch_p.exists():
-        return {
-            "status": "BLOCKED",
-            "exit_code": EXIT_BLOCKED,
-            "failure_code": "MISSING_SCHEMATIC_PARITY_BLOCKED",
-            "detail": f"Required matching schematic not found: {sch_p}",
-            "rolled_back": False,
-        }
-    if not pro_p.exists() or not dru_p.exists():
-        return {
-            "status": "FAIL",
-            "exit_code": EXIT_FAIL,
-            "failure_code": "MISSING_PROJECT_OR_DRU_SIDECAR",
-            "detail": f"Both {pro_p.name} and {dru_p.name} must exist next to target PCB.",
-            "rolled_back": False,
-        }
+    try:
+        if not target_pcb.exists():
+            return _fail("TARGET_PCB_NOT_FOUND")
+        if not patch_path.exists():
+            return _fail("PATCH_FILE_NOT_FOUND")
+        if not dry_run and output_pcb is None:
+            return _fail("MISSING_OUT_PATH", exit_code=EXIT_CLI_ERR)
 
-    cli_info = probe_kicad_cli()
-    if not cli_info.get("available") or not cli_info.get("supports_schematic_parity"):
-        return {
-            "status": "BLOCKED",
-            "exit_code": EXIT_BLOCKED,
-            "failure_code": "KICAD_CLI_PARITY_UNAVAILABLE",
-            "cli_info": cli_info,
-            "rolled_back": False,
-        }
+        # P0-01: Mandatory external target hash manifest — NEVER optional, NEVER skippable!
+        if target_manifest_path is None:
+            return _fail("MISSING_TARGET_MANIFEST", detail="Formal apply unconditionally requires external --target-manifest.")
+        if not target_manifest_path.exists():
+            return _fail("TARGET_MANIFEST_NOT_FOUND", path=str(target_manifest_path))
+        if target_manifest_path.resolve() == patch_path.resolve():
+            return _fail("SELF_REFERENTIAL_TARGET_MANIFEST", detail="--target-manifest must be an independent file separate from --patch.")
 
-    b_base_orig = pcbnew.LoadBoard(str(target_pcb))
-    live_manifest = build_target_manifest(target_pcb, b_base_orig, explicit_lib_root, process_manifest)
-    proc_rules = load_process_rules_from_manifest(process_manifest, process_tier)
-    expected_manifest = patch.get("target_manifest")
+        try:
+            ext_manifest_raw = target_manifest_path.read_bytes()
+            if len(ext_manifest_raw.strip()) == 0:
+                return _fail("EMPTY_TARGET_MANIFEST", path=str(target_manifest_path))
+            ext_manifest_obj = json.loads(ext_manifest_raw.decode("utf-8"))
+        except Exception as exc:
+            return _fail("INVALID_TARGET_MANIFEST_JSON", error=str(exc))
 
-    # Enforce all sidecar/library/netlist/process manifest hashes when present (mandatory on v3)
-    if expected_manifest:
-        mismatches = []
-        for k in (
-            "target_sch_sha256",
-            "target_pro_sha256",
-            "target_dru_sha256",
-            "pad_net_map_sha256",
-            "footprint_count",
-            "process_stackup_manifest",
-        ):
-            if expected_manifest.get(k) != live_manifest.get(k):
-                mismatches.append({"field": k, "expected": expected_manifest.get(k), "actual": live_manifest.get(k)})
-        for opt_k in (
-            "qa_canonical_netlist_sha256",
-            "fp_lib_table_sha256",
-            "sym_lib_table_sha256",
-            "footprint_libs_digest",
-            "symbol_libs_digest",
-            "process_manifest_sha256",
-        ):
-            if expected_manifest.get(opt_k) is not None and expected_manifest.get(opt_k) != live_manifest.get(opt_k):
-                mismatches.append({"field": opt_k, "expected": expected_manifest.get(opt_k), "actual": live_manifest.get(opt_k)})
-        if mismatches:
-            return {
-                "status": "FAIL",
-                "exit_code": EXIT_FAIL,
-                "failure_code": "TARGET_MANIFEST_MISMATCH",
-                "mismatches": mismatches,
-                "rolled_back": False,
-            }
+        try:
+            patch = json.loads(patch_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            return _fail("INVALID_PATCH_JSON", error=str(exc))
 
-    # Check via process compliance before touching anything
-    allow_bb = live_manifest["process_stackup_manifest"]["allow_blind_buried_vias"] and proc_rules["allow_blind_buried_vias"]
-    allow_uv = live_manifest["process_stackup_manifest"]["allow_microvias"] and proc_rules["allow_microvias"]
-    for vi in patch.get("added_vias", []):
-        vt = int(vi.get("via_type", int(pcbnew.VIATYPE_THROUGH)))
-        if vt == int(pcbnew.VIATYPE_BLIND_BURIED) and not allow_bb:
-            return {
-                "status": "FAIL",
-                "exit_code": EXIT_FAIL,
-                "failure_code": "UNAUTHORIZED_BLIND_BURIED_VIA",
-                "via": vi,
-                "rolled_back": False,
-            }
-        if vt == int(pcbnew.VIATYPE_MICROVIA) and not allow_uv:
-            return {
-                "status": "FAIL",
-                "exit_code": EXIT_FAIL,
-                "failure_code": "UNAUTHORIZED_MICROVIA",
-                "via": vi,
-                "rolled_back": False,
-            }
+        if not isinstance(patch, dict):
+            return _fail("INVALID_PATCH_STRUCTURE")
+        schema = patch.get("schema", "")
+        if schema not in ("halo_eda_patch_v3", "halo_eda_patch_v2"):
+            return _fail(f"UNSUPPORTED_PATCH_SCHEMA:{schema}")
 
-    # 3. Isolated temporary workspace execution (never mutates target or output in place!)
-    with tempfile.TemporaryDirectory(prefix="halo_pv3_atomic_") as td:
-        tdp = Path(td)
-        base_stage_pcb = stage_isolated_project(target_pcb, tdp / "base_stage", explicit_lib_root)
-        cand_stage_pcb = stage_isolated_project(target_pcb, tdp / "cand_stage", explicit_lib_root)
+        # Sidecar & schematic-parity readiness check (must return BLOCKED rc=3 if .kicad_sch missing)
+        sch_p = target_pcb.with_suffix(".kicad_sch")
+        pro_p = target_pcb.with_suffix(".kicad_pro")
+        dru_p = target_pcb.with_suffix(".kicad_dru")
+        if not sch_p.exists():
+            return _fail(
+                "MISSING_SCHEMATIC_PARITY_BLOCKED",
+                exit_code=EXIT_BLOCKED,
+                detail=f"Required matching schematic not found: {sch_p}",
+            )
+        if not pro_p.exists() or not dru_p.exists():
+            return _fail(
+                "MISSING_PROJECT_OR_DRU_SIDECAR",
+                detail=f"Both {pro_p.name} and {dru_p.name} must exist next to target PCB.",
+            )
 
-        # Ensure baseline zones (if any) are filled identically before baseline DRC
-        orig_pro_bytes = pro_p.read_bytes()
-        orig_dru_bytes = dru_p.read_bytes()
-        b_base = pcbnew.LoadBoard(str(base_stage_pcb))
-        base_pre_refill_sha = sha256_file(base_stage_pcb)
-        if list(b_base.Zones()):
-            pcbnew.ZONE_FILLER(b_base).Fill(b_base.Zones())
-            pcbnew.SaveBoard(str(base_stage_pcb), b_base)
-            base_stage_pcb.with_suffix(".kicad_pro").write_bytes(orig_pro_bytes)
-            base_stage_pcb.with_suffix(".kicad_dru").write_bytes(orig_dru_bytes)
-        base_post_refill_sha = sha256_file(base_stage_pcb)
+        cli_info = probe_kicad_cli()
+        if not cli_info.get("available") or not cli_info.get("supports_schematic_parity"):
+            return _fail("KICAD_CLI_PARITY_UNAVAILABLE", exit_code=EXIT_BLOCKED, cli_info=cli_info)
 
-        drc_before = run_native_drc_with_parity(base_stage_pcb, cli_info, tdp / "drc_before.json")
-        if drc_before["status"] != "OK":
-            return {
-                "status": "BLOCKED",
-                "exit_code": EXIT_BLOCKED,
-                "failure_code": "BASELINE_DRC_OR_PARITY_BLOCKED",
-                "detail": drc_before,
-                "rolled_back": False,
-            }
+        # Build live target bundle manifest (PCB + SCH + PRO + DRU + netlist + pad-net + protected libs + stackup/rules)
+        b_base_orig = pcbnew.LoadBoard(str(target_pcb))
+        live_manifest = build_target_manifest(target_pcb, b_base_orig, explicit_lib_root, process_manifest)
+        proc_rules = load_process_rules_from_manifest(process_manifest, process_tier)
 
-        # Apply patch on cand_stage_pcb
-        b_cand = pcbnew.LoadBoard(str(cand_stage_pcb))
-        wl_obj = patch.get("authorized_ripup_whitelist", {})
-        wl_approved = wl_obj.get("approval_id", "NONE_ZERO_MUTATION") not in ("", "NONE", "NONE_ZERO_MUTATION")
+        # P0-01 Check A: Unconditionally validate EXTERNAL target manifest against schema, version, SHA format, completeness & live bytes!
+        ok_ext, err_ext, det_ext = validate_target_manifest_strict(
+            ext_manifest_obj, live_manifest, source_label="EXTERNAL_TARGET_MANIFEST", require_schema_version=True
+        )
+        if not ok_ext:
+            return _fail(err_ext or "TARGET_MANIFEST_MISMATCH", mismatches=det_ext)
+
+        # Extract unwrapped external manifest dict for downstream checks
+        eff_ext_manifest = (
+            ext_manifest_obj["target_manifest"]
+            if ("target_manifest" in ext_manifest_obj and isinstance(ext_manifest_obj["target_manifest"], dict) and "target_pcb_sha256" not in ext_manifest_obj)
+            else ext_manifest_obj
+        )
+
+        # P0-01 Check B: On `halo_eda_patch_v3`, embedded `target_manifest` is ALSO mandatory and must agree 100% with external manifest & live target!
+        if schema == "halo_eda_patch_v3":
+            patch_tm = patch.get("target_manifest")
+            ok_pm, err_pm, det_pm = validate_target_manifest_strict(
+                patch_tm, live_manifest, source_label="PATCH_TARGET_MANIFEST", require_schema_version=False
+            )
+            if not ok_pm:
+                return _fail(f"PATCH_{err_pm}" if err_pm and not err_pm.startswith("TARGET_PCB_") else (err_pm or "PATCH_TARGET_MANIFEST_MISMATCH"), mismatches=det_pm)
+            if isinstance(patch_tm, dict) and patch_tm.get("snapshot_version") and str(patch_tm["snapshot_version"]) != str(eff_ext_manifest.get("snapshot_version")):
+                return _fail(
+                    "TARGET_MANIFEST_VERSION_MISMATCH",
+                    mismatches=[{"field": "snapshot_version", "external": eff_ext_manifest.get("snapshot_version"), "patch": patch_tm.get("snapshot_version")}],
+                )
+            # Verify patch `base_pcb_sha256` also matches external manifest
+            if not is_valid_sha256(patch.get("base_pcb_sha256")) or patch["base_pcb_sha256"].lower() != eff_ext_manifest["target_pcb_sha256"].lower():
+                return _fail("TARGET_PCB_SHA256_MISMATCH", expected_pcb_sha256=eff_ext_manifest["target_pcb_sha256"], actual_pcb_sha256=patch.get("base_pcb_sha256"))
+        else:
+            # Legacy v2 patch still MUST match base_pcb_sha256 against external manifest & live PCB
+            if not is_valid_sha256(patch.get("base_pcb_sha256")) or patch["base_pcb_sha256"].lower() != eff_ext_manifest["target_pcb_sha256"].lower():
+                return _fail("TARGET_PCB_SHA256_MISMATCH", expected_pcb_sha256=eff_ext_manifest["target_pcb_sha256"], actual_pcb_sha256=patch.get("base_pcb_sha256"))
+
+        # Check via process compliance before touching anything
+        allow_bb = live_manifest["process_stackup_manifest"]["allow_blind_buried_vias"] and proc_rules["allow_blind_buried_vias"]
+        allow_uv = live_manifest["process_stackup_manifest"]["allow_microvias"] and proc_rules["allow_microvias"]
+        for vi in patch.get("added_vias", []):
+            vt = int(vi.get("via_type", int(pcbnew.VIATYPE_THROUGH)))
+            if vt == int(pcbnew.VIATYPE_BLIND_BURIED) and not allow_bb:
+                return _fail("UNAUTHORIZED_BLIND_BURIED_VIA", via=vi)
+            if vt == int(pcbnew.VIATYPE_MICROVIA) and not allow_uv:
+                return _fail("UNAUTHORIZED_MICROVIA", via=vi)
+
+        # P0-02: Verify external MASTER-approved rip-up authorization BEFORE staging or modifying ANY copper!
         rem_tracks_req = patch.get("removed_whitelisted_tracks", [])
         rem_vias_req = patch.get("removed_whitelisted_vias", [])
-        if (rem_tracks_req or rem_vias_req) and not wl_approved:
+        rem_arcs_req = patch.get("removed_whitelisted_arcs", [])
+        rem_zones_req = patch.get("removed_whitelisted_zones", [])
+        if rem_zones_req:
+            return _fail("UNAUTHORIZED_COPPER_ZONE_REMOVAL", detail="Copper zone deletion is prohibited on formal apply.")
+
+        if nets_filter:
+            rem_tracks_req = [x for x in rem_tracks_req if x.get("net") in nets_filter]
+            rem_vias_req = [x for x in rem_vias_req if x.get("net") in nets_filter]
+            rem_arcs_req = [x for x in rem_arcs_req if x.get("net") in nets_filter]
+
+        verified_auth_info: Optional[Dict[str, Any]] = None
+        if rem_tracks_req or rem_vias_req or rem_arcs_req:
+            ok_auth, err_auth, det_auth = verify_external_ripup_authorization(
+                auth_manifest_path=auth_manifest_path,
+                trusted_baseline_path=trusted_baseline_path,
+                target_manifest_path=target_manifest_path,
+                patch_path=patch_path,
+                live_manifest=live_manifest,
+                b_live=b_base_orig,
+                req_tracks=rem_tracks_req,
+                req_vias=rem_vias_req,
+                req_arcs=rem_arcs_req,
+                external_target_manifest=eff_ext_manifest,
+            )
+            if not ok_auth:
+                return _fail(err_auth or "UNAUTHORIZED_RIPUP", auth_error_detail=det_auth)
+            verified_auth_info = det_auth
+
+        # 3. Isolated temporary workspace execution (never mutates target or output in place!)
+        with tempfile.TemporaryDirectory(prefix="halo_pv3_atomic_") as td:
+            tdp = Path(td)
+            base_stage_pcb = stage_isolated_project(target_pcb, tdp / "base_stage", explicit_lib_root)
+            cand_stage_pcb = stage_isolated_project(target_pcb, tdp / "cand_stage", explicit_lib_root)
+
+            orig_pro_bytes = pro_p.read_bytes()
+            orig_dru_bytes = dru_p.read_bytes()
+            b_base = pcbnew.LoadBoard(str(base_stage_pcb))
+            base_pre_refill_sha = sha256_file(base_stage_pcb)
+            if list(b_base.Zones()):
+                pcbnew.ZONE_FILLER(b_base).Fill(b_base.Zones())
+                pcbnew.SaveBoard(str(base_stage_pcb), b_base)
+                base_stage_pcb.with_suffix(".kicad_pro").write_bytes(orig_pro_bytes)
+                base_stage_pcb.with_suffix(".kicad_dru").write_bytes(orig_dru_bytes)
+            base_post_refill_sha = sha256_file(base_stage_pcb)
+
+            drc_before = run_native_drc_with_parity(base_stage_pcb, cli_info, tdp / "drc_before.json")
+            if drc_before["status"] != "OK":
+                return _fail("BASELINE_DRC_OR_PARITY_BLOCKED", exit_code=EXIT_BLOCKED, detail=drc_before)
+
+            # Apply verified rip-ups by exact approved UUID (KiCad 9 SWIG-safe b_cand.Delete!)
+            b_cand = pcbnew.LoadBoard(str(cand_stage_pcb))
+            authorized_removed_t: Counter[Tuple[Any, ...]] = Counter()
+            authorized_removed_v: Counter[Tuple[Any, ...]] = Counter()
+            authorized_removed_a: Counter[Tuple[Any, ...]] = Counter()
+
+            if verified_auth_info is not None:
+                t_uids = set(verified_auth_info["approved_track_uuids"])
+                v_uids = set(verified_auth_info["approved_via_uuids"])
+                a_uids = set(verified_auth_info["approved_arc_uuids"])
+                to_delete = []
+                for item in list(b_cand.GetTracks()):
+                    uid = item.m_Uuid.AsString()
+                    cls = item.GetClass()
+                    if cls == "PCB_TRACK" and uid in t_uids:
+                        authorized_removed_t[track_key(b_cand, item)] += 1
+                        to_delete.append(item)
+                        t_uids.remove(uid)
+                    elif cls == "PCB_VIA" and uid in v_uids:
+                        authorized_removed_v[via_key(b_cand, item)] += 1
+                        to_delete.append(item)
+                        v_uids.remove(uid)
+                    elif cls == "PCB_ARC" and uid in a_uids:
+                        authorized_removed_a[arc_key(b_cand, item)] += 1
+                        to_delete.append(item)
+                        a_uids.remove(uid)
+                if t_uids or v_uids or a_uids:
+                    return _fail(
+                        "AUTH_OBJECT_MISSING_AT_APPLY",
+                        rolled_back=True,
+                        missing={"tracks": sorted(t_uids), "vias": sorted(v_uids), "arcs": sorted(a_uids)},
+                    )
+                for item in to_delete:
+                    b_cand.Delete(item)
+
+            existing_t = Counter(track_key(b_cand, t) for t in b_cand.GetTracks() if t.GetClass() == "PCB_TRACK")
+            existing_a = Counter(arc_key(b_cand, a) for a in b_cand.GetTracks() if a.GetClass() == "PCB_ARC")
+            existing_v_v2 = Counter(legacy_v2_via_key(v) for v in b_cand.GetTracks() if v.GetClass() == "PCB_VIA")
+
+            app_t = app_a = app_v = app_z = 0
+            unknown_nets: List[str] = []
+            for tr in patch.get("added_tracks", []):
+                if nets_filter and tr["net"] not in nets_filter:
+                    continue
+                ni = b_cand.FindNet(tr["net"])
+                if not ni or ni.GetNetCode() <= 0:
+                    unknown_nets.append(tr["net"])
+                    continue
+                k = _norm_track_dict(tr)
+                if existing_t.get(k, 0) > 0:
+                    continue
+                seg = pcbnew.PCB_TRACK(b_cand)
+                seg.SetNet(ni)
+                seg.SetLayer(b_cand.GetLayerID(tr["layer"]))
+                seg.SetWidth(pcbnew.FromMM(float(tr["width_mm"])))
+                seg.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(float(tr["x1"])), pcbnew.FromMM(float(tr["y1"]))))
+                seg.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(float(tr["x2"])), pcbnew.FromMM(float(tr["y2"]))))
+                b_cand.Add(seg)
+                existing_t[k] += 1
+                app_t += 1
+
+            for ar in patch.get("added_arcs", []):
+                if nets_filter and ar["net"] not in nets_filter:
+                    continue
+                ni = b_cand.FindNet(ar["net"])
+                if not ni or ni.GetNetCode() <= 0:
+                    unknown_nets.append(ar["net"])
+                    continue
+                ka = _norm_arc_dict(ar)
+                if existing_a.get(ka, 0) > 0:
+                    continue
+                arc = pcbnew.PCB_ARC(b_cand)
+                arc.SetNet(ni)
+                arc.SetLayer(b_cand.GetLayerID(ar["layer"]))
+                arc.SetWidth(pcbnew.FromMM(float(ar["width_mm"])))
+                arc.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(float(ar["x1"])), pcbnew.FromMM(float(ar["y1"]))))
+                arc.SetMid(pcbnew.VECTOR2I(pcbnew.FromMM(float(ar["xm"])), pcbnew.FromMM(float(ar["ym"]))))
+                arc.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(float(ar["x2"])), pcbnew.FromMM(float(ar["y2"]))))
+                b_cand.Add(arc)
+                existing_a[ka] += 1
+                app_a += 1
+
+            for vi in patch.get("added_vias", []):
+                if nets_filter and vi["net"] not in nets_filter:
+                    continue
+                ni = b_cand.FindNet(vi["net"])
+                if not ni or ni.GetNetCode() <= 0:
+                    unknown_nets.append(vi["net"])
+                    continue
+                kv2 = (vi["net"], round(float(vi["x"]), 4), round(float(vi["y"]), 4), round(float(vi["diameter_mm"]), 4), round(float(vi["drill_mm"]), 4))
+                if existing_v_v2.get(kv2, 0) > 0:
+                    continue
+                v = pcbnew.PCB_VIA(b_cand)
+                v.SetNet(ni)
+                vt = int(vi.get("via_type", int(pcbnew.VIATYPE_THROUGH)))
+                v.SetViaType(vt)
+                if vt != int(pcbnew.VIATYPE_THROUGH) and "top_layer" in vi and "bot_layer" in vi:
+                    v.SetLayerPair(b_cand.GetLayerID(vi["top_layer"]), b_cand.GetLayerID(vi["bot_layer"]))
+                v.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(float(vi["x"])), pcbnew.FromMM(float(vi["y"]))))
+                v.SetWidth(pcbnew.FromMM(float(vi["diameter_mm"])))
+                v.SetDrill(pcbnew.FromMM(float(vi["drill_mm"])))
+                b_cand.Add(v)
+                existing_v_v2[kv2] += 1
+                app_v += 1
+
+            for zd in patch.get("added_zones", []):
+                if nets_filter and zd["net"] not in nets_filter:
+                    continue
+                ni = b_cand.FindNet(zd["net"])
+                if not ni or ni.GetNetCode() <= 0:
+                    unknown_nets.append(zd["net"])
+                    continue
+                z = pcbnew.ZONE(b_cand)
+                z.SetNet(ni)
+                z.SetLayer(b_cand.GetLayerID(zd["layer"]))
+                z.SetZoneName(zd.get("name", ""))
+                z.SetLocalClearance(pcbnew.FromMM(float(zd.get("clearance_mm", 0.14))))
+                z.SetMinThickness(pcbnew.FromMM(float(zd.get("min_thickness_mm", 0.10))))
+                z.SetAssignedPriority(int(zd.get("priority", 0)))
+                if zd.get("pad_connection") == "solid":
+                    z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
+                else:
+                    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+                irm = zd.get("island_removal", "always")
+                if irm == "never":
+                    z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_NEVER)
+                else:
+                    z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+                o = z.Outline()
+                o.NewOutline()
+                for px, py in zd["polygon_mm"]:
+                    o.Append(pcbnew.FromMM(float(px)), pcbnew.FromMM(float(py)))
+                b_cand.Add(z)
+                app_z += 1
+
+            if unknown_nets:
+                return _fail("UNKNOWN_NET_IN_PATCH", rolled_back=True, unknown_nets=sorted(set(unknown_nets)))
+
+            if dry_run:
+                return {
+                    "status": "NOT_RUN",
+                    "exit_code": EXIT_NOT_RUN,
+                    "engine_version": ENGINE_VERSION,
+                    "qa_admission_self_signed": False,
+                    "requires_independent_01_qa_signoff": True,
+                    "dry_run": True,
+                    "patch_name": patch.get("patch_name"),
+                    "target_pcb_sha256": live_manifest["target_pcb_sha256"],
+                    "external_target_manifest_sha256": sha256_file(target_manifest_path),
+                    "qa_admission_target_hashes": live_manifest["qa_admission_target_hashes"],
+                    "manifest_verified": True,
+                    "external_auth_verified": verified_auth_info is not None,
+                    "external_auth_summary": verified_auth_info,
+                    "would_apply": {
+                        "tracks": app_t,
+                        "arcs": app_a,
+                        "vias": app_v,
+                        "zones": app_z,
+                        "whitelisted_tracks_removed": sum(authorized_removed_t.values()),
+                        "whitelisted_vias_removed": sum(authorized_removed_v.values()),
+                        "whitelisted_arcs_removed": sum(authorized_removed_a.values()),
+                    },
+                    "baseline_drc": {
+                        "errors": drc_before["errors_total"],
+                        "shorts": drc_before["shorts_total"],
+                        "warnings": drc_before["warnings_total"],
+                        "exclusions": drc_before["exclusions_total"],
+                        "unconnected": drc_before["unconnected_total"],
+                        "schematic_parity": drc_before["schematic_parity_total"],
+                    },
+                }
+
+            # Save pre-refill board & record SHA-256, then run controlled KiCad 9 ZONE_FILLER & record post-refill SHA-256.
+            pcbnew.SaveBoard(str(cand_stage_pcb), b_cand)
+            cand_stage_pcb.with_suffix(".kicad_pro").write_bytes(orig_pro_bytes)
+            cand_stage_pcb.with_suffix(".kicad_dru").write_bytes(orig_dru_bytes)
+            pre_refill_sha = sha256_file(cand_stage_pcb)
+            zones_list = list(b_cand.Zones())
+            if zones_list:
+                pcbnew.ZONE_FILLER(b_cand).Fill(zones_list)
+                pcbnew.SaveBoard(str(cand_stage_pcb), b_cand)
+                cand_stage_pcb.with_suffix(".kicad_pro").write_bytes(orig_pro_bytes)
+                cand_stage_pcb.with_suffix(".kicad_dru").write_bytes(orig_dru_bytes)
+            post_refill_sha = sha256_file(cand_stage_pcb)
+
+            drc_after = run_native_drc_with_parity(cand_stage_pcb, cli_info, tdp / "drc_after.json")
+            if drc_after["status"] != "OK":
+                return _fail("POST_APPLY_DRC_OR_PARITY_BLOCKED", exit_code=EXIT_BLOCKED, rolled_back=True, detail=drc_after)
+
+            # Reload saved candidate board to verify exact persisted copper, arcs, footprints, keepouts, layers, rules, and netlist
+            b_after = pcbnew.LoadBoard(str(cand_stage_pcb))
+            pro_unchanged = sha256_file(cand_stage_pcb.with_suffix(".kicad_pro")) == live_manifest["target_pro_sha256"]
+            dru_unchanged = sha256_file(cand_stage_pcb.with_suffix(".kicad_dru")) == live_manifest["target_dru_sha256"]
+
+            ev = _evaluate_8gates(
+                b_base_orig, b_after, drc_before, drc_after,
+                authorized_removed_t, authorized_removed_v, authorized_removed_a,
+                pro_unchanged, dru_unchanged, proc_rules,
+                locked_nets=locked_nets, whitelist_nets=whitelist_nets,
+                strict_sipi=strict_sipi, enforce_process_rules=enforce_process_rules,
+            )
+            failed_gates = ev["failed_gates"]
+            ledger = build_net_ledger(b_base_orig, b_after, drc_before["unconnected_by_net"], drc_after["unconnected_by_net"])
+
+            passed = len(failed_gates) == 0
+            output_sha = None
+            if passed and output_pcb is not None:
+                output_pcb = output_pcb.resolve()
+                output_pcb.parent.mkdir(parents=True, exist_ok=True)
+                tmp_out = output_pcb.parent / f".{output_pcb.name}.tmp_{os.getpid()}"
+                shutil.copy2(cand_stage_pcb, tmp_out)
+                os.replace(tmp_out, output_pcb)
+                for ext, orig_p in ((".kicad_pro", pro_p), (".kicad_dru", dru_p), (".kicad_sch", sch_p)):
+                    dst_s = output_pcb.with_suffix(ext)
+                    if not dst_s.exists():
+                        shutil.copy2(orig_p, dst_s)
+                output_sha = sha256_file(output_pcb)
+
+            post_target_sha = sha256_file(target_pcb)
             return {
-                "status": "FAIL",
-                "exit_code": EXIT_FAIL,
-                "failure_code": "RIPUP_WITHOUT_SIGNED_WHITELIST",
-                "rolled_back": False,
-            }
-
-        rem_track_counter: Counter[Tuple[Any, ...]] = Counter()
-        for rt in rem_tracks_req:
-            if nets_filter and rt["net"] not in nets_filter:
-                continue
-            p1, p2 = (round(float(rt["x1"]), 4), round(float(rt["y1"]), 4)), (round(float(rt["x2"]), 4), round(float(rt["y2"]), 4))
-            if p2 < p1:
-                p1, p2 = p2, p1
-            rem_track_counter[(rt["net"], rt["layer"], round(float(rt["width_mm"]), 4), p1, p2)] += 1
-
-        rem_via_counter: Counter[Tuple[Any, ...]] = Counter()
-        for rv in rem_vias_req:
-            if nets_filter and rv["net"] not in nets_filter:
-                continue
-            rem_via_counter[(
-                rv["net"],
-                int(rv.get("via_type", int(pcbnew.VIATYPE_THROUGH))),
-                rv.get("top_layer", "F.Cu"),
-                rv.get("bot_layer", "B.Cu"),
-                round(float(rv["x"]), 4),
-                round(float(rv["y"]), 4),
-                round(float(rv["diameter_mm"]), 4),
-                round(float(rv["drill_mm"]), 4),
-            )] += 1
-
-        authorized_removed_t: Counter[Tuple[Any, ...]] = Counter()
-        authorized_removed_v: Counter[Tuple[Any, ...]] = Counter()
-        to_delete = []
-        for item in list(b_cand.GetTracks()):
-            if item.GetClass() == "PCB_TRACK":
-                tk = track_key(b_cand, item)
-                if rem_track_counter.get(tk, 0) > 0:
-                    to_delete.append(item)
-                    rem_track_counter[tk] -= 1
-                    authorized_removed_t[tk] += 1
-            elif item.GetClass() == "PCB_VIA":
-                vk = via_key(b_cand, item)
-                if rem_via_counter.get(vk, 0) > 0:
-                    to_delete.append(item)
-                    rem_via_counter[vk] -= 1
-                    authorized_removed_v[vk] += 1
-        for item in to_delete:
-            b_cand.Delete(item)
-
-        existing_t = Counter(track_key(b_cand, t) for t in b_cand.GetTracks() if t.GetClass() == "PCB_TRACK")
-        existing_v_v2 = Counter(legacy_v2_via_key(v) for v in b_cand.GetTracks() if v.GetClass() == "PCB_VIA")
-
-        app_t = app_v = app_z = 0
-        unknown_nets: List[str] = []
-        for tr in patch.get("added_tracks", []):
-            if nets_filter and tr["net"] not in nets_filter:
-                continue
-            ni = b_cand.FindNet(tr["net"])
-            if not ni or ni.GetNetCode() <= 0:
-                unknown_nets.append(tr["net"])
-                continue
-            p1, p2 = (round(float(tr["x1"]), 4), round(float(tr["y1"]), 4)), (round(float(tr["x2"]), 4), round(float(tr["y2"]), 4))
-            if p2 < p1:
-                p1, p2 = p2, p1
-            k = (tr["net"], tr["layer"], round(float(tr["width_mm"]), 4), p1, p2)
-            if existing_t.get(k, 0) > 0:
-                continue
-            seg = pcbnew.PCB_TRACK(b_cand)
-            seg.SetNet(ni)
-            seg.SetLayer(b_cand.GetLayerID(tr["layer"]))
-            seg.SetWidth(pcbnew.FromMM(float(tr["width_mm"])))
-            seg.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(float(tr["x1"])), pcbnew.FromMM(float(tr["y1"]))))
-            seg.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(float(tr["x2"])), pcbnew.FromMM(float(tr["y2"]))))
-            b_cand.Add(seg)
-            existing_t[k] += 1
-            app_t += 1
-
-        for vi in patch.get("added_vias", []):
-            if nets_filter and vi["net"] not in nets_filter:
-                continue
-            ni = b_cand.FindNet(vi["net"])
-            if not ni or ni.GetNetCode() <= 0:
-                unknown_nets.append(vi["net"])
-                continue
-            kv2 = (vi["net"], round(float(vi["x"]), 4), round(float(vi["y"]), 4), round(float(vi["diameter_mm"]), 4), round(float(vi["drill_mm"]), 4))
-            if existing_v_v2.get(kv2, 0) > 0:
-                continue
-            v = pcbnew.PCB_VIA(b_cand)
-            v.SetNet(ni)
-            vt = int(vi.get("via_type", int(pcbnew.VIATYPE_THROUGH)))
-            v.SetViaType(vt)
-            if vt != int(pcbnew.VIATYPE_THROUGH) and "top_layer" in vi and "bot_layer" in vi:
-                v.SetLayerPair(b_cand.GetLayerID(vi["top_layer"]), b_cand.GetLayerID(vi["bot_layer"]))
-            v.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(float(vi["x"])), pcbnew.FromMM(float(vi["y"]))))
-            v.SetWidth(pcbnew.FromMM(float(vi["diameter_mm"])))
-            v.SetDrill(pcbnew.FromMM(float(vi["drill_mm"])))
-            b_cand.Add(v)
-            existing_v_v2[kv2] += 1
-            app_v += 1
-
-        for zd in patch.get("added_zones", []):
-            if nets_filter and zd["net"] not in nets_filter:
-                continue
-            ni = b_cand.FindNet(zd["net"])
-            if not ni or ni.GetNetCode() <= 0:
-                unknown_nets.append(zd["net"])
-                continue
-            z = pcbnew.ZONE(b_cand)
-            z.SetNet(ni)
-            z.SetLayer(b_cand.GetLayerID(zd["layer"]))
-            z.SetZoneName(zd.get("name", ""))
-            z.SetLocalClearance(pcbnew.FromMM(float(zd.get("clearance_mm", 0.14))))
-            z.SetMinThickness(pcbnew.FromMM(float(zd.get("min_thickness_mm", 0.10))))
-            z.SetAssignedPriority(int(zd.get("priority", 0)))
-            if zd.get("pad_connection") == "solid":
-                z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
-            else:
-                z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
-            irm = zd.get("island_removal", "always")
-            if irm == "never":
-                z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_NEVER)
-            else:
-                z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
-            o = z.Outline()
-            o.NewOutline()
-            for px, py in zd["polygon_mm"]:
-                o.Append(pcbnew.FromMM(float(px)), pcbnew.FromMM(float(py)))
-            b_cand.Add(z)
-            app_z += 1
-
-        if unknown_nets:
-            return {
-                "status": "FAIL",
-                "exit_code": EXIT_FAIL,
-                "failure_code": "UNKNOWN_NET_IN_PATCH",
-                "unknown_nets": sorted(set(unknown_nets)),
-                "rolled_back": True,
-            }
-
-        if dry_run:
-            return {
-                "status": "NOT_RUN",
-                "exit_code": EXIT_NOT_RUN,
+                "status": "PASS" if passed else "FAIL",
+                "exit_code": EXIT_PASS if passed else EXIT_FAIL,
                 "engine_version": ENGINE_VERSION,
                 "qa_admission_self_signed": False,
                 "requires_independent_01_qa_signoff": True,
-                "dry_run": True,
+                "passed": passed,
+                "rolled_back": not passed,
+                "target_bytes_unchanged": (pre_target_sha == post_target_sha),
+                "failed_gates": failed_gates,
+                "patch_schema": schema,
                 "patch_name": patch.get("patch_name"),
-                "target_pcb_sha256": actual_pcb_sha,
+                "elapsed_s": round(time.time() - t_start, 3),
+                "tool_info": cli_info,
+                "external_target_manifest_sha256": sha256_file(target_manifest_path),
+                "external_auth_verified": verified_auth_info is not None,
+                "external_auth_summary": verified_auth_info,
                 "qa_admission_target_hashes": live_manifest["qa_admission_target_hashes"],
-                "manifest_verified": True,
-                "would_apply": {
+                "hashes": {
+                    "target_pcb_sha256": live_manifest["target_pcb_sha256"],
+                    "target_sch_sha256": live_manifest["target_sch_sha256"],
+                    "target_pro_sha256": live_manifest["target_pro_sha256"],
+                    "target_dru_sha256": live_manifest["target_dru_sha256"],
+                    "qa_canonical_netlist_sha256": live_manifest["qa_canonical_netlist_sha256"],
+                    "base_pre_refill_sha256": base_pre_refill_sha,
+                    "base_post_refill_sha256": base_post_refill_sha,
+                    "cand_pre_refill_sha256": pre_refill_sha,
+                    "cand_post_refill_sha256": post_refill_sha,
+                    "committed_output_sha256": output_sha,
+                },
+                "applied": {
                     "tracks": app_t,
+                    "arcs": app_a,
                     "vias": app_v,
                     "zones": app_z,
                     "whitelisted_tracks_removed": sum(authorized_removed_t.values()),
                     "whitelisted_vias_removed": sum(authorized_removed_v.values()),
+                    "whitelisted_arcs_removed": sum(authorized_removed_a.values()),
+                    "unauthorized_copper_mutated_count": ev["unauthorized_copper_mutated_count"],
                 },
-                "baseline_drc": {
-                    "errors": drc_before["errors_total"],
-                    "shorts": drc_before["shorts_total"],
-                    "warnings": drc_before["warnings_total"],
-                    "exclusions": drc_before["exclusions_total"],
-                    "unconnected": drc_before["unconnected_total"],
-                    "schematic_parity": drc_before["schematic_parity_total"],
+                "drc_before_err_short_warn_unconn": [
+                    drc_before["errors_total"],
+                    drc_before["shorts_total"],
+                    drc_before["warnings_total"],
+                    drc_before["unconnected_total"],
+                ],
+                "drc_after_err_short_warn_unconn": [
+                    drc_after["errors_total"],
+                    drc_after["shorts_total"],
+                    drc_after["warnings_total"],
+                    drc_after["unconnected_total"],
+                ],
+                "drc_normalized_diff": {
+                    "delta_by_bucket": ev["delta_by_bucket"],
+                    "per_net_unconnected_regressed": ev["per_net_unconnected_regressed"],
+                    "new_ids_sample": ev["new_ids_sample"],
                 },
+                "drc_detail": {
+                    "before": {k: v for k, v in drc_before.items() if k != "normalized_buckets"},
+                    "after": {k: v for k, v in drc_after.items() if k != "normalized_buckets"},
+                    "new_schematic_parity_conflicts": ev["delta_by_bucket"]["schematic_parity"]["new_instances"],
+                },
+                "sipi_and_process_audit": ev["sipi_and_process_audit"],
+                "net_ledger": ledger,
             }
-
-        # Save pre-refill board & record SHA-256, then run controlled KiCad 9 ZONE_FILLER & record post-refill SHA-256.
-        pcbnew.SaveBoard(str(cand_stage_pcb), b_cand)
-        cand_stage_pcb.with_suffix(".kicad_pro").write_bytes(orig_pro_bytes)
-        cand_stage_pcb.with_suffix(".kicad_dru").write_bytes(orig_dru_bytes)
-        pre_refill_sha = sha256_file(cand_stage_pcb)
-        zones_list = list(b_cand.Zones())
-        if zones_list:
-            pcbnew.ZONE_FILLER(b_cand).Fill(zones_list)
-            pcbnew.SaveBoard(str(cand_stage_pcb), b_cand)
-            cand_stage_pcb.with_suffix(".kicad_pro").write_bytes(orig_pro_bytes)
-            cand_stage_pcb.with_suffix(".kicad_dru").write_bytes(orig_dru_bytes)
-        post_refill_sha = sha256_file(cand_stage_pcb)
-
-        drc_after = run_native_drc_with_parity(cand_stage_pcb, cli_info, tdp / "drc_after.json")
-        if drc_after["status"] != "OK":
-            return {
-                "status": "BLOCKED",
-                "exit_code": EXIT_BLOCKED,
-                "failure_code": "POST_APPLY_DRC_OR_PARITY_BLOCKED",
-                "detail": drc_after,
-                "rolled_back": True,
-            }
-
-        # Reload saved candidate board to verify exact persisted copper, footprints, keepouts, rules, and netlist
-        b_after = pcbnew.LoadBoard(str(cand_stage_pcb))
-        pro_unchanged = sha256_file(cand_stage_pcb.with_suffix(".kicad_pro")) == live_manifest["target_pro_sha256"]
-        dru_unchanged = sha256_file(cand_stage_pcb.with_suffix(".kicad_dru")) == live_manifest["target_dru_sha256"]
-
-        ev = _evaluate_8gates(
-            b_base_orig, b_after, drc_before, drc_after,
-            authorized_removed_t, authorized_removed_v,
-            pro_unchanged, dru_unchanged, proc_rules,
-            locked_nets=locked_nets, whitelist_nets=whitelist_nets,
-            strict_sipi=strict_sipi, enforce_process_rules=enforce_process_rules,
-        )
-        failed_gates = ev["failed_gates"]
-        ledger = build_net_ledger(b_base_orig, b_after, drc_before["unconnected_by_net"], drc_after["unconnected_by_net"])
-
-        passed = len(failed_gates) == 0
-        output_sha = None
-        if passed and output_pcb is not None:
-            output_pcb = output_pcb.resolve()
-            output_pcb.parent.mkdir(parents=True, exist_ok=True)
-            tmp_out = output_pcb.parent / f".{output_pcb.name}.tmp_{os.getpid()}"
-            shutil.copy2(cand_stage_pcb, tmp_out)
-            os.replace(tmp_out, output_pcb)
-            for ext, orig_p in ((".kicad_pro", pro_p), (".kicad_dru", dru_p), (".kicad_sch", sch_p)):
-                dst_s = output_pcb.with_suffix(ext)
-                if not dst_s.exists():
-                    shutil.copy2(orig_p, dst_s)
-            output_sha = sha256_file(output_pcb)
-
-        return {
-            "status": "PASS" if passed else "FAIL",
-            "exit_code": EXIT_PASS if passed else EXIT_FAIL,
-            "engine_version": ENGINE_VERSION,
-            "qa_admission_self_signed": False,
-            "requires_independent_01_qa_signoff": True,
-            "passed": passed,
-            "rolled_back": not passed,
-            "failed_gates": failed_gates,
-            "patch_schema": schema,
-            "patch_name": patch.get("patch_name"),
-            "elapsed_s": round(time.time() - t_start, 3),
-            "tool_info": cli_info,
-            "qa_admission_target_hashes": live_manifest["qa_admission_target_hashes"],
-            "hashes": {
-                "target_pcb_sha256": actual_pcb_sha,
-                "target_sch_sha256": live_manifest["target_sch_sha256"],
-                "target_pro_sha256": live_manifest["target_pro_sha256"],
-                "target_dru_sha256": live_manifest["target_dru_sha256"],
-                "qa_canonical_netlist_sha256": live_manifest["qa_canonical_netlist_sha256"],
-                "base_pre_refill_sha256": base_pre_refill_sha,
-                "base_post_refill_sha256": base_post_refill_sha,
-                "cand_pre_refill_sha256": pre_refill_sha,
-                "cand_post_refill_sha256": post_refill_sha,
-                "committed_output_sha256": output_sha,
-            },
-            "applied": {
-                "tracks": app_t,
-                "vias": app_v,
-                "zones": app_z,
-                "whitelisted_tracks_removed": sum(authorized_removed_t.values()),
-                "whitelisted_vias_removed": sum(authorized_removed_v.values()),
-                "unauthorized_copper_mutated_count": ev["unauthorized_copper_mutated_count"],
-            },
-            "drc_before_err_short_warn_unconn": [
-                drc_before["errors_total"],
-                drc_before["shorts_total"],
-                drc_before["warnings_total"],
-                drc_before["unconnected_total"],
-            ],
-            "drc_after_err_short_warn_unconn": [
-                drc_after["errors_total"],
-                drc_after["shorts_total"],
-                drc_after["warnings_total"],
-                drc_after["unconnected_total"],
-            ],
-            "drc_normalized_diff": {
-                "delta_by_bucket": ev["delta_by_bucket"],
-                "new_ids_sample": ev["new_ids_sample"],
-            },
-            "drc_detail": {
-                "before": {k: v for k, v in drc_before.items() if k != "normalized_buckets"},
-                "after": {k: v for k, v in drc_after.items() if k != "normalized_buckets"},
-                "new_schematic_parity_conflicts": ev["delta_by_bucket"]["schematic_parity"]["new_instances"],
-            },
-            "sipi_and_process_audit": ev["sipi_and_process_audit"],
-            "net_ledger": ledger,
-        }
+    except Exception as exc:
+        return _fail("UNHANDLED_APPLY_EXCEPTION_FAIL_CLOSED", rolled_back=True, error=f"{type(exc).__name__}: {exc}")
 
 
 def _parse_csv_set(raw: str) -> Optional[Set[str]]:
@@ -1504,18 +2162,29 @@ def build_cli_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=f"ZYD HALO EDA-03 Hardened Atomic KiCad 9 Patch Engine (v{ENGINE_VERSION})")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    pe = sub.add_parser("export", help="Export SHA- and 10-field canonical manifest-locked v3 patch")
+    pf = sub.add_parser("freeze-manifest", help="Read-only export of 10-field target hash manifest JSON for a baseline PCB")
+    pf.add_argument("--target", "--pcb", dest="target", type=Path, required=True)
+    pf.add_argument("--out", type=Path, required=True)
+    pf.add_argument("--snapshot-version", default="PRE-SNAP", help="Snapshot identifier (e.g. PRE-SNAP, SNAP-1)")
+    pf.add_argument("--lib-root", type=Path, default=None)
+    pf.add_argument("--process-manifest", type=Path, default=None)
+
+    pe = sub.add_parser("export", help="Export SHA- and 10-field canonical manifest-locked v3 patch (never signs authorization)")
     pe.add_argument("--base", "--target", "--pcb", dest="base", type=Path, required=True, help="Target baseline .kicad_pcb")
     pe.add_argument("--after", type=Path, required=True, help="Modified candidate .kicad_pcb")
     pe.add_argument("--out", type=Path, required=True, help="Output patch JSON path")
     pe.add_argument("--name", default="halo_v3_patch", help="Patch identifier")
-    pe.add_argument("--whitelist", type=Path, default=None, help="Optional 00-approved rip-up whitelist JSON")
+    pe.add_argument("--snapshot-version", default="PRE-SNAP", help="Snapshot version label")
+    pe.add_argument("--auth-manifest", "--whitelist", dest="auth_manifest", type=Path, default=None, help="Optional external MASTER rip-up authorization manifest (read-only check)")
     pe.add_argument("--lib-root", type=Path, default=None, help="Optional parent directory containing footprints/ and symbols/")
     pe.add_argument("--process-manifest", type=Path, default=None, help="Optional 05_SCM pcb_process_matrix_r3.json lock")
 
-    pa = sub.add_parser("apply", help="Validate target manifest & atomically apply patch with 8-gate rollback")
+    pa = sub.add_parser("apply", help="Validate mandatory external target manifest & MASTER auth, then atomically apply with 8-gate rollback")
     pa.add_argument("--target", "--pcb", dest="target", type=Path, required=True, help="Target baseline .kicad_pcb (--target or --pcb)")
     pa.add_argument("--patch", type=Path, required=True, help="Input patch JSON (v3 or v2)")
+    pa.add_argument("--target-manifest", "--manifest", dest="target_manifest", type=Path, required=True, help="MANDATORY external target hash manifest JSON (P0-01)")
+    pa.add_argument("--auth-manifest", "--whitelist", dest="auth_manifest", type=Path, default=None, help="Independent MASTER-approved rip-up authorization manifest JSON (required for ANY rip-up, P0-02)")
+    pa.add_argument("--trusted-baseline", dest="trusted_baseline", type=Path, default=None, help="Independent MASTER trusted baseline JSON binding auth_manifest_sha256 (required for ANY rip-up, P0-02)")
     pa.add_argument("--out", type=Path, default=None, help="Destination .kicad_pcb (optional when --dry-run is set)")
     pa.add_argument("--nets", default="", help="Optional comma-separated net subset filter")
     pa.add_argument("--locked-nets", default="", help="Optional comma-separated locked-copper nets")
@@ -1523,10 +2192,10 @@ def build_cli_parser() -> argparse.ArgumentParser:
     pa.add_argument("--lib-root", type=Path, default=None, help="Optional parent directory containing footprints/ and symbols/")
     pa.add_argument("--process-manifest", type=Path, default=None, help="Optional 05_SCM pcb_process_matrix_r3.json lock")
     pa.add_argument("--process-tier", default="R3_DEFAULT_6L_TH_STD", help="Process tier inside process manifest")
-    pa.add_argument("--strict-sipi", action="store_true", help="Enforce Gate 8 anti-thin-power-daisy-chain hard fail")
+    pa.add_argument("--strict-sipi", action="store_true", help="Enforce Gate 8 anti-thin-power-daisy-chain & anti-blind-outer-pour hard fail")
     pa.add_argument("--enforce-process-rules", action="store_true", help="Enforce Gate 8 via-in-pad & min via ring rules")
     pa.add_argument("--report", type=Path, default=None, help="Optional JSON audit & per-net ledger report path")
-    pa.add_argument("--dry-run", action="store_true", help="Verify SHA/manifest & baseline DRC without writing output")
+    pa.add_argument("--dry-run", action="store_true", help="Verify external manifest, auth & baseline DRC without writing output")
 
     pv = sub.add_parser("verify", help="Read-only 8-gate independent verification of a base vs candidate PCB pair")
     pv.add_argument("--base", "--target", "--pcb", dest="base", type=Path, required=True, help="Target baseline .kicad_pcb")
@@ -1536,7 +2205,7 @@ def build_cli_parser() -> argparse.ArgumentParser:
     pv.add_argument("--lib-root", type=Path, default=None, help="Optional parent directory containing footprints/ and symbols/")
     pv.add_argument("--process-manifest", type=Path, default=None, help="Optional 05_SCM pcb_process_matrix_r3.json lock")
     pv.add_argument("--process-tier", default="R3_DEFAULT_6L_TH_STD", help="Process tier inside process manifest")
-    pv.add_argument("--strict-sipi", action="store_true", help="Enforce Gate 8 anti-thin-power-daisy-chain hard fail")
+    pv.add_argument("--strict-sipi", action="store_true", help="Enforce Gate 8 anti-thin-power-daisy-chain & anti-blind-outer-pour hard fail")
     pv.add_argument("--enforce-process-rules", action="store_true", help="Enforce Gate 8 via-in-pad & min via ring rules")
     pv.add_argument("--report", type=Path, default=None, help="Optional JSON report path")
     return ap
@@ -1545,9 +2214,17 @@ def build_cli_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[List[str]] = None) -> int:
     ap = build_cli_parser()
     args = ap.parse_args(argv)
+    if args.cmd == "freeze-manifest":
+        b = pcbnew.LoadBoard(str(args.target))
+        m = build_target_manifest(args.target, b, args.lib_root, args.process_manifest, snapshot_version=args.snapshot_version)
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(m, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(json.dumps({"status": "PASS", "out": str(args.out), "manifest_sha256": sha256_file(args.out), "target_pcb_sha256": m["target_pcb_sha256"]}, indent=2))
+        return EXIT_PASS
+
     if args.cmd == "export":
         patch = export_patch_v3(
-            args.base, args.after, args.out, args.name, args.whitelist, args.lib_root, args.process_manifest
+            args.base, args.after, args.out, args.name, args.auth_manifest, args.lib_root, args.process_manifest, args.snapshot_version
         )
         print(json.dumps(patch["summary"], indent=2, ensure_ascii=False))
         return EXIT_PASS
@@ -1573,6 +2250,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         args.process_manifest, args.process_tier,
         _parse_csv_set(args.locked_nets), _parse_csv_set(args.whitelist_nets),
         args.strict_sipi, args.enforce_process_rules,
+        target_manifest_path=args.target_manifest,
+        auth_manifest_path=args.auth_manifest,
+        trusted_baseline_path=args.trusted_baseline,
     )
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)

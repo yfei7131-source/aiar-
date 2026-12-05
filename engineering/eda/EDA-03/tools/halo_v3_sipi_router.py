@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-ZYD HALO EDA-03 (IC01) — SI/PI-Disciplined Priority Net-Transactional 6L Router (`halo_v3_sipi_router.py` v3.1.0-ic01).
+ZYD HALO EDA-03 (IC01-R1) — SI/PI-Disciplined Priority Net-Transactional 6L Router (`halo_v3_sipi_router.py` v3.1.1).
 
-Upgraded for IC01-1 cross-window alignment with `04_ME` (`MECHANICAL_INTERFACE.json` v2.0), `05_SCM`
-(`pcb_process_matrix_r3.json`, `JLC06081H` 6L standard through-hole), and `01_QA` (`halo_patch_engine_v3.py` v3.1.0-ic01):
+Upgraded for IC01-R1 cross-window alignment with `04_ME` (`MECHANICAL_INTERFACE.json` v2.0), `05_SCM`
+(`pcb_process_matrix_r3.json`, `JLC06081H` 6L standard through-hole), and `01_QA` (`halo_patch_engine_v3.py` v3.1.1):
   1. Dynamic `04_ME` v2.0 mechanical/RF/acoustic keepouts (`--mech-spec`):
        - `PCB1`: `ANT1` 6L RF window, `DN_PCB1_1` datum notch, `MK1` Dia 0.90 mm NPTH & 2.20 mm `B.Cu` gasket keepout
          (dynamically anchored to `MK1` footprint coordinates `-0.75 mm` in X).
@@ -51,7 +51,7 @@ import halo_v2_hybrid_router as hv2  # noqa: E402
 import halo_patch_engine_v3 as hp3  # noqa: E402
 import sipi_return_current_audit as sipi  # noqa: E402
 
-ROUTER_VERSION = "3.1.0-ic01"
+ROUTER_VERSION = "3.1.1"
 FASTROUTE_CANDIDATES = [
     Path("/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_eda02_candidates_src/fastroute-0.1.16/extracted/fastroute-0.1.16-linux-x64/fastroute"),
     Path(os.environ.get("FASTROUTE_BIN", "")) if os.environ.get("FASTROUTE_BIN") else Path("/nonexistent"),
@@ -364,35 +364,48 @@ def route_selected_signal_nets_astar(
 
 def apply_authorized_whitelist_ripup(
     pcb_path: Path,
-    whitelist_path: Path,
+    auth_manifest_path: Path,
+    trusted_baseline_path: Path,
+    target_manifest_path: Path,
     pro_bytes: bytes,
     dru_bytes: bytes,
+    explicit_lib_root: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Applies a `00_MASTER`-signed rip-up whitelist safely using KiCad 9 SWIG `b.Delete(item)`."""
-    wl = json.loads(whitelist_path.read_text(encoding="utf-8"))
-    approval = wl.get("approval_id", "")
-    if not approval or approval in ("NONE", "NONE_ZERO_MUTATION"):
-        raise ValueError("Refusing to rip up legacy copper without valid approval_id in whitelist JSON!")
-    req_t = Counter()
-    for rt in wl.get("authorized_tracks", []):
-        p1, p2 = (round(float(rt["x1"]), 4), round(float(rt["y1"]), 4)), (round(float(rt["x2"]), 4), round(float(rt["y2"]), 4))
-        if p2 < p1:
-            p1, p2 = p2, p1
-        req_t[(rt["net"], rt["layer"], round(float(rt["width_mm"]), 4), p1, p2)] += 1
+    """Applies ONLY MASTER-approved rip-ups verified against `--trusted-baseline` & live UUIDs (P0-02, KiCad 9 SWIG-safe)."""
     b = pcbnew.LoadBoard(str(pcb_path))
-    to_del = []
-    for item in list(b.GetTracks()):
-        if item.GetClass() == "PCB_TRACK":
-            tk = hp3.track_key(b, item)
-            if req_t.get(tk, 0) > 0:
-                to_del.append(item)
-                req_t[tk] -= 1
+    live_m = hp3.build_target_manifest(pcb_path, b, explicit_lib_root)
+    ext_tm = json.loads(target_manifest_path.read_text(encoding="utf-8"))
+    auth_obj = json.loads(auth_manifest_path.read_text(encoding="utf-8"))
+    req_t = [o for o in auth_obj.get("authorized_objects", []) if o.get("object_type") == "PCB_TRACK"]
+    req_v = [o for o in auth_obj.get("authorized_objects", []) if o.get("object_type") == "PCB_VIA"]
+    req_a = [o for o in auth_obj.get("authorized_objects", []) if o.get("object_type") == "PCB_ARC"]
+    ok, err_code, info = hp3.verify_external_ripup_authorization(
+        auth_manifest_path=auth_manifest_path,
+        trusted_baseline_path=trusted_baseline_path,
+        target_manifest_path=target_manifest_path,
+        patch_path=None,
+        live_manifest=live_m,
+        b_live=b,
+        req_tracks=req_t,
+        req_vias=req_v,
+        req_arcs=req_a,
+        external_target_manifest=ext_tm,
+    )
+    if not ok:
+        raise ValueError(f"External rip-up authorization rejected ({err_code}): {info}")
+
+    uids = set(info["approved_track_uuids"]) | set(info["approved_via_uuids"]) | set(info["approved_arc_uuids"])
+    to_del = [item for item in list(b.GetTracks()) if item.m_Uuid.AsString() in uids]
     for item in to_del:
         b.Delete(item)
     pcbnew.SaveBoard(str(pcb_path), b)
     pcb_path.with_suffix(".kicad_pro").write_bytes(pro_bytes)
     pcb_path.with_suffix(".kicad_dru").write_bytes(dru_bytes)
-    return {"approval_id": approval, "removed_tracks": len(to_del)}
+    return {
+        "approval_id": info["approval_id"],
+        "auth_manifest_sha256": info["auth_manifest_sha256"],
+        "removed_objects": len(to_del),
+    }
 
 
 def run_halo_v3_sipi(
@@ -407,19 +420,35 @@ def run_halo_v3_sipi(
     process_manifest: Optional[Path] = None,
     process_tier: str = "R3_DEFAULT_6L_TH_STD",
     in2_mode: str = "signal",
+    target_manifest_path: Optional[Path] = None,
+    trusted_baseline_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     workdir.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     proc_rules = hp3.load_process_rules_from_manifest(process_manifest, process_tier)
+
+    if target_manifest_path is None or not target_manifest_path.exists():
+        raise ValueError("HALO v3.1.1 requires mandatory existing external --target-manifest (P0-01).")
+    ext_tm_obj = json.loads(target_manifest_path.read_text(encoding="utf-8"))
+    b_precheck = pcbnew.LoadBoard(str(input_pcb))
+    live_m_pre = hp3.build_target_manifest(input_pcb, b_precheck, explicit_lib_root, process_manifest)
+    ok_tm, err_tm, det_tm = hp3.validate_target_manifest_strict(ext_tm_obj, live_m_pre, "EXTERNAL_TARGET_MANIFEST", require_schema_version=True)
+    if not ok_tm:
+        raise ValueError(f"HALO v3.1.1 external target manifest rejected ({err_tm}): {det_tm}")
+    snap_ver = str(ext_tm_obj.get("snapshot_version") or "PRE-SNAP")
 
     # Stage isolated copy with libraries so warning checks use exact library resolution
     stage_pcb = hp3.stage_isolated_project(input_pcb, workdir / "stage", explicit_lib_root)
     pro_bytes = stage_pcb.with_suffix(".kicad_pro").read_bytes()
     dru_bytes = stage_pcb.with_suffix(".kicad_dru").read_bytes()
 
-    ripup_info = {"approval_id": "NONE_ZERO_MUTATION", "removed_tracks": 0}
+    ripup_info = {"approval_id": "NONE_ZERO_MUTATION", "removed_objects": 0}
     if whitelist_path:
-        ripup_info = apply_authorized_whitelist_ripup(stage_pcb, whitelist_path, pro_bytes, dru_bytes)
+        if trusted_baseline_path is None:
+            raise ValueError("HALO v3.1.1 requires independent MASTER --trusted-baseline alongside --auth-manifest (P0-02).")
+        ripup_info = apply_authorized_whitelist_ripup(
+            stage_pcb, whitelist_path, trusted_baseline_path, target_manifest_path, pro_bytes, dru_bytes, explicit_lib_root
+        )
 
     b_init = pcbnew.LoadBoard(str(stage_pcb))
     protected_uuids = {t.m_Uuid.AsString() for t in b_init.GetTracks()}
@@ -559,7 +588,7 @@ def run_halo_v3_sipi(
     cand_patch = workdir / f"{board_key}_v3_candidate_patch.json"
     hp3.export_patch_v3(
         input_pcb, stage_pcb, cand_patch, f"EDA03_ISOLATED_{board_key}_V3",
-        whitelist_path, explicit_lib_root, process_manifest,
+        whitelist_path, explicit_lib_root, process_manifest, snapshot_version=snap_ver,
     )
     gate_report = hp3.apply_patch_v3(
         input_pcb, cand_patch, output_pcb,
@@ -567,6 +596,9 @@ def run_halo_v3_sipi(
         process_manifest=process_manifest,
         process_tier=process_tier,
         strict_sipi=True,
+        target_manifest_path=target_manifest_path,
+        auth_manifest_path=whitelist_path,
+        trusted_baseline_path=trusted_baseline_path,
     )
 
     # Run SI/PI + Return-Path + Blocker Audit
@@ -605,8 +637,10 @@ def main() -> int:
     ap.add_argument("--input", "--pcb", "--target", dest="input", type=Path, required=True)
     ap.add_argument("--output", "--out", dest="output", type=Path, required=True)
     ap.add_argument("--workdir", type=Path, required=True)
+    ap.add_argument("--target-manifest", "--manifest", dest="target_manifest", type=Path, required=True, help="Mandatory external target hash manifest (P0-01)")
     ap.add_argument("--fastroute-time", type=int, default=60)
-    ap.add_argument("--whitelist", type=Path, default=None)
+    ap.add_argument("--auth-manifest", "--whitelist", dest="auth_manifest", type=Path, default=None, help="Independent MASTER rip-up authorization manifest (P0-02)")
+    ap.add_argument("--trusted-baseline", dest="trusted_baseline", type=Path, default=None, help="Independent MASTER trusted baseline binding auth_manifest_sha256 (P0-02)")
     ap.add_argument("--lib-root", type=Path, default=None)
     ap.add_argument("--mech-spec", type=Path, default=None, help="Optional 04_ME MECHANICAL_INTERFACE.json v2.0")
     ap.add_argument("--process-manifest", type=Path, default=None, help="Optional 05_SCM pcb_process_matrix_r3.json")
@@ -615,7 +649,8 @@ def main() -> int:
     args = ap.parse_args()
     rep = run_halo_v3_sipi(
         args.board_key, args.input, args.output, args.workdir, args.fastroute_time,
-        args.whitelist, args.lib_root, args.mech_spec, args.process_manifest, args.process_tier, args.in2_mode,
+        args.auth_manifest, args.lib_root, args.mech_spec, args.process_manifest, args.process_tier, args.in2_mode,
+        target_manifest_path=args.target_manifest, trusted_baseline_path=args.trusted_baseline,
     )
     out_j = args.workdir / f"{args.board_key}_halo_v3_full_report.json"
     out_j.write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")

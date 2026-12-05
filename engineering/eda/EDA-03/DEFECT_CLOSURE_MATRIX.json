@@ -1,0 +1,354 @@
+{
+  "schema": "halo_eda_defect_closure_matrix_v1",
+  "task_id": "IC01-R1-06-EDA",
+  "window": "06_EDA",
+  "branch": "agent/eda-03",
+  "pr_number": 13,
+  "input_baseline": {
+    "central_main_commit": "72420069cd2ab8ac27e9b2ac2e45d0053932aa71",
+    "eda_input_head": "6f13e44cc94765f04e1b8fa7be0f8ee1ddecb02e",
+    "qa_independent_audit_commit": "23f32b1906c1cc6852b3aa209dce26c4e537d36b"
+  },
+  "candidate_engine": {
+    "name": "HALO EDA Executor",
+    "version": "3.1.1",
+    "primary_source": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py",
+    "primary_source_sha256": "dca2ee7e88d95b6d3c470cb2eac00b4c876886ed13a89639472b14bcf972181e",
+    "kicad_native_version": "9.0.9"
+  },
+  "governance_assertions": {
+    "qa_admission_self_signed": false,
+    "requires_independent_01_qa_reverif_and_signoff": true,
+    "formal_pcb_routing_executed": false,
+    "modified_paths_outside_engineering_eda": 0
+  },
+  "native_verification_summary": {
+    "test_suite": "engineering/eda/EDA-03/tests/test_patch_engine_v3_admission.py",
+    "test_suite_sha256": "dfa2f9b48e1a2b7601673b9aeb67411a56681d3a854e7148879ffecfaf169b8d",
+    "results_json": "engineering/eda/EDA-03/evidence/CLI_SECURITY_TEST_RESULTS.json",
+    "results_json_sha256": "13c08e23339cea10d38ebfb078a73f4d2bf54fbbecc16241c8ea0f8f416e1052",
+    "native_log": "engineering/eda/EDA-03/evidence/NATIVE_KICAD9_TEST_LOG.txt",
+    "native_log_sha256": "a769a976626c6344bcfdf35970114c8012d26895174e3cb01df5d4d9482f8bd9",
+    "actual_exit_code": 0,
+    "passed_count": 22,
+    "total_count": 22,
+    "baseline_regression_passed": "13/13",
+    "new_security_and_invariant_passed": "9/9",
+    "elapsed_s": 64.77
+  },
+  "defects": [
+    {
+      "defect_id": "P0-01",
+      "qa_defect_id": "V3-DEF-02",
+      "severity": "BLOCKER",
+      "title": "Target Hash Manifest Missing / Conditional Bypass",
+      "prior_vulnerability": {
+        "commit": "6f13e44cc94765f04e1b8fa7be0f8ee1ddecb02e",
+        "location": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py (~L1129 `if expected_manifest:` conditional check) plus legacy `--no-drc` / unmanifested CLI paths in `engineering/eda/tools/patch_engine.py` and `halo_eda_exec.py`",
+        "exploit_vector": "A v3 patch omitting `target_manifest` (QA-V3-ADV-02) bypassed SCH/DRU/PRO/netlist/protected-library verification entirely, allowing apply against a relaxed DRU and tampered SCH; legacy CLIs also allowed bypassing manifest/DRC checks."
+      },
+      "v3_1_1_fix": {
+        "code_locations": [
+          "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:L434-L565 (`validate_target_manifest_strict`)",
+          "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:L1672-L1801 (`apply_patch_v3` unconditional external `--target-manifest` + embedded patch manifest cross-check)",
+          "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:L2161-L2195 (`build_cli_parser` mandatory `--target-manifest`)",
+          "engineering/eda/EDA-02/scripts/apply_halo_v2_patch.py:L39-L65 (100% delegated to v3.1.1)",
+          "engineering/eda/tools/patch_engine.py:L210-L303 (100% delegated to v3.1.1; `--no-drc` removed & API `DRC_BYPASS_PROHIBITED`)",
+          "engineering/eda/tools/halo_eda_exec.py:L391-L414 (`apply-patch` delegated to v3.1.1; `--no-drc` removed)",
+          "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py:L430-L441 & L633 (`--target-manifest` mandatory and strictly validated before routing)"
+        ],
+        "guarantees": [
+          "External `--target-manifest` (alias `--manifest`) is unconditionally required on formal `apply`, with zero default and zero bypass via `--dry-run`, legacy v2 schema, alternate CLIs, or exception paths.",
+          "Rejects missing, empty, blank, non-dict, self-referential (`--target-manifest == --patch`), incomplete, invalid non-64-hex SHA, missing `snapshot_version`, or version-mismatched manifests before any write.",
+          "Mandatorily binds PCB, SCH, PRO, DRU, pad-net map, `01_QA`-identical canonical netlist, `fp-lib-table`, `footprints/`, `sym-lib-table`, `symbols/`, `footprint_count`, `process_stackup_manifest`, and internal `qa_admission_target_hashes` parity.",
+          "Target PCB and any pre-existing sentinel output file remain 100% byte-identical on every rejection."
+        ]
+      },
+      "verification_evidence": {
+        "test_ids": [
+          "T3_TAMPERED_PCB_SHA_REJECTED",
+          "T4_TAMPERED_SCH_SHA_REJECTED",
+          "T5_MISSING_SCH_EXPLICIT_BLOCKED",
+          "T6_TAMPERED_DRU_REJECTED",
+          "T14_P0_01_MISSING_EMPTY_SELFREF_AND_API_DEFAULT_MANIFEST_REJECTED",
+          "T15_P0_01_INCOMPLETE_BADSHA_VERSION_AND_QA_ADV02_EXPLOIT_BLOCKED",
+          "T16_P0_01_PROTECTED_LIBS_AND_ALL_ALT_CLI_BYPASSES_BLOCKED"
+        ],
+        "observed_codes_and_exit_codes": {
+          "cli_missing_flag": {
+            "exit_code": 2
+          },
+          "empty_json": {
+            "exit_code": 1,
+            "failure_code": "MISSING_OR_EMPTY_EXTERNAL_TARGET_MANIFEST"
+          },
+          "blank_file": {
+            "exit_code": 1,
+            "failure_code": "EMPTY_TARGET_MANIFEST"
+          },
+          "self_referential_manifest": {
+            "exit_code": 1,
+            "failure_code": "SELF_REFERENTIAL_TARGET_MANIFEST"
+          },
+          "python_api_none": {
+            "exit_code": 1,
+            "failure_code": "MISSING_TARGET_MANIFEST"
+          },
+          "incomplete_manifest": {
+            "exit_code": 1,
+            "failure_code": "INCOMPLETE_TARGET_MANIFEST"
+          },
+          "invalid_sha_format": {
+            "exit_code": 1,
+            "failure_code": "INVALID_TARGET_MANIFEST_SHA"
+          },
+          "version_mismatch": {
+            "exit_code": 1,
+            "failure_code": "TARGET_MANIFEST_VERSION_MISMATCH"
+          },
+          "qa_adv02_tampered_dru_and_sch": {
+            "exit_code": 1,
+            "failure_code": "TARGET_MANIFEST_MISMATCH"
+          },
+          "patch_omitting_target_manifest_on_clean_board": {
+            "exit_code": 1,
+            "failure_code": "PATCH_MISSING_OR_EMPTY_PATCH_TARGET_MANIFEST"
+          },
+          "missing_footprints_library": {
+            "exit_code": 1,
+            "failure_code": "TARGET_MANIFEST_MISMATCH"
+          },
+          "alt_cli_v2_without_manifest": {
+            "exit_code": 2
+          },
+          "alt_cli_legacy_patch_engine_nodrc": {
+            "exit_code": 2
+          },
+          "alt_cli_legacy_halo_eda_exec_nodrc": {
+            "exit_code": 2
+          },
+          "alt_cli_sipi_router_without_manifest": {
+            "exit_code": 2
+          }
+        },
+        "target_and_sentinel_bytes_unchanged": true
+      },
+      "closure_status": "FIXED_PENDING_01_QA_INDEPENDENT_REVERIFICATION"
+    },
+    {
+      "defect_id": "P0-02",
+      "qa_defect_id": "V3-DEF-01B",
+      "severity": "BLOCKER",
+      "title": "Patch-Internal `approval_id` Forged Rip-Up Authorization",
+      "prior_vulnerability": {
+        "commit": "6f13e44cc94765f04e1b8fa7be0f8ee1ddecb02e",
+        "location": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py (~L1213 trusting `patch['authorized_ripup_whitelist']['approval_id']`) & `halo_v3_sipi_router.py:apply_authorized_whitelist_ripup`",
+        "exploit_vector": "An untrusted patch JSON could inject a forged `approval_id` (e.g. `FORGED_SELF_APPROVAL_999`, QA-V3-ADV-01) and authorize deleting arbitrary legacy copper without any external `00_MASTER` approval or trusted baseline anchor."
+      },
+      "v3_1_1_fix": {
+        "code_locations": [
+          "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:L582-L893 (`verify_external_ripup_authorization`)",
+          "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:L1810-L1844 (`apply_patch_v3` pre-stage external auth verification)",
+          "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:L1871-L1902 (UUID-scoped `b_cand.Delete(item)` execution)",
+          "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py:L365-L409 (`apply_authorized_whitelist_ripup` bound to `verify_external_ripup_authorization`)",
+          "engineering/eda/EDA-03/EXTERNAL_AUTH_MANIFEST_SPEC.md"
+        ],
+        "guarantees": [
+          "Patch-internal `approval_id` is NEVER used as an authorization basis.",
+          "Any rip-up requires BOTH an independent external `--auth-manifest` (`halo_master_ripup_authorization_v1`) AND an independent `--trusted-baseline` (`halo_master_trusted_baseline_v1`, `owner_window == '00_MASTER'`) anchoring exact `auth_manifest_sha256`.",
+          "Rejects missing auth, missing trusted baseline, self-referential files, tampered auth SHA, self-issued `06_EDA` auth/baseline, expired UTC timestamp, stale `snapshot_version`, out-of-scope operation/net, geometry mismatch, UUID mismatch, removal cap overflow, and copper zone deletion.",
+          "Executor has ZERO authorization-generation or self-signing commands.",
+          "All failure paths guarantee atomic rollback with zero target or sentinel output byte change."
+        ]
+      },
+      "verification_evidence": {
+        "test_ids": [
+          "T9_UNAUTHORIZED_RIPUP_AND_BBVIA_REJECTED",
+          "T17_P0_02_FORGED_SELF_APPROVAL_AND_UNBOUND_AUTH_REJECTED",
+          "T18_P0_02_EXPIRED_STALE_OUTOFSCOPE_AND_OBJECT_MISMATCH_REJECTED",
+          "T19_V3_DEF_01A_POSITIVE_AUTHORIZED_RIPUP_REROUTE_AND_NATIVE_SAVE"
+        ],
+        "observed_codes_and_exit_codes": {
+          "qa_adv01_forged_patch_approval_id": {
+            "exit_code": 1,
+            "failure_code": "MISSING_EXTERNAL_AUTH_MANIFEST"
+          },
+          "missing_trusted_baseline": {
+            "exit_code": 1,
+            "failure_code": "MISSING_TRUSTED_BASELINE"
+          },
+          "tampered_auth_sha_vs_trusted_baseline": {
+            "exit_code": 1,
+            "failure_code": "AUTH_NOT_BOUND_IN_TRUSTED_BASELINE"
+          },
+          "self_issued_06_eda_auth_and_baseline": {
+            "exit_code": 1,
+            "failure_code": "UNTRUSTED_BASELINE_ISSUER"
+          },
+          "expired_auth_manifest": {
+            "exit_code": 1,
+            "failure_code": "AUTH_MANIFEST_EXPIRED"
+          },
+          "stale_snapshot_version": {
+            "exit_code": 1,
+            "failure_code": "AUTH_SNAPSHOT_VERSION_MISMATCH"
+          },
+          "operation_out_of_scope_via_vs_track": {
+            "exit_code": 1,
+            "failure_code": "AUTH_OPERATION_OUT_OF_SCOPE"
+          },
+          "net_out_of_scope": {
+            "exit_code": 1,
+            "failure_code": "AUTH_NET_OUT_OF_SCOPE"
+          },
+          "object_geometry_mismatch": {
+            "exit_code": 1,
+            "failure_code": "AUTH_OBJECT_MISMATCH"
+          },
+          "object_id_uuid_mismatch": {
+            "exit_code": 1,
+            "failure_code": "AUTH_OBJECT_ID_MISMATCH"
+          },
+          "positive_master_authorized_ripup_and_reroute": {
+            "exit_code": 0,
+            "status": "PASS",
+            "reloaded_copper_verified": true
+          }
+        },
+        "target_and_sentinel_bytes_unchanged": true
+      },
+      "closure_status": "FIXED_PENDING_01_QA_INDEPENDENT_REVERIFICATION"
+    },
+    {
+      "defect_id": "V3-DEF-01A",
+      "qa_defect_id": "V3-DEF-01A",
+      "severity": "BLOCKER",
+      "title": "KiCad 9.0.9 SWIG `board.Remove()` Crash on Whitelisted Rip-Up",
+      "prior_vulnerability": {
+        "commit": "b7574026",
+        "location": "`b_cand.Remove(item)` in v3.0.0",
+        "exploit_vector": "Removing a track via SWIG `BOARD.Remove()` corrupted KiCad 9 `GetTracks()` iteration (`TypeError: 'SwigPyObject' object is not iterable`)."
+      },
+      "v3_1_1_fix": {
+        "code_locations": [
+          "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:L1901 (`b_cand.Delete(item)`)",
+          "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py:L400 (`b.Delete(item)`)"
+        ],
+        "guarantees": [
+          "Uses KiCad 9 SWIG-safe `BOARD.Delete(item)` on collected UUID matches.",
+          "Verified end-to-end on BOTH positive authorized rip-up + 2-segment replacement + KiCad 9 native SaveBoard/LoadBoard reload (T19, rc=0) AND negative rip-up causing unconnected regression + atomic rollback (T10, T20, rc=1)."
+        ]
+      },
+      "verification_evidence": {
+        "test_ids": [
+          "T10_UNCONNECTED_REGRESSION_ROLLED_BACK",
+          "T19_V3_DEF_01A_POSITIVE_AUTHORIZED_RIPUP_REROUTE_AND_NATIVE_SAVE",
+          "T20_V3_DEF_03_PER_NET_UNCONNECTED_REGRESSION_AND_FINGERPRINT_DIFF"
+        ],
+        "observed_codes_and_exit_codes": {
+          "positive_ripup_reroute_save_reload": {
+            "exit_code": 0,
+            "reloaded_copper_verified": true,
+            "drc_after": [
+              0,
+              0,
+              59,
+              72
+            ]
+          },
+          "negative_ripup_rollback": {
+            "exit_code": 1,
+            "rolled_back": true
+          }
+        }
+      },
+      "closure_status": "FIXED_PENDING_01_QA_INDEPENDENT_REVERIFICATION"
+    },
+    {
+      "defect_id": "V3-DEF-03",
+      "qa_defect_id": "V3-DEF-03",
+      "severity": "HIGH",
+      "title": "Normalized 6-Bucket DRC Fingerprint Diff, `--severity-exclusions`, and Per-Net Unconnected Regression Gate",
+      "prior_vulnerability": {
+        "commit": "b7574026",
+        "location": "Aggregate-only DRC error/unconnected counts in v3.0.0",
+        "exploit_vector": "Total-only counts allowed fixing one error/net while introducing another (error-ID swap or total-count masking of a broken signal net), and omitted `--severity-exclusions`."
+      },
+      "v3_1_1_fix": {
+        "code_locations": [
+          "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:L1013-L1102 (`normalize_drc_violations`, `run_native_drc_with_parity` with `--severity-exclusions`)",
+          "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:L1328-L1381 (`_evaluate_8gates` 6-bucket new-ID checks + `GATE4_PER_NET_UNCONNECTED_REGRESSION`)"
+        ],
+        "guarantees": [
+          "Passes `--severity-exclusions` when supported by `kicad-cli` (verified present on KiCad 9.0.9).",
+          "Computes `01_QA`-compatible normalized violation IDs across all 6 buckets (`short`, `rule_error`, `warning`, `exclusion`, `unconnected`, `schematic_parity`).",
+          "Rejects ANY per-net unconnected increase (`GATE4_PER_NET_UNCONNECTED_REGRESSION`), even when total board unconnected count strictly decreases via unrelated net improvements."
+        ]
+      },
+      "verification_evidence": {
+        "test_ids": [
+          "T7_INJECTED_DRC_ERROR_ROLLED_BACK",
+          "T8_INJECTED_NEW_WARNING_ROLLED_BACK",
+          "T10_UNCONNECTED_REGRESSION_ROLLED_BACK",
+          "T20_V3_DEF_03_PER_NET_UNCONNECTED_REGRESSION_AND_FINGERPRINT_DIFF"
+        ],
+        "observed_codes_and_exit_codes": {
+          "live_per_net_regression": {
+            "exit_code": 1,
+            "per_net_unconnected_regressed": {
+              "CSA_IN_LB": {
+                "before": 0,
+                "after": 1
+              }
+            }
+          },
+          "total_drop_72_to_70_masking_caught": true
+        }
+      },
+      "closure_status": "FIXED_PENDING_01_QA_INDEPENDENT_REVERIFICATION"
+    },
+    {
+      "defect_id": "V3-DEF-04",
+      "qa_defect_id": "V3-DEF-04",
+      "severity": "MEDIUM",
+      "title": "Board Structural Invariants: Keepout Rule-Areas, Enabled Copper Layers, `PCB_ARC`, Copper Zone Deletion, Footprint Value/FPID, and SI/PI Outer Pour Guard",
+      "prior_vulnerability": {
+        "commit": "b7574026",
+        "location": "Incomplete structural invariance checks in v3.0.0",
+        "exploit_vector": "Keepout rule-areas, enabled copper layer counts, `PCB_ARC` copper items, deleted legacy copper zones, and footprint value/FPID swaps were not uniformly blocked across `export`, `apply`, and `verify`."
+      },
+      "v3_1_1_fix": {
+        "code_locations": [
+          "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:L131-L138 (`arc_key`), L216-L260 (`keepout_zone_counter`, `copper_zone_counter`, `footprint_map`)",
+          "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:L1260-L1410 (`_evaluate_8gates`: `unauth_arcs`, `removed_cu_zones`, `keepout_changed`, `copper_layers_changed`, `GATE8_BLIND_OUTER_FULL_POUR`)",
+          "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:L1425-L1444 (`export_patch_v3` structural immutability checks)"
+        ],
+        "guarantees": [
+          "Blocks unauthorized deletion of `PCB_TRACK`, `PCB_VIA`, `PCB_ARC`, or copper zones.",
+          "Blocks footprint moves/rotations/value/FPID swaps, `008004` passives, keepout rule-area edits, and copper layer count changes.",
+          "Blocks blind outer-layer `F.Cu`/`B.Cu` full pours under `--strict-sipi` (`GATE8_BLIND_OUTER_FULL_POUR`)."
+        ]
+      },
+      "verification_evidence": {
+        "test_ids": [
+          "T11_FP_MOVE_PADNET_AND_008004_DETECTED",
+          "T12_QA02_CANONICAL_HASH_AND_WHITELIST_GATE",
+          "T13_STRICT_SIPI_AND_SCM_PROCESS_GUARDS",
+          "T21_V3_DEF_04_KEEPOUT_COPPER_LAYERS_ARC_AND_ZONE_DELETE_GUARD",
+          "T22_SIPI_BLIND_OUTER_POUR_BLOCKED_AND_SENTINEL_BYTE_ROLLBACK"
+        ],
+        "observed_codes_and_exit_codes": {
+          "keepout_and_cu_layers_mutation": {
+            "exit_code": 1,
+            "gate": "GATE6_RULES_FOOTPRINTS_KEEPOUTS_OR_LAYERS_CHANGED:fp=False,keepout=True,cu_layers=True,pro=True,dru=False"
+          },
+          "export_deleted_zone_rejected": true,
+          "arc_deleted_gate": "GATE5_UNAUTHORIZED_COPPER_MUTATION:mut=1,out_wl=[],locked=[]",
+          "blind_outer_pour_gate": "GATE8_BLIND_OUTER_FULL_POUR:1",
+          "sentinel_and_target_bytes_identical": true
+        }
+      },
+      "closure_status": "FIXED_PENDING_01_QA_INDEPENDENT_REVERIFICATION"
+    }
+  ]
+}
