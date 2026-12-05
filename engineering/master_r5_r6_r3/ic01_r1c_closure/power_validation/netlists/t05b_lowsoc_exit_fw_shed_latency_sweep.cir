@@ -1,0 +1,433 @@
+* T05B: Low-SOC 3.20V Battery-Exit + FW Load-Shed Latency Sweep (Unifying 320mW 3-Cell vs 220mW 2-Cell!)
+.include ../lib/halo_ic01_r1c_portable.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+V_REF n_ref 0 DC 1.250
+.model SW_EX SW(Ron=0.01 Roff=10Meg Vt=2.5 Vh=0.2)
+* Low-SOC Scenario c3_nolb_unshed (drop=NO_LB, shed=Nonems -> 320mW, ESRx1.0)
+V_EX_c3_nolb_unshed c_ex_c3_nolb_unshed 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_c3_nolb_unshed n_rb_o_c3_nolb_unshed 0 DC 3.20
+V_LB_c3_nolb_unshed n_lb_o_c3_nolb_unshed 0 DC 3.20
+V_RR_c3_nolb_unshed n_rr_o_c3_nolb_unshed 0 DC 3.20
+V_LR_c3_nolb_unshed n_lr_o_c3_nolb_unshed 0 DC 3.20
+R_RB_c3_nolb_unshed n_rb_o_c3_nolb_unshed n_rb_p_c3_nolb_unshed 0.67
+R_LB_c3_nolb_unshed n_lb_o_c3_nolb_unshed n_lb_p_c3_nolb_unshed 0.44
+R_RR_c3_nolb_unshed n_rr_o_c3_nolb_unshed n_rr_p_c3_nolb_unshed 0.62
+R_LR_c3_nolb_unshed n_lr_o_c3_nolb_unshed n_lr_p_c3_nolb_unshed 0.62
+S_EX_LB_c3_nolb_unshed n_lb_p_c3_nolb_unshed n_lb_sw_c3_nolb_unshed c_ex_c3_nolb_unshed 0 SW_EX
+R_EX_LR_c3_nolb_unshed n_lr_p_c3_nolb_unshed n_lr_sw_c3_nolb_unshed 1m
+X_RB_c3_nolb_unshed n_rb_p_c3_nolb_unshed  vbus_c3_nolb_unshed n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_c3_nolb_unshed n_lb_sw_c3_nolb_unshed vbus_c3_nolb_unshed n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.14
+X_RR_c3_nolb_unshed n_rr_p_c3_nolb_unshed  vbus_c3_nolb_unshed n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_c3_nolb_unshed n_lr_sw_c3_nolb_unshed vbus_c3_nolb_unshed n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_c3_nolb_unshed vbus_c3_nolb_unshed ncp_c3_nolb_unshed 0.050
+C_PO_c3_nolb_unshed ncp_c3_nolb_unshed  0 200u
+C_ML_c3_nolb_unshed vbus_c3_nolb_unshed 0 64u
+R_BL_c3_nolb_unshed vbus_c3_nolb_unshed 0 100k
+X_BK_c3_nolb_unshed vbus_c3_nolb_unshed sw_c3_nolb_unshed dm_c3_nolb_unshed 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_c3_nolb_unshed sw_c3_nolb_unshed   l1_c3_nolb_unshed 0.120
+L_1_c3_nolb_unshed  l1_c3_nolb_unshed   v3v3_c3_nolb_unshed 2.2u
+C_3V_c3_nolb_unshed v3v3_c3_nolb_unshed 0 22u
+X_LD_c3_nolb_unshed v3v3_c3_nolb_unshed v1v8_c3_nolb_unshed 0 LP5907_CORE_1V8_R6R1
+C_1V_c3_nolb_unshed v1v8_c3_nolb_unshed 0 2.2u
+V_P3_c3_nolb_unshed np3_c3_nolb_unshed  0 PWL(0 0.140 0.8m 0.3652 16m 0.3652)
+V_P1_c3_nolb_unshed np1_c3_nolb_unshed  0 PWL(0 0.030 0.8m 0.0600 16m 0.0600)
+V_PA_c3_nolb_unshed npa_c3_nolb_unshed  0 PWL(0 0.050 0.8m 0.1199 16m 0.1199)
+B_L3_c3_nolb_unshed v3v3_c3_nolb_unshed 0 I={V(np3_c3_nolb_unshed) / max(1.8, V(v3v3_c3_nolb_unshed))}
+B_L1_c3_nolb_unshed v1v8_c3_nolb_unshed 0 I={V(np1_c3_nolb_unshed) / max(1.0, V(v1v8_c3_nolb_unshed))}
+B_LA_c3_nolb_unshed vbus_c3_nolb_unshed 0 I={V(npa_c3_nolb_unshed) / max(1.8, V(vbus_c3_nolb_unshed))}
+
+* Low-SOC Scenario c3_nolb_0p5ms (drop=NO_LB, shed=0.5ms -> 320mW, ESRx1.0)
+V_EX_c3_nolb_0p5ms c_ex_c3_nolb_0p5ms 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_c3_nolb_0p5ms n_rb_o_c3_nolb_0p5ms 0 DC 3.20
+V_LB_c3_nolb_0p5ms n_lb_o_c3_nolb_0p5ms 0 DC 3.20
+V_RR_c3_nolb_0p5ms n_rr_o_c3_nolb_0p5ms 0 DC 3.20
+V_LR_c3_nolb_0p5ms n_lr_o_c3_nolb_0p5ms 0 DC 3.20
+R_RB_c3_nolb_0p5ms n_rb_o_c3_nolb_0p5ms n_rb_p_c3_nolb_0p5ms 0.67
+R_LB_c3_nolb_0p5ms n_lb_o_c3_nolb_0p5ms n_lb_p_c3_nolb_0p5ms 0.44
+R_RR_c3_nolb_0p5ms n_rr_o_c3_nolb_0p5ms n_rr_p_c3_nolb_0p5ms 0.62
+R_LR_c3_nolb_0p5ms n_lr_o_c3_nolb_0p5ms n_lr_p_c3_nolb_0p5ms 0.62
+S_EX_LB_c3_nolb_0p5ms n_lb_p_c3_nolb_0p5ms n_lb_sw_c3_nolb_0p5ms c_ex_c3_nolb_0p5ms 0 SW_EX
+R_EX_LR_c3_nolb_0p5ms n_lr_p_c3_nolb_0p5ms n_lr_sw_c3_nolb_0p5ms 1m
+X_RB_c3_nolb_0p5ms n_rb_p_c3_nolb_0p5ms  vbus_c3_nolb_0p5ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_c3_nolb_0p5ms n_lb_sw_c3_nolb_0p5ms vbus_c3_nolb_0p5ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.14
+X_RR_c3_nolb_0p5ms n_rr_p_c3_nolb_0p5ms  vbus_c3_nolb_0p5ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_c3_nolb_0p5ms n_lr_sw_c3_nolb_0p5ms vbus_c3_nolb_0p5ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_c3_nolb_0p5ms vbus_c3_nolb_0p5ms ncp_c3_nolb_0p5ms 0.050
+C_PO_c3_nolb_0p5ms ncp_c3_nolb_0p5ms  0 200u
+C_ML_c3_nolb_0p5ms vbus_c3_nolb_0p5ms 0 64u
+R_BL_c3_nolb_0p5ms vbus_c3_nolb_0p5ms 0 100k
+X_BK_c3_nolb_0p5ms vbus_c3_nolb_0p5ms sw_c3_nolb_0p5ms dm_c3_nolb_0p5ms 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_c3_nolb_0p5ms sw_c3_nolb_0p5ms   l1_c3_nolb_0p5ms 0.120
+L_1_c3_nolb_0p5ms  l1_c3_nolb_0p5ms   v3v3_c3_nolb_0p5ms 2.2u
+C_3V_c3_nolb_0p5ms v3v3_c3_nolb_0p5ms 0 22u
+X_LD_c3_nolb_0p5ms v3v3_c3_nolb_0p5ms v1v8_c3_nolb_0p5ms 0 LP5907_CORE_1V8_R6R1
+C_1V_c3_nolb_0p5ms v1v8_c3_nolb_0p5ms 0 2.2u
+V_P3_c3_nolb_0p5ms np3_c3_nolb_0p5ms  0 PWL(0 0.140 0.8m 0.3652 3.500m 0.3652 3.650m 0.2304 16m 0.2304)
+V_P1_c3_nolb_0p5ms np1_c3_nolb_0p5ms  0 PWL(0 0.030 0.8m 0.0600 3.500m 0.0600 3.650m 0.0448 16m 0.0448)
+V_PA_c3_nolb_0p5ms npa_c3_nolb_0p5ms  0 PWL(0 0.050 0.8m 0.1199 3.500m 0.1199 3.650m 0.0448 16m 0.0448)
+B_L3_c3_nolb_0p5ms v3v3_c3_nolb_0p5ms 0 I={V(np3_c3_nolb_0p5ms) / max(1.8, V(v3v3_c3_nolb_0p5ms))}
+B_L1_c3_nolb_0p5ms v1v8_c3_nolb_0p5ms 0 I={V(np1_c3_nolb_0p5ms) / max(1.0, V(v1v8_c3_nolb_0p5ms))}
+B_LA_c3_nolb_0p5ms vbus_c3_nolb_0p5ms 0 I={V(npa_c3_nolb_0p5ms) / max(1.8, V(vbus_c3_nolb_0p5ms))}
+
+* Low-SOC Scenario c3_nolb_2p0ms (drop=NO_LB, shed=2.0ms -> 320mW, ESRx1.0)
+V_EX_c3_nolb_2p0ms c_ex_c3_nolb_2p0ms 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_c3_nolb_2p0ms n_rb_o_c3_nolb_2p0ms 0 DC 3.20
+V_LB_c3_nolb_2p0ms n_lb_o_c3_nolb_2p0ms 0 DC 3.20
+V_RR_c3_nolb_2p0ms n_rr_o_c3_nolb_2p0ms 0 DC 3.20
+V_LR_c3_nolb_2p0ms n_lr_o_c3_nolb_2p0ms 0 DC 3.20
+R_RB_c3_nolb_2p0ms n_rb_o_c3_nolb_2p0ms n_rb_p_c3_nolb_2p0ms 0.67
+R_LB_c3_nolb_2p0ms n_lb_o_c3_nolb_2p0ms n_lb_p_c3_nolb_2p0ms 0.44
+R_RR_c3_nolb_2p0ms n_rr_o_c3_nolb_2p0ms n_rr_p_c3_nolb_2p0ms 0.62
+R_LR_c3_nolb_2p0ms n_lr_o_c3_nolb_2p0ms n_lr_p_c3_nolb_2p0ms 0.62
+S_EX_LB_c3_nolb_2p0ms n_lb_p_c3_nolb_2p0ms n_lb_sw_c3_nolb_2p0ms c_ex_c3_nolb_2p0ms 0 SW_EX
+R_EX_LR_c3_nolb_2p0ms n_lr_p_c3_nolb_2p0ms n_lr_sw_c3_nolb_2p0ms 1m
+X_RB_c3_nolb_2p0ms n_rb_p_c3_nolb_2p0ms  vbus_c3_nolb_2p0ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_c3_nolb_2p0ms n_lb_sw_c3_nolb_2p0ms vbus_c3_nolb_2p0ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.14
+X_RR_c3_nolb_2p0ms n_rr_p_c3_nolb_2p0ms  vbus_c3_nolb_2p0ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_c3_nolb_2p0ms n_lr_sw_c3_nolb_2p0ms vbus_c3_nolb_2p0ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_c3_nolb_2p0ms vbus_c3_nolb_2p0ms ncp_c3_nolb_2p0ms 0.050
+C_PO_c3_nolb_2p0ms ncp_c3_nolb_2p0ms  0 200u
+C_ML_c3_nolb_2p0ms vbus_c3_nolb_2p0ms 0 64u
+R_BL_c3_nolb_2p0ms vbus_c3_nolb_2p0ms 0 100k
+X_BK_c3_nolb_2p0ms vbus_c3_nolb_2p0ms sw_c3_nolb_2p0ms dm_c3_nolb_2p0ms 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_c3_nolb_2p0ms sw_c3_nolb_2p0ms   l1_c3_nolb_2p0ms 0.120
+L_1_c3_nolb_2p0ms  l1_c3_nolb_2p0ms   v3v3_c3_nolb_2p0ms 2.2u
+C_3V_c3_nolb_2p0ms v3v3_c3_nolb_2p0ms 0 22u
+X_LD_c3_nolb_2p0ms v3v3_c3_nolb_2p0ms v1v8_c3_nolb_2p0ms 0 LP5907_CORE_1V8_R6R1
+C_1V_c3_nolb_2p0ms v1v8_c3_nolb_2p0ms 0 2.2u
+V_P3_c3_nolb_2p0ms np3_c3_nolb_2p0ms  0 PWL(0 0.140 0.8m 0.3652 5.000m 0.3652 5.150m 0.2304 16m 0.2304)
+V_P1_c3_nolb_2p0ms np1_c3_nolb_2p0ms  0 PWL(0 0.030 0.8m 0.0600 5.000m 0.0600 5.150m 0.0448 16m 0.0448)
+V_PA_c3_nolb_2p0ms npa_c3_nolb_2p0ms  0 PWL(0 0.050 0.8m 0.1199 5.000m 0.1199 5.150m 0.0448 16m 0.0448)
+B_L3_c3_nolb_2p0ms v3v3_c3_nolb_2p0ms 0 I={V(np3_c3_nolb_2p0ms) / max(1.8, V(v3v3_c3_nolb_2p0ms))}
+B_L1_c3_nolb_2p0ms v1v8_c3_nolb_2p0ms 0 I={V(np1_c3_nolb_2p0ms) / max(1.0, V(v1v8_c3_nolb_2p0ms))}
+B_LA_c3_nolb_2p0ms vbus_c3_nolb_2p0ms 0 I={V(npa_c3_nolb_2p0ms) / max(1.8, V(vbus_c3_nolb_2p0ms))}
+
+* Low-SOC Scenario c3_nolb_5p0ms (drop=NO_LB, shed=5.0ms -> 320mW, ESRx1.0)
+V_EX_c3_nolb_5p0ms c_ex_c3_nolb_5p0ms 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_c3_nolb_5p0ms n_rb_o_c3_nolb_5p0ms 0 DC 3.20
+V_LB_c3_nolb_5p0ms n_lb_o_c3_nolb_5p0ms 0 DC 3.20
+V_RR_c3_nolb_5p0ms n_rr_o_c3_nolb_5p0ms 0 DC 3.20
+V_LR_c3_nolb_5p0ms n_lr_o_c3_nolb_5p0ms 0 DC 3.20
+R_RB_c3_nolb_5p0ms n_rb_o_c3_nolb_5p0ms n_rb_p_c3_nolb_5p0ms 0.67
+R_LB_c3_nolb_5p0ms n_lb_o_c3_nolb_5p0ms n_lb_p_c3_nolb_5p0ms 0.44
+R_RR_c3_nolb_5p0ms n_rr_o_c3_nolb_5p0ms n_rr_p_c3_nolb_5p0ms 0.62
+R_LR_c3_nolb_5p0ms n_lr_o_c3_nolb_5p0ms n_lr_p_c3_nolb_5p0ms 0.62
+S_EX_LB_c3_nolb_5p0ms n_lb_p_c3_nolb_5p0ms n_lb_sw_c3_nolb_5p0ms c_ex_c3_nolb_5p0ms 0 SW_EX
+R_EX_LR_c3_nolb_5p0ms n_lr_p_c3_nolb_5p0ms n_lr_sw_c3_nolb_5p0ms 1m
+X_RB_c3_nolb_5p0ms n_rb_p_c3_nolb_5p0ms  vbus_c3_nolb_5p0ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_c3_nolb_5p0ms n_lb_sw_c3_nolb_5p0ms vbus_c3_nolb_5p0ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.14
+X_RR_c3_nolb_5p0ms n_rr_p_c3_nolb_5p0ms  vbus_c3_nolb_5p0ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_c3_nolb_5p0ms n_lr_sw_c3_nolb_5p0ms vbus_c3_nolb_5p0ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_c3_nolb_5p0ms vbus_c3_nolb_5p0ms ncp_c3_nolb_5p0ms 0.050
+C_PO_c3_nolb_5p0ms ncp_c3_nolb_5p0ms  0 200u
+C_ML_c3_nolb_5p0ms vbus_c3_nolb_5p0ms 0 64u
+R_BL_c3_nolb_5p0ms vbus_c3_nolb_5p0ms 0 100k
+X_BK_c3_nolb_5p0ms vbus_c3_nolb_5p0ms sw_c3_nolb_5p0ms dm_c3_nolb_5p0ms 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_c3_nolb_5p0ms sw_c3_nolb_5p0ms   l1_c3_nolb_5p0ms 0.120
+L_1_c3_nolb_5p0ms  l1_c3_nolb_5p0ms   v3v3_c3_nolb_5p0ms 2.2u
+C_3V_c3_nolb_5p0ms v3v3_c3_nolb_5p0ms 0 22u
+X_LD_c3_nolb_5p0ms v3v3_c3_nolb_5p0ms v1v8_c3_nolb_5p0ms 0 LP5907_CORE_1V8_R6R1
+C_1V_c3_nolb_5p0ms v1v8_c3_nolb_5p0ms 0 2.2u
+V_P3_c3_nolb_5p0ms np3_c3_nolb_5p0ms  0 PWL(0 0.140 0.8m 0.3652 8.000m 0.3652 8.150m 0.2304 16m 0.2304)
+V_P1_c3_nolb_5p0ms np1_c3_nolb_5p0ms  0 PWL(0 0.030 0.8m 0.0600 8.000m 0.0600 8.150m 0.0448 16m 0.0448)
+V_PA_c3_nolb_5p0ms npa_c3_nolb_5p0ms  0 PWL(0 0.050 0.8m 0.1199 8.000m 0.1199 8.150m 0.0448 16m 0.0448)
+B_L3_c3_nolb_5p0ms v3v3_c3_nolb_5p0ms 0 I={V(np3_c3_nolb_5p0ms) / max(1.8, V(v3v3_c3_nolb_5p0ms))}
+B_L1_c3_nolb_5p0ms v1v8_c3_nolb_5p0ms 0 I={V(np1_c3_nolb_5p0ms) / max(1.0, V(v1v8_c3_nolb_5p0ms))}
+B_LA_c3_nolb_5p0ms vbus_c3_nolb_5p0ms 0 I={V(npa_c3_nolb_5p0ms) / max(1.8, V(vbus_c3_nolb_5p0ms))}
+
+* Low-SOC Scenario c3_nolb_10ms (drop=NO_LB, shed=10.0ms -> 320mW, ESRx1.0)
+V_EX_c3_nolb_10ms c_ex_c3_nolb_10ms 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_c3_nolb_10ms n_rb_o_c3_nolb_10ms 0 DC 3.20
+V_LB_c3_nolb_10ms n_lb_o_c3_nolb_10ms 0 DC 3.20
+V_RR_c3_nolb_10ms n_rr_o_c3_nolb_10ms 0 DC 3.20
+V_LR_c3_nolb_10ms n_lr_o_c3_nolb_10ms 0 DC 3.20
+R_RB_c3_nolb_10ms n_rb_o_c3_nolb_10ms n_rb_p_c3_nolb_10ms 0.67
+R_LB_c3_nolb_10ms n_lb_o_c3_nolb_10ms n_lb_p_c3_nolb_10ms 0.44
+R_RR_c3_nolb_10ms n_rr_o_c3_nolb_10ms n_rr_p_c3_nolb_10ms 0.62
+R_LR_c3_nolb_10ms n_lr_o_c3_nolb_10ms n_lr_p_c3_nolb_10ms 0.62
+S_EX_LB_c3_nolb_10ms n_lb_p_c3_nolb_10ms n_lb_sw_c3_nolb_10ms c_ex_c3_nolb_10ms 0 SW_EX
+R_EX_LR_c3_nolb_10ms n_lr_p_c3_nolb_10ms n_lr_sw_c3_nolb_10ms 1m
+X_RB_c3_nolb_10ms n_rb_p_c3_nolb_10ms  vbus_c3_nolb_10ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_c3_nolb_10ms n_lb_sw_c3_nolb_10ms vbus_c3_nolb_10ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.14
+X_RR_c3_nolb_10ms n_rr_p_c3_nolb_10ms  vbus_c3_nolb_10ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_c3_nolb_10ms n_lr_sw_c3_nolb_10ms vbus_c3_nolb_10ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_c3_nolb_10ms vbus_c3_nolb_10ms ncp_c3_nolb_10ms 0.050
+C_PO_c3_nolb_10ms ncp_c3_nolb_10ms  0 200u
+C_ML_c3_nolb_10ms vbus_c3_nolb_10ms 0 64u
+R_BL_c3_nolb_10ms vbus_c3_nolb_10ms 0 100k
+X_BK_c3_nolb_10ms vbus_c3_nolb_10ms sw_c3_nolb_10ms dm_c3_nolb_10ms 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_c3_nolb_10ms sw_c3_nolb_10ms   l1_c3_nolb_10ms 0.120
+L_1_c3_nolb_10ms  l1_c3_nolb_10ms   v3v3_c3_nolb_10ms 2.2u
+C_3V_c3_nolb_10ms v3v3_c3_nolb_10ms 0 22u
+X_LD_c3_nolb_10ms v3v3_c3_nolb_10ms v1v8_c3_nolb_10ms 0 LP5907_CORE_1V8_R6R1
+C_1V_c3_nolb_10ms v1v8_c3_nolb_10ms 0 2.2u
+V_P3_c3_nolb_10ms np3_c3_nolb_10ms  0 PWL(0 0.140 0.8m 0.3652 13.000m 0.3652 13.150m 0.2304 16m 0.2304)
+V_P1_c3_nolb_10ms np1_c3_nolb_10ms  0 PWL(0 0.030 0.8m 0.0600 13.000m 0.0600 13.150m 0.0448 16m 0.0448)
+V_PA_c3_nolb_10ms npa_c3_nolb_10ms  0 PWL(0 0.050 0.8m 0.1199 13.000m 0.1199 13.150m 0.0448 16m 0.0448)
+B_L3_c3_nolb_10ms v3v3_c3_nolb_10ms 0 I={V(np3_c3_nolb_10ms) / max(1.8, V(v3v3_c3_nolb_10ms))}
+B_L1_c3_nolb_10ms v1v8_c3_nolb_10ms 0 I={V(np1_c3_nolb_10ms) / max(1.0, V(v1v8_c3_nolb_10ms))}
+B_LA_c3_nolb_10ms vbus_c3_nolb_10ms 0 I={V(npa_c3_nolb_10ms) / max(1.8, V(vbus_c3_nolb_10ms))}
+
+* Low-SOC Scenario c3_nolb_2ms_130 (drop=NO_LB, shed=2.0ms -> 320mW, ESRx1.3)
+V_EX_c3_nolb_2ms_130 c_ex_c3_nolb_2ms_130 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_c3_nolb_2ms_130 n_rb_o_c3_nolb_2ms_130 0 DC 3.20
+V_LB_c3_nolb_2ms_130 n_lb_o_c3_nolb_2ms_130 0 DC 3.20
+V_RR_c3_nolb_2ms_130 n_rr_o_c3_nolb_2ms_130 0 DC 3.20
+V_LR_c3_nolb_2ms_130 n_lr_o_c3_nolb_2ms_130 0 DC 3.20
+R_RB_c3_nolb_2ms_130 n_rb_o_c3_nolb_2ms_130 n_rb_p_c3_nolb_2ms_130 0.871
+R_LB_c3_nolb_2ms_130 n_lb_o_c3_nolb_2ms_130 n_lb_p_c3_nolb_2ms_130 0.572
+R_RR_c3_nolb_2ms_130 n_rr_o_c3_nolb_2ms_130 n_rr_p_c3_nolb_2ms_130 0.806
+R_LR_c3_nolb_2ms_130 n_lr_o_c3_nolb_2ms_130 n_lr_p_c3_nolb_2ms_130 0.806
+S_EX_LB_c3_nolb_2ms_130 n_lb_p_c3_nolb_2ms_130 n_lb_sw_c3_nolb_2ms_130 c_ex_c3_nolb_2ms_130 0 SW_EX
+R_EX_LR_c3_nolb_2ms_130 n_lr_p_c3_nolb_2ms_130 n_lr_sw_c3_nolb_2ms_130 1m
+X_RB_c3_nolb_2ms_130 n_rb_p_c3_nolb_2ms_130  vbus_c3_nolb_2ms_130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_c3_nolb_2ms_130 n_lb_sw_c3_nolb_2ms_130 vbus_c3_nolb_2ms_130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.14
+X_RR_c3_nolb_2ms_130 n_rr_p_c3_nolb_2ms_130  vbus_c3_nolb_2ms_130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_c3_nolb_2ms_130 n_lr_sw_c3_nolb_2ms_130 vbus_c3_nolb_2ms_130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_c3_nolb_2ms_130 vbus_c3_nolb_2ms_130 ncp_c3_nolb_2ms_130 0.050
+C_PO_c3_nolb_2ms_130 ncp_c3_nolb_2ms_130  0 200u
+C_ML_c3_nolb_2ms_130 vbus_c3_nolb_2ms_130 0 64u
+R_BL_c3_nolb_2ms_130 vbus_c3_nolb_2ms_130 0 100k
+X_BK_c3_nolb_2ms_130 vbus_c3_nolb_2ms_130 sw_c3_nolb_2ms_130 dm_c3_nolb_2ms_130 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_c3_nolb_2ms_130 sw_c3_nolb_2ms_130   l1_c3_nolb_2ms_130 0.120
+L_1_c3_nolb_2ms_130  l1_c3_nolb_2ms_130   v3v3_c3_nolb_2ms_130 2.2u
+C_3V_c3_nolb_2ms_130 v3v3_c3_nolb_2ms_130 0 22u
+X_LD_c3_nolb_2ms_130 v3v3_c3_nolb_2ms_130 v1v8_c3_nolb_2ms_130 0 LP5907_CORE_1V8_R6R1
+C_1V_c3_nolb_2ms_130 v1v8_c3_nolb_2ms_130 0 2.2u
+V_P3_c3_nolb_2ms_130 np3_c3_nolb_2ms_130  0 PWL(0 0.140 0.8m 0.3652 5.000m 0.3652 5.150m 0.2304 16m 0.2304)
+V_P1_c3_nolb_2ms_130 np1_c3_nolb_2ms_130  0 PWL(0 0.030 0.8m 0.0600 5.000m 0.0600 5.150m 0.0448 16m 0.0448)
+V_PA_c3_nolb_2ms_130 npa_c3_nolb_2ms_130  0 PWL(0 0.050 0.8m 0.1199 5.000m 0.1199 5.150m 0.0448 16m 0.0448)
+B_L3_c3_nolb_2ms_130 v3v3_c3_nolb_2ms_130 0 I={V(np3_c3_nolb_2ms_130) / max(1.8, V(v3v3_c3_nolb_2ms_130))}
+B_L1_c3_nolb_2ms_130 v1v8_c3_nolb_2ms_130 0 I={V(np1_c3_nolb_2ms_130) / max(1.0, V(v1v8_c3_nolb_2ms_130))}
+B_LA_c3_nolb_2ms_130 vbus_c3_nolb_2ms_130 0 I={V(npa_c3_nolb_2ms_130) / max(1.8, V(vbus_c3_nolb_2ms_130))}
+
+* Low-SOC Scenario c2_left_unshed (drop=NO_LEFT, shed=Nonems -> 220mW, ESRx1.0)
+V_EX_c2_left_unshed c_ex_c2_left_unshed 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_c2_left_unshed n_rb_o_c2_left_unshed 0 DC 3.20
+V_LB_c2_left_unshed n_lb_o_c2_left_unshed 0 DC 3.20
+V_RR_c2_left_unshed n_rr_o_c2_left_unshed 0 DC 3.20
+V_LR_c2_left_unshed n_lr_o_c2_left_unshed 0 DC 3.20
+R_RB_c2_left_unshed n_rb_o_c2_left_unshed n_rb_p_c2_left_unshed 0.67
+R_LB_c2_left_unshed n_lb_o_c2_left_unshed n_lb_p_c2_left_unshed 0.44
+R_RR_c2_left_unshed n_rr_o_c2_left_unshed n_rr_p_c2_left_unshed 0.62
+R_LR_c2_left_unshed n_lr_o_c2_left_unshed n_lr_p_c2_left_unshed 0.62
+S_EX_LB_c2_left_unshed n_lb_p_c2_left_unshed n_lb_sw_c2_left_unshed c_ex_c2_left_unshed 0 SW_EX
+S_EX_LR_c2_left_unshed n_lr_p_c2_left_unshed n_lr_sw_c2_left_unshed c_ex_c2_left_unshed 0 SW_EX
+X_RB_c2_left_unshed n_rb_p_c2_left_unshed  vbus_c2_left_unshed n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_c2_left_unshed n_lb_sw_c2_left_unshed vbus_c2_left_unshed n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.14
+X_RR_c2_left_unshed n_rr_p_c2_left_unshed  vbus_c2_left_unshed n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_c2_left_unshed n_lr_sw_c2_left_unshed vbus_c2_left_unshed n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_c2_left_unshed vbus_c2_left_unshed ncp_c2_left_unshed 0.050
+C_PO_c2_left_unshed ncp_c2_left_unshed  0 200u
+C_ML_c2_left_unshed vbus_c2_left_unshed 0 64u
+R_BL_c2_left_unshed vbus_c2_left_unshed 0 100k
+X_BK_c2_left_unshed vbus_c2_left_unshed sw_c2_left_unshed dm_c2_left_unshed 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_c2_left_unshed sw_c2_left_unshed   l1_c2_left_unshed 0.120
+L_1_c2_left_unshed  l1_c2_left_unshed   v3v3_c2_left_unshed 2.2u
+C_3V_c2_left_unshed v3v3_c2_left_unshed 0 22u
+X_LD_c2_left_unshed v3v3_c2_left_unshed v1v8_c2_left_unshed 0 LP5907_CORE_1V8_R6R1
+C_1V_c2_left_unshed v1v8_c2_left_unshed 0 2.2u
+V_P3_c2_left_unshed np3_c2_left_unshed  0 PWL(0 0.140 0.8m 0.3652 16m 0.3652)
+V_P1_c2_left_unshed np1_c2_left_unshed  0 PWL(0 0.030 0.8m 0.0600 16m 0.0600)
+V_PA_c2_left_unshed npa_c2_left_unshed  0 PWL(0 0.050 0.8m 0.1199 16m 0.1199)
+B_L3_c2_left_unshed v3v3_c2_left_unshed 0 I={V(np3_c2_left_unshed) / max(1.8, V(v3v3_c2_left_unshed))}
+B_L1_c2_left_unshed v1v8_c2_left_unshed 0 I={V(np1_c2_left_unshed) / max(1.0, V(v1v8_c2_left_unshed))}
+B_LA_c2_left_unshed vbus_c2_left_unshed 0 I={V(npa_c2_left_unshed) / max(1.8, V(vbus_c2_left_unshed))}
+
+* Low-SOC Scenario c2_left_320mw (drop=NO_LEFT, shed=0.5ms -> 320mW, ESRx1.0)
+V_EX_c2_left_320mw c_ex_c2_left_320mw 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_c2_left_320mw n_rb_o_c2_left_320mw 0 DC 3.20
+V_LB_c2_left_320mw n_lb_o_c2_left_320mw 0 DC 3.20
+V_RR_c2_left_320mw n_rr_o_c2_left_320mw 0 DC 3.20
+V_LR_c2_left_320mw n_lr_o_c2_left_320mw 0 DC 3.20
+R_RB_c2_left_320mw n_rb_o_c2_left_320mw n_rb_p_c2_left_320mw 0.67
+R_LB_c2_left_320mw n_lb_o_c2_left_320mw n_lb_p_c2_left_320mw 0.44
+R_RR_c2_left_320mw n_rr_o_c2_left_320mw n_rr_p_c2_left_320mw 0.62
+R_LR_c2_left_320mw n_lr_o_c2_left_320mw n_lr_p_c2_left_320mw 0.62
+S_EX_LB_c2_left_320mw n_lb_p_c2_left_320mw n_lb_sw_c2_left_320mw c_ex_c2_left_320mw 0 SW_EX
+S_EX_LR_c2_left_320mw n_lr_p_c2_left_320mw n_lr_sw_c2_left_320mw c_ex_c2_left_320mw 0 SW_EX
+X_RB_c2_left_320mw n_rb_p_c2_left_320mw  vbus_c2_left_320mw n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_c2_left_320mw n_lb_sw_c2_left_320mw vbus_c2_left_320mw n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.14
+X_RR_c2_left_320mw n_rr_p_c2_left_320mw  vbus_c2_left_320mw n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_c2_left_320mw n_lr_sw_c2_left_320mw vbus_c2_left_320mw n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_c2_left_320mw vbus_c2_left_320mw ncp_c2_left_320mw 0.050
+C_PO_c2_left_320mw ncp_c2_left_320mw  0 200u
+C_ML_c2_left_320mw vbus_c2_left_320mw 0 64u
+R_BL_c2_left_320mw vbus_c2_left_320mw 0 100k
+X_BK_c2_left_320mw vbus_c2_left_320mw sw_c2_left_320mw dm_c2_left_320mw 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_c2_left_320mw sw_c2_left_320mw   l1_c2_left_320mw 0.120
+L_1_c2_left_320mw  l1_c2_left_320mw   v3v3_c2_left_320mw 2.2u
+C_3V_c2_left_320mw v3v3_c2_left_320mw 0 22u
+X_LD_c2_left_320mw v3v3_c2_left_320mw v1v8_c2_left_320mw 0 LP5907_CORE_1V8_R6R1
+C_1V_c2_left_320mw v1v8_c2_left_320mw 0 2.2u
+V_P3_c2_left_320mw np3_c2_left_320mw  0 PWL(0 0.140 0.8m 0.3652 3.500m 0.3652 3.650m 0.2304 16m 0.2304)
+V_P1_c2_left_320mw np1_c2_left_320mw  0 PWL(0 0.030 0.8m 0.0600 3.500m 0.0600 3.650m 0.0448 16m 0.0448)
+V_PA_c2_left_320mw npa_c2_left_320mw  0 PWL(0 0.050 0.8m 0.1199 3.500m 0.1199 3.650m 0.0448 16m 0.0448)
+B_L3_c2_left_320mw v3v3_c2_left_320mw 0 I={V(np3_c2_left_320mw) / max(1.8, V(v3v3_c2_left_320mw))}
+B_L1_c2_left_320mw v1v8_c2_left_320mw 0 I={V(np1_c2_left_320mw) / max(1.0, V(v1v8_c2_left_320mw))}
+B_LA_c2_left_320mw vbus_c2_left_320mw 0 I={V(npa_c2_left_320mw) / max(1.8, V(vbus_c2_left_320mw))}
+
+* Low-SOC Scenario c2_left_0p5ms (drop=NO_LEFT, shed=0.5ms -> 220mW, ESRx1.0)
+V_EX_c2_left_0p5ms c_ex_c2_left_0p5ms 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_c2_left_0p5ms n_rb_o_c2_left_0p5ms 0 DC 3.20
+V_LB_c2_left_0p5ms n_lb_o_c2_left_0p5ms 0 DC 3.20
+V_RR_c2_left_0p5ms n_rr_o_c2_left_0p5ms 0 DC 3.20
+V_LR_c2_left_0p5ms n_lr_o_c2_left_0p5ms 0 DC 3.20
+R_RB_c2_left_0p5ms n_rb_o_c2_left_0p5ms n_rb_p_c2_left_0p5ms 0.67
+R_LB_c2_left_0p5ms n_lb_o_c2_left_0p5ms n_lb_p_c2_left_0p5ms 0.44
+R_RR_c2_left_0p5ms n_rr_o_c2_left_0p5ms n_rr_p_c2_left_0p5ms 0.62
+R_LR_c2_left_0p5ms n_lr_o_c2_left_0p5ms n_lr_p_c2_left_0p5ms 0.62
+S_EX_LB_c2_left_0p5ms n_lb_p_c2_left_0p5ms n_lb_sw_c2_left_0p5ms c_ex_c2_left_0p5ms 0 SW_EX
+S_EX_LR_c2_left_0p5ms n_lr_p_c2_left_0p5ms n_lr_sw_c2_left_0p5ms c_ex_c2_left_0p5ms 0 SW_EX
+X_RB_c2_left_0p5ms n_rb_p_c2_left_0p5ms  vbus_c2_left_0p5ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_c2_left_0p5ms n_lb_sw_c2_left_0p5ms vbus_c2_left_0p5ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.14
+X_RR_c2_left_0p5ms n_rr_p_c2_left_0p5ms  vbus_c2_left_0p5ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_c2_left_0p5ms n_lr_sw_c2_left_0p5ms vbus_c2_left_0p5ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_c2_left_0p5ms vbus_c2_left_0p5ms ncp_c2_left_0p5ms 0.050
+C_PO_c2_left_0p5ms ncp_c2_left_0p5ms  0 200u
+C_ML_c2_left_0p5ms vbus_c2_left_0p5ms 0 64u
+R_BL_c2_left_0p5ms vbus_c2_left_0p5ms 0 100k
+X_BK_c2_left_0p5ms vbus_c2_left_0p5ms sw_c2_left_0p5ms dm_c2_left_0p5ms 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_c2_left_0p5ms sw_c2_left_0p5ms   l1_c2_left_0p5ms 0.120
+L_1_c2_left_0p5ms  l1_c2_left_0p5ms   v3v3_c2_left_0p5ms 2.2u
+C_3V_c2_left_0p5ms v3v3_c2_left_0p5ms 0 22u
+X_LD_c2_left_0p5ms v3v3_c2_left_0p5ms v1v8_c2_left_0p5ms 0 LP5907_CORE_1V8_R6R1
+C_1V_c2_left_0p5ms v1v8_c2_left_0p5ms 0 2.2u
+V_P3_c2_left_0p5ms np3_c2_left_0p5ms  0 PWL(0 0.140 0.8m 0.3652 3.500m 0.3652 3.650m 0.1584 16m 0.1584)
+V_P1_c2_left_0p5ms np1_c2_left_0p5ms  0 PWL(0 0.030 0.8m 0.0600 3.500m 0.0600 3.650m 0.0308 16m 0.0308)
+V_PA_c2_left_0p5ms npa_c2_left_0p5ms  0 PWL(0 0.050 0.8m 0.1199 3.500m 0.1199 3.650m 0.0308 16m 0.0308)
+B_L3_c2_left_0p5ms v3v3_c2_left_0p5ms 0 I={V(np3_c2_left_0p5ms) / max(1.8, V(v3v3_c2_left_0p5ms))}
+B_L1_c2_left_0p5ms v1v8_c2_left_0p5ms 0 I={V(np1_c2_left_0p5ms) / max(1.0, V(v1v8_c2_left_0p5ms))}
+B_LA_c2_left_0p5ms vbus_c2_left_0p5ms 0 I={V(npa_c2_left_0p5ms) / max(1.8, V(vbus_c2_left_0p5ms))}
+
+* Low-SOC Scenario c2_left_2p0ms (drop=NO_LEFT, shed=2.0ms -> 220mW, ESRx1.0)
+V_EX_c2_left_2p0ms c_ex_c2_left_2p0ms 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_c2_left_2p0ms n_rb_o_c2_left_2p0ms 0 DC 3.20
+V_LB_c2_left_2p0ms n_lb_o_c2_left_2p0ms 0 DC 3.20
+V_RR_c2_left_2p0ms n_rr_o_c2_left_2p0ms 0 DC 3.20
+V_LR_c2_left_2p0ms n_lr_o_c2_left_2p0ms 0 DC 3.20
+R_RB_c2_left_2p0ms n_rb_o_c2_left_2p0ms n_rb_p_c2_left_2p0ms 0.67
+R_LB_c2_left_2p0ms n_lb_o_c2_left_2p0ms n_lb_p_c2_left_2p0ms 0.44
+R_RR_c2_left_2p0ms n_rr_o_c2_left_2p0ms n_rr_p_c2_left_2p0ms 0.62
+R_LR_c2_left_2p0ms n_lr_o_c2_left_2p0ms n_lr_p_c2_left_2p0ms 0.62
+S_EX_LB_c2_left_2p0ms n_lb_p_c2_left_2p0ms n_lb_sw_c2_left_2p0ms c_ex_c2_left_2p0ms 0 SW_EX
+S_EX_LR_c2_left_2p0ms n_lr_p_c2_left_2p0ms n_lr_sw_c2_left_2p0ms c_ex_c2_left_2p0ms 0 SW_EX
+X_RB_c2_left_2p0ms n_rb_p_c2_left_2p0ms  vbus_c2_left_2p0ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_c2_left_2p0ms n_lb_sw_c2_left_2p0ms vbus_c2_left_2p0ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.14
+X_RR_c2_left_2p0ms n_rr_p_c2_left_2p0ms  vbus_c2_left_2p0ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_c2_left_2p0ms n_lr_sw_c2_left_2p0ms vbus_c2_left_2p0ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_c2_left_2p0ms vbus_c2_left_2p0ms ncp_c2_left_2p0ms 0.050
+C_PO_c2_left_2p0ms ncp_c2_left_2p0ms  0 200u
+C_ML_c2_left_2p0ms vbus_c2_left_2p0ms 0 64u
+R_BL_c2_left_2p0ms vbus_c2_left_2p0ms 0 100k
+X_BK_c2_left_2p0ms vbus_c2_left_2p0ms sw_c2_left_2p0ms dm_c2_left_2p0ms 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_c2_left_2p0ms sw_c2_left_2p0ms   l1_c2_left_2p0ms 0.120
+L_1_c2_left_2p0ms  l1_c2_left_2p0ms   v3v3_c2_left_2p0ms 2.2u
+C_3V_c2_left_2p0ms v3v3_c2_left_2p0ms 0 22u
+X_LD_c2_left_2p0ms v3v3_c2_left_2p0ms v1v8_c2_left_2p0ms 0 LP5907_CORE_1V8_R6R1
+C_1V_c2_left_2p0ms v1v8_c2_left_2p0ms 0 2.2u
+V_P3_c2_left_2p0ms np3_c2_left_2p0ms  0 PWL(0 0.140 0.8m 0.3652 5.000m 0.3652 5.150m 0.1584 16m 0.1584)
+V_P1_c2_left_2p0ms np1_c2_left_2p0ms  0 PWL(0 0.030 0.8m 0.0600 5.000m 0.0600 5.150m 0.0308 16m 0.0308)
+V_PA_c2_left_2p0ms npa_c2_left_2p0ms  0 PWL(0 0.050 0.8m 0.1199 5.000m 0.1199 5.150m 0.0308 16m 0.0308)
+B_L3_c2_left_2p0ms v3v3_c2_left_2p0ms 0 I={V(np3_c2_left_2p0ms) / max(1.8, V(v3v3_c2_left_2p0ms))}
+B_L1_c2_left_2p0ms v1v8_c2_left_2p0ms 0 I={V(np1_c2_left_2p0ms) / max(1.0, V(v1v8_c2_left_2p0ms))}
+B_LA_c2_left_2p0ms vbus_c2_left_2p0ms 0 I={V(npa_c2_left_2p0ms) / max(1.8, V(vbus_c2_left_2p0ms))}
+
+* Low-SOC Scenario c2_left_5p0ms (drop=NO_LEFT, shed=5.0ms -> 220mW, ESRx1.0)
+V_EX_c2_left_5p0ms c_ex_c2_left_5p0ms 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_c2_left_5p0ms n_rb_o_c2_left_5p0ms 0 DC 3.20
+V_LB_c2_left_5p0ms n_lb_o_c2_left_5p0ms 0 DC 3.20
+V_RR_c2_left_5p0ms n_rr_o_c2_left_5p0ms 0 DC 3.20
+V_LR_c2_left_5p0ms n_lr_o_c2_left_5p0ms 0 DC 3.20
+R_RB_c2_left_5p0ms n_rb_o_c2_left_5p0ms n_rb_p_c2_left_5p0ms 0.67
+R_LB_c2_left_5p0ms n_lb_o_c2_left_5p0ms n_lb_p_c2_left_5p0ms 0.44
+R_RR_c2_left_5p0ms n_rr_o_c2_left_5p0ms n_rr_p_c2_left_5p0ms 0.62
+R_LR_c2_left_5p0ms n_lr_o_c2_left_5p0ms n_lr_p_c2_left_5p0ms 0.62
+S_EX_LB_c2_left_5p0ms n_lb_p_c2_left_5p0ms n_lb_sw_c2_left_5p0ms c_ex_c2_left_5p0ms 0 SW_EX
+S_EX_LR_c2_left_5p0ms n_lr_p_c2_left_5p0ms n_lr_sw_c2_left_5p0ms c_ex_c2_left_5p0ms 0 SW_EX
+X_RB_c2_left_5p0ms n_rb_p_c2_left_5p0ms  vbus_c2_left_5p0ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_c2_left_5p0ms n_lb_sw_c2_left_5p0ms vbus_c2_left_5p0ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.14
+X_RR_c2_left_5p0ms n_rr_p_c2_left_5p0ms  vbus_c2_left_5p0ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_c2_left_5p0ms n_lr_sw_c2_left_5p0ms vbus_c2_left_5p0ms n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_c2_left_5p0ms vbus_c2_left_5p0ms ncp_c2_left_5p0ms 0.050
+C_PO_c2_left_5p0ms ncp_c2_left_5p0ms  0 200u
+C_ML_c2_left_5p0ms vbus_c2_left_5p0ms 0 64u
+R_BL_c2_left_5p0ms vbus_c2_left_5p0ms 0 100k
+X_BK_c2_left_5p0ms vbus_c2_left_5p0ms sw_c2_left_5p0ms dm_c2_left_5p0ms 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_c2_left_5p0ms sw_c2_left_5p0ms   l1_c2_left_5p0ms 0.120
+L_1_c2_left_5p0ms  l1_c2_left_5p0ms   v3v3_c2_left_5p0ms 2.2u
+C_3V_c2_left_5p0ms v3v3_c2_left_5p0ms 0 22u
+X_LD_c2_left_5p0ms v3v3_c2_left_5p0ms v1v8_c2_left_5p0ms 0 LP5907_CORE_1V8_R6R1
+C_1V_c2_left_5p0ms v1v8_c2_left_5p0ms 0 2.2u
+V_P3_c2_left_5p0ms np3_c2_left_5p0ms  0 PWL(0 0.140 0.8m 0.3652 8.000m 0.3652 8.150m 0.1584 16m 0.1584)
+V_P1_c2_left_5p0ms np1_c2_left_5p0ms  0 PWL(0 0.030 0.8m 0.0600 8.000m 0.0600 8.150m 0.0308 16m 0.0308)
+V_PA_c2_left_5p0ms npa_c2_left_5p0ms  0 PWL(0 0.050 0.8m 0.1199 8.000m 0.1199 8.150m 0.0308 16m 0.0308)
+B_L3_c2_left_5p0ms v3v3_c2_left_5p0ms 0 I={V(np3_c2_left_5p0ms) / max(1.8, V(v3v3_c2_left_5p0ms))}
+B_L1_c2_left_5p0ms v1v8_c2_left_5p0ms 0 I={V(np1_c2_left_5p0ms) / max(1.0, V(v1v8_c2_left_5p0ms))}
+B_LA_c2_left_5p0ms vbus_c2_left_5p0ms 0 I={V(npa_c2_left_5p0ms) / max(1.8, V(vbus_c2_left_5p0ms))}
+
+* Low-SOC Scenario c2_left_2ms_130 (drop=NO_LEFT, shed=2.0ms -> 220mW, ESRx1.3)
+V_EX_c2_left_2ms_130 c_ex_c2_left_2ms_130 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_c2_left_2ms_130 n_rb_o_c2_left_2ms_130 0 DC 3.20
+V_LB_c2_left_2ms_130 n_lb_o_c2_left_2ms_130 0 DC 3.20
+V_RR_c2_left_2ms_130 n_rr_o_c2_left_2ms_130 0 DC 3.20
+V_LR_c2_left_2ms_130 n_lr_o_c2_left_2ms_130 0 DC 3.20
+R_RB_c2_left_2ms_130 n_rb_o_c2_left_2ms_130 n_rb_p_c2_left_2ms_130 0.871
+R_LB_c2_left_2ms_130 n_lb_o_c2_left_2ms_130 n_lb_p_c2_left_2ms_130 0.572
+R_RR_c2_left_2ms_130 n_rr_o_c2_left_2ms_130 n_rr_p_c2_left_2ms_130 0.806
+R_LR_c2_left_2ms_130 n_lr_o_c2_left_2ms_130 n_lr_p_c2_left_2ms_130 0.806
+S_EX_LB_c2_left_2ms_130 n_lb_p_c2_left_2ms_130 n_lb_sw_c2_left_2ms_130 c_ex_c2_left_2ms_130 0 SW_EX
+S_EX_LR_c2_left_2ms_130 n_lr_p_c2_left_2ms_130 n_lr_sw_c2_left_2ms_130 c_ex_c2_left_2ms_130 0 SW_EX
+X_RB_c2_left_2ms_130 n_rb_p_c2_left_2ms_130  vbus_c2_left_2ms_130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_c2_left_2ms_130 n_lb_sw_c2_left_2ms_130 vbus_c2_left_2ms_130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.14
+X_RR_c2_left_2ms_130 n_rr_p_c2_left_2ms_130  vbus_c2_left_2ms_130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_c2_left_2ms_130 n_lr_sw_c2_left_2ms_130 vbus_c2_left_2ms_130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_c2_left_2ms_130 vbus_c2_left_2ms_130 ncp_c2_left_2ms_130 0.050
+C_PO_c2_left_2ms_130 ncp_c2_left_2ms_130  0 200u
+C_ML_c2_left_2ms_130 vbus_c2_left_2ms_130 0 64u
+R_BL_c2_left_2ms_130 vbus_c2_left_2ms_130 0 100k
+X_BK_c2_left_2ms_130 vbus_c2_left_2ms_130 sw_c2_left_2ms_130 dm_c2_left_2ms_130 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_c2_left_2ms_130 sw_c2_left_2ms_130   l1_c2_left_2ms_130 0.120
+L_1_c2_left_2ms_130  l1_c2_left_2ms_130   v3v3_c2_left_2ms_130 2.2u
+C_3V_c2_left_2ms_130 v3v3_c2_left_2ms_130 0 22u
+X_LD_c2_left_2ms_130 v3v3_c2_left_2ms_130 v1v8_c2_left_2ms_130 0 LP5907_CORE_1V8_R6R1
+C_1V_c2_left_2ms_130 v1v8_c2_left_2ms_130 0 2.2u
+V_P3_c2_left_2ms_130 np3_c2_left_2ms_130  0 PWL(0 0.140 0.8m 0.3652 5.000m 0.3652 5.150m 0.1584 16m 0.1584)
+V_P1_c2_left_2ms_130 np1_c2_left_2ms_130  0 PWL(0 0.030 0.8m 0.0600 5.000m 0.0600 5.150m 0.0308 16m 0.0308)
+V_PA_c2_left_2ms_130 npa_c2_left_2ms_130  0 PWL(0 0.050 0.8m 0.1199 5.000m 0.1199 5.150m 0.0308 16m 0.0308)
+B_L3_c2_left_2ms_130 v3v3_c2_left_2ms_130 0 I={V(np3_c2_left_2ms_130) / max(1.8, V(v3v3_c2_left_2ms_130))}
+B_L1_c2_left_2ms_130 v1v8_c2_left_2ms_130 0 I={V(np1_c2_left_2ms_130) / max(1.0, V(v1v8_c2_left_2ms_130))}
+B_LA_c2_left_2ms_130 vbus_c2_left_2ms_130 0 I={V(npa_c2_left_2ms_130) / max(1.8, V(vbus_c2_left_2ms_130))}
+
+.tran 10u 16m 0 15u
+.control
+run
+set wr_vecnames
+wrdata ../waveforms/t05b_lowsoc_exit_fw_shed_latency_sweep.dat v(v3v3_c3_nolb_unshed) v(v3v3_c3_nolb_0p5ms) v(v3v3_c3_nolb_2p0ms) v(v3v3_c3_nolb_5p0ms) v(v3v3_c3_nolb_10ms) v(v3v3_c3_nolb_2ms_130) v(v3v3_c2_left_unshed) v(v3v3_c2_left_320mw) v(v3v3_c2_left_0p5ms) v(v3v3_c2_left_2p0ms) v(v3v3_c2_left_5p0ms) v(v3v3_c2_left_2ms_130)
+meas tran c3_nolb_unshed_v3v3_min MIN v(v3v3_c3_nolb_unshed) from=3m to=15.5m
+meas tran c3_nolb_unshed_v3v3_end AVG v(v3v3_c3_nolb_unshed) from=14m to=15.5m
+meas tran c3_nolb_0p5ms_v3v3_min MIN v(v3v3_c3_nolb_0p5ms) from=3m to=15.5m
+meas tran c3_nolb_0p5ms_v3v3_end AVG v(v3v3_c3_nolb_0p5ms) from=14m to=15.5m
+meas tran c3_nolb_2p0ms_v3v3_min MIN v(v3v3_c3_nolb_2p0ms) from=3m to=15.5m
+meas tran c3_nolb_2p0ms_v3v3_end AVG v(v3v3_c3_nolb_2p0ms) from=14m to=15.5m
+meas tran c3_nolb_5p0ms_v3v3_min MIN v(v3v3_c3_nolb_5p0ms) from=3m to=15.5m
+meas tran c3_nolb_5p0ms_v3v3_end AVG v(v3v3_c3_nolb_5p0ms) from=14m to=15.5m
+meas tran c3_nolb_10ms_v3v3_min MIN v(v3v3_c3_nolb_10ms) from=3m to=15.5m
+meas tran c3_nolb_10ms_v3v3_end AVG v(v3v3_c3_nolb_10ms) from=14m to=15.5m
+meas tran c3_nolb_2ms_130_v3v3_min MIN v(v3v3_c3_nolb_2ms_130) from=3m to=15.5m
+meas tran c3_nolb_2ms_130_v3v3_end AVG v(v3v3_c3_nolb_2ms_130) from=14m to=15.5m
+meas tran c2_left_unshed_v3v3_min MIN v(v3v3_c2_left_unshed) from=3m to=15.5m
+meas tran c2_left_unshed_v3v3_end AVG v(v3v3_c2_left_unshed) from=14m to=15.5m
+meas tran c2_left_320mw_v3v3_min MIN v(v3v3_c2_left_320mw) from=3m to=15.5m
+meas tran c2_left_320mw_v3v3_end AVG v(v3v3_c2_left_320mw) from=14m to=15.5m
+meas tran c2_left_0p5ms_v3v3_min MIN v(v3v3_c2_left_0p5ms) from=3m to=15.5m
+meas tran c2_left_0p5ms_v3v3_end AVG v(v3v3_c2_left_0p5ms) from=14m to=15.5m
+meas tran c2_left_2p0ms_v3v3_min MIN v(v3v3_c2_left_2p0ms) from=3m to=15.5m
+meas tran c2_left_2p0ms_v3v3_end AVG v(v3v3_c2_left_2p0ms) from=14m to=15.5m
+meas tran c2_left_5p0ms_v3v3_min MIN v(v3v3_c2_left_5p0ms) from=3m to=15.5m
+meas tran c2_left_5p0ms_v3v3_end AVG v(v3v3_c2_left_5p0ms) from=14m to=15.5m
+meas tran c2_left_2ms_130_v3v3_min MIN v(v3v3_c2_left_2ms_130) from=3m to=15.5m
+meas tran c2_left_2ms_130_v3v3_end AVG v(v3v3_c2_left_2ms_130) from=14m to=15.5m
+quit
+.endc
+.end

@@ -1,0 +1,29 @@
+* ZYD HALO IC01-R1-C Self-Contained Portable SPICE Library (Relative Includes Only)
+.include halo_ic01_r1_ext.lib
+
+* DIAGNOSTIC CANDIDATE ONLY (NOT APPLIED TO FROZEN R6-R3 POWER NETLIST):
+* Faster loop acquisition (C_filt=1.0nF, C_fb=1.0nF vs baseline 4.7nF) to quantify 12-Ohm peak & recovery slew trade-off
+.subckt HALO_BRANCH_NTS4101_FAST_DIAG vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.215 VOS=0.0 VOS_CMP=0.0
+R_shunt vbat_sw csa_in {RSENSE}
+X_csa   vbat_sw csa_in csa_out vbat_sw gnd SGM8199A2_R6R1 PARAMS: VOS={VOS}
+R_csa   csa_out err_inp 47k
+C_filt  err_inp gnd     1.0n
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm 1.0n
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1
+R_g     op_out  gate_lim 4.7k
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_BAT54WS_R6
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_MMDT3906_R6
+Q_hp2   err_inp  hp_b2  csa_in Q_MMDT3906_R6
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+X_diode drain vbus gnd FAST_IDEAL_DIODE_NTS4101 PARAMS: VOS_CMP={VOS_CMP}
+.model D_BAT54WS_R6 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_MMDT3906_R6 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_NTS4101_FAST_DIAG

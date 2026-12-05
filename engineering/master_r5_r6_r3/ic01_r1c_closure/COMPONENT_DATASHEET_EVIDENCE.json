@@ -1,0 +1,214 @@
+{
+  "schema": "zyd_halo_component_datasheet_evidence_ic01_r1c_v1",
+  "task_id": "IC01-R1-C-00",
+  "verification_policy": "ZERO guessed pinouts \u2014 every IC, connector, MOSFET, diode, and MEMS mic verified against official manufacturer datasheets / mechanical drawings before KiCad symbol/footprint authoring.",
+  "components": [
+    {
+      "refdes": "U1",
+      "mpn": "ESP32-S3FH4R2",
+      "manufacturer": "Espressif Systems",
+      "package": "QFN-56 (7.00x7.00x0.90mm, 0.40mm pitch + 3.40x3.40mm Pad 57 GND EPAD)",
+      "datasheet_doc": "ESP32-S3 Series Datasheet (Pin Layout Table 2-2 & Strapping Pins Section 2.6)",
+      "datasheet_url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf",
+      "verified_key_pins": "1=LNA_IN, 2/3=VDD3P3, 4=CHIP_PU(EN_RST), 5..12=GPIO4..11(ADC1_CH3..7,I2C0), 13..15=GPIO12..14, 16=XTAL_32K_P(GPIO15), 17=XTAL_32K_N(GPIO16), 18/19=GPIO17/18(I2C1), 20=VDD3P3_RTC, 21/22=GPIO19/20(USB D-/D+), 23=GPIO21(IMU_INT1), 26=VDD_SPI(1uF->GND), 27=GPIO0(BOOT0 10k PU + TP), 28..35=GPIO35..42, 36=MTMS/GPIO42, 37=U0TXD(GPIO43 TP), 38=U0RXD(GPIO44 TP), 39/40=GPIO1/2(ADC1_CH0/1), 41=GPIO3(NC\u2014strapping pin cleared!), 42..44=VDD3P3_CPU/GND, 53=XTAL_N, 54=XTAL_P, 55/56=VDDA, 57=GND EPAD",
+      "mandatory_peripherals_instantiated": [
+        "R_EN_PU 10k + C_EN_RST 1uF",
+        "R_BOOT0_PU 10k + TP_BOOT0",
+        "TP_EN_RST, TP_U0TX, TP_U0RX",
+        "C_VDDSPI 1uF",
+        "Y1 7D040000E01 + C_X1/C_X2 10pF C0G"
+      ]
+    },
+    {
+      "refdes": "U2",
+      "mpn": "TCA6408ARSVR",
+      "manufacturer": "Texas Instruments",
+      "package": "UQFN-16 RSV (1.80x2.60x0.55mm, 0.40mm pitch)",
+      "datasheet_doc": "TI SCPS217 (TCA6408A Low-Voltage 8-Bit I2C and SMBus I/O Expander)",
+      "datasheet_url": "https://www.ti.com/lit/ds/symlink/tca6408a.pdf",
+      "verified_key_pins": "1=RESET# (10k PU), 2=P0(DET_R_REM), 3=P1(DET_L_REM), 4=P2(PRIVACY_LED_SENSE 100k PD), 5=P3(OPT_DET 100k PU), 6=GND, 7=P4(VSYS_OPT_EN 100k PD), 8=P5(WET_EN_L), 9=P6(VBUS_DET 100k/150k), 10=P7(NC), 11=INT# (10k PU), 12=SCL, 13=SDA, 14=VCCP(3V3), 15=VCCI(3V3), 16=ADDR(GND -> 0x20)",
+      "critical_correction": "Corrected 02_FW draft note that misquoted Pin 14 as RESET#; per TI SCPS217 RSV UQFN-16 table, Pin 1=RESET#, Pin 14=VCCP, Pin 15=VCCI, Pin 16=ADDR."
+    },
+    {
+      "refdes": "U3",
+      "mpn": "BMI270",
+      "manufacturer": "Bosch Sensortec",
+      "package": "LGA-14 (2.50x3.00x0.83mm, 0.50mm pitch, 3-4-3-4 pad layout)",
+      "datasheet_doc": "Bosch Sensortec BST-BMI270-DS000",
+      "datasheet_url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi270-ds000.pdf",
+      "verified_key_pins": "1=SDO(GND -> I2C 0x68), 2=ASDx(NC), 3=ASCx(NC), 4=INT1(IMU_INT1 -> U1 GPIO21), 5=VDDIO(3V3), 6=GNDIO(GND), 7=GND, 8=VDD(3V3), 9=INT2(NC), 10=OCSB(NC), 11=OSDO(NC), 12=CSB(3V3 -> I2C mode), 13=SCX(I2C_SCL), 14=SDX(I2C_SDA)"
+    },
+    {
+      "refdes": "U6, U21",
+      "mpn": "BQ27427YZFR",
+      "manufacturer": "Texas Instruments",
+      "package": "DSBGA-9 YZF (1.62x1.58x0.625mm, 0.50mm pitch, 0.215mm NSMD pad per TI SNVA009)",
+      "datasheet_doc": "TI SLUSEA5 (BQ27427) + TI SNVA009 (DSBGA PCB Design)",
+      "datasheet_url": "https://www.ti.com/lit/ds/symlink/bq27427.pdf",
+      "verified_key_pins": "A1=GPOUT(10k PU), A2=SDA, A3=SCL, B1=BIN(10k PD -> battery present), B2=VSS(GND, diagonal tie to C1), B3=VDD(0.47uF -> GND), C1=VSS(GND), C2=SRX/VSYS, C3=BAT(VSYS + 1uF -> GND)",
+      "process_impact": "Shrinking pad 0.250->0.215mm NSMD yields 0.285mm gap (>3.5mil JLC 6L TH) and eliminates 15/267 historical false MFG_BLOCKED items at \u00a50!"
+    },
+    {
+      "refdes": "U7, U8, U22, U23",
+      "mpn": "BQ25170DSGR",
+      "manufacturer": "Texas Instruments",
+      "package": "WSON-8 DSG (2.00x2.00x0.80mm + Pad 9 GND EPAD)",
+      "datasheet_doc": "TI SLUSDU0 (BQ25170 800-mA Linear Battery Charger, Table 7-1 VSET & K_ISET=300)",
+      "datasheet_url": "https://www.ti.com/lit/ds/symlink/bq25170.pdf",
+      "verified_key_pins": "1=IN(VBUS_5V), 2=ISET(15k=20mA RB/LB, 19.1k=15.7mA RR/LR), 3=TS(NTC_*), 4=STAT(NC on A0 \u2014 D09 disclosed), 5=CE#(GND/NC), 6=GND, 7=VSET(27k=4.20V RB/LB, 24k=4.35V RR/LR), 8=OUT(VBAT_SW_*), 9=GND EPAD"
+    },
+    {
+      "refdes": "U9, U10, U24, U25",
+      "mpn": "BQ29700DSER / BQ29703DSER",
+      "manufacturer": "Texas Instruments",
+      "package": "WSON-6 DSE (1.50x1.50x0.75mm, 0.50mm pitch)",
+      "datasheet_doc": "TI SLUSBU9 (BQ2970x Cost-Effective Voltage and Current Protection IC)",
+      "datasheet_url": "https://www.ti.com/lit/ds/symlink/bq2970.pdf",
+      "verified_key_pins": "1=NC, 2=COUT(G_CHG_*), 3=DOUT(G_DSG_*), 4=VSS(BAT_*_N \u2014 CLOSED SNAP1-HW-02B!), 5=BAT(330R+100nF to VBAT_SW_* / BAT_*_N), 6=V-(2.2k -> GND \u2014 CLOSED SNAP1-HW-02B!)"
+    },
+    {
+      "refdes": "Q1, Q2, Q5, Q6",
+      "mpn": "CSD85301Q2",
+      "manufacturer": "Texas Instruments",
+      "package": "WSON-6 SON (2.00x2.00x0.55mm, 0.65mm pitch)",
+      "datasheet_doc": "TI SLPS489 (CSD85301Q2 20-V Dual Common-Drain N-Channel NexFET)",
+      "datasheet_url": "https://www.ti.com/lit/ds/symlink/csd85301q2.pdf",
+      "verified_key_pins": "1=S1(GND), 2=G1(G_CHG_*), 3=D2(PROT_MID_*), 4=D1(PROT_MID_*), 5=G2(G_DSG_*), 6=S2(BAT_*_N)",
+      "scm_fix": "Replaces globally out-of-stock 4-PicoSTAR CSD85302L (SCM-P0-03); 0.55mm height cleanly fits F.Cu <=1.05mm."
+    },
+    {
+      "refdes": "U4",
+      "mpn": "TPS62A01DRLR",
+      "manufacturer": "Texas Instruments",
+      "package": "SOT-563 DRL (1.60x1.60x0.60mm)",
+      "datasheet_doc": "TI SLVSGA7 (TPS62A01 1-A Synchronous Buck Converter, V_FB=0.60V)",
+      "datasheet_url": "https://www.ti.com/lit/ds/symlink/tps62a01.pdf",
+      "verified_key_pins": "1=GND, 2=SW, 3=VIN(VSYS), 4=EN(VSYS), 5=FB(453k/100k 1% -> 3.318V), 6=PG(NC)"
+    },
+    {
+      "refdes": "U5",
+      "mpn": "LP5907SNX-1.8/NOPB",
+      "manufacturer": "Texas Instruments",
+      "package": "X2SON-4 DQN (1.00x1.00x0.40mm)",
+      "datasheet_doc": "TI SNVS798 (LP5907 250-mA Ultra-Low-Noise LDO)",
+      "datasheet_url": "https://www.ti.com/lit/ds/symlink/lp5907.pdf",
+      "verified_key_pins": "1=OUT(1V8), 2=GND, 3=EN(3V3), 4=IN(3V3) \u2014 FIXED legacy Pin 1/4 swap!"
+    },
+    {
+      "refdes": "U11, U20",
+      "mpn": "MAX98357AETE+T",
+      "manufacturer": "Analog Devices",
+      "package": "TQFN-16 (3.00x3.00x0.80mm + 1.65x1.65mm Pad 17 GND EPAD)",
+      "datasheet_doc": "ADI MAX98357A/B Datasheet (Table 1 SD_MODE Channel Selection)",
+      "datasheet_url": "https://www.analog.com/media/en/technical-documentation/data-sheets/max98357a-max98357b.pdf",
+      "verified_key_pins": "1=DIN, 2=GAIN_SLOT(GND), 3=GND, 4=SD_MODE(R=270k->VSYS [0.87..1.18V Right], L=100k->VSYS [1.60..2.18V Left]), 7/8=VDD(VSYS \u2014 FIXED legacy Pin 8 VDD-to-GND short!), 9=OUTP, 10=OUTN, 11/15/17=GND, 14=LRCLK, 16=BCLK"
+    },
+    {
+      "refdes": "U13, U16, U29, U32",
+      "mpn": "SGM8199A2XC6G/TR",
+      "manufacturer": "SG Micro",
+      "package": "SC70-6 / SOT-363 (2.00x1.25x1.00mm)",
+      "datasheet_doc": "SG Micro SGM8199A1/A2/A3 Datasheet",
+      "verified_key_pins": "1=REF(GND), 2=GND, 3=VCC(VBAT_SW_*), 4=IN+(VBAT_SW_*), 5=IN-(CSA_IN_* \u2014 FIXED legacy shorted IN+/IN-!), 6=OUT(CSA_*)"
+    },
+    {
+      "refdes": "U14, U17, U30, U33",
+      "mpn": "TLV9041IDCKR",
+      "manufacturer": "Texas Instruments",
+      "package": "SC70-5 DCK (2.00x1.25x1.00mm)",
+      "datasheet_doc": "TI SBOS836 (TLV904x RRIO Op-Amp)",
+      "verified_key_pins": "1=OUT, 2=IN-, 3=V-(GND), 4=IN+, 5=V+(VBAT_SW_*)"
+    },
+    {
+      "refdes": "U15, U18, U31, U34",
+      "mpn": "MCP6566T-E/LT",
+      "manufacturer": "Microchip Technology",
+      "package": "SC70-5 LT (2.00x1.25x1.00mm)",
+      "datasheet_doc": "Microchip DS22143 (MCP6566 Open-Drain 47ns Comparator)",
+      "verified_key_pins": "1=VOUT(CMP_OUT_*), 2=VSS(GND), 3=VIN+(CMP_INP_*), 4=VIN-(CMP_INM_*), 5=VDD(VCC_CMP_*)"
+    },
+    {
+      "refdes": "U27, U36",
+      "mpn": "TLV7031DCKR",
+      "manufacturer": "Texas Instruments",
+      "package": "SC70-5 DCK (2.00x1.25x1.00mm)",
+      "datasheet_doc": "TI SLVSE13 (TLV7031 Push-Pull Nanopower Comparator)",
+      "verified_key_pins": "1=OUT(WET_EN_L/R), 2=GND, 3=IN+(WET_PAD_L/R), 4=IN-(VTH_1V65), 5=VCC(3V3 on PCB2 / VSYS on PCB3)"
+    },
+    {
+      "refdes": "U28, U37",
+      "mpn": "TPS22919DCKR",
+      "manufacturer": "Texas Instruments",
+      "package": "SC70-6 DCK (2.00x1.25x1.00mm)",
+      "datasheet_doc": "TI SLVSEN5 (TPS22919 5.5-V 1.5-A Load Switch w/ QOD)",
+      "verified_key_pins": "1=VIN(VBUS_5V), 2=GND, 3=ON(WET_EN_L/R), 4=NC, 5=QOD(V5_POGO_L/R), 6=VOUT(V5_POGO_L/R)"
+    },
+    {
+      "refdes": "U35",
+      "mpn": "TUSB320LAIRWBR",
+      "manufacturer": "Texas Instruments",
+      "package": "X2QFN-12 RWB0012A (1.60x1.60x0.40mm, 0.40mm pitch)",
+      "datasheet_doc": "TI SLLSER1 (TUSB320LAI USB Type-C CC Logic)",
+      "verified_key_pins": "1=CC1, 2=CC2, 3=PORT(GND -> UFP), 4=VBUS_DET(via mandatory 909k to VBUS_5V), 6=GND, 11=EN_N(GND -> enabled), 12=VDD(VSYS + 100nF)"
+    },
+    {
+      "refdes": "D1, D2",
+      "mpn": "USBLC6-2SC6",
+      "manufacturer": "STMicroelectronics",
+      "package": "SOT-23-6L (2.90x1.60x1.10mm)",
+      "datasheet_doc": "ST DS4414 (USBLC6-2 ESD Protection)",
+      "verified_key_pins": "1/6=IO1, 2=GND, 3/4=IO2, 5=VBUS \u2014 FIXED legacy D2 Pin 4 VBUS-to-USB_DM short!"
+    },
+    {
+      "refdes": "D3_DET, D3_WET",
+      "mpn": "TPD1E10B06DPYR",
+      "manufacturer": "Texas Instruments",
+      "package": "X1SON-2 / 0402 DPY (1.00x0.60x0.50mm)",
+      "datasheet_doc": "TI SLVSB09 (TPD1E10B06 +/-30kV Bidirectional ESD Diode)",
+      "verified_key_pins": "1=Protected Signal (DET_R_REM / WET_PAD_R), 2=GND \u2014 closes FW02-R1-M08 PCB3 ESD gap!"
+    },
+    {
+      "refdes": "D_WET_L/R, D_PD_*, D_BEN_* (10x)",
+      "mpn": "RB521CM-30T2R",
+      "manufacturer": "ROHM Semiconductor",
+      "package": "VMN2M / SOD-923 (1.00x0.60x0.40mm)",
+      "datasheet_doc": "ROHM RB521CM-30T2R Datasheet (VMN2M Marking & Terminal Assignment)",
+      "verified_key_pins": "Pin 1 = Cathode (K, cathode band on silk/fab), Pin 2 = Anode (A) \u2014 FIXED 180-deg reversed footprint polarity across all 10 diodes (FW02-R1-M02)!"
+    },
+    {
+      "refdes": "MK1, MK2",
+      "mpn": "DMM-4026-B-I2S-R",
+      "manufacturer": "PUI Audio",
+      "package": "LGA-7 Bottom-Port (4.00x3.00x1.00mm, acoustic port x=-0.75mm + concentric GND seal ring)",
+      "datasheet_doc": "PUI Audio DMM-4026-B-I2S-R Datasheet (Active DigiKey thousands in stock)",
+      "datasheet_url": "https://www.puiaudio.com/media/SpecSheet/DMM-4026-B-I2S-R.pdf",
+      "verified_key_pins": "1=L/R(3V3 Right on MK1, GND Left on MK2), 2=GND(seal ring), 3=WS(I2S_LRCLK), 4=SCK(I2S_BCLK), 5=SD(I2S_DIN), 6=GND, 7=VDD(3V3)",
+      "rejected_scm_candidate": "REJECTED SCM CAND-01 MSM261S4030H0R: official datasheet proves MSM261S4030H0R is TOP-PORT (8-pin) and 1.25mm tall (>1.05mm F.Cu cap AND sealed shut over our bottom-port 0.90mm NPTH!). Also rejected EOL ICS-43434 / INMP441 / Same Sky CMM-3526D."
+    },
+    {
+      "refdes": "J_USB",
+      "mpn": "USB4505-03-0-A",
+      "manufacturer": "GCT (Global Connector Technology)",
+      "package": "16P Mid-Mount USB-C 2.0 (8.94x6.50x3.16mm, 1.00mm offset on 0.80mm PCB, 9.24mm U-slot, 4x Plated TH Shell Stakes S1..S4)",
+      "datasheet_doc": "GCT USB4505-03-0-A Mechanical & PCB Layout Drawing",
+      "datasheet_url": "https://gct.co/connector/usb4505",
+      "verified_key_pins": "1/12/14/16=GND, 2/11/13/15=VBUS_5V, 3=CC1, 4/9=USB_DP, 5/8=USB_DM, 6/7=SBU(NC), 10=CC2, S1..S4=GND Plated TH Stakes"
+    },
+    {
+      "refdes": "J_FPC_R1, J_FPC_R2, J_FPC_L1",
+      "mpn": "FH35C-25S-0.3SHW(50)",
+      "manufacturer": "Hirose Electric",
+      "package": "25P 0.30mm Back-Flip ZIF (Staggered dual-row 0.60mm same-row pitch, 0.30mm pad / 0.30mm gap, H=0.90mm)",
+      "datasheet_doc": "Hirose FH35C Series Catalog (Recommended PCB Land Pattern)",
+      "process_impact": "Eliminates synthetic 4-sided QFN placeholder and removes 44/267 historical false MFG_BLOCKED items on ordinary 6L TH!"
+    },
+    {
+      "refdes": "J_TAIL_1, J_TAIL_3",
+      "mpn": "DF40C-10DP-0.4V(51) / DF40C-10DS-0.4V(51)",
+      "manufacturer": "Hirose Electric",
+      "package": "2x5 Dual-Row 0.40mm B2B (0.22x0.70mm pads, 0.18mm gap, 1.50mm mated height)",
+      "datasheet_doc": "Hirose DF40 Series Catalog",
+      "verified_key_pins": "1=VBUS_5V, 2=VSYS, 3=GND, 4=USB_DP, 5=USB_DM, 6=VBAT_SW_RR, 7=NTC_RR, 8=DET_R_REM, 9=WET_INT, 10=BAT_RR_N (CLOSED SNAP1-HW-01!)"
+    }
+  ]
+}

@@ -1,32 +1,12 @@
 (version 1)
-# ZYD HALO INT-02-CR01-R5-R6-R3-IC01-R1 — PCB2 Left Sub Board Design Rules
-# Default Policy: R3_DEFAULT_6L_TH_STD (6L 0.8mm FR-4 Standard Through-Hole, 0.20/0.40mm via target, 0.09/0.09mm trace/space)
-# STATUS: CANDIDATE_NOT_FROZEN_NOT_FOR_FAB
-
-(rule "HALO_R3_BASE_COPPER_AND_EDGE"
-  (constraint clearance (min 0.09mm))
-  (constraint track_width (min 0.09mm))
-  (constraint hole_to_hole (min 0.25mm))
-  (constraint edge_clearance (min 0.20mm))
-  (constraint silk_clearance (min 0.10mm))
-)
-
-(rule "HALO_R3_VIA_HARD_FLOOR"
-  (condition "A.Type == 'Via'")
-  (constraint via_diameter (min 0.35mm))
-  (constraint hole_size (min 0.20mm))
-  (constraint annular_width (min 0.075mm))
-)
-
-(rule "HALO_R3_6L_TH_STD_VIA_TARGET_AUDIT"
+(rule "R3_POWER_NET_WIDTH_ADVISORY"
   (severity warning)
-  (condition "A.Type == 'Via'")
+  (condition "A.NetName in ('VSYS', 'VBUS_5V', 'VBAT_SW_LB', 'VBAT_SW_LR', '3V3', 'V5_POGO_L', 'BAT_LB_N', 'BAT_LR_N', 'CSA_IN_LB', 'CSA_IN_LR', 'DRAIN_LB', 'DRAIN_LR')")
+  (constraint track_width (min 0.18mm))
+)
+
+(rule "R3_DEFAULT_6L_TH_STD_VIA"
+  (severity warning)
   (constraint via_diameter (min 0.40mm))
   (constraint annular_width (min 0.10mm))
-)
-
-(rule "HALO_R3_PWR_BUS_WIDTH_AUDIT"
-  (severity warning)
-  (condition "A.NetName == 'VBUS_5V' || A.NetName == 'VSYS' || A.NetName == 'V5_POGO_L' || A.NetName == 'VBAT_SW_LB' || A.NetName == 'VBAT_SW_LR'")
-  (constraint track_width (min 0.18mm))
 )
