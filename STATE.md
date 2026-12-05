@@ -138,3 +138,11 @@ CR01-R5-R4-LOCAL哈希由本次结果ZIP计算；CR01-R5-R4哈希沿用已校验
 - QA V311-TRUST-01/V311-CLI-02实证，M09仍FAIL；FW M01-M10、ME RWK-01..04、SCM P0-01..04及P1待00集中ECO。A0 43.376g/A1 48.494g含裕量估算，普通通孔选择性装配2971.42元候选，RFQ0/5。原始四ZIP CRC及哈希本次复核、二进制未上传。历史独立测试记录不冒充本次复跑。
 - 负责人确认D08-B分工况验证但未批准阈值、PACK142优先/149备选、通孔优先/必要POFV、D09优化目标及仅缺陷回归。见 research/INT-02/CR01-R5-R6-R3/IC01-R1-B/OWNER_DECISIONS.md。
 - 下一步IC01-R1-C 00/06双窗口（执行尚待本地确认），其他等待，03暂停；见 research/INT-02/CR01-R5-R6-R3/IC01-R1-B/IC01_R1_C_TASK_PLAN.md。AR40%、A0 75%、2/11=18.2%、82/100及38门禁6/29/1/1/1不变。NOT FROZEN / NOT FOR FAB，不启动R2/R4，不合并PR、不采购、不投板、不放行INT-03。
+
+
+## 2026-12-05 IC01-R1-C 中央验收与四窗口VERIFY（最新，覆盖此前状态）
+- 00 CONDITIONAL PASS、06 REWORK；固定候选 8e0a2cee97a2b8948fa9090ac93d2801814a4d3d / 31a86f31a53f2a55c82ee5f02b943a0acd9f0c0a，14 PR OPEN。SNAP-1 BLOCKED，FINAL未生成，NOT FROZEN / NOT FOR FAB。
+- 314封装、303走线、17过孔、732未连接、149警告、0规则错误、0 ERC警告为上一窗口原生报告口径；移除673走线及100过孔须QA独立差异及锁铜验证。M09 2.329902V FAIL，T02未关闭，D08-B具体阈值未批准。EDA v3.2.0路径保护遗漏及生产可信根待独立复验。FW目标编译与真实实时性、ME 314封装、SCM 66行BOM及RFQ0/5待签认。
+- AR40%、A0 75%、2/11=18.2%、82/100及38门禁6/29/1/1/1不变。142 A0含裕42.797g；自装2872.23元仅估算，未实测/真实RFQ。既有产品决策和工艺边界继承。
+- 本轮仅管理文本同步，上一窗口ZIP CRC/哈希计数继承；当前原始ZIP不可读取，未上传二进制、未复算SHA256、未原生复跑。详见 research/INT-02/CR01-R5-R6-R3/IC01-R1-C/CENTRAL_REVIEW.md、AGENT_INDEX.json、ARCHIVE_INDEX.json。
+- 下一步01/02/04/05四窗口增量签认，00/03/06暂停，见 research/INT-02/CR01-R5-R6-R3/IC01-R1-C/VERIFY_TASK_PLAN.md；本地执行尚未确认。禁止正式布线、合并PR、冻结、采购、投板及INT-03放行。
