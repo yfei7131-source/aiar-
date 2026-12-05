@@ -28,6 +28,7 @@ from tools.bom_cost_engine import (  # noqa: E402
 )
 from tools.scm02_r3_engine import (  # noqa: E402
     build_ic01_r1b_ab28e60c_catalog,
+    build_ic01_r1c_8e0a2cee_catalog,
     build_ic01_r6r3_catalog,
     build_r3_merged_catalog,
     build_r3_mfg_profiles,
@@ -42,10 +43,12 @@ class TestSCM02R3Delivery(unittest.TestCase):
         cls.r6r2_bom = load_bom_csv(SOURCING_DIR / "data" / "baseline_r6r2_bom_readonly.csv")
         cls.r6r3_bom = load_bom_csv(SOURCING_DIR / "data" / "baseline_r6r3_ic01_284696a2_bom_readonly.csv")
         cls.ab28_bom = load_bom_csv(SOURCING_DIR / "data" / "baseline_r6r3_ic01r1b_ab28e60c_bom_readonly.csv")
+        cls.r1c_bom = load_bom_csv(SOURCING_DIR / "data" / "baseline_r6r3_ic01r1c_8e0a2cee_bom_readonly.csv")
         cls.base_cat = load_json(SOURCING_DIR / "data" / "price_catalog_20261204.json")
         cls.cat = build_r3_merged_catalog(cls.base_cat)
         cls.cat_ic01 = build_ic01_r6r3_catalog(cls.base_cat)
         cls.cat_r1b = build_ic01_r1b_ab28e60c_catalog(cls.base_cat)
+        cls.cat_r1c = build_ic01_r1c_8e0a2cee_catalog(cls.base_cat)
         cls.base_mfg = load_json(SOURCING_DIR / "data" / "mfg_profiles.json")
         cls.r3_mfg = load_json(SOURCING_DIR / "data" / "mfg_profiles_r3.json")
         cls.mfg_merged = build_r3_mfg_profiles(cls.base_mfg, cls.r3_mfg)
@@ -127,13 +130,15 @@ class TestSCM02R3Delivery(unittest.TestCase):
             "含税单价(CNY)", "交期(工作日)", "证据索引", "查询日期",
         }
         self.assertTrue(required_cols.issubset(set(rows[0].keys())))
-        self.assertEqual(len(rows), 44)
+        self.assertEqual(len(rows), 47)
         by_id = {r["候选ID"]: r for r in rows}
         for must_have in (
             "CAND-01", "CAND-06", "CAND-28", "CAND-34", "CAND-35", "CAND-36",
-            "CAND-37", "CAND-38", "CAND-39", "CAND-40", "CAND-41", "CAND-42", "CAND-43", "CAND-44",
+            "CAND-37", "CAND-38", "CAND-39", "CAND-40", "CAND-41", "CAND-42",
+            "CAND-43", "CAND-44", "CAND-45", "CAND-46", "CAND-47",
         ):
             self.assertIn(must_have, by_id)
+        self.assertEqual(by_id["CAND-01"]["审批状态"], "REJECTED_TOP_PORT_1P25MM_DOA")
         self.assertEqual(by_id["CAND-06"]["审批状态"], "REJECTED_P0_ACTIVE_XO_NOT_PASSIVE_XTAL")
         self.assertEqual(by_id["CAND-28"]["审批状态"], "REJECTED_BY_MASTER_284696a2_SPICE_TB6")
         self.assertEqual(by_id["CAND-34"]["MPN"], "7D040000E01")
@@ -141,6 +146,8 @@ class TestSCM02R3Delivery(unittest.TestCase):
         self.assertEqual(by_id["CAND-41"]["MPN"], "DMP2240UW-7")
         self.assertEqual(by_id["CAND-42"]["MPN"], "USB4505-03-0-A")
         self.assertEqual(by_id["CAND-43"]["MPN"], "CSD85301Q2")
+        self.assertEqual(by_id["CAND-45"]["MPN"], "DMM-4026-B-I2S-R")
+        self.assertEqual(by_id["CAND-46"]["MPN"], "TPD1E10B06DPYR")
         for r in rows:
             for col in ("候选ID", "版本", "审批状态", "MPN", "交期(工作日)", "证据索引"):
                 self.assertTrue(str(r[col]).strip(), f"Empty {col} in {r['候选ID']}")
@@ -246,38 +253,44 @@ class TestSCM02R3Delivery(unittest.TestCase):
         )
 
     def test_11_ic01_r1_mandatory_deliverables_completeness_and_honesty(self) -> None:
-        # 1. BOM_RECONCILIATION.csv (updated to 64 lines on unified ab28e60c)
+        # 1. BOM_RECONCILIATION.csv (updated to 66 lines on unified 8e0a2cee)
         with (SOURCING_DIR / "BOM_RECONCILIATION.csv").open("r", encoding="utf-8-sig", newline="") as fh:
             rec_rows = list(csv.DictReader(fh))
-        self.assertEqual(len(rec_rows), 64)
+        self.assertEqual(len(rec_rows), 66)
         rec_map = {r["bom_id"]: r for r in rec_rows}
-        self.assertEqual(rec_map["U5-20"]["reconciliation_verdict"], "PASS_FIXED_IN_AB28E60C")
-        self.assertEqual(rec_map["U5-16"]["reconciliation_verdict"], "P0_MISMATCH_TOP_VS_MIDMOUNT")
-        self.assertEqual(rec_map["U5-05M"]["change_vs_284696a2"], "ADDED_IN_AB28E60C")
-        self.assertEqual(rec_map["U5-19A"]["reconciliation_verdict"], "P0_SYNTHETIC_4SIDED_FH35C_FP")
+        self.assertEqual(rec_map["U5-16"]["reconciliation_verdict"], "PASS_VERIFIED_IN_8E0A2CEE")
+        self.assertEqual(rec_map["U5-19A"]["reconciliation_verdict"], "PASS_VERIFIED_IN_8E0A2CEE")
+        self.assertEqual(rec_map["U5-22B"]["change_vs_ab28e60c"], "ADDED_IN_8E0A2CEE")
+        self.assertEqual(rec_map["U5-05N"]["change_vs_ab28e60c"], "ADDED_IN_8E0A2CEE")
 
-        # 2. FOOTPRINT_VERIFIED.csv (37 rows on ab28e60c)
+        # 2. FOOTPRINT_VERIFIED.csv (40 rows on 8e0a2cee)
         with (SOURCING_DIR / "FOOTPRINT_VERIFIED.csv").open("r", encoding="utf-8-sig", newline="") as fh:
             fp_rows = list(csv.DictReader(fh))
-        self.assertGreaterEqual(len(fp_rows), 37)
+        self.assertGreaterEqual(len(fp_rows), 40)
         fp_mpns = " ".join(r["mpn_verified"] for r in fp_rows)
-        for key_mpn in ("USB4505-03-0-A", "DMP2240UW-7", "NTS4101PT1G", "NST3946DXV6T1G", "FH35C-25S-0.3SHW(50)", "DF40C-10DP-0.4V(51)", "BQ25170DSGR", "LP400718", "MAX98357AETE+T"):
+        for key_mpn in (
+            "USB4505-03-0-A", "DMM-4026-B-I2S-R", "CSD85301Q2", "TPD1E10B06DPYR",
+            "NTS4101PT1G", "NST3946DXV6T1G", "FH35C-25S-0.3SHW(50)", "DF40C-10DP-0.4V(51)",
+            "BQ25170DSGR", "LP400718", "MAX98357AETE+T",
+        ):
             self.assertIn(key_mpn, fp_mpns)
 
-        # 3. QTY1_CASH_COST.csv (anchored to unified 64-line ab28e60c BOM)
+        # 3. QTY1_CASH_COST.csv (anchored to unified 66-line 8e0a2cee BOM)
         with (SOURCING_DIR / "QTY1_CASH_COST.csv").open("r", encoding="utf-8-sig", newline="") as fh:
             cash_rows = {r["bom_id"]: r for r in csv.DictReader(fh)}
-        self.assertEqual(cash_rows["GRAND_TOTAL_PACK142"]["S1_r1b_audited_th_cny"], "3740.41")
-        self.assertEqual(cash_rows["GRAND_TOTAL_PACK142"]["S2B_exec_th_me02_cny"], "2971.42")
-        self.assertEqual(cash_rows["GRAND_TOTAL_PACK149"]["S2B_exec_th_me02_cny"], "3046.42")
-        self.assertEqual(cash_rows["GRAND_TOTAL_PACK142"]["S2C_th_lab_self_cny"], "2813.72")
-        self.assertEqual(cash_rows["GRAND_TOTAL_PACK142"]["S2E_min_pofv_lab_cny"], "2873.72")
-        self.assertEqual(cash_rows["FORMAL_RFQ_QUOTE_PCT"]["S2B_exec_th_me02_cny"], "0.0%")
+        self.assertEqual(cash_rows["GRAND_TOTAL_PACK142"]["S1_r1c_audited_th_cny"], "4083.92")
+        self.assertEqual(cash_rows["GRAND_TOTAL_PACK142"]["S2B_exec_th_me02_cny"], "3115.90")
+        self.assertEqual(cash_rows["GRAND_TOTAL_PACK149"]["S2B_exec_th_me02_cny"], "3190.90")
+        self.assertEqual(cash_rows["GRAND_TOTAL_PACK142"]["S2C_th_lab_self_cny"], "2958.20")
+        self.assertEqual(cash_rows["GRAND_TOTAL_PACK149"]["S2C_th_lab_self_cny"], "3033.20")
+        self.assertEqual(cash_rows["GRAND_TOTAL_PACK142"]["S2E_min_pofv_lab_cny"], "3018.20")
+        self.assertEqual(cash_rows["GRAND_TOTAL_PACK149"]["S2E_min_pofv_lab_cny"], "3093.20")
+        self.assertEqual(cash_rows["FORMAL_RFQ_QUOTE_PCT"]["S2C_th_lab_self_cny"], "0.0%")
 
         # 4. RFQ_STATUS.json
         rfq = load_json(SOURCING_DIR / "RFQ_STATUS.json")
-        self.assertEqual(rfq["central_main_anchor"], "463ca538407612e8be88fa1afe76e46fcd3cb837")
-        self.assertEqual(rfq["master_bom_anchor"], "ab28e60cec9fb773c69b2308f06a00530b010cae")
+        self.assertEqual(rfq["central_main_anchor"], "c07bf949cba802f962a12e9d8d50810e81f4612f")
+        self.assertEqual(rfq["master_bom_anchor"], "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d")
         self.assertEqual(rfq["governance_declaration"]["formal_quotes_closed_count"], 0)
         self.assertEqual(rfq["governance_declaration"]["formal_quote_coverage_pct"], 0.0)
         self.assertFalse(rfq["governance_declaration"]["vendor_contacted_by_agent"])
@@ -295,7 +308,7 @@ class TestSCM02R3Delivery(unittest.TestCase):
             self.assertIn(req_cat, cats)
 
     def test_12_ic01_r1b_ab28e60c_signoff_process_matrix_and_battery_packs(self) -> None:
-        # 1. Verify exact ab28e60c BOM SHA-256 & 19 UNDER_REWORK hard-locked lines
+        # 1. Verify exact ab28e60c BOM SHA-256 & 19 UNDER_REWORK hard-locked lines (regression preserved)
         ab28_raw = (SOURCING_DIR / "data" / "baseline_r6r3_ic01r1b_ab28e60c_bom_readonly.csv").read_bytes()
         self.assertEqual(
             hashlib.sha256(ab28_raw).hexdigest(),
@@ -315,17 +328,15 @@ class TestSCM02R3Delivery(unittest.TestCase):
         for sid, sc in self.summary["ic01_r1b_ab28e60c_scenarios"].items():
             self.assertEqual(sc["by_price_type_cny"]["SUPPLIER_QUOTE"], 0.0, f"{sid} fabricated quote!")
 
-        # 3. Verify PCB_PROCESS_DECISION_MATRIX.csv forensic totals (525 / 267 / 0 HDI required)
+        # 3. Verify PCB_PROCESS_DECISION_MATRIX.csv (8e0a2cee 0 HDI required, TH priority, HDI prohibited)
         with (SOURCING_DIR / "PCB_PROCESS_DECISION_MATRIX.csv").open("r", encoding="utf-8-sig", newline="") as fh:
             pm_rows = list(csv.DictReader(fh))
-        forensic = [r for r in pm_rows if r["record_type"] == "BLOCKER_FORENSIC"]
         tiers = {r["record_id"]: r for r in pm_rows if r["record_type"] == "PROCESS_TIER_COMPARE"}
-        self.assertEqual(sum(int(r["ab28_unconnected_count"]) for r in forensic), 525)
-        self.assertEqual(sum(int(r["ab28_mfg_blocked_count"]) for r in forensic), 267)
-        self.assertEqual(sum(int(r["hdi_physically_required_count"]) for r in forensic), 0)
+        for r in pm_rows:
+            self.assertEqual(int(r["hdi_physically_required_count"]), 0)
         self.assertEqual(tiers["TIER-01"]["process_verdict"], "RECOMMENDED_A0_DEFAULT_PRIORITY")
-        self.assertEqual(tiers["TIER-03"]["process_verdict"], "MINIMUM_NECESSARY_CONDITIONAL_UPGRADE")
-        self.assertEqual(tiers["TIER-06"]["process_verdict"], "STRICTLY_PROHIBITED")
+        self.assertEqual(tiers["TIER-03"]["process_verdict"], "CONDITIONAL_BACKUP_ONLY_REQUIRES_OWNER_APPROVAL")
+        self.assertEqual(tiers["TIER-05"]["process_verdict"], "STRICTLY_PROHIBITED_FOR_A0")
 
         # 4. Verify BATTERY_PACK_COMPARISON.csv (PACK-142 vs PACK-149)
         with (SOURCING_DIR / "BATTERY_PACK_COMPARISON.csv").open("r", encoding="utf-8-sig", newline="") as fh:
@@ -335,19 +346,69 @@ class TestSCM02R3Delivery(unittest.TestCase):
         self.assertEqual(bp_map["SYS-142"]["qty1_cell_moq_cash_cny"], "355.0")
         self.assertEqual(bp_map["SYS-149"]["qty1_cell_moq_cash_cny"], "430.0")
 
-        # 5. Verify SCM_SIGNOFF.json & SCM_TEST_RETEST.json
-        so = load_json(SOURCING_DIR / "SCM_SIGNOFF.json")
-        self.assertEqual(so["anchors"]["central_main"], "463ca538407612e8be88fa1afe76e46fcd3cb837")
-        self.assertEqual(so["anchors"]["sole_master_input"], "ab28e60cec9fb773c69b2308f06a00530b010cae")
-        self.assertFalse(so["qty1_cash_cost_summary_ab28e60c_cny"]["cost_gate_claim_permitted"])
-        self.assertEqual(so["governance_redlines"]["rfq_groups_open"], 5)
-        self.assertEqual(so["governance_redlines"]["under_rework_lines_locked_ab28e60c"], 19)
+        # 5. Verify SCM_TEST_RETEST.json intact
         rt = load_json(SOURCING_DIR / "SCM_TEST_RETEST.json")
         self.assertEqual(
             rt["restored_r6r2_input"]["sha256_verified"],
             "9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df",
         )
         self.assertTrue(rt["zero_test_assertion_tampering_on_blocked_tests"])
+
+    def test_13_ic01_r1c_8e0a2cee_66line_bom_vias_and_cash_audit(self) -> None:
+        # 1. Verify exact 8e0a2cee 66-line BOM SHA-256 & 20 UNDER_REWORK hard-locked lines
+        r1c_raw = (SOURCING_DIR / "data" / "baseline_r6r3_ic01r1c_8e0a2cee_bom_readonly.csv").read_bytes()
+        self.assertEqual(
+            hashlib.sha256(r1c_raw).hexdigest(),
+            "668c76393a0b6d8e41cc6ef3df6a306aaea4c930028c5ef3ce3ded43e5d0053d",
+        )
+        po = export_procurement_readiness(self.r1c_bom, self.cat_r1c, strict_po_export=False)
+        self.assertEqual(po["governance_verdict"], "NOT_AUTHORIZED_FOR_FINAL_PO")
+        self.assertEqual(po["summary"]["total_bom_lines"], 66)
+        self.assertEqual(po["summary"]["under_rework_blocked_count"], 20)
+        self.assertIn("U5-05N", po["summary"]["under_rework_ids"])
+        with self.assertRaises(ProcurementGovernanceError):
+            export_procurement_readiness(self.r1c_bom, self.cat_r1c, strict_po_export=True)
+
+        # 2. Verify 8e0a2cee waterfall & 0% formal quotes across all R1C scenarios
+        wf = self.summary["master_8e0a_vs_scm_waterfall"]
+        self.assertAlmostEqual(wf["total_understatement_cny"], wf["waterfall_check_sum_cny"], places=2)
+        r1c_sc = self.summary["ic01_r1c_8e0a2cee_scenarios"]
+        for sid, sc in r1c_sc.items():
+            self.assertEqual(sc["by_price_type_cny"]["SUPPLIER_QUOTE"], 0.0, f"{sid} fabricated quote!")
+        self.assertAlmostEqual(r1c_sc["R1C-S1-AUDITED-TH-DEFAULT"]["totals"]["per_set_cash_cny"], 4083.92, places=2)
+        self.assertAlmostEqual(r1c_sc["R1C-S2B-EXEC-TH-SELECTIVE-ME02"]["totals"]["per_set_cash_cny"], 3115.90, places=2)
+        self.assertAlmostEqual(r1c_sc["R1C-S2C-EXEC-TH-LAB-SELF-ASM"]["totals"]["per_set_cash_cny"], 2958.20, places=2)
+        self.assertAlmostEqual(r1c_sc["R1C-S2E-MIN-POFV-PCB12-LAB"]["totals"]["per_set_cash_cny"], 3018.20, places=2)
+        self.assertTrue(r1c_sc["R1C-S2C-EXEC-TH-LAB-SELF-ASM"]["totals"]["under_3000_cap"])
+        self.assertFalse(r1c_sc["R1C-S2E-MIN-POFV-PCB12-LAB"]["totals"]["under_3000_cap"])
+        self.assertFalse(r1c_sc["R1C-HDI-1STEP-BACKUP"]["totals"]["under_3000_cap"])
+
+        # 3. Verify SCM_SIGNOFF.json IC01-R1-C anchors, 17 vias/11 VIPs/0 008004, & governance flags
+        so = load_json(SOURCING_DIR / "SCM_SIGNOFF.json")
+        self.assertEqual(so["anchors"]["central_main"], "c07bf949cba802f962a12e9d8d50810e81f4612f")
+        self.assertEqual(so["anchors"]["sole_master_input"], "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d")
+        self.assertEqual(so["anchors"]["master_bom_lines"], 66)
+        self.assertEqual(so["pcb_and_smt_audit_8e0a2cee"]["non_compliant_vias_0p35_0p20_count"], 17)
+        self.assertEqual(so["pcb_and_smt_audit_8e0a2cee"]["via_in_pad_count"], 11)
+        self.assertEqual(so["pcb_and_smt_audit_8e0a2cee"]["vip_on_0201_pads_count"], 9)
+        self.assertEqual(so["pcb_and_smt_audit_8e0a2cee"]["hdi_physically_required_count"], 0)
+        self.assertEqual(so["pcb_and_smt_audit_8e0a2cee"]["passives_package_counts"]["008004"], 0)
+        self.assertTrue(so["pcb_and_smt_audit_8e0a2cee"]["008004_ban_verified"])
+        self.assertEqual(so["historical_vs_r1c_independent_cash_reconciliation_cny"]["formal_quote_coverage_pct"], 0.0)
+        self.assertFalse(so["governance_declarations"]["procurement_placed"])
+        self.assertFalse(so["governance_declarations"]["new_pcb_process_or_whitelist_approved_by_scm"])
+
+        # 4. Verify new IC01-R1-C evidence index & cost-down ECO tables exist and are complete
+        with (SOURCING_DIR / "DATASHEET_AND_QUOTE_EVIDENCE_INDEX.csv").open("r", encoding="utf-8-sig", newline="") as fh:
+            ev_rows = list(csv.DictReader(fh))
+        self.assertGreaterEqual(len(ev_rows), 18)
+        ev_mpns = " ".join(r["mpn"] for r in ev_rows)
+        for mpn in ("DMM-4026-B-I2S-R", "CSD85301Q2", "FH35C-25S-0.3SHW(50)", "DF40C-10DP-0.4V(51)", "USB4505-03-0-A", "BQ27427YZFR", "NST3946DXV6T1G", "TPD1E10B06DPYR"):
+            self.assertIn(mpn, ev_mpns)
+
+        with (SOURCING_DIR / "COST_DOWN_ECO_RECOMMENDATIONS.csv").open("r", encoding="utf-8-sig", newline="") as fh:
+            cd_rows = list(csv.DictReader(fh))
+        self.assertGreaterEqual(len(cd_rows), 7)
 
 
 if __name__ == "__main__":
