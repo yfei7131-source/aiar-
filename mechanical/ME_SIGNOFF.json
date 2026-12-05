@@ -1,0 +1,105 @@
+{
+  "schema_version": "ME_SIGNOFF_v2.3_IC01_R1B",
+  "task_id": "IC01-R1-B-04",
+  "window": "04_ME",
+  "branch": "agent/me-02",
+  "pr": 9,
+  "date_utc": "2026-12-05",
+  "signoff_verdict": "REWORK",
+  "signoff_summary": "REWORK REQUIRED ON MASTER ab28e60 BEFORE SNAP-1 FREEZE: 257/263 footprints pass native FreeCAD 1.1.3 B-Rep & geometric checks (including Q_REV_RR/RB/LB/LR NTS4101PT1G, J_TAIL_1, MK1/MK2 gaskets, datum notches 25.5/12.0/3.5, ANT1 keepout, U1/U11/U20 thermal EPADs, Y1 passive XTAL, TH_SKIN_R/L, and widened 9.50x3.60mm shell USB4505 aperture = 0.0000mm3). However, 4 real hardware rework items remain on unmodified ab28e60: (RWK-01) PCB1_Z3 B.Cu C2 & C3 collide with TAIL_FPC_10P_R (0.192 & 0.165 mm3); (RWK-02) PCB3 newly added B.Cu R_VTH_R2 & R_WET_SNS_R collide with real 6.50mm GCT USB4505-03-0-A lower shell (0.0482 mm3 each); (RWK-03) PCB3 USB-C footprint still lacks mandatory 4x TH side shell retention stakes, U-slot is 9.10mm vs GCT 9.24mm (J_TAIL_3 rot=90 frees +0.94mm for left stakes), and BOM/CSV still list top-mount USB4110 & 2.56mm height (real=3.16mm); (RWK-04) PCB2 F.Cu D_SUP_LB body edge margin is 0.225mm (<0.30mm floor). ZERO shell redesign required.",
+  "bound_inputs": {
+    "central_main_commit": "463ca538407612e8be88fa1afe76e46fcd3cb837",
+    "master_00_commit": "ab28e60cec9fb773c69b2308f06a00530b010cae",
+    "scm_02_commit": "c3bc430a0e99db8c7c40cc0c83efb1c58f4ce949",
+    "me_02_prior_commit": "724d08e119ee53629cdeeb7f19beb5e30fc1fca6",
+    "master_ab28e60_pcb_sha256": {
+      "PCB1_Right_Main_r6r3_eco_staging.kicad_pcb": "b0c4ae773d61969a7b4e783093ea043d6a225a4c62825e9fbbcb0c03ee6d9259",
+      "PCB2_Left_Sub_30mm_r6r3_eco_staging.kicad_pcb": "abd913a6181e695b7d7938dcf9a36d05235c32ba2458d633d8b9617139b10952",
+      "PCB3_Right_Tail_USBC_r6r3_eco_staging.kicad_pcb": "97a9f68be843a21fd6cc2364def5f8258d6b7726c2bd0a63ac82b2db5e62fdb7"
+    },
+    "master_ab28e60_total_footprints": 263
+  },
+  "native_verification_metrics": {
+    "freecad_version": "1.1.3",
+    "inherited_t03_checks_not_rerun": 247,
+    "target_assembly_static_brep_pairs_checked": 996,
+    "target_assembly_static_collisions": 0,
+    "unmodified_ab28e60_mechanical_brep_collisions": 2,
+    "unmodified_ab28e60_component_3d_collisions": 2,
+    "unmodified_ab28e60_zone_height_violations": 2,
+    "datum_notch_collisions_25p5_12p0_3p5": 0,
+    "mk1_mk2_acoustic_gasket_violations": 0,
+    "ant1_rf_keepout_violations": 0,
+    "kinematic_fold_0_to_90_deg": "PASS (all 5 poses)",
+    "dual_arm_88_88_fold_clearance_mm": 0.226,
+    "qr_withdrawal_0_to_12mm": "PASS (all 4 poses)",
+    "tolerance_primary_chains_wc_pass": "14/14",
+    "a0_net_mass_g": 40.163,
+    "a0_mass_with_8pct_margin_g": 43.376,
+    "a1_projected_with_8pct_placeholder_g": 48.494,
+    "a0_active_cavity_effective_utilization_pct": 43.0,
+    "a0_active_remaining_free_mm3_non_contiguous": 7372.26
+  },
+  "rework_items_blocking_me_pass": [
+    {
+      "rework_id": "RWK-01",
+      "severity": "P0_HARD_COLLISION",
+      "owner": "00_MASTER",
+      "board": "PCB1",
+      "components": ["C2", "C3"],
+      "evidence": "FreeCAD 1.1.3 B-Rep proves C2 (B.Cu 36.175, 4.475 rot=90) collides 0.1920 mm3 and C3 (B.Cu 34.305, 4.925 rot=0) collides 0.1650 mm3 with TAIL_FPC_10P_R (H=0.90mm > 0.65mm PCB1_Z3 corridor cap).",
+      "verified_fix": "Flip C2 -> F.Cu (37.60, 5.40) rot=0 and C3 -> F.Cu (31.60, 4.50) rot=90 (0 collisions verified across all 132 PCB1 footprints; 0.90mm <= 1.05mm F.Cu cap)."
+    },
+    {
+      "rework_id": "RWK-02",
+      "severity": "P0_HARD_COLLISION",
+      "owner": "00_MASTER",
+      "board": "PCB3",
+      "components": ["R_VTH_R2", "R_WET_SNS_R", "J_USB"],
+      "evidence": "FreeCAD 1.1.3 3D check proves newly added B.Cu R_VTH_R2 (13.465, 2.15) & R_WET_SNS_R (12.425, 2.15) collide 0.0482 mm3 each with the rear lower shield (1.36mm below B.Cu) of 6.50mm-long GCT USB4505-03-0-A.",
+      "verified_fix": "Shift R_WET_SNS_R -> B.Cu (10.20, 1.25) rot=0 and R_VTH_R2 -> B.Cu (11.40, 1.25) rot=0 (+0.65mm clear of J_USB & C_VTH_R; 0.0000mm3 verified)."
+    },
+    {
+      "rework_id": "RWK-03",
+      "severity": "P0_MECHANICAL_MOUNTING_AND_BOM_SYNC",
+      "owner": "00_MASTER",
+      "board": "PCB3",
+      "components": ["J_USB", "J_TAIL_3"],
+      "evidence": "USB_C_MidMount_16P_GCT_USB4505_IPC.kicad_mod still has only 2 rear SMT shield pads (S1/S2) and ZERO 4x TH side shell retention stakes required by official GCT USB4505-03-0-A; PCB3 U-slot is 9.10mm vs GCT 9.24mm; BOM CSV still lists top-mount USB4110-GF-A & placement CSV still lists 2.56mm height (real=3.16mm); J_TAIL_3 at (2.40,3.70) rot=0 extends to x=4.70mm leaving only 0.03mm to 9.24mm slot and zero room for left TH stakes.",
+      "verified_fix": "1) Add 4x TH side shell stakes per GCT USB4505-03-0-A drawing; 2) Widen U-slot to 9.24x4.65mm (x=[4.73,13.97]; inner corner R=0.40mm ME APPROVED for 0.8mm end-mill); 3) Rotate J_TAIL_3 90 deg at B.Cu (2.10, 3.70) to open +0.94mm (x=3.79..4.73) for left TH stakes; 4) Sync BOM U5-16 -> GCT USB4505-03-0-A, CSV J_USB H -> 3.16mm, and NTS4101PT1G H_max -> 1.00mm (0.90 typ)."
+    },
+    {
+      "rework_id": "RWK-04",
+      "severity": "P1_EDGE_MARGIN",
+      "owner": "00_MASTER",
+      "board": "PCB2",
+      "components": ["D_SUP_LB"],
+      "evidence": "D_SUP_LB (BAT54CT_SOT523 at F.Cu 1.585, 1.025 rot=90) has top-edge body margin 0.225mm (<0.30mm hard floor).",
+      "verified_fix": "Nudge D_SUP_LB south to F.Cu (1.585, 1.18) rot=90 (margin improves 0.225 -> 0.380mm >= 0.35mm PASS)."
+    }
+  ],
+  "approved_closed_items_in_ab28e60": [
+    "Q_REV_RR/RB/LB/LR upgraded to active -20V onsemi NTS4101PT1G (0.90 typ / 1.00mm max) and Q_REV_RR moved to PCB1_Z2 F.Cu (18.635, 5.575) -> 0.0000mm3 collision, TOL-03C WC PASS, APPROVED.",
+    "Q_HP_RB (0.55mm) swapped to PCB1_Z3 B.Cu (38.025, 4.795) -> 0.0000mm3 collision (+0.15mm clear of TAIL_FPC_10P_R), APPROVED.",
+    "J_TAIL_1 @ PCB1 B.Cu (29.50, 3.90) -> 0.0000mm3 vs SPK_R (+0.301mm clear) & MK1 clear, APPROVED.",
+    "MK2 @ PCB2 F.Cu (24.50, 2.00) + H_MK1/H_MK2 NPTH ports -> 0/263 gasket violations; shell mic vents aligned Y=-52.15/-40.75mm, APPROVED.",
+    "Datum notches DN_PCB1/2/3_1 aligned to (25.50 / 12.00 / 3.50mm) -> 0/263 collisions, APPROVED.",
+    "U1 (Pad 57 3.40x3.40 EPAD), U11/U20 (Pad 17 1.65x1.65 EPAD), U6/U21 (DSBGA-9), Y1 (passive 7D040000E01 CCW), U15/18/31/34 (MCP6566 SC70-5), TH_SKIN_R/L (0402 NTC) -> 0 mechanical collisions, APPROVED (see THERMAL_STACKUP_DELTA.md for skin NTC board-proxy calibration note).",
+    "PCB2 C5 relocated to F.Cu (1.705, 6.175) -> edge margin 0.425mm >= 0.35mm, APPROVED.",
+    "Right temple USB-C bottom aperture widened to 9.50x3.60mm @ (X=67.82, Y=-90.35) -> 0.0000mm3 vs real 3.16mm GCT USB4505-03-0-A, TOL-10A/10B WC PASS."
+  ],
+  "governance_and_unverified_boundaries": {
+    "structure_frozen": false,
+    "approved_for_fab_or_procurement": false,
+    "d09_lt40g_is_approved_hard_gate": false,
+    "active_mass_hard_gate": "<=50g (A0 analytical +8% = 43.376g PASS; physical weighing NOT_RUN; G13/G16 OPEN)",
+    "physical_tests_status": {
+      "structural_strength_and_drop_g33": "NOT_RUN",
+      "hinge_and_fpc_10k_fatigue_g32": "NOT_RUN",
+      "acoustic_spl_and_mic_snr_g29": "NOT_RUN",
+      "thermal_35c_skin_limit_g26": "NOT_RUN",
+      "physical_weighing_g13_g16": "NOT_RUN",
+      "wearing_comfort_and_clamping_g17": "NOT_RUN"
+    }
+  }
+}

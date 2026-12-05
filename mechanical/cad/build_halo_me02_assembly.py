@@ -28,7 +28,7 @@ import Part
 from FreeCAD import Rotation, Vector
 
 MECH_ROOT = Path(__file__).resolve().parent.parent
-SNAP_PATH = MECH_ROOT / "baseline_snapshot" / "pcb_layout_snapshot_r6r3_master_284696a2.json"
+SNAP_PATH = MECH_ROOT / "baseline_snapshot" / "pcb_layout_snapshot_r6r3_master_ab28e60c.json"
 CAT_PATH = MECH_ROOT / "baseline_snapshot" / "component_package_catalog.json"
 CAD_DIR = MECH_ROOT / "cad"
 SUB_DIR = CAD_DIR / "subassemblies"
@@ -810,21 +810,21 @@ def build_offboard_temple_internals():
 
 
 def build_pcb_substrates():
-    """Build exact 6L 0.80mm PCB1, PCB2, PCB3 substrates aligned 1:1 with MASTER 284696a2 datum notches (19.50/15.00/3.80) & PCB3 USB-C U-slot."""
-    # PCB1: 42.0 x 7.80 x 0.80mm at X=[68.55, 69.35], Y=[-59.00, -17.00], Z=[-3.90, +3.90]; DN_PCB1_1 @ x_pcb=19.50 (Y=-37.10..-35.90)
+    """Build exact 6L/4L 0.80mm PCB1, PCB2, PCB3 substrates aligned 1:1 with MASTER ab28e60 datum notches (25.50/12.00/3.50) & PCB3 USB-C U-slot."""
+    # PCB1: 42.0 x 7.80 x 0.80mm at X=[68.55, 69.35], Y=[-59.00, -17.00], Z=[-3.90, +3.90]; DN_PCB1_1 @ x_pcb=25.50 (Y=-43.10..-41.90)
     pcb1 = Part.makeBox(0.80, 42.00, 7.80, Vector(68.55, -59.00, -3.90))
-    pcb1 = pcb1.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(68.35, -37.10, 3.45)))
+    pcb1 = pcb1.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(68.35, -43.10, 3.45)))
 
-    # PCB2: 30.0 x 7.40 x 0.80mm at X=[-69.20, -68.40], Y=[-47.00, -17.00], Z=[-3.70, +3.70]; DN_PCB2_1 @ x_pcb=15.00 (Y=-32.60..-31.40)
+    # PCB2: 30.0 x 7.40 x 0.80mm at X=[-69.20, -68.40], Y=[-47.00, -17.00], Z=[-3.70, +3.70]; DN_PCB2_1 @ x_pcb=12.00 (Y=-29.60..-28.40)
     pcb2 = Part.makeBox(0.80, 30.00, 7.40, Vector(-69.20, -47.00, -3.70))
-    pcb2 = pcb2.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(-69.40, -32.60, 3.25)))
+    pcb2 = pcb2.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(-69.40, -29.60, 3.25)))
 
-    # PCB3: 17.0 x 7.40 x 0.80mm at X=[67.60, 68.40], Y=[-98.00, -81.00], Z=[-3.70, +3.70]; DN_PCB3_1 @ x_pcb=3.80 (Y=-85.40..-84.20)
+    # PCB3: 17.0 x 7.40 x 0.80mm at X=[67.60, 68.40], Y=[-98.00, -81.00], Z=[-3.70, +3.70]; DN_PCB3_1 @ x_pcb=3.50 (Y=-85.10..-83.90)
     pcb3 = Part.makeBox(0.80, 17.00, 7.40, Vector(67.60, -98.00, -3.70))
-    # Mid-mount USB-C U-slot (284696a2 cut: 9.10x4.65mm x_pcb=[4.80, 13.90]; GCT USB4505 rec 9.24x4.65mm tracked in ME_INTERFACE_v2.2)
+    # Mid-mount USB-C U-slot (ab28e60 cut: 9.10x4.65mm x_pcb=[4.80, 13.90]; GCT USB4505-03-0-A rec 9.24x4.65mm + 4x TH stakes tracked for rework)
     usbc_slot = Part.makeBox(1.2, 9.10, 4.65, Vector(67.40, -94.90, -3.70))
     pcb3 = pcb3.cut(usbc_slot)
-    pcb3 = pcb3.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(67.40, -85.40, 3.25)))
+    pcb3 = pcb3.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(67.40, -85.10, 3.25)))
 
     return {
         "PCB1_Right_Main_6L_0p8mm": pcb1,
@@ -893,16 +893,17 @@ def main():
         Part.export([tmp_obj], str(LIB_DIR / stp_name))
         doc.removeObject(tmp_obj.Name)
 
-    # 3. Place ALL real PCB footprints from active snapshot (228 FPs on 284696a2, prefix-agnostic)!
+    # 3. Place ALL real PCB footprints from active snapshot (263 FPs on ab28e60, prefix-agnostic)!
     pcb_comp_shapes = {"PCB1": [], "PCB2": [], "PCB3": []}
     manifest_rows = []
-    snap_tag = snap.get("baseline_tag", "R6-R3-IC01-284696a2")
+    snap_tag = snap.get("snapshot_tag") or snap.get("baseline_tag") or "R5-R6-R3_IC01_R1_MASTER_ab28e60c"
 
-    # Clean ME-02 IC01-R1 target coordinates for the 3 Z3-displaced parts in 284696a2 (keeping unmodified audit clones too!)
+    # Clean ME-02 IC01-R1-B target coordinates for the 4 colliding parts in ab28e60 (Q_REV_RR is now CLOSED in ab28e60!)
     z3_target_overrides = {
-        ("PCB1", "C2"): (37.60, 5.45, 0.0, "F.Cu"),
-        ("PCB1", "C3"): (31.60, 4.55, 90.0, "F.Cu"),
-        ("PCB1", "Q_REV_RR"): (27.50, 3.90, 0.0, "B.Cu"),  # Representative Z2 B.Cu target (clear of SPK_R & TAIL_FPC)
+        ("PCB1", "C2"): (37.60, 5.40, 0.0, "F.Cu"),
+        ("PCB1", "C3"): (31.60, 4.50, 90.0, "F.Cu"),
+        ("PCB3", "R_WET_SNS_R"): (10.20, 1.25, 0.0, "B.Cu"),
+        ("PCB3", "R_VTH_R2"): (11.40, 1.25, 0.0, "B.Cu"),
     }
 
     for bid in ("PCB1", "PCB2", "PCB3"):
@@ -987,12 +988,15 @@ def main():
                     loc = build_component_local_shape(pkg)
                     reloc = map_pcb_local_to_world(loc, "PCB1", 29.50, 3.90, 0.0, "B.Cu", is_midmount=False)
                     target_dict[f"{safe_name}_ECO_ME01A_TARGET"] = reloc
-                elif (bid, ref) in z3_target_overrides and fp["layer"] == "B.Cu" and fp["x_mm"] > 32.0:
+                elif (bid, ref) in z3_target_overrides and (
+                    (bid == "PCB1" and fp["layer"] == "B.Cu" and fp["x_mm"] > 32.0)
+                    or (bid == "PCB3" and fp["layer"] == "B.Cu" and fp["y_mm"] >= 2.00)
+                ):
                     target_dict[f"{safe_name}_ORIG_CONFLICT"] = w_shp
                     tx, ty, trot, tlay = z3_target_overrides[(bid, ref)]
                     loc = build_component_local_shape(pkg)
                     reloc = map_pcb_local_to_world(loc, bid, tx, ty, trot, tlay, is_midmount=False)
-                    target_dict[f"{safe_name}_ME02_IC01R1_TARGET"] = reloc
+                    target_dict[f"{safe_name}_ME02_IC01R1B_TARGET"] = reloc
                 else:
                     target_dict[safe_name] = w_shp
         if p0201_list:

@@ -24,7 +24,7 @@ from FreeCAD import Vector
 MECH_ROOT = Path(__file__).resolve().parent.parent
 CAD_DIR = MECH_ROOT / "cad"
 REP_DIR = MECH_ROOT / "reports"
-SNAP_PATH = MECH_ROOT / "baseline_snapshot" / "pcb_layout_snapshot_r6r3_master_284696a2.json"
+SNAP_PATH = MECH_ROOT / "baseline_snapshot" / "pcb_layout_snapshot_r6r3_master_ab28e60c.json"
 CAT_PATH = MECH_ROOT / "baseline_snapshot" / "component_package_catalog.json"
 VOL_CACHE_PATH = REP_DIR / "ME02_CAD_VOLUME_GEOMETRY_CACHE.json"
 TRADE_STUDY_PATH = REP_DIR / "ME02_PHASE_A_CAVITY_RELIEF_TRADE_STUDY.json"
@@ -386,9 +386,9 @@ def run_interference_and_kinematics():
         })
 
     report = {
-        "schema_version": "ME02_INTERFERENCE_KINEMATICS_REPORT_v2.2_IC01_R1",
+        "schema_version": "ME02_INTERFERENCE_KINEMATICS_REPORT_v2.3_IC01_R1B",
         "freecad_version": ".".join(FreeCAD.Version()[:3]),
-        "baseline_anchor": "Central 72420069 | MASTER 284696a2 (228 FPs) | WAIT_SNAP-1 & WAIT_FINAL",
+        "baseline_anchor": "Central 463ca538 | MASTER ab28e60c (263 FPs) | SCM c3bc430a | WAIT_SNAP-1",
         "governance": "CANDIDATE / NOT FROZEN / NOT FOR FAB / PHYSICAL_STRENGTH_LIFE_COMFORT_UNVERIFIED",
         "inherited_t03_nominal_checks": {
             "count": 247,
@@ -493,12 +493,12 @@ def run_tolerance_stackup():
             "Proves why M2/ECO-ME-01B fallback is tight (WC=-0.15mm FAIL / RSS=+0.061mm PASS) unless Q3/Q4 height drops <=0.85mm; confirms ECO-ME-01A superiority.",
         ),
         eval_chain(
-            "TOL-03C_284696a2_QREV_DMP2240_Z3",
-            "Unmodified 284696a2 Q_REV_RR (DMP2240UW-7 1.10mm max) in PCB1_Z3 B.Cu vs TAIL_FPC (0.70mm headroom) & SPK_R (1.05mm nom gap)",
-            1.05 - 1.10,
-            [("Shell_Cavity_X", 0.10), ("PCB1_Thick", 0.08), ("DMP2240_SOT323_Tol", 0.05), ("SPK_0712_Thick_RFQ05", 0.12), ("TAIL_FPC_Thick", 0.05)],
+            "TOL-03C_ab28e60_NTS4101P_Z2_FCU",
+            "ab28e60 Q_REV_RR/RB (onsemi NTS4101PT1G Case 419 A_typ=0.90mm / A_max=1.00mm) on PCB1_Z2 F.Cu vs 0.10mm APG (1.07mm nom gap)",
+            1.07 - 0.90,
+            [("NTS4101P_Typ_to_Max_Tol", 0.10), ("PCB1_X_Seat_Tol", 0.05), ("APG_Thick_Tol", 0.02)],
             0.00,
-            "PROVES DMP2240UW-7 (1.10mm) HARD-FAILS in PCB1_Z3 (nom=-0.05mm, WC=-0.45mm vs SPK_R + collides TAIL_FPC); APPROVED ONLY in Z2 (limit 1.50mm) or PCB2 (limit 1.85mm).",
+            "PASSES at 0.90mm typ (+0.17mm nom) and 1.00mm abs max (+0.07mm nom / WC=0.00mm tangent to compressible PET-insulated APG, +0.20mm to shell!). APPROVED at all 4 positions.",
         ),
         eval_chain(
             "TOL-04_RIGHT_AXIAL_92p5",
@@ -554,7 +554,7 @@ def run_tolerance_stackup():
             (9.50 - 8.94) / 2.0,
             [("Shell_Aperture_Y", 0.08), ("PCB3_Datum_Notch_Y", 0.08), ("USB4505_SMT_Placement", 0.05)],
             0.00,
-            "Positive clearance per side (WC=+0.07mm, RSS=+0.157mm); aligned to J_USB Y=-90.35mm & DN_PCB3_1 x=3.80mm.",
+            "Positive clearance per side (WC=+0.07mm, RSS=+0.157mm); aligned to J_USB Y=-90.35mm & ab28e60 DN_PCB3_1 x=3.50mm.",
         ),
         eval_chain(
             "TOL-10B_USB4505_3p16_X_APERTURE",
@@ -582,16 +582,16 @@ def run_tolerance_stackup():
         ),
     ]
 
-    ref_exclusions = {"TOL-01A_BASELINE_MJF", "TOL-03B_ME02_M2_MECH_ONLY_CAVITY", "TOL-03C_284696a2_QREV_DMP2240_Z3"}
+    ref_exclusions = {"TOL-01A_BASELINE_MJF", "TOL-03B_ME02_M2_MECH_ONLY_CAVITY"}
     primary_chains = [c for c in chains if c["chain_id"] not in ref_exclusions]
     summary = {
-        "schema_version": "ME02_TOLERANCE_STACKUP_REPORT_v2.2_IC01_R1",
+        "schema_version": "ME02_TOLERANCE_STACKUP_REPORT_v2.3_IC01_R1B",
         "total_chains_evaluated": len(chains),
         "me02_primary_eco_chains_wc_pass": sum(1 for c in primary_chains if c["wc_verdict"] == "PASS"),
         "me02_primary_eco_chains_total": len(primary_chains),
         "historical_mjf_failure_proven": chains[0]["wc_verdict"] == "FAIL",
         "mech_only_m2_wc_tightness_proven": next(c for c in chains if c["chain_id"] == "TOL-03B_ME02_M2_MECH_ONLY_CAVITY")["wc_verdict"] == "FAIL",
-        "dmp2240_z3_failure_proven": next(c for c in chains if c["chain_id"] == "TOL-03C_284696a2_QREV_DMP2240_Z3")["wc_verdict"] == "FAIL",
+        "nts4101p_z2_fcu_wc_pass": next(c for c in chains if c["chain_id"] == "TOL-03C_ab28e60_NTS4101P_Z2_FCU")["wc_verdict"] == "PASS",
         "chains": chains,
     }
     (REP_DIR / "ME02_TOLERANCE_STACKUP_REPORT.json").write_text(
@@ -679,7 +679,7 @@ def run_mass_and_cog(snap_file: Path):
     a1_proj_net_g = a0_net_g - a0_lenses_g - a0_fillers_g + a1_opt_placeholder_g
 
     report = {
-        "schema_version": "ME02_MASS_COG_BUDGET_REPORT_v2.2_IC01_R1",
+        "schema_version": "ME02_MASS_COG_BUDGET_REPORT_v2.3_IC01_R1B",
         "governance": "CAD_AND_BOM_CALCULATED_NOT_PHYSICALLY_WEIGHED (G13/G16 OPEN; PHYSICAL WEIGHING NOT_RUN; D09 <40g IS UNAPPROVED PROPOSAL ONLY)",
         "mfg_process_basis": "SCM-01 MECH-05 Hybrid (JLC Black SLA 1.15g/cm3 Front Frame + 3201PA-F SLS 1.01g/cm3 Temples)",
         "pack_config": "PACK-149 (LP400718 + GRP220550 + 2x GRP220535)",
@@ -687,7 +687,7 @@ def run_mass_and_cog(snap_file: Path):
             "freecad_brep_computed_structural_pcb_fpc_g": round(brep_mass_total, 3),
             "bom_datasheet_offboard_connectors_g": round(bom_datasheet_mass_total, 3),
             "bom_rfq_unweighed_modules_bat_spk_cam_qr_g": round(bom_rfq_est_mass_total, 3),
-            "pcb_228_components_catalog_g": round(elec_mass, 3),
+            "pcb_263_components_catalog_g": round(elec_mass, 3),
             "solder_adhesive_wires_allowance_g": misc_mass,
             "by_subassembly_g": by_sub,
         },

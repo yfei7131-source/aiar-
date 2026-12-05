@@ -1,11 +1,11 @@
 {
-  "schema_version": "ME02_TOLERANCE_STACKUP_REPORT_v2.2_IC01_R1",
+  "schema_version": "ME02_TOLERANCE_STACKUP_REPORT_v2.3_IC01_R1B",
   "total_chains_evaluated": 16,
-  "me02_primary_eco_chains_wc_pass": 13,
-  "me02_primary_eco_chains_total": 13,
+  "me02_primary_eco_chains_wc_pass": 14,
+  "me02_primary_eco_chains_total": 14,
   "historical_mjf_failure_proven": true,
   "mech_only_m2_wc_tightness_proven": true,
-  "dmp2240_z3_failure_proven": true,
+  "nts4101p_z2_fcu_wc_pass": true,
   "chains": [
     {
       "chain_id": "TOL-01A_BASELINE_MJF",
@@ -159,39 +159,31 @@
       "process_note": "Proves why M2/ECO-ME-01B fallback is tight (WC=-0.15mm FAIL / RSS=+0.061mm PASS) unless Q3/Q4 height drops <=0.85mm; confirms ECO-ME-01A superiority."
     },
     {
-      "chain_id": "TOL-03C_284696a2_QREV_DMP2240_Z3",
-      "description": "Unmodified 284696a2 Q_REV_RR (DMP2240UW-7 1.10mm max) in PCB1_Z3 B.Cu vs TAIL_FPC (0.70mm headroom) & SPK_R (1.05mm nom gap)",
-      "nominal_clearance_mm": -0.05,
-      "wc_half_band_mm": 0.4,
-      "rss_3sigma_half_band_mm": 0.189,
-      "wc_min_clearance_mm": -0.45,
-      "rss_min_clearance_mm": -0.239,
+      "chain_id": "TOL-03C_ab28e60_NTS4101P_Z2_FCU",
+      "description": "ab28e60 Q_REV_RR/RB (onsemi NTS4101PT1G Case 419 A_typ=0.90mm / A_max=1.00mm) on PCB1_Z2 F.Cu vs 0.10mm APG (1.07mm nom gap)",
+      "nominal_clearance_mm": 0.17,
+      "wc_half_band_mm": 0.17,
+      "rss_3sigma_half_band_mm": 0.114,
+      "wc_min_clearance_mm": 0.0,
+      "rss_min_clearance_mm": 0.056,
       "min_required_mm": 0.0,
-      "wc_verdict": "FAIL",
-      "rss_verdict": "FAIL",
+      "wc_verdict": "PASS",
+      "rss_verdict": "PASS",
       "contributors": [
         {
-          "feature": "Shell_Cavity_X",
+          "feature": "NTS4101P_Typ_to_Max_Tol",
           "tol_pm_mm": 0.1
         },
         {
-          "feature": "PCB1_Thick",
-          "tol_pm_mm": 0.08
-        },
-        {
-          "feature": "DMP2240_SOT323_Tol",
+          "feature": "PCB1_X_Seat_Tol",
           "tol_pm_mm": 0.05
         },
         {
-          "feature": "SPK_0712_Thick_RFQ05",
-          "tol_pm_mm": 0.12
-        },
-        {
-          "feature": "TAIL_FPC_Thick",
-          "tol_pm_mm": 0.05
+          "feature": "APG_Thick_Tol",
+          "tol_pm_mm": 0.02
         }
       ],
-      "process_note": "PROVES DMP2240UW-7 (1.10mm) HARD-FAILS in PCB1_Z3 (nom=-0.05mm, WC=-0.45mm vs SPK_R + collides TAIL_FPC); APPROVED ONLY in Z2 (limit 1.50mm) or PCB2 (limit 1.85mm)."
+      "process_note": "PASSES at 0.90mm typ (+0.17mm nom) and 1.00mm abs max (+0.07mm nom / WC=0.00mm tangent to compressible PET-insulated APG, +0.20mm to shell!). APPROVED at all 4 positions."
     },
     {
       "chain_id": "TOL-04_RIGHT_AXIAL_92p5",
@@ -392,7 +384,7 @@
           "tol_pm_mm": 0.05
         }
       ],
-      "process_note": "Positive clearance per side (WC=+0.07mm, RSS=+0.157mm); aligned to J_USB Y=-90.35mm & DN_PCB3_1 x=3.80mm."
+      "process_note": "Positive clearance per side (WC=+0.07mm, RSS=+0.157mm); aligned to J_USB Y=-90.35mm & ab28e60 DN_PCB3_1 x=3.50mm."
     },
     {
       "chain_id": "TOL-10B_USB4505_3p16_X_APERTURE",
