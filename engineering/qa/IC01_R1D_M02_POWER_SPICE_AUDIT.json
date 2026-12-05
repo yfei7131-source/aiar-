@@ -1,0 +1,202 @@
+{
+  "schema": "zyd_halo_ic01_r1d_m02_power_spice_audit_v1",
+  "task_id": "IC01-R1-D-VERIFY-01",
+  "module": "M02",
+  "generated_utc": "2026-12-05T19:56:43Z",
+  "pinned_master_commit": "3d4ce32749dae698642bde1d545bfbd4ad7fc2ce",
+  "ngspice_version": "** ngspice-42 : Circuit level simulation program",
+  "power_signoff_verdict": "REWORK",
+  "governance_preservation": {
+    "orig_m09_status": "FAIL (2.330011 V preserved unmodified)",
+    "t02_status": "OPEN_EVT_PHYSICAL_BENCH (NOT closed by SPICE)",
+    "d08_b_status": "UNAPPROVED_CANDIDATE (3.0 V floor & <=3.5 ms shed latency NOT approved by QA)",
+    "pwl_shed_is_real_fw_evidence": false
+  },
+  "portability_audit": {
+    "files_scanned": 12,
+    "hardcoded_host_path_hits": 0,
+    "sha256_manifest": {
+      "lib/halo_ic01_power_safety_ext.lib": "d2a1fb6bd0f9685a3ddffa2ae1bb3ca17e7dcb22652807e01ee7d4e519bed982",
+      "lib/halo_ic01_r1_ext.lib": "7c1d05fb1de9ab903b9ae32cb053c113618f5d146dc3ba96cbd9f7f3da6a7bb1",
+      "lib/halo_ic01_r1d_portable.lib": "09f74b9921cd560e3117ca8e99c1f1c95ac9bb5ec13380a3bdda138332ed8eab",
+      "lib/halo_real_devices_r6r3.lib": "84450bc6f4617c4e89f9a53a7fa28207132b93fac4b755f0619c3b1264d944aa",
+      "netlists/t01_orig_m09_tb3a_preserved.cir": "fe0a1dae486a9888855933116758cd687dd0cc3e872b7109c08438707e0deb3e",
+      "netlists/t02_all4_single_cell_allowable_recovery.cir": "c79c2d6d07c2a6859b256ab5aca2423486f2790910f489533b3a63bc6315017e",
+      "netlists/t03_parallel_4c_n1_2c_matrix.cir": "9e4820efa258833172c0ca396f32c88be0ff2401c8888f8d1b9ca4e3f345bec0",
+      "netlists/t04_12ohm_rr_peak_rootcause_and_energy.cir": "9e681ad4e74c89f9497bbd13e6f3dc2812ea5eba9a0127a1e6a9c570c3782fdc",
+      "netlists/t05a_lowsoc_3v20_pack149_vs_pack142_esr.cir": "27da749e664be7ebcee6bb1c19fec6465d7cc3fae6e52ecd854a5e248e006909",
+      "netlists/t05b_lowsoc_exit_fw_shed_latency_sweep.cir": "8b5fe27675236bcada59c8ecb1b26f200f7b124f33559e67073b603849a3b0cb",
+      "netlists/t06_wet_cutoff_uvlo_hotswap_portable.cir": "287f566c4dfd21624719157a8c9c9ef1d7f76fc5e7c38e874cd6c8983be0a361",
+      "netlists/t07_hw_fast_shed_4c_3c_2c_1c.cir": "2ab1230ca151d7afbff4554dfbfd824d648223867be0a03fd25704f4be7baf75"
+    }
+  },
+  "delivered_t07_waveform_and_native_repro": {
+    "waveform_rows": 9362,
+    "waveform_cols": 40,
+    "non_finite_values": 0,
+    "measurement_window_caveat": "MASTER measures mins over 3.0..19.5 ms, excluding the 0..3.0 ms cold-start transient (0.849..1.038 V). QA verified both full 0..20 ms and 3.0..19.5 ms windows.",
+    "window_3_to_19p5ms_mins": {
+      "v(v3v3_p142_2c_hw_fw3ms)": 3.066239,
+      "v(v3v3_p142_2c_hw_fw5ms)": 2.97442,
+      "v(v3v3_p142_2c_hw_fw12ms)": 2.35018,
+      "v(v3v3_p142_2c_hw_esr130_5m)": 2.965169,
+      "v(v3v3_p142_2c_swonly_5ms)": 0.108186,
+      "v(v3v3_p142_3c_hw_fw5ms)": 3.106757,
+      "v(v3v3_p149_2c_hw_fw2ms)": 2.735457,
+      "v(v3v3_p149_2c_hw_fw5ms)": 0.146753,
+      "v(v3v3_p142_1c_rb_emerg)": 1.179305,
+      "v(v3v3_p142_1c_steady_100mw)": 3.142393
+    },
+    "full_0_to_20ms_mins": {
+      "v(v3v3_p142_2c_hw_fw3ms)": 0.967304,
+      "v(v3v3_p142_2c_hw_fw5ms)": 0.967304,
+      "v(v3v3_p142_2c_hw_fw12ms)": 0.967304,
+      "v(v3v3_p142_2c_hw_esr130_5m)": 0.950408,
+      "v(v3v3_p142_2c_swonly_5ms)": 0.02994,
+      "v(v3v3_p142_3c_hw_fw5ms)": 1.038435,
+      "v(v3v3_p149_2c_hw_fw2ms)": 0.967304,
+      "v(v3v3_p149_2c_hw_fw5ms)": 0.096426,
+      "v(v3v3_p142_1c_rb_emerg)": 0.848756,
+      "v(v3v3_p142_1c_steady_100mw)": 0.848756
+    },
+    "t07_native_ngspice42_repro": {
+      "cmd": "ngspice -b t07_hw_fast_shed_4c_3c_2c_1c.cir",
+      "returncode": 0,
+      "elapsed_s": 105.663,
+      "meas_count": 48,
+      "failed_meas_count": 0,
+      "key_meas": {
+        "p142_2c_hw_fw3ms_v3v3_min": 3.066239,
+        "p142_2c_hw_fw3ms_v3v3_end": 3.123912,
+        "p142_2c_hw_fw3ms_vbus_min": 3.097115,
+        "p142_2c_hw_fw3ms_sdmode_low": 0.006285072,
+        "p142_2c_hw_fw3ms_fg_drop_max": 0.0007436139,
+        "p142_2c_hw_fw5ms_v3v3_min": 2.97442,
+        "p142_2c_hw_fw5ms_v3v3_end": 3.123912,
+        "p142_2c_hw_fw5ms_vbus_min": 3.004805,
+        "p142_2c_hw_fw5ms_sdmode_low": 0.006285072,
+        "p142_2c_hw_fw5ms_fg_drop_max": 0.000743614,
+        "p142_2c_hw_fw12ms_v3v3_min": 2.35018,
+        "p142_2c_hw_fw12ms_v3v3_end": 2.361229,
+        "p142_2c_hw_fw12ms_vbus_min": 2.379139,
+        "p142_2c_hw_fw12ms_sdmode_low": 0.006285072,
+        "p142_2c_hw_fw12ms_fg_drop_max": 0.0007436139,
+        "p142_2c_hw_esr130_5m_v3v3_min": 2.965169,
+        "p142_2c_hw_esr130_5m_v3v3_end": 3.116003,
+        "p142_2c_hw_esr130_5m_vbus_min": 2.995568,
+        "p142_2c_hw_esr130_5m_sdmode_low": 0.006284277,
+        "p142_2c_hw_esr130_5m_fg_drop_max": 0.0007429658,
+        "p142_2c_swonly_5ms_v3v3_min": 0.1081858,
+        "p142_2c_swonly_5ms_v3v3_end": 0.2594038,
+        "p142_2c_swonly_5ms_vbus_min": 0.1483367,
+        "p142_3c_hw_fw5ms_v3v3_min": 3.106757,
+        "p142_3c_hw_fw5ms_v3v3_end": 3.106772,
+        "p142_3c_hw_fw5ms_vbus_min": 3.140362,
+        "p142_3c_hw_fw5ms_sdmode_low": 3.139955,
+        "p142_3c_hw_fw5ms_fg_drop_max": 0.0006442573,
+        "p149_2c_hw_fw2ms_v3v3_min": 2.735457,
+        "p149_2c_hw_fw2ms_v3v3_end": 3.123893,
+        "p149_2c_hw_fw2ms_vbus_min": 2.769159,
+        "p149_2c_hw_fw2ms_sdmode_low": 0.006254893,
+        "p149_2c_hw_fw2ms_fg_drop_max": 0.00092676,
+        "p149_2c_hw_fw5ms_v3v3_min": 0.1467527,
+        "p149_2c_hw_fw5ms_v3v3_end": 0.25659,
+        "p149_2c_hw_fw5ms_vbus_min": 0.1871613,
+        "p149_2c_hw_fw5ms_sdmode_low": 0.006231453,
+        "p149_2c_hw_fw5ms_fg_drop_max": 0.0009267598,
+        "p142_1c_rb_emerg_v3v3_min": 1.179305,
+        "p142_1c_rb_emerg_v3v3_end": 1.353152,
+        "p142_1c_rb_emerg_vbus_min": 1.196205,
+        "p142_1c_rb_emerg_sdmode_low": 0.006248856,
+        "p142_1c_rb_emerg_fg_drop_max": 0.0006706818,
+        "p142_1c_steady_100mw_v3v3_min": 3.142393,
+        "p142_1c_steady_100mw_v3v3_end": 3.142393,
+        "p142_1c_steady_100mw_vbus_min": 3.152902,
+        "p142_1c_steady_100mw_sdmode_low": 3.149512,
+        "p142_1c_steady_100mw_fg_drop_max": 0.0002588886
+      }
+    },
+    "report_table_contradiction_caught": {
+      "source": "D08B_AND_FAST_SHED_ENGINEERING_REPORT_R1D.md:L30-31",
+      "false_claim": "Claims SDMODE_R_min = 0.0063 V for p142_3c_hw_fw5ms and p142_1c_steady_100mw.",
+      "actual_t07_ngspice_output": {
+        "p142_3c_hw_fw5ms_sdmode_low": 3.139955,
+        "p142_1c_steady_100mw_sdmode_low": 3.149512
+      },
+      "explanation": "Neither 3-cell nor 1-cell steady-100mW tripped U19 or DET_L_REM; SDMODE_R stayed ~3.14-3.15 V HIGH."
+    }
+  },
+  "qa_independent_incremental_ngspice_verification": {
+    "INC01_fw_latency_boundary_on_master_t07_model": {
+      "purpose": "Sweep 3.5 ms (nom & +30% aged ESR) and 4.0 ms on MASTER's T07 model to verify claimed <=3.5 ms threshold & whether HW_SHED_N ever trips.",
+      "meas": {
+        "b3p5_v3v3_min_V": 3.049324,
+        "b3p5_vbus_min_V": 3.079881,
+        "b3p5_hwshed_min_V": 2.991473,
+        "b3p5_esr130_v3v3_min_V": 3.041085,
+        "b4p0_v3v3_min_V": 3.027335
+      },
+      "finding": "At 3.5 ms (nom & +30% ESR) and 4.0 ms, MASTER's model stays >=3.027 V ONLY because SDMODE_R sheds the entire 100 mW audio+optics load while HW_SHED_N NEVER TRIPS (min 2.9915 V) and FW sheds via PWL at exact fixed ms."
+    },
+    "INC02_true_to_pcb_split_load_counterexample": {
+      "purpose": "Model actual PCB1/PCB2 topology: SDMODE_R sheds right speaker (35 mW); left speaker + optics (65 mW) shed ONLY when HW_SHED_N pulls LOW.",
+      "meas": {
+        "split3p0_v3v3_min_V": 2.918154,
+        "split3p0_vbus_min_V": 2.948601,
+        "split3p0_hwshed_min_V": 0.0115718,
+        "split3p0_hwshed_end_V": 0.01261216,
+        "split3p5_v3v3_min_V": 2.887299,
+        "split3p5_v3v3_end_V": 2.993894,
+        "split3p5_hwshed_end_V": 1.854936
+      },
+      "verdict": "FAIL — both 3.0 ms (2.9182 V) and 3.5 ms (2.8873 V) violate the 3.00 V floor, and HW_SHED_N latches LOW at 0.0126 V after 3.0 ms recovery."
+    },
+    "INC03_u19_comparator_threshold_and_hysteresis": {
+      "purpose": "Direct DC/ramp sweep of U19 MCP6566 with PCB1 values (R_SHED_V1=220k, R_SHED_V2=150k, R_SHED_HYS=4.7M, R_SHED_PU=100k->3V3, VREF=1.25V).",
+      "meas": {
+        "t_trip": 0.00314769,
+        "vsys_trip_fall": 2.985231,
+        "t_rel": 0.008307426,
+        "vsys_rel_rise": 3.130743,
+        "opten_when_tripped": 0.2131665,
+        "sdmode_when_tripped": 0.005198951
+      },
+      "verdict": "FAIL — falling trip is 2.9852 V (< 3.00 V, NOT 3.083 V as claimed in MASTER report), rising release is 3.1307 V (145.5 mV hysteresis -> low-SOC latch-up)."
+    },
+    "INC04R_1cell_100mw_vs_120mw_conflict_resolution": {
+      "purpose": "Resolve contradiction between POWER_M09_T02_NATIVE_RESULTS_R1D.json:L39 (<=120 mW) and HARDWARE_INTERFACE.json:L47 / D08B report (<=100 mW) on 1-cell RB (38 mA CC) at nominal and +30% aged ESR.",
+      "returncode": 0,
+      "meas": {
+        "c100_nom_v3v3_min": 3.142617,
+        "c100_nom_v3v3_end": 3.142617,
+        "c100_aged_v3v3_min": 3.134993,
+        "c100_aged_v3v3_end": 3.134993,
+        "c120_nom_v3v3_min": 2.797506,
+        "c120_nom_v3v3_end": 2.829419,
+        "c120_aged_v3v3_min": 2.786148,
+        "c120_aged_v3v3_end": 2.818547
+      },
+      "verdict": "100 mW PASS (3.1426 V nom / 3.1350 V +30% aged ESR); 120 mW FAIL (2.7975 V nom / 2.7861 V +30% aged ESR). Claim of <=120 mW is REFUTED."
+    }
+  },
+  "pack_and_scenario_verdict_summary": {
+    "PACK142_4c_400mW_lowSOC": "PASS_IN_SPICE_CANDIDATE (3.084 V in R1-C T05a; T02 physical SOA still OPEN)",
+    "PACK142_4c_450mW_lowSOC": "FAIL (2.900 V < 3.00 V -> 450 mW NOT supported at 3.20 V)",
+    "PACK142_3c_hw_fw5ms": "PASS_IN_SPICE_CANDIDATE (3.1068 V; U19 never tripped)",
+    "PACK142_2c_hw_fw3ms_master_model": "3.0662 V on MASTER T07 model, BUT FAILS at 2.9182 V on true-to-PCB split-load model (INC-02)",
+    "PACK142_2c_hw_fw3p5ms_master_model": "3.0493 V (nom) / 3.0411 V (+30% ESR) on MASTER T07 model, BUT FAILS at 2.8873 V on true-to-PCB split-load model (INC-02)",
+    "PACK142_2c_hw_fw5ms": "FAIL (2.9744 V nom / 2.9652 V +30% ESR < 3.00 V)",
+    "PACK142_2c_hw_fw12ms": "FAIL (2.3502 V — brownout)",
+    "PACK142_2c_swonly_5ms": "FAIL (0.1082 V — total collapse)",
+    "PACK149_2c_hw_fw2ms_and_5ms": "FAIL (2.7355 V @ 2 ms; 0.1468 V @ 5 ms — PACK-149 incompatible with 2-cell live hot-swap)",
+    "PACK142_1c_rb_emerg_from_400mW": "FAIL (1.1793 V — live collapse from 400 mW)",
+    "PACK142_1c_steady_100mW": "PASS_IN_SPICE_CANDIDATE (3.1426 V nom / 3.1350 V +30% ESR)",
+    "PACK142_1c_steady_120mW": "FAIL (2.7975 V nom / 2.7861 V +30% ESR — refutes POWER_M09_T02_NATIVE_RESULTS_R1D.json:L39)",
+    "ORIG_M09_TB3A_NTS4101": "FAIL_PRESERVED (2.330011 V)"
+  },
+  "open_power_defects": [
+    "R1D-HW-SHED-01",
+    "R1D-PWR-1C-01",
+    "R1D-PWR-GOV-01"
+  ]
+}

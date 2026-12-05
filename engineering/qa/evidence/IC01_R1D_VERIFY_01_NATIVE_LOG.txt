@@ -1,0 +1,62 @@
+# ZYD HALO IC01-R1-D-VERIFY-01 — Consolidated Independent Native Execution Log
+Generated UTC : 2026-12-05T19:56:43Z
+Window        : 01_QA (branch agent/qa-02, start HEAD 9a023b40296d11aea2bec5cca1f818e052622cfb)
+Central Main  : 5598c9f9df619263907b5635363e2d331b556205
+MASTER Pinned : 3d4ce32749dae698642bde1d545bfbd4ad7fc2ce (compared vs R1-C 8e0a2cee97a2b8948fa9090ac93d2801814a4d3d)
+EDA Pinned    : 559e12ecc35332fe2aa43de611537e917a9f1519 (HALO EDA Executor v3.2.1)
+R2 MASTER ZIP : SHA-256 9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df
+
+========================================================================
+[M01] Native KiCad 9.0.9 Hardware Verification (WSL2 Ubuntu)
+========================================================================
+KiCad CLI / pcbnew : 9.0.9 / 9.0.9
+PCB1 DRC: rc=0, errors=0, warnings=96, unconnected=423, parity=0, shorts=0, dangling=0
+PCB1 ERC: rc=0, errors=0, warnings=0 | isolated_copper_islands=0 | unanchored_endpoints=0
+PCB2 DRC: rc=0, errors=0, warnings=88 (incl. 4 restored power track_width), unconnected=313, parity=0
+PCB2 ERC: rc=0, errors=0, warnings=0 | isolated_copper_islands=0 | unanchored_endpoints=0
+PCB3 DRC: rc=0, errors=0, warnings=4, unconnected=60, parity=0, shorts=0, dangling=0
+PCB3 ERC: rc=0, errors=0, warnings=0 | isolated_copper_islands=0 | unanchored_endpoints=0
+Totals (3d4c): footprints=330 (176/138/16), tracks=96 (48/47/1), vias=3 (1/2/0), DRC_err=0, DRC_warn=188, unconnected=796, ERC=0/0
+UUID Copper Diff (8e0a -> 3d4c): tracks 303->96 (-212 removed / +5 added, delta -207; 0 on unchanged nets); vias 17->3 (-14 removed / +0 added; 0 on unchanged nets)
+Surviving 3 Vias (all 0.35/0.20mm, locked=False): PCB1 (30.425, 0.5) CMP_INP_RB [CENTER-IN-SMD-PAD VIP on R_HYS_RB.2]; PCB2 (23.55, 5.8) CSA_IN_LB; PCB2 (23.25, 6.8) CMP_INM_LB
+Pinout Re-verification: HW-PIN-01..03 CLOSED; HW-PIN-04 PCB3 CLOSED (doc OPEN -> HW-DOC-01); HW-PIN-05 CLOSED (charge-blind OCV caveat); HW-DRU-01 CLOSED (doc quote -> HW-DOC-01); Fast-Shed -> R1D-HW-SHED-01 REWORK.
+
+========================================================================
+[M02] Native ngspice-42 Power & Fast-Shed Verification (WSL2 Ubuntu)
+========================================================================
+Simulator         : ** ngspice-42 : Circuit level simulation program
+Portability Audit : 12 files scanned, 0 hardcoded host paths
+T07 Waveform File : 9362 rows x 40 cols, 0 non-finite (startup <3ms dips to 0.849-1.038 V; measured 3..19.5 ms)
+T07 Native Repro  : rc=0, elapsed=105.663s, 48/48 meas, 0 failed
+  p142_2c_hw_fw3ms_v3v3_min     = 3.066239 V | sdmode_low = 0.006285 V
+  p142_2c_hw_fw5ms_v3v3_min     = 2.974420 V (FAIL < 3.00 V) | esr130 = 2.965169 V (FAIL)
+  p142_2c_hw_fw12ms_v3v3_min    = 2.350180 V (FAIL)
+  p142_2c_swonly_5ms_v3v3_min   = 0.108186 V (FAIL)
+  p142_3c_hw_fw5ms_v3v3_min     = 3.106757 V | sdmode_low = 3.139955 V (report falsely claimed 0.0063 V)
+  p149_2c_hw_fw2ms_v3v3_min     = 2.735457 V (FAIL) | fw5ms = 0.146753 V (FAIL)
+  p142_1c_rb_emerg_v3v3_min     = 1.179305 V (FAIL) | steady_100mw = 3.142393 V, sdmode_low = 3.149512 V
+QA INC-01 (MASTER T07 3.5ms/4.0ms sweep): rc=0 | b3p5_v3v3_min=3.0493 V, b3p5_hwshed_min=2.9915 V (U19 NEVER TRIPPED!), b3p5_esr130=3.0411 V, b4p0=3.0273 V
+QA INC-02 (True-to-PCB Split-Load 35mW R-spk + 65mW L-spk+Optics): rc=0 | split3p0_v3v3_min=2.9182 V (FAIL), split3p0_hwshed_end=0.0126 V (LATCHED); split3p5_v3v3_min=2.8873 V (FAIL)
+QA INC-03 (U19 MCP6566 Ramp Sweep): rc=0 | vsys_trip_fall=2.985231 V (< 3.00 V, NOT 3.083 V), vsys_rel_rise=3.130743 V (145.5 mV hysteresis)
+QA INC-04R (1-Cell RB 100mW vs 120mW): rc=0 | 100mW nom=3.142617 V / aged=3.134993 V (PASS); 120mW nom=2.797506 V / aged=2.786148 V (FAIL -> refutes <=120mW claim)
+
+========================================================================
+[M03] Native EDA v3.2.1 (559e12ec) Security Verification (WSL2 + Windows)
+========================================================================
+Delivered Suite 1 (test_patch_engine_v3_admission.py)    : rc=0, 22/22 PASS (81.95s)
+Delivered Suite 2 (test_v320_security_and_entrypoints.py): rc=0, 19/19 PASS (14 sec + 5 tx) (65.028s)
+Delivered Suite 3 (test_v321_path_api_and_boundary.py)   : rc=0, 7/7 PASS (9.565s)
+Delivered Total: 48/48 PASS (POSIX ext4 isolated test environment)
+QA-D-03 (Windows NTFS + WSL2 DrvFs 9p case boundary)     : FAIL (V321-FS-01) — Windows validate_auxiliary_output_path() allowed lowercase baseline_lock.json & Master_Trust_Root.json; WSL2 DrvFs is_formal_protected_path() returned False on all 5 mixed-case samefile formal aliases; freeze-manifest --out /tmp/.../baseline_lock.json returned rc=0
+QA-D-04 (Legacy helper API halo_v2_hybrid_router.py)     : FAIL (V321-API-01) — run_halo_v2_hybrid blocked=True, BUT add_board_aware_inner_planes_and_stitch() directly mutated isolated formal engineering/master_r5_r6_r3 PCB (7bb422ea... -> d798a987..., error=None)
+QA-D-05 (Symlink-parent swap race + Prod fail-closed)    : PASS (symlink-parent swap blocked with NotADirectoryError Errno 20; prod CLI rc=3 PRODUCTION_TRUST_ROOT_UNDEPLOYED -> DEPLOYMENT BLOCKED)
+
+========================================================================
+[M04] Final Independent Rulings
+========================================================================
+Hardware Sign-Off : REWORK  | SNAP-1 Release : BLOCKED
+EDA CODE          : REWORK
+EDA ISOLATED_TEST : CONDITIONAL (48/48 delivered POSIX PASS; 2 QA extended probes FAIL)
+EDA DEPLOYMENT    : BLOCKED (V321-DEPLOY-01)
+EDA QA_ADMISSION  : BLOCKED
+Governance        : 38 gates preserved (6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED); D08-B unapproved; T02 OPEN; zero formal MASTER/EDA edits.
