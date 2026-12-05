@@ -1,0 +1,195 @@
+{
+  "schema_version": "ZYD_HALO_AGENT5_DFM_COST_CONSTRAINTS_v2.3_IC01_R1B",
+  "source_module": "04_ME (ME-02 IC01 Fine Joint Mechanical Assembly, branch agent/me-02)",
+  "target_consumer": "05_SCM (Supply Chain, Cost & Procurement) & 00 (Master Hardware)",
+  "scm01_reference_commit": "0bb61a0365580cce815f883fd13f7c383b189379",
+  "scm02_reference_commit": "c3bc430a0e99db8c7c40cc0c83efb1c58f4ce949",
+  "master00_eco_staging_commit": "ab28e60cec9fb773c69b2308f06a00530b010cae",
+  "governance_status": "CANDIDATE / NOT FROZEN / NO_PROCUREMENT / ZERO_FABRICATED_QUOTES",
+  "a0_zero_tooling_strategy": {
+    "mold_nre_cny": 0.0,
+    "agent5_scm01_alignment": "Synced with origin/agent/scm-01 (0bb61a0) & origin/agent/scm-02 (b3b7db67): REJECTED MECH-06 and MECH-07; ADOPTED MECH-05 (Hybrid JLC Black SLA Front + 3201PA-F SLS Temples w/ local 15mm U1 ream = 120 CNY/2 sets), MECH-03, MECH-08, MECH-09, MECH-10, and MECH-11 (2x4 1.27mm pogo + N52 in 3DP carrier = 50 CNY, zero mold NRE). ME FORMALLY APPROVES SCM-02 default 6L standard through-hole (0.20/0.40mm via, 0.80mm thick) AND SCM-02 U5-29-SPLIT (PCB3 4L 0.80mm ENIG saving ~300-350 CNY with zero mechanical impact).",
+    "bom_height_guard_sync_with_scm02": {
+      "WITHDRAWN_U5_05B_NTS2101PT1G": "CRITICAL SCM-02 (b3b7db67) CORRECTION: NTS2101PT1G is V(BR)DSS=-8.0V (NOT -20V). WITHDRAWN pending 00 transient check; recommend -20V SC70-3 (<=0.95mm in Z2) or -20V DFN1006/DFN1616 (<=0.60mm anywhere, also clearing PCB1_Z3 TAIL_FPC corridor!).",
+      "APPROVED_U5_05A": "MCP6566T-E/LT (SC70-5, 1.00mm) verified in 79af0b68.",
+      "APPROVED_U5_05J_36PART": "CORRECTED per SCM-02 c3bc430: Complementary PNP/NPN onsemi NST3946DXV6T1G (alt MMDT3946V-TP 180-deg; SOT-563, 0.55mm; retracted prior typo NST3906DXV6T1G which is dual-PNP only) — 0 collisions.",
+      "APPROVED_U5_05K_36PART": "ROHM RB521CM-30T2R (DIODE_SOD923_VMN2M, 1.00x0.60x0.40mm) — 0 collisions.",
+      "UPDATED_R6R2_R3_0201": "GRM0335C1E472JE01 / GRM0335C1H101JA01D / RC0201 (<=0.33mm) verified across +24 added 0201s; total 36-part mass delta = +0.0312g.",
+      "L_QR_FPC_8P_MASS_RECONCILIATION": "Bare PI+Cu flex CAD volume = 0.077g; SCM-02 0.25g estimate covers FR4 stiffeners + EMI/adhesive + solder tabs (conservative; already absorbed within +8% margin).",
+      "REJECTED_CAND_23_WARN": "KEMET T520A107 (1.80mm Case A) REJECTED — MUST stay <=1.05mm Case I (T527I107).",
+      "REJECTED_CAND_24_WARN": "DMP2045U-7 & DMP2035U-7 (1.10mm SOT-23) REJECTED — violates Q_REV <=0.95mm (Z2) / <=0.65mm (Z3 under FPC).",
+      "APPROVED_U5_05B_NTS4101PT1G": "onsemi NTS4101PT1G (SC70-3/SOT-323, 0.90mm typ / 1.00mm abs max per Case 419; SCM CAND-36) APPROVED at all 4 ab28e60 placements (PCB1_Z2 F.Cu <=1.05mm & PCB2 B.Cu <=1.85mm). Replaces NRND DMP2160UW-7.",
+      "APPROVED_U5_20_ECO_R1_06": "CORRECTED per SCM-02 c3bc430 & MASTER ab28e60: True PASSIVE 40MHz 2016 CCW crystal HD-Crystal 7D040000E01 (LCSC C648970) / Epson FA-128 (2.00x1.60x0.50-0.55mm); retracted active CMOS XO OT201640MJBA4SL.",
+      "APPROVED_PCB3_USLOT_R0P40_AND_JTAIL3_Z1": "Direct response to SCM-02 c3bc430: (1) PCB3 USB-C U-slot inner corner radius R=0.30mm -> R=0.40mm (standard 0.8mm end-mill) is ME APPROVED with GCT USB4505-03-0-A 9.24mm slot width (ensure >=0.20mm rear shoulder relief at y=2.75mm) + mandatory 4x TH side shell retention stakes; (2) PCB3 J_TAIL_3 (DF40C-10P mated 1.50mm at x=2.40mm) sits in PCB3_Z1 (x=0..4.5, B.Cu cap 1.65mm -> +0.15mm PASS), NOT PCB3_Z2."
+    },
+    "objective": "Eliminate all injection-mold tooling for A0 prototypes while solving G34/G19 PA12 +/-0.30mm tolerance interference on 7.80mm PCB1 within A0 QTY=1 cash <=3000 CNY (target 2000 CNY).",
+    "recommended_hybrid_process_route": {
+      "front_frame_and_brow_cover": {
+        "agent5_option_id": "MECH-05 (Front) / MECH-03",
+        "process": "JLC Black High-Detail SLA Resin (+/-0.15mm crisp lens rim, brow FPC channel & optical pocket accuracy) OR 3201PA-F SLS Nylon",
+        "tolerance_mm": 0.15,
+        "min_wall_mm": 1.0,
+        "est_qty2_cost_cny_band": [
+          50,
+          80
+        ],
+        "status": "RFQ-04_PENDING"
+      },
+      "main_temples_r_and_l_split_clamshell": {
+        "agent5_option_id": "MECH-05 (Temples) / MECH-02 / MECH-03 (Dry-fit)",
+        "process": "PRIMARY WEARABLE: 3201PA-F SLS Black Nylon (HDT 147C, 1.01 g/cm3) + local 15mm U1-slot fixture ream to 8.10 +/-0.10mm (zero 5-axis CNC NRE!). DRY-FIT BENCH: JLC Black SLA (+/-0.15mm).",
+        "tolerance_mm": 0.1,
+        "min_wall_mm": 0.9,
+        "critical_reason": "Resolves G34 worst-case interference on 7.80mm PCB1 inside 10.0mm outer height (D02) while preserving 147C HDT margin (~120 CNY for 2 full MECH-05 sets).",
+        "est_qty2_cost_cny_band": [
+          70,
+          120
+        ],
+        "status": "RFQ-04_PENDING"
+      },
+      "mini_quick_release_temples_r_and_l": {
+        "agent5_option_id": "MECH-02 / MECH-05",
+        "process": "3201PA-F SLS Black Nylon (or JLC Black SLA for dry-fit)",
+        "tolerance_mm": 0.2,
+        "min_wall_mm": 0.95,
+        "est_qty2_cost_cny_band": [
+          30,
+          60
+        ],
+        "status": "RFQ-04_PENDING"
+      },
+      "hidden_micro_hinges_l_and_r": {
+        "agent5_option_id": "MECH-09 (Std Ti alt) / Custom CNC Ti-6Al-4V",
+        "process": "Domestic standard Ti micro-hinge adapted (25 CNY) OR CNC Ti-6Al-4V coaxial clevis-knuckle-pin (60-140 CNY); zero MIM mold NRE.",
+        "tolerance_mm": 0.02,
+        "est_set_cost_cny_band": [
+          25,
+          140
+        ],
+        "status": "EST_DOMESTIC_PENDING_QUOTE"
+      },
+      "quick_release_8pin_magnetic_pogo": {
+        "agent5_option_id": "MECH-11 (ADOPTED)",
+        "process": "Off-the-shelf 2x4 1.27mm SMT pogo strip + ENIG target PCB + 2x N52SH Dia 2.0x1.5mm magnets embedded in ME-02 3DP carrier pockets + slide-latch",
+        "tolerance_mm": 0.15,
+        "est_set_cost_cny_band": [
+          50,
+          90
+        ],
+        "status": "RFQ-03_MOLD_FREE_ADOPTED"
+      },
+      "a0_demo_lenses": {
+        "agent5_option_id": "MECH-10 (ADOPTED)",
+        "process": "CNC-edged 1.50mm Optical PC flat plano lenses (2 pcs, hard-coated)",
+        "tolerance_mm": 0.1,
+        "est_set_cost_cny_band": [
+          14,
+          28
+        ],
+        "status": "EST_DOMESTIC"
+      }
+    },
+    "part_count_optimization": {
+      "historical_p05_part_count": 98,
+      "me02_structural_part_count": 18,
+      "me02_off_the_shelf_fasteners_and_hardware": 16,
+      "consolidations_applied": [
+        "Integrated PCB edge-clamping guide rails directly into split temple bodies (eliminated internal carrier frames and board screws).",
+        "Integrated speaker back-volume acoustic chamber and sound nozzle directly into temple clamshell (eliminated separate speaker bracket).",
+        "Integrated battery bay ribs & NTC thermistor boss into temple shell.",
+        "Unified A0 optical pocket cosmetic filler with removable A1 optical carrier mounting bosses.",
+        "Consolidated L/R hidden hinge into symmetrical 2-part CNC Ti stator+rotor (mirrorable CNC setup)."
+      ]
+    }
+  },
+  "material_and_density_table": [
+    {
+      "material": "3201PA-F SLS Nylon / PA12",
+      "density_g_cm3": 1.01,
+      "hdt_c": 147,
+      "application": "Primary wearable main temples (with 15mm U1 ream) and mini temples"
+    },
+    {
+      "material": "JLC Black High-Detail SLA Resin",
+      "density_g_cm3": 1.15,
+      "hdt_c": 85,
+      "application": "MECH-05 front frame, brow cover, dock, and dry-fit bench shells"
+    },
+    {
+      "material": "Ti-6Al-4V (Grade 5 Titanium)",
+      "density_g_cm3": 4.43,
+      "yield_mpa": 880,
+      "application": "Hidden micro-hinge stator & rotor, nosepad arms"
+    },
+    {
+      "material": "SUS304 Hardened Pin / Fasteners",
+      "density_g_cm3": 7.93,
+      "application": "Dia 1.00mm hinge pins, M1.2x2.5 Torx screws"
+    },
+    {
+      "material": "Insulated APG Synthetic Graphite Sheet (0.10mm)",
+      "density_g_cm3": 1.8,
+      "k_inplane_w_mk": 1200,
+      "application": "Outboard temple heat spreading away from ESP32-S3 (MECH-09)"
+    },
+    {
+      "material": "Closed-Cell Silicone / Aerogel Skin Liner (0.32mm)",
+      "density_g_cm3": 0.45,
+      "k_w_mk": 0.05,
+      "application": "Inboard temple skin-side thermal isolation"
+    },
+    {
+      "material": "Polycarbonate (PC) Optical Lens (1.50mm)",
+      "density_g_cm3": 1.2,
+      "application": "A0 removable demo plano lenses (MECH-10)"
+    },
+    {
+      "material": "N52SH NdFeB Magnets (Ni-Cu-Ni plated)",
+      "density_g_cm3": 7.5,
+      "application": "Dual-sided quick-release retention & anti-reverse keying (MECH-11)"
+    },
+    {
+      "material": "Shore 50A Silicone Elastomer",
+      "density_g_cm3": 1.12,
+      "application": "Nose pads, IPX4 QR perimeter gasket, MK1/MK2 acoustic seals"
+    }
+  ],
+  "rfq_mechanical_gating_specs_for_agent5": [
+    {
+      "rfq_id": "RFQ-01",
+      "item": "Grepow GRP220535 (2x Mini) & GRP220550 (1x L_BASE PACK-149)",
+      "hard_mechanical_limits": "GRP220535 total length WITH PCM & folded tabs <= 39.2mm (38.0mm nom), W <= 5.75mm, T <= 2.50mm; GRP220550 total length WITH PCM <= 51.5mm (50.0mm nom), W <= 5.75mm, T <= 2.75mm.",
+      "cost_watch": "Confirm public-mold NRE = 0 CNY; weighed sample mass mandatory to upgrade mass confidence from LOW_RFQ to VERIFIED."
+    },
+    {
+      "rfq_id": "RFQ-02",
+      "item": "LP400718 (1x R_BASE PACK-149 or 2x PACK-142)",
+      "hard_mechanical_limits": "Total length WITH PCM <= 19.5mm, H <= 7.60mm, T <= 4.10mm.",
+      "cost_watch": "Domestic sample target <= 35 CNY/pc vs overseas PolyBattery $10/pc upside risk."
+    },
+    {
+      "rfq_id": "RFQ-03",
+      "item": "MECH-11 8-Pin Magnetic Quick-Release Pogo Set (2x Glasses + 2x Dock)",
+      "hard_mechanical_limits": "Overall carrier <= 4.80(X) x 5.50(Y) x 6.40(Z) mm; Pin 7 DET_INT# recessed 0.18 +/- 0.05mm; nominal working stroke 0.48mm; contact resistance <= 50mOhm; vendor STEP mandatory before freeze.",
+      "cost_watch": "MECH-11 adopted (50-90 CNY mold-free) avoiding >1,500 CNY custom pogo mold NRE."
+    },
+    {
+      "rfq_id": "RFQ-04",
+      "item": "A0 Zero-Tooling Mechanical Shells (STLs exported in mechanical/manufacturing/stl_a0_zero_tooling/)",
+      "hard_mechanical_limits": "Main temple inner Z cavity = 8.10 +/- 0.10mm (3201PA-F SLS + local 15mm U1 fixture ream or Micro-SLA); wall >= 0.90mm everywhere; matte black cosmetic finish.",
+      "cost_watch": "Upload exported ME-02 STL set directly to JLC3DP to confirm MECH-05 ~120 CNY/2 sets quote."
+    },
+    {
+      "rfq_id": "RFQ-05",
+      "item": "2x 0712 Ultra-Slim Open-Ear Micro-Box Speakers",
+      "hard_mechanical_limits": "Exact outer dims <= 12.0(Y) x 7.0(Z) x 2.00(X) mm; datasheet + STEP + weighed mass + open-ear SPL curve required.",
+      "cost_watch": "Target 15-25 CNY/pc domestic sample."
+    }
+  ],
+  "cost_optimization_levers_toward_2000_cny_target": [
+    "MECH-05 hybrid SLA front + 3201PA-F SLS temples (~120 CNY/2 sets) eliminates CNC shell NRE while solving G34 tolerance.",
+    "MECH-11 off-the-shelf 2x4 1.27mm pogo + N52 magnets in 3DP carrier (~50 CNY) eliminates >1,500 CNY custom magnetic connector mold NRE.",
+    "Symmetrical L/R Ti hinge uses identical blank/fixture on both sides (or domestic adapted Ti micro-hinge MECH-09 ~25 CNY).",
+    "DO NOT compromise safety (4-cell limiters/wet-cutoff), height guards (ECO-ME-05), or wall integrity (<0.80mm) to chase 2,000 CNY."
+  ]
+}

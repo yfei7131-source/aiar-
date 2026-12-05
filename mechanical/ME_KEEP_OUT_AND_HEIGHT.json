@@ -1,0 +1,85 @@
+{
+  "schema_version": "ME_KEEP_OUT_AND_HEIGHT_v2.4_IC01_R1C",
+  "governance_status": "CANDIDATE / NOT FROZEN / NOT FOR FAB / DIRECTLY CONSUMABLE BY 00_MASTER & 06_EDA",
+  "anchors": {
+    "central_main_commit": "c07bf949cba802f962a12e9d8d50810e81f4612f",
+    "master_00_audited_commit": "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d",
+    "pcb_sha256_audited": {
+      "PCB1": "a5019d1d8ac2fa8cda224f5bb792784fb49fb1ecb6d74a9866821fa2094dd506",
+      "PCB2": "bb3342cb9dfe31dfa539edab3822b5b1558e6a57f11a2876bc8ebce3ed70f150",
+      "PCB3": "97807cae6b51949ec921a89766d9e8c6d096b3b20c6469e74a0cee608dc34419"
+    }
+  },
+  "board_outlines_and_stackup": {
+    "nominal_thickness_mm": 0.80,
+    "thickness_tol_mm": 0.08,
+    "outline_route_tol_mm": 0.10,
+    "layer_policy": "PCB1/PCB2: 6L FR-4 0.80mm standard TH (0.20/0.40mm via default; conditional local POFV pending Owner ruling); PCB3: 4L FR-4 0.80mm ME APPROVED",
+    "boards": {
+      "PCB1": {
+        "outline_mm": {"x_min": 0.0, "x_max": 42.0, "y_min": 0.0, "y_max": 7.80},
+        "world_origin_bcu_mm": [68.55, -17.00, 3.90],
+        "world_substrate_x_mm": [68.55, 69.35],
+        "f_cu_faces": "+X_world (OUTBOARD toward 0.10mm APG w/ local MK1 relief cutout)",
+        "b_cu_faces": "-X_world (INBOARD toward SPK_R & head)",
+        "datum_notch_synced_8e0a2cee": {"id": "DN_PCB1_1", "edge": "y=0", "x_span_mm": [24.90, 26.10], "y_span_mm": [0.00, 0.45], "tol_mm": 0.08, "collisions": 0}
+      },
+      "PCB2": {
+        "outline_mm": {"x_min": 0.0, "x_max": 30.0, "y_min": 0.0, "y_max": 7.40},
+        "world_origin_bcu_mm": [-68.40, -17.00, 3.70],
+        "world_substrate_x_mm": [-69.20, -68.40],
+        "f_cu_faces": "-X_world (OUTBOARD toward 0.10mm APG)",
+        "b_cu_faces": "+X_world (INBOARD toward head)",
+        "datum_notch_synced_8e0a2cee": {"id": "DN_PCB2_1", "edge": "y=0", "x_span_mm": [11.40, 12.60], "y_span_mm": [0.00, 0.45], "tol_mm": 0.08, "collisions": 0}
+      },
+      "PCB3": {
+        "outline_mm": {"x_min": 0.0, "x_max": 17.0, "y_min": 0.0, "y_max": 7.40},
+        "world_origin_bcu_mm": [67.60, -81.00, 3.70],
+        "world_substrate_x_mm": [67.60, 68.40],
+        "f_cu_faces": "+X_world (OUTBOARD)",
+        "b_cu_faces": "-X_world (INBOARD)",
+        "datum_notch_synced_8e0a2cee": {"id": "DN_PCB3_1", "edge": "y=0", "x_span_mm": [2.90, 4.10], "y_span_mm": [0.00, 0.45], "tol_mm": 0.08, "collisions": 0},
+        "usbc_midmount_uslot": {
+          "status_in_8e0a2cee": "RWK-02 CLOSED; RWK-03 U-SLOT & 4x TH STAKES CLOSED (P1 edge margins ME-R1C-06 on J_TAIL_3/U36/U37)",
+          "locked_mpn": "GCT USB4505-03-0-A (1.00mm offset above 0.80mm F.Cu, 3.16mm outer H, 4x TH shell stakes S1..S4)",
+          "verified_8e0a2cee_slot_mm": {"x_span": [4.73, 13.97], "width": 9.24, "y_span": [2.75, 7.40], "depth": 4.65, "corner_r": 0.40},
+          "j_usb_xy_mm": [9.35, 5.30],
+          "b_cu_rear_lower_shell_keepout_mm": {"x_span": [4.73, 13.97], "y_span": [1.80, 7.40], "verified_collisions": 0}
+        }
+      }
+    }
+  },
+  "height_limit_zones_mm": {
+    "PCB1": [
+      {"zone_id": "PCB1_Z1_ANTENNA_FRONT", "x_span_mm": [0.0, 5.5], "y_span_mm": [0.0, 7.80], "f_cu_max_h_mm": 1.35, "b_cu_max_h_mm": 0.35},
+      {"zone_id": "PCB1_Z2_CORE_FRONT", "x_span_mm": [5.5, 32.0], "y_span_mm": [0.0, 7.80], "f_cu_max_h_mm": 1.05, "b_cu_max_h_mm": 1.50, "notes": "U1 (0.90), CSD85301Q2 (0.55), NTS4101PT1G (1.00 max), J_TAIL_1 (1.50) PASS."},
+      {"zone_id": "PCB1_Z3_TAIL_FPC_CORRIDOR", "x_span_mm": [32.0, 42.0], "y_span_mm": [2.30, 5.50], "f_cu_max_h_mm": 1.05, "b_cu_max_h_mm": 0.65, "notes": "STRICT 0.65mm B.Cu CAP (D_SUP_RB 0.78mm collides 0.0913mm3 -> ME-R1C-02 REWORK!)."},
+      {"zone_id": "PCB1_Z3_SPEAKER_OUTSIDE_FPC", "x_span_mm": [32.0, 42.0], "y_span_mm": [[0.35, 2.30], [5.50, 7.45]], "f_cu_max_h_mm": 1.10, "b_cu_max_h_mm": 0.85, "notes": "F.Cu allows MK1 DMM-4026-B-I2S-R up to 1.10mm MAX via ME-02 local APG_R relief cutout (Y=-55.5..-50.3)."}
+    ],
+    "PCB2": [
+      {"zone_id": "PCB2_Z1_FULL_LENGTH", "x_span_mm": [0.0, 30.0], "y_span_mm": [0.0, 7.40], "f_cu_max_h_mm": 1.15, "b_cu_max_h_mm": 1.85, "notes": "MK2 DMM-4026-B-I2S-R (1.10mm max), NTS4101PT1G (1.00mm max), J_FPC_L1 (0.90mm + 1.85mm flip clearance) PASS height."}
+    ],
+    "PCB3": [
+      {"zone_id": "PCB3_Z1_FRONT_TAIL_LINK", "x_center_span_mm": [0.0, 4.5], "y_span_mm": [0.0, 7.40], "f_cu_max_h_mm": 1.10, "b_cu_max_h_mm": 1.65},
+      {"zone_id": "PCB3_Z2_USBC_MIDMOUNT", "x_center_span_mm": [4.5, 14.2], "y_span_mm": [0.0, 7.40], "f_cu_max_h_mm": 1.05, "b_cu_max_h_mm": 1.40},
+      {"zone_id": "PCB3_Z3_QR_END", "x_center_span_mm": [14.2, 17.0], "y_span_mm": [0.0, 7.40], "f_cu_max_h_mm": 1.10, "b_cu_max_h_mm": 1.20}
+    ]
+  },
+  "keepout_regions_and_clamping_rules": {
+    "clamping_rail_body_margin_mm": {"hard_floor": 0.30, "preferred": 0.35},
+    "ant1_rf_keepout_pcb1_all_layers_mm": {"x_span": [0.0, 5.0], "y_span": [0.0, 3.8], "verified_violations": 0},
+    "acoustic_gasket_bcu_keepouts_mm": [
+      {"id": "MK1_GASKET_PCB1_BCU", "center_xy": [35.15, 2.10], "npth_dia": 0.90, "bcu_gasket_od": 2.20, "verified_violations": 0},
+      {"id": "MK2_GASKET_PCB2_BCU", "center_xy": [23.75, 2.00], "npth_dia": 0.90, "bcu_gasket_od": 2.20, "verified_violations": 0}
+    ],
+    "fh35c_25s_true_envelope_rule": "Official Hirose FH35C-25S-0.3SHW(50) is 9.10mm L x 4.20mm W (CLOSED actuator) / 3.35mm (OPEN) x 0.90mm H. Update F.CrtYd from undersized 3.40mm to >=4.30mm W; DO NOT stack two FH35C side-by-side in Y on 7.80mm PCB1!"
+  },
+  "verified_drop_in_eco_fixes_for_00_master": [
+    {"id": "ME-R1C-01", "board": "PCB1", "refs": ["J_FPC_R1", "J_FPC_R2", "C_FILT_RR"], "fix": "Place J_FPC_R1 & J_FPC_R2 tandem along X @ y=3.90 (or consolidate to 1x Hirose FH35C-45S-0.3SHW(50) 15.10x4.20mm @ y=3.90 or 2x DF40C-24DS); shift C_FILT_RR clear."},
+    {"id": "ME-R1C-02", "board": "PCB1", "refs": ["D_SUP_RB"], "fix": "Move D_SUP_RB from B.Cu (37.865, 2.875) to B.Cu (37.865, 1.40) or F.Cu (37.60, 6.75)."},
+    {"id": "ME-R1C-03", "board": "PCB2", "refs": ["D_SUP_LB"], "fix": "Move D_SUP_LB from B.Cu (1.585, 1.180) off J_FPC_L1 footprint to B.Cu (11.20, 1.25) or clear F.Cu slot."},
+    {"id": "ME-R1C-04", "board": "PCB2, PCB1", "refs": ["PCB2:C6", "PCB1:C3"], "fix": "Shift PCB2 C6 to B.Cu (24.400, 5.950) & PCB1 C3 to F.Cu (28.945, 3.800)."},
+    {"id": "ME-R1C-06", "board": "PCB3", "refs": ["J_TAIL_3", "U36", "U37"], "fix": "Nudge J_TAIL_3 to B.Cu (1.98, 3.70) rot=90 & rotate U36/U37 90 deg at (15.95, 1.50) & (15.95, 5.05)."},
+    {"id": "ECO-ME-THERMAL-01", "board": "PCB1", "refs": ["TH_SKIN_R"], "fix": "Advisory: Move TH_SKIN_R forward from x=40.405 (30.2mm aft of U1) to x~15..20mm on next PCB1 spin; keep A0 IR+TC lag calibration."}
+  ]
+}

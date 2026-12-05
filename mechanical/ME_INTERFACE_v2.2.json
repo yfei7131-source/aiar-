@@ -1,0 +1,126 @@
+{
+  "schema_version": "ZYD_HALO_MECHANICAL_INTERFACE_v2.4_IC01_R1C",
+  "structure_version": "ME-02-v2.4-IC01-R1C-PRE-SNAP1",
+  "date_utc": "2026-12-05",
+  "governance_status": "CANDIDATE / NOT FROZEN / NOT FOR FAB / NO_PROCUREMENT / IC01-R1C_REWORK / SNAP1_WAIT_INPUT",
+  "signoff_file": "mechanical/ME_SIGNOFF.json",
+  "signoff_verdict": "REWORK",
+  "sole_author_window": "04_ME (ME-02 Fine Joint Mechanical Assembly, branch agent/me-02, PR #9)",
+  "consumers": [
+    "00_MASTER (Sole Official PCB Writer)",
+    "01_QA (Independent Native Verification & Admission Gate)",
+    "02_FW (Firmware, Thermal NTC & Hardware Contract Consumer)",
+    "03_SW (App / Host Integration)",
+    "05_SCM (Supply Chain, Manufacturing Process & Cost)",
+    "06_EDA (SNAP-1 Routing Engine)"
+  ],
+  "ic01_r1c_baseline_and_cross_window_anchors": {
+    "central_management_main_commit": "c07bf949cba802f962a12e9d8d50810e81f4612f",
+    "me02_input_head_commit": "b00fd78019b48ca0e567f432983d09c4c64a6fa0",
+    "sole_master_input_commit": "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d",
+    "pack_configurations_verified": [
+      "PACK-142 PRIORITY: 2x LP400718 (40mAh 4.20V) + 2x GRP220535 (31mAh 4.35V) = 142mAh / 3.50g (ZERO shell redesign!)",
+      "PACK-149 ALTERNATE: 1x LP400718 + 1x GRP220550 (47mAh 4.35V) + 2x GRP220535 = 149mAh / 4.05g"
+    ],
+    "audited_master_8e0a2cee_snapshot": {
+      "file": "mechanical/baseline_snapshot/pcb_layout_snapshot_r6r3_master_8e0a2cee.json",
+      "source_commit": "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d",
+      "status": "IC01_R1C_MASTER_REWORK_PENDING (314 footprints: PCB1=164, PCB2=134, PCB3=16; +51 vs ab28e60)",
+      "pcb_sha256": {
+        "PCB1_Right_Main_r6r3_eco_staging.kicad_pcb": "a5019d1d8ac2fa8cda224f5bb792784fb49fb1ecb6d74a9866821fa2094dd506",
+        "PCB2_Left_Sub_30mm_r6r3_eco_staging.kicad_pcb": "bb3342cb9dfe31dfa539edab3822b5b1558e6a57f11a2876bc8ebce3ed70f150",
+        "PCB3_Right_Tail_USBC_r6r3_eco_staging.kicad_pcb": "97807cae6b51949ec921a89766d9e8c6d096b3b20c6469e74a0cee608dc34419"
+      }
+    },
+    "t03_freecad_inherited_checks": {
+      "status": "INHERITED_PASS_NOT_RERUN",
+      "total_checks": 247,
+      "note": "Historical 247 T03 checks inherited; MASTER's 90/153/4 coarse checks do NOT cover 314 footprints, so 04_ME executed 2,629 comp-vs-mech & 11,255 comp-vs-comp native FreeCAD 1.1.3 B-Rep checks."
+    }
+  },
+  "ic01_r1c_mechanical_signoff_summary": {
+    "verdict": "REWORK",
+    "signoff_json": "mechanical/ME_SIGNOFF.json",
+    "audit_evidence": "mechanical/reports/ME02_IC01_R1C_MASTER_8e0a2cee_AUDIT.json",
+    "coordinate_match_csv": "mechanical/PCB_CAD_COORDINATE_MATCH.csv",
+    "eco_closure_table": "mechanical/ME_ECO_CLOSURE.csv",
+    "machine_consumable_keepouts": "mechanical/ME_KEEP_OUT_AND_HEIGHT.json",
+    "defects_blocking_pass": [
+      "ME-R1C-01 (P0 PCB1): J_FPC_R1 & J_FPC_R2 (FH35C-25S-0.3SHW) collide 0.5897mm3 F.Fab / 4.0950mm3 closed actuator & overhang 7.80mm Y-edges -> place tandem along X @ y=3.90 or consolidate to 1x FH35C-45S / 2x DF40C-24DS; clear C_FILT_RR.",
+      "ME-R1C-02 (P0 PCB1_Z3): D_SUP_RB (B.Cu 37.865, 2.875) collides 0.0913mm3 w/ TAIL_FPC_10P_R -> move to B.Cu (37.865, 1.40) or F.Cu (37.60, 6.75).",
+      "ME-R1C-03 (P0 PCB2): D_SUP_LB (B.Cu 1.585, 1.180) collides 0.0135mm3 F.Fab / 0.1574mm3 closed actuator w/ J_FPC_L1 -> move to B.Cu aft of J_FPC_L1 (x>=10.6mm) or clear F.Cu slot.",
+      "ME-R1C-04 (P0/P1 PCB2+PCB1): PCB2 C5 vs C6 collides 0.0503mm3 -> shift C6 to B.Cu (24.40, 5.95); PCB1 C3 grazes Q1 0.0022mm3 -> nudge C3 to F.Cu (28.945, 3.800).",
+      "ME-R1C-06 (P1 PCB3): Edge margins <0.30mm on J_TAIL_3 (0.16mm), U36 (0.20mm), U37 (0.10mm) -> nudge J_TAIL_3 to (1.98, 3.70) & rotate U36/U37 90 deg at (15.95, 1.50) & (15.95, 5.05)."
+    ],
+    "closed_in_8e0a2cee_and_me02": [
+      "RWK-02 CLOSED: All 9 PCB3 north B.Cu parts clear 6.50mm GCT USB4505-03-0-A by 0.460..1.300mm (0.0000mm3).",
+      "USB4505-03-0-A 3.16mm + 9.24x4.65mm (R=0.40mm) U-slot + 4x TH shell stakes S1..S4 + PCB3 4L 0.80mm + widened 9.50x3.60mm shell aperture = 0.0000mm3 vs shell & substrate.",
+      "ME-R1C-05 CLOSED BY 04_ME: Local APG_R cutout around MK1 (Y=-55.5..-50.3) eliminates 0.3600mm3 1.10mm MAX clash of PUI DMM-4026-B-I2S-R (ZERO PCB change; TOL-03D PASS).",
+      "MK1/MK2 bottom-port acoustic channels & gaskets: 0/314 violations; shell bottom vents Y=-52.15/-40.75mm.",
+      "PACK-142 Left LP400718 (4.00x7.50x19.0mm): 0.0000mm3 collision vs Left Temple shell/FPC/SPK (TOL-12 WC=+0.300mm PASS; ZERO shell redesign).",
+      "Datum notches 25.50/12.00/3.50mm (0/314 collisions), ANT1 RF keepout (0/314 violations), TI CSD85301Q2 0.55mm, NTS4101PT1G 1.00mm max, 17/17 primary tolerance chains WC PASS."
+    ]
+  },
+  "coordinate_system": {
+    "world_frame": {
+      "origin_mm": [0.0, 0.0, 0.0],
+      "origin_definition": "Front brow center (nasal glabella center), temple optical centerline Z=0, lens datum plane Y=0",
+      "axes": {"+X": "Wearer Right (R=+68, L=-68)", "+Y": "Forward (aft toward ears is -Y)", "+Z": "Up"}
+    },
+    "pcb_to_world_transforms": {
+      "PCB1_Right_Main": {"pcb_origin_world_mm": [68.55, -17.00, 3.90], "substrate_x_span_world_mm": [68.55, 69.35]},
+      "PCB2_Left_Sub": {"pcb_origin_world_mm": [-68.40, -17.00, 3.70], "substrate_x_span_world_mm": [-69.20, -68.40]},
+      "PCB3_Right_Tail_USBC": {"pcb_origin_world_mm": [67.60, -81.00, 3.70], "substrate_x_span_world_mm": [67.60, 68.40]}
+    }
+  },
+  "pcb_allowed_outlines_and_thickness": {
+    "stackup_spec": {
+      "default_r3_policy": "2x 6-layer + 1x 4-layer FR-4 0.80mm standard through-hole (0.20/0.40mm via, 0.09/0.09mm trace/space, ENIG); conditional local POFV pending Owner ruling.",
+      "nominal_thickness_mm": 0.80,
+      "thickness_tolerance_mm": 0.08,
+      "outline_routing_tolerance_mm": 0.10,
+      "min_copper_to_edge_mm": 0.25,
+      "min_component_body_to_edge_mm": 0.30
+    },
+    "PCB1_Right_Main": {"max_allowed_outline_mm": {"length_x": 42.00, "height_y": 7.80}, "adopted_datum_notch_mm": {"id": "DN_PCB1_1", "edge": "y=0", "x_center": 25.50, "width": 1.20, "depth": 0.45}},
+    "PCB2_Left_Sub": {"max_allowed_outline_mm": {"length_x": 30.00, "height_y": 7.40}, "adopted_datum_notch_mm": {"id": "DN_PCB2_1", "edge": "y=0", "x_center": 12.00, "width": 1.20, "depth": 0.45}},
+    "PCB3_Right_Tail_USBC": {
+      "max_allowed_outline_mm": {"length_x": 17.00, "height_y": 7.40},
+      "adopted_datum_notch_mm": {"id": "DN_PCB3_1", "edge": "y=0", "x_center": 3.50, "width": 1.20, "depth": 0.45},
+      "midmount_usbc_cutout": {
+        "locked_mpn": "GCT USB4505-03-0-A (1.00mm offset above 0.80mm F.Cu; outer H=3.16mm; 4x TH shell stakes S1..S4)",
+        "verified_8e0a2cee_slot_mm": {"x_span": [4.73, 13.97], "width": 9.24, "y_span": [2.75, 7.40], "depth": 4.65, "corner_r": 0.40},
+        "j_usb_pcb_xy_mm": [9.35, 5.30]
+      }
+    }
+  },
+  "dual_pack_mass_volume_and_thermal_summary": {
+    "governance_notice": "<=50g is active hard gate; D09 <40g is optimization target ONLY; physical weighing (G13/G16) and thermal (G26) remain OPEN / NOT_RUN.",
+    "weight_budget_csv": "mechanical/WEIGHT_BUDGET.csv",
+    "pack142_priority_mass": {"a0_net_g": 39.599, "a0_plus8pct_g": 42.767, "a1_plus8pct_placeholder_g": 47.885, "cog_mm": [1.84, -39.22, -4.73]},
+    "pack149_alternate_mass": {"a0_net_g": 40.149, "a0_plus8pct_g": 43.361, "a1_plus8pct_placeholder_g": 48.479, "cog_mm": [0.85, -39.75, -4.67]},
+    "volume_utilization_csv": "mechanical/VOLUME_UTILIZATION.csv",
+    "volume_highlights_freecad_brep": {
+      "pack149_a0_occupied_mm3": 5536.51,
+      "pack149_a0_effective_utilization_pct": 41.9,
+      "pack142_a0_occupied_mm3": 5372.91,
+      "pack142_a0_effective_utilization_pct": 40.6,
+      "pack142_additional_free_space_mm3": 178.0
+    },
+    "thermal_stackup_delta_md": "mechanical/THERMAL_STACKUP_DELTA.md",
+    "thermal_status": "NOT_RUN / ANALYTICAL_ESTIMATE_ONLY (G26 OPEN; TH_SKIN_R at Y=-57.41mm is 30.21mm aft of U1 requiring A0 IR+thermocouple lag calibration)"
+  },
+  "optical_reservation_spaces": {
+    "governance_rule": "DO_NOT_FREEZE_INDEPENDENT_OPTICAL_PARAMETERS; A0 DOES NOT WAIT FOR OPTICAL REPO",
+    "optical_engine_bays_lr": {
+      "nominal_box_mm": [16.00, 14.50, 7.20],
+      "right_world_bounds_mm": {"x": [46.00, 62.00], "y": [-10.40, 4.10], "z": [-3.60, 3.60]},
+      "left_world_bounds_mm": {"x": [-62.00, -46.00], "y": [-10.40, 4.10], "z": [-3.60, 3.60]},
+      "clearance_to_folded_90deg_temple_mm": 1.186
+    }
+  },
+  "rear_headband_battery_interface": {
+    "status": "OPEN_CONCEPT_NON_FROZEN (D03)",
+    "docking_plane": "Dual-sided QR 8-pin magnetic pogo + slide-latch at Y_world=-105.50mm; external mass excluded from <=50g glasses body."
+  }
+}

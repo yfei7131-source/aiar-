@@ -1,0 +1,79 @@
+{
+  "schema_version": "ZYD_HALO_PRE_SNAP1_PCB_ECO_REQUEST_v2.0_IC01",
+  "source_window": "04_ME (ME-02 IC01 Pre-SNAP-1 Real-Envelope Audit, branch agent/me-02)",
+  "target_window": "00_MASTER (Sole PCB Writer — branch agent/master-r5-r6-r3)",
+  "cc_windows": ["01_QA", "02_FW", "05_SCM", "06_EDA"],
+  "date_utc": "2026-12-04",
+  "governance_status": "IC01_PRE_SNAP1_BLOCKER_AND_DELTAS / ME_DID_NOT_MODIFY_ANY_PCB",
+  "audited_00_master_input": {
+    "central_baseline": "81b03afa7c0262f8b7ad2db6edc483978b0614c8",
+    "window00_commit": "79af0b682544151acf443e313ee51a359d41c285",
+    "window00_status": "ECO_STAGED_NOT_SNAP1 (226 footprints = 190 baseline + 36 power ECO)",
+    "audited_pcb_sha256": {
+      "PCB1_Right_Main_r6r3_eco_staging.kicad_pcb": "84d5df03ecec6e0d4df06eaf3a2625eaa27ca71b00a1933e6aa2920d772fb394",
+      "PCB2_Left_Sub_30mm_r6r3_eco_staging.kicad_pcb": "0ec9750e4fa99ed92a05d039cb326838f2209dd406e15ad49bfcefbbfbc837c8",
+      "PCB3_Right_Tail_USBC_r6r3_eco_staging.kicad_pcb": "3bbdde0fa277e2b2961c580cf2185ff493ed46dde5962717f190a82111d36a23"
+    },
+    "scm02_commit": "b3b7db673194c0f3acb5855d1b7849763aeb7f9c",
+    "audit_report": "mechanical/reports/ME02_IC01_ECO_STAGING_79af0b68_AUDIT.json"
+  },
+  "already_resolved_in_79af0b68_plus_me02_mechanical_relief": [
+    "PASS: ECO-06 J_TAIL_1 relocated to PCB1 B.Cu (29.50, 3.90) -> FreeCAD 1.1.3 confirms 0.0000 mm^3 collision with SPK_R_0712 (min dist 0.301mm) and +2.25mm clear of MK1.",
+    "PASS (ME-02 Mechanical Relief): Shifting TAIL_FPC_10P_R seg1 inboard by 0.25mm to X=[67.70, 67.85] eliminated BOTH Q_OFF_RR (0.1143 -> 0.0000 mm^3) and Q_OFF_RB (0.0041 -> 0.0000 mm^3) collisions with zero PCB edits.",
+    "PASS (ME-02 Mechanical Relief): Moving top-edge datum notches DN_PCB1/2/3_1 to x=(25.50 / 12.00 / 3.50 mm) eliminated the R_BEN_LR datum-notch collision (1 -> 0 collisions) with zero PCB edits.",
+    "PASS: All 226 components have 0 component-to-component 3D collisions, 0 board overhang violations, and 0 ANT1 RF keepout violations; 36 added parts add only +0.0312g."
+  ],
+  "remaining_ic01_pre_snap1_ecos_for_window00": [
+    {
+      "eco_id": "IC01-ECO-01",
+      "priority": "P0_HARD_BLOCKER_BEFORE_SNAP1",
+      "board": "PCB1_Right_Main",
+      "refdes": ["Q_REV_RR"],
+      "current_79af0b68": {
+        "layer": "B.Cu",
+        "xy_mm": [38.415, 3.765],
+        "rot_deg": 90.0,
+        "footprint": "DMP2160UW_SOT323 (2.00x2.10x0.95mm)"
+      },
+      "freecad_proven_failure": "ECO-06 displaced Q_REV_RR (0.95mm) into PCB1_Z3 (x>=32.0): (1) collides 0.2812 mm^3 with TAIL_FPC_10P_R (even after ME-02 shifted TAIL_FPC inboard to X=67.70..67.85); (2) violates Z3 B.Cu<=0.85mm hard cap (+0.10mm); (3) leaves only 0.10mm nominal / WC=-0.30mm interference with SPK_R_0712.",
+      "required_action_before_snap1": "Option A (Preferred): Relocate Q_REV_RR out of Z3 into PCB1_Z2 (x<=31.0mm B.Cu, or F.Cu <=1.05mm). Option B (Package Fix synced with SCM-02): Replace NRND DMP2160UW-7 with a -20V ultra-low-profile DFN1006/DFN1616 (<=0.60mm) MOSFET — simultaneously closing SCM-02's -8V NTS2101PT1G alert AND Z3<=0.65mm under-FPC clearance!"
+    },
+    {
+      "eco_id": "IC01-ECO-02",
+      "priority": "P0_HARD_BLOCKER_BEFORE_SNAP1",
+      "board": "PCB3_Right_Tail_USBC",
+      "refdes": ["Edge.Cuts", "J_USB"],
+      "current_79af0b68": {
+        "edge_cuts": "Plain 17.00x7.40mm rectangle (1 primitive — NO mid-mount U-slot!)",
+        "j_usb_xy_mm": [9.35, 3.70]
+      },
+      "required_action_before_snap1": "Add GCT USB4110-GF-A mid-mount U-slot to PCB3 Edge.Cuts BEFORE SNAP-1 (x=[4.80, 13.90], y=[2.75, 7.40], R=0.30mm; align J_USB center to x=9.35, y=5.30 +/-0.10mm). Cannot be deferred until after SNAP-1 routing or 06_EDA may route copper across the physical cutout!"
+    },
+    {
+      "eco_id": "IC01-ECO-03",
+      "priority": "P0_DFM_AND_RAIL_FIX_BEFORE_SNAP1",
+      "board": "PCB1_Right_Main & PCB2_Left_Sub",
+      "refdes": [
+        "PCB1 (13 new/moved): R_HYS_RB, R_GREV_RB, R_INMB_RR, R_EBP_RB, C_INPB_RB, R_INMT_RB, R_PCOL_RB, R_INMB_RB, R_GSREV_RB, R_CP_RB, C_INMT_RB, D_BEN_RB (y_min=0.105..0.305 or y_max=7.505..7.65)",
+        "PCB2 (11 new): D_BEN_LB, Q_OFF_LR, Q_OFF_LB, R_EBP_LR, R_PCOL_LR, R_BEN_LR, R_CP_LR, R_EBP_LB, R_PU_LR, R_CP_LB, C_BN_LB, R_PCOL_LB (y_min=0.105..0.265 or y_max=7.165..7.195)"
+      ],
+      "freecad_proven_failure": "24 new/moved components in 79af0b68 sit 0.105..0.265mm from the routed PCB edge, violating BOTH ME clamping rail keepouts (0.35mm) AND JLCPCB's own 0.25-0.30mm copper-to-edge DFM routing floor!",
+      "required_action_before_snap1": "Pull all component bodies >=0.30mm (preferred >=0.35mm) from top/bottom routed edges (PCB1 y_body in [0.30, 7.50], PCB2 y_body in [0.30, 7.10]). Easiest zero-footprint-churn fix for all 90-deg edge 0201s: rotate 90->0 deg and set y=0.50 / 7.30 (PCB1) or 0.50 / 6.90 (PCB2) -> y_edge>=0.35mm immediately! Also keep ME-02 segmented datum notches clear: DN_PCB1_1 (25.50), DN_PCB2_1 (12.00), DN_PCB3_1 (3.50)."
+    },
+    {
+      "eco_id": "IC01-ECO-04",
+      "priority": "P0_ACOUSTIC_PORT_UNBLOCK_BEFORE_SNAP1",
+      "board": "PCB1_Right_Main & PCB2_Left_Sub",
+      "refdes": ["PCB1: MK1, R_FB_RR, R_GREV_RR", "PCB2: MK2, J_FPC_L1"],
+      "freecad_proven_failure": "(1) PCB1 MK1 (35.90, 2.10; port 35.15, 2.10) still has R_FB_RR (35.6, 1.6, d=0.36mm) & R_GREV_RR (34.4, 1.4, d=0.71mm) inside its Dia 2.20mm B.Cu gasket ring. (2) PCB2 MK2 (6.20, 1.90; port 5.45, 1.90) sits directly over J_FPC_L1 (B.Cu 4.90, 3.70; d=0.20mm from port center!) plus C_BOOT_LB & D_DIS_LB — physically unsealable as bottom-port!",
+      "required_action_before_snap1": "(1) On PCB1, shift R_FB_RR & R_GREV_RR outside R=1.10mm of (35.15, 2.10) and add Dia 0.90mm NPTH. (2) On PCB2 (resolving WAIT_ME02_MK2_SYMMETRY_DECISION): MK2 CANNOT remain bottom-port at (6.20, 1.90)! Preferred Option MK2-A: relocate MK2 aft to x=[20.50, 25.00], y=[1.80, 5.60] (cleanest: (21.0, 5.4) or (24.5, 2.0)) + Dia 0.90mm NPTH + clear Dia 2.20mm B.Cu ring. Fallback MK2-B (only if aft move rejected): move MK2 to x>=11.0mm clear of J_FPC_L1 OR swap to top-port/outboard-sealed MEMS mic."
+    },
+    {
+      "eco_id": "IC01-ECO-05",
+      "priority": "P1_HEIGHT_AND_PROCESS_GUARD_SCM02_SYNC",
+      "board": "PCB1 / PCB2 / PCB3",
+      "refdes": ["C1", "C4", "Q_REV_*", "U5-05A", "U5-05J", "U5-05K", "U5-20", "PCB3 Stackup"],
+      "required_action_before_snap1": "Sync with SCM-02 (b3b7db67): (1) Withdraw NTS2101PT1G (-8V Vds error); (2) REJECT DMP2045U-7/DMP2035U-7 (1.10mm) & T520A107 (1.80mm); (3) Lock C1/C4<=1.05mm, Q_REV<=0.95mm (Z2) / <=0.65mm (Z3 under TAIL_FPC), MCP6566<=1.00mm, MMDT3946V/NST3906<=0.55mm, RB521CM SOD-923<=0.40mm, OT201640MJBA4SL<=0.55mm, 0201<=0.33mm; (4) ME formally approves SCM-02 PCB3 4L 0.80mm split-layer option (zero mechanical impact)."
+    }
+  ]
+}
