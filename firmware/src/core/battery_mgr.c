@@ -31,6 +31,15 @@ void halo_bat_init(halo_battery_mgr_t *bm, const halo_board_config_t *cfg) {
     bm->safe_state_latched = false;
     bm->rt_trigger_mask = HALO_RT_TRIG_NONE;
     bm->consecutive_comm_or_sensor_faults = 0u;
+    bm->hw_shed_n_asserted = false;
+    bm->u2_int_n_pending = false;
+    bm->bq27427_series_current_valid = false;
+    bm->right_bank_ma = 0;
+    bm->left_bank_ma = 0;
+    bm->shed_state = HALO_SHED_STATE_NORMAL;
+    bm->hw_shed_released_ms = 0u;
+    bm->hw_shed_irq_count = 0u;
+    bm->u2_int_irq_count = 0u;
     for (int i = 0; i < HALO_CELL_COUNT; ++i) {
         bm->prev_present[i] = true;
     }
@@ -51,7 +60,16 @@ static void recompute_rt_cell_tier(halo_battery_mgr_t *bm, const halo_board_conf
                                           ((bm->rt_trigger_mask & HALO_RT_TRIG_WATCHDOG_FAULT) != 0u) ||
                                           (wet_any && healthy == 0u);
         bm->safe_state_latched = true;
+        bm->shed_state = HALO_SHED_STATE_EMERGENCY_SHUTDOWN;
         return;
+    }
+
+    if (bm->hw_shed_n_asserted) {
+        /* R1-D Hardware-Protection-First invariant: while HW_SHED_N (GPIO35) is LOW,
+         * never raise cap above 2-cell (<=220 mW) or 1-cell emergency (<=100 mW), and lock HW_ACTIVE. */
+        bm->shed_state = (healthy <= 1u && !bm->usbc_power_present)
+                             ? HALO_SHED_STATE_EMERGENCY_SHUTDOWN
+                             : HALO_SHED_STATE_HW_ACTIVE;
     }
 
     if (bm->usbc_power_present) {
@@ -95,15 +113,18 @@ static void recompute_rt_cell_tier(halo_battery_mgr_t *bm, const halo_board_conf
     } else if (healthy == 2u) {
         bm->active_tier = HALO_TIER_2CELL_DEGRADED;
         bm->effective_power_cap_mw = cfg->tier2_degraded_cap_mw > 0u ? cfg->tier2_degraded_cap_mw : 220u;
-        bm->active_shed_budget_us = cfg->tier2_shed_budget_us > 0u ? cfg->tier2_shed_budget_us : 500u;
+        bm->active_shed_budget_us = cfg->hw_fast_shed_assist_present
+                                        ? (cfg->tier2_hw_assisted_shed_budget_us > 0u ? cfg->tier2_hw_assisted_shed_budget_us : 3000u)
+                                        : (cfg->tier2_shed_budget_us > 0u ? cfg->tier2_shed_budget_us : 500u);
         bm->emergency_shutdown_required = false;
         bm->rt_trigger_mask |= HALO_RT_TRIG_CELL_LOSS;
     } else if (healthy == 1u) {
         bm->active_tier = HALO_TIER_1CELL_EMERGENCY;
-        bm->effective_power_cap_mw = cfg->tier1_emergency_cap_mw > 0u ? cfg->tier1_emergency_cap_mw : 120u;
+        bm->effective_power_cap_mw = cfg->tier1_emergency_cap_mw > 0u ? cfg->tier1_emergency_cap_mw : 100u;
         bm->active_shed_budget_us = 0u;
         bm->emergency_shutdown_required = true;
         bm->safe_state_latched = true;
+        bm->shed_state = HALO_SHED_STATE_EMERGENCY_SHUTDOWN;
         bm->rt_trigger_mask |= HALO_RT_TRIG_CELL_LOSS;
     } else {
         bm->active_tier = HALO_TIER_0CELL_LOCKOUT;
@@ -111,8 +132,68 @@ static void recompute_rt_cell_tier(halo_battery_mgr_t *bm, const halo_board_conf
         bm->active_shed_budget_us = 0u;
         bm->emergency_shutdown_required = true;
         bm->safe_state_latched = true;
+        bm->shed_state = HALO_SHED_STATE_EMERGENCY_SHUTDOWN;
         bm->rt_trigger_mask |= HALO_RT_TRIG_CELL_LOSS;
     }
+
+    /* Hardware-protection-first clamp: while HW_SHED_N active or in recovery hold, cap <= 220 mW. */
+    if ((bm->hw_shed_n_asserted || bm->shed_state == HALO_SHED_STATE_RECOVERY_HOLD) &&
+        bm->effective_power_cap_mw > (cfg->tier2_degraded_cap_mw > 0u ? cfg->tier2_degraded_cap_mw : 220u)) {
+        bm->effective_power_cap_mw = cfg->tier2_degraded_cap_mw > 0u ? cfg->tier2_degraded_cap_mw : 220u;
+    }
+}
+
+/* R1-D Deterministic O(1) HW_SHED_N (U1.40 / GPIO35) Edge ISR Entry.
+ * Active-LOW open-drain interrupt from PCB1 U19 (MCP6566T V_trip=3.083V). */
+void halo_bat_on_hw_shed_n_irq(halo_battery_mgr_t *bm, const halo_board_config_t *cfg,
+                               bool hw_shed_n_low, uint64_t now_ms) {
+    if (!bm || !cfg) return;
+    bm->hw_shed_irq_count++;
+    if (hw_shed_n_low) {
+        bm->hw_shed_n_asserted = true;
+        bm->shed_state = HALO_SHED_STATE_HW_ACTIVE;
+        bm->rt_trigger_mask |= HALO_RT_TRIG_HW_SHED_N_IRQ;
+    } else {
+        /* HW_SHED_N released HIGH -> MUST NOT immediately re-enable loads; enter RECOVERY_HOLD! */
+        bm->hw_shed_n_asserted = false;
+        if (bm->shed_state == HALO_SHED_STATE_HW_ACTIVE) {
+            bm->shed_state = HALO_SHED_STATE_RECOVERY_HOLD;
+            bm->hw_shed_released_ms = now_ms;
+        }
+    }
+    recompute_rt_cell_tier(bm, cfg);
+}
+
+void halo_bat_on_u2_int_n_irq(halo_battery_mgr_t *bm) {
+    if (!bm) return;
+    bm->u2_int_n_pending = true;
+    bm->u2_int_irq_count++;
+    bm->rt_trigger_mask |= HALO_RT_TRIG_U2_INT_N_IRQ;
+}
+
+/* Deterministic Safe Recovery Gate: prevents premature re-enable of Wi-Fi/audio/optical loads. */
+bool halo_bat_evaluate_safe_recovery(halo_battery_mgr_t *bm, const halo_board_config_t *cfg, uint64_t now_ms) {
+    if (!bm || !cfg) return false;
+    if (bm->shed_state == HALO_SHED_STATE_NORMAL) return true;
+    if (bm->hw_shed_n_asserted || bm->shed_state == HALO_SHED_STATE_HW_ACTIVE) return false;
+    if (bm->shed_state == HALO_SHED_STATE_EMERGENCY_SHUTDOWN && !bm->usbc_power_present) return false;
+    if (bm->wet_cutoff_left || bm->wet_cutoff_right || bm->any_hw_prot_tripped) return false;
+    if ((bm->rt_trigger_mask & HALO_RT_TRIG_WATCHDOG_FAULT) != 0u) return false;
+
+    uint16_t dwell = cfg->hw_shed_recovery_dwell_ms > 0u ? cfg->hw_shed_recovery_dwell_ms : 500u;
+    if (now_ms < bm->hw_shed_released_ms || (now_ms - bm->hw_shed_released_ms) < (uint64_t)dwell) {
+        return false;
+    }
+    bool rail_stable = bm->usbc_power_present ||
+                       (bm->vsys_mv >= cfg->sw_recovery_voltage_mv && bm->active_healthy_cell_count >= 3u);
+    if (!rail_stable) {
+        return false;
+    }
+    bm->shed_state = HALO_SHED_STATE_NORMAL;
+    bm->safe_state_latched = false;
+    bm->rt_trigger_mask &= ~HALO_RT_TRIG_HW_SHED_N_IRQ;
+    recompute_rt_cell_tier(bm, cfg);
+    return true;
 }
 
 /* Deterministic O(1) IRQ fast-path (ZERO heap, ZERO I2C blocking).
@@ -334,6 +415,28 @@ halo_status_t halo_bat_poll(halo_battery_mgr_t *bm, const halo_hal_t *hal, const
         }
     }
     bm->active_healthy_cell_count = healthy_cells;
+    /* R1-D Dual BQ27427 series current aggregation (Right I2C0 0x55 + Left I2C1 0x55) */
+    if (cfg->bq27427_series_sense_routed && !bm->i2c_conflict_0x55) {
+        int32_t r_ma = 0, l_ma = 0;
+        bool any_i = false;
+        for (int i = 0; i < HALO_CELL_COUNT; ++i) {
+            if (bm->cells[i].present && ((bm->cells[i].valid_mask & HALO_CELL_VALID_CURRENT) != 0u)) {
+                any_i = true;
+                if (i == HALO_CELL_RIGHT_BASE || i == HALO_CELL_RIGHT_DETACHABLE) {
+                    r_ma += bm->cells[i].current_ma;
+                } else {
+                    l_ma += bm->cells[i].current_ma;
+                }
+            }
+        }
+        bm->right_bank_ma = r_ma;
+        bm->left_bank_ma = l_ma;
+        bm->bq27427_series_current_valid = any_i;
+    } else {
+        bm->right_bank_ma = 0;
+        bm->left_bank_ma = 0;
+        bm->bq27427_series_current_valid = false;
+    }
     if (bm->any_hw_prot_tripped) {
         bm->rt_trigger_mask |= HALO_RT_TRIG_HW_PROT_FAULT;
     }
@@ -426,9 +529,19 @@ const char *halo_bat_tier_name(halo_cell_tier_t tier) {
         case HALO_TIER_4CELL_NORMAL: return "TIER_4CELL_NORMAL";
         case HALO_TIER_3CELL_DEGRADED: return "TIER_3CELL_DEGRADED_320MW_CAND";
         case HALO_TIER_2CELL_DEGRADED: return "TIER_2CELL_DEGRADED_220MW_CAND";
-        case HALO_TIER_1CELL_EMERGENCY: return "TIER_1CELL_EMERGENCY_120MW_SHUTDOWN";
+        case HALO_TIER_1CELL_EMERGENCY: return "TIER_1CELL_EMERGENCY_100MW_SHUTDOWN";
         case HALO_TIER_0CELL_LOCKOUT:
         default: return "TIER_0CELL_LOCKOUT";
+    }
+}
+
+const char *halo_bat_shed_state_name(halo_shed_state_t st) {
+    switch (st) {
+        case HALO_SHED_STATE_NORMAL: return "NORMAL";
+        case HALO_SHED_STATE_HW_ACTIVE: return "HW_SHED_ACTIVE";
+        case HALO_SHED_STATE_RECOVERY_HOLD: return "RECOVERY_HOLD";
+        case HALO_SHED_STATE_EMERGENCY_SHUTDOWN: return "EMERGENCY_SHUTDOWN";
+        default: return "HW_SHED_ACTIVE";
     }
 }
 

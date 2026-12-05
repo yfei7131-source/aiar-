@@ -70,6 +70,12 @@ static void init_common_unfrozen_defaults(halo_board_config_t *cfg) {
     cfg->u2_int_routed_to_mcu = false;
     cfg->tusb320l_gnd_pin10_verified = false;
     cfg->contract_netlist_pin_parity_verified = false;
+    cfg->u2_int_n_gpio = HALO_PIN_UNASSIGNED;
+    cfg->hw_shed_n_gpio = HALO_PIN_UNASSIGNED;
+    cfg->bq27427_series_sense_routed = false;
+    cfg->octal_psram_prohibited = false;
+    cfg->hw_shed_recovery_dwell_ms = 500u;
+    cfg->tier2_hw_assisted_shed_budget_us = 3000u;
 }
 
 void halo_bsp_get_host_mock_config(halo_board_config_t *out) {
@@ -279,6 +285,73 @@ void halo_bsp_get_candidate_ic01_r1c_unfrozen_config(halo_board_config_t *out, h
     out->pins_frozen = false;
     out->hardware_validated = false;
     out->usbc_physical_transport_verified = false;
+}
+
+/* Models 00_MASTER IC01-R1-D candidate (3d4ce32749dae698642bde1d545bfbd4ad7fc2ce, HARDWARE_INTERFACE v1.4.0-ic01-r1d):
+ * - MCU SKU LOCK: ESP32-S3FH4R2 (4MB Quad Flash + 2MB Quad PSRAM); Octal PSRAM R8 SKUs PROHIBITED
+ *   because U1.38/GPIO33 (IMU_INT1), U1.39/GPIO34 (U2_INT_N), and U1.40/GPIO35 (HW_SHED_N) are used!
+ * - Autonomous <50 us hardware fast-shed engine (U19 MCP6566T V_trip=3.083V, Q_SHED_R/L clamping
+ *   SDMODE_R/L -> 0.0063V, D_SHED_OPT clamping VSYS_OPT_EN) + HW_SHED_N open-drain IRQ on GPIO35 (100k PU to 3V3).
+ * - U2_INT_N active-LOW TCA6408A IRQ routed to GPIO34 (10k PU to 3V3).
+ * - Dual BQ27427YZFR true series sense (U6 I2C0 0x55 & U21 I2C1 0x55: C3=VSYS_SRC -> 7mOhm -> C2=VSYS, 4.7uF VDD).
+ * - PCB3:U35 TUSB320LAIRWBR Pin 6/10 closed in netlist; HARDWARE_INTERFACE v1.4.0 auto-extracted (0 U1 drift).
+ * - Unified UNAPPROVED CANDIDATE power caps (D08-B NOT FROZEN):
+ *   4-cell: PACK-142 <= 400 mW (450 mW=2.900V FAIL rejected) / PACK-149 <= 545 mW;
+ *   3-cell N-1: <= 320 mW; 2-cell: <= 220 mW (<=3.0 ms HW-assisted FW Wi-Fi TX abort candidate);
+ *   1-cell emergency controlled shutdown: unified conservatively to <= 100 mW (T07 3.142V steady proof;
+ *   rejects unverified 120 mW on 38 mA PACK-142 single cell).
+ * - pins_frozen & hardware_validated remain FALSE (NOT FROZEN / NOT FOR FAB / PHYSICAL_BLOCKED). */
+void halo_bsp_get_candidate_ic01_r1d_config(halo_board_config_t *out, halo_pack_profile_t pack) {
+    if (!out) return;
+    halo_bsp_get_candidate_ic01_r1c_unfrozen_config(out, pack);
+    if (pack == HALO_PACK_PACK149 || pack == HALO_PACK_PACK149_HR) {
+        out->profile_name = "A0_CANDIDATE_IC01_R1D_3D4CE327_PACK149_UNFROZEN";
+    } else {
+        out->profile_name = "A0_CANDIDATE_IC01_R1D_3D4CE327_PACK142_UNFROZEN";
+    }
+    out->mcu_candidate = HALO_MCU_CANDIDATE_ESP32S3_FH4R2;
+    out->flash_size_bytes = 4u * 1024u * 1024u;
+    out->psram_size_bytes = 2u * 1024u * 1024u;
+    out->octal_psram_prohibited = true;
+
+    /* R1-D new direct IRQ pins (both 3V3 pull-up domain, safe on ESP32-S3FH4R2 Quad PSRAM) */
+    out->u2_int_n_gpio = 34;   /* U1.39 / GPIO34 (10k PU to 3V3) */
+    out->hw_shed_n_gpio = 35;  /* U1.40 / GPIO35 (100k PU to 3V3, open-drain active-LOW) */
+    out->u2_int_routed_to_mcu = true;
+    out->hw_fast_shed_assist_present = true;
+    out->bq27427_series_sense_routed = true;
+    out->tusb320l_gnd_pin10_verified = true;
+    out->contract_netlist_pin_parity_verified = true;
+
+    /* R1-D unified conservative unapproved candidates (D08-B NOT FROZEN) */
+    out->power_criteria_frozen = false;
+    out->tier2_hw_assisted_shed_budget_us = 3000u; /* 3.0 ms model target (3.5 ms has no direct proof) */
+    out->tier1_emergency_cap_mw = 100u;            /* Unified <= 100 mW steady proof (3.142 V) */
+    out->hw_shed_recovery_dwell_ms = 500u;         /* Mandatory stability hold before load re-enable */
+
+    out->pins_frozen = false;
+    out->hardware_validated = false;
+    out->usbc_physical_transport_verified = false;
+}
+
+bool halo_bsp_validate_r1d_sku_and_pins(const halo_board_config_t *cfg) {
+    if (!cfg) return false;
+    /* Strict ESP32-S3FH4R2 Quad-SPI PSRAM lock: Octal PSRAM (8MB N8R8) collides with GPIO33-37! */
+    if (cfg->mcu_candidate != HALO_MCU_CANDIDATE_ESP32S3_FH4R2) return false;
+    if (cfg->psram_size_bytes > (2u * 1024u * 1024u)) return false;
+    if (!cfg->octal_psram_prohibited) return false;
+    /* Verify R1-D critical IRQ & dual-I2C assignments against HARDWARE_INTERFACE v1.4.0 */
+    if (cfg->u2_int_n_gpio != 34 || cfg->hw_shed_n_gpio != 35) return false;
+    if (cfg->gpio_map[HALO_SIG_IMU_INT1] != 33) return false;
+    if (cfg->gpio_map[HALO_SIG_DET_R_REM] != 11 || cfg->gpio_map[HALO_SIG_DET_L_REM] != 12) return false;
+    if (cfg->gpio_map[HALO_SIG_WET_FAULT_L] != 13 || cfg->gpio_map[HALO_SIG_WET_FAULT_R] != 13) return false;
+    if (cfg->boot0_gpio != 0 || cfg->uart0_tx_gpio != 43 || cfg->uart0_rx_gpio != 44) return false;
+    if (cfg->i2c_topology != HALO_I2C_TOPO_DUAL_BUS || cfg->i2c_bus_pcb1 == cfg->i2c_bus_pcb2) return false;
+    if (cfg->i2c0_sda_gpio != 9 || cfg->i2c0_scl_gpio != 10) return false;
+    if (cfg->i2c1_sda_gpio != 17 || cfg->i2c1_scl_gpio != 18) return false;
+    if (!cfg->bmi270_vddio_matched || !cfg->bq27427_series_sense_routed) return false;
+    if (!cfg->tusb320l_gnd_pin10_verified || !cfg->contract_netlist_pin_parity_verified) return false;
+    return true;
 }
 
 uint16_t halo_bsp_adc_mv_to_vbat_mv(uint16_t adc_mv, const halo_board_config_t *cfg) {

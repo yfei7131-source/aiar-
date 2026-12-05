@@ -1,10 +1,11 @@
 {
-  "round": "INT-02-CR01-R5-R6-R3-IC01-R1-C",
-  "task_id": "IC01-R1-C-VERIFY-02",
-  "central_main_baseline": "c07bf949cba802f962a12e9d8d50810e81f4612f",
-  "sole_master_input_commit": "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d",
+  "round": "INT-02-CR01-R5-R6-R3-IC01-R1-D",
+  "task_id": "IC01-R1-D-VERIFY-02",
+  "central_main_baseline": "5598c9f9df619263907b5635363e2d331b556205",
+  "sole_master_input_commit": "3d4ce32749dae698642bde1d545bfbd4ad7fc2ce",
+  "starting_fw_commit": "f6c03fb2c6eddce65eba578de4e1580f0f588762",
   "window": "02_FW (FW-02)",
-  "timestamp_utc": "2026-12-05T14:00:44Z",
+  "timestamp_utc": "2026-12-05T19:43:51Z",
   "host_os": "Windows 11",
   "python_version": "3.14.6",
   "toolchain": {
@@ -16,18 +17,10 @@
   "governance_status": "NOT_FROZEN_NOT_FOR_FAB",
   "usbc_physical_transport_verified": false,
   "verification_tiers": {
-    "host_c11_unit_and_fault_injection_16_of_16": "PASS",
-    "c11_spec_error_code_parity_47_of_47": "PASS",
-    "host_c11_and_python_shared_vectors_18_of_18": "PASS",
-    "cross_window_sw01_v100_e2e_compat": "PASS",
-    "cross_window_sw02_ic01_v100_and_v110_e2e": "PASS",
-    "ic01_r1_deliverables_and_protocol_immutability": "PASS",
-    "target_mcu_esp32s3_core_cross_build": "PASS",
-    "target_mcu_esp_idf_full_app_image": "BLOCKED",
-    "four_cell_safety_control_logic_host_fi": "PASS",
-    "four_cell_2cell_0p5ms_sw_only_wcet_guarantee": "REWORK_HW_ASSIST_REQUIRED",
-    "real_hardware_board_realtime_timing_test": "BLOCKED",
-    "ic01_r1c_hardware_interface_signoff": "REWORK"
+    "STATIC_ANALYSIS": "PASS (C11 -Wall -Wextra -Werror -Wpedantic + ESP32-S3FH4R2 SKU/pin validation + WCET breakdown)",
+    "HOST_TEST": "PASS (19/19 C11 unit & FI tests, 47/47 error codes, 18/18 C11 & Python vectors, SW-01/SW-02 E2E)",
+    "TARGET_BUILD": "PASS (real xtensa-esp32s3-elf-gcc 16.2.0 ELF + archive + map; full ESP-IDF flashable image=BLOCKED)",
+    "PHYSICAL_BLOCKED": "BLOCKED (no physical EVT board for 3 ms Wi-Fi TX / rail settling measurement or USB-C physical test)"
   },
   "steps": {
     "c11_build": {
@@ -41,7 +34,7 @@
       "status": "PASS",
       "command": "wsl -d Ubuntu-24.04 -- bash -lc cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar-fw-02/firmware' && ./build/zyd_halo_host_tests",
       "exit_code": 0,
-      "stdout": "[PASS] test_sha256_and_hmac_kat\n[PASS] test_bsp_unfrozen_profiles_and_esp32_guard\n[PASS] test_i2c_router_dual_bus_mux_and_0x55_conflict_guard\n[PASS] test_r6r3_eco_candidate_bsp_and_router_alignment\n[PASS] test_ic01_r1_eco_adc_ntc_and_d09_power_adaptation\n[PASS] test_ic01_r1c_real_pinout_bsp_and_pack142_400mw_conservative_cap\n[PASS] test_ic01_r1c_four_battery_tiered_rt_shedding_and_wet_irq\n[PASS] test_ic01_r1c_comm_sensor_and_watchdog_fault_failsafe\n[PASS] test_event_queue_priority_and_bounds\n[PASS] test_scheduler_and_watchdog\n[PASS] test_fsm_lifecycle_and_fault_latch\n[PASS] test_4battery_hotswap_and_3p20v_hysteresis\n[PASS] test_4battery_observability_honesty_and_fault_codes\n[PASS] test_thermal_governor_and_a1_power_gating\n[PASS] test_dfu_state_machine_sha256_and_rollback_recovery\n[PASS] test_fault_injection_hw_prot_wet_i2c_and_ble_drop\nALL C11 FIRMWARE CORE & FAULT INJECTION TESTS PASSED (16/16)",
+      "stdout": "[PASS] test_sha256_and_hmac_kat\n[PASS] test_bsp_unfrozen_profiles_and_esp32_guard\n[PASS] test_i2c_router_dual_bus_mux_and_0x55_conflict_guard\n[PASS] test_r6r3_eco_candidate_bsp_and_router_alignment\n[PASS] test_ic01_r1_eco_adc_ntc_and_d09_power_adaptation\n[PASS] test_ic01_r1c_real_pinout_bsp_and_pack142_400mw_conservative_cap\n[PASS] test_ic01_r1c_four_battery_tiered_rt_shedding_and_wet_irq\n[PASS] test_ic01_r1c_comm_sensor_and_watchdog_fault_failsafe\n[PASS] test_ic01_r1d_bsp_sku_lock_u2_int_hw_shed_and_100mw_unification\n[PASS] test_ic01_r1d_hw_shed_n_priority_safe_recovery_and_no_bypass\n[PASS] test_ic01_r1d_real_drivers_dual_bq27427_series_and_tca6408a_lockout\n[PASS] test_event_queue_priority_and_bounds\n[PASS] test_scheduler_and_watchdog\n[PASS] test_fsm_lifecycle_and_fault_latch\n[PASS] test_4battery_hotswap_and_3p20v_hysteresis\n[PASS] test_4battery_observability_honesty_and_fault_codes\n[PASS] test_thermal_governor_and_a1_power_gating\n[PASS] test_dfu_state_machine_sha256_and_rollback_recovery\n[PASS] test_fault_injection_hw_prot_wet_i2c_and_ble_drop\nALL C11 FIRMWARE CORE & FAULT INJECTION TESTS PASSED (19/19)",
       "stderr": "wsl: 检测到 localhost 代理配置，但未镜像到 WSL。NAT 模式下的 WSL 不支持 localhost 代理。"
     },
     "c11_spec_error_code_parity": {
@@ -354,76 +347,80 @@
       "exit_code": 0,
       "memory_footprint": {
         "archive_all_12_modules_total": {
-          "text_bytes": 41043,
+          "text_bytes": 43001,
           "data_bytes": 0,
           "bss_bytes": 38912,
-          "dec_total_bytes": 79955,
-          "hex_total": "13853"
+          "dec_total_bytes": 81913,
+          "hex_total": "13ff9"
         },
         "linked_core_elf_gc_sections": {
-          "text_bytes": 3323,
+          "text_bytes": 4587,
           "data_bytes": 16,
-          "bss_bytes": 688,
-          "dec_total_bytes": 4027,
-          "hex_total": "fbb",
+          "bss_bytes": 760,
+          "dec_total_bytes": 5363,
+          "hex_total": "14f3",
           "elf_path": "build_esp32s3/zyd_halo_fw_esp32s3_core.elf"
         }
       },
       "artifacts": {
         "firmware/evidence/esp32s3_target/libzyd_halo_fw_core_esp32s3.a": {
-          "size_bytes": 190476,
-          "sha256": "b3c7aaeb16a0600b818218e7d9cf090bc9c367a1ea7be1826a90bb5359dbf678"
+          "size_bytes": 203062,
+          "sha256": "1de7ab8e3e013538862d1600e0ecbb2c0dd87c3540dd5b92a8caec0da46d036d"
         },
         "firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.elf": {
-          "size_bytes": 10856,
-          "sha256": "d4a70673b9027093c330f92a58d6ff7394842cb28745b163103f0c04b841da4c"
+          "size_bytes": 12764,
+          "sha256": "fc78170457fb11228fd585895a76010c72750919e11c0076c3146a31645d50f0"
         },
         "firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.map": {
-          "size_bytes": 46375,
-          "sha256": "b9d2d37fc1d258e7c53e3a9b9d0e4f92f88e6b69a347c493946a76e5c4592980"
+          "size_bytes": 51855,
+          "sha256": "b1213cb06878f3ef889f6c6d0859c91d25fc7684a43f98747c4a9c23f23aec59"
         }
       },
       "build_log": "firmware/evidence/esp32s3_target_build_log.txt",
       "esp_idf_full_app_image_status": "BLOCKED",
       "esp_idf_blocking_reasons": [
-        "Full ESP-IDF v5.x SDK (FreeRTOS/NimBLE/esp_wifi) is not installed locally.",
-        "Hardware remains NOT FROZEN (FW02-R1C-D01 PCB3:U35 Pin 6/10 GND defect; FW02-R1C-D02 contract vs netlist U1 pinout conflict)."
-      ]
+        "Full ESP-IDF v5.x SDK (FreeRTOS/NimBLE/esp_wifi/bootloader/esptool) is not installed locally; therefore a flashable merged binary + flash parameter table cannot be generated on this host.",
+        "Hardware remains NOT FROZEN / SNAP-1 BLOCKED (awaiting 01_QA independent R1-D audit & Owner D08-B ruling)."
+      ],
+      "build_config_file": "firmware/sdkconfig.defaults.esp32s3fh4r2_r1d"
     },
     "real_hardware_board_realtime_timing_and_usbc_test": {
-      "status": "BLOCKED",
+      "status": "PHYSICAL_BLOCKED",
       "blocking_reasons": [
-        "No physical EVT board exists (NOT FROZEN / NOT FOR FAB). Host simulation, theoretical latency modeling, and target cross-compilation CANNOT substitute for physical target board real-time timing measurement.",
-        "2-cell <=0.5 ms actual load-shedding cannot be guaranteed purely in firmware under Wi-Fi TX/Flash-write/I2C0 contention without hardware fast-shed assist ECO.",
-        "00_MASTER 8e0a2cee97a2b8948fa9090ac93d2801814a4d3d has 2 CRITICAL hardware defects (FW02-R1C-D01 PCB3:U35 Pin 6/10 GND defect; FW02-R1C-D02 contract vs netlist U1 pinout conflict) -> HW interface signoff = REWORK.",
+        "No physical EVT ESP32-S3FH4R2 board exists (NOT FROZEN / NOT FOR FAB). STATIC_ANALYSIS, HOST_TEST, TARGET_BUILD, and ngspice PWL assumptions CANNOT substitute for physical power-drop timing measurement.",
+        "3.0 ms candidate target with R1-D <50 us hardware fast-shed is MODEL-ONLY; 3.5 ms has NO direct ngspice boundary proof.",
         "USB-C physical CDC/DFU transport is NOT verified (usbc_physical_transport_verified=false)."
       ]
     },
-    "ic01_r1c_hardware_interface_signoff_gate": {
-      "status": "REWORK",
-      "wait_artifact": "WAIT_MASTER_REWORK_D01_D02_D03_AND_OWNER_CRITERIA_RULING",
-      "required_upstream_window": "00_MASTER (agent/master-r5-r6-r3)",
-      "audited_00_master_commit": "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d",
-      "signoff_file": "firmware/docs/ic01_r1c/FW_IC01_R1C_SIGNOFF.json",
-      "blocking_rework_ids": [
-        "FW02-R1C-D01 (CRITICAL: PCB3 U35 TUSB320LAIRWBR Pin 6 OUT3/INT_N shorted to GND and Pin 10 GND floating/NC)",
-        "FW02-R1C-D02 (CRITICAL: contracts/HARDWARE_INTERFACE.json & COMPONENT_DATASHEET_EVIDENCE.json U1 pinout contradicts PCB1.net; Pin 38 GPIO33 conflicts if Octal-PSRAM R8 SKU substituted)",
-        "FW02-R1C-D03 (HIGH: Pure-SW cannot guarantee <=0.5 ms 2-cell actual load-shed under Wi-Fi/Flash/I2C0 contention; U2.11 INT# unconnected to U1; HW fast-shed ECO proposed)",
-        "FW02-R1C-D04 (MEDIUM: PACK-142 400 vs 450 mW discrepancy in POWER_M09_T02_NATIVE_RESULTS.json:103; FW locks conservative 400 mW candidate)"
+    "ic01_r1d_hardware_interface_signoff_gate": {
+      "status": "CONDITIONAL_PASS_WAIT_QA_AND_PHYSICAL",
+      "required_upstream_window": "00_MASTER + 01_QA",
+      "audited_00_master_commit": "3d4ce32749dae698642bde1d545bfbd4ad7fc2ce",
+      "signoff_file": "firmware/docs/ic01_r1d/FW_IC01_R1D_SIGNOFF.json",
+      "closed_r1c_blockers": [
+        "FW02-R1C-D01 (PCB3:U35 TUSB320L Pin 6/10 closed in PCB3.net; HW-DOC-01 prose drift remains with 00/01)",
+        "FW02-R1C-D02 (HARDWARE_INTERFACE v1.4.0 auto-extracted, 0 U1 drift vs PCB1.net; ESP32-S3FH4R2 SKU locked)",
+        "FW02-R1C-D03 (R1-D <50 us HW fast-shed + U1.40/GPIO35 HW_SHED_N + U1.39/GPIO34 U2_INT_N implemented)",
+        "HW-PIN-05 (Dual BQ27427 U6/U21 true series sense C3=VSYS_SRC -> 7mOhm -> C2=VSYS, 4.7uF VDD)"
+      ],
+      "remaining_r1d_findings": [
+        "FW02-R1D-F01 (HIGH: D_SHED_DET connects only DET_L_REM to local Q_SHED_R, not DET_R_REM or HW_SHED_N/Q_SHED_L/D_SHED_OPT)",
+        "FW02-R1D-F02 (MEDIUM: 3.5 ms has no direct ngspice boundary point; 100/120 mW unified conservatively to <=100 mW in FW; PACK-149 2-cell 2ms=2.735V FAIL preserved)",
+        "FW02-R1D-F03 (MEDIUM: HW-DOC-01 TUSB320L wording mismatch in MASTER audit docs; Octal-PSRAM SKUs strictly prohibited)"
       ]
     }
   },
-  "ic01_r1c_verify_02_verdicts": {
-    "target_compilation_core_xtensa_gcc": "PASS",
-    "target_compilation_full_esp_idf": "BLOCKED",
-    "realtime_performance_physical_board": "BLOCKED",
-    "realtime_performance_2cell_0p5ms_sw_only": "REWORK_HW_ASSIST_REQUIRED",
-    "safety_control_deterministic_logic": "PASS_HOST_SIM_CANDIDATE_UNFROZEN",
-    "hardware_interface_signoff_8e0a2cee": "REWORK",
+  "ic01_r1d_verify_02_verdicts": {
+    "static_analysis": "PASS",
+    "host_test_19_of_19_and_e2e": "PASS",
+    "target_build_esp32s3_core_elf": "PASS",
+    "target_build_full_esp_idf_flashable_image": "BLOCKED",
+    "physical_realtime_power_drop_test": "PHYSICAL_BLOCKED",
+    "hardware_interface_r1d_fw_signoff": "CONDITIONAL_PASS_WAIT_QA_AND_PHYSICAL",
     "protocol_v1_1_0_and_app_v0_2_1_compat": "PASS_NO_CHANGE"
   },
   "protocol_v1_1_0_change_required": false,
   "overall_host_simulation_status": "PASS",
-  "overall_hardware_bringup_status": "BLOCKED",
+  "overall_hardware_bringup_status": "PHYSICAL_BLOCKED",
   "overall_window_exit_status": "WAIT_INPUT"
 }

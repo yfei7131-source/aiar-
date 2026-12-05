@@ -1,15 +1,15 @@
 Archive member included to satisfy reference by file (symbol)
 
 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
-                              /tmp/ccoXyLw7.o (halo_bsp_get_candidate_ic01_r1c_unfrozen_config)
+                              /tmp/ccSQFY53.o (halo_bsp_get_candidate_ic01_r1d_config)
 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
-                              /tmp/ccoXyLw7.o (halo_bat_init)
+                              /tmp/ccSQFY53.o (halo_bat_init)
 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
-                              /tmp/ccoXyLw7.o (halo_pwr_init)
+                              /tmp/ccSQFY53.o (halo_pwr_init)
 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
-                              /tmp/ccoXyLw7.o (halo_esp32s3_hal_bind_guarded)
+                              /tmp/ccSQFY53.o (halo_esp32s3_hal_bind_guarded)
 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
-                              build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o) (halo_i2c_router_write_reg)
+                              build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o) (halo_i2c_router_init)
 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-memcpy.o)
                               build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o) (memcpy)
 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-memset.o)
@@ -25,9 +25,9 @@ Discarded input sections
  .data          0x00000000        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crti.o
  .bss           0x00000000        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crti.o
  .data          0x00000000        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
- .text          0x00000000        0x0 /tmp/ccoXyLw7.o
- .data          0x00000000        0x0 /tmp/ccoXyLw7.o
- .bss           0x00000000        0x0 /tmp/ccoXyLw7.o
+ .text          0x00000000        0x0 /tmp/ccSQFY53.o
+ .data          0x00000000        0x0 /tmp/ccSQFY53.o
+ .bss           0x00000000        0x0 /tmp/ccSQFY53.o
  .literal.halo_bsp_get_host_mock_config
                 0x00000000       0x10 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
  .literal.halo_bsp_get_candidate_s3pico_n8r2_pack149_config
@@ -69,12 +69,16 @@ Discarded input sections
                 0x00000000       0x16 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
  .rodata.str1.1
                 0x00000000       0x27 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
- .rodata.CSWTCH$11
+ .rodata.CSWTCH$13
                 0x00000000       0x10 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
  .rodata.k_temp_c_x10$0
                 0x00000000       0x20 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
  .rodata.k_ratio_x10000$1
                 0x00000000       0x20 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+ .literal.halo_bat_on_rt_gpio_irq
+                0x00000000        0x4 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+ .literal.halo_bat_on_comm_or_sensor_fault
+                0x00000000        0x4 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .literal.halo_bat_refresh_fault_codes
                 0x00000000       0x38 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .literal.halo_bat_poll
@@ -82,6 +86,8 @@ Discarded input sections
  .literal.halo_bat_priority_name
                 0x00000000        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .literal.halo_bat_tier_name
+                0x00000000        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+ .literal.halo_bat_shed_state_name
                 0x00000000        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .literal.halo_bat_slot_name
                 0x00000000        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
@@ -97,13 +103,19 @@ Discarded input sections
  .data          0x00000000        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .bss           0x00000000        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .text.push_fault_code
-                0x00000000       0x30 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+                0x00000000       0x2e build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+ .text.halo_bat_on_u2_int_n_irq
+                0x00000000       0x20 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+ .text.halo_bat_on_rt_gpio_irq
+                0x00000000       0x84 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+ .text.halo_bat_on_comm_or_sensor_fault
+                0x00000000       0x3c build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .text.halo_bat_set_hw_bus_faults
                 0x00000000        0xe build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .text.halo_bat_refresh_fault_codes
                 0x00000000      0x10f build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .text.halo_bat_poll
-                0x00000000      0x4a4 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+                0x00000000      0x4e1 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .rodata.halo_bat_priority_name.str1.1
                 0x00000000        0xc build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .text.halo_bat_priority_name
@@ -111,6 +123,10 @@ Discarded input sections
  .rodata.halo_bat_tier_name.str1.1
                 0x00000000       0x13 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .text.halo_bat_tier_name
+                0x00000000       0x16 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+ .rodata.halo_bat_shed_state_name.str1.1
+                0x00000000        0xf build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+ .text.halo_bat_shed_state_name
                 0x00000000       0x16 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .rodata.halo_bat_slot_name.str1.1
                 0x00000000        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
@@ -125,7 +141,7 @@ Discarded input sections
  .rodata.halo_bat_telemetry_capability_name.str1.1
                 0x00000000       0x34 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .text.halo_bat_telemetry_capability_name
-                0x00000000       0x2d build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+                0x00000000       0x2f build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .text.halo_bat_soc_source_name
                 0x00000000       0x1e build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .text.halo_bat_is_safe_for_high_power
@@ -133,14 +149,16 @@ Discarded input sections
  .text.halo_bat_is_safe_for_ota
                 0x00000000       0x3e build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .rodata.str1.1
-                0x00000000      0x104 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
- .rodata.CSWTCH$52
+                0x00000000      0x12c build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+ .rodata.CSWTCH$62
                 0x00000000       0x14 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
- .rodata.CSWTCH$49
+ .rodata.CSWTCH$59
                 0x00000000       0x10 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
- .rodata.CSWTCH$47
+ .rodata.CSWTCH$57
                 0x00000000       0x10 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
- .rodata.CSWTCH$45
+ .rodata.CSWTCH$55
+                0x00000000       0x10 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+ .rodata.CSWTCH$53
                 0x00000000       0x10 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
  .literal.halo_pwr_poll_thermal
                 0x00000000        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
@@ -158,9 +176,9 @@ Discarded input sections
  .data          0x00000000        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
  .bss           0x00000000        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
  .text.halo_pwr_poll_thermal
-                0x00000000      0x129 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
+                0x00000000      0x135 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
  .text.halo_pwr_request_mode
-                0x00000000       0xc0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
+                0x00000000       0xd0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
  .rodata.halo_pwr_mode_name.str1.1
                 0x00000000        0xb build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
  .text.halo_pwr_mode_name
@@ -179,22 +197,22 @@ Discarded input sections
                 0x00000000       0x8a build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
  .rodata.str1.1
                 0x00000000       0x27 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
- .rodata.CSWTCH$19
+ .rodata.CSWTCH$20
                 0x00000000        0xc build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
- .rodata.CSWTCH$17
+ .rodata.CSWTCH$18
                 0x00000000       0x14 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
+ .literal.halo_esp32s3_bmi270_init_guarded
+                0x00000000       0x10 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
  .text          0x00000000        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
  .data          0x00000000        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
  .bss           0x00000000        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
- .literal.halo_i2c_router_init
-                0x00000000        0x4 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
+ .text.halo_esp32s3_bmi270_init_guarded
+                0x00000000       0xa0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
  .literal.halo_i2c_dev_name
                 0x00000000        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
  .text          0x00000000        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
  .data          0x00000000        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
  .bss           0x00000000        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
- .text.halo_i2c_router_init
-                0x00000000       0x97 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
  .rodata.halo_i2c_dev_name.str1.1
                 0x00000000        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
  .text.halo_i2c_dev_name
@@ -230,7 +248,7 @@ Linker script and memory map
 LOAD /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/crt0.o
 LOAD /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crti.o
 LOAD /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
-LOAD /tmp/ccoXyLw7.o
+LOAD /tmp/ccSQFY53.o
 LOAD build_esp32s3/libzyd_halo_fw_core_esp32s3.a
 LOAD /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/libgcc.a
 LOAD /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a
@@ -288,7 +306,7 @@ LOAD /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0
 .rela.plt
  *(.rela.plt)
 
-.text           0x00400074      0xbff
+.text           0x00400074     0x108f
  *(.got.plt* .plt*)
  *(.init.literal)
  .init.literal  0x00400074        0x4 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
@@ -298,199 +316,268 @@ LOAD /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0
  .literal       0x00400080       0x30 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
                                  0x44 (size before relaxing)
  .literal.startup.main
-                0x004000b0       0x14 /tmp/ccoXyLw7.o
-                                 0x40 (size before relaxing)
+                0x004000b0       0x20 /tmp/ccSQFY53.o
+                                 0x5c (size before relaxing)
  .literal.init_common_unfrozen_defaults
-                0x004000c4       0x20 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
-                                 0x2c (size before relaxing)
+                0x004000d0       0x24 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                                 0x30 (size before relaxing)
  .literal.halo_bsp_get_candidate_s3fh4r2_pack142_config
-                0x004000e4        0xc build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                0x004000f4        0xc build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
                                  0x10 (size before relaxing)
  .literal.halo_bsp_get_candidate_r6r3_eco_unfrozen_config
-                0x004000f0        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                0x00400100        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
                                   0xc (size before relaxing)
  .literal.halo_bsp_get_candidate_ic01_r1_unfrozen_config
-                0x004000f8        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                0x00400108        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
                                  0x14 (size before relaxing)
  .literal.halo_bsp_get_candidate_ic01_r1c_unfrozen_config
-                0x00400100       0x28 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                0x00400110       0x28 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
                                  0x34 (size before relaxing)
+ .literal.halo_bsp_get_candidate_ic01_r1d_config
+                0x00400138       0x10 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                                 0x18 (size before relaxing)
  .literal.halo_bat_init
-                0x00400128        0x4 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+                0x00400148        0x4 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
                                   0x8 (size before relaxing)
- .literal.halo_bat_on_rt_gpio_irq
-                0x0040012c        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+ .literal.halo_bat_on_hw_shed_n_irq
+                0x0040014c        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
                                   0x4 (size before relaxing)
- .literal.halo_bat_on_comm_or_sensor_fault
-                0x0040012c        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+ .literal.halo_bat_evaluate_safe_recovery
+                0x0040014c        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
                                   0x4 (size before relaxing)
  .literal.halo_pwr_init
-                0x0040012c        0x4 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
+                0x0040014c        0x4 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
                                   0x8 (size before relaxing)
  .literal.halo_pwr_mode_mw
-                0x00400130        0x4 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
+                0x00400150        0x4 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
  .literal.halo_pwr_enforce_rt_safety
-                0x00400134        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
+                0x00400154        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
                                   0x4 (size before relaxing)
  .literal.halo_esp32s3_hal_bind_guarded
-                0x00400134        0xc build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+                0x00400154        0xc build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
                                  0x10 (size before relaxing)
- .literal.halo_esp32s3_bmi270_init_guarded
-                0x00400140        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
-                                 0x10 (size before relaxing)
+ .literal.halo_esp32s3_r1d_driver_init
+                0x00400160        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+                                 0x14 (size before relaxing)
+ .literal.halo_esp32s3_bq27427_read_bank
+                0x00400160        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+                                 0x14 (size before relaxing)
+ .literal.halo_esp32s3_tca6408a_read_inputs
+                0x00400160        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+                                  0x8 (size before relaxing)
+ .literal.halo_esp32s3_tca6408a_set_opt_en
+                0x00400160        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+                                  0x4 (size before relaxing)
+ .literal.halo_esp32s3_r1d_execute_fast_shed
+                0x00400160        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+                                  0x4 (size before relaxing)
+ .literal.halo_i2c_router_init
+                0x00400160        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
+                                  0x4 (size before relaxing)
  .literal.halo_i2c_router_resolve
-                0x00400140        0x4 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
+                0x00400160        0x4 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
  .literal.halo_i2c_router_write_reg
-                0x00400144        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
+                0x00400164        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
                                   0x8 (size before relaxing)
  .literal.halo_i2c_router_read_reg
-                0x00400144        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
+                0x00400164        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
                                   0x8 (size before relaxing)
- .literal       0x00400144        0x4 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
- .fini.literal  0x00400148        0x4 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
- .init          0x0040014c        0x3 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crti.o
-                0x0040014c                _init
- .init          0x0040014f        0x6 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
- .init          0x00400155        0x6 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
- .init          0x0040015b        0x2 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtn.o
+ .literal       0x00400164        0x4 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
+ .fini.literal  0x00400168        0x4 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
+ .init          0x0040016c        0x3 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crti.o
+                0x0040016c                _init
+ .init          0x0040016f        0x6 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
+ .init          0x00400175        0x6 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
+ .init          0x0040017b        0x2 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtn.o
  *(.literal .text .stub .literal.* .text.* .gnu.linkonce.literal.* .gnu.linkonce.t.*.literal .gnu.linkonce.t.*)
- .text          0x0040015d        0x6 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/crt0.o
-                0x0040015d                _start
- *fill*         0x00400163        0x1 00000000
- .text          0x00400164       0xaa /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
- *fill*         0x0040020e        0x2 00000000
+ .text          0x0040017d        0x6 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/crt0.o
+                0x0040017d                _start
+ *fill*         0x00400183        0x1 00000000
+ .text          0x00400184       0xaa /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
+ *fill*         0x0040022e        0x2 00000000
  .text.startup.main
-                0x00400210       0x9c /tmp/ccoXyLw7.o
-                                 0xc0 (size before relaxing)
-                0x00400210                main
+                0x00400230       0xdc /tmp/ccSQFY53.o
+                                0x110 (size before relaxing)
+                0x00400230                main
  .text.init_common_unfrozen_defaults
-                0x004002ac       0x7c build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
-                                 0x84 (size before relaxing)
+                0x0040030c       0x88 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                                 0x90 (size before relaxing)
  .text.halo_bsp_get_candidate_s3fh4r2_pack142_config
-                0x00400328       0x47 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
-                0x00400328                halo_bsp_get_candidate_s3fh4r2_pack142_config
- *fill*         0x0040036f        0x1 00000000
+                0x00400394       0x47 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                0x00400394                halo_bsp_get_candidate_s3fh4r2_pack142_config
+ *fill*         0x004003db        0x1 00000000
  .text.halo_bsp_get_candidate_r6r3_eco_unfrozen_config
-                0x00400370       0x32 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
-                0x00400370                halo_bsp_get_candidate_r6r3_eco_unfrozen_config
- *fill*         0x004003a2        0x2 00000000
+                0x004003dc       0x32 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                0x004003dc                halo_bsp_get_candidate_r6r3_eco_unfrozen_config
+ *fill*         0x0040040e        0x2 00000000
  .text.halo_bsp_get_candidate_ic01_r1_unfrozen_config
-                0x004003a4       0x2e build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                0x00400410       0x2e build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
                                  0x32 (size before relaxing)
-                0x004003a4                halo_bsp_get_candidate_ic01_r1_unfrozen_config
- *fill*         0x004003d2        0x2 00000000
+                0x00400410                halo_bsp_get_candidate_ic01_r1_unfrozen_config
+ *fill*         0x0040043e        0x2 00000000
  .text.halo_bsp_get_candidate_ic01_r1c_unfrozen_config
-                0x004003d4       0xb2 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
-                0x004003d4                halo_bsp_get_candidate_ic01_r1c_unfrozen_config
- *fill*         0x00400486        0x2 00000000
+                0x00400440       0xb2 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                0x00400440                halo_bsp_get_candidate_ic01_r1c_unfrozen_config
+ *fill*         0x004004f2        0x2 00000000
+ .text.halo_bsp_get_candidate_ic01_r1d_config
+                0x004004f4       0x5a build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                                 0x5e (size before relaxing)
+                0x004004f4                halo_bsp_get_candidate_ic01_r1d_config
+ *fill*         0x0040054e        0x2 00000000
  .text.halo_bat_init
-                0x00400488       0x62 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+                0x00400550       0x62 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
                                  0x66 (size before relaxing)
-                0x00400488                halo_bat_init
- *fill*         0x004004ea        0x2 00000000
- .text.halo_bat_on_rt_gpio_irq
-                0x004004ec       0x84 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
-                0x004004ec                halo_bat_on_rt_gpio_irq
- .text.halo_bat_on_comm_or_sensor_fault
-                0x00400570       0x3c build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
-                0x00400570                halo_bat_on_comm_or_sensor_fault
+                0x00400550                halo_bat_init
+ *fill*         0x004005b2        0x2 00000000
+ .text.halo_bat_on_hw_shed_n_irq
+                0x004005b4       0x4e build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+                                 0x51 (size before relaxing)
+                0x004005b4                halo_bat_on_hw_shed_n_irq
+ *fill*         0x00400602        0x2 00000000
+ .text.halo_bat_evaluate_safe_recovery
+                0x00400604       0xb0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+                0x00400604                halo_bat_evaluate_safe_recovery
  .text.halo_pwr_init
-                0x004005ac       0x28 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
-                0x004005ac                halo_pwr_init
+                0x004006b4       0x28 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
+                0x004006b4                halo_pwr_init
  .text.halo_pwr_mode_mw
-                0x004005d4       0x16 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
-                0x004005d4                halo_pwr_mode_mw
- *fill*         0x004005ea        0x2 00000000
+                0x004006dc       0x16 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
+                0x004006dc                halo_pwr_mode_mw
+ *fill*         0x004006f2        0x2 00000000
  .text.halo_pwr_enforce_rt_safety
-                0x004005ec      0x154 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
-                0x004005ec                halo_pwr_enforce_rt_safety
+                0x004006f4      0x162 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
+                0x004006f4                halo_pwr_enforce_rt_safety
+ *fill*         0x00400856        0x2 00000000
  .text.halo_esp32s3_hal_bind_guarded
-                0x00400740       0x36 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
-                0x00400740                halo_esp32s3_hal_bind_guarded
- *fill*         0x00400776        0x2 00000000
- .text.halo_esp32s3_bmi270_init_guarded
-                0x00400778       0x94 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
-                                 0xa0 (size before relaxing)
-                0x00400778                halo_esp32s3_bmi270_init_guarded
+                0x00400858       0x36 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+                0x00400858                halo_esp32s3_hal_bind_guarded
+ *fill*         0x0040088e        0x2 00000000
+ .text.halo_esp32s3_r1d_driver_init
+                0x00400890       0x72 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+                                 0x82 (size before relaxing)
+                0x00400890                halo_esp32s3_r1d_driver_init
+ *fill*         0x00400902        0x2 00000000
+ .text.halo_esp32s3_bq27427_read_bank
+                0x00400904       0xb2 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+                                 0xca (size before relaxing)
+                0x00400904                halo_esp32s3_bq27427_read_bank
+ *fill*         0x004009b6        0x2 00000000
+ .text.halo_esp32s3_tca6408a_read_inputs
+                0x004009b8       0x6e build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+                                 0x76 (size before relaxing)
+                0x004009b8                halo_esp32s3_tca6408a_read_inputs
+ *fill*         0x00400a26        0x2 00000000
+ .text.halo_esp32s3_tca6408a_set_opt_en
+                0x00400a28       0x54 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+                0x00400a28                halo_esp32s3_tca6408a_set_opt_en
+ .text.halo_esp32s3_r1d_execute_fast_shed
+                0x00400a7c       0x5e build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+                0x00400a7c                halo_esp32s3_r1d_execute_fast_shed
+ *fill*         0x00400ada        0x2 00000000
+ .text.halo_i2c_router_init
+                0x00400adc       0x93 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
+                                 0x97 (size before relaxing)
+                0x00400adc                halo_i2c_router_init
+ *fill*         0x00400b6f        0x1 00000000
  .text.halo_i2c_router_resolve
-                0x0040080c       0xab build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
-                0x0040080c                halo_i2c_router_resolve
- *fill*         0x004008b7        0x1 00000000
+                0x00400b70       0xab build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
+                0x00400b70                halo_i2c_router_resolve
+ *fill*         0x00400c1b        0x1 00000000
  .text.halo_i2c_router_write_reg
-                0x004008b8       0x6e build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
+                0x00400c1c       0x6e build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
                                  0x72 (size before relaxing)
-                0x004008b8                halo_i2c_router_write_reg
- *fill*         0x00400926        0x2 00000000
+                0x00400c1c                halo_i2c_router_write_reg
+ *fill*         0x00400c8a        0x2 00000000
  .text.halo_i2c_router_read_reg
-                0x00400928       0x6e build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
+                0x00400c8c       0x6e build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
                                  0x72 (size before relaxing)
-                0x00400928                halo_i2c_router_read_reg
- *fill*         0x00400996        0x2 00000000
- .text          0x00400998       0x16 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
- *fill*         0x004009ae        0x0 00000000
- *fill*         0x004009ae        0x0 00000000
- *fill*         0x004009ae        0x0 00000000
- *fill*         0x004009ae        0x0 00000000
- *fill*         0x004009ae        0x0 00000000
- *fill*         0x004009ae        0x0 00000000
- *fill*         0x004009ae        0x2 00000000
+                0x00400c8c                halo_i2c_router_read_reg
+ *fill*         0x00400cfa        0x2 00000000
+ .text          0x00400cfc       0x16 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
+ *fill*         0x00400d12        0x0 00000000
+ *fill*         0x00400d12        0x0 00000000
+ *fill*         0x00400d12        0x2 00000000
+ .text.stub_i2c_read
+                0x00400d14       0x18 /tmp/ccSQFY53.o
+ .text.stub_i2c_write
+                0x00400d2c        0x7 /tmp/ccSQFY53.o
+ *fill*         0x00400d33        0x0 00000000
+ *fill*         0x00400d33        0x0 00000000
+ *fill*         0x00400d33        0x0 00000000
+ *fill*         0x00400d33        0x0 00000000
+ *fill*         0x00400d33        0x0 00000000
+ *fill*         0x00400d33        0x1 00000000
+ .text.halo_bsp_validate_r1d_sku_and_pins
+                0x00400d34       0xb6 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                0x00400d34                halo_bsp_validate_r1d_sku_and_pins
+ *fill*         0x00400dea        0x2 00000000
  .text.halo_bsp_is_ready_for_real_hw_flash
-                0x004009b0       0x64 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
-                0x004009b0                halo_bsp_is_ready_for_real_hw_flash
+                0x00400dec       0x64 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                0x00400dec                halo_bsp_is_ready_for_real_hw_flash
  .text.recompute_rt_cell_tier
-                0x00400a14      0x17e build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
- *fill*         0x00400b92        0x0 00000000
- *fill*         0x00400b92        0x0 00000000
- *fill*         0x00400b92        0x2 00000000
+                0x00400e50      0x1d2 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+ *fill*         0x00401022        0x0 00000000
+ *fill*         0x00401022        0x0 00000000
+ *fill*         0x00401022        0x0 00000000
+ *fill*         0x00401022        0x0 00000000
+ *fill*         0x00401022        0x2 00000000
  .text.unfrozen_gpio_read
-                0x00400b94        0x7 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
- *fill*         0x00400b9b        0x1 00000000
+                0x00401024        0x7 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+ *fill*         0x0040102b        0x1 00000000
  .text.unfrozen_gpio_write
-                0x00400b9c        0x7 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
- *fill*         0x00400ba3        0x1 00000000
+                0x0040102c        0x7 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+ *fill*         0x00401033        0x1 00000000
  .text.unfrozen_privacy_interlock
-                0x00400ba4        0x7 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
- *fill*         0x00400bab        0x0 00000000
- *fill*         0x00400bab        0x1 00000000
+                0x00401034        0x7 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+ *fill*         0x0040103b        0x0 00000000
+ *fill*         0x0040103b        0x0 00000000
+ *fill*         0x0040103b        0x0 00000000
+ *fill*         0x0040103b        0x0 00000000
+ *fill*         0x0040103b        0x0 00000000
+ *fill*         0x0040103b        0x1 00000000
  .text.ensure_mux_channel
-                0x00400bac       0x47 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
- *fill*         0x00400bf3        0x0 00000000
- *fill*         0x00400bf3        0x0 00000000
- *fill*         0x00400bf3        0x0 00000000
- *fill*         0x00400bf3        0x1 00000000
- .text          0x00400bf4       0x74 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-memset.o)
-                0x00400c1c                memset
+                0x0040103c       0x47 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
+ *fill*         0x00401083        0x0 00000000
+ *fill*         0x00401083        0x0 00000000
+ *fill*         0x00401083        0x0 00000000
+ *fill*         0x00401083        0x0 00000000
+ *fill*         0x00401083        0x1 00000000
+ .text          0x00401084       0x74 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-memset.o)
+                0x004010ac                memset
  *(.gnu.warning)
  *(.fini.literal)
- *fill*         0x00400c68        0x0 00000000
+ *fill*         0x004010f8        0x0 00000000
  *(SORT_NONE(.fini))
- .fini          0x00400c68        0x3 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crti.o
-                0x00400c68                _fini
- .fini          0x00400c6b        0x6 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
- .fini          0x00400c71        0x2 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtn.o
+ .fini          0x004010f8        0x3 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crti.o
+                0x004010f8                _fini
+ .fini          0x004010fb        0x6 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
+ .fini          0x00401101        0x2 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtn.o
                 [!provide]                        PROVIDE (__etext = .)
                 [!provide]                        PROVIDE (_etext = .)
                 [!provide]                        PROVIDE (etext = .)
 
-.rodata         0x00400c74       0xf8
+.rodata         0x00401104      0x158
  *(.rodata .rodata.* .gnu.linkonce.r.*)
  .rodata.halo_bsp_get_candidate_s3fh4r2_pack142_config.str1.1
-                0x00400c74       0xd8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                0x00401104      0x138 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
                                  0x2b (size before relaxing)
  .rodata.halo_bsp_get_candidate_r6r3_eco_unfrozen_config.str1.1
-                0x00400d4c        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                0x0040123c        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
                                  0x27 (size before relaxing)
  .rodata.halo_bsp_get_candidate_ic01_r1_unfrozen_config.str1.1
-                0x00400d4c        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                0x0040123c        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
                                  0x26 (size before relaxing)
  .rodata.halo_bsp_get_candidate_ic01_r1c_unfrozen_config.str1.1
-                0x00400d4c        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                0x0040123c        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
                                  0x60 (size before relaxing)
- .rodata.CSWTCH$12
-                0x00400d4c        0xa build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
- *fill*         0x00400d56        0x2 
+ .rodata.halo_bsp_get_candidate_ic01_r1d_config.str1.1
+                0x0040123c        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                                 0x60 (size before relaxing)
+ .rodata.CSWTCH$13
+                0x0040123c        0xa build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
+ *fill*         0x00401246        0x2 
  .rodata.halo_i2c_router_resolve
-                0x00400d58       0x14 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
+                0x00401248       0x14 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
 
 .rodata1
  *(.rodata1)
@@ -504,15 +591,15 @@ LOAD /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0
 .eh_frame_hdr
  *(.eh_frame_hdr)
 
-.eh_frame       0x00400d6c        0x4
+.eh_frame       0x0040125c        0x4
  *(.eh_frame)
- .eh_frame      0x00400d6c        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
- .eh_frame      0x00400d6c        0x4 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
+ .eh_frame      0x0040125c        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
+ .eh_frame      0x0040125c        0x4 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
 
 .gcc_except_table
  *(.gcc_except_table .gcc_except_table.*)
-                0x00400d70                        . = (ALIGN (CONSTANT (MAXPAGESIZE)) - ((CONSTANT (MAXPAGESIZE) - .) & (CONSTANT (MAXPAGESIZE) - 0x1)))
-                0x00401000                        . = DATA_SEGMENT_ALIGN (CONSTANT (MAXPAGESIZE), CONSTANT (COMMONPAGESIZE))
+                0x00401260                        . = (ALIGN (CONSTANT (MAXPAGESIZE)) - ((CONSTANT (MAXPAGESIZE) - .) & (CONSTANT (MAXPAGESIZE) - 0x1)))
+                0x00402260                        . = DATA_SEGMENT_ALIGN (CONSTANT (MAXPAGESIZE), CONSTANT (COMMONPAGESIZE))
 
 .eh_frame
  *(.eh_frame)
@@ -527,41 +614,41 @@ LOAD /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0
  *(.tbss .tbss.* .gnu.linkonce.tb.*)
  *(.tcommon)
 
-.preinit_array  0x00401000        0x0
+.preinit_array  0x00402260        0x0
                 [!provide]                        PROVIDE (__preinit_array_start = .)
  *(.preinit_array)
                 [!provide]                        PROVIDE (__preinit_array_end = .)
 
-.init_array     0x00401000        0x0
+.init_array     0x00402260        0x0
                 [!provide]                        PROVIDE (__init_array_start = .)
  *(SORT_BY_NAME(.init_array.*))
  *(.init_array)
                 [!provide]                        PROVIDE (__init_array_end = .)
 
-.fini_array     0x00401000        0x0
+.fini_array     0x00402260        0x0
                 [!provide]                        PROVIDE (__fini_array_start = .)
  *(SORT_BY_NAME(.fini_array.*))
  *(.fini_array)
                 [!provide]                        PROVIDE (__fini_array_end = .)
 
-.ctors          0x00401000        0x8
+.ctors          0x00402260        0x8
  *crtbegin.o(.ctors)
- .ctors         0x00401000        0x4 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
+ .ctors         0x00402260        0x4 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
  *crtbegin?.o(.ctors)
  *(EXCLUDE_FILE(*crtend?.o *crtend.o) .ctors)
  *(SORT_BY_NAME(.ctors.*))
  *(.ctors)
- .ctors         0x00401004        0x4 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
+ .ctors         0x00402264        0x4 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
 
-.dtors          0x00401008        0x8
+.dtors          0x00402268        0x8
  *crtbegin.o(.dtors)
- .dtors         0x00401008        0x4 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
+ .dtors         0x00402268        0x4 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
  *crtbegin?.o(.dtors)
  *(EXCLUDE_FILE(*crtend?.o *crtend.o) .dtors)
  *(SORT_BY_NAME(.dtors.*))
  *(.dtors)
- .dtors         0x0040100c        0x4 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
-                0x0040100c                __DTOR_END__
+ .dtors         0x0040226c        0x4 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
+                0x0040226c                __DTOR_END__
 
 .jcr
  *(.jcr)
@@ -575,7 +662,7 @@ LOAD /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0
 
 .dynamic
  *(.dynamic)
-                0x00401010                        . = DATA_SEGMENT_RELRO_END (., 0x0)
+                0x00402270                        . = DATA_SEGMENT_RELRO_END (., 0x0)
 
 .got
  *(.got)
@@ -584,11 +671,11 @@ LOAD /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0
  *(.data .data.* .gnu.linkonce.d.*)
 
 .tm_clone_table
-                0x00401010        0x0
+                0x00402270        0x0
  .tm_clone_table
-                0x00401010        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
+                0x00402270        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
  .tm_clone_table
-                0x00401010        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
+                0x00402270        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
 
 .data1
  *(.data1)
@@ -597,36 +684,37 @@ LOAD /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0
  *(.xt_except_desc .xt_except_desc.* .gnu.linkonce.h.*)
  *(.xt_except_desc_end)
 
-.lit4           0x00401010        0x0
+.lit4           0x00402270        0x0
                 [!provide]                        PROVIDE (_lit4_start = .)
  *(.lit4 .lit4.* .gnu.linkonce.lit4.*)
                 [!provide]                        PROVIDE (_lit4_end = .)
-                0x00401010                        _edata = .
+                0x00402270                        _edata = .
                 [!provide]                        PROVIDE (edata = .)
-                0x00401010                        . = ALIGN (ALIGNOF (NEXT_SECTION))
-                0x00401010                        __bss_start = .
+                0x00402270                        . = ALIGN (ALIGNOF (NEXT_SECTION))
+                0x00402270                        __bss_start = .
 
-.bss            0x00401010      0x2b0
+.bss            0x00402270      0x2f8
  *(.dynbss)
  *(.bss .bss.* .gnu.linkonce.b.*)
- .bss           0x00401010       0x20 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
- .bss.g_target_router
-                0x00401030       0x18 /tmp/ccoXyLw7.o
- .bss.g_target_hal
-                0x00401048       0xa4 /tmp/ccoXyLw7.o
- .bss.g_target_pwr
-                0x004010ec       0x24 /tmp/ccoXyLw7.o
- .bss.g_target_bat
-                0x00401110      0x100 /tmp/ccoXyLw7.o
- .bss.g_target_cfg
-                0x00401210       0xb0 /tmp/ccoXyLw7.o
+ .bss           0x00402270       0x20 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
+ .bss.g_r1d_drv
+                0x00402290       0x2c /tmp/ccSQFY53.o
+ .bss.g_r1d_hal
+                0x004022bc       0xa4 /tmp/ccSQFY53.o
+ .bss.g_r1d_pwr
+                0x00402360       0x24 /tmp/ccSQFY53.o
+ *fill*         0x00402384        0x4 
+ .bss.g_r1d_bat
+                0x00402388      0x128 /tmp/ccSQFY53.o
+ .bss.g_r1d_cfg
+                0x004024b0       0xb8 /tmp/ccSQFY53.o
  *(COMMON)
-                0x004012c0                        . = ALIGN ((. != 0x0)?0x4:0x1)
-                0x004012c0                        . = ALIGN (0x4)
-                0x004012c0                        . = ALIGN (0x4)
-                0x004012c0                        _end = .
+                0x00402568                        . = ALIGN ((. != 0x0)?0x4:0x1)
+                0x00402568                        . = ALIGN (0x4)
+                0x00402568                        . = ALIGN (0x4)
+                0x00402568                        _end = .
                 [!provide]                        PROVIDE (end = .)
-                0x004012c0                        . = DATA_SEGMENT_END (.)
+                0x00402568                        . = DATA_SEGMENT_END (.)
 
 .stab
  *(.stab)
@@ -650,7 +738,7 @@ LOAD /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0
  *(.comment)
  .comment       0x00000000       0x2f /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
                                  0x30 (size before relaxing)
- .comment       0x0000002f        0x0 /tmp/ccoXyLw7.o
+ .comment       0x0000002f        0x0 /tmp/ccSQFY53.o
                                  0x30 (size before relaxing)
  .comment       0x0000002f        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
                                  0x30 (size before relaxing)
@@ -752,70 +840,70 @@ LOAD /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0
 .gnu.attributes
  *(.gnu.attributes)
 
-.xtensa.info    0x004012c0       0x38
+.xtensa.info    0x00402568       0x38
  *(.xtensa.info)
- .xtensa.info   0x004012c0       0x38 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/crt0.o
- .xtensa.info   0x004012f8        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crti.o
- .xtensa.info   0x004012f8        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
- .xtensa.info   0x004012f8        0x0 /tmp/ccoXyLw7.o
- .xtensa.info   0x004012f8        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
- .xtensa.info   0x004012f8        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
- .xtensa.info   0x004012f8        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
- .xtensa.info   0x004012f8        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
- .xtensa.info   0x004012f8        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
- .xtensa.info   0x004012f8        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-memcpy.o)
- .xtensa.info   0x004012f8        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-memset.o)
- .xtensa.info   0x004012f8        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-strcmp.o)
- .xtensa.info   0x004012f8        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
- .xtensa.info   0x004012f8        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtn.o
+ .xtensa.info   0x00402568       0x38 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/crt0.o
+ .xtensa.info   0x004025a0        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crti.o
+ .xtensa.info   0x004025a0        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
+ .xtensa.info   0x004025a0        0x0 /tmp/ccSQFY53.o
+ .xtensa.info   0x004025a0        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+ .xtensa.info   0x004025a0        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+ .xtensa.info   0x004025a0        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
+ .xtensa.info   0x004025a0        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+ .xtensa.info   0x004025a0        0x0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
+ .xtensa.info   0x004025a0        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-memcpy.o)
+ .xtensa.info   0x004025a0        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-memset.o)
+ .xtensa.info   0x004025a0        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-strcmp.o)
+ .xtensa.info   0x004025a0        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
+ .xtensa.info   0x004025a0        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtn.o
 
-.xt.lit         0x00000000       0x88
+.xt.lit         0x00000000       0x90
  *(.xt.lit .xt.lit.* .gnu.linkonce.p.*)
  .xt.lit        0x00000000        0x8 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/crt0.o
  .xt.lit        0x00000008       0x18 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
- .xt.lit        0x00000020        0x8 /tmp/ccoXyLw7.o
- .xt.lit        0x00000028       0x28 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
-                                 0x58 (size before relaxing)
- .xt.lit        0x00000050        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+ .xt.lit        0x00000020        0x8 /tmp/ccSQFY53.o
+ .xt.lit        0x00000028       0x30 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
                                  0x60 (size before relaxing)
- .xt.lit        0x00000058       0x10 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
+ .xt.lit        0x00000058        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+                                 0x78 (size before relaxing)
+ .xt.lit        0x00000060       0x10 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
                                  0x48 (size before relaxing)
- .xt.lit        0x00000068        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
-                                 0x10 (size before relaxing)
- .xt.lit        0x00000070        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
+ .xt.lit        0x00000070        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+                                 0x38 (size before relaxing)
+ .xt.lit        0x00000078        0x8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
                                  0x28 (size before relaxing)
- .xt.lit        0x00000078        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-strcmp.o)
+ .xt.lit        0x00000080        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-strcmp.o)
                                   0x8 (size before relaxing)
- .xt.lit        0x00000078       0x10 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
+ .xt.lit        0x00000080       0x10 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
 
 .xt.insn
  *(.xt.insn .gnu.linkonce.x.*)
 
-.xt.prop        0x00000000      0xdf8
+.xt.prop        0x00000000     0x1188
  *(.xt.prop .xt.prop.* .gnu.linkonce.prop.*)
  .xt.prop       0x00000000       0x24 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/crt0.o
  .xt.prop       0x00000024       0x30 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crti.o
  .xt.prop       0x00000054      0x120 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtbegin.o
                                 0x150 (size before relaxing)
- .xt.prop       0x00000174       0x84 /tmp/ccoXyLw7.o
- .xt.prop       0x000001f8      0x1c8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
-                                0x3f0 (size before relaxing)
- .xt.prop       0x000003c0      0x2c4 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
-                                0xa74 (size before relaxing)
- .xt.prop       0x00000684      0x204 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
-                                0x5dc (size before relaxing)
- .xt.prop       0x00000888      0x138 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
-                                0x144 (size before relaxing)
- .xt.prop       0x000009c0      0x2b8 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
+ .xt.prop       0x00000174      0x108 /tmp/ccSQFY53.o
+ .xt.prop       0x0000027c      0x264 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(bsp_profiles.o)
+                                0x48c (size before relaxing)
+ .xt.prop       0x000004e0      0x390 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(battery_mgr.o)
+                                0xccc (size before relaxing)
+ .xt.prop       0x00000870      0x1ec build_esp32s3/libzyd_halo_fw_core_esp32s3.a(power_mgr.o)
+                                0x5c4 (size before relaxing)
+ .xt.prop       0x00000a5c      0x2a0 build_esp32s3/libzyd_halo_fw_core_esp32s3.a(esp32s3_hal_adapter.o)
+                                0x360 (size before relaxing)
+ .xt.prop       0x00000cfc      0x30c build_esp32s3/libzyd_halo_fw_core_esp32s3.a(i2c_router.o)
                                 0x378 (size before relaxing)
- .xt.prop       0x00000c78        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-memcpy.o)
+ .xt.prop       0x00001008        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-memcpy.o)
                                 0x15c (size before relaxing)
- .xt.prop       0x00000c78       0xcc /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-memset.o)
+ .xt.prop       0x00001008       0xcc /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-memset.o)
                                  0xd8 (size before relaxing)
- .xt.prop       0x00000d44        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-strcmp.o)
+ .xt.prop       0x000010d4        0x0 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-strcmp.o)
                                 0x120 (size before relaxing)
- .xt.prop       0x00000d44       0x84 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
- .xt.prop       0x00000dc8       0x30 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtn.o
+ .xt.prop       0x000010d4       0x84 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtend.o
+ .xt.prop       0x00001158       0x30 /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/esp32s3/crtn.o
 
 /DISCARD/
  *(.note.GNU-stack)

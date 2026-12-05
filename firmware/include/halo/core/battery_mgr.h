@@ -59,6 +59,17 @@ typedef struct {
     uint32_t rt_trigger_mask;
     uint32_t consecutive_comm_or_sensor_faults;
 
+    /* IC01-R1-D Hardware-First Fast-Shed (GPIO35), U2_INT_N (GPIO34), & Dual BQ27427 Series Telemetry */
+    bool hw_shed_n_asserted;
+    bool u2_int_n_pending;
+    bool bq27427_series_current_valid;
+    int32_t right_bank_ma;
+    int32_t left_bank_ma;
+    halo_shed_state_t shed_state;
+    uint64_t hw_shed_released_ms;
+    uint32_t hw_shed_irq_count;
+    uint32_t u2_int_irq_count;
+
     uint16_t active_fault_codes[HALO_MAX_ACTIVE_FAULT_CODES];
     size_t active_fault_count;
 } halo_battery_mgr_t;
@@ -68,12 +79,17 @@ halo_status_t halo_bat_poll(halo_battery_mgr_t *bm, const halo_hal_t *hal, const
 void halo_bat_set_hw_bus_faults(halo_battery_mgr_t *bm, bool conflict_0x55, bool bmi270_level_fault);
 void halo_bat_on_rt_gpio_irq(halo_battery_mgr_t *bm, const halo_board_config_t *cfg,
                              bool det_r_present, bool det_l_present, bool wet_int_active);
+void halo_bat_on_hw_shed_n_irq(halo_battery_mgr_t *bm, const halo_board_config_t *cfg,
+                               bool hw_shed_n_low, uint64_t now_ms);
+void halo_bat_on_u2_int_n_irq(halo_battery_mgr_t *bm);
+bool halo_bat_evaluate_safe_recovery(halo_battery_mgr_t *bm, const halo_board_config_t *cfg, uint64_t now_ms);
 void halo_bat_on_comm_or_sensor_fault(halo_battery_mgr_t *bm, const halo_board_config_t *cfg,
                                       uint32_t trigger_bits);
 void halo_bat_refresh_fault_codes(halo_battery_mgr_t *bm, uint8_t skin_ntc_valid_mask, int thermal_state);
 
 const char *halo_bat_priority_name(halo_discharge_priority_t p);
 const char *halo_bat_tier_name(halo_cell_tier_t tier);
+const char *halo_bat_shed_state_name(halo_shed_state_t st);
 const char *halo_bat_slot_name(halo_cell_slot_t slot);
 const char *halo_bat_meas_state_name(halo_meas_state_t st);
 const char *halo_bat_charger_state_name(halo_charger_state_t st);

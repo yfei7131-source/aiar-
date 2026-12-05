@@ -31,10 +31,14 @@ halo_status_t halo_pwr_enforce_rt_safety(halo_power_mgr_t *pm, const halo_batter
 
     bool external_neckband = (pm->ext_accessory == HALO_EXT_ACC_PACK_EXT_NECKBAND);
     bool wet_or_hw = bm->wet_cutoff_left || bm->wet_cutoff_right || bm->any_hw_prot_tripped;
+    bool hw_shed_locked = bm->hw_shed_n_asserted ||
+                          bm->shed_state == HALO_SHED_STATE_HW_ACTIVE ||
+                          bm->shed_state == HALO_SHED_STATE_RECOVERY_HOLD;
     bool must_emergency_shutdown = bm->emergency_shutdown_required ||
+                                   bm->shed_state == HALO_SHED_STATE_EMERGENCY_SHUTDOWN ||
                                    (bm->active_tier <= HALO_TIER_1CELL_EMERGENCY && !bm->usbc_power_present) ||
                                    ((bm->rt_trigger_mask & HALO_RT_TRIG_WATCHDOG_FAULT) != 0u);
-    bool must_shed_load = wet_or_hw || must_emergency_shutdown ||
+    bool must_shed_load = wet_or_hw || hw_shed_locked || must_emergency_shutdown ||
                           (!bm->usbc_power_present && !external_neckband &&
                            (bm->active_tier <= HALO_TIER_2CELL_DEGRADED ||
                             ((bm->active_tier == HALO_TIER_3CELL_DEGRADED || bm->strict_tier4_cap_active) &&
@@ -44,7 +48,7 @@ halo_status_t halo_pwr_enforce_rt_safety(halo_power_mgr_t *pm, const halo_batter
         pm->current_mode = HALO_PMODE_M0_A0_IDLE;
         pm->derated = true;
         pm->wifi_tx_throttled = true;
-        pm->audio_muted_for_shed = (bm->active_tier <= HALO_TIER_2CELL_DEGRADED) || wet_or_hw || must_emergency_shutdown;
+        pm->audio_muted_for_shed = (bm->active_tier <= HALO_TIER_2CELL_DEGRADED) || wet_or_hw || hw_shed_locked || must_emergency_shutdown;
         pm->rt_shed_count++;
         pm->last_shed_trigger_mask = bm->rt_trigger_mask;
         if (hal && hal->power_hw.set_opt_rail_enable) {
@@ -56,7 +60,7 @@ halo_status_t halo_pwr_enforce_rt_safety(halo_power_mgr_t *pm, const halo_batter
         if (pm->audio_muted_for_shed && hal && hal->audio.stop_playback) {
             (void)hal->audio.stop_playback(hal->audio.ctx);
         }
-    } else if (bm->active_tier == HALO_TIER_4CELL_NORMAL && !wet_or_hw) {
+    } else if (bm->active_tier == HALO_TIER_4CELL_NORMAL && !wet_or_hw && !hw_shed_locked) {
         pm->wifi_tx_throttled = false;
         pm->audio_muted_for_shed = false;
     }
@@ -129,6 +133,8 @@ halo_status_t halo_pwr_poll_thermal(halo_power_mgr_t *pm, const halo_hal_t *hal,
     if (hal->power_hw.set_opt_rail_enable) {
         bool allow_opt_rail = pm->opt_det_present &&
                               halo_bat_is_safe_for_high_power(bm) &&
+                              !bm->hw_shed_n_asserted &&
+                              bm->shed_state == HALO_SHED_STATE_NORMAL &&
                               !pm->emergency_shutdown_initiated &&
                               pm->thermal_state != HALO_THERM_SHUTDOWN &&
                               pm->current_mode >= HALO_PMODE_M2A_A1_BLE2M;
@@ -174,8 +180,15 @@ halo_status_t halo_pwr_request_mode(halo_power_mgr_t *pm, halo_power_mode_t requ
             if (proto_err_out) *proto_err_out = 1402;
             return HALO_ERR_SAFETY_LOCKOUT;
         }
-        /* IC01-R1-C tiered 4-battery candidate ceiling enforcement (3-cell 320mW, 2-cell 220mW,
-         * 1-cell 120mW shutdown, PACK-142 conservative 400mW low-SOC/strict cap). */
+        /* R1-D Hardware-Protection-First: NEVER bypass HW_SHED_N or prematurely re-enable
+         * non-essential loads during HW_ACTIVE or RECOVERY_HOLD! */
+        if (bm->hw_shed_n_asserted || bm->shed_state == HALO_SHED_STATE_HW_ACTIVE ||
+            bm->shed_state == HALO_SHED_STATE_RECOVERY_HOLD ||
+            bm->shed_state == HALO_SHED_STATE_EMERGENCY_SHUTDOWN) {
+            if (proto_err_out) *proto_err_out = 1401;
+            return HALO_ERR_SAFETY_LOCKOUT;
+        }
+        /* IC01-R1-C/R1-D tiered 4-battery candidate ceiling enforcement */
         if (!bm->usbc_power_present && pm->ext_accessory != HALO_EXT_ACC_PACK_EXT_NECKBAND) {
             if (bm->emergency_shutdown_required || bm->active_tier <= HALO_TIER_1CELL_EMERGENCY) {
                 if (proto_err_out) *proto_err_out = 1401;

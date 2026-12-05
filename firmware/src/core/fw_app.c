@@ -4,6 +4,7 @@
 static void task_poll_battery_and_thermal(void *ctx, uint64_t now_ms) {
     halo_fw_app_t *app = (halo_fw_app_t *)ctx;
     (void)halo_bat_poll(&app->bat, app->hal, &app->board_cfg);
+    (void)halo_bat_evaluate_safe_recovery(&app->bat, &app->board_cfg, now_ms);
     (void)halo_pwr_poll_thermal(&app->pwr, app->hal, &app->bat, &app->board_cfg);
     halo_bat_refresh_fault_codes(&app->bat, app->board_cfg.skin_ntc_valid_mask, (int)app->pwr.thermal_state);
 
@@ -144,6 +145,36 @@ void halo_fw_app_on_rt_safety_irq(halo_fw_app_t *app, bool det_r_present, bool d
         /* Shed active Wi-Fi media / high-power modes immediately on 3-cell or 2-cell drop. */
         halo_proto_revoke_consent_and_media(&app->proto, app->hal, &app->pwr);
     }
+    halo_fw_app_step(app);
+}
+
+/* IC01-R1-D Deterministic HW_SHED_N (U1.40 / GPIO35) Fast-Shed Interrupt Handler.
+ * Hardware (U19/Q_SHED_R/Q_SHED_L/D_SHED_OPT) already clamped audio & optical in <50 us;
+ * firmware immediately aborts Wi-Fi TX/softAP, syncs VSYS_OPT_EN_MCU=0, mutes I2S DMA,
+ * and locks recovery until dwell + voltage + cell hysteresis are met. */
+void halo_fw_app_on_hw_shed_n_irq(halo_fw_app_t *app, bool hw_shed_n_low) {
+    if (!app || !app->initialized) return;
+    uint64_t now_ms = app->hal->time.now_ms(app->hal->time.ctx);
+    halo_bat_on_hw_shed_n_irq(&app->bat, &app->board_cfg, hw_shed_n_low, now_ms);
+    (void)halo_pwr_enforce_rt_safety(&app->pwr, &app->bat, app->hal, &app->board_cfg);
+    halo_bat_refresh_fault_codes(&app->bat, app->board_cfg.skin_ntc_valid_mask, (int)app->pwr.thermal_state);
+    if (hw_shed_n_low) {
+        halo_proto_revoke_consent_and_media(&app->proto, app->hal, &app->pwr);
+        if (app->pwr.emergency_shutdown_initiated) {
+            halo_event_t ev = { HALO_EV_LOW_BATTERY, HALO_EV_PRIO_HIGH, now_ms, app->bat.vsys_mv, app->bat.active_healthy_cell_count };
+            (void)halo_evq_push(&app->evq, &ev);
+        }
+    }
+    halo_fw_app_step(app);
+}
+
+/* IC01-R1-D U2_INT_N (U1.39 / GPIO34) TCA6408A Interrupt Handler (replaces blind polling). */
+void halo_fw_app_on_u2_int_n_irq(halo_fw_app_t *app) {
+    if (!app || !app->initialized) return;
+    uint64_t now_ms = app->hal->time.now_ms(app->hal->time.ctx);
+    halo_bat_on_u2_int_n_irq(&app->bat);
+    task_poll_battery_and_thermal(app, now_ms);
+    app->bat.u2_int_n_pending = false;
     halo_fw_app_step(app);
 }
 

@@ -103,8 +103,16 @@ typedef struct {
     int16_t spi_opt_cs_r_gpio;
     bool hw_fast_shed_assist_present;          /* false in 8e0a2cee -> ECO proposed for 0.5ms 2-cell shed */
     bool u2_int_routed_to_mcu;                 /* false in 8e0a2cee -> U2.11 INT# unconnected to U1 */
-    bool tusb320l_gnd_pin10_verified;          /* false in 8e0a2cee -> FW02-R1C-D01 Pin 6/10 wiring defect */
-    bool contract_netlist_pin_parity_verified; /* false in 8e0a2cee -> FW02-R1C-D02 contract vs netlist conflict */
+    bool tusb320l_gnd_pin10_verified;          /* true in R1-D 3d4ce327 PCB3.net */
+    bool contract_netlist_pin_parity_verified; /* true in R1-D 3d4ce327 HARDWARE_INTERFACE v1.4.0 */
+
+    /* IC01-R1-D Hardware Fast-Shed, U2_INT_N, Dual BQ27427 Series Sense & SKU Lock */
+    int16_t u2_int_n_gpio;                     /* U1.39 / GPIO34: TCA6408A active-LOW IRQ (10k PU to 3V3) */
+    int16_t hw_shed_n_gpio;                    /* U1.40 / GPIO35: HW fast-shed open-drain active-LOW IRQ (100k PU to 3V3) */
+    bool bq27427_series_sense_routed;          /* true in R1-D: C3=VSYS_SRC_R/L -> 7mOhm -> C2=VSYS */
+    bool octal_psram_prohibited;               /* true in R1-D: ESP32-S3FH4R2 Quad PSRAM only (GPIO33-35 used!) */
+    uint16_t hw_shed_recovery_dwell_ms;        /* Minimum stability dwell (500 ms) before load recovery */
+    uint16_t tier2_hw_assisted_shed_budget_us; /* 3000 us (3.0 ms) candidate target with R1-D <50 us HW fast-shed */
 } halo_board_config_t;
 
 void halo_bsp_get_host_mock_config(halo_board_config_t *out);
@@ -114,6 +122,8 @@ void halo_bsp_get_candidate_s3pico_pack149_config(halo_board_config_t *out);
 void halo_bsp_get_candidate_r6r3_eco_unfrozen_config(halo_board_config_t *out);
 void halo_bsp_get_candidate_ic01_r1_unfrozen_config(halo_board_config_t *out);
 void halo_bsp_get_candidate_ic01_r1c_unfrozen_config(halo_board_config_t *out, halo_pack_profile_t pack);
+void halo_bsp_get_candidate_ic01_r1d_config(halo_board_config_t *out, halo_pack_profile_t pack);
+bool halo_bsp_validate_r1d_sku_and_pins(const halo_board_config_t *cfg);
 uint16_t halo_bsp_adc_mv_to_vbat_mv(uint16_t adc_mv, const halo_board_config_t *cfg);
 bool halo_bsp_skin_ntc_mv_to_c_x10(uint16_t adc_mv, uint16_t vdd_mv, const halo_board_config_t *cfg,
                                    int16_t *temp_c_x10_out);

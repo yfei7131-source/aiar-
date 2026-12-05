@@ -2,6 +2,7 @@
 #include "halo/core/dfu_mgr.h"
 #include "halo/core/fw_app.h"
 #include "halo/core/sha256_hmac.h"
+#include "halo/drivers/esp32s3_r1d_hal.h"
 #include "halo/drivers/mock/hal_mock.h"
 #include "halo/hal/hal_i2c_router.h"
 #include <stdio.h>
@@ -714,6 +715,148 @@ static int test_ic01_r1c_comm_sensor_and_watchdog_fault_failsafe(void) {
     return 0;
 }
 
+static int test_ic01_r1d_bsp_sku_lock_u2_int_hw_shed_and_100mw_unification(void) {
+    halo_board_config_t cfg142, cfg149, cfg_bad_octal;
+
+    halo_bsp_get_candidate_ic01_r1d_config(&cfg142, HALO_PACK_PACK142);
+    halo_bsp_get_candidate_ic01_r1d_config(&cfg149, HALO_PACK_PACK149);
+
+    /* R1-D HARDWARE_INTERFACE v1.4.0 pin & feature bindings */
+    EXPECT_TRUE(halo_bsp_validate_r1d_sku_and_pins(&cfg142));
+    EXPECT_TRUE(halo_bsp_validate_r1d_sku_and_pins(&cfg149));
+    EXPECT_TRUE(cfg142.u2_int_n_gpio == 34 && cfg142.hw_shed_n_gpio == 35);
+    EXPECT_TRUE(cfg142.u2_int_routed_to_mcu && cfg142.hw_fast_shed_assist_present);
+    EXPECT_TRUE(cfg142.bq27427_series_sense_routed && cfg142.octal_psram_prohibited);
+    EXPECT_TRUE(cfg142.tusb320l_gnd_pin10_verified && cfg142.contract_netlist_pin_parity_verified);
+
+    /* Governance redlines: D08-B & pins remain NOT FROZEN / NOT FOR FAB */
+    EXPECT_TRUE(!cfg142.power_criteria_frozen && !cfg142.pins_frozen && !cfg142.hardware_validated);
+    EXPECT_TRUE(!halo_bsp_is_ready_for_real_hw_flash(&cfg142));
+
+    /* Unified conservative single-cell 100 mW emergency cap (T07 3.142 V steady proof) + 3.0 ms 2-cell target */
+    EXPECT_TRUE(cfg142.tier4_lowsoc_cap_mw == 400u && cfg149.tier4_lowsoc_cap_mw == 545u);
+    EXPECT_TRUE(cfg142.tier3_degraded_cap_mw == 320u);
+    EXPECT_TRUE(cfg142.tier2_degraded_cap_mw == 220u && cfg142.tier2_hw_assisted_shed_budget_us == 3000u);
+    EXPECT_TRUE(cfg142.tier1_emergency_cap_mw == 100u && cfg142.hw_shed_recovery_dwell_ms == 500u);
+
+    /* Strict ESP32-S3FH4R2 Quad-PSRAM SKU lock MUST reject Octal-PSRAM N8R8 (collides with GPIO33-35!) */
+    cfg_bad_octal = cfg142;
+    cfg_bad_octal.mcu_candidate = HALO_MCU_CANDIDATE_ESP32S3_PICO_N8R8;
+    cfg_bad_octal.psram_size_bytes = 8u * 1024u * 1024u;
+    EXPECT_TRUE(!halo_bsp_validate_r1d_sku_and_pins(&cfg_bad_octal));
+    return 0;
+}
+
+static int test_ic01_r1d_hw_shed_n_priority_safe_recovery_and_no_bypass(void) {
+    halo_board_config_t cfg;
+    halo_mock_hw_t hw;
+    halo_fw_app_t app;
+
+    halo_bsp_get_candidate_ic01_r1d_config(&cfg, HALO_PACK_PACK149);
+    halo_mock_hw_init(&hw);
+    EXPECT_TRUE(halo_fw_app_init(&app, &cfg, &hw.hal, "ic01-r1d-shed", "secret") == HALO_OK);
+
+    /* Start active concurrent load: A1 optical + Wi-Fi AP + audio playback */
+    hw.opt_det_present = true;
+    halo_fw_app_on_u2_int_n_irq(&app); /* GPIO34 U2_INT_N immediately refreshes OPT_DET */
+    EXPECT_TRUE(app.bat.u2_int_irq_count == 1u && app.pwr.opt_det_present == true);
+
+    int perr = 0;
+    EXPECT_TRUE(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M2A_A1_BLE2M, &app.bat, &perr) == HALO_OK);
+    hw.wifi_active = true;
+    hw.opt_rail_enabled = true;
+    app.proto.media_active = true;
+
+    /* 1) Assert HW_SHED_N (GPIO35) LOW -> Hardware protection primary; immediate Wi-Fi/audio/optical cutoff! */
+    halo_fw_app_on_hw_shed_n_irq(&app, true);
+    EXPECT_TRUE(app.bat.hw_shed_n_asserted == true);
+    EXPECT_TRUE(app.bat.shed_state == HALO_SHED_STATE_HW_ACTIVE);
+    EXPECT_TRUE(app.bat.effective_power_cap_mw <= 220u);
+    EXPECT_TRUE(app.pwr.current_mode == HALO_PMODE_M0_A0_IDLE);
+    EXPECT_TRUE(app.pwr.wifi_tx_throttled && app.pwr.audio_muted_for_shed);
+    EXPECT_TRUE(!hw.wifi_active && !hw.opt_rail_enabled && !app.proto.media_active);
+
+    /* 2) NO BYPASS: attempting to re-enable M1/M2A while HW_SHED_N LOW MUST fail with 1401 */
+    EXPECT_TRUE(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M1_A0_WIFI4, &app.bat, &perr) == HALO_ERR_SAFETY_LOCKOUT);
+    EXPECT_TRUE(perr == 1401);
+
+    /* 3) Release HW_SHED_N HIGH -> MUST enter RECOVERY_HOLD and block premature re-enable before 500 ms dwell */
+    halo_fw_app_on_hw_shed_n_irq(&app, false);
+    EXPECT_TRUE(app.bat.hw_shed_n_asserted == false);
+    EXPECT_TRUE(app.bat.shed_state == HALO_SHED_STATE_RECOVERY_HOLD);
+    halo_mock_hw_advance_ms(&hw, 200u);
+    halo_fw_app_step(&app);
+    EXPECT_TRUE(app.bat.shed_state == HALO_SHED_STATE_RECOVERY_HOLD);
+    EXPECT_TRUE(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M1_A0_WIFI4, &app.bat, &perr) == HALO_ERR_SAFETY_LOCKOUT);
+
+    /* 4) Low voltage (<3450 mV) MUST block recovery even after dwell expires */
+    for (int i = 0; i < HALO_CELL_COUNT; ++i) {
+        halo_mock_inject_cell(&hw, (halo_cell_slot_t)i, true, 3250u, 15u, 300, HALO_HW_PROT_NONE);
+    }
+    halo_mock_hw_advance_ms(&hw, 500u);
+    halo_fw_app_step(&app);
+    EXPECT_TRUE(app.bat.shed_state == HALO_SHED_STATE_RECOVERY_HOLD);
+
+    /* 5) Rail restored (>=3850 mV) + 4 healthy cells + >=500 ms dwell -> safe recovery to NORMAL */
+    for (int i = 0; i < HALO_CELL_COUNT; ++i) {
+        halo_mock_inject_cell(&hw, (halo_cell_slot_t)i, true, 3850u, 75u, 300, HALO_HW_PROT_NONE);
+    }
+    halo_mock_hw_advance_ms(&hw, 100u);
+    halo_fw_app_step(&app);
+    EXPECT_TRUE(app.bat.shed_state == HALO_SHED_STATE_NORMAL);
+    EXPECT_TRUE(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M1_A0_WIFI4, &app.bat, &perr) == HALO_OK);
+
+    /* 6) 1-cell emergency on R1-D enforces unified <=100 mW controlled shutdown! */
+    halo_mock_inject_cell(&hw, HALO_CELL_RIGHT_DETACHABLE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
+    halo_mock_inject_cell(&hw, HALO_CELL_LEFT_DETACHABLE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
+    halo_mock_inject_cell(&hw, HALO_CELL_LEFT_BASE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
+    halo_mock_hw_advance_ms(&hw, 100u);
+    halo_fw_app_step(&app);
+    EXPECT_TRUE(app.bat.active_tier == HALO_TIER_1CELL_EMERGENCY);
+    EXPECT_TRUE(app.bat.effective_power_cap_mw == 100u);
+    EXPECT_TRUE(app.bat.shed_state == HALO_SHED_STATE_EMERGENCY_SHUTDOWN);
+    EXPECT_TRUE(app.pwr.emergency_shutdown_initiated == true);
+    return 0;
+}
+
+static int test_ic01_r1d_real_drivers_dual_bq27427_series_and_tca6408a_lockout(void) {
+    halo_board_config_t cfg, bad_cfg;
+    halo_mock_hw_t hw;
+    halo_esp32s3_r1d_driver_t drv;
+
+    halo_bsp_get_candidate_ic01_r1d_config(&cfg, HALO_PACK_PACK142);
+    halo_mock_hw_init(&hw);
+
+    /* Real R1-D driver init succeeds on FH4R2 and refuses prohibited Octal-PSRAM SKU */
+    bad_cfg = cfg;
+    bad_cfg.mcu_candidate = HALO_MCU_CANDIDATE_ESP32S3_PICO_N8R8;
+    EXPECT_TRUE(halo_esp32s3_r1d_driver_init(&drv, &bad_cfg, &hw.hal.i2c) == HALO_ERR_UNSUPPORTED);
+    EXPECT_TRUE(halo_esp32s3_r1d_driver_init(&drv, &cfg, &hw.hal.i2c) == HALO_OK);
+    EXPECT_TRUE(drv.bound == true && drv.u2_output_shadow == 0x00u);
+
+    /* Dual BQ27427 true series-sense reads across independent I2C0 (Right 0x55) & I2C1 (Left 0x55) */
+    halo_bq27427_bank_sample_t rb, lb;
+    EXPECT_TRUE(halo_esp32s3_bq27427_read_bank(&drv, false, &rb) == HALO_OK);
+    EXPECT_TRUE(hw.i2c_last_bus_id == 0u && hw.i2c_last_addr == 0x55u && rb.valid && rb.series_sense_enabled);
+    EXPECT_TRUE(halo_esp32s3_bq27427_read_bank(&drv, true, &lb) == HALO_OK);
+    EXPECT_TRUE(hw.i2c_last_bus_id == 1u && hw.i2c_last_addr == 0x55u && lb.valid && lb.series_sense_enabled);
+
+    /* TCA6408A driver reads U2 inputs & blocks VSYS_OPT_EN_MCU while HW_SHED_N active */
+    halo_tca6408a_inputs_t u2_in;
+    EXPECT_TRUE(halo_esp32s3_tca6408a_read_inputs(&drv, &u2_in) == HALO_OK);
+    EXPECT_TRUE(hw.i2c_last_bus_id == 0u && hw.i2c_last_addr == 0x20u);
+    EXPECT_TRUE(halo_esp32s3_tca6408a_set_opt_en(&drv, true, true) == HALO_ERR_SAFETY_LOCKOUT);
+    EXPECT_TRUE((drv.u2_output_shadow & HALO_U2_BIT_VSYS_OPT_EN_MCU) == 0u);
+
+    /* Execute fast-shed driver hook: aborts Wi-Fi AP, mutes audio, syncs optical latch OFF */
+    hw.wifi_active = true;
+    hw.opt_rail_enabled = true;
+    EXPECT_TRUE(halo_esp32s3_r1d_execute_fast_shed(&drv, &hw.hal, true) == HALO_OK);
+    EXPECT_TRUE(!hw.wifi_active && !hw.opt_rail_enabled);
+    EXPECT_TRUE(drv.wifi_abort_calls == 1u && drv.audio_mute_calls == 1u && drv.opt_shed_calls == 1u);
+    return 0;
+}
+
 int main(void) {
     RUN_TEST(test_sha256_and_hmac_kat);
     RUN_TEST(test_bsp_unfrozen_profiles_and_esp32_guard);
@@ -723,6 +866,9 @@ int main(void) {
     RUN_TEST(test_ic01_r1c_real_pinout_bsp_and_pack142_400mw_conservative_cap);
     RUN_TEST(test_ic01_r1c_four_battery_tiered_rt_shedding_and_wet_irq);
     RUN_TEST(test_ic01_r1c_comm_sensor_and_watchdog_fault_failsafe);
+    RUN_TEST(test_ic01_r1d_bsp_sku_lock_u2_int_hw_shed_and_100mw_unification);
+    RUN_TEST(test_ic01_r1d_hw_shed_n_priority_safe_recovery_and_no_bypass);
+    RUN_TEST(test_ic01_r1d_real_drivers_dual_bq27427_series_and_tca6408a_lockout);
     RUN_TEST(test_event_queue_priority_and_bounds);
     RUN_TEST(test_scheduler_and_watchdog);
     RUN_TEST(test_fsm_lifecycle_and_fault_latch);

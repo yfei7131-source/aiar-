@@ -64,6 +64,16 @@ typedef enum {
 #define HALO_RT_TRIG_WATCHDOG_FAULT    (1u << 6)
 #define HALO_RT_TRIG_THERMAL_CRITICAL  (1u << 7)
 #define HALO_RT_TRIG_HW_PROT_FAULT     (1u << 8)
+#define HALO_RT_TRIG_HW_SHED_N_IRQ     (1u << 9)   /* R1-D U1.40 / GPIO35 active-LOW HW fast-shed */
+#define HALO_RT_TRIG_U2_INT_N_IRQ      (1u << 10)  /* R1-D U1.39 / GPIO34 active-LOW TCA6408A IRQ */
+
+/* IC01-R1-D Hardware-First Fast-Shed & Safe-Recovery State Machine */
+typedef enum {
+    HALO_SHED_STATE_NORMAL = 0,             /* No active HW/FW shed; normal candidate power cap */
+    HALO_SHED_STATE_HW_ACTIVE = 1,          /* HW_SHED_N LOW: HW protection primary, non-essential loads locked OFF */
+    HALO_SHED_STATE_RECOVERY_HOLD = 2,      /* HW_SHED_N HIGH: awaiting dwell + voltage + cell hysteresis */
+    HALO_SHED_STATE_EMERGENCY_SHUTDOWN = 3  /* 1-cell <=100 mW / 0-cell / wet / WDT safe shutdown latched */
+} halo_shed_state_t;
 
 /* Explicit observability state (FW-02): NEVER disguise estimates/unavail as real measurements. */
 typedef enum {
