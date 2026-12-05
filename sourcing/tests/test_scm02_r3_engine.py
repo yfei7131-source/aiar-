@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic unit & governance verification suite for ZYD HALO SCM-02 (R5-R6-R3 + IC01)."""
+"""Deterministic unit & governance verification suite for ZYD HALO SCM-02 (R5-R6-R3 + IC01-R1)."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ class TestSCM02R3Delivery(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.summary = run_all_and_export()
         cls.r6r2_bom = load_bom_csv(SOURCING_DIR / "data" / "baseline_r6r2_bom_readonly.csv")
-        cls.r6r3_bom = load_bom_csv(SOURCING_DIR / "data" / "baseline_r6r3_eco_staging_bom_readonly.csv")
+        cls.r6r3_bom = load_bom_csv(SOURCING_DIR / "data" / "baseline_r6r3_ic01_284696a2_bom_readonly.csv")
         cls.base_cat = load_json(SOURCING_DIR / "data" / "price_catalog_20261204.json")
         cls.cat = build_r3_merged_catalog(cls.base_cat)
         cls.cat_ic01 = build_ic01_r6r3_catalog(cls.base_cat)
@@ -124,18 +124,20 @@ class TestSCM02R3Delivery(unittest.TestCase):
             "含税单价(CNY)", "交期(工作日)", "证据索引", "查询日期",
         }
         self.assertTrue(required_cols.issubset(set(rows[0].keys())))
-        self.assertEqual(len(rows), 40)
+        self.assertEqual(len(rows), 43)
         by_id = {r["候选ID"]: r for r in rows}
         for must_have in (
-            "CAND-01", "CAND-06", "CAND-14", "CAND-15", "CAND-25-WARN", "CAND-26-WARN",
-            "CAND-27", "CAND-31", "CAND-32-WARN", "CAND-33",
-            "CAND-34", "CAND-35", "CAND-36", "CAND-37", "CAND-38", "CAND-39", "CAND-40",
+            "CAND-01", "CAND-06", "CAND-28", "CAND-34", "CAND-35", "CAND-36",
+            "CAND-37", "CAND-38", "CAND-39", "CAND-40", "CAND-41", "CAND-42", "CAND-43",
         ):
             self.assertIn(must_have, by_id)
-        # Verify CAND-06 retracted due to active XO defect
         self.assertEqual(by_id["CAND-06"]["审批状态"], "REJECTED_P0_ACTIVE_XO_NOT_PASSIVE_XTAL")
+        self.assertEqual(by_id["CAND-28"]["审批状态"], "REJECTED_BY_MASTER_284696a2_SPICE_TB6")
         self.assertEqual(by_id["CAND-34"]["MPN"], "7D040000E01")
         self.assertEqual(by_id["CAND-36"]["MPN"], "NTS4101PT1G")
+        self.assertEqual(by_id["CAND-41"]["MPN"], "DMP2240UW-7")
+        self.assertEqual(by_id["CAND-42"]["MPN"], "USB4505-03-0-A")
+        self.assertEqual(by_id["CAND-43"]["MPN"], "CSD85301Q2")
         for r in rows:
             for col in ("候选ID", "版本", "审批状态", "MPN", "交期(工作日)", "证据索引"):
                 self.assertTrue(str(r[col]).strip(), f"Empty {col} in {r['候选ID']}")
@@ -173,11 +175,11 @@ class TestSCM02R3Delivery(unittest.TestCase):
         self.assertEqual(total_vias, matrix["r6r2_measured_pcb_via_audit"]["total_vias"])
         self.assertEqual(total_in_pad, matrix["r6r2_measured_pcb_via_audit"]["total_vias_drill_inside_smd_pad"])
 
-    def test_08_ic01_r6r3_36parts_bom_hash_and_master_reconciliation(self) -> None:
-        r6r3_raw = (SOURCING_DIR / "data" / "baseline_r6r3_eco_staging_bom_readonly.csv").read_bytes()
+    def test_08_ic01_r1_284696a2_bom_hash_and_master_reconciliation(self) -> None:
+        r6r3_raw = (SOURCING_DIR / "data" / "baseline_r6r3_ic01_284696a2_bom_readonly.csv").read_bytes()
         self.assertEqual(
             hashlib.sha256(r6r3_raw).hexdigest(),
-            "409970c7ce636b8b413f48d2824c5081827d43b74dab8b8dac4a37dae4bc97c9",
+            "e2588ed31d0c9a20bab079ab255cf91d2f98f11afcf87b0f54346c28e91ba29d",
         )
         ref3 = evaluate_reference_baseline(self.r6r3_bom)
         self.assertEqual(ref3["line_count"], 63)
@@ -189,25 +191,25 @@ class TestSCM02R3Delivery(unittest.TestCase):
 
         wf = self.summary["master_vs_scm_waterfall"]
         self.assertAlmostEqual(wf["master_nominal_r6r3_cny"], 2766.62, places=2)
-        self.assertAlmostEqual(wf["scm_audited_ic01_s1_cny"], 3617.96, places=2)
-        self.assertAlmostEqual(wf["total_understatement_cny"], 851.34, places=2)
+        self.assertAlmostEqual(wf["scm_audited_ic01_s1_cny"], 3639.66, places=2)
+        self.assertAlmostEqual(wf["total_understatement_cny"], 873.04, places=2)
         self.assertAlmostEqual(wf["total_understatement_cny"], wf["waterfall_check_sum_cny"], places=2)
 
         ic = self.summary["ic01_r6r3_scenarios"]
         self.assertFalse(ic["IC01-S1-AUDITED-TH-DEFAULT"]["totals"]["under_3000_cap"])
         self.assertTrue(ic["IC01-S2B-EXEC-WITH-ME02-ADOPTED"]["totals"]["under_3000_cap"])
+        self.assertGreater(self.summary["ic01_pack149_per_set_cash_cny"]["IC01-S2B-EXEC-WITH-ME02-ADOPTED"], 3000.0)
         self.assertTrue(ic["IC01-S2C-EXEC-LAB-SELF-ASM"]["totals"]["under_3000_cap"])
-        self.assertLessEqual(self.summary["ic01_pack149_per_set_cash_cny"]["IC01-S2B-EXEC-WITH-ME02-ADOPTED"], 3000.0)
+        self.assertLessEqual(self.summary["ic01_pack149_per_set_cash_cny"]["IC01-S2C-EXEC-LAB-SELF-ASM"], 3000.0)
         self.assertFalse(ic["IC01-S3-POST-RFQ-ASSUMPTION"]["totals"]["reached_2000_target"])
         self.assertFalse(ic["IC01-HDI-1STEP-BACKUP"]["totals"]["under_3000_cap"])
         self.assertTrue(ic["IC01-S5-PILOT-QTY5-AMORTIZED"]["totals"]["reached_2000_target"])
 
-        # Every IC01 scenario MUST honestly report 0.0% formal vendor quotes
         for sid, sc in ic.items():
             self.assertEqual(
                 sc["by_price_type_cny"]["SUPPLIER_QUOTE"],
                 0.0,
-                f"IC01 scenario {sid} fabricated formal SUPPLIER_QUOTE!",
+                f"IC01-R1 scenario {sid} fabricated formal SUPPLIER_QUOTE!",
             )
 
     def test_09_ic01_18_under_rework_items_hard_locked_on_r6r3(self) -> None:
@@ -229,7 +231,6 @@ class TestSCM02R3Delivery(unittest.TestCase):
             rel = p.relative_to(SOURCING_DIR).as_posix()
             if "__pycache__" in rel or rel.endswith(".pyc"):
                 continue
-            # Upstream read-only BOM CSVs preserve exact external bytes
             if rel.startswith("data/baseline_") and rel.endswith("_readonly.csv"):
                 continue
             if p.suffix.lower() in text_exts or p.name == ".gitattributes":
@@ -240,6 +241,51 @@ class TestSCM02R3Delivery(unittest.TestCase):
             [],
             f"Found CRLF line endings in authored sourcing files: {crlf_offenders}",
         )
+
+    def test_11_ic01_r1_mandatory_deliverables_completeness_and_honesty(self) -> None:
+        # 1. BOM_RECONCILIATION.csv
+        with (SOURCING_DIR / "BOM_RECONCILIATION.csv").open("r", encoding="utf-8-sig", newline="") as fh:
+            rec_rows = list(csv.DictReader(fh))
+        self.assertEqual(len(rec_rows), 63)
+        rec_map = {r["bom_id"]: r for r in rec_rows}
+        self.assertEqual(rec_map["U5-20"]["reconciliation_verdict"], "P0_FAIL_ACTIVE_XO_DOA")
+        self.assertEqual(rec_map["U5-16"]["reconciliation_verdict"], "P0_MISMATCH_TOP_VS_MIDMOUNT")
+        self.assertEqual(rec_map["U5-05J"]["change_vs_79af0b68"], "MODIFIED_IN_284696a2")
+
+        # 2. FOOTPRINT_VERIFIED.csv
+        with (SOURCING_DIR / "FOOTPRINT_VERIFIED.csv").open("r", encoding="utf-8-sig", newline="") as fh:
+            fp_rows = list(csv.DictReader(fh))
+        self.assertGreaterEqual(len(fp_rows), 34)
+        fp_mpns = " ".join(r["mpn_verified"] for r in fp_rows)
+        for key_mpn in ("USB4505-03-0-A", "DMP2240UW-7", "NTS4101PT1G", "NST3946DXV6T1G", "FH35C-25S-0.3SHW(50)", "DF40C-10DP-0.4V(51)", "BQ25170DSGR", "LP400718"):
+            self.assertIn(key_mpn, fp_mpns)
+
+        # 3. QTY1_CASH_COST.csv
+        with (SOURCING_DIR / "QTY1_CASH_COST.csv").open("r", encoding="utf-8-sig", newline="") as fh:
+            cash_rows = {r["bom_id"]: r for r in csv.DictReader(fh)}
+        self.assertEqual(cash_rows["GRAND_TOTAL_PACK142"]["S1_ic01r1_audited_th_cny"], "3639.66")
+        self.assertEqual(cash_rows["GRAND_TOTAL_PACK142"]["S2B_exec_me02_cny"], "2951.27")
+        self.assertEqual(cash_rows["GRAND_TOTAL_PACK149"]["S2B_exec_me02_cny"], "3026.27")
+        self.assertEqual(cash_rows["GRAND_TOTAL_PACK142"]["S2C_lab_self_cny"], "2793.57")
+        self.assertEqual(cash_rows["FORMAL_RFQ_QUOTE_PCT"]["S2B_exec_me02_cny"], "0.0%")
+
+        # 4. RFQ_STATUS.json
+        rfq = load_json(SOURCING_DIR / "RFQ_STATUS.json")
+        self.assertEqual(rfq["governance_declaration"]["formal_quotes_closed_count"], 0)
+        self.assertEqual(rfq["governance_declaration"]["formal_quote_coverage_pct"], 0.0)
+        self.assertFalse(rfq["governance_declaration"]["vendor_contacted_by_agent"])
+        self.assertEqual(len(rfq["rfq_groups"]), 5)
+        for g in rfq["rfq_groups"]:
+            self.assertEqual(g["status"], "OPEN")
+            self.assertFalse(g["formal_quote_received"])
+
+        # 5. D09_INTEGRATION_CANDIDATES.csv (all 7 required D09 categories)
+        with (SOURCING_DIR / "D09_INTEGRATION_CANDIDATES.csv").open("r", encoding="utf-8-sig", newline="") as fh:
+            d09_rows = list(csv.DictReader(fh))
+        self.assertEqual(len(d09_rows), 16)
+        cats = {r["category"] for r in d09_rows}
+        for req_cat in ("SoC", "SiP", "PoP", "HDI", "Micro_FPC", "Passives_01005", "High_Density_Connector"):
+            self.assertIn(req_cat, cats)
 
 
 if __name__ == "__main__":

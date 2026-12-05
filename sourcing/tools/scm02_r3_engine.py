@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """
-ZYD HALO SCM-02 (R5-R6-R3 + IC01) — Incremental BOM, R3 6L Through-Hole/POFV/HDI Process,
-36-Part ECO Staging Reconciliation & True QTY=1 Tax-Included Cash Cost Engine.
+ZYD HALO SCM-02 (R5-R6-R3 + IC01-R1) — Unified BOM Reconciliation, 6L Through-Hole/POFV/HDI
+Process Evaluation & True QTY=1 Tax-Included Cash Cost Engine.
 
-Inherits SCM-01 (commit 0bb61a0365580cce815f883fd13f7c383b189379) verified catalog & governance
-rules while anchoring to BOTH:
-  - R6-R2 MASTER BOM (60 lines, SHA-256 896fd37c...) for backward continuity
-  - IC01 R6-R3 ECO Staging BOM (63 lines, +36 components, commit 79af0b68..., SHA-256 409970c7...)
+Anchors strictly to:
+  - Central main: 72420069cd2ab8ac27e9b2ac2e45d0053932aa71
+  - 00_MASTER IC01-R1 BOM: 284696a2eaba8f5ec571d78a3637cde177cfd4d5 (63 lines, SHA e2588ed3...)
+  - Prior R6-R2 BOM (60 lines, SHA 896fd37c...) & 79af0b68 BOM (63 lines, SHA 409970c7...)
+  - Inherited SCM-01 verified catalog & governance (0bb61a03...)
 
-Governance Rules:
-  - NO free POFV or 0-CNY 3-board panel assumption
-  - Historical 266.78 / 263.28 CNY headroom & Master nominal 2,766.62 CNY (U5-29=150) formally invalidated
-  - Strict separation of SUPPLIER_QUOTE (0.0%), ACTUAL_PUBLIC, and ENGINEERING_ESTIMATE
-  - Strict hard-lock on all UNDER_REWORK power items (15 in R6-R2; 18 in R6-R3) from PO export
-  - Strict LF (\n) output on all generated files for 100% byte-identical SHA-256 across Windows/Git/ZIP
+Exports deterministically (strict LF):
+  - sourcing/QTY1_CASH_COST.csv           (IC01-R1 authoritative 63-line cash breakdown on 284696a2)
+  - sourcing/QTY1_CASH_BREAKDOWN_R3.csv   (synced mirror for backward tool continuity)
+  - sourcing/BOM_RECONCILIATION.csv       (63-line item-by-item R6-R2 / 79af0b68 / 284696a2 audit)
+  - sourcing/INCREMENTAL_BOM_R3_ECO.csv   (incremental ECO register)
+  - sourcing/reports/scm02_r3_scenarios_summary.json
+  - sourcing/reports/incremental_diff_r6r1_to_r6r2.md
+  - sourcing/reports/incremental_diff_r6r2_to_r6r3_ic01.md
 """
 
 from __future__ import annotations
@@ -55,11 +58,10 @@ class R3ScenarioSpec:
     reserve_override_cny: Optional[float] = None
     build_sets: int = 1
     pack_variant: str = "PACK-142"
-    formal_quote_pct_note: str = "0.0% formal vendor quotes (5/5 RFQs BLOCKED)"
+    formal_quote_pct_note: str = "0.0% formal vendor quotes (5/5 RFQs OPEN)"
 
 
 def _write_lf(path: Path, text: str) -> None:
-    """Write UTF-8 text strictly with LF line endings."""
     with path.open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(text.replace("\r\n", "\n"))
 
@@ -70,21 +72,21 @@ def build_r3_merged_catalog(base_catalog: Dict[str, Any]) -> Dict[str, Any]:
     cat["metadata"]["catalog_version"] = "2026-12-04-scm02-r3"
     u05h = cat["baseline_items"]["U5-05H"]
     u05h["mpn"] = "GRM0335C1H470J / 4R7C / GRM0335C1E472JE01 (C0G 4.7nF) / R71A103K"
-    u05h["public_price_usd"] = 0.0092  # ~¥0.075 tax-incl (100 MOQ -> ¥7.50)
+    u05h["public_price_usd"] = 0.0092
     u05h["notes"] = "R6-R2 PZ3-opt C0G/NP0 4.7nF upgrade (+¥3.50 MOQ cash); remains UNDER_REWORK locked."
     cat["baseline_items"]["U5-05B"]["lifecycle_status"] = "NRND_DIGIKEY_NOT_LCSC"
     return cat
 
 
 def build_ic01_r6r3_catalog(base_catalog: Dict[str, Any]) -> Dict[str, Any]:
-    """Build IC01 live audited catalog for 00_MASTER R6-R3 ECO Staging BOM (63 lines, +36 components)."""
+    """Build IC01-R1 audited catalog anchored to 00_MASTER @ 284696a2 (63 lines, +36 components)."""
     cat = build_r3_merged_catalog(base_catalog)
-    cat["metadata"]["catalog_version"] = "2026-12-04-scm02-ic01-r6r3"
+    cat["metadata"]["catalog_version"] = "2026-12-05-scm02-ic01-r1-284696a2"
 
-    # ECO-01: U5-05A replaced TLV3201AIDCKR -> MCP6566T-E/LT (DigiKey 56k+, NOT on LCSC; still UNDER_REWORK)
+    # ECO-01: U5-05A MCP6566T-E/LT (47ns open-drain SC70-5 locked by Master ngspice TB6)
     cat["baseline_items"]["U5-05A"].update({
         "mpn": "MCP6566T-E/LT",
-        "package": "SC70-5 (2.0x1.25x1.0mm)",
+        "package": "SC70-5 (2.0x1.25x1.00mm)",
         "engineering_status": "UNDER_REWORK",
         "lifecycle_status": "ACTIVE_DIGIKEY_NOT_LCSC",
         "price_type": "ACTUAL_PUBLIC",
@@ -97,13 +99,13 @@ def build_ic01_r6r3_catalog(base_catalog: Dict[str, Any]) -> Dict[str, Any]:
         "attrition_qty": 1,
         "smt_library_tier": "CONSIGNED_OR_DIY",
         "board_side": "B.Cu",
-        "notes": "R6-R3 ECO-01 open-drain comparator (pinout verified vs TLV3201; DigiKey 56k+ @ $0.56-$0.64; NOT on LCSC; UNDER_REWORK locked).",
+        "notes": "R6-R3 ECO-01 locked open-drain comparator (TLV7041 rejected by Master TB6); DigiKey 56k+ @ $0.56-$0.64; NOT on LCSC; UNDER_REWORK locked.",
     })
 
-    # ECO-05: U5-20 in Master ECO staging is OT201640MJBA4SL (P0 BLOCKER: ACTIVE CMOS XO, NOT PASSIVE XTAL!)
+    # ECO-05: U5-20 still OT201640MJBA4SL in 284696a2 (P0 BLOCKER: ACTIVE CMOS XO, NOT PASSIVE XTAL!)
     cat["baseline_items"]["U5-20"].update({
         "mpn": "OT201640MJBA4SL",
-        "package": "SMD2016-4P (2.0x1.6x0.8mm ACTIVE XO!)",
+        "package": "SMD2016-4P (2.0x1.6x0.80mm ACTIVE XO!)",
         "engineering_status": "CANDIDATE",
         "lifecycle_status": "DEFECT_ACTIVE_XO_NOT_PASSIVE_XTAL",
         "price_type": "ACTUAL_PUBLIC",
@@ -116,33 +118,33 @@ def build_ic01_r6r3_catalog(base_catalog: Dict[str, Any]) -> Dict[str, Any]:
         "attrition_qty": 1,
         "smt_library_tier": "EXTENDED",
         "board_side": "F.Cu",
-        "notes": "P0 HARDWARE DOA BLOCKER: OT201640MJBA4SL (LCSC C669085, YXC YSO110TR) is an ACTIVE CMOS oscillator requiring VDD on Pin 4, NOT a passive crystal! Must swap to CAND-34 (7D040000E01 LCSC C648970) or CAND-35 (Epson FA-128).",
+        "notes": "P0 DOA BLOCKER STILL PRESENT IN 284696a2: OT201640MJBA4SL (LCSC C669085, YXC YSO110TR) is an ACTIVE CMOS oscillator requiring VDD on Pin 4! Must replace with CAND-34 (7D040000E01) or CAND-35 (Epson FA-128).",
     })
 
-    # ECO-01 NEW LINE 1 (+4 pcs): U5-05J MMDT3946V-TP (SOT-563 complementary NPN/PNP)
+    # ECO-01 NEW LINE 1 (+4 pcs): U5-05J updated in 284696a2 to onsemi NST3946DXV6T1G!
     cat["baseline_items"]["U5-05J"] = {
-        "mpn": "MMDT3946V-TP",
-        "package": "SOT-563 (1.6x1.6x0.55mm)",
+        "mpn": "NST3946DXV6T1G",
+        "package": "SOT-563 (1.60x1.60x0.55mm)",
         "engineering_status": "UNDER_REWORK",
-        "lifecycle_status": "ACTIVE_MOUSER_NOT_LCSC",
+        "lifecycle_status": "ACTIVE_DIGIKEY_MOUSER_STOCK_FLUCTUATES",
         "price_type": "ACTUAL_PUBLIC",
-        "channel": "MOUSER_US",
+        "channel": "DIGIKEY_US",
         "lcsc_code": "NOT_STOCKED",
-        "public_price_usd": 0.15,
+        "public_price_usd": 0.47,
         "vat_included": False,
-        "stock_qty": 3000,
+        "stock_qty": 500,
         "moq_verified": 10,
         "attrition_qty": 2,
         "smt_library_tier": "CONSIGNED_OR_DIY",
         "board_side": "B.Cu+F.Cu",
-        "source_url": "https://www.mouser.com/",
-        "notes": "R6-R3 ECO-01 (+4 pcs, UNDER_REWORK locked). MCC SOT-563 complementary NPN/PNP; not stocked on LCSC; Master alt MMDT3946-7-F (SOT-363 1.10mm) is incompatible.",
+        "source_url": "https://www.digikey.com/",
+        "notes": "284696a2 primary MPN: onsemi NST3946DXV6T1G (Pin1=E1 PNP,2=B1,3=C2 NPN,4=E2,5=B2,6=C1; real DigiKey/Mouser cut-tape ~$0.47 ex-VAT -> ¥38.51 MOQ10 vs Master ¥5.10!). Master confused 23.5k stock w/ dual-PNP NST3906DXV6T1G; alt MMDT3946V-TP requires 180-deg PnP rotation. UNDER_REWORK locked.",
     }
 
-    # ECO-01 NEW LINE 2 (+8 pcs): U5-05K RB521CM-30T2R (ROHM VMN2M / SOD-923 1.0x0.6x0.4mm)
+    # ECO-01 NEW LINE 2 (+8 pcs): U5-05K RB521CM-30T2R (ROHM VMN2M / SOD-923)
     cat["baseline_items"]["U5-05K"] = {
         "mpn": "RB521CM-30T2R",
-        "package": "VMN2M / SOD-923 (1.0x0.6x0.4mm)",
+        "package": "VMN2M / SOD-923 (1.00x0.60x0.40mm)",
         "engineering_status": "UNDER_REWORK",
         "lifecycle_status": "ACTIVE",
         "price_type": "ACTUAL_PUBLIC",
@@ -156,13 +158,13 @@ def build_ic01_r6r3_catalog(base_catalog: Dict[str, Any]) -> Dict[str, Any]:
         "smt_library_tier": "EXTENDED",
         "board_side": "B.Cu+F.Cu",
         "source_url": "https://www.lcsc.com/product-detail/C236125.html",
-        "notes": "R6-R3 ECO-01 (+8 pcs, UNDER_REWORK locked). Verified in stock on LCSC C236125 (20k+ @ $0.01-$0.05) & DigiKey ($0.34 1+). Ultra-small SOD-923.",
+        "notes": "284696a2 IPC footprint verified (0.45x0.60 @ +/-0.425mm, 0.40mm gap). LCSC C236125 20k+ stock ($0.01-$0.05) & DigiKey ($0.34 1+). UNDER_REWORK locked.",
     }
 
-    # ECO-01 NEW LINE 3 (+24 pcs across 6 values / 4 new unique MPN reels): U5-05L
+    # ECO-01 NEW LINE 3 (+24 pcs across 6 values / 4 new MPN reels): U5-05L
     cat["baseline_items"]["U5-05L"] = {
         "mpn": "RC0201 / GRM0335C1H101JA01D",
-        "package": "0201 (0.6x0.3x0.25-0.33mm)",
+        "package": "0201 (0.60x0.30x0.33mm MAX)",
         "engineering_status": "UNDER_REWORK",
         "lifecycle_status": "ACTIVE",
         "price_type": "ACTUAL_PUBLIC",
@@ -176,10 +178,10 @@ def build_ic01_r6r3_catalog(base_catalog: Dict[str, Any]) -> Dict[str, Any]:
         "smt_library_tier": "EXTENDED",
         "board_side": "B.Cu+F.Cu",
         "source_url": "https://www.lcsc.com/",
-        "notes": "R6-R3 ECO-01 (+24 pcs across 6 values: 4 new MPN reels 22k, 100pF C0G GRM0335C1H101JA01D, 1.0k, 330R + 2 shared 100k/47k; MOQ 200 covers 4 cut-tapes; UNDER_REWORK locked).",
+        "notes": "284696a2 IPC footprint & 0.35mm rail clearance verified (36/36 rail_0p35mm_safe=True). 4 new unique MPN reels (22k, 100pF C0G, 1.0k, 330R). UNDER_REWORK locked.",
     }
 
-    # Add IC01 verified PASSIVE 40MHz 2016 crystal candidates replacing broken OT201640MJBA4SL
+    # IC01 / IC01-R1 verified candidate alternatives
     cat["candidate_alternatives"]["CAND-34"] = {
         "replaces_bom_id": "U5-20",
         "mpn": "7D040000E01 (LCSC C648970, Passive 40MHz +/-10ppm 7.5pF 2016 XTAL)",
@@ -191,7 +193,7 @@ def build_ic01_r6r3_catalog(base_catalog: Dict[str, Any]) -> Dict[str, Any]:
         "vat_included": False,
         "moq_verified": 5,
         "attrition_qty": 1,
-        "notes": "Verified true PASSIVE 40MHz +/-10ppm 2016 crystal on LCSC C648970 replacing broken active oscillator OT201640MJBA4SL; fix XTAL_2016 pads & CCW pin order.",
+        "notes": "Verified true PASSIVE 40MHz +/-10ppm 2016 crystal on LCSC C648970 fixing active XO OT201640MJBA4SL.",
     }
     cat["candidate_alternatives"]["CAND-35"] = {
         "replaces_bom_id": "U5-20",
@@ -204,7 +206,46 @@ def build_ic01_r6r3_catalog(base_catalog: Dict[str, Any]) -> Dict[str, Any]:
         "vat_included": False,
         "moq_verified": 5,
         "attrition_qty": 1,
-        "notes": "Tier-1 Epson passive 40MHz +/-10ppm 2016 crystal (DigiKey SER3753TR-ND, 30,000+ in stock).",
+        "notes": "Tier-1 Epson passive 40MHz +/-10ppm 2016 crystal (DigiKey SER3753TR-ND, 30,000+ stock).",
+    }
+    cat["candidate_alternatives"]["CAND-41"] = {
+        "replaces_bom_id": "U5-05B",
+        "mpn": "DMP2240UW-7 (Diodes Active -20V/-1.5A SOT-323 0.90-1.10mm)",
+        "package": "SOT-323 (2.0x2.1x1.10mm MAX)",
+        "applies_to_under_rework": True,
+        "price_type": "ACTUAL_PUBLIC",
+        "channel": "DIGIKEY_US",
+        "public_price_usd": 0.79,
+        "vat_included": False,
+        "moq_verified": 10,
+        "attrition_qty": 2,
+        "notes": "Master 284696a2 SPICE-verified active -20V SOT-323 (DigiKey 10k+ & LCSC stocked); requires 04_ME height sign-off for 1.00-1.10mm max vs 0.95mm Z2 cap.",
+    }
+    cat["candidate_alternatives"]["CAND-42"] = {
+        "replaces_bom_id": "U5-16",
+        "mpn": "GCT USB4505-03-0-A (True 0.80mm PCB Mid-Mount 1.0mm Offset 16P USB-C)",
+        "package": "Mid-Mount 16P SMT + TH Shell Stakes (0.80mm PCB, 1.0mm offset)",
+        "applies_to_under_rework": False,
+        "price_type": "ACTUAL_PUBLIC",
+        "channel": "DIGIKEY_US",
+        "public_price_usd": 0.72,
+        "vat_included": False,
+        "moq_verified": 5,
+        "attrition_qty": 1,
+        "notes": "Exact GCT ordering MPN for 0.80mm PCB3 mid-mount U-slot (DigiKey 27k+ @ $0.72, LCSC alt); replaces top-mount USB4110-GF-A; REQUIRES TH shell retention stakes in KiCad footprint!",
+    }
+    cat["candidate_alternatives"]["CAND-43"] = {
+        "replaces_bom_id": "U5-07B",
+        "mpn": "TI CSD85301Q2 (Dual N-MOSFET WSON-6 2.0x2.0x0.55mm)",
+        "package": "WSON-6 (2.0x2.0x0.55mm MAX)",
+        "applies_to_under_rework": False,
+        "price_type": "ACTUAL_PUBLIC",
+        "channel": "DIGIKEY_US",
+        "public_price_usd": 0.65,
+        "vat_included": False,
+        "moq_verified": 5,
+        "attrition_qty": 1,
+        "notes": "Ultra-thin 0.55mm alternative to 0-stock CSD85302L when SOT-23-6 FS8205A (1.10mm) exceeds PCB1 F.Cu 1.05mm cap.",
     }
     return cat
 
@@ -321,24 +362,24 @@ def get_r3_scenarios() -> List[R3ScenarioSpec]:
     return [
         R3ScenarioSpec(
             scenario_id="R3-S0-HIST-INVALID",
-            name="R3-S0: Historical R6-R2 Nominal Reference (INVALIDATED: ¥150 free POFV assumption)",
-            description="Exact arithmetic reproduction of R6-R2 MASTER BOM (¥2,736.72 PACK-142). Formally INVALIDATED.",
+            name="R3-S0: Historical R6-R2 Nominal Reference (INVALIDATED)",
+            description="Exact reproduction of R6-R2 BOM (¥2,736.72 PACK-142). Formally INVALIDATED.",
             r3_pcb_profile="HIST_INVALID_150_PROMO",
             assembly_profile="JLC_ECON_1SIDE_NOMINAL",
             price_mode="reference",
         ),
         R3ScenarioSpec(
             scenario_id="R3-S1-AUDITED-TH-DEFAULT",
-            name="R3-S1: Audited R6-R2 Baseline — 6L Standard Through-Hole Paid Panel (No Free POFV)",
-            description="True QTY=1 tax-included cash baseline on R6-R2 (60 lines) under paid 6L TH panel (¥620) + 5-pc FPC (¥135) + PCA9306.",
+            name="R3-S1: Audited R6-R2 Baseline — 6L Standard TH Paid Panel",
+            description="True QTY=1 tax-included cash baseline on R6-R2 (60 lines).",
             r3_pcb_profile="R3_TH_PAID_PANEL3",
             assembly_profile="JLC_ECON_1SIDE_AUDITED",
             apply_eco_ids=["ECO-FW01-01A", "ECO-FW01-02"],
         ),
         R3ScenarioSpec(
             scenario_id="R3-S2A-EXEC-SPLIT4L-CONSERVATIVE",
-            name="R3-S2A: Executable R3 Through-Hole (2x6L+1x4L PCB3) + Selective SMT (5 RFQs Unreduced)",
-            description="Paid 2x6L+1x4L PCB (¥560), Selective Core SMT (¥237.70), verified LCSC alts, 5 RFQs unreduced.",
+            name="R3-S2A: Executable R3 Through-Hole (2x6L+1x4L) + Selective SMT",
+            description="Paid 2x6L+1x4L PCB (¥560), Selective Core SMT, 5 RFQs unreduced.",
             r3_pcb_profile="R3_TH_SPLIT_2X6L_1X4L",
             assembly_profile="JLC_SELECTIVE_CORE_SMT",
             apply_candidates=tier_ab_no_rfq,
@@ -347,8 +388,8 @@ def get_r3_scenarios() -> List[R3ScenarioSpec]:
         ),
         R3ScenarioSpec(
             scenario_id="R3-S2B-EXEC-WITH-ME01-ADOPTED",
-            name="R3-S2B: Executable R3 Through-Hole + Selective SMT + ME-01 Adopted Zero-Tooling (MECH-05/11)",
-            description="Incorporates MECH-05/11 zero-tooling (battery & speaker RFQs conservatively unreduced).",
+            name="R3-S2B: Executable R3 TH + Selective SMT + ME-01 Zero-Tooling",
+            description="Incorporates MECH-05/11 zero-tooling (battery & speaker RFQs unreduced).",
             r3_pcb_profile="R3_TH_SPLIT_2X6L_1X4L",
             assembly_profile="JLC_SELECTIVE_CORE_SMT",
             apply_candidates=tier_ab_plus_me01,
@@ -357,8 +398,8 @@ def get_r3_scenarios() -> List[R3ScenarioSpec]:
         ),
         R3ScenarioSpec(
             scenario_id="R3-S2C-EXEC-LAB-SELF-ASM",
-            name="R3-S2C: Executable R3 Through-Hole + Lab Dual-Stencil Assembly + ME-01 Adopted",
-            description="Lowest-cash executable QTY=1 path under paid 2x6L+1x4L Through-Hole PCB using lab dual-stencil reflow.",
+            name="R3-S2C: Executable R3 TH + Lab Dual-Stencil + ME-01 Adopted",
+            description="Lowest-cash executable QTY=1 path on R6-R2.",
             r3_pcb_profile="R3_TH_SPLIT_2X6L_1X4L",
             assembly_profile="LAB_SELF_DUAL_STENCIL",
             apply_candidates=tier_ab_plus_me01,
@@ -367,8 +408,8 @@ def get_r3_scenarios() -> List[R3ScenarioSpec]:
         ),
         R3ScenarioSpec(
             scenario_id="R3-S2D-PAID-POFV-OPTION",
-            name="R3-S2D: Conditional Paid 6L POFV (3-Design Panel ¥680) + Selective SMT + ME-01 Adopted",
-            description="Conditional scenario if 06_EDA proves 91 via-in-pad holes cannot be dog-boned under non-POFV Through-Hole.",
+            name="R3-S2D: Conditional Paid 6L POFV (¥680) + Selective SMT",
+            description="Conditional paid POFV option on R6-R2.",
             r3_pcb_profile="R3_POFV_PAID_PANEL3",
             assembly_profile="JLC_SELECTIVE_CORE_SMT",
             apply_candidates=tier_ab_plus_me01,
@@ -377,8 +418,8 @@ def get_r3_scenarios() -> List[R3ScenarioSpec]:
         ),
         R3ScenarioSpec(
             scenario_id="R3-S3-POST-RFQ-ASSUMPTION",
-            name="R3-S3: Post-RFQ Domestic Target (ASSUMPTION ONLY — 5 RFQs Unquoted, Paid PCB)",
-            description="Target scenario assuming all 5 domestic RFQs close at public market bands + Lab Dual-Stencil.",
+            name="R3-S3: Post-RFQ Domestic Target (ASSUMPTION ONLY)",
+            description="Post-RFQ domestic target on R6-R2 (0/5 formal quotes).",
             r3_pcb_profile="R3_TH_SPLIT_2X6L_1X4L",
             assembly_profile="LAB_SELF_DUAL_STENCIL",
             apply_candidates=tier_post_rfq_all,
@@ -387,8 +428,8 @@ def get_r3_scenarios() -> List[R3ScenarioSpec]:
         ),
         R3ScenarioSpec(
             scenario_id="R3-S4-HIGH-RISK-P90",
-            name="R3-S4: High-Risk P90 (3 Separate Paid 6L Orders + Full 2-Side SMT + Worst-Case RFQ + Hazmat)",
-            description="Upper-bound exposure: 3 separate 6L orders (¥1,140), full 2-side SMT (¥710.20), worst-case RFQs + hazmat.",
+            name="R3-S4: High-Risk P90 Exposure",
+            description="Upper-bound P90 exposure on R6-R2.",
             r3_pcb_profile="R3_TH_3_SEPARATE_ORDERS",
             assembly_profile="JLC_STD_2SIDE_FULL",
             apply_eco_ids=["ECO-FW01-01B", "ECO-FW01-02"],
@@ -396,8 +437,8 @@ def get_r3_scenarios() -> List[R3ScenarioSpec]:
         ),
         R3ScenarioSpec(
             scenario_id="R3-HDI-1STEP-BACKUP",
-            name="R3-HDI: 6L 1-Step Blind/Buried HDI Backup Study (HARD BUDGET VIOLATION vs ¥3,000)",
-            description="Proves 1+4+1 laser blind/buried HDI (¥4,880 PCB alone) blows ¥3,000 cap.",
+            name="R3-HDI: 6L 1-Step Blind/Buried HDI Backup Study",
+            description="Proves 1+4+1 HDI blows ¥3,000 cap on R6-R2.",
             r3_pcb_profile="R3_HDI_1STEP_BACKUP",
             assembly_profile="JLC_SELECTIVE_CORE_SMT",
             apply_candidates=tier_ab_plus_me01,
@@ -406,8 +447,8 @@ def get_r3_scenarios() -> List[R3ScenarioSpec]:
         ),
         R3ScenarioSpec(
             scenario_id="R3-S5-PILOT-QTY5-AMORTIZED",
-            name="R3-S5: QTY=5 Pilot Batch Per-Set Amortized Cash (Paid 2x6L+1x4L + Selective SMT + Post-RFQ)",
-            description="Clearly separated QTY=5 pilot amortization (NOT QTY=1 cash!).",
+            name="R3-S5: QTY=5 Pilot Batch Amortized (NOT QTY=1!)",
+            description="QTY=5 pilot amortization on R6-R2.",
             r3_pcb_profile="R3_TH_SPLIT_2X6L_1X4L",
             assembly_profile="JLC_SELECTIVE_CORE_SMT",
             apply_candidates=tier_post_rfq_all,
@@ -419,48 +460,50 @@ def get_r3_scenarios() -> List[R3ScenarioSpec]:
 
 
 def get_ic01_r6r3_scenarios() -> List[R3ScenarioSpec]:
-    """Authoritative IC01 scenario suite on 00_MASTER R6-R3 ECO Staging BOM (63 lines, +36 components).
-    - Removes PCA9306 (+¥14.76) since ECO-03 (BMI270 VDDIO=3.3V) is verified valid by Bosch datasheet.
-    - Replaces broken active oscillator OT201640MJBA4SL (U5-20) with verified passive 2016 crystal CAND-34 (7D040000E01).
-    - Keeps all 18 UNDER_REWORK power lines strictly locked (no unapproved power swaps).
+    """Authoritative IC01-R1 scenario suite anchored strictly to 00_MASTER @ 284696a2 (63 lines, +36 parts).
+    - Uses real onsemi NST3946DXV6T1G live DigiKey/Mouser price ($0.47 -> ¥38.51 MOQ10 vs Master ¥5.10).
+    - Applies CAND-34 (passive 2016 crystal 7D040000E01) replacing broken active XO OT201640MJBA4SL.
+    - Applies CAND-42 (true 0.80mm mid-mount GCT USB4505-03-0-A, ¥29.50) replacing top-mount USB4110-GF-A
+      (replacing incompatible 1.6mm C223907!).
+    - Keeps all 18 UNDER_REWORK power lines strictly hard-locked (no unapproved power swaps).
     """
-    tier_ab_no_rfq_ic01 = [
-        "CAND-01", "CAND-02", "CAND-03", "CAND-05", "CAND-34", "CAND-07",
+    tier_ab_no_rfq_ic01_r1 = [
+        "CAND-01", "CAND-02", "CAND-03", "CAND-05", "CAND-34", "CAND-42",
         "CAND-08", "CAND-09", "CAND-11", "CAND-16",
     ]
-    tier_ab_plus_me02 = tier_ab_no_rfq_ic01 + ["CAND-14", "CAND-15", "CAND-18", "CAND-19"]
-    tier_post_rfq_ic01 = tier_ab_plus_me02 + ["CAND-12", "CAND-13", "CAND-17"]
+    tier_ab_plus_me02 = tier_ab_no_rfq_ic01_r1 + ["CAND-14", "CAND-15", "CAND-18", "CAND-19"]
+    tier_post_rfq_ic01_r1 = tier_ab_plus_me02 + ["CAND-12", "CAND-13", "CAND-17"]
 
     return [
         R3ScenarioSpec(
             scenario_id="IC01-S0-MASTER-NOMINAL",
-            name="IC01-S0: 00_MASTER R6-R3 ECO Staging Nominal (INVALIDATED: U5-29=¥150 free POFV!)",
-            description="Exact arithmetic reproduction of 00_MASTER BOM_r6r3_master_integrated.csv (63 lines, +36 parts = ¥2,766.62 PACK-142). Formally INVALIDATED: retains ¥150 PCB, omits VAT/overseas freight/new F.Cu extended SMT fees, and contains broken active XO OT201640MJBA4SL.",
+            name="IC01-R1-S0: 00_MASTER 284696a2 Nominal Reference (INVALIDATED: U5-29=¥150 free POFV!)",
+            description="Exact arithmetic reproduction of 00_MASTER 284696a2 BOM_r6r3_master_integrated.csv (63 lines, +36 parts = ¥2,766.62 PACK-142). Formally INVALIDATED as real QTY=1 cash.",
             r3_pcb_profile="HIST_INVALID_150_PROMO",
             assembly_profile="JLC_ECON_1SIDE_NOMINAL",
             price_mode="reference",
         ),
         R3ScenarioSpec(
             scenario_id="IC01-S1-AUDITED-TH-DEFAULT",
-            name="IC01-S1: Audited R6-R3 ECO Staging Baseline — Paid 6L TH Panel + 36 New Parts + Passive XTAL Fix",
-            description="True QTY=1 tax-included cash for 63-line R6-R3 ECO Staging: paid 6L TH 3-design panel (¥620) + 5-pc FPC (¥135) + IC01 audited 1-side SMT (¥490.76 incl. +3 new PCB2 F.Cu Extended MPNs) + 13% VAT + ¥180 overseas freight + zero-part ECO-02/03 (no PCA9306) + passive 2016 XTAL fix (CAND-34).",
+            name="IC01-R1-S1: Audited 284696a2 Baseline — Paid 6L TH Panel + Real NST3946 + USB4505 + Passive XTAL",
+            description="True QTY=1 tax-included cash on 284696a2 BOM: paid 6L TH 3-design panel (¥620) + 5-pc FPC (¥135) + IC01 audited 1-side SMT (¥490.76) + 13% VAT + ¥180 overseas freight + real NST3946DXV6T1G (¥38.51) + GCT USB4505-03-0-A (¥29.50) + passive XTAL CAND-34.",
             r3_pcb_profile="R3_TH_PAID_PANEL3",
             assembly_profile="IC01_JLC_ECON_1SIDE_AUDITED",
-            apply_candidates=["CAND-34"],
+            apply_candidates=["CAND-34", "CAND-42"],
         ),
         R3ScenarioSpec(
             scenario_id="IC01-S2A-EXEC-SPLIT4L-CONSERVATIVE",
-            name="IC01-S2A: Executable IC01 Through-Hole (2x6L+1x4L) + Selective Core SMT (5 RFQs Unreduced)",
-            description="Paid 2x6L+1x4L PCB (¥560), Selective Core SMT (¥237.70; lab mounts discrete 36 new parts via 0.08mm stencil), verified LCSC alts + passive XTAL (CAND-34), 18 UNDER_REWORK locked, 5 RFQs unreduced.",
+            name="IC01-R1-S2A: Executable 284696a2 Through-Hole (2x6L+1x4L) + Selective Core SMT (5 RFQs Unreduced)",
+            description="Paid 2x6L+1x4L PCB (¥560), Selective Core SMT (¥237.70), verified LCSC alts + passive XTAL + 0.80mm GCT USB4505-03-0-A, 18 UNDER_REWORK locked, 5 RFQs unreduced.",
             r3_pcb_profile="R3_TH_SPLIT_2X6L_1X4L",
             assembly_profile="JLC_SELECTIVE_CORE_SMT",
-            apply_candidates=tier_ab_no_rfq_ic01,
+            apply_candidates=tier_ab_no_rfq_ic01_r1,
             domestic_freight_consolidated=True,
         ),
         R3ScenarioSpec(
             scenario_id="IC01-S2B-EXEC-WITH-ME02-ADOPTED",
-            name="IC01-S2B: IC01 Recommended Executable — Paid 2x6L+1x4L + Selective SMT + ME-02 Zero-Tooling",
-            description="Recommended executable path on 63-line R6-R3 (+36 parts): paid 2x6L+1x4L (¥560), Selective Core SMT (¥237.70), passive XTAL CAND-34, ME-02 adopted MECH-05/11, 18 UNDER_REWORK locked, battery/speaker RFQs unreduced.",
+            name="IC01-R1-S2B: IC01-R1 Recommended Executable — Paid 2x6L+1x4L + Selective SMT + ME-02 Zero-Tooling",
+            description="Recommended executable path on exact 284696a2 BOM: paid 2x6L+1x4L (¥560), Selective Core SMT (¥237.70), passive XTAL CAND-34, 0.80mm mid-mount GCT USB4505-03-0-A, real NST3946DXV6T1G (¥38.51), ME-02 adopted MECH-05/11, 18 UNDER_REWORK locked, battery/speaker RFQs unreduced.",
             r3_pcb_profile="R3_TH_SPLIT_2X6L_1X4L",
             assembly_profile="JLC_SELECTIVE_CORE_SMT",
             apply_candidates=tier_ab_plus_me02,
@@ -468,8 +511,8 @@ def get_ic01_r6r3_scenarios() -> List[R3ScenarioSpec]:
         ),
         R3ScenarioSpec(
             scenario_id="IC01-S2C-EXEC-LAB-SELF-ASM",
-            name="IC01-S2C: Executable Low-Cash — Paid 2x6L+1x4L + Lab Dual-Stencil (0.08mm) + ME-02",
-            description="Lowest-cash executable QTY=1 path on 63-line R6-R3 using 0.08mm dual stainless stencils (requires CW2015 TDFN-8 & FS8205A approval + microscope for SOD-923/0201).",
+            name="IC01-R1-S2C: Executable Low-Cash — Paid 2x6L+1x4L + Lab Dual-Stencil (0.08mm) + ME-02",
+            description="Lowest-cash executable QTY=1 path on exact 284696a2 BOM using 0.08mm dual stainless stencils (passes <=¥3,000 for BOTH PACK-142 and PACK-149!).",
             r3_pcb_profile="R3_TH_SPLIT_2X6L_1X4L",
             assembly_profile="LAB_SELF_DUAL_STENCIL",
             apply_candidates=tier_ab_plus_me02,
@@ -477,8 +520,8 @@ def get_ic01_r6r3_scenarios() -> List[R3ScenarioSpec]:
         ),
         R3ScenarioSpec(
             scenario_id="IC01-S2D-PAID-POFV-OPTION",
-            name="IC01-S2D: Conditional Paid 6L POFV (¥680) + Selective SMT + ME-02 Adopted",
-            description="Conditional scenario if 06_EDA proves non-POFV routing cannot converge on SNAP-1; zero free POFV assumption.",
+            name="IC01-R1-S2D: Conditional Paid 6L POFV (¥680) + Selective SMT + ME-02 Adopted",
+            description="Conditional paid 6L POFV option if 06_EDA proves non-POFV routing cannot converge on SNAP-1.",
             r3_pcb_profile="R3_POFV_PAID_PANEL3",
             assembly_profile="JLC_SELECTIVE_CORE_SMT",
             apply_candidates=tier_ab_plus_me02,
@@ -486,27 +529,27 @@ def get_ic01_r6r3_scenarios() -> List[R3ScenarioSpec]:
         ),
         R3ScenarioSpec(
             scenario_id="IC01-S3-POST-RFQ-ASSUMPTION",
-            name="IC01-S3: Post-RFQ Domestic Target (ASSUMPTION ONLY — 5 RFQs Open, 18 UNDER_REWORK Locked)",
-            description="Target assumption if 5 domestic RFQs close at market bands + paid 2x6L+1x4L + Lab Dual-Stencil + ¥150 reserve intact.",
+            name="IC01-R1-S3: Post-RFQ Domestic Target (ASSUMPTION ONLY — 5 RFQs Open, 18 UNDER_REWORK Locked)",
+            description="Target assumption if 5 domestic RFQs close at public bands + paid 2x6L+1x4L + Lab Dual-Stencil + ¥150 reserve intact.",
             r3_pcb_profile="R3_TH_SPLIT_2X6L_1X4L",
             assembly_profile="LAB_SELF_DUAL_STENCIL",
-            apply_candidates=tier_post_rfq_ic01,
+            apply_candidates=tier_post_rfq_ic01_r1,
             domestic_freight_consolidated=True,
         ),
         R3ScenarioSpec(
             scenario_id="IC01-S4-HIGH-RISK-P90",
-            name="IC01-S4: High-Risk P90 (3 Separate 6L Orders + IC01 Full 2-Side SMT + Worst-Case RFQ + Hazmat)",
-            description="Upper-bound exposure on 63-line R6-R3: 3 separate 6L orders (¥1,140), IC01 2-side SMT (¥761.28), worst-case RFQs + hazmat + fallback I2C mux.",
+            name="IC01-R1-S4: High-Risk P90 (3 Separate 6L Orders + Full 2-Side SMT + Worst-Case RFQ + Hazmat)",
+            description="Upper-bound exposure on 284696a2 BOM: 3 separate 6L orders (¥1,140), IC01 2-side SMT (¥761.28), worst-case RFQs + hazmat + fallback I2C mux.",
             r3_pcb_profile="R3_TH_3_SEPARATE_ORDERS",
             assembly_profile="IC01_JLC_STD_2SIDE_FULL",
-            apply_candidates=["CAND-35"],
+            apply_candidates=["CAND-35", "CAND-42"],
             apply_eco_ids=["ECO-FW01-01B"],
             apply_worst_case_rfq=True,
         ),
         R3ScenarioSpec(
             scenario_id="IC01-HDI-1STEP-BACKUP",
-            name="IC01-HDI: 6L 1-Step Blind/Buried HDI Backup Study (HARD BUDGET VIOLATION vs ¥3,000)",
-            description="Proves 1+4+1 laser blind/buried HDI (¥4,880 PCB alone) violates ¥3,000 hard cap on IC01 R6-R3.",
+            name="IC01-R1-HDI: 6L 1-Step Blind/Buried HDI Backup Study (HARD BUDGET VIOLATION vs ¥3,000)",
+            description="Proves 1+4+1 laser blind/buried HDI (¥4,880 PCB alone) violates ¥3,000 hard cap on 284696a2.",
             r3_pcb_profile="R3_HDI_1STEP_BACKUP",
             assembly_profile="JLC_SELECTIVE_CORE_SMT",
             apply_candidates=tier_ab_plus_me02,
@@ -514,11 +557,11 @@ def get_ic01_r6r3_scenarios() -> List[R3ScenarioSpec]:
         ),
         R3ScenarioSpec(
             scenario_id="IC01-S5-PILOT-QTY5-AMORTIZED",
-            name="IC01-S5: QTY=5 Pilot Batch Per-Set Amortized Cash (Paid 2x6L+1x4L + Selective SMT + Post-RFQ)",
-            description="Clearly separated QTY=5 pilot amortization on 63-line R6-R3 (NOT QTY=1 cash!).",
+            name="IC01-R1-S5: QTY=5 Pilot Batch Per-Set Amortized Cash (NOT QTY=1!)",
+            description="Clearly separated QTY=5 pilot amortization on 284696a2 BOM.",
             r3_pcb_profile="R3_TH_SPLIT_2X6L_1X4L",
             assembly_profile="JLC_SELECTIVE_CORE_SMT",
-            apply_candidates=tier_post_rfq_ic01,
+            apply_candidates=tier_post_rfq_ic01_r1,
             domestic_freight_consolidated=True,
             build_sets=5,
         ),
@@ -528,7 +571,7 @@ def get_ic01_r6r3_scenarios() -> List[R3ScenarioSpec]:
 def compute_master_vs_scm_waterfall(
     s0_res: Dict[str, Any], s1_res: Dict[str, Any]
 ) -> Dict[str, Any]:
-    """Build exact itemized penny-for-penny reconciliation from 00_MASTER ¥2,766.62 to SCM Audited IC01-S1."""
+    """Build exact itemized reconciliation from 00_MASTER 284696a2 ¥2,766.62 to SCM Audited IC01-S1."""
     s0_map = {x["bom_id"]: x for x in s0_res["lines"]}
     s1_map = {x["bom_id"]: x for x in s1_res["lines"]}
 
@@ -540,9 +583,9 @@ def compute_master_vs_scm_waterfall(
 
     special_ids = {"U5-29", "U5-30", "U5-35", "U5-31"}
     added_36_ids = {"U5-05J", "U5-05K", "U5-05L"}
-    added_36_delta = round(
-        sum(s1_map[i]["line_cash_cny"] - s0_map[i]["line_cash_cny"] for i in added_36_ids), 2
-    )
+    added_36_s0 = round(sum(s0_map[i]["line_cash_cny"] for i in added_36_ids), 2)
+    added_36_s1 = round(sum(s1_map[i]["line_cash_cny"] for i in added_36_ids), 2)
+    added_36_delta = round(added_36_s1 - added_36_s0, 2)
     other_comp_vat_delta = round(
         sum(
             s1_map[i]["line_cash_cny"] - s0_map[i]["line_cash_cny"]
@@ -565,19 +608,126 @@ def compute_master_vs_scm_waterfall(
         "waterfall_check_sum_cny": check_sum,
         "items": [
             {"driver": "U5-29 Paid 6L Standard TH 3-Design Panel (¥150 invalid -> ¥620 paid)", "delta_cny": pcb_delta},
-            {"driver": "U5-31 IC01 Audited 1-Side SMT + 3 New PCB2 F.Cu Extended MPNs (¥300 -> ¥490.76)", "delta_cny": smt_delta},
-            {"driver": "Overseas DigiKey/Mouser Express Freight (MCP6566/MMDT3946V/T527I107 not on LCSC)", "delta_cny": freight_delta},
+            {"driver": "U5-31 IC01 Audited 1-Side SMT + 3 New F.Cu Extended MPNs (¥300 -> ¥490.76)", "delta_cny": smt_delta},
+            {"driver": "Overseas DigiKey/Mouser Express Freight (MCP6566/NST3946/USB4505/T527I107)", "delta_cny": freight_delta},
+            {"driver": f"36 Newly Added Parts Live MOQ + 13% VAT incl. real onsemi NST3946DXV6T1G $0.47 (¥{added_36_s0:.2f} -> ¥{added_36_s1:.2f})", "delta_cny": added_36_delta},
             {"driver": "U5-30 5-Piece FPC incl. ME-02 L_QR_FPC_8P (¥120 -> ¥135) & U5-35 Dock 2L (¥20 -> ¥15)", "delta_cny": round(fpc_delta + dock_pcb_delta, 2)},
-            {"driver": "36 Newly Added Power Parts Live MOQ + 13% VAT vs Master Nominal (U5-05J/K/L: ¥19.70 -> ¥27.04)", "delta_cny": added_36_delta},
-            {"driver": "Existing 56 Component Lines Live Distributor Re-Pricing + 13% VAT + Passive XTAL Fix", "delta_cny": other_comp_vat_delta},
+            {"driver": "Existing 56 Component Lines Live Re-Pricing + 13% VAT + Passive XTAL (CAND-34) + GCT USB4505-03-0-A (CAND-42)", "delta_cny": other_comp_vat_delta},
         ],
     }
+
+
+def export_bom_reconciliation_csv(
+    r6r2_bom: List[Dict[str, str]],
+    r6r3_old_bom: List[Dict[str, str]],
+    r6r3_new_bom: List[Dict[str, str]],
+    catalog_ic01: Dict[str, Any],
+    s0_res: Dict[str, Any],
+    s1_res: Dict[str, Any],
+    out_path: Path,
+) -> None:
+    """Export deterministic 63-line BOM_RECONCILIATION.csv anchoring to 00_MASTER @ 284696a2."""
+    m_r2 = {r["id"]: r for r in r6r2_bom}
+    m_79 = {r["id"]: r for r in r6r3_old_bom}
+    s0_map = {x["bom_id"]: x for x in s0_res["lines"]}
+    s1_map = {x["bom_id"]: x for x in s1_res["lines"]}
+    base_cat = catalog_ic01["baseline_items"]
+
+    verdict_overrides = {
+        "U5-20": ("P0_FAIL_ACTIVE_XO_DOA", "00_MASTER", "P0 BLOCKER STILL IN 284696a2: OT201640MJBA4SL (LCSC C669085) is ACTIVE CMOS XO! Swap to passive 7D040000E01 (CAND-34) or Epson FA-128 (CAND-35) + fix XTAL_2016 IPC CCW footprint."),
+        "U5-16": ("P0_MISMATCH_TOP_VS_MIDMOUNT", "00_MASTER + 04_ME", "BOM lists TOP-MOUNT USB4110-GF-A while PCB3 U-slot needs 0.80mm MID-MOUNT! Lock GCT USB4505-03-0-A (CAND-42, DigiKey 27k+ @ $0.72) AND add TH shell retention stakes to KiCad footprint!"),
+        "U5-29": ("P0_COST_AND_DRU_MISMATCH", "00_MASTER + 06_EDA", "BOM CSV still holds invalidated ¥150 free-POFV price (real paid 6L TH panel ¥620 or 2x6L+1x4L split ¥560); update .kicad_dru from 0.35/0.20mm to 0.20/0.40mm TH or get central paid POFV approval."),
+        "U5-05J": ("P1_PRICE_AND_STOCK_RECONCILED", "00_MASTER + 04_ME", "284696a2 updated MPN to onsemi NST3946DXV6T1G (pinout Pin1=E1 PNP verified, IPC SOT-563 footprint PASS), BUT real DigiKey/Mouser cut-tape is ~$0.47 (MOQ10 ¥38.51 vs Master ¥5.10) & stock fluctuates (Master confused 23.5k stock w/ dual-PNP NST3906DXV6T1G; ME-02 also made same typo!). Remove invalid SOT-363 alt from desc."),
+        "U5-05B": ("P1_NRND_HEIGHT_DECISION", "00_MASTER + 04_ME", "DMP2160UW-7 NRND; 284696a2 SPICE verified DMP2240UW-7 (-20V, LCSC+DigiKey, 0.90-1.10mm max needs ME sign-off); SCM CAND-36 NTS4101PT1G (-20V, 83mOhm, 0.90mm <= 0.95mm) avoids height waiver. Reject -8V NTS2101PT1G & 1.10mm SOT-23 DMP2045U-7."),
+        "U5-05A": ("P1_VERIFIED_PAD_UPGRADE_REQ", "00_MASTER", "MCP6566T-E/LT locked by 284696a2 ngspice TB6 (TLV7041 rejected 97,693x Qrev); DigiKey 56k+ @ $0.64 (NOT on LCSC). Legacy TLV3201AIDCKR_SC70_5 pads (0.22x0.30) must upgrade to IPC 0.40x0.65 before SNAP-1."),
+        "U5-05K": ("PASS_IPC_UNDER_REWORK", "00_MASTER", "284696a2 upgraded to ROHM IPC SOD-923 (0.45x0.60, 0.40mm gap). LCSC C236125 20k+ stock ($0.05 -> MOQ20 ¥8.19). Needs 0.08mm stencil on B.Cu. UNDER_REWORK locked."),
+        "U5-05L": ("PASS_IPC_UNDER_REWORK", "00_MASTER", "284696a2 upgraded to IPC 0201 & cleared all 0.35mm rail keepout violations (36/36 safe). 4 new unique MPN reels (22k/100pF C0G/1.0k/330R) -> ¥6.56 MOQ; +¥20/MPN if JLC Extended SMT. UNDER_REWORK locked."),
+        "U5-07B": ("P0_ZERO_STOCK_MANDATORY_ALT", "00_MASTER + 04_ME", "TI CSD85302L (4-PicoSTAR 0.35mm) is 0 stock on DigiKey & LCSC! Swap to FS8205A (CAND-02, SOT-23-6 1.10mm B.Cu only) or ultra-thin CSD85301Q2 (CAND-43, WSON-6 2.0x2.0x0.55mm)."),
+        "U5-14": ("P0_EOL_MANDATORY_ALT", "00_MASTER + 04_ME", "Both ICS-43434 and INMP441 are officially EOL! Swap to CAND-01 MSM261S4030H0R (LCSC ~5k+ @ ¥5.00, LGA-6 4.0x3.0x1.00mm) and sync NPTH acoustic port before SNAP-1."),
+        "U5-02": ("P1_LCSC_OOS_ALT_READY", "00_MASTER", "TCA6408ARSVR OOS on LCSC; drop-in silicon alt TCA6408ARGTR (CAND-03, LCSC C181499 12k+, QFN-16 3x3x0.75mm) ready."),
+        "U5-21": ("P1_LCSC_OOS_ALT_READY", "00_MASTER", "2450AT18A100E frequent LCSC OOS; alt RFANT3216120A5T (CAND-05, LCSC 4.5k+) requires VNA S11 tuning."),
+        "U5-27": ("RFQ_OPEN_PACK_DIVERGENCE", "OWNER + 00_MASTER", "RFQ-02 OPEN (0% formal quote). Master BOM models PACK-142 (2x LP400718); ME-02 models PACK-149 (1x LP400718 + 1x GRP220550). Lock pack config in SNAP-1."),
+        "U5-28": ("RFQ_OPEN_PACK_DIVERGENCE", "OWNER + 00_MASTER", "RFQ-01 OPEN (0% formal quote). PACK-149 adds 3rd cell MPN GRP220550 (+¥75.00 MOQ cash). Missing Grepow PCM length/DCIR/quote."),
+        "U5-15": ("RFQ_OPEN", "OWNER + 04_ME", "RFQ-05 OPEN (0% formal quote); 0712 12x7x2.0mm speaker datasheet, STEP, weighed mass & sample quote pending."),
+        "U5-18": ("RFQ_OPEN_MECH11_ALIGNED", "OWNER + 04_ME", "RFQ-03 OPEN (0% formal quote); ME-02 adopted zero-mold MECH-11 2x4 1.27mm pogo + N52 carrier (eliminates >¥1,500 mold NRE)."),
+        "U5-32": ("RFQ_OPEN_MECH05_ALIGNED", "OWNER + 04_ME", "RFQ-04 OPEN (0% formal quote); ME-02 exported zero-tooling STLs for MECH-05 hybrid SLA+SLS (~¥120/2 sets vs ¥240 MJF)."),
+        "U5-37": ("RFQ_OPEN_MECH11_ALIGNED", "OWNER + 04_ME", "RFQ-03 OPEN; USB4105-GF-A 0 stock on LCSC -> CAND-14 HRO TYPE-C-31-M-12 (C165948 290k+) + MECH-11 dock pogo."),
+        "U5-38": ("RFQ_OPEN_MECH08_ALIGNED", "OWNER + 04_ME", "RFQ-04 OPEN; MECH-08 JLC Black SLA dock shell (~¥40-45 vs ¥65 PA12)."),
+        "U5-30": ("P1_5TH_FPC_DELTA", "00_MASTER + 04_ME", "Master BOM ¥120 omits 5th FPC L_QR_FPC_8P; SCM audited 5-pc FPC = ¥135 (¥95 panelized in S2B)."),
+        "U5-31": ("P0_EXTENDED_SMT_UNDERSTATED", "05_SCM + 00_MASTER", "Master BOM ¥300 omits real ¥20/MPN JLC Econ Extended feeder fees (+¥190.76 in S1 = ¥490.76); Selective Core SMT (¥237.70) or Lab Dual-Stencil (¥80) required to stay <=¥3,000."),
+        "U5-12": ("P1_PLACEHOLDER_BGA_FOOTPRINT", "00_MASTER", "BQ27427YZFR DSBGA-9 (1.62x1.58x0.625mm, 0.5mm pitch) uses synthetic perimeter-9 footprint in 284696a2; alt CAND-08 CW2015CHBD (TDFN-8) eliminates BGA."),
+        "U5-01": ("P1_PLACEHOLDER_QFN_NO_EPAD", "00_MASTER", "ESP32-S3FH4R2 LCSC C3013940 5k+ stock ($3.33). 284696a2 footprint lacks EPAD Pin 57 & uses logical pins (G01/G31 pre-fab blocker)."),
+        "U5-11": ("P1_PLACEHOLDER_LGA14_PINS", "00_MASTER", "BMI270 ECO-03 VDDIO=3.3V verified valid by Bosch datasheet (saves PCA9306). 284696a2 footprint uses logical pins vs physical LGA-14 (G01/G31 blocker)."),
+        "U5-19B": ("P1_PLACEHOLDER_4SIDED_DF40C", "00_MASTER", "DF40C-10DP/10DS (1.50mm mated) cleared SPK_R at (29.50,3.90), but 284696a2 footprint is synthetic 4-sided instead of Hirose 2x5 0.40mm dual-row."),
+    }
+
+    with out_path.open("w", encoding="utf-8-sig", newline="") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow([
+            "bom_id", "category", "subsystem", "change_vs_r6r2", "change_vs_79af0b68",
+            "is_new_36_part", "qty_unit", "r6r2_mpn", "master_284696a2_mpn", "scm_s1_audited_mpn",
+            "package_verified", "moq_master", "moq_scm_verified", "master_moq_cash_cny",
+            "scm_s1_tax_incl_cash_cny", "cash_delta_s1_vs_master_cny", "mass_g",
+            "channel_s1", "lifecycle_and_stock", "engineering_status",
+            "reconciliation_verdict", "action_owner", "audit_notes",
+        ])
+        for row in r6r3_new_bom:
+            bid = row["id"]
+            r2 = m_r2.get(bid)
+            r79 = m_79.get(bid)
+            s0 = s0_map[bid]
+            s1 = s1_map[bid]
+            ce = base_cat[bid]
+
+            if r2 is None:
+                chg_r2 = "ADDED_NEW_36_PART"
+            elif r2 != row:
+                chg_r2 = "MODIFIED_VS_R6R2"
+            else:
+                chg_r2 = "UNCHANGED"
+
+            if r79 is None:
+                chg_79 = "ADDED"
+            elif r79 != row:
+                chg_79 = "MODIFIED_IN_284696a2"
+            else:
+                chg_79 = "UNCHANGED"
+
+            is_36 = "YES" if bid in ("U5-05J", "U5-05K", "U5-05L") else "NO"
+            verdict, owner, notes = verdict_overrides.get(
+                bid,
+                (
+                    "PASS_UNDER_REWORK_LOCKED" if ce["engineering_status"] == "UNDER_REWORK" else "PASS_RECONCILED",
+                    "05_SCM",
+                    ce.get("notes", ""),
+                ),
+            )
+            w.writerow([
+                bid, row["cat"], row["sub"], chg_r2, chg_79, is_36, row["qty_unit"],
+                r2["mpn"] if r2 else "NONE",
+                row["mpn"],
+                s1["active_mpn"],
+                ce["package"],
+                row["moq"],
+                s1["order_qty"],
+                f"{s0['line_cash_cny']:.2f}",
+                f"{s1['line_cash_cny']:.2f}",
+                f"{round(s1['line_cash_cny'] - s0['line_cash_cny'], 2):+.2f}",
+                row["mass_g"],
+                s1["channel"],
+                f"{ce['lifecycle_status']} (stock={ce['stock_qty']})",
+                ce["engineering_status"],
+                verdict,
+                owner,
+                notes,
+            ])
 
 
 def run_all_and_export() -> Dict[str, Any]:
     r6r1_bom = load_bom_csv(DATA_DIR / "baseline_r6r1_bom_readonly.csv")
     r6r2_bom = load_bom_csv(DATA_DIR / "baseline_r6r2_bom_readonly.csv")
-    r6r3_bom = load_bom_csv(DATA_DIR / "baseline_r6r3_eco_staging_bom_readonly.csv")
+    r6r3_79_bom = load_bom_csv(DATA_DIR / "baseline_r6r3_eco_staging_bom_readonly.csv")
+    r6r3_bom = load_bom_csv(DATA_DIR / "baseline_r6r3_ic01_284696a2_bom_readonly.csv")
 
     base_catalog = load_json(DATA_DIR / "price_catalog_20261204.json")
     base_mfg = load_json(DATA_DIR / "mfg_profiles.json")
@@ -607,7 +757,7 @@ def run_all_and_export() -> Dict[str, Any]:
             res149 = evaluate_r3_scenario(r6r2_bom, catalog_r6r2, mfg_merged, r3_mfg, eco_data, spec149, is_r6r3_bom=False)
             pack149_checks[spec.scenario_id] = res149["totals"]["per_set_cash_cny"]
 
-    # 2. Authoritative IC01 R6-R3 ECO Staging (63-line, +36 parts) scenarios
+    # 2. Authoritative IC01-R1 scenarios anchored to exact 00_MASTER @ 284696a2 (63 lines, +36 parts)
     ic01_scenarios_out: Dict[str, Any] = {}
     ic01_pack149_checks: Dict[str, float] = {}
     ic01_full_map: Dict[str, Dict[str, Any]] = {}
@@ -630,7 +780,15 @@ def run_all_and_export() -> Dict[str, Any]:
         ic01_full_map["IC01-S1-AUDITED-TH-DEFAULT"],
     )
 
-    # Export line-by-line QTY=1 cash breakdown CSV (63 lines, IC01 authoritative) with strict LF
+    # Export BOM_RECONCILIATION.csv (63 lines on 284696a2)
+    export_bom_reconciliation_csv(
+        r6r2_bom, r6r3_79_bom, r6r3_bom, catalog_ic01,
+        ic01_full_map["IC01-S0-MASTER-NOMINAL"],
+        ic01_full_map["IC01-S1-AUDITED-TH-DEFAULT"],
+        SOURCING_DIR / "BOM_RECONCILIATION.csv",
+    )
+
+    # Export authoritative QTY1_CASH_COST.csv AND synced QTY1_CASH_BREAKDOWN_R3.csv (63 lines on 284696a2)
     key_ids = [
         "IC01-S0-MASTER-NOMINAL",
         "IC01-S1-AUDITED-TH-DEFAULT",
@@ -641,46 +799,60 @@ def run_all_and_export() -> Dict[str, Any]:
         "IC01-S3-POST-RFQ-ASSUMPTION",
         "IC01-S4-HIGH-RISK-P90",
     ]
-    breakdown_csv = SOURCING_DIR / "QTY1_CASH_BREAKDOWN_R3.csv"
-    with breakdown_csv.open("w", encoding="utf-8-sig", newline="") as fh:
-        w = csv.writer(fh, lineterminator="\n")
-        w.writerow([
-            "bom_id", "category", "subsystem", "engineering_status", "r6r3_mpn", "mass_g",
-            "S0_master_nominal_invalid_cny", "S1_ic01_audited_th_cny", "S2A_exec_no_rfq_cny",
-            "S2B_exec_me02_cny", "S2C_lab_self_cny", "S2D_paid_pofv_cny",
-            "S3_post_rfq_assump_cny", "S4_high_risk_p90_cny", "procurement_lock",
+    rows_cash = []
+    rows_cash.append([
+        "bom_id", "category", "subsystem", "engineering_status", "master_284696a2_mpn", "mass_g",
+        "S0_master_nominal_invalid_cny", "S1_ic01r1_audited_th_cny", "S2A_exec_no_rfq_cny",
+        "S2B_exec_me02_cny", "S2C_lab_self_cny", "S2D_paid_pofv_cny",
+        "S3_post_rfq_assump_cny", "S4_high_risk_p90_cny", "procurement_lock",
+    ])
+    for idx in range(len(r6r3_bom)):
+        r0 = ic01_full_map["IC01-S0-MASTER-NOMINAL"]["lines"][idx]
+        rows_cash.append([
+            r0["bom_id"], r0["category"], r0["subsystem"], r0["engineering_status"],
+            r0["original_mpn"], r6r3_bom[idx]["mass_g"],
+            *[f"{ic01_full_map[k]['lines'][idx]['line_cash_cny']:.2f}" for k in key_ids],
+            r0["procurement_lock"],
         ])
-        for idx in range(len(r6r3_bom)):
-            r0 = ic01_full_map["IC01-S0-MASTER-NOMINAL"]["lines"][idx]
-            w.writerow([
-                r0["bom_id"], r0["category"], r0["subsystem"], r0["engineering_status"],
-                r0["original_mpn"], r6r3_bom[idx]["mass_g"],
-                *[ic01_full_map[k]["lines"][idx]["line_cash_cny"] for k in key_ids],
-                r0["procurement_lock"],
-            ])
-        w.writerow([
-            "ECO_AND_FREIGHT", "System_Adders", "Cross-Window", "CANDIDATE",
-            "Overseas DigiKey/Mouser/Hazmat Freight + Fallback I2C Mux (P90 only; ECO-02/03=0)", "0.000",
-            *[
-                round(
-                    ic01_full_map[k]["totals"]["overseas_digikey_freight_cny"]
-                    + ic01_full_map[k]["totals"]["overseas_hazmat_lipo_freight_cny"]
-                    + ic01_full_map[k]["totals"]["eco_incremental_cash_cny"],
-                    2,
-                )
-                for k in key_ids
-            ],
-            "HOLD_CANDIDATE_OR_RFQ",
-        ])
-        w.writerow([
-            "GRAND_TOTAL_PACK142", "TOTAL", "A0_QTY1", "SUMMARY",
-            "True QTY=1 Tax-Included Cash Outlay on 63-Line R6-R3 ECO Staging (PACK-142)",
-            str(ic01_full_map["IC01-S1-AUDITED-TH-DEFAULT"]["totals"]["total_mass_g"]),
-            *[ic01_full_map[k]["totals"]["per_set_cash_cny"] for k in key_ids],
-            "NOT_FOR_FAB_NO_PO",
-        ])
+    rows_cash.append([
+        "ECO_AND_FREIGHT", "System_Adders", "Cross-Window", "CANDIDATE",
+        "Overseas DigiKey/Mouser/Hazmat Freight + Fallback I2C Mux (P90 only; ECO-02/03=0)", "0.000",
+        *[
+            f"{round(ic01_full_map[k]['totals']['overseas_digikey_freight_cny'] + ic01_full_map[k]['totals']['overseas_hazmat_lipo_freight_cny'] + ic01_full_map[k]['totals']['eco_incremental_cash_cny'], 2):.2f}"
+            for k in key_ids
+        ],
+        "HOLD_CANDIDATE_OR_RFQ",
+    ])
+    rows_cash.append([
+        "GRAND_TOTAL_PACK142", "TOTAL", "A0_QTY1", "SUMMARY",
+        "True QTY=1 Tax-Included Cash Outlay on 284696a2 63-Line BOM (PACK-142)",
+        str(ic01_full_map["IC01-S1-AUDITED-TH-DEFAULT"]["totals"]["total_mass_g"]),
+        *[f"{ic01_full_map[k]['totals']['per_set_cash_cny']:.2f}" for k in key_ids],
+        "NOT_FOR_FAB_NO_PO",
+    ])
+    rows_cash.append([
+        "GRAND_TOTAL_PACK149", "TOTAL", "A0_QTY1", "SUMMARY",
+        "True QTY=1 Tax-Included Cash Outlay on 284696a2 63-Line BOM (PACK-149 +¥75 3rd cell MOQ)",
+        str(ic01_full_map["IC01-S1-AUDITED-TH-DEFAULT"]["totals"]["total_mass_g"]),
+        *[
+            f"{ic01_pack149_checks[k]:.2f}" if k in ic01_pack149_checks else f"{round(ic01_full_map[k]['totals']['per_set_cash_cny'] + 75.0, 2):.2f}"
+            for k in key_ids
+        ],
+        "NOT_FOR_FAB_NO_PO",
+    ])
+    rows_cash.append([
+        "FORMAL_RFQ_QUOTE_PCT", "GOVERNANCE", "RFQ_5GROUPS", "AUDIT",
+        "Verified Formal Signed Supplier Quote Coverage (0/5 RFQs CLOSED)", "0.000",
+        *[f"{ic01_full_map[k]['by_price_type_pct']['SUPPLIER_QUOTE']:.1f}%" for k in key_ids],
+        "5_RFQS_OPEN",
+    ])
 
-    # Export Incremental BOM R3/IC01 ECO CSV with strict LF
+    for target_csv in (SOURCING_DIR / "QTY1_CASH_COST.csv", SOURCING_DIR / "QTY1_CASH_BREAKDOWN_R3.csv"):
+        with target_csv.open("w", encoding="utf-8-sig", newline="") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerows(rows_cash)
+
+    # Export Incremental BOM R3/IC01-R1 ECO CSV
     inc_csv = SOURCING_DIR / "INCREMENTAL_BOM_R3_ECO.csv"
     with inc_csv.open("w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")
@@ -705,32 +877,29 @@ def run_all_and_export() -> Dict[str, Any]:
         "",
         f"- **R6-R1 基准**：{ref_r6r1['line_count']} 行，单套净物料 ¥{ref_r6r1['unit_cost_cny']:.2f}，名义现金 ¥{ref_r6r1['qty1_moq_cash_cny']:.2f}，质量 {ref_r6r1['mass_g']:.3f} g",
         f"- **R6-R2 基准**：{ref_r6r2['line_count']} 行，单套净物料 ¥{ref_r6r2['unit_cost_cny']:.2f}，名义现金 ¥{ref_r6r2['qty1_moq_cash_cny']:.2f}，质量 {ref_r6r2['mass_g']:.3f} g",
-        f"- **R6-R1 → R6-R2 净差额**：单套物料 `+¥{ref_r6r2['unit_cost_cny'] - ref_r6r1['unit_cost_cny']:.2f}`，名义现金 `+¥{ref_r6r2['qty1_moq_cash_cny'] - ref_r6r1['qty1_moq_cash_cny']:.2f}`，质量 `+0.000 g`",
         "",
-        "## 1. R6-R1 → R6-R2 逐行变更（共 4 行变化，仅 1 行现金变动）",
-        "",
-        "| BOM行 | 变更类型 | R6-R2 MPN | 现金变动(CNY) | SCM-02 真实供应与规格审计结论 |",
+        "| BOM行 | 变更类型 | R6-R2 MPN | 现金变动(CNY) | SCM-02 审计结论 |",
         "|---|---|---|---:|---|",
     ]
     for r in diffs_12:
         old = m1[r["id"]]
         dc = float(r["moq_cash_cny"]) - float(old["moq_cash_cny"])
-        lines_12.append(f"| `{r['id']}` | 描述/规格更新 | `{r['mpn']}` | {dc:+.2f} | 保留 `UNDER_REWORK` 硬锁定；详见 `SOURCING_CANDIDATES.csv` 审计警告 |")
+        lines_12.append(f"| `{r['id']}` | 描述/规格更新 | `{r['mpn']}` | {dc:+.2f} | 保留 `UNDER_REWORK` 硬锁定 |")
     _write_lf(REPORTS_DIR / "incremental_diff_r6r1_to_r6r2.md", "\n".join(lines_12) + "\n")
 
-    # Export IC01 R6-R2 -> R6-R3 ECO Staging diff report (strict LF)
+    # Export IC01-R1 R6-R2 -> 284696a2 diff report (strict LF)
     m2 = {r["id"]: r for r in r6r2_bom}
     diffs_23 = [r for r in r6r3_bom if m2.get(r["id"]) != r]
     lines_23 = [
-        "# ZYD HALO SCM-02 IC01｜增量 BOM 差异与对账报告（R6-R2 → R6-R3 ECO Staging，+36 颗器件）",
+        "# ZYD HALO SCM-02 IC01-R1｜统一 BOM 差异与对账报告（R6-R2 → MASTER `284696a2`，63 行 / +36 颗器件）",
         "",
         f"- **R6-R2 基准** (`366076e0`): {ref_r6r2['line_count']} 行，名义现金 ¥{ref_r6r2['qty1_moq_cash_cny']:.2f}，质量 {ref_r6r2['mass_g']:.3f} g",
-        f"- **R6-R3 ECO Staging** (`79af0b68`): {ref_r6r3['line_count']} 行（+3 行 / +36 颗器件），00_MASTER 名义现金 ¥{ref_r6r3['qty1_moq_cash_cny']:.2f}（**作废：仍含 U5-29 ¥150**），质量 {ref_r6r3['mass_g']:.3f} g",
-        f"- **05_SCM IC01 真实审计对账**：`IC01-S1`（付费 6L 通孔 3 款拼板）= **¥{ic01_full_map['IC01-S1-AUDITED-TH-DEFAULT']['totals']['per_set_cash_cny']:.2f}**（00_MASTER 名义口径低估 **`+¥{waterfall['total_understatement_cny']:.2f}`**）；推荐可执行路线 `IC01-S2B`（付费 `2×6L+1×4L` + 精选核心 SMT + ME-02 零模具）= **¥{ic01_full_map['IC01-S2B-EXEC-WITH-ME02-ADOPTED']['totals']['per_set_cash_cny']:.2f}**（PACK-142）/ **¥{ic01_pack149_checks['IC01-S2B-EXEC-WITH-ME02-ADOPTED']:.2f}**（PACK-149）。",
+        f"- **MASTER IC01 最新 BOM** (`284696a2`, SHA `e2588ed3...`): {ref_r6r3['line_count']} 行（+3 行 / +36 颗器件），名义现金 ¥{ref_r6r3['qty1_moq_cash_cny']:.2f}（**作废：仍含 U5-29 ¥150**），质量 {ref_r6r3['mass_g']:.3f} g",
+        f"- **05_SCM IC01-R1 真实审计对账**：`IC01-R1-S1`（付费 6L 通孔 3 款拼板）= **¥{ic01_full_map['IC01-S1-AUDITED-TH-DEFAULT']['totals']['per_set_cash_cny']:.2f}**（低估 **`+¥{waterfall['total_understatement_cny']:.2f}`**）；推荐可执行路线 `IC01-R1-S2B`（含 0.80 mm 中置 `GCT USB4505-03-0-A`、实价 `onsemi NST3946DXV6T1G` 与无源晶振 `CAND-34`）= **¥{ic01_full_map['IC01-S2B-EXEC-WITH-ME02-ADOPTED']['totals']['per_set_cash_cny']:.2f}**（PACK-142）/ **¥{ic01_pack149_checks['IC01-S2B-EXEC-WITH-ME02-ADOPTED']:.2f}**（PACK-149）；双钢网自焊 `IC01-R1-S2C` = **¥{ic01_full_map['IC01-S2C-EXEC-LAB-SELF-ASM']['totals']['per_set_cash_cny']:.2f}**（PACK-142）/ **¥{ic01_pack149_checks['IC01-S2C-EXEC-LAB-SELF-ASM']:.2f}**（PACK-149）。",
         "",
-        "## 1. R6-R2 → R6-R3 ECO Staging 逐行变更（3 行新增 + 3 行修改）",
+        "## 1. R6-R2 → MASTER `284696a2` 逐行变更（3 行新增 + 3 行修改）",
         "",
-        "| BOM行 | 变更类型 | R6-R3 MPN | 数量 | Master 名义现金(CNY) | SCM IC01 含税实盘现金(CNY) | 审计结论 |",
+        "| BOM行 | 变更类型 | 284696a2 MPN | 数量 | Master 名义(CNY) | SCM S1 实盘含税(CNY) | 审计结论 |",
         "|---|---|---|---:|---:|---:|---|",
     ]
     s1_lines_map = {x["bom_id"]: x for x in ic01_full_map["IC01-S1-AUDITED-TH-DEFAULT"]["lines"]}
@@ -738,18 +907,19 @@ def run_all_and_export() -> Dict[str, Any]:
         bid = r["id"]
         ctype = "ADDED (+36)" if bid not in m2 else "MODIFIED"
         s1_cash = s1_lines_map[bid]["line_cash_cny"]
-        s1_mpn = s1_lines_map[bid]["active_mpn"]
-        note = "UNDER_REWORK 锁死" if s1_lines_map[bid]["engineering_status"] == "UNDER_REWORK" else "审计见正文"
+        note = "UNDER_REWORK 锁死"
         if bid == "U5-20":
-            note = "P0 阻断: OT201640MJBA4SL 为有源晶振! S1 已按无源 7D040000E01 修正"
+            note = "P0 阻断: 284696a2 仍为有源 XO OT201640MJBA4SL! S1 按无源 7D040000E01 修正"
         elif bid == "U5-29":
-            note = "P0 失真: Master 仍按 ¥150 计价; S1 修正为付费 6L 通孔 ¥620"
+            note = "P0 失真: BOM CSV 仍为 ¥150; S1 按付费 6L 通孔 ¥620 修正"
+        elif bid == "U5-05J":
+            note = "284696a2 锁定 onsemi NST3946DXV6T1G (Pin1=E1 PNP), 实盘 $0.47 -> ¥38.51 (7.5x Master ¥5.10)"
         lines_23.append(
-            f"| `{bid}` | {ctype} | `{r['mpn']}` | {r['qty_unit']} | ¥{float(r['moq_cash_cny']):.2f} | ¥{s1_cash:.2f} (`{s1_mpn[:24]}`) | {note} |"
+            f"| `{bid}` | {ctype} | `{r['mpn']}` | {r['qty_unit']} | ¥{float(r['moq_cash_cny']):.2f} | ¥{s1_cash:.2f} | {note} |"
         )
     lines_23 += [
         "",
-        "## 2. 00_MASTER 名义 ¥2,766.62 → 05_SCM 审计真实含税现金对账桥",
+        "## 2. MASTER `284696a2` 名义 ¥2,766.62 → SCM IC01-R1 审计真实含税现金对账桥",
         "",
         "| 差额驱动项 | 金额差额 (CNY) |",
         "|---|---:|",
@@ -759,20 +929,22 @@ def run_all_and_export() -> Dict[str, Any]:
     lines_23.append(f"| **合计低估差额 (`¥2,766.62 → ¥{waterfall['scm_audited_ic01_s1_cny']:.2f}`)** | **{waterfall['total_understatement_cny']:+.2f}** |")
     _write_lf(REPORTS_DIR / "incremental_diff_r6r2_to_r6r3_ic01.md", "\n".join(lines_23) + "\n")
 
-    # Export JSON summary (strict LF)
+    # Export JSON summary
     out_summary = {
-        "engine_version": "SCM-02-IC01-R3-v2.0",
-        "date": "2026-12-04",
+        "engine_version": "SCM-02-IC01-R1-v2.2",
+        "date": "2026-12-05",
         "anchors": {
-            "main_management": "81b03afa7c0262f8b7ad2db6edc483978b0614c8",
+            "main_management": "72420069cd2ab8ac27e9b2ac2e45d0053932aa71",
+            "prior_scm02_head": "c06ee9d2799cf8aaa89e17522edb2a3563c84f19",
             "r2_engineering": "366076e02ee057fcca0ee8e22cde7943366c8b95",
-            "master_r6r3_eco_staging": "79af0b682544151acf443e313ee51a359d41c285",
+            "master_ic01_284696a2": "284696a2eaba8f5ec571d78a3637cde177cfd4d5",
+            "master_ic01_bom_sha256": "e2588ed31d0c9a20bab079ab255cf91d2f98f11afcf87b0f54346c28e91ba29d",
             "scm01_inherited": "0bb61a0365580cce815f883fd13f7c383b189379",
-            "fw02_ref": "9220772352e0f7f7c3b9caadd58e714fa74ac4a1",
-            "me02_ref": "6b171f40ac95c26588f3ae3817e2c8edb859106a",
-            "eda03_ref": "b7574026d975a7edf1d95a07ec4011dcab1c63a5",
-            "qa02_ref": "90aae2d8107ea057f9b8ed7c6ff5eb1cde1b7add",
-            "sw02_ref": "25aa20bb151f396937a6b3b458f42ab0142330c1",
+            "qa02_ref": "23f32b1906c1cc6852b3aa209dce26c4e537d36b",
+            "fw02_ref": "9a7a83e9d28686cb756dd8e4893bd07287e12479",
+            "sw02_ref": "6b7d4934c4ec42394aa3d0737991bcefb84baadf",
+            "me02_ref": "1fc5cd71f022fb81bed2afdc49448f2cc9be657c",
+            "eda03_ref": "6f13e44cc94765f04e1b8fa7be0f8ee1ddecb02e",
         },
         "reference_baseline_r6r1": ref_r6r1,
         "reference_baseline_r6r2": ref_r6r2,
@@ -795,7 +967,7 @@ def run_all_and_export() -> Dict[str, Any]:
 
 if __name__ == "__main__":
     summary = run_all_and_export()
-    print("=== IC01 R6-R3 ECO STAGING SCENARIOS (63 LINES, +36 PARTS, PACK-142 / PACK-149) ===")
+    print("=== IC01-R1 SCENARIOS ON MASTER 284696a2 BOM (63 LINES, +36 PARTS, PACK-142 / PACK-149) ===")
     for sid, s in summary["ic01_r6r3_scenarios"].items():
         t = s["totals"]
         p149 = summary["ic01_pack149_per_set_cash_cny"].get(sid)
@@ -805,7 +977,7 @@ if __name__ == "__main__":
             f"| vs3000: {t['headroom_vs_3000_cny']:+8.2f} | vs2000: {t['gap_vs_2000_target_cny']:+8.2f} "
             f"| FormalQuote: {s['by_price_type_pct']['SUPPLIER_QUOTE']:.1f}% | Public: {s['by_price_type_pct']['ACTUAL_PUBLIC']:.1f}% | Est: {s['by_price_type_pct']['ENGINEERING_ESTIMATE']:.1f}%"
         )
-    print("\n=== MASTER ¥2,766.62 -> SCM AUDITED IC01-S1 WATERFALL ===")
+    print("\n=== MASTER 284696a2 ¥2,766.62 -> SCM AUDITED IC01-R1-S1 WATERFALL ===")
     wf = summary["master_vs_scm_waterfall"]
     for item in wf["items"]:
         print(f"  {item['delta_cny']:+8.2f} CNY | {item['driver']}")
