@@ -1,0 +1,235 @@
+{
+  "schema": "halo_eda_mutation_entrypoint_audit_v2",
+  "task_id": "IC01-R1-D-06",
+  "engine_version": "3.2.1",
+  "total_python_files_scanned": 24,
+  "runtime_and_tool_modules_audited": 20,
+  "test_modules_count": 4,
+  "unprotected_mutation_entrypoints_remaining": 0,
+  "unprotected_auxiliary_outputs_remaining": 0,
+  "canonical_detailed_map": "engineering/eda/EDA-03/WRITE_ENTRYPOINT_AND_DEFECT_MAP.json",
+  "entries": [
+    {
+      "file": "engineering/eda/EDA-03/tools/halo_trust_core.py",
+      "category": "v3_trust_core_and_transaction_engine",
+      "write_surfaces": [
+        "ReplayLedger.record_consumed",
+        "AtomicMultiFileTransaction.commit/_rollback_items",
+        "recover_incomplete_transactions",
+        "safe_write_auxiliary_file/_atomic_write_bytes_no_follow"
+      ],
+      "control_mechanism": "Centralized v3.2.1 verify-only Ed25519 trust core; strict allowlist validate_isolated_sandbox_path; multi-signal is_formal_protected_path (incl. engineering/master_r5_r6_r3, engineering/{qa,fw,me,scm,sw}, sibling .git worktrees); validate_auxiliary_output_path; validate_replay_ledger_path; dir_fd+O_NOFOLLOW+inode-pinned atomic replace; recovery scope & backup-SHA verification; unforgeable/revocable open_verified_stage_context().",
+      "compatibility_impact": "None for valid isolated/signed workflows; blocks direct StageTransactionContext() ctor and blocks formal/sibling-worktree/symlink/hardlink/non-ledger overwrites.",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py",
+      "category": "v3_primary_patch_engine_cli_and_api",
+      "write_surfaces": [
+        "apply (--out, sidecars, --report, --replay-ledger)",
+        "freeze-manifest (--out)",
+        "export (--out)",
+        "verify (--report)",
+        "isolated tempdir staging"
+      ],
+      "control_mechanism": "apply enforces pinned Ed25519 trust root + validate_governed_write_target + AtomicMultiFileTransaction(allowed_root, readonly_baseline_paths) + ReplayLedger; freeze-manifest/export/verify/--report ALL routed through validate_auxiliary_output_path & safe_write_auxiliary_file BEFORE touching disk.",
+      "compatibility_impact": "freeze-manifest/export/--report now return rc=1 JSON error if pointed at protected/formal/input paths; valid sandbox paths unchanged.",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/EDA-03/tools/halo_unified_mutations.py",
+      "category": "v3_unified_sibling_mutations_api",
+      "write_surfaces": [
+        "governed_place_footprint_v320",
+        "governed_edit_schematic_v320",
+        "governed_route_region_v320 (staging via open_verified_stage_context -> apply_patch_v3)"
+      ],
+      "control_mechanism": "Shared _verify_common_preflight calls load_pinned_trust_root + validate_governed_write_target + verify_signed_authorization_bundle (incl. replay ledger guard); commits strictly via scoped AtomicMultiFileTransaction; route_region uses revocable open_verified_stage_context().",
+      "compatibility_impact": "None for authorized sandbox operations; --no-rollback/--no-drc remain permanently removed.",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py",
+      "category": "v3_sipi_router_cli_and_api",
+      "write_surfaces": [
+        "--output (via apply_patch_v3)",
+        "--workdir staging & report JSON",
+        "--replay-ledger"
+      ],
+      "control_mechanism": "Validates workdir via validate_auxiliary_output_path BEFORE creating dir or staging; verifies Ed25519 trust root & auth; opens revocable open_verified_stage_context(); commits output ONLY via apply_patch_v3; writes report ONLY via safe_write_auxiliary_file when not BLOCKED.",
+      "compatibility_impact": "Refuses protected/formal --workdir with rc=1 and 0 files created.",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/tools/halo_eda_exec.py",
+      "category": "unified_cli_entrypoint",
+      "write_surfaces": [
+        "apply-patch",
+        "place",
+        "edit-sch",
+        "route-region (+ --report)",
+        "export-patch (--out)",
+        "check-mech (--out)",
+        "check-drc (--out-dir)"
+      ],
+      "control_mechanism": "All mutation subcommands delegate to v3.2.1 governed pipeline; all auxiliary outputs (--out, --out-dir, --report, export-patch) validated BEFORE work and written via safe_write_auxiliary_file.",
+      "compatibility_impact": "Invalid/protected auxiliary outputs return clean JSON rc=1 with 0 bytes modified.",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/tools/patch_engine.py",
+      "category": "legacy_eda01_patch_entrypoint",
+      "write_surfaces": [
+        "apply (delegated to apply_patch_v3)",
+        "export (--out)"
+      ],
+      "control_mechanism": "apply 100% delegated to halo_patch_engine_v3 v3.2.1 (`--no-drc` removed, DRC_BYPASS_PROHIBITED); export_patch writes via safe_write_auxiliary_file.",
+      "compatibility_impact": "Preserves CLI signature except forbidden `--no-drc` and protected `--out`.",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/EDA-02/scripts/apply_halo_v2_patch.py",
+      "category": "legacy_eda02_patch_entrypoint",
+      "write_surfaces": [
+        "apply",
+        "export",
+        "verify",
+        "freeze-manifest"
+      ],
+      "control_mechanism": "100% delegated to halo_patch_engine_v3 v3.2.1.",
+      "compatibility_impact": "Full backward-compatible wrapper with unified v3.2.1 security enforcement.",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/tools/router_6l_hdi.py",
+      "category": "low_level_routing_helper_api",
+      "write_surfaces": [
+        "execute_region_routing (SaveBoard + sidecar restore)"
+      ],
+      "control_mechanism": "Enforces htc.verify_active_stage_context(stage_tx_ctx, input_pcb, output_pcb) at entry AND immediately before both SaveBoard calls (V320-API-03).",
+      "compatibility_impact": "Direct unauthenticated calls or forged/revoked contexts raise PermissionError.",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/EDA-02/scripts/eda02_harness.py",
+      "category": "audit_harness_and_zone_refill_helper",
+      "write_surfaces": [
+        "force_refill_zones_kicad9",
+        "audit_candidate_board (--out-dir t03_audit_report.json)"
+      ],
+      "control_mechanism": "force_refill_zones_kicad9 enforces strict allowlist validate_isolated_sandbox_path (rejects formal MASTER, sibling worktrees, symlinks, hardlinks, any Git repo); audit_candidate_board validates out_dir & writes report via safe_write_auxiliary_file while staging cand_pcb read-only in tempdir.",
+      "compatibility_impact": "Direct calls to force_refill_zones_kicad9 on non-tempdir paths now raise PermissionError (closes QA-V320-03).",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/tools/mechanical_guard.py",
+      "category": "readonly_checker_with_aux_report",
+      "write_surfaces": [
+        "CLI --out JSON report"
+      ],
+      "control_mechanism": "Validated before execution and written via safe_write_auxiliary_file.",
+      "compatibility_impact": "None for valid report paths; blocks protected/baseline overwrites.",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/tools/qa_bridge.py",
+      "category": "readonly_drc_bridge_with_aux_outdir",
+      "write_surfaces": [
+        "CLI --out-dir qa_diff_report.json & DRC JSONs"
+      ],
+      "control_mechanism": "Validates --out-dir via validate_auxiliary_output_path BEFORE running kicad-cli; writes report via safe_write_auxiliary_file.",
+      "compatibility_impact": "None for valid out-dirs; blocks formal/contracts/baseline out-dirs.",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/EDA-02/scripts/score_eda02.py",
+      "category": "offline_scorer_report",
+      "write_surfaces": [
+        "--out-csv",
+        "--out-json"
+      ],
+      "control_mechanism": "Both outputs written via safe_write_auxiliary_file.",
+      "compatibility_impact": "Blocks writing CSV/JSON onto formal/protected/baseline files.",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/tools/easyeda_offline_bench.py",
+      "category": "offline_export_bench",
+      "write_surfaces": [
+        "snapshot JSON",
+        "manifest JSON"
+      ],
+      "control_mechanism": "Both outputs written via safe_write_auxiliary_file.",
+      "compatibility_impact": "Blocks writing onto formal/protected/baseline files.",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/EDA-02/scripts/halo_v2_hybrid_router.py",
+      "category": "legacy_direct_write_router_DISABLED",
+      "write_surfaces": [
+        "CLI main() hard-disabled"
+      ],
+      "control_mechanism": "CLI unconditionally exits rc=1 LEGACY_MUTATION_ENTRYPOINT_DISABLED; retained only as helper library for isolated staging functions.",
+      "compatibility_impact": "CLI disabled (replaced by halo_v3_sipi_router.py / halo_eda_exec.py route-region).",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/tools/run_eda01_benchmarks.py",
+      "category": "legacy_benchmark_DISABLED",
+      "write_surfaces": [
+        "CLI main() hard-disabled"
+      ],
+      "control_mechanism": "Unconditionally exits rc=1 LEGACY_BENCHMARK_MUTATION_DISABLED.",
+      "compatibility_impact": "Historical benchmark disabled; results archived.",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/EDA-03/scripts/run_phase_ab_isolated_experiments.py",
+      "category": "legacy_experiment_runner_DISABLED",
+      "write_surfaces": [
+        "CLI main() hard-disabled"
+      ],
+      "control_mechanism": "Unconditionally exits rc=1 LEGACY_EXPERIMENT_RUNNER_DISABLED.",
+      "compatibility_impact": "Historical experiment runner disabled; results archived.",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/EDA-03/tools/sipi_return_current_audit.py",
+      "category": "pure_readonly_auditor",
+      "write_surfaces": [],
+      "control_mechanism": "0 write sites (strictly read-only).",
+      "compatibility_impact": "None.",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/EDA-03/scripts/audit_a0_pedigree_and_warnings.py",
+      "category": "historical_readonly_r2_pedigree_audit",
+      "write_surfaces": [
+        "ephemeral tempdir R2 extract + fixed EDA-03/evidence JSON"
+      ],
+      "control_mechanism": "Operates strictly on archived R2 ZIP in tempdir; fixed output strictly inside own EDA-03/evidence/.",
+      "compatibility_impact": "No CLI arbitrary-path overwrite vector.",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/EDA-03/scripts/kicad10_isolated_crosscheck.py",
+      "category": "isolated_readonly_kicad10_crosscheck",
+      "write_surfaces": [
+        "ephemeral tempdir copy + fixed EDA-03/evidence JSON"
+      ],
+      "control_mechanism": "Copies candidates to tempdir and asserts source byte immutability; fixed output inside EDA-03/evidence/.",
+      "compatibility_impact": "No CLI arbitrary-path overwrite vector.",
+      "unprotected_writes_remaining": 0
+    },
+    {
+      "file": "engineering/eda/EDA-03/scripts/repro_eda03_phase_ab.py",
+      "category": "verification_and_sha256_runner",
+      "write_surfaces": [
+        "EDA-03/evidence logs + EDA-03/SHA256SUMS.txt"
+      ],
+      "control_mechanism": "Runs all 48 isolated tests (22+19+7) in tempdirs, asserts 0 git changes outside engineering/eda/, regenerates SHA256SUMS.txt.",
+      "compatibility_impact": "Extended to run all 48 tests (v3.2.1).",
+      "unprotected_writes_remaining": 0
+    }
+  ]
+}
