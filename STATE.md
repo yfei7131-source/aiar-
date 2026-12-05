@@ -122,3 +122,12 @@ CR01-R5-R4-LOCAL哈希由本次结果ZIP计算；CR01-R5-R4哈希沿用已校验
 - AR40%、A0 75%、阶段2/11=18.2%、最近正式82/100沿用；38门禁6 PASS/29 OPEN/1 CONDITIONAL/1 FAIL/1 BLOCKED不变。IC01-R1定向整改规划见 `research/INT-02/CR01-R5-R6-R3/IC01/IC01_R1_TASK_PLAN.md`，不启动R4。
 - D09新增＜40g优化目标、热路径及系统级硬件集成；≤50g现有硬门禁保持，D09尚非新强制门禁。见 `research/INT-02/CR01-R5-R6-R3/IC01/D09_TECHNICAL_TARGETS_PROPOSAL.md`。生命周期规划见 `research/INT-02/CR01-R5-R6-R3/IC01/LIFECYCLE_ROADMAP.md`，不修改11阶段分母。
 - 原始IC01外层及七份内部ZIP已在本地计算SHA256及预期Git blob，索引见 `research/INT-02/CR01-R5-R6-R3/IC01/ARCHIVE_INDEX.json`；二进制未上传。此次仅管理文本同步，不合并PR、不采购、不投板、不冻结、不放行INT-03。
+
+
+## 2026-12-05 IC01-R1 四窗口中央验收及当前独立复验（最新）
+- 00/04/05/06四窗口交付，CONDITIONAL PASS / WAIT_INPUT，SNAP-1仍BLOCKED。最新七窗口版本见 `research/INT-02/CR01-R5-R6-R3/IC01-R1/AGENT_INDEX.json`；14 PR OPEN。
+- MASTER候选263封装、525未连接（274/218/33）、478 DRC警告、0规则错误、14 ERC警告；原M09 2.330011V FAIL，四路并联4.327598V为不同拓扑仿真，D08-B未批准，T02不关闭。
+- EDA v3.1.1交付自测22/22，可信基线来源须QA独立验证；FW、ME、SCM待最新MASTER接口/BOM签认。A0/A1估算43.346g/48.46g，成本候选2793.57元基于旧BOM，RFQ 0/5。
+- 当前会话实际CRC 4/4、主清单491/491；SCM Python测试20/22通过，1失败1报错均为历史R6-R2 ZIP缺失。当前环境未安装KiCad/ngspice/FreeCAD，未独立原生复跑。详见 `research/INT-02/CR01-R5-R6-R3/IC01-R1/CENTRAL_REVIEW.md` 和 `research/INT-02/CR01-R5-R6-R3/IC01-R1/INDEPENDENT_RETEST.json`。
+- AR40%、A0 75%、2/11=18.2%、最近正式82/100及38门禁原状态沿用。D09仅优化目标。下一步01/02/04/05联合签认，见 `research/INT-02/CR01-R5-R6-R3/IC01-R1/JOINT_SIGNOFF_PLAN.md`；不启动R2/R4。
+- 原始四份ZIP本地哈希已记录 `research/INT-02/CR01-R5-R6-R3/IC01-R1/ARCHIVE_INDEX.json`，二进制未上传。此次仅管理文本同步，不合并PR、不冻结、不采购、不投板、不放行INT-03。
