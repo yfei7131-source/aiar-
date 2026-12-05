@@ -179,8 +179,12 @@ def export_kicad_to_easyeda_snapshot(pcb_path: Path, out_json: Path, board_h_mm:
             "fills": [],
         },
     }
-    out_json.parent.mkdir(parents=True, exist_ok=True)
-    out_json.write_text(json.dumps(snap, indent=2), encoding="utf-8")
+    import sys as _sys
+    _v3_dir = Path(__file__).resolve().parents[1] / "EDA-03" / "tools"
+    if str(_v3_dir) not in _sys.path:
+        _sys.path.insert(0, str(_v3_dir))
+    import halo_trust_core as _htc
+    _htc.safe_write_auxiliary_file(out_json, json.dumps(snap, indent=2), input_paths=[pcb_path], purpose="easyeda_snapshot")
     return snap
 
 
@@ -250,8 +254,16 @@ def main() -> int:
         "region_a_demands": reg_a,
         "region_b_demands": reg_b,
     }
-    (args.out_dir / "easyeda_offline_manifest.json").write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
+    import sys as _sys
+    _v3_dir = Path(__file__).resolve().parents[1] / "EDA-03" / "tools"
+    if str(_v3_dir) not in _sys.path:
+        _sys.path.insert(0, str(_v3_dir))
+    import halo_trust_core as _htc
+    _htc.safe_write_auxiliary_file(
+        args.out_dir / "easyeda_offline_manifest.json",
+        json.dumps(manifest, indent=2, ensure_ascii=False),
+        input_paths=[args.pcb, args.drc],
+        purpose="easyeda_offline_manifest",
     )
     print(json.dumps({k: v for k, v in manifest.items() if not k.endswith("_demands")}, indent=2))
     return 0

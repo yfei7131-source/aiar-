@@ -1,51 +1,26 @@
-# ZYD HALO｜06_EDA (`EDA-03` / IC01-R1-C) 安全闭环与 `01_QA` 独立准入交接单 (`v3.2.0`)
+# ZYD HALO｜06_EDA (`EDA-03` / IC01-R1-D-06) 安全准入定向闭环与 `01_QA` 独立复验申请 (`v3.2.1`)
 
-- **执行任务**：`IC01-R1-C-06`（定向关闭 `01_QA` `4bd8abcdc` 实证复现的 `V311-TRUST-01` 与 `V311-CLI-02` 两项缺陷，交付 `HALO EDA Executor v3.2.0` 候选版）
-- **候选分支与 PR**：`agent/eda-03`（Open PR `#13`: `https://github.com/yfei7131-source/aiar-/pull/13`；独立 worktree；**零修改 `engineering/eda/` 以外任何文件**）
-- **治理状态分层声明**（严格区分代码整改、生产部署与 QA 准入）：
-  - **两项实证缺陷代码闭环**：**`PASS`**（`V311-TRUST-01`、`V311-CLI-02` 已在 `v3.2.0` 源码中彻底关闭，历史 5 项缺陷保护完整保留）
-  - **原生 KiCad `9.0.9` 回归与对抗性测试**：**`PASS` (`41/41`)**（历史 22/22 回归 + 14/14 对抗安全与修改入口封口 + 5/5 多文件原子事务与崩溃恢复，全部实测 `rc=0`）
-  - **正式生产可信根部署**：**`BLOCKED`**（本地主机未由独立管理员与 `00_MASTER` 部署 root 只读 `/etc/zyd-halo/trust_root/master_trust_root.json`；执行器默认生产模式已实证 fail-closed 返回 `rc=3` `PRODUCTION_TRUST_ROOT_UNDEPLOYED`；`06_EDA` 严禁自生成或自部署生产可信根）
-  - **`01_QA` 独立安全准入**：**`WAIT_INPUT`**（`qa_admission_self_signed = false`，隔离测试通过不等同于正式生产准入，严禁在 `01_QA` 独立签认与 `00_MASTER` 发布 `SNAP-1` 前执行正式 PCB 布线）
+- **执行任务**：`IC01-R1-D-06`（定向关闭 `01_QA` `9a023b40` 实证缺陷 `V320-PATH-01`、`V320-PATH-02`、`V320-API-03`，并保留 `V311-TRUST-01`、`V311-CLI-02` 与 `V320-DEPLOY-01` 诚实阻塞态）
+- **候选分支与 PR**：`agent/eda-03`（Open PR `#13`；零修改 `engineering/eda/` 以外文件）
+- **四维独立裁定**：
+  - **`CODE`**：**`PASS`**（`V320-PATH-01/02`、`V320-API-03` 及历史 `V311-TRUST-01`/`V311-CLI-02` 全部源码闭环）
+  - **`ISOLATED_TEST`**：**`PASS`**（`48/48` 原生 KiCad `9.0.9` 隔离安全与回归全部实测 `rc=0`）
+  - **`DEPLOYMENT`**：**`BLOCKED`**（`V320-DEPLOY-01`：独立 root 只读原生 POSIX `/etc/zyd-halo/trust_root/master_trust_root.json` 未由独立管理员部署，默认生产模式实证 fail-closed `rc=3`）
+  - **`QA_ADMISSION`**：**`WAIT_INPUT`**（`qa_admission_self_signed = false`，待 `01_QA` 独立复验并签发准入）
 
----
+## 统一缺陷闭环与验证映射
+完整真实写入入口与三类安全边界设计见 [`WRITE_ENTRYPOINT_AND_DEFECT_MAP.json`](WRITE_ENTRYPOINT_AND_DEFECT_MAP.json)、[`DEFECT_CLOSURE_MATRIX.json`](DEFECT_CLOSURE_MATRIX.json) 与 [`TRUST_MODEL_AND_BOUNDARY.md`](TRUST_MODEL_AND_BOUNDARY.md)。
 
-## 1. 固定输入与只读锚点核验
+| 缺陷编号 | 严重度 | 核心统一整改 | 实测结果 | 闭环状态 |
+| :--- | :---: | :--- | :--- | :--- |
+| **`V320-PATH-01`** | BLOCKER | `validate_isolated_sandbox_path()` 严格临时目录白名单 + 多信号 `.git`/worktree 检测 + 全量非 EDA 受保护路径 + 防符号链接/硬链接 | `SEC-D01` (`16/16`), `SEC-D02` (5 CLI + sibling worktree 均 `rc=1`), `SEC-D03` (symlink/hardlink/worktree 均 `rc=1`) | 代码已关闭，待 `01_QA` 复验 |
+| **`V320-PATH-02`** | HIGH | `validate_auxiliary_output_path()` + `safe_write_auxiliary_file()`（POSIX `dir_fd`/`O_NOFOLLOW`/inode 锚定）+ `ReplayLedger` 非账本防覆写 + 事务/恢复越界与篡改备份拦截 | `SEC-D04` (`freeze-manifest`/`export`/`--report`/`--replay-ledger`/`check-mech`/`check-drc`/`sipi_router`/`mechanical_guard`/`qa_bridge` 均 `rc=1` 零变更), `SEC-D06` (`PASS`) | 代码已关闭，待 `01_QA` 复验 |
+| **`V320-API-03`** | MEDIUM | `StageTransactionContext` 禁用公开构造，改为受注册表管控且退出即吊销的 `open_verified_stage_context()`；`router_6l_hdi.py` 入口及 `SaveBoard` 前双重校验；`eda02_harness.force_refill_zones_kicad9()` 绑定严格沙箱白名单 | `SEC-D05` (`PASS`，0 字节漂移) | 代码已关闭，待 `01_QA` 复验 |
+| **`V320-DEPLOY-01`** | BLOCKER | 保持生产模式 fail-closed `rc=3`，新增抗硬链接与原生 POSIX vs WSL DrvFs/9p 挂载检查 | `SEC-A01` + `SEC-D07` (`PASS`) | 软件守卫已验；生产部署保持 **`BLOCKED`** |
+| **`V311-TRUST-01` / `V311-CLI-02` / 历史 22 项** | BLOCKER/HIGH | 全部保留并在 `v3.2.1` 下全量复跑 | `22/22` + `14/14` + `5/5` (`rc=0`) | 完整保留通过 |
 
-| 锚点 | Commit / SHA | 核验状态 |
-| :--- | :--- | :---: |
-| 中央管理 `main` (`IC01-R1-B`) | `a31048136ead71a37c71d03144a5169e0b8bf92b` | ✅ |
-| `06_EDA` 整改前基线 (`v3.1.1`) | `2f10094287a22597fafaa8f1b5ff03bcb714f80b` | ✅ |
-| `01_QA` 独立实证复测输入 | `4bd8abcdc814e5bc62783452b7a6b22d495df809` | ✅ |
-| `00_MASTER` 只读参考版本 | `ab28e60cec9fb773c69b2308f06a00530b010cae` | ✅ |
-| R2 历史测试件归档 ZIP | SHA-256 `9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df` (`3,358,738 B`) | ✅ |
-
----
-
-## 2. 两项实证缺陷闭环总表
-
-| 缺陷编号 | 严重度 | 实证复现路径 (`01_QA` `4bd8abcdc`) | `v3.2.0` 核心整改 | 实测验证结果 | 状态 |
-| :--- | :---: | :--- | :--- | :--- | :--- |
-| **`V311-TRUST-01`** | **BLOCKER** | `TB-01`（伪造明文 JSON 授权与可信基线删除锁铜 `rc=0`）；`TB-02`（放宽 `.kicad_dru` 到 `0.05 mm` 后自造 `freeze-manifest` 通过） | 新增只读验签核心 `halo_trust_core.py`（仅导入 `Ed25519PublicKey`，运行时 0 私钥/签名代码）；固定 OS 保护路径 `/etc/zyd-halo/trust_root/master_trust_root.json`（未部署 fail-closed `rc=3`）；三大清单强制分域 Ed25519 验签（0 降级回退）；持久化锁保护防重放账本；严格隔离生产与 `--isolated-test-mode` | `SEC-A01..A08` (`8/8 PASS`) + `TX-C05` (`PASS`)；`TB-01`/`TB-02` 在生产模式 `rc=3`、隔离模式 `rc=1` 零漂移拦截 | **代码已关闭**；生产部署 `BLOCKED`；待 `01_QA` 独立准入 |
-| **`V311-CLI-02`** | **HIGH** | `TB-05`（`halo_eda_exec.py place --no-rollback`、`edit-sch`、`route-region` 及旧路由器/脚本绕过 `v3.1.1` 管控直接改写工程） | 新增统一 7 阶段受控管线 `halo_unified_mutations.py`；永久移除 `--no-rollback`/`--no-drc`；`place`/`edit-sch`/`route-region`/`apply-patch`/`sipi_router` 全部强制 Ed25519 验签、防重放、KiCad 9 原生 DRC/ERC/一致性/原理图网表拓扑校验与多文件 WAL 原子事务回滚；锁定 `router_6l_hdi.py` 直接写入；硬禁用全部旧直接写脚本 | `SEC-B01..B06` (`6/6 PASS`) + `TX-C01..C04` (`4/4 PASS`) + `MUTATION_ENTRYPOINT_AUDIT.json`（0 个未受控写入入口） | **代码已关闭**；待 `01_QA` 独立准入 |
-
----
-
-## 3. 原生 KiCad 9.0.9 全量测试统计
-
-- **历史 22 项原生回归**（[`evidence/NATIVE_REGRESSION_RESULTS.json`](evidence/NATIVE_REGRESSION_RESULTS.json)）：**`22/22` PASS**（`exit_code=0`，耗时 `99.64s`；原 `v3.1.1` 结果完整保留于 [`evidence/v311_2f10094_historical_22_results.json`](evidence/v311_2f10094_historical_22_results.json)，夹具签名迁移差异记录于 [`FIXTURE_MIGRATION_AND_DIFF.json`](FIXTURE_MIGRATION_AND_DIFF.json)）
-- **新增对抗安全与修改入口封口**（[`evidence/AUTHORIZATION_NEGATIVE_TESTS.json`](evidence/AUTHORIZATION_NEGATIVE_TESTS.json)）：**`14/14` PASS**（`exit_code=0`，耗时 `53.65s`）
-- **新增多文件原子事务与崩溃恢复**（[`evidence/ATOMIC_TRANSACTION_RETEST.json`](evidence/ATOMIC_TRANSACTION_RETEST.json)）：**`5/5` PASS**（`exit_code=0`）
-
----
-
-## 4. `01_QA` 独立准入复验入口
-
-详见 [`QA_INDEPENDENT_ADMISSION_GUIDE.md`](QA_INDEPENDENT_ADMISSION_GUIDE.md)、[`QA_HANDOFF.json`](QA_HANDOFF.json) 与 [`PRODUCTION_DEPLOYMENT_BLOCKERS.json`](PRODUCTION_DEPLOYMENT_BLOCKERS.json)：
-
+## `01_QA` 独立复验命令
 ```bash
 cd engineering/eda/EDA-03 && sha256sum -c SHA256SUMS.txt
-PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_patch_engine_v3_admission.py
-PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_v320_security_and_entrypoints.py
 PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/scripts/repro_eda03_phase_ab.py
 ```

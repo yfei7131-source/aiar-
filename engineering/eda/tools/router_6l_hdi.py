@@ -1465,15 +1465,15 @@ def execute_region_routing(
 ) -> Dict[str, Any]:
     """
     Full closed-loop local layout/escape/routing execution on `region`.
-    V311-CLI-02 Lockdown (`v3.2.0`): requires a verified in-process `StageTransactionContext`
-    proving execution is strictly inside an isolated staging directory governed by `v3.2.0`.
+    V311-CLI-02 + V320-API-03 Lockdown (`v3.2.1`): requires a live, unrevoked, registry-backed
+    `StageTransactionContext` issued via `halo_trust_core.open_verified_stage_context()`.
     """
-    if stage_tx_ctx is None or not hasattr(stage_tx_ctx, "assert_path_in_stage"):
-        raise PermissionError(
-            "DIRECT_UNAUTHENTICATED_PCB_WRITE_PROHIBITED: `router_6l_hdi.execute_region_routing` "
-            "may only execute inside a verified HALO v3.2.0 isolated StageTransactionContext."
-        )
-    stage_tx_ctx.assert_path_in_stage(output_pcb)
+    import sys as _sys
+    _v3_dir = Path(__file__).resolve().parents[1] / "EDA-03" / "tools"
+    if str(_v3_dir) not in _sys.path:
+        _sys.path.insert(0, str(_v3_dir))
+    import halo_trust_core as _htc
+    _htc.verify_active_stage_context(stage_tx_ctx, input_pcb, output_pcb)
 
     output_pcb.parent.mkdir(parents=True, exist_ok=True)
     # Snapshot exact original .kicad_pro and .kicad_dru bytes (pcbnew.SaveBoard rewrites .kicad_pro!)
@@ -1563,6 +1563,7 @@ def execute_region_routing(
 
     # Identify all nets that have unconnected ratlines strictly inside `region`
     # (Re-check after zone + stitching if zones were added)
+    _htc.verify_active_stage_context(stage_tx_ctx, input_pcb, output_pcb)
     pcbnew.SaveBoard(str(output_pcb), board)
     drc_mid = _run_drc_quick(output_pcb, kicad_cli) if (zones_added or hole_repairs) else drc_before
 
@@ -1717,6 +1718,7 @@ def execute_region_routing(
     if zones_added:
         refill_all_zones(board)
 
+    _htc.verify_active_stage_context(stage_tx_ctx, input_pcb, output_pcb)
     pcbnew.SaveBoard(str(output_pcb), board)
     _restore_sidecars()
 

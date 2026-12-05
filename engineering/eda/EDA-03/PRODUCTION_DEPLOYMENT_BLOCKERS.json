@@ -1,62 +1,51 @@
 {
-  "schema": "halo_production_deployment_blockers_v1",
-  "task_id": "IC01-R1-C-06",
-  "engine_version": "3.2.0",
+  "schema": "halo_production_deployment_blockers_v2",
+  "task_id": "IC01-R1-D-06",
+  "engine_version": "3.2.1",
   "window": "06_EDA",
   "qa_admission_self_signed": false,
-  "production_deployment_status": "BLOCKED",
-  "executor_behavior_when_blocked": "FAIL_CLOSED_EXIT_CODE_3_ZERO_WRITES",
+  "four_axis_verdict": {
+    "CODE": "PASS",
+    "ISOLATED_TEST": "PASS",
+    "DEPLOYMENT": "BLOCKED",
+    "QA_ADMISSION": "WAIT_INPUT",
+    "qa_admission_self_signed": false,
+    "isolated_test_equals_production_admission": false,
+    "formal_pcb_routing_executed": false,
+    "modified_paths_outside_engineering_eda": 0
+  },
   "blockers": [
     {
-      "blocker_id": "BLK-PROD-TRUST-ROOT-01",
+      "blocker_id": "V320-DEPLOY-01",
       "severity": "BLOCKER",
       "status": "BLOCKED",
       "owner": "SYSTEM_ADMIN_AND_00_MASTER_AND_01_QA",
-      "title": "Independent Production Ed25519 Trust Root Not Deployed at Fixed System Path",
+      "title": "Independent Production Ed25519 Trust Root Not Deployed at Fixed Native POSIX System Path",
       "required_path": "/etc/zyd-halo/trust_root/master_trust_root.json",
-      "observed_state": "File absent on local execution host; 06_EDA is strictly forbidden from self-generating or self-deploying production private keys or production trust roots.",
-      "executor_enforcement": {
-        "default_production_mode_rc": 3,
-        "failure_code": "PRODUCTION_TRUST_ROOT_UNDEPLOYED",
-        "verified_across_entrypoints": [
-          "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py apply",
-          "engineering/eda/tools/halo_eda_exec.py place",
-          "engineering/eda/tools/halo_eda_exec.py edit-sch",
-          "engineering/eda/tools/halo_eda_exec.py route-region",
-          "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py"
-        ],
-        "env_override_blocked": true,
-        "test_key_in_production_blocked": true,
-        "isolated_test_mode_on_formal_target_blocked": true
-      },
-      "minimum_deployment_prerequisites": [
-        "1. 00_MASTER generates an offline/HSM Ed25519 master keypair completely outside 06_EDA's workspace and execution host; private key never touches executor hosts, Git repos, or delivery ZIPs.",
-        "2. 01_QA independently verifies the master Ed25519 public key fingerprint out-of-band and co-signs or witnesses key publication.",
-        "3. Host system administrator (root) installs `master_trust_root.json` (schema `halo_trust_root_v2`, `root_purpose: PRODUCTION_MASTER_TRUST_ROOT`, `deployment_status: DEPLOYED`) at `/etc/zyd-halo/trust_root/master_trust_root.json` owned by `root:root` with mode `0444`, parent directory `0755` (`root:root`), non-symlink, and NOT writable by the executor UID.",
-        "4. Host system administrator provisions the persistent replay ledger directory `/var/lib/zyd-halo/` writable by the executor runtime (or explicit `--replay-ledger` managed in a protected operational state path).",
-        "5. 00_MASTER signs formal SNAP-1 `halo_target_manifest_v1` (domain `ZYD-HALO-V320-TARGET-MANIFEST-V1`), `halo_master_authorization_v2` (domain `ZYD-HALO-V320-AUTH-GRANT-V1`), and `halo_master_trusted_baseline_v2` (domain `ZYD-HALO-V320-TRUSTED-BASELINE-V1`) using offline Ed25519 keys."
+      "observed_state": "Absent on execution host; 06_EDA is prohibited from generating production keys or deploying production trust roots. Default production mode fails closed with rc=3 (`PRODUCTION_TRUST_ROOT_UNDEPLOYED`).",
+      "minimum_deployment_conditions": [
+        "1. 00_MASTER generates an offline/HSM Ed25519 master signing keypair outside 06_EDA host/repo/ZIP.",
+        "2. 01_QA independently verifies the Ed25519 public key fingerprint out-of-band.",
+        "3. Host system admin (root) installs `halo_trust_root_v2` (`root_purpose: PRODUCTION_MASTER_TRUST_ROOT`, `deployment_status: DEPLOYED`) at `/etc/zyd-halo/trust_root/master_trust_root.json` on a native POSIX filesystem (NOT WSL `/mnt/*` DrvFs/9p/NTFS), owned by `root:root`, mode `0444`, non-symlink, `st_nlink == 1`, non-writable by executor UID.",
+        "4. Host system admin provisions dedicated unprivileged executor UID, read-only bind-mounted formal repo/executor tree (Boundary 2 OS isolation), and native POSIX `/var/lib/zyd-halo/` replay ledger directory.",
+        "5. 00_MASTER signs formal SNAP-1 `halo_target_manifest_v1`, `halo_master_authorization_v2`, and `halo_master_trusted_baseline_v2` offline."
       ]
     },
     {
-      "blocker_id": "BLK-QA-INDEPENDENT-ADMISSION-02",
+      "blocker_id": "BLK-QA-INDEPENDENT-ADMISSION-V321",
       "severity": "BLOCKER",
       "status": "WAIT_INPUT",
       "owner": "01_QA",
-      "title": "Independent 01_QA Admission Against HALO EDA Executor v3.2.0 Pending",
-      "observed_state": "06_EDA isolated adversarial tests and historical 22/22 KiCad 9.0.9 regression pass in isolated test mode, but isolated test verification does NOT equal production admission and 06_EDA never self-signs QA admission.",
-      "minimum_prerequisites": [
-        "1. 01_QA pulls the candidate commit on `agent/eda-03` (PR #13) and verifies SHA256SUMS.txt.",
-        "2. 01_QA executes independent negative probes (including TB-01, TB-02, TB-05 retests, unknown-key / spoofed-key / replay / env-override / symlink / multi-file rollback probes) using 01_QA's own isolated keys and/or real deployed trust root.",
-        "3. 01_QA publishes `engineering/qa/QA_ADMISSION.json` with explicit `overall_status: PASS` against v3.2.0."
-      ]
+      "title": "Independent 01_QA Re-Verification & Sign-Off Against HALO EDA Executor v3.2.1 Pending",
+      "observed_state": "All 48/48 isolated native KiCad 9.0.9 tests pass, closing V320-PATH-01/02 and V320-API-03 in code; independent 01_QA re-verification is required before admission can transition from WAIT_INPUT to PASS."
     },
     {
-      "blocker_id": "BLK-MASTER-SNAP1-RELEASE-03",
+      "blocker_id": "BLK-MASTER-SNAP1-RELEASE",
       "severity": "BLOCKER",
       "status": "WAIT_INPUT",
       "owner": "00_MASTER",
-      "title": "Formal SNAP-1 Hardware Release Not Yet Published",
-      "observed_state": "Formal PCB routing remains strictly prohibited until 00_MASTER publishes real SNAP-1 artifacts with Ed25519-signed target manifest and 01_QA passes independent admission."
+      "title": "Formal SNAP-1 Hardware Release Remains Blocked Pending Parallel 00_MASTER ECO",
+      "observed_state": "Formal PCB routing remains strictly prohibited until 01_QA passes independent admission, production trust root is deployed, and 00_MASTER publishes formal SNAP-1."
     }
   ]
 }

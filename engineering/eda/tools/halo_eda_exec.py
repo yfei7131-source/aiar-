@@ -40,6 +40,7 @@ from qa_bridge import (
 _EDA03_TOOLS = Path(__file__).resolve().parent.parent / "EDA-03" / "tools"
 if str(_EDA03_TOOLS) not in sys.path:
     sys.path.insert(0, str(_EDA03_TOOLS))
+import halo_trust_core as htc  # noqa: E402
 from halo_unified_mutations import (  # noqa: E402
     governed_edit_schematic_v320,
     governed_place_footprint_v320,
@@ -136,16 +137,31 @@ def cmd_inspect(args: argparse.Namespace) -> int:
 
 
 def cmd_check_mech(args: argparse.Namespace) -> int:
+    if args.out:
+        ok_a, err_a, det_a = htc.validate_auxiliary_output_path(
+            args.out, input_paths=[args.pcb, args.mech_spec], purpose="check_mech_report"
+        )
+        if not ok_a:
+            print(json.dumps({"status": "FAIL", "exit_code": 1, "engine_version": htc.ENGINE_VERSION, "failure_code": err_a, "detail": det_a}, indent=2, ensure_ascii=False))
+            return 1
     reg = tuple(float(v) for v in args.region.split(",")) if args.region else None
     rep = check_board_mechanical(args.pcb, args.mech_spec, reg)
     if args.out:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
+        htc.safe_write_auxiliary_file(
+            args.out, json.dumps(rep, indent=2, ensure_ascii=False),
+            input_paths=[args.pcb, args.mech_spec], purpose="check_mech_report",
+        )
     print(json.dumps(rep, indent=2, ensure_ascii=False))
     return 0 if rep["passed"] else 2
 
 
 def cmd_check_drc(args: argparse.Namespace) -> int:
+    ok_d, err_d, det_d = htc.validate_auxiliary_output_path(
+        args.out_dir / "qa_diff_report.json", input_paths=[args.before, args.after], purpose="qa_diff_out_dir"
+    )
+    if not ok_d:
+        print(json.dumps({"status": "FAIL", "exit_code": 1, "engine_version": htc.ENGINE_VERSION, "failure_code": err_d, "detail": det_d}, indent=2, ensure_ascii=False))
+        return 1
     reg = tuple(float(v) for v in args.region.split(",")) if args.region else None
     rep = verify_before_after(
         args.before, args.after, args.out_dir, reg,
@@ -153,8 +169,11 @@ def cmd_check_drc(args: argparse.Namespace) -> int:
         allow_track_modifications=args.allow_track_mod,
         allow_via_relocations=args.allow_via_reloc,
     )
-    (args.out_dir / "qa_diff_report.json").write_text(
-        json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8"
+    htc.safe_write_auxiliary_file(
+        args.out_dir / "qa_diff_report.json",
+        json.dumps(rep, indent=2, ensure_ascii=False),
+        input_paths=[args.before, args.after],
+        purpose="qa_diff_report",
     )
     print(json.dumps({
         "agent1_status": rep["agent1_interface"]["status"],
@@ -200,6 +219,17 @@ def cmd_route_region(args: argparse.Namespace) -> int:
     exclude_nets = {x.strip() for x in args.exclude_nets.split(",") if x.strip()} if args.exclude_nets else None
     gnd_zones = [l.strip() for l in args.add_gnd_zones.split(",") if l.strip()] if args.add_gnd_zones else None
 
+    if args.report:
+        ok_r, err_r, det_r = htc.validate_auxiliary_output_path(
+            args.report,
+            input_paths=[args.input, args.output, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.replay_ledger],
+            isolated_test_mode=args.isolated_test_mode,
+            purpose="route_region_report",
+        )
+        if not ok_r:
+            print(json.dumps({"status": "FAIL", "exit_code": 1, "engine_version": htc.ENGINE_VERSION, "failure_code": err_r, "detail": det_r}, indent=2, ensure_ascii=False))
+            return 1
+
     rep = governed_route_region_v320(
         input_pcb=args.input,
         output_pcb=args.output,
@@ -221,8 +251,13 @@ def cmd_route_region(args: argparse.Namespace) -> int:
         isolated_test_trust_root=args.isolated_test_trust_root,
     )
     if args.report:
-        args.report.parent.mkdir(parents=True, exist_ok=True)
-        args.report.write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
+        htc.safe_write_auxiliary_file(
+            args.report,
+            json.dumps(rep, indent=2, ensure_ascii=False),
+            input_paths=[args.input, args.output, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.replay_ledger],
+            isolated_test_mode=args.isolated_test_mode,
+            purpose="route_region_report",
+        )
     print(json.dumps(rep, indent=2, ensure_ascii=False))
     return int(rep.get("exit_code", 1))
 
@@ -244,6 +279,17 @@ def cmd_edit_sch(args: argparse.Namespace) -> int:
     )
     print(json.dumps(rep, indent=2, ensure_ascii=False))
     return int(rep.get("exit_code", 1))
+
+
+def cmd_export_patch(args: argparse.Namespace) -> int:
+    reg = tuple(float(v) for v in args.region.split(",")) if args.region else None
+    try:
+        res = export_patch(args.before, args.after, args.out, args.name, reg)
+    except PermissionError as exc:
+        print(json.dumps({"status": "FAIL", "exit_code": 1, "engine_version": htc.ENGINE_VERSION, "failure_code": "AUX_OUTPUT_WRITE_REJECTED", "detail": str(exc)}, indent=2, ensure_ascii=False))
+        return 1
+    print(json.dumps(res["summary"], indent=2))
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -324,11 +370,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--name", default="halo_eda_patch")
     p.add_argument("--region", default=None)
-    p.set_defaults(func=lambda a: (
-        print(json.dumps(export_patch(a.before, a.after, a.out, a.name,
-                                      tuple(float(v) for v in a.region.split(",")) if a.region else None)["summary"], indent=2))
-        or 0
-    ))
+    p.set_defaults(func=cmd_export_patch)
 
     p = sub.add_parser("apply-patch", help="Governed v3.2.0 atomic patch apply")
     p.add_argument("--target", "--pcb", dest="target", type=Path, required=True)

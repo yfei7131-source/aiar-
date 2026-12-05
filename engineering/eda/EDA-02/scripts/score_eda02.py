@@ -157,14 +157,19 @@ def score_candidate(rec: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def compute_and_export(records: List[Dict[str, Any]], out_csv: Path, out_json: Path) -> List[Dict[str, Any]]:
+    import io, sys
+    _v3_dir = Path(__file__).resolve().parents[2] / "EDA-03" / "tools"
+    if str(_v3_dir) not in sys.path:
+        sys.path.insert(0, str(_v3_dir))
+    import halo_trust_core as _htc
     scored = [score_candidate(r) for r in records]
-    out_csv.parent.mkdir(parents=True, exist_ok=True)
-    with out_csv.open("w", newline="", encoding="utf-8-sig") as f:
-        w = csv.DictWriter(f, fieldnames=CSV_FIELDS, extrasaction="ignore")
-        w.writeheader()
-        for row in scored:
-            w.writerow({k: row.get(k, "") for k in CSV_FIELDS})
-    out_json.write_text(json.dumps(scored, indent=2, ensure_ascii=False), encoding="utf-8")
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=CSV_FIELDS, extrasaction="ignore")
+    w.writeheader()
+    for row in scored:
+        w.writerow({k: row.get(k, "") for k in CSV_FIELDS})
+    _htc.safe_write_auxiliary_file(out_csv, buf.getvalue().encode("utf-8-sig"), purpose="score_eda02_csv")
+    _htc.safe_write_auxiliary_file(out_json, json.dumps(scored, indent=2, ensure_ascii=False), purpose="score_eda02_json")
     return scored
 
 

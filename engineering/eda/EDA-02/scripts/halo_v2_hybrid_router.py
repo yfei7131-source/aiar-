@@ -589,7 +589,7 @@ def main():
     print(json.dumps({
         "status": "FAIL",
         "exit_code": 1,
-        "engine_version": "3.2.0",
+        "engine_version": "3.2.1",
         "failure_code": "LEGACY_MUTATION_ENTRYPOINT_DISABLED",
         "detail": (
             "Legacy EDA-02 CLI `halo_v2_hybrid_router.py` is disabled under V311-CLI-02. "

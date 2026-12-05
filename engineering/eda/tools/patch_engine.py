@@ -202,8 +202,17 @@ def export_patch(
         "removed_vias_for_relocation": removed_vias,
         "removed_tracks_for_relocation": removed_tracks,
     }
-    out_patch.parent.mkdir(parents=True, exist_ok=True)
-    out_patch.write_text(json.dumps(patch, indent=2, ensure_ascii=False), encoding="utf-8")
+    import sys as _sys
+    _v3_dir = Path(__file__).resolve().parents[1] / "EDA-03" / "tools"
+    if str(_v3_dir) not in _sys.path:
+        _sys.path.insert(0, str(_v3_dir))
+    import halo_trust_core as _htc
+    _htc.safe_write_auxiliary_file(
+        out_patch,
+        json.dumps(patch, indent=2, ensure_ascii=False),
+        input_paths=[before_pcb, after_pcb],
+        purpose="legacy_export_patch",
+    )
     return patch
 
 
@@ -289,7 +298,11 @@ def main() -> int:
     args = ap.parse_args()
     if args.cmd == "export":
         reg = tuple(float(v) for v in args.region.split(",")) if args.region else None
-        res = export_patch(args.before, args.after, args.out, args.name, reg)
+        try:
+            res = export_patch(args.before, args.after, args.out, args.name, reg)
+        except PermissionError as exc:
+            print(json.dumps({"status": "FAIL", "exit_code": 1, "failure_code": "AUX_OUTPUT_WRITE_REJECTED", "detail": str(exc)}, indent=2, ensure_ascii=False))
+            return 1
         print(json.dumps(res["summary"], indent=2))
         return 0
     nf = {x.strip() for x in args.nets.split(",") if x.strip()} if args.nets else None

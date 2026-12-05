@@ -52,7 +52,7 @@ import halo_patch_engine_v3 as hp3  # noqa: E402
 import halo_trust_core as htc  # noqa: E402
 import sipi_return_current_audit as sipi  # noqa: E402
 
-ROUTER_VERSION = "3.2.0"
+ROUTER_VERSION = "3.2.1"
 FASTROUTE_CANDIDATES = [
     Path("/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_eda02_candidates_src/fastroute-0.1.16/extracted/fastroute-0.1.16-linux-x64/fastroute"),
     Path(os.environ.get("FASTROUTE_BIN", "")) if os.environ.get("FASTROUTE_BIN") else Path("/nonexistent"),
@@ -437,7 +437,26 @@ def run_halo_v3_sipi(
     t0 = time.time()
     proc_rules = hp3.load_process_rules_from_manifest(process_manifest, process_tier)
 
-    # V311-TRUST-01: Load pinned cryptographic trust root & verify signed target manifest + auth BEFORE staging!
+    # V311-TRUST-01 + V320-PATH-01/02: Load pinned trust root & validate workdir/targets BEFORE staging!
+    ok_wd, err_wd, det_wd = htc.validate_auxiliary_output_path(
+        workdir / f"{board_key}_halo_v3_full_report.json",
+        input_paths=[input_pcb, output_pcb, target_manifest_path, whitelist_path, trusted_baseline_path, replay_ledger_path],
+        isolated_test_mode=isolated_test_mode,
+        purpose="sipi_router_workdir",
+    )
+    if not ok_wd:
+        return {
+            "router_version": ROUTER_VERSION,
+            "board": board_key,
+            "atomic_8gate_verification": {
+                "status": "FAIL",
+                "exit_code": htc.EXIT_FAIL,
+                "failure_code": err_wd or "WORKDIR_PATH_REJECTED",
+                "detail": det_wd,
+            },
+            "sipi_and_blocker_audit": {"overall_sipi_status": "NOT_RUN", "plane_and_stackup_audit": {"status": "NOT_RUN"}, "power_integrity_audit": {"thin_power_daisy_chain_violations": []}},
+        }
+
     trust_ctx, tr_err, tr_rc, tr_det = htc.load_pinned_trust_root(
         isolated_test_mode=isolated_test_mode,
         isolated_test_trust_root=isolated_test_trust_root,
@@ -508,105 +527,105 @@ def run_halo_v3_sipi(
     snap_ver = str(ext_tm_obj.get("snapshot_version") or "PRE-SNAP")
     workdir.mkdir(parents=True, exist_ok=True)
     stage_pcb = hp3.stage_isolated_project(input_pcb, workdir / "stage", explicit_lib_root)
-    stage_ctx = htc.StageTransactionContext(workdir / "stage", au_info["approval_id"], "route_region")
     pro_bytes = stage_pcb.with_suffix(".kicad_pro").read_bytes()
     dru_bytes = stage_pcb.with_suffix(".kicad_dru").read_bytes()
 
-    ripup_info = {"approval_id": au_info["approval_id"], "removed_objects": 0}
-    if whitelist_path and au_info["auth_obj"].get("authorized_objects"):
-        ripup_info = apply_authorized_whitelist_ripup(
-            stage_pcb, whitelist_path, trusted_baseline_path, target_manifest_path,
-            pro_bytes, dru_bytes, trust_ctx, explicit_lib_root, replay_ledger_path,
+    with htc.open_verified_stage_context(workdir / "stage", au_info, "route_region") as stage_ctx:
+        ripup_info = {"approval_id": au_info["approval_id"], "removed_objects": 0}
+        if whitelist_path and au_info["auth_obj"].get("authorized_objects"):
+            ripup_info = apply_authorized_whitelist_ripup(
+                stage_pcb, whitelist_path, trusted_baseline_path, target_manifest_path,
+                pro_bytes, dru_bytes, trust_ctx, explicit_lib_root, replay_ledger_path,
+            )
+
+        b_init = pcbnew.LoadBoard(str(stage_pcb))
+        protected_uuids = {t.m_Uuid.AsString() for t in b_init.GetTracks()}
+
+        # Stage P0: JLC06081H stackup-disciplined reference & power planes + TH stitch
+        t_p0 = time.time()
+        p0_info = add_sipi_disciplined_planes_and_stitch(
+            stage_pcb, board_key, pro_bytes, dru_bytes,
+            mech_spec_path=mech_spec_path, process_rules=proc_rules, in2_mode=in2_mode,
         )
+        hv2.prune_violating_new_copper(stage_pcb, protected_uuids, pro_bytes, dru_bytes, net_level_rollback=False)
+        p0_s = round(time.time() - t_p0, 2)
 
-    b_init = pcbnew.LoadBoard(str(stage_pcb))
-    protected_uuids = {t.m_Uuid.AsString() for t in b_init.GetTracks()}
-
-    # Stage P0: JLC06081H stackup-disciplined reference & power planes + TH stitch
-    t_p0 = time.time()
-    p0_info = add_sipi_disciplined_planes_and_stitch(
-        stage_pcb, board_key, pro_bytes, dru_bytes,
-        mech_spec_path=mech_spec_path, process_rules=proc_rules, in2_mode=in2_mode,
-    )
-    hv2.prune_violating_new_copper(stage_pcb, protected_uuids, pro_bytes, dru_bytes, net_level_rollback=False)
-    p0_s = round(time.time() - t_p0, 2)
-
-    # Stage P1: Priority USB / XTAL / RF / I2C1 dedicated continuous-geometry A* BEFORE general signals
-    t_p1 = time.time()
-    p1_uuids = {t.m_Uuid.AsString() for t in pcbnew.LoadBoard(str(stage_pcb)).GetTracks()}
-    p1_info = route_selected_signal_nets_astar(
-        stage_pcb, board_key,
-        allowed_nets=set(PRIORITY_HS_RF_NETS),
-        forbidden_nets=PLANE_ONLY_RAILS,
-        pro_bytes=pro_bytes, dru_bytes=dru_bytes, max_states=120000,
-        mech_spec_path=mech_spec_path,
-        stage_tx_ctx=stage_ctx,
-    )
-    hv2.prune_violating_new_copper(stage_pcb, p1_uuids, pro_bytes, dru_bytes, net_level_rollback=True)
-    p1_s = round(time.time() - t_p1, 2)
-
-    # Stage P2: Signal-only FastRoute v0.1.16 (PLANE_ONLY_RAILS strictly ignored!)
-    t_p2 = time.time()
-    fr_bin = find_fastroute_bin()
-    p2_prune = {"rounds": 0, "pruned_new_items": 0, "rolled_back_nets": []}
-    if fr_bin:
-        b_p2 = pcbnew.LoadBoard(str(stage_pcb))
-        p2_base_uuids = {t.m_Uuid.AsString() for t in b_p2.GetTracks()}
-        for t in b_p2.GetTracks():
-            t.SetLocked(True)
-        for fp in b_p2.GetFootprints():
-            fp.SetLocked(True)
-        dsn_raw = workdir / f"{board_key}_p2_raw.dsn"
-        pcbnew.ExportSpecctraDSN(b_p2, str(dsn_raw))
-        locked_pcb = workdir / f"{board_key}_p2_locked.kicad_pcb"
-        pcbnew.SaveBoard(str(locked_pcb), b_p2)
-        locked_pcb.with_suffix(".kicad_pro").write_bytes(pro_bytes)
-        locked_pcb.with_suffix(".kicad_dru").write_bytes(dru_bytes)
-
-        dsn_sig = workdir / f"{board_key}_p2_sig.dsn"
-        patched_dsn, _ = hv2.inject_dru_rules_into_dsn(
-            dsn_raw.read_text(encoding="utf-8", errors="replace"),
-            board_key,
-            ignore_nets=PLANE_ONLY_RAILS,
+        # Stage P1: Priority USB / XTAL / RF / I2C1 dedicated continuous-geometry A* BEFORE general signals
+        t_p1 = time.time()
+        p1_uuids = {t.m_Uuid.AsString() for t in pcbnew.LoadBoard(str(stage_pcb)).GetTracks()}
+        p1_info = route_selected_signal_nets_astar(
+            stage_pcb, board_key,
+            allowed_nets=set(PRIORITY_HS_RF_NETS),
+            forbidden_nets=PLANE_ONLY_RAILS,
+            pro_bytes=pro_bytes, dru_bytes=dru_bytes, max_states=120000,
+            mech_spec_path=mech_spec_path,
+            stage_tx_ctx=stage_ctx,
         )
-        dsn_sig.write_text(patched_dsn, encoding="utf-8")
-        ses_sig = workdir / f"{board_key}_p2_sig.ses"
-        cmd_fr = [
-            str(fr_bin), "-de", str(dsn_sig), "-do", str(ses_sig),
-            "-mp", "25", "--multi-start=1", f"--max-time={fastroute_time_s}",
-            "--router.autorouter.max_threads=4",
-            "--router.autorouter.ignore_net_classes=PLANE_IGNORE",
-            "--router.min_trace_width_um=95",
-            "--router.copper_to_edge_clearance_um=250",
-            "--router.max_bend_angle=45",
-        ]
-        if board_key == "PCB1":
-            pf = workdir / "pairs.txt"
-            pf.write_text("pair USB_DP USB_DM gap=0.10 skew=0.15\npair XTAL_P XTAL_N gap=0.10 skew=0.20\n", encoding="utf-8")
-            cmd_fr.append(f"--pairs={pf}")
-        subprocess.run(cmd_fr, capture_output=True, text=True, timeout=fastroute_time_s + 60)
-        if ses_sig.exists() and ses_sig.stat().st_size > 100:
-            b_ses = pcbnew.LoadBoard(str(locked_pcb))
-            pcbnew.ImportSpecctraSES(b_ses, str(ses_sig))
-            if list(b_ses.Zones()):
-                pcbnew.ZONE_FILLER(b_ses).Fill(b_ses.Zones())
-            pcbnew.SaveBoard(str(stage_pcb), b_ses)
-            stage_pcb.with_suffix(".kicad_pro").write_bytes(pro_bytes)
-            stage_pcb.with_suffix(".kicad_dru").write_bytes(dru_bytes)
-            p2_prune = hv2.prune_violating_new_copper(stage_pcb, p2_base_uuids, pro_bytes, dru_bytes, net_level_rollback=True)
-    p2_s = round(time.time() - t_p2, 2)
+        hv2.prune_violating_new_copper(stage_pcb, p1_uuids, pro_bytes, dru_bytes, net_level_rollback=True)
+        p1_s = round(time.time() - t_p1, 2)
 
-    # Stage P3: Signal-only HALO 6L A* Cleanup + Dangling Stub & Floating Zone Prune
-    t_p3 = time.time()
-    p3_base_uuids = {t.m_Uuid.AsString() for t in pcbnew.LoadBoard(str(stage_pcb)).GetTracks()}
-    p3_info = route_selected_signal_nets_astar(
-        stage_pcb, board_key,
-        allowed_nets=None,
-        forbidden_nets=PLANE_ONLY_RAILS,
-        pro_bytes=pro_bytes, dru_bytes=dru_bytes, max_states=100000,
-        mech_spec_path=mech_spec_path,
-        stage_tx_ctx=stage_ctx,
-    )
+        # Stage P2: Signal-only FastRoute v0.1.16 (PLANE_ONLY_RAILS strictly ignored!)
+        t_p2 = time.time()
+        fr_bin = find_fastroute_bin()
+        p2_prune = {"rounds": 0, "pruned_new_items": 0, "rolled_back_nets": []}
+        if fr_bin:
+            b_p2 = pcbnew.LoadBoard(str(stage_pcb))
+            p2_base_uuids = {t.m_Uuid.AsString() for t in b_p2.GetTracks()}
+            for t in b_p2.GetTracks():
+                t.SetLocked(True)
+            for fp in b_p2.GetFootprints():
+                fp.SetLocked(True)
+            dsn_raw = workdir / f"{board_key}_p2_raw.dsn"
+            pcbnew.ExportSpecctraDSN(b_p2, str(dsn_raw))
+            locked_pcb = workdir / f"{board_key}_p2_locked.kicad_pcb"
+            pcbnew.SaveBoard(str(locked_pcb), b_p2)
+            locked_pcb.with_suffix(".kicad_pro").write_bytes(pro_bytes)
+            locked_pcb.with_suffix(".kicad_dru").write_bytes(dru_bytes)
+
+            dsn_sig = workdir / f"{board_key}_p2_sig.dsn"
+            patched_dsn, _ = hv2.inject_dru_rules_into_dsn(
+                dsn_raw.read_text(encoding="utf-8", errors="replace"),
+                board_key,
+                ignore_nets=PLANE_ONLY_RAILS,
+            )
+            dsn_sig.write_text(patched_dsn, encoding="utf-8")
+            ses_sig = workdir / f"{board_key}_p2_sig.ses"
+            cmd_fr = [
+                str(fr_bin), "-de", str(dsn_sig), "-do", str(ses_sig),
+                "-mp", "25", "--multi-start=1", f"--max-time={fastroute_time_s}",
+                "--router.autorouter.max_threads=4",
+                "--router.autorouter.ignore_net_classes=PLANE_IGNORE",
+                "--router.min_trace_width_um=95",
+                "--router.copper_to_edge_clearance_um=250",
+                "--router.max_bend_angle=45",
+            ]
+            if board_key == "PCB1":
+                pf = workdir / "pairs.txt"
+                pf.write_text("pair USB_DP USB_DM gap=0.10 skew=0.15\npair XTAL_P XTAL_N gap=0.10 skew=0.20\n", encoding="utf-8")
+                cmd_fr.append(f"--pairs={pf}")
+            subprocess.run(cmd_fr, capture_output=True, text=True, timeout=fastroute_time_s + 60)
+            if ses_sig.exists() and ses_sig.stat().st_size > 100:
+                b_ses = pcbnew.LoadBoard(str(locked_pcb))
+                pcbnew.ImportSpecctraSES(b_ses, str(ses_sig))
+                if list(b_ses.Zones()):
+                    pcbnew.ZONE_FILLER(b_ses).Fill(b_ses.Zones())
+                pcbnew.SaveBoard(str(stage_pcb), b_ses)
+                stage_pcb.with_suffix(".kicad_pro").write_bytes(pro_bytes)
+                stage_pcb.with_suffix(".kicad_dru").write_bytes(dru_bytes)
+                p2_prune = hv2.prune_violating_new_copper(stage_pcb, p2_base_uuids, pro_bytes, dru_bytes, net_level_rollback=True)
+        p2_s = round(time.time() - t_p2, 2)
+
+        # Stage P3: Signal-only HALO 6L A* Cleanup + Dangling Stub & Floating Zone Prune
+        t_p3 = time.time()
+        p3_base_uuids = {t.m_Uuid.AsString() for t in pcbnew.LoadBoard(str(stage_pcb)).GetTracks()}
+        p3_info = route_selected_signal_nets_astar(
+            stage_pcb, board_key,
+            allowed_nets=None,
+            forbidden_nets=PLANE_ONLY_RAILS,
+            pro_bytes=pro_bytes, dru_bytes=dru_bytes, max_states=100000,
+            mech_spec_path=mech_spec_path,
+            stage_tx_ctx=stage_ctx,
+        )
     hv2.prune_violating_new_copper(stage_pcb, p3_base_uuids, pro_bytes, dru_bytes, net_level_rollback=True)
     dangling_removed = hv2.prune_dangling_new_copper(stage_pcb, protected_uuids, pro_bytes, dru_bytes)
 
@@ -732,10 +751,22 @@ def main() -> int:
         replay_ledger_path=args.replay_ledger,
         isolated_test_mode=args.isolated_test_mode, isolated_test_trust_root=args.isolated_test_trust_root,
     )
-    args.workdir.mkdir(parents=True, exist_ok=True)
-    out_j = args.workdir / f"{args.board_key}_halo_v3_full_report.json"
-    out_j.write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
     gv = rep["atomic_8gate_verification"]
+    out_j = args.workdir / f"{args.board_key}_halo_v3_full_report.json"
+    ok_wd_out, _, _ = htc.validate_auxiliary_output_path(
+        out_j,
+        input_paths=[args.input, args.output, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.replay_ledger],
+        isolated_test_mode=args.isolated_test_mode,
+        purpose="sipi_router_report",
+    )
+    if ok_wd_out and gv.get("exit_code") != htc.EXIT_BLOCKED:
+        htc.safe_write_auxiliary_file(
+            out_j,
+            json.dumps(rep, indent=2, ensure_ascii=False),
+            input_paths=[args.input, args.output, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.replay_ledger],
+            isolated_test_mode=args.isolated_test_mode,
+            purpose="sipi_router_report",
+        )
     print(json.dumps({
         "router_version": ROUTER_VERSION,
         "board": rep["board"],

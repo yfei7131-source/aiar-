@@ -1,66 +1,50 @@
-# ZYD HALO｜HALO EDA Executor v3.2.0 可信授权模型、安全边界与职责划分 (`TRUST_MODEL_AND_BOUNDARY.md`)
+# ZYD HALO｜HALO EDA Executor v3.2.1 安全边界模型、文件系统约束与职责划分 (`TRUST_MODEL_AND_BOUNDARY.md`)
 
-**适用版本**：`HALO EDA Executor v3.2.0`（`IC01-R1-C-06`）  
-**关闭缺陷**：`V311-TRUST-01`（BLOCKER，独立密码学信任根与抗重放）与 `V311-CLI-02`（HIGH，全部修改入口统一纳管/禁用）  
-**重要边界声明**：应用层工具**不能替代操作系统权限隔离与独立工程发布/CI 接纳权限**；单个 Python 工具**无法阻止**已获得宿主操作系统完全写权限的任意外部进程直接覆写本地文件。本文档明确界定工具自身保护边界、OS/工作目录边界及 `01_QA` / `00_MASTER` 独立接纳边界。
+**适用版本**：`HALO EDA Executor v3.2.1`（`IC01-R1-D-06`）  
+**定向关闭缺陷**：`V320-PATH-01`（BLOCKER）、`V320-PATH-02`（HIGH）、`V320-API-03`（MEDIUM）、`V320-DEPLOY-01`（软件可验证部分；生产部署仍 `BLOCKED`），并完整保留 `V311-TRUST-01` 与 `V311-CLI-02` 全部闭环控制。  
+**核心原则**：**绝不把 Python 用户态路径检查等同于操作系统安全隔离**。本文档严格区分三类安全边界，并如实声明 Windows 与 WSL2 文件系统的真实语义差异及不支持模式。
 
 ---
 
-## 1. 三层安全边界模型（Three-Layer Trust Boundary）
+## 1. 三类安全边界（Three Explicit Security Boundaries）
 
-```mermaid
-flowchart TB
-  subgraph L1["Layer 1｜独立审批与不可变信任根边界（00_MASTER / 中央管理员）"]
-    PK["离线私钥（仅 00_MASTER / 中央持有，永不进入 06_EDA 或仓库/ZIP）"]
-    TR["OS 受保护只读信任根\n/etc/zyd-halo/trust_root/master_trust_root.json\n(root:root, 0444, 执行者不可写)"]
-    PK -->|"离线签发 Ed25519 域分离签名"| ART["签名的 target_manifest / auth_manifest / trusted_baseline"]
-  end
+### 边界一：执行器内部授权与文件访问控制（Boundary 1 — Application / Python Runtime）
+由 [halo_trust_core.py](tools/halo_trust_core.py) (`v3.2.1`) 统一集中实现，所有实际写入入口与辅助输出调用同一策略，不逐入口复制分化逻辑：
+1. **默认拒绝路径与工作树边界（关闭 `V320-PATH-01`）**：
+   - `is_formal_protected_path()` 对**词法规范路径**、**符号链接解引用真路径 (`realpath`)** 及**相对路径片段**同时检测：覆盖 `engineering/master_r5_r6_r3`、`engineering/{qa,fw,me,scm,sw}`、`engineering/eda/EDA-02/baseline_locked`、`contracts`、`research`、`hardware`、`mechanical`、`firmware`、`sourcing`、`01_hardware_kicad` 以及通过 `.git`（目录或 worktree 文件）或项目标记检测到的**任意相邻 Git worktree / 仓库镜像**。
+   - `--isolated-test-mode`、内部 `StageTransactionContext` 与 `eda02_harness.force_refill_zones_kicad9()` 全部改为**严格白名单（Allowlist）**：`validate_isolated_sandbox_path()` 仅放行严格位于系统临时目录（`tempfile.gettempdir()`）内、且**无任何符号链接组件、无硬链接（`st_nlink > 1`）、无任意外层 `.git` 工作树或仓库根、且非受保护正式路径**的隔离沙箱副本。
+2. **全部辅助输出与防重放账本统一受控（关闭 `V320-PATH-02`）**：
+   - `validate_auxiliary_output_path()` 与 `safe_write_auxiliary_file()` 统一管控 `freeze-manifest --out`、`export --out`、`--report`、`--out-dir`、`--workdir`、`--replay-ledger`、`check-mech --out`、`check-drc --out-dir`、`mechanical_guard --out`、`qa_bridge --out-dir`、`eda02_harness`、`score_eda02`、`easyeda_offline_bench`。
+   - 禁止覆盖任何正式受保护目录、相邻工作树、本工作树 `engineering/eda/` 之外区域、任何 KiCad/治理核心工件（`.kicad_pcb/.kicad_sch/.kicad_pro/.kicad_dru/.kicad_sym/.kicad_mod/.py/BASELINE_LOCK.json/SHA256SUMS.txt/QA_ADMISSION.json`）、以及任何当前只读输入文件（按路径与 OS `(st_dev, st_ino)` 双重比对）。
+   - `ReplayLedger` 额外拒绝覆盖已存在的非 `halo_replay_ledger` JSON 文件（`REPLAY_LEDGER_NON_LEDGER_FILE_OVERWRITE_FORBIDDEN`）。
+3. **API 能力令牌边界（关闭 `V320-API-03`）**：
+   - `StageTransactionContext` 禁用直接公开构造（直接实例化即抛出 `PermissionError: DIRECT_STAGE_CONTEXT_INSTANTIATION_PROHIBITED`），仅能通过上下文管理器 `open_verified_stage_context(stage_dir, auth_info, operation)` 基于 `verify_signed_authorization_bundle()` 签发的运行时证明令牌在受控临时沙箱内签发，退出作用域后立即吊销并从活跃注册表移除。
+   - **诚实边界声明**：进程内 Python 能力令牌可防止未授权/误用 API 绕过与直接构造伪造（Boundary 1），**不能**防御同 UID / 同 Python 进程内已获得任意代码执行（RCE）权限的攻击者篡改内存对象；后者属于 Boundary 2 操作系统与进程隔离范畴。
+4. **多文件原子事务、竞态防御与受控恢复**：
+   - `AtomicMultiFileTransaction` 强制 `allowed_root` 范围收敛、`readonly_baseline_paths` 排除、父目录 `(st_dev, st_ino)` 锚定，并在 POSIX 上通过 `dir_fd`（`O_RDONLY | O_DIRECTORY | O_NOFOLLOW`）+ `O_CREAT | O_EXCL | O_NOFOLLOW` + `os.replace(..., src_dir_fd=dir_fd, dst_dir_fd=dir_fd)` 防御检查与写入之间的目录替换 / 符号链接 TOCTOU 竞态。
+   - `recover_incomplete_transactions()` 拒绝符号链接/硬链接日志、拒绝任何逃逸出 `allowed_root` 的恢复路径（`RECOVERY_SCOPE_ESCAPE_REJECTED`）、并在恢复前强校验备份文件 `sha256 == pre_sha256`（`RECOVERY_BACKUP_SHA_MISMATCH`）。
 
-  subgraph L2["Layer 2｜HALO EDA Executor v3.2.0 工具自身保护范围（纯验签运行时）"]
-    TC["halo_trust_core.py v3.2.0\n仅导入 Ed25519PublicKey（零私钥/零签名代码）"]
-    RL["抗重放账本 ReplayLedger（flock 原子锁定 approval_id + nonce）"]
-    UM["全部修改入口统一门禁\napply / place / edit-sch / route-region / sipi_router\n（旧代理/旧路由/历史基准禁用，--no-rollback/--no-drc 永久移除）"]
-    TX["AtomicMultiFileTransaction\nWAL 日志 + fsync + 中断回滚 + 崩溃恢复 + 落盘前后 SHA256 核验"]
-    TR --> TC
-    ART --> TC
-    TC --> RL --> UM --> TX
-  end
+---
 
-  subgraph L3["Layer 3｜操作系统权限与独立 QA / MASTER 接纳边界"]
-    OS["OS 权限控制：受保护工程目录只读挂载 / 独立 CI 容器运行\n（防止任意外部进程绕过 Python 工具直接写盘）"]
-    QA["01_QA 独立复验与签发 QA_ADMISSION.json\n（使用固定 Commit + 独立信任根 + 原生 KiCad 9.0.9 校验）"]
-    M["00_MASTER 唯一正式硬件写入与 SNAP-1/FINAL 接纳"]
-    TX --> OS --> QA --> M
-  end
-```
+### 边界二：操作系统与独立 Worktree 实际权限隔离（Boundary 2 — OS / Filesystem / Host）
+1. **Python 路径检查不是 OS 隔离**：若外部进程拥有宿主同一 UID 或 `root` 对正式仓库目录、相邻 worktree 或执行器源码本身的操作系统写权限，任何 Python 应用层逻辑都无法阻止其直接调用系统调用改写磁盘文件。
+2. **Windows NTFS 与 WSL2（DrvFs / ext4）文件系统真实能力矩阵**：
 
-### 1.1 工具自身能保护什么（In-Scope Guarantees）
+| 机制 / 风险面 | WSL2 原生 ext4 / tmpfs（如 `/etc`, `/tmp`） | WSL2 `/mnt/<drive>`（DrvFs / 9p 挂载 NTFS） | 原生 Windows NTFS | `v3.2.1` 执行策略 |
+| :--- | :--- | :--- | :--- | :--- |
+| `O_DIRECTORY \| O_NOFOLLOW` + `dir_fd` 原子替换 | **完整支持**（强防目录替换 TOCTOU） | 依赖 9p 转换层，语义弱于原生 ext4 | 不支持 POSIX `dir_fd` | 生产运行与沙箱优先在原生 POSIX 文件系统执行；检测到目录 inode 漂移即失败回滚 |
+| `st_uid == 0` / `0444` 不可写权限校验 | **完整支持**（真实 Linux UID/mode） | 合成挂载元数据，**不可作为生产信任根隔离依据** | 无 POSIX UID=0 | **明确拒绝**：生产信任根若解析到 `/mnt/` 或 `9p`/`drvfs`/`ntfs`/`vfat`，直接 fail-closed 返回 `rc=3`（`PRODUCTION_TRUST_ROOT_UNSUPPORTED_FS`） |
+| 硬链接检测（`st_nlink > 1`） | **完整支持** | 依赖 DrvFs 透传（跨盘不可硬链接） | NTFS 支持 `st_nlink` | 统一拒绝 `st_nlink > 1`（`HARDLINK_WRITE_TARGET_PROHIBITED`） |
+| 跨进程文件锁（`fcntl.flock`） | **完整支持** | 仅限 WSL 内核侧可见，不与 Windows 原生进程互斥 | 无 `fcntl` | 生产防重放账本 `/var/lib/zyd-halo/replay_ledger.json` 必须部署在原生 POSIX 分区 |
+| 独立 Worktree 强隔离 | 须配合独立 OS 账号 / 只读挂载 / 独立容器 | 共享 Windows 用户权限 | 共享 Windows 用户权限 | 正式生产运行须使用独立非特权执行账号 + 只读挂载执行器源码与外部基线目录 |
 
-1. **密码学身份真实验证（关闭 `V311-TRUST-01`）**：
-   - 运行时执行器（`halo_trust_core.py`、`halo_patch_engine_v3.py`、`halo_unified_mutations.py`、`halo_v3_sipi_router.py`、`halo_eda_exec.py`、`patch_engine.py`、`apply_halo_v2_patch.py`）**零私钥、零 `.sign()` 调用**，仅执行 Ed25519 公钥验签。
-   - 正式 `apply`、`place`、`edit-sch`、`route-region` 与 `halo_v3_sipi_router` 无条件验证三份独立文件的域分离 Ed25519 签名：
-     - `--target-manifest`（域 `ZYD-HALO-V320-TARGET-MANIFEST-V1`），杜绝 `TB-02`（篡改 `.kicad_dru` 后用 `freeze-manifest` 自铸清单）；
-     - `--auth-manifest`（域 `ZYD-HALO-V320-AUTH-GRANT-V1`，`halo_master_authorization_v2`），杜绝 `TB-01`（纯 JSON 字符串 `"00_MASTER"` 同步伪造）；
-     - `--trusted-baseline`（域 `ZYD-HALO-V320-TRUSTED-BASELINE-V1`，`halo_master_trusted_baseline_v2`），锚定 `auth_manifest_sha256`、`target_manifest_sha256` 与 `nonce`。
-   - **零旧版回退**：任何缺失 `signature` 块、使用旧版 `v3.1.1` 纯 JSON、签名比特翻转、跨域名重放、未知或已吊销 `key_id` 均立即拒绝（`rc=1`），零字节变更。
-2. **正式模式与隔离测试模式硬隔离**：
-   - 默认 **`PRODUCTION`** 模式硬编码读取 `/etc/zyd-halo/trust_root/master_trust_root.json`，验证非符号链接、归属 `uid=0 (root)`、组/其他用户不可写（`mode & 0o022 == 0`）、非 root 执行进程无写权限，且拒绝任何 `TEST-ISOLATED-*` 或 `production_allowed=false` 公钥。
-   - 任何 CLI 参数、环境变量（`HALO_TRUST_ROOT`、`HALO_SKIP_SIGNATURE`、`HALO_BYPASS_AUTH`、`HALO_ALLOW_LEGACY_AUTH` 等全部显式拦截并报错 `TRUST_ROOT_ENV_OVERRIDE_PROHIBITED`）、仓内可写配置或补丁字段均**无法**替换正式信任根。
-   - 若本地未由独立管理员部署正式信任根，正式模式**默认 fail-closed**，返回 `EXIT_BLOCKED (3)` 与 `PRODUCTION_TRUST_ROOT_UNDEPLOYED`。
-   - **`ISOLATED_TEST`** 模式须同时显式指定 `--isolated-test-mode` + `--isolated-test-trust-root`，且仅接受 `root_purpose == "ISOLATED_TEST_ONLY_NOT_PRODUCTION"` 与 `TEST-ISOLATED-*` 测试密钥，**禁止操作任何正式仓库路径**（`research/`、`hardware/`、`contracts/`、`01_hardware_kicad/`、`EDA-02/baseline_locked/` 等），并在输出中永久标记 `production_trust_root_verified = false`。
-3. **重放防护与时间窗约束**：
-   - 强制 `issued_utc <= now_utc < expires_utc`，强制 `nonce` 格式校验，并在排他文件锁（`fcntl.flock`）保护的 `ReplayLedger` 中记录已消费 `(approval_id, nonce, auth_manifest_sha256)`，二次提交同一有效授权立即拒绝 `AUTH_REPLAY_DETECTED`。
-4. **全修改入口统一纳管与禁用（关闭 `V311-CLI-02`）**：
-   - 移除 `place --no-rollback` 与 `--no-drc`；`place`、`edit-sch`、`route-region`、`apply-patch`、`apply` 全部经同一 7 阶段管线；旧版 `halo_v2_hybrid_router.py`、历史基准脚本与无令牌直接调用 `router_6l_hdi.execute_region_routing()` 全部禁用；`eda02_harness.py` 改为隔离副本只读审计。
-5. **多文件原子事务与崩溃恢复**：
-   - `AtomicMultiFileTransaction` 采用 `PREPARED -> COMMITTING -> COMMITTED_VERIFIED / ROLLED_BACK_VERIFIED` 预写日志（WAL）+ `fsync` + 备份恢复 + `recover_incomplete_transactions()` 崩溃恢复，并在提交/回滚后对每个文件实际复算落盘 SHA-256。
+---
 
-### 1.2 工具自身无法单独替代什么（Out-of-Scope OS & Governance Boundaries）
-
-1. **宿主操作系统与文件系统完全权限威胁**：若某进程拥有执行目录或正式工程目录的宿主 OS 写权限（如 `root` 或同 UID 任意脚本直接执行 `rm`/`cat > file.kicad_pcb` 或直接修改 `halo_patch_engine_v3.py` 源码），单个应用层 Python 脚本**不可能**在用户态阻止该行为。因此生产部署必须配合：
-   - 操作系统级只读权限（`/etc/zyd-halo/trust_root/` 仅 `root` 可写；执行者以非特权独立账号运行）；
-   - 受控 CI/只读容器挂载执行器固定 Commit 代码（`01_QA` 验证执行器代码 SHA-256 与 Git Commit 一致性）。
-2. **独立工程接纳与 QA 签认边界**：
-   - `06_EDA` 运行隔离测试通过仅证明工具候选代码逻辑与对抗用例成立，**绝不等同于生产安全准入**；
-   - 生产安全准入必须由 `01_QA` 在独立环境中基于固定 Commit、独立密钥/信任根与原生 KiCad `9.0.9` 复跑后签发 `QA_ADMISSION.json`；
-   - 正式硬件工程接纳、版本冻结与 `SNAP-1` 发布仅属于 `00_MASTER` 与中央管理权限。
+### 边界三：独立签发者、可信根与生产授权控制（Boundary 3 — Offline Custody & Governance）
+1. **纯验签执行器**：全部运行时模块（`halo_trust_core.py` 等 7+ 运行时模块）仅导入 `Ed25519PublicKey`，零私钥/零签名能力。
+2. **固定 OS 保护生产可信根（`V320-DEPLOY-01`）**：
+   - 默认 `PRODUCTION` 模式硬编码读取 `/etc/zyd-halo/trust_root/master_trust_root.json`（原生 POSIX 分区、`root:root`、`0444`、非符号链接、非硬链接、执行账号不可写）。
+   - 未由独立管理员与 `00_MASTER` / `01_QA` 线下核验部署前，正式模式无条件 fail-closed 返回 **`rc=3`（`PRODUCTION_TRUST_ROOT_UNDEPLOYED`）**，生产部署状态维持 **`BLOCKED`**。
+   - 本窗口（`06_EDA`）严禁自行生成生产私钥、严禁自行部署 `/etc/zyd-halo/trust_root/master_trust_root.json`、严禁自签 `01_QA` 准入。
+3. **独立验收与放行边界**：
+   - 隔离沙箱测试通过仅验证 `CODE` 与 `ISOLATED_TEST`；正式生产准入必须同时满足 `DEPLOYMENT=DEPLOYED`（独立管理员部署真实可信根与 `/var/lib/zyd-halo/`）及 `QA_ADMISSION=PASS`（`01_QA` 独立复验签认）。

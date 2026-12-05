@@ -118,6 +118,14 @@ def _verify_common_preflight(
     if trust_ctx is None:
         return None, None, None, None, None, tr_err or "TRUST_ROOT_LOAD_FAILED", tr_rc, tr_det
 
+    ctrl_inputs = [target_manifest_path, auth_manifest_path, trusted_baseline_path, replay_ledger_path]
+    for gp in guard_paths:
+        ok_gt, err_gt, det_gt = htc.validate_governed_write_target(
+            gp, isolated_test_mode=isolated_test_mode, role="governed_target", control_inputs=ctrl_inputs
+        )
+        if not ok_gt:
+            return trust_ctx, None, None, None, None, err_gt or "GOVERNED_TARGET_PATH_REJECTED", htc.EXIT_FAIL, det_gt
+
     ok_tm_env, err_tm_env, ext_manifest_obj, tm_sig_meta = htc.verify_signed_target_manifest_envelope(
         target_manifest_path=target_manifest_path,
         patch_path=None,
@@ -352,7 +360,15 @@ def governed_place_footprint_v320(
                 drc_after=[drc_after["errors_total"], drc_after["shorts_total"], drc_after["warnings_total"], drc_after["unconnected_total"]],
             )
 
-        tx = htc.AtomicMultiFileTransaction(out_pcb.parent)
+        ro_base_pl: List[Optional[Path]] = [target_manifest_path, auth_manifest_path, trusted_baseline_path]
+        if out_pcb.resolve() != target_pcb.resolve():
+            ro_base_pl.append(target_pcb)
+        tx = htc.AtomicMultiFileTransaction(
+            out_pcb.parent,
+            allowed_root=out_pcb.parent,
+            isolated_test_mode=isolated_test_mode,
+            readonly_baseline_paths=ro_base_pl,
+        )
         tx.add_file_from_path(out_pcb, cand_stage)
         for ext, orig_p in ((".kicad_pro", pro_p), (".kicad_dru", dru_p), (".kicad_sch", sch_p)):
             dst_s = out_pcb.with_suffix(ext)
@@ -362,7 +378,10 @@ def governed_place_footprint_v320(
         if not tx_summary.get("committed"):
             return _fail("MULTI_FILE_ATOMIC_COMMIT_ROLLED_BACK", rolled_back=True, transaction_summary=tx_summary)
 
-        htc.ReplayLedger(replay_ledger_path or htc.DEFAULT_PRODUCTION_REPLAY_LEDGER).record_consumed(
+        htc.ReplayLedger(
+            replay_ledger_path or htc.DEFAULT_PRODUCTION_REPLAY_LEDGER,
+            isolated_test_mode=isolated_test_mode,
+        ).record_consumed(
             approval_id=auth_info["approval_id"],
             nonce=auth_info["nonce"],
             auth_sha256=auth_info["auth_manifest_sha256"],
@@ -556,13 +575,24 @@ def governed_edit_schematic_v320(
                 parity_before_after=[drc_before["schematic_parity_total"], drc_after["schematic_parity_total"]],
             )
 
-        tx = htc.AtomicMultiFileTransaction(out_sch.parent)
+        ro_base_sch: List[Optional[Path]] = [target_manifest_path, auth_manifest_path, trusted_baseline_path]
+        if out_sch.resolve() != target_sch.resolve():
+            ro_base_sch.append(target_sch)
+        tx = htc.AtomicMultiFileTransaction(
+            out_sch.parent,
+            allowed_root=out_sch.parent,
+            isolated_test_mode=isolated_test_mode,
+            readonly_baseline_paths=ro_base_sch,
+        )
         tx.add_file_from_path(out_sch, cand_sch_st)
         tx_summary = tx.commit()
         if not tx_summary.get("committed"):
             return _fail("MULTI_FILE_ATOMIC_COMMIT_ROLLED_BACK", rolled_back=True, transaction_summary=tx_summary)
 
-        htc.ReplayLedger(replay_ledger_path or htc.DEFAULT_PRODUCTION_REPLAY_LEDGER).record_consumed(
+        htc.ReplayLedger(
+            replay_ledger_path or htc.DEFAULT_PRODUCTION_REPLAY_LEDGER,
+            isolated_test_mode=isolated_test_mode,
+        ).record_consumed(
             approval_id=auth_info["approval_id"],
             nonce=auth_info["nonce"],
             auth_sha256=auth_info["auth_manifest_sha256"],
@@ -661,20 +691,20 @@ def governed_route_region_v320(
         tdp = Path(td)
         staged_in = hp3.stage_isolated_project(input_pcb, tdp / "stage_in", explicit_lib_root)
         staged_out = tdp / "stage_in" / "kicad_project" / "routed_candidate.kicad_pcb"
-        stage_ctx = htc.StageTransactionContext(tdp / "stage_in", auth_info["approval_id"], "route_region")
-        execute_region_routing(
-            input_pcb=staged_in,
-            output_pcb=staged_out,
-            region=region,
-            search_margin_mm=search_margin_mm,
-            target_nets=target_nets,
-            exclude_nets=exclude_nets,
-            add_gnd_zone_layers=add_gnd_zone_layers,
-            repair_hole_clearance=repair_hole_clearance,
-            grid_step_mm=grid_step_mm,
-            max_states=max_states,
-            stage_tx_ctx=stage_ctx,
-        )
+        with htc.open_verified_stage_context(tdp / "stage_in", auth_info, "route_region") as stage_ctx:
+            execute_region_routing(
+                input_pcb=staged_in,
+                output_pcb=staged_out,
+                region=region,
+                search_margin_mm=search_margin_mm,
+                target_nets=target_nets,
+                exclude_nets=exclude_nets,
+                add_gnd_zone_layers=add_gnd_zone_layers,
+                repair_hole_clearance=repair_hole_clearance,
+                grid_step_mm=grid_step_mm,
+                max_states=max_states,
+                stage_tx_ctx=stage_ctx,
+            )
         cand_patch = tdp / "route_region_v3_patch.json"
         hp3.export_patch_v3(
             input_pcb, staged_out, cand_patch, "HALO_V320_ROUTE_REGION",

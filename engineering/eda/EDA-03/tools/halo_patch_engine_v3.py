@@ -47,9 +47,9 @@ if str(_THIS_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(_THIS_TOOLS_DIR))
 import halo_trust_core as htc  # noqa: E402
 
-ENGINE_VERSION = "3.2.0"
+ENGINE_VERSION = "3.2.1"
 SUPPORTED_TARGET_MANIFEST_SCHEMAS = {"halo_target_manifest_v1"}
-SUPPORTED_TARGET_MANIFEST_VERSIONS = {"1.0.0", "3.1.1", "3.2.0"}
+SUPPORTED_TARGET_MANIFEST_VERSIONS = {"1.0.0", "3.1.1", "3.2.0", "3.2.1"}
 SUPPORTED_AUTH_MANIFEST_SCHEMAS = {"halo_master_authorization_v2"}
 SUPPORTED_AUTH_MANIFEST_VERSIONS = {"2.0.0"}
 SUPPORTED_TRUSTED_BASELINE_SCHEMAS = {"halo_master_trusted_baseline_v2"}
@@ -1469,8 +1469,12 @@ def export_patch_v3(
         "added_vias": added_vias,
         "added_zones": added_zones,
     }
-    out_patch.parent.mkdir(parents=True, exist_ok=True)
-    out_patch.write_text(json.dumps(patch, indent=2, ensure_ascii=False), encoding="utf-8")
+    htc.safe_write_auxiliary_file(
+        out_patch,
+        json.dumps(patch, indent=2, ensure_ascii=False),
+        input_paths=[base_pcb, after_pcb, auth_manifest_path, process_manifest],
+        purpose="export_patch_v3",
+    )
     return patch
 
 
@@ -1637,7 +1641,7 @@ def apply_patch_v3(
         if not dry_run and output_pcb is None:
             return _fail("MISSING_OUT_PATH", exit_code=EXIT_CLI_ERR)
 
-        # V311-TRUST-01 Step 1: Load pinned cryptographic trust root BEFORE trusting any caller-supplied manifest or auth!
+        # V311-TRUST-01 + V320-PATH-01 Step 1: Load pinned cryptographic trust root & enforce strict target/output path boundary!
         guard_targets = [target_pcb] + ([output_pcb] if output_pcb is not None else [])
         trust_ctx, tr_err, tr_rc, tr_det = htc.load_pinned_trust_root(
             isolated_test_mode=isolated_test_mode,
@@ -1646,6 +1650,16 @@ def apply_patch_v3(
         )
         if trust_ctx is None:
             return _fail(tr_err or "TRUST_ROOT_LOAD_FAILED", exit_code=tr_rc, trust_root_detail=tr_det)
+
+        ctrl_inputs = [patch_path, target_manifest_path, auth_manifest_path, trusted_baseline_path, replay_ledger_path]
+        for role_lbl, tp_chk in (("target", target_pcb), ("output", output_pcb)):
+            if tp_chk is None:
+                continue
+            ok_gt, err_gt, det_gt = htc.validate_governed_write_target(
+                tp_chk, isolated_test_mode=isolated_test_mode, role=role_lbl, control_inputs=ctrl_inputs
+            )
+            if not ok_gt:
+                return _fail(err_gt or "GOVERNED_TARGET_PATH_REJECTED", path_detail=det_gt)
 
         # P0-01 + V311-TRUST-01 Step 2: Load & Ed25519-verify mandatory external `--target-manifest`!
         ok_tm_env, err_tm_env, ext_manifest_obj, tm_sig_meta = htc.verify_signed_target_manifest_envelope(
@@ -2002,7 +2016,17 @@ def apply_patch_v3(
             if passed and output_pcb is not None:
                 output_pcb = output_pcb.resolve()
                 output_pcb.parent.mkdir(parents=True, exist_ok=True)
-                tx = htc.AtomicMultiFileTransaction(output_pcb.parent)
+                ro_baselines: List[Optional[Path]] = [
+                    patch_path, target_manifest_path, auth_manifest_path, trusted_baseline_path,
+                ]
+                if output_pcb != target_pcb.resolve():
+                    ro_baselines.append(target_pcb)
+                tx = htc.AtomicMultiFileTransaction(
+                    output_pcb.parent,
+                    allowed_root=output_pcb.parent,
+                    isolated_test_mode=isolated_test_mode,
+                    readonly_baseline_paths=ro_baselines,
+                )
                 tx.add_file_from_path(output_pcb, cand_stage_pcb)
                 for ext, orig_p in ((".kicad_pro", pro_p), (".kicad_dru", dru_p), (".kicad_sch", sch_p)):
                     dst_s = output_pcb.with_suffix(ext)
@@ -2017,7 +2041,10 @@ def apply_patch_v3(
                     )
                 output_sha = sha256_file(output_pcb)
                 # Record single-use replay nonce ONLY after verified atomic commit
-                htc.ReplayLedger(replay_ledger_path or htc.DEFAULT_PRODUCTION_REPLAY_LEDGER).record_consumed(
+                htc.ReplayLedger(
+                    replay_ledger_path or htc.DEFAULT_PRODUCTION_REPLAY_LEDGER,
+                    isolated_test_mode=isolated_test_mode,
+                ).record_consumed(
                     approval_id=verified_auth_info["approval_id"],
                     nonce=verified_auth_info["nonce"],
                     auth_sha256=verified_auth_info["auth_manifest_sha256"],
@@ -2178,11 +2205,31 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = build_cli_parser()
     args = ap.parse_args(argv)
     if args.cmd == "freeze-manifest":
+        ok_aux, err_aux, det_aux = htc.validate_auxiliary_output_path(
+            args.out, input_paths=[args.target, args.process_manifest], purpose="freeze_manifest"
+        )
+        if not ok_aux:
+            print(json.dumps({
+                "status": "FAIL",
+                "exit_code": EXIT_FAIL,
+                "engine_version": ENGINE_VERSION,
+                "failure_code": err_aux or "AUX_OUTPUT_REJECTED",
+                "detail": det_aux,
+            }, indent=2, ensure_ascii=False))
+            return EXIT_FAIL
         b = pcbnew.LoadBoard(str(args.target))
         m = build_target_manifest(args.target, b, args.lib_root, args.process_manifest, snapshot_version=args.snapshot_version)
         m["signature_status"] = "UNSIGNED_DRAFT_REQUIRES_00_MASTER_ED25519_SIGNATURE"
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(json.dumps(m, indent=2, ensure_ascii=False), encoding="utf-8")
+        try:
+            htc.safe_write_auxiliary_file(
+                args.out,
+                json.dumps(m, indent=2, ensure_ascii=False),
+                input_paths=[args.target, args.process_manifest],
+                purpose="freeze_manifest",
+            )
+        except PermissionError as exc:
+            print(json.dumps({"status": "FAIL", "exit_code": EXIT_FAIL, "engine_version": ENGINE_VERSION, "failure_code": "AUX_OUTPUT_WRITE_REJECTED", "detail": str(exc)}, indent=2, ensure_ascii=False))
+            return EXIT_FAIL
         print(json.dumps({
             "status": "PASS",
             "signature_status": "UNSIGNED_DRAFT_REQUIRES_00_MASTER_ED25519_SIGNATURE",
@@ -2193,27 +2240,63 @@ def main(argv: Optional[List[str]] = None) -> int:
         return EXIT_PASS
 
     if args.cmd == "export":
-        patch = export_patch_v3(
-            args.base, args.after, args.out, args.name, args.auth_manifest, args.lib_root, args.process_manifest, args.snapshot_version
+        ok_aux, err_aux, det_aux = htc.validate_auxiliary_output_path(
+            args.out, input_paths=[args.base, args.after, args.auth_manifest, args.process_manifest], purpose="export_patch_v3"
         )
+        if not ok_aux:
+            print(json.dumps({
+                "status": "FAIL",
+                "exit_code": EXIT_FAIL,
+                "engine_version": ENGINE_VERSION,
+                "failure_code": err_aux or "AUX_OUTPUT_REJECTED",
+                "detail": det_aux,
+            }, indent=2, ensure_ascii=False))
+            return EXIT_FAIL
+        try:
+            patch = export_patch_v3(
+                args.base, args.after, args.out, args.name, args.auth_manifest, args.lib_root, args.process_manifest, args.snapshot_version
+            )
+        except PermissionError as exc:
+            print(json.dumps({"status": "FAIL", "exit_code": EXIT_FAIL, "engine_version": ENGINE_VERSION, "failure_code": "AUX_OUTPUT_WRITE_REJECTED", "detail": str(exc)}, indent=2, ensure_ascii=False))
+            return EXIT_FAIL
         print(json.dumps(patch["summary"], indent=2, ensure_ascii=False))
         return EXIT_PASS
 
     if args.cmd == "verify":
+        if args.report:
+            ok_rep, err_rep, det_rep = htc.validate_auxiliary_output_path(
+                args.report, input_paths=[args.base, args.candidate, args.process_manifest], purpose="verify_report"
+            )
+            if not ok_rep:
+                print(json.dumps({"status": "FAIL", "exit_code": EXIT_FAIL, "engine_version": ENGINE_VERSION, "failure_code": err_rep, "detail": det_rep}, indent=2, ensure_ascii=False))
+                return EXIT_FAIL
         rep = verify_candidate_pair_v3(
             args.base, args.candidate, args.lib_root, args.process_manifest, args.process_tier,
             _parse_csv_set(args.locked_nets), _parse_csv_set(args.whitelist_nets),
             args.strict_sipi, args.enforce_process_rules,
         )
         if args.report:
-            args.report.parent.mkdir(parents=True, exist_ok=True)
-            args.report.write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
+            htc.safe_write_auxiliary_file(
+                args.report, json.dumps(rep, indent=2, ensure_ascii=False),
+                input_paths=[args.base, args.candidate, args.process_manifest], purpose="verify_report",
+            )
         print(json.dumps(rep, indent=2, ensure_ascii=False))
         return int(rep["exit_code"])
 
     if not args.dry_run and args.out is None:
         print(json.dumps({"status": "FAIL", "exit_code": EXIT_CLI_ERR, "failure_code": "OUT_REQUIRED_UNLESS_DRY_RUN"}, indent=2))
         return EXIT_CLI_ERR
+
+    if args.report:
+        ok_rep, err_rep, det_rep = htc.validate_auxiliary_output_path(
+            args.report,
+            input_paths=[args.target, args.patch, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.out, args.replay_ledger],
+            isolated_test_mode=args.isolated_test_mode,
+            purpose="apply_report",
+        )
+        if not ok_rep:
+            print(json.dumps({"status": "FAIL", "exit_code": EXIT_FAIL, "engine_version": ENGINE_VERSION, "failure_code": err_rep, "detail": det_rep}, indent=2, ensure_ascii=False))
+            return EXIT_FAIL
 
     rep = apply_patch_v3(
         args.target, args.patch, args.out, _parse_csv_set(args.nets), args.dry_run, args.lib_root,
@@ -2228,8 +2311,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         isolated_test_trust_root=args.isolated_test_trust_root,
     )
     if args.report:
-        args.report.parent.mkdir(parents=True, exist_ok=True)
-        args.report.write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
+        htc.safe_write_auxiliary_file(
+            args.report,
+            json.dumps(rep, indent=2, ensure_ascii=False),
+            input_paths=[args.target, args.patch, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.out, args.replay_ledger],
+            isolated_test_mode=args.isolated_test_mode,
+            purpose="apply_report",
+        )
     print(json.dumps(rep, indent=2, ensure_ascii=False))
     return int(rep["exit_code"])
 

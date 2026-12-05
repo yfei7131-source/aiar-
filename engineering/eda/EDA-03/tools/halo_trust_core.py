@@ -34,18 +34,21 @@ governance for `V311-CLI-02`:
 from __future__ import annotations
 
 import base64
+import contextlib
 import hashlib
 import json
 import os
 import re
+import secrets
 import shutil
 import stat
 import subprocess
+import tempfile
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Sequence, Set, Tuple
 
 try:
     import fcntl
@@ -56,7 +59,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-ENGINE_VERSION = "3.2.0"
+ENGINE_VERSION = "3.2.1"
 
 # Hardcoded, non-overridable OS-protected production trust root (owned by root, mode 0444/0644, non-writable by executor)
 PRODUCTION_TRUST_ROOT_DIR = Path("/etc/zyd-halo/trust_root")
@@ -117,8 +120,46 @@ FORMAL_PROTECTED_SUBDIRS = (
     "firmware",
     "sourcing",
     "01_hardware_kicad",
+    "engineering/master_r5_r6_r3",
+    "engineering/qa",
+    "engineering/fw",
+    "engineering/me",
+    "engineering/scm",
+    "engineering/sw",
     "engineering/eda/EDA-02/baseline_locked",
 )
+
+# Non-EDA engineering subtrees protected across ANY repo/worktree/synthetic mirror
+_NON_EDA_ENGINEERING_PREFIXES = ("master", "qa", "fw", "me", "scm", "sw")
+
+# Extensions and filenames that auxiliary outputs (reports, freeze-manifest, patch export, replay ledgers)
+# are NEVER allowed to overwrite.
+PROTECTED_AUX_EXTENSIONS = {
+    ".kicad_pcb",
+    ".kicad_sch",
+    ".kicad_pro",
+    ".kicad_dru",
+    ".kicad_sym",
+    ".kicad_mod",
+    ".kicad_prl",
+    ".py",
+}
+PROTECTED_AUX_BASENAMES = {
+    "BASELINE_LOCK.json",
+    "SHA256SUMS.txt",
+    "QA_ADMISSION.json",
+    "IC01_R1C_QA_ADMISSION.json",
+    "IC01_R1C_EDA_V320_ADMISSION.json",
+    "fp-lib-table",
+    "sym-lib-table",
+    "master_trust_root.json",
+}
+UNSUPPORTED_TRUST_ROOT_FS_TYPES = {"9p", "drvfs", "vfat", "msdos", "ntfs", "fuseblk", "cifs", "smb3"}
+
+# Module-private unforgeable capability state (Boundary 1 in-process defense-in-depth; V320-API-03)
+_STAGE_CTX_CAPABILITY_SENTINEL = object()
+_VERIFIED_AUTH_PROOFS: Dict[str, Dict[str, Any]] = {}
+_ACTIVE_STAGE_CONTEXTS: Dict[str, "StageTransactionContext"] = {}
 
 
 def is_valid_sha256(val: Any) -> bool:
@@ -175,20 +216,537 @@ def _fsync_dir(d: Path) -> None:
         pass
 
 
-def is_formal_protected_path(target_path: Path) -> bool:
-    """Returns True if `target_path` resides inside any formal protected repository directory."""
+def _file_identity(p: Path) -> Optional[Tuple[int, int]]:
+    """Returns OS inode identity `(st_dev, st_ino)` via lstat (no symlink follow), or None if absent."""
     try:
-        res = target_path.resolve()
+        st = os.lstat(str(p))
+        return (int(st.st_dev), int(st.st_ino))
+    except OSError:
+        return None
+
+
+def _dir_identity_from_fd(fd: int) -> Tuple[int, int]:
+    st = os.fstat(fd)
+    return (int(st.st_dev), int(st.st_ino))
+
+
+def is_hardlinked_file(p: Path) -> bool:
+    """Returns True if `p` exists as a regular file with hardlink count > 1."""
+    try:
+        st = os.lstat(str(p))
+        return stat.S_ISREG(st.st_mode) and int(st.st_nlink) > 1
+    except OSError:
+        return False
+
+
+def has_symlink_component(p: Path, stop_at: Optional[Path] = None) -> Optional[Path]:
+    """
+    Checks `p` and EVERY ancestor component down to `stop_at` (or filesystem root) using lstat
+    WITHOUT following symlinks. Returns the first symlink component encountered, or None.
+    """
+    abs_p = Path(os.path.abspath(str(p)))
+    stop_abs: Optional[Path] = Path(os.path.abspath(str(stop_at))) if stop_at is not None else None
+    cur = abs_p
+    checked: Set[str] = set()
+    while True:
+        s_cur = str(cur)
+        if s_cur in checked:
+            break
+        checked.add(s_cur)
+        if stop_abs is not None and cur == stop_abs:
+            break
+        try:
+            if cur.is_symlink():
+                return cur
+        except OSError:
+            return cur
+        if cur.parent == cur:
+            break
+        cur = cur.parent
+    return None
+
+
+def _is_repo_root_dir(d: Path) -> bool:
+    """Detects a Git repository or Git worktree root (`.git` dir OR file) or ZYD HALO repo root layout."""
+    try:
+        if not d.is_dir():
+            return False
+        if (d / ".git").exists():
+            return True
+        if (d / "contracts" / "BASELINE_LOCK.json").exists():
+            return True
+        if (d / "engineering").is_dir() and ((d / "contracts").is_dir() or (d / "research").is_dir()):
+            return True
+        if (d / "engineering" / "master_r5_r6_r3").is_dir():
+            return True
+    except OSError:
+        return False
+    return False
+
+
+def find_enclosing_worktree_root(target_path: Path) -> Optional[Path]:
+    """
+    Walks BOTH the lexical absolute path AND the symlink-resolved realpath of `target_path`
+    to find any enclosing Git repo, sibling Git worktree, or ZYD HALO project tree root.
+    """
+    candidates: List[Path] = []
+    for raw in (os.path.abspath(str(target_path)), os.path.realpath(str(target_path))):
+        p = Path(raw)
+        if p not in candidates:
+            candidates.append(p)
+    tmp_root = Path(tempfile.gettempdir()).resolve()
+    for start in candidates:
+        cur = start if start.is_dir() else start.parent
+        visited: Set[str] = set()
+        while True:
+            s = str(cur)
+            if s in visited:
+                break
+            visited.add(s)
+            if cur == tmp_root or cur.parent == cur:
+                break
+            if _is_repo_root_dir(cur):
+                return cur
+            cur = cur.parent
+    return None
+
+
+def _parts_match_formal_segment(parts: Tuple[str, ...], abs_path: Path) -> bool:
+    norm = tuple(p.lower() if os.name == "nt" else p for p in parts)
+    for i, seg in enumerate(norm):
+        if seg == "engineering" and i + 1 < len(norm):
+            nxt = norm[i + 1]
+            if any(nxt.startswith(pref) for pref in _NON_EDA_ENGINEERING_PREFIXES):
+                return True
+            if nxt == "eda" and i + 3 < len(norm):
+                if norm[i + 2].lower() == "eda-02" and norm[i + 3].lower() == "baseline_locked":
+                    return True
+        if seg == "contracts":
+            # Protected when inside contracts/ with BASELINE_LOCK or sibling repo layout or direct relative contracts/
+            contracts_dir = Path(*parts[: i + 1])
+            if (
+                (contracts_dir / "BASELINE_LOCK.json").exists()
+                or (contracts_dir.parent / "engineering").is_dir()
+                or (contracts_dir.parent / ".git").exists()
+                or abs_path.name == "BASELINE_LOCK.json"
+                or i == 0
+            ):
+                return True
+        if seg == "research":
+            res_dir = Path(*parts[: i + 1])
+            if (
+                (i + 1 < len(norm) and norm[i + 1].upper().startswith("INT-"))
+                or (res_dir.parent / "engineering").is_dir()
+                or (res_dir.parent / ".git").exists()
+                or i == 0
+            ):
+                return True
+    return False
+
+
+def is_formal_protected_path(target_path: Path) -> bool:
+    """
+    Returns True if `target_path` (either directly, via relative `..`, via symlinks, or inside ANY
+    sibling Git worktree / repository mirror) targets a formal protected hardware, governance,
+    cross-window, or locked-baseline directory (`V320-PATH-01`).
+    """
+    try:
+        lex_abs = Path(os.path.abspath(str(target_path)))
+        real_abs = Path(os.path.realpath(str(target_path)))
     except OSError:
         return True
-    for sub in FORMAL_PROTECTED_SUBDIRS:
-        base = (REPO_ROOT_GUESS / sub).resolve()
-        try:
-            res.relative_to(base)
+
+    # 1. Check relative to REPO_ROOT_GUESS (both lexical and realpath)
+    repo_roots: List[Path] = []
+    if _is_repo_root_dir(REPO_ROOT_GUESS):
+        repo_roots.append(REPO_ROOT_GUESS.resolve())
+    for cand in (lex_abs, real_abs):
+        wt = find_enclosing_worktree_root(cand)
+        if wt is not None:
+            wt_r = wt.resolve()
+            if wt_r not in repo_roots:
+                repo_roots.append(wt_r)
+
+    for root in repo_roots:
+        for cand in (lex_abs, real_abs):
+            for sub in FORMAL_PROTECTED_SUBDIRS:
+                base = (root / sub).resolve()
+                try:
+                    cand.relative_to(base)
+                    return True
+                except ValueError:
+                    pass
+            # Also catch ANY non-EDA engineering/<window> inside any detected repo/worktree
+            eng_dir = (root / "engineering").resolve()
+            try:
+                rel_eng = cand.relative_to(eng_dir)
+                if rel_eng.parts and rel_eng.parts[0].lower() != "eda":
+                    return True
+            except ValueError:
+                pass
+
+    # 2. Check normalized relative/absolute path segments directly (even when invoked from arbitrary CWD)
+    norm_raw = Path(os.path.normpath(str(target_path)))
+    for p_check in (norm_raw, lex_abs, real_abs):
+        if _parts_match_formal_segment(p_check.parts, p_check):
             return True
-        except ValueError:
-            continue
+
     return False
+
+
+def validate_isolated_sandbox_path(target_path: Path) -> Tuple[bool, Optional[str], Dict[str, Any]]:
+    """
+    STRICT ALLOWLIST policy for `--isolated-test-mode`, `StageTransactionContext`, and `eda02_harness`:
+    Permits operations ONLY on paths strictly inside the OS ephemeral tempdir (`tempfile.gettempdir()`),
+    with ZERO symlink components beneath tempdir, ZERO hardlinks (`st_nlink > 1`), ZERO enclosing
+    Git worktrees or repository roots, and NOT matching `is_formal_protected_path()` (`V320-PATH-01`).
+    """
+    tmp_root = Path(tempfile.gettempdir()).resolve()
+    try:
+        lex_abs = Path(os.path.abspath(str(target_path)))
+        real_abs = Path(os.path.realpath(str(target_path)))
+    except OSError as exc:
+        return False, "INVALID_TARGET_PATH", {"path": str(target_path), "error": str(exc)}
+
+    # 1. Explicit formal protected path check first (preserves canonical error code for formal targets)
+    if is_formal_protected_path(target_path):
+        return False, "ISOLATED_TEST_MODE_FORBIDDEN_ON_FORMAL_TARGET", {
+            "protected_target": str(target_path),
+            "resolved": str(real_abs),
+            "detail": "Isolated test mode is strictly prohibited from operating on formal repository or sibling-worktree targets.",
+        }
+
+    # 2. Anti-symlink check on target and every component beneath tempdir
+    sym = has_symlink_component(lex_abs, stop_at=tmp_root)
+    if sym is not None:
+        return False, "SYMLINK_WRITE_TARGET_PROHIBITED", {
+            "target": str(target_path),
+            "symlink_component": str(sym),
+            "resolved": str(real_abs),
+        }
+
+    # 3. Anti-hardlink check
+    if is_hardlinked_file(lex_abs) or is_hardlinked_file(real_abs):
+        return False, "HARDLINK_WRITE_TARGET_PROHIBITED", {
+            "target": str(target_path),
+            "detail": "Hardlinked files (st_nlink > 1) are rejected to prevent aliased writes to protected inodes.",
+        }
+
+    # 4. Reject ANY enclosing Git repo or sibling worktree (even if created inside /tmp!)
+    wt = find_enclosing_worktree_root(lex_abs) or find_enclosing_worktree_root(real_abs)
+    if wt is not None:
+        return False, "ISOLATED_TEST_MODE_INSIDE_GIT_WORKTREE_FORBIDDEN", {
+            "target": str(target_path),
+            "enclosing_worktree": str(wt),
+            "detail": "Isolated test mode cannot target any path inside a Git repository or worktree.",
+        }
+
+    # 5. Strict tempdir ALLOWLIST check
+    try:
+        rel_tmp = real_abs.relative_to(tmp_root)
+        if not rel_tmp.parts:
+            return False, "ISOLATED_TEST_MODE_OUTSIDE_TEMP_SANDBOX", {
+                "target": str(target_path), "tempdir": str(tmp_root)
+            }
+    except ValueError:
+        return False, "ISOLATED_TEST_MODE_OUTSIDE_TEMP_SANDBOX", {
+            "target": str(target_path),
+            "resolved": str(real_abs),
+            "required_sandbox_root": str(tmp_root),
+            "detail": "Isolated test mode strictly allowlists paths inside the OS temporary sandbox outside all repositories.",
+        }
+
+    return True, None, {"sandbox_root": str(tmp_root), "resolved": str(real_abs)}
+
+
+def _expand_protected_inputs(input_paths: Sequence[Optional[Path]]) -> Tuple[Set[str], Set[Tuple[int, int]]]:
+    """Expands input paths and their KiCad sidecars into resolved path strings and OS inode identities."""
+    path_set: Set[str] = set()
+    ino_set: Set[Tuple[int, int]] = set()
+    for p in input_paths:
+        if p is None:
+            continue
+        cands = [p]
+        if p.suffix.lower() in (".kicad_pcb", ".kicad_sch"):
+            for suf in (".kicad_pcb", ".kicad_sch", ".kicad_pro", ".kicad_dru"):
+                cands.append(p.with_suffix(suf))
+        for c in cands:
+            try:
+                path_set.add(os.path.realpath(str(c)))
+                path_set.add(os.path.abspath(str(c)))
+            except OSError:
+                pass
+            fid = _file_identity(c)
+            if fid is not None:
+                ino_set.add(fid)
+    return path_set, ino_set
+
+
+def validate_auxiliary_output_path(
+    dest_path: Path,
+    *,
+    input_paths: Sequence[Optional[Path]] = (),
+    isolated_test_mode: bool = False,
+    purpose: str = "auxiliary_output",
+    is_directory: bool = False,
+) -> Tuple[bool, Optional[str], Dict[str, Any]]:
+    """
+    Centralized guard for ALL auxiliary outputs (`freeze-manifest --out`, `export --out`,
+    `--report`, `--out-dir`, `--workdir`, `--replay-ledger`) closing `V320-PATH-02`.
+    Enforces default-deny against formal protected paths, sibling worktrees, symlinks, hardlinks,
+    protected hardware/governance artifacts, and collisions with read-only input baselines.
+    """
+    try:
+        lex_abs = Path(os.path.abspath(str(dest_path)))
+        real_abs = Path(os.path.realpath(str(dest_path)))
+    except OSError as exc:
+        return False, "INVALID_AUX_OUTPUT_PATH", {"path": str(dest_path), "purpose": purpose, "error": str(exc)}
+
+    tmp_root = Path(tempfile.gettempdir()).resolve()
+    stop_at = tmp_root if str(lex_abs).startswith(str(tmp_root)) else None
+    sym = has_symlink_component(lex_abs, stop_at=stop_at)
+    if sym is not None:
+        return False, "SYMLINK_WRITE_TARGET_PROHIBITED", {
+            "path": str(dest_path), "symlink_component": str(sym), "purpose": purpose
+        }
+
+    if is_formal_protected_path(dest_path):
+        return False, "AUX_OUTPUT_FORMAL_PROTECTED_PATH_FORBIDDEN", {
+            "path": str(dest_path),
+            "resolved": str(real_abs),
+            "purpose": purpose,
+            "detail": "Auxiliary output cannot write to any formal protected repository or governance path.",
+        }
+
+    if not is_directory and (is_hardlinked_file(lex_abs) or is_hardlinked_file(real_abs)):
+        return False, "HARDLINK_WRITE_TARGET_PROHIBITED", {
+            "path": str(dest_path), "purpose": purpose
+        }
+
+    wt = find_enclosing_worktree_root(lex_abs) or find_enclosing_worktree_root(real_abs)
+    if wt is not None:
+        wt_r = wt.resolve()
+        own_root = REPO_ROOT_GUESS.resolve() if _is_repo_root_dir(REPO_ROOT_GUESS) else None
+        if own_root is None or wt_r != own_root:
+            return False, "AUX_OUTPUT_SIBLING_WORKTREE_FORBIDDEN", {
+                "path": str(dest_path), "enclosing_worktree": str(wt_r), "purpose": purpose
+            }
+        # Even inside own worktree, auxiliary outputs may ONLY target engineering/eda/ (never repo root or other dirs)
+        eda_root = (own_root / "engineering" / "eda").resolve()
+        try:
+            real_abs.relative_to(eda_root)
+        except ValueError:
+            return False, "AUX_OUTPUT_OUTSIDE_EDA_WORKTREE_FORBIDDEN", {
+                "path": str(dest_path), "allowed_worktree_subtree": str(eda_root), "purpose": purpose
+            }
+
+    if not is_directory:
+        if lex_abs.name in PROTECTED_AUX_BASENAMES or real_abs.name in PROTECTED_AUX_BASENAMES:
+            return False, "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN", {
+                "path": str(dest_path), "filename": lex_abs.name, "purpose": purpose
+            }
+        if lex_abs.suffix.lower() in PROTECTED_AUX_EXTENSIONS or real_abs.suffix.lower() in PROTECTED_AUX_EXTENSIONS:
+            return False, "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN", {
+                "path": str(dest_path), "extension": lex_abs.suffix, "purpose": purpose
+            }
+
+    in_paths, in_inos = _expand_protected_inputs(input_paths)
+    if str(lex_abs) in in_paths or str(real_abs) in in_paths:
+        return False, "AUX_OUTPUT_OVERWRITES_INPUT_BASELINE_FORBIDDEN", {
+            "path": str(dest_path), "purpose": purpose
+        }
+    dest_ino = _file_identity(lex_abs)
+    if dest_ino is not None and dest_ino in in_inos:
+        return False, "AUX_OUTPUT_OVERWRITES_INPUT_BASELINE_FORBIDDEN", {
+            "path": str(dest_path), "inode_collision": True, "purpose": purpose
+        }
+
+    if isolated_test_mode:
+        ok_iso, err_iso, det_iso = validate_isolated_sandbox_path(dest_path)
+        if not ok_iso:
+            return False, err_iso, {**det_iso, "purpose": purpose}
+
+    return True, None, {"resolved": str(real_abs), "purpose": purpose}
+
+
+def _atomic_write_bytes_no_follow(dest_path: Path, data: bytes) -> None:
+    """
+    Atomically writes `data` to `dest_path` using POSIX `dir_fd` + `O_DIRECTORY | O_NOFOLLOW` +
+    `O_CREAT | O_EXCL | O_NOFOLLOW` + `os.replace(..., src_dir_fd, dst_dir_fd)` to prevent
+    symlink/hardlink/directory-swap TOCTOU races between validation and write.
+    """
+    dest_abs = Path(os.path.abspath(str(dest_path)))
+    parent = dest_abs.parent
+    parent.mkdir(parents=True, exist_ok=True)
+    tmp_name = f".{dest_abs.name}.halo_aux_{os.getpid()}_{uuid.uuid4().hex[:8]}"
+
+    if os.name == "posix":
+        dir_fd = os.open(str(parent), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            pinned_dir = _dir_identity_from_fd(dir_fd)
+            # Re-verify destination inside pinned dir_fd is not symlink or hardlink
+            try:
+                dst_st = os.lstat(dest_abs.name, dir_fd=dir_fd)
+                if stat.S_ISLNK(dst_st.st_mode):
+                    raise PermissionError(f"SYMLINK_WRITE_TARGET_PROHIBITED: {dest_abs}")
+                if stat.S_ISREG(dst_st.st_mode) and int(dst_st.st_nlink) > 1:
+                    raise PermissionError(f"HARDLINK_WRITE_TARGET_PROHIBITED: {dest_abs}")
+            except FileNotFoundError:
+                pass
+            fd = os.open(tmp_name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=dir_fd)
+            try:
+                view = memoryview(data)
+                written = 0
+                while written < len(view):
+                    written += os.write(fd, view[written:])
+                os.fsync(fd)
+            except BaseException:
+                try:
+                    os.close(fd)
+                except OSError:
+                    pass
+                try:
+                    os.unlink(tmp_name, dir_fd=dir_fd)
+                except OSError:
+                    pass
+                raise
+            os.close(fd)
+            # Verify parent directory identity did not change
+            if _dir_identity_from_fd(dir_fd) != pinned_dir:
+                try:
+                    os.unlink(tmp_name, dir_fd=dir_fd)
+                except OSError:
+                    pass
+                raise PermissionError(f"DIRECTORY_REPLACED_RACE_DETECTED: {parent}")
+            os.replace(tmp_name, dest_abs.name, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+            try:
+                os.fsync(dir_fd)
+            except OSError:
+                pass
+        finally:
+            os.close(dir_fd)
+    else:
+        if dest_abs.is_symlink():
+            raise PermissionError(f"SYMLINK_WRITE_TARGET_PROHIBITED: {dest_abs}")
+        if is_hardlinked_file(dest_abs):
+            raise PermissionError(f"HARDLINK_WRITE_TARGET_PROHIBITED: {dest_abs}")
+        tmp_p = parent / tmp_name
+        fd = os.open(str(tmp_p), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o644)
+        try:
+            os.write(fd, data)
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        os.replace(tmp_p, dest_abs)
+
+
+def safe_write_auxiliary_file(
+    dest_path: Path,
+    content: bytes | str,
+    *,
+    input_paths: Sequence[Optional[Path]] = (),
+    isolated_test_mode: bool = False,
+    purpose: str = "auxiliary_output",
+) -> Path:
+    """Validates auxiliary output path (`V320-PATH-02`) before creating dirs, then writes atomically."""
+    ok, err, det = validate_auxiliary_output_path(
+        dest_path, input_paths=input_paths, isolated_test_mode=isolated_test_mode, purpose=purpose, is_directory=False
+    )
+    if not ok:
+        raise PermissionError(f"{err}: {json.dumps(det, ensure_ascii=False)}")
+    raw = content.encode("utf-8") if isinstance(content, str) else content
+    _atomic_write_bytes_no_follow(dest_path, raw)
+    return dest_path
+
+
+def validate_replay_ledger_path(
+    ledger_path: Path,
+    *,
+    input_paths: Sequence[Optional[Path]] = (),
+    isolated_test_mode: bool = False,
+) -> Tuple[bool, Optional[str], Dict[str, Any]]:
+    """Validates replay ledger path against formal overwrite, symlinks, hardlinks, and non-ledger clobber."""
+    ok, err, det = validate_auxiliary_output_path(
+        ledger_path, input_paths=input_paths, isolated_test_mode=isolated_test_mode, purpose="replay_ledger"
+    )
+    if not ok:
+        return False, err, det
+    if ledger_path.exists():
+        try:
+            obj = json.loads(ledger_path.read_text(encoding="utf-8"))
+            if not isinstance(obj, dict) or obj.get("schema") not in ("halo_replay_ledger_v1", "halo_replay_ledger_v2") or not isinstance(obj.get("consumed"), list):
+                return False, "REPLAY_LEDGER_NON_LEDGER_FILE_OVERWRITE_FORBIDDEN", {
+                    "path": str(ledger_path),
+                    "detail": "Refusing to overwrite an existing file that is not a valid halo_replay_ledger JSON.",
+                }
+        except Exception:
+            return False, "REPLAY_LEDGER_NON_LEDGER_FILE_OVERWRITE_FORBIDDEN", {
+                "path": str(ledger_path),
+                "detail": "Refusing to overwrite an existing non-JSON file as a replay ledger.",
+            }
+    return True, None, det
+
+
+def validate_governed_write_target(
+    target_path: Path,
+    *,
+    isolated_test_mode: bool,
+    role: str = "target",
+    control_inputs: Sequence[Optional[Path]] = (),
+) -> Tuple[bool, Optional[str], Dict[str, Any]]:
+    """Validates a governed hardware target/output path (symlinks, hardlinks, control-input collision, sandbox)."""
+    try:
+        lex_abs = Path(os.path.abspath(str(target_path)))
+        real_abs = Path(os.path.realpath(str(target_path)))
+    except OSError as exc:
+        return False, "INVALID_TARGET_PATH", {"path": str(target_path), "role": role, "error": str(exc)}
+
+    if isolated_test_mode:
+        ok_iso, err_iso, det_iso = validate_isolated_sandbox_path(target_path)
+        if not ok_iso:
+            return False, err_iso, {**det_iso, "role": role}
+    else:
+        tmp_root = Path(tempfile.gettempdir()).resolve()
+        stop_at = tmp_root if str(lex_abs).startswith(str(tmp_root)) else None
+        sym = has_symlink_component(lex_abs, stop_at=stop_at)
+        if sym is not None:
+            return False, "SYMLINK_WRITE_TARGET_PROHIBITED", {
+                "path": str(target_path), "symlink_component": str(sym), "role": role
+            }
+        if is_hardlinked_file(lex_abs) or is_hardlinked_file(real_abs):
+            return False, "HARDLINK_WRITE_TARGET_PROHIBITED", {"path": str(target_path), "role": role}
+
+    # Ensure output PCB/SCH never collides with control manifests/patches/ledgers
+    c_paths, c_inos = _expand_protected_inputs(control_inputs)
+    if str(lex_abs) in c_paths or str(real_abs) in c_paths:
+        return False, "OUTPUT_COLLIDES_WITH_CONTROL_INPUT", {"path": str(target_path), "role": role}
+    t_ino = _file_identity(lex_abs)
+    if t_ino is not None and t_ino in c_inos:
+        return False, "OUTPUT_COLLIDES_WITH_CONTROL_INPUT", {"path": str(target_path), "role": role, "inode_collision": True}
+
+    return True, None, {"resolved": str(real_abs), "role": role}
+
+
+def _detect_linux_mount_fstype(path: Path) -> Optional[str]:
+    """Reads `/proc/mounts` on Linux to detect filesystem type for `path` (e.g. ext4 vs 9p/drvfs)."""
+    mounts = Path("/proc/mounts")
+    if os.name != "posix" or not mounts.exists():
+        return None
+    rp = os.path.realpath(str(path))
+    best_mp = ""
+    best_fs: Optional[str] = None
+    try:
+        for ln in mounts.read_text(encoding="utf-8", errors="replace").splitlines():
+            parts = ln.split()
+            if len(parts) < 3:
+                continue
+            mp, fstype = parts[1], parts[2].lower()
+            if (rp == mp or rp.startswith(mp.rstrip("/") + "/") or mp == "/") and len(mp) >= len(best_mp):
+                best_mp = mp
+                best_fs = fstype
+    except OSError:
+        return None
+    return best_fs
 
 
 @dataclass(frozen=True)
@@ -281,8 +839,18 @@ def load_pinned_trust_root(
             return None, "PRODUCTION_TRUST_ROOT_PATH_ESCAPE", EXIT_BLOCKED, {"path": str(root_path)}
 
         if os.name == "posix":
-            st = root_path.stat()
-            parent_st = root_path.parent.stat()
+            st = root_path.lstat()
+            parent_st = root_path.parent.lstat()
+            if stat.S_ISREG(st.st_mode) and int(st.st_nlink) > 1:
+                return None, "PRODUCTION_TRUST_ROOT_HARDLINK_FORBIDDEN", EXIT_BLOCKED, {
+                    "path": str(root_path), "nlink": int(st.st_nlink)
+                }
+            fstype = _detect_linux_mount_fstype(root_path)
+            if fstype in UNSUPPORTED_TRUST_ROOT_FS_TYPES or str(res_p).startswith("/mnt/"):
+                return None, "PRODUCTION_TRUST_ROOT_UNSUPPORTED_FS", EXIT_BLOCKED, {
+                    "path": str(root_path), "fstype": fstype,
+                    "detail": "Production trust root must reside on native POSIX filesystem, not DrvFs/9p/NTFS.",
+                }
             # Must be owned by root (uid 0) and non-writable by group/others; executor process must not hold write access unless root
             if st.st_uid != 0 or parent_st.st_uid != 0:
                 return None, "PRODUCTION_TRUST_ROOT_NOT_ADMIN_OWNED", EXIT_BLOCKED, {
@@ -302,11 +870,11 @@ def load_pinned_trust_root(
         if not isolated_test_trust_root.exists():
             return None, "ISOLATED_TEST_TRUST_ROOT_NOT_FOUND", EXIT_FAIL, {"path": str(isolated_test_trust_root)}
         for tp in target_paths_to_guard:
-            if tp is not None and is_formal_protected_path(tp):
-                return None, "ISOLATED_TEST_MODE_FORBIDDEN_ON_FORMAL_TARGET", EXIT_FAIL, {
-                    "protected_target": str(tp),
-                    "detail": "Isolated test trust roots are strictly prohibited from operating on formal repository targets.",
-                }
+            if tp is None:
+                continue
+            ok_sb, err_sb, det_sb = validate_isolated_sandbox_path(tp)
+            if not ok_sb:
+                return None, err_sb or "ISOLATED_TEST_MODE_FORBIDDEN_ON_FORMAL_TARGET", EXIT_FAIL, det_sb
         root_path = isolated_test_trust_root
 
     try:
@@ -679,12 +1247,31 @@ def verify_signed_authorization_bundle(
     if missing_ops:
         return False, "AUTH_OPERATION_OUT_OF_SCOPE", {"missing_operations": missing_ops, "allowed_operations": sorted(allowed_ops_set)}
 
-    # 8. Replay protection check
-    ledger = ReplayLedger(replay_ledger_path or DEFAULT_PRODUCTION_REPLAY_LEDGER)
+    # 8. Replay protection & replay-ledger path boundary validation (V320-PATH-02)
+    eff_ledger_path = replay_ledger_path or DEFAULT_PRODUCTION_REPLAY_LEDGER
+    ok_lp, err_lp, det_lp = validate_replay_ledger_path(
+        eff_ledger_path,
+        input_paths=[auth_manifest_path, trusted_baseline_path, target_manifest_path],
+        isolated_test_mode=not trust_root.is_production,
+    )
+    if not ok_lp:
+        return False, err_lp or "REPLAY_LEDGER_PATH_INVALID", det_lp
+
+    ledger = ReplayLedger(eff_ledger_path, isolated_test_mode=not trust_root.is_production)
     if ledger.is_replayed(approval_id, nonce, auth_sha):
         return False, "AUTH_REPLAY_DETECTED", {
             "approval_id": approval_id, "nonce": nonce, "auth_manifest_sha256": auth_sha, "replay_ledger": str(ledger.path)
         }
+
+    # Mint in-process capability proof token for open_verified_stage_context() (V320-API-03)
+    proof_token = f"{uuid.uuid4().hex}{secrets.token_hex(16)}"
+    _VERIFIED_AUTH_PROOFS[proof_token] = {
+        "approval_id": approval_id,
+        "nonce": nonce,
+        "allowed_operations": sorted(allowed_ops_set),
+        "trust_root_sha256": trust_root.trust_root_sha256,
+        "is_production": trust_root.is_production,
+    }
 
     return True, None, {
         "auth_obj": auth,
@@ -700,14 +1287,16 @@ def verify_signed_authorization_bundle(
         "auth_signature_meta": au_sig_meta,
         "trusted_baseline_signature_meta": tb_sig_meta,
         "replay_ledger_path": str(ledger.path),
+        "_internal_auth_proof_token": proof_token,
     }
 
 
 class ReplayLedger:
-    """Lock-protected persistent anti-replay nonce ledger."""
+    """Lock-protected persistent anti-replay nonce ledger with path & overwrite boundary enforcement."""
 
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, *, isolated_test_mode: bool = False) -> None:
         self.path = path
+        self.isolated_test_mode = isolated_test_mode
 
     def _read_entries(self) -> List[Dict[str, Any]]:
         if not self.path.exists():
@@ -739,8 +1328,15 @@ class ReplayLedger:
         target_sha256: str,
         transaction_id: str,
     ) -> None:
+        ok_lp, err_lp, det_lp = validate_replay_ledger_path(
+            self.path, isolated_test_mode=self.isolated_test_mode
+        )
+        if not ok_lp:
+            raise PermissionError(f"{err_lp}: {json.dumps(det_lp, ensure_ascii=False)}")
         self.path.parent.mkdir(parents=True, exist_ok=True)
         lock_path = self.path.with_suffix(self.path.suffix + ".lock")
+        if lock_path.is_symlink():
+            raise PermissionError(f"SYMLINK_WRITE_TARGET_PROHIBITED: {lock_path}")
         with lock_path.open("a+b") as lf:
             if fcntl is not None:
                 fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
@@ -762,11 +1358,7 @@ class ReplayLedger:
                     "consumed_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 })
                 payload = json.dumps({"schema": "halo_replay_ledger_v2", "consumed": entries}, indent=2).encode("utf-8")
-                tmp = self.path.parent / f".{self.path.name}.tmp_{os.getpid()}_{uuid.uuid4().hex[:8]}"
-                tmp.write_bytes(payload)
-                _fsync_file(tmp)
-                os.replace(tmp, self.path)
-                _fsync_dir(self.path.parent)
+                _atomic_write_bytes_no_follow(self.path, payload)
             finally:
                 if fcntl is not None:
                     fcntl.flock(lf.fileno(), fcntl.LOCK_UN)
@@ -781,42 +1373,97 @@ class _TxFileItem:
     new_sha256: str
     stage_path: Path
     backup_path: Optional[Path]
+    pinned_parent_identity: Optional[Tuple[int, int]]
 
 
 class AtomicMultiFileTransaction:
     """
-    Write-Ahead Journaled Multi-File Atomic Transaction Manager.
-    Ensures ALL participating files either commit cleanly together with post-commit SHA-256 verification
-    OR roll back completely to their exact pre-commit bytes (verified by actual on-disk SHA-256).
-    Also supports post-crash recovery from persisted `.halo_tx_journal_*.json` files.
+    Write-Ahead Journaled Multi-File Atomic Transaction Manager (`v3.2.1`).
+    Enforces authorized scope (`allowed_root`), read-only baseline exclusion, anti-symlink/hardlink,
+    and POSIX `dir_fd` + `O_NOFOLLOW` + parent inode pinning across commit, rollback, and recovery.
     """
 
-    def __init__(self, journal_dir: Path, tx_id: Optional[str] = None) -> None:
+    def __init__(
+        self,
+        journal_dir: Path,
+        tx_id: Optional[str] = None,
+        *,
+        allowed_root: Optional[Path] = None,
+        isolated_test_mode: bool = False,
+        readonly_baseline_paths: Sequence[Optional[Path]] = (),
+    ) -> None:
         self.tx_id = tx_id or f"tx_{uuid.uuid4().hex[:12]}"
-        self.journal_dir = journal_dir.resolve()
+        self.isolated_test_mode = isolated_test_mode
+        if isolated_test_mode:
+            ok_jd, err_jd, det_jd = validate_isolated_sandbox_path(journal_dir)
+            if not ok_jd:
+                raise PermissionError(f"{err_jd}: {json.dumps(det_jd, ensure_ascii=False)}")
+        else:
+            sym = has_symlink_component(journal_dir, stop_at=Path(tempfile.gettempdir()).resolve() if str(os.path.abspath(str(journal_dir))).startswith(str(Path(tempfile.gettempdir()).resolve())) else None)
+            if sym is not None:
+                raise PermissionError(f"SYMLINK_WRITE_TARGET_PROHIBITED: {sym}")
+
+        self.journal_dir = Path(os.path.abspath(str(journal_dir)))
         self.journal_dir.mkdir(parents=True, exist_ok=True)
+        self.journal_dir = self.journal_dir.resolve()
+        self.allowed_root = (allowed_root or self.journal_dir).resolve()
+        self._ro_paths, self._ro_inos = _expand_protected_inputs(readonly_baseline_paths)
         self.journal_path = self.journal_dir / f".halo_tx_journal_{self.tx_id}.json"
         self._items: List[_TxFileItem] = []
 
     def add_file_bytes(self, dest: Path, data: bytes) -> None:
-        dest_r = dest.resolve()
+        dest_abs = Path(os.path.abspath(str(dest)))
+        # 1. Anti-symlink & anti-hardlink check BEFORE resolving
+        tmp_root = Path(tempfile.gettempdir()).resolve()
+        stop_at = tmp_root if str(dest_abs).startswith(str(tmp_root)) else None
+        sym = has_symlink_component(dest_abs, stop_at=stop_at)
+        if sym is not None:
+            raise PermissionError(f"SYMLINK_WRITE_TARGET_PROHIBITED: {sym}")
+        if is_hardlinked_file(dest_abs):
+            raise PermissionError(f"HARDLINK_WRITE_TARGET_PROHIBITED: {dest_abs}")
+
+        # 2. Scope check: destination MUST reside strictly inside allowed_root
+        dest_r = Path(os.path.realpath(str(dest_abs)))
+        try:
+            dest_r.relative_to(self.allowed_root)
+        except ValueError as exc:
+            raise PermissionError(
+                f"TX_DEST_OUTSIDE_AUTHORIZED_SCOPE: {dest_r} is outside allowed_root {self.allowed_root}"
+            ) from exc
+
+        # 3. Isolated sandbox allowlist check if isolated_test_mode
+        if self.isolated_test_mode:
+            ok_sb, err_sb, det_sb = validate_isolated_sandbox_path(dest_abs)
+            if not ok_sb:
+                raise PermissionError(f"{err_sb}: {json.dumps(det_sb, ensure_ascii=False)}")
+
+        # 4. Read-only baseline collision guard (path + OS inode)
+        if str(dest_abs) in self._ro_paths or str(dest_r) in self._ro_paths:
+            raise PermissionError(f"TX_DEST_OVERWRITES_READONLY_BASELINE: {dest_r}")
+        d_ino = _file_identity(dest_abs)
+        if d_ino is not None and d_ino in self._ro_inos:
+            raise PermissionError(f"TX_DEST_OVERWRITES_READONLY_BASELINE_INODE: {dest_r}")
+
         dest_r.parent.mkdir(parents=True, exist_ok=True)
+        pinned_parent = _file_identity(dest_r.parent)
         pre_existed = dest_r.exists()
         pre_sha = sha256_file(dest_r) if pre_existed else None
         new_sha = sha256_bytes(data)
         idx = len(self._items)
         stage_p = dest_r.parent / f".{dest_r.name}.halo_stage_{self.tx_id}_{idx}"
         bak_p = (dest_r.parent / f".{dest_r.name}.halo_bak_{self.tx_id}_{idx}") if pre_existed else None
-        self._items.append(_TxFileItem(dest_r, data, pre_existed, pre_sha, new_sha, stage_p, bak_p))
+        self._items.append(_TxFileItem(dest_r, data, pre_existed, pre_sha, new_sha, stage_p, bak_p, pinned_parent))
 
     def add_file_from_path(self, dest: Path, src: Path) -> None:
         self.add_file_bytes(dest, src.read_bytes())
 
     def _write_journal(self, state: str, error: Optional[str] = None) -> None:
         doc = {
-            "schema": "halo_multifile_tx_journal_v1",
+            "schema": "halo_multifile_tx_journal_v2",
             "tx_id": self.tx_id,
             "state": state,
+            "allowed_root": str(self.allowed_root),
+            "isolated_test_mode": self.isolated_test_mode,
             "updated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "error": error,
             "files": [
@@ -831,15 +1478,41 @@ class AtomicMultiFileTransaction:
                 for it in self._items
             ],
         }
-        tmp = self.journal_path.with_suffix(".json.tmp")
-        tmp.write_bytes(json.dumps(doc, indent=2).encode("utf-8"))
-        _fsync_file(tmp)
-        os.replace(tmp, self.journal_path)
-        _fsync_dir(self.journal_dir)
+        _atomic_write_bytes_no_follow(self.journal_path, json.dumps(doc, indent=2).encode("utf-8"))
+
+    @staticmethod
+    def _safe_replace_in_pinned_dir(src_p: Path, dst_p: Path, pinned_parent: Optional[Tuple[int, int]]) -> None:
+        if os.name == "posix":
+            dir_fd = os.open(str(dst_p.parent), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                cur_id = _dir_identity_from_fd(dir_fd)
+                if pinned_parent is not None and cur_id != pinned_parent:
+                    raise PermissionError(f"DIRECTORY_REPLACED_RACE_DETECTED: {dst_p.parent}")
+                try:
+                    dst_st = os.lstat(dst_p.name, dir_fd=dir_fd)
+                    if stat.S_ISLNK(dst_st.st_mode):
+                        raise PermissionError(f"SYMLINK_WRITE_TARGET_PROHIBITED: {dst_p}")
+                    if stat.S_ISREG(dst_st.st_mode) and int(dst_st.st_nlink) > 1:
+                        raise PermissionError(f"HARDLINK_WRITE_TARGET_PROHIBITED: {dst_p}")
+                except FileNotFoundError:
+                    pass
+                os.replace(src_p.name, dst_p.name, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+                try:
+                    os.fsync(dir_fd)
+                except OSError:
+                    pass
+            finally:
+                os.close(dir_fd)
+        else:
+            if dst_p.is_symlink():
+                raise PermissionError(f"SYMLINK_WRITE_TARGET_PROHIBITED: {dst_p}")
+            if is_hardlinked_file(dst_p):
+                raise PermissionError(f"HARDLINK_WRITE_TARGET_PROHIBITED: {dst_p}")
+            os.replace(src_p, dst_p)
 
     def commit(self, fail_after_index: Optional[int] = None, keep_journal_on_simulated_crash: bool = False) -> Dict[str, Any]:
         """
-        Executes two-phase journaled commit.
+        Executes two-phase journaled commit with `dir_fd`/`O_NOFOLLOW` race defense.
         - `fail_after_index`: optional deterministic fault-injection hook for interruption tests
           (raises InterruptedError right after committing file #`fail_after_index`).
         - `keep_journal_on_simulated_crash`: if True with `fail_after_index`, leaves journal in `COMMITTING`
@@ -848,21 +1521,36 @@ class AtomicMultiFileTransaction:
         if not self._items:
             return {"tx_id": self.tx_id, "state": "NOOP", "files": {}}
 
-        # Phase 1: Stage & backup with fsync
-        for it in self._items:
-            it.stage_path.write_bytes(it.source_bytes)
-            _fsync_file(it.stage_path)
-            if it.pre_existed and it.backup_path is not None:
-                shutil.copy2(it.dest, it.backup_path)
-                _fsync_file(it.backup_path)
+        # Phase 1: Verify pinned parent identities BEFORE staging, then stage & backup with fsync/no-follow
+        try:
+            for it in self._items:
+                cur_parent_id = _file_identity(it.dest.parent)
+                if it.pinned_parent_identity is not None and cur_parent_id != it.pinned_parent_identity:
+                    raise PermissionError(f"DIRECTORY_REPLACED_RACE_DETECTED: {it.dest.parent}")
+                _atomic_write_bytes_no_follow(it.stage_path, it.source_bytes)
+                if it.pre_existed and it.backup_path is not None:
+                    if it.dest.is_symlink():
+                        raise PermissionError(f"SYMLINK_WRITE_TARGET_PROHIBITED: {it.dest}")
+                    _atomic_write_bytes_no_follow(it.backup_path, it.dest.read_bytes())
+        except BaseException as exc:
+            for it in self._items:
+                it.stage_path.unlink(missing_ok=True)
+                if it.backup_path:
+                    it.backup_path.unlink(missing_ok=True)
+            return {
+                "tx_id": self.tx_id,
+                "state": "ABORTED_BEFORE_COMMIT",
+                "committed": False,
+                "rolled_back": True,
+                "error": f"{type(exc).__name__}: {exc}",
+            }
         self._write_journal("PREPARED")
 
         # Phase 2: Commit with automatic rollback on ANY failure
         self._write_journal("COMMITTING")
         try:
             for idx, it in enumerate(self._items):
-                os.replace(it.stage_path, it.dest)
-                _fsync_dir(it.dest.parent)
+                self._safe_replace_in_pinned_dir(it.stage_path, it.dest, it.pinned_parent_identity)
                 if fail_after_index is not None and idx == fail_after_index:
                     raise InterruptedError(f"SIMULATED_MID_COMMIT_INTERRUPT_AFTER_FILE_{idx}")
             # Verify actual on-disk SHA-256 of EVERY committed file
@@ -905,8 +1593,7 @@ class AtomicMultiFileTransaction:
         all_ok = True
         for it in reversed(self._items):
             if it.pre_existed and it.backup_path is not None and it.backup_path.exists():
-                os.replace(it.backup_path, it.dest)
-                _fsync_dir(it.dest.parent)
+                self._safe_replace_in_pinned_dir(it.backup_path, it.dest, it.pinned_parent_identity)
             elif not it.pre_existed and it.dest.exists():
                 it.dest.unlink(missing_ok=True)
                 _fsync_dir(it.dest.parent)
@@ -928,27 +1615,85 @@ class AtomicMultiFileTransaction:
         return {"all_restored_exact_sha256": all_ok, "files": verifications}
 
 
-def recover_incomplete_transactions(journal_dir: Path) -> List[Dict[str, Any]]:
+def recover_incomplete_transactions(
+    journal_dir: Path,
+    *,
+    allowed_root: Optional[Path] = None,
+    isolated_test_mode: bool = False,
+) -> List[Dict[str, Any]]:
     """
-    Deterministic crash-recovery routine: scans `journal_dir` for any unfinalized `.halo_tx_journal_*.json`
-    in `PREPARED` or `COMMITTING` state and restores every file to its exact pre-commit SHA-256.
+    Deterministic crash-recovery routine (`v3.2.1`): scans `journal_dir` for any unfinalized
+    `.halo_tx_journal_*.json` in `PREPARED` or `COMMITTING` state and restores every file to its
+    exact pre-commit SHA-256 — strictly enforcing `allowed_root` scope containment, anti-symlink/hardlink,
+    and backup SHA-256 integrity so a crafted journal can NEVER overwrite files outside scope.
     """
+    scope_root = (allowed_root or journal_dir).resolve()
     recovered: List[Dict[str, Any]] = []
     for jp in sorted(journal_dir.glob(".halo_tx_journal_*.json")):
+        if jp.is_symlink() or is_hardlinked_file(jp):
+            recovered.append({
+                "tx_id": jp.name, "previous_state": "REJECTED",
+                "all_restored_exact_sha256": False,
+                "recovery_rejected_code": "SYMLINK_OR_HARDLINK_JOURNAL_REJECTED", "files": [],
+            })
+            continue
         doc = json.loads(jp.read_text(encoding="utf-8"))
         if doc.get("state") not in ("PREPARED", "COMMITTING"):
             continue
         files_rep = []
         all_ok = True
+        rejected_code: Optional[str] = None
         for f in reversed(doc.get("files", [])):
             dest = Path(f["dest"])
             stage_p = Path(f["stage_path"])
             bak_p = Path(f["backup_path"]) if f.get("backup_path") else None
             pre_existed = bool(f.get("pre_existed"))
             pre_sha = f.get("pre_sha256")
+
+            # Enforce strict scope containment & anti-symlink/hardlink on EVERY journal path
+            scope_violation: Optional[str] = None
+            for label, cand in (("dest", dest), ("stage_path", stage_p), ("backup_path", bak_p)):
+                if cand is None:
+                    continue
+                tmp_root = Path(tempfile.gettempdir()).resolve()
+                stop_at = tmp_root if str(os.path.abspath(str(cand))).startswith(str(tmp_root)) else None
+                if has_symlink_component(cand, stop_at=stop_at) is not None:
+                    scope_violation = f"RECOVERY_SYMLINK_FORBIDDEN:{label}"
+                    break
+                if is_hardlinked_file(cand):
+                    scope_violation = f"RECOVERY_HARDLINK_FORBIDDEN:{label}"
+                    break
+                try:
+                    Path(os.path.realpath(str(cand))).relative_to(scope_root)
+                except ValueError:
+                    scope_violation = f"RECOVERY_SCOPE_ESCAPE_REJECTED:{label}"
+                    break
+                if isolated_test_mode:
+                    ok_sb, err_sb, _ = validate_isolated_sandbox_path(cand)
+                    if not ok_sb:
+                        scope_violation = f"RECOVERY_SANDBOX_VIOLATION:{err_sb}"
+                        break
+            if scope_violation is not None:
+                all_ok = False
+                rejected_code = scope_violation
+                files_rep.append({
+                    "dest": str(dest), "pre_sha256": pre_sha, "exact_match": False,
+                    "rejected_code": scope_violation,
+                })
+                continue
+
+            # Verify backup SHA-256 matches pre_sha256 BEFORE restoring (prevents tampered-backup overwrite)
             if pre_existed and bak_p and bak_p.exists():
-                os.replace(bak_p, dest)
-                _fsync_dir(dest.parent)
+                bak_sha = sha256_file(bak_p)
+                if pre_sha is not None and bak_sha != pre_sha:
+                    all_ok = False
+                    rejected_code = "RECOVERY_BACKUP_SHA_MISMATCH"
+                    files_rep.append({
+                        "dest": str(dest), "pre_sha256": pre_sha, "backup_sha256": bak_sha,
+                        "exact_match": False, "rejected_code": "RECOVERY_BACKUP_SHA_MISMATCH",
+                    })
+                    continue
+                AtomicMultiFileTransaction._safe_replace_in_pinned_dir(bak_p, dest, None)
             elif not pre_existed and dest.exists():
                 dest.unlink(missing_ok=True)
                 _fsync_dir(dest.parent)
@@ -966,33 +1711,134 @@ def recover_incomplete_transactions(journal_dir: Path) -> List[Dict[str, Any]]:
             })
         if all_ok:
             jp.unlink(missing_ok=True)
-        recovered.append({
+        rec_entry: Dict[str, Any] = {
             "tx_id": doc.get("tx_id"),
             "previous_state": doc.get("state"),
             "all_restored_exact_sha256": all_ok,
             "files": files_rep,
-        })
+        }
+        if rejected_code:
+            rec_entry["recovery_rejected_code"] = rejected_code
+        recovered.append(rec_entry)
     return recovered
 
 
 class StageTransactionContext:
     """
-    In-process capability token minted ONLY after `v3.2.0` trust verification succeeds,
-    allowing low-level routing helpers (`router_6l_hdi.py`) to write ONLY inside an isolated staging directory.
+    Scoped in-process capability token (`V320-API-03`) minted ONLY by `open_verified_stage_context()`
+    after Ed25519 trust verification succeeds AND `stage_dir` passes `validate_isolated_sandbox_path()`.
+
+    Direct public instantiation is prohibited (`PermissionError`).
+    Governance note: In-process capability tokens enforce Boundary 1 API integrity; they do NOT
+    replace Boundary 2 OS-level UID/container isolation against arbitrary code execution in the same UID.
     """
 
-    def __init__(self, stage_dir: Path, approval_id: str, operation: str) -> None:
+    def __init__(
+        self,
+        stage_dir: Path,
+        approval_id: str,
+        operation: str,
+        *,
+        _cap_key: Any = None,
+        _ctx_id: Optional[str] = None,
+        _pinned_dir_identity: Optional[Tuple[int, int]] = None,
+    ) -> None:
+        if _cap_key is not _STAGE_CTX_CAPABILITY_SENTINEL or not _ctx_id:
+            raise PermissionError(
+                "DIRECT_STAGE_CONTEXT_INSTANTIATION_PROHIBITED: "
+                "StageTransactionContext may only be obtained via halo_trust_core.open_verified_stage_context() "
+                "using verified Ed25519 authorization."
+            )
         self._stage_dir = stage_dir.resolve()
         self.approval_id = approval_id
         self.operation = operation
+        self._ctx_id = _ctx_id
+        self._pinned_dir_identity = _pinned_dir_identity
+        self._revoked = False
 
     def assert_path_in_stage(self, target: Path) -> None:
-        res = target.resolve()
+        verify_active_stage_context(self, target)
+
+
+@contextlib.contextmanager
+def open_verified_stage_context(
+    stage_dir: Path,
+    auth_info: Optional[Dict[str, Any]],
+    operation: str,
+) -> Iterator[StageTransactionContext]:
+    """
+    Issues a time-bounded, revocable `StageTransactionContext` strictly inside an ephemeral
+    non-git tempdir sandbox, bound to a live `_internal_auth_proof_token` from
+    `verify_signed_authorization_bundle()` (`V320-API-03`).
+    """
+    if not isinstance(auth_info, dict):
+        raise PermissionError("MISSING_VERIFIED_AUTH_INFO_FOR_STAGE_CONTEXT")
+    token = auth_info.get("_internal_auth_proof_token")
+    if not isinstance(token, str) or token not in _VERIFIED_AUTH_PROOFS:
+        raise PermissionError("INVALID_OR_FORGED_AUTH_PROOF_TOKEN_FOR_STAGE_CONTEXT")
+    proof = _VERIFIED_AUTH_PROOFS[token]
+    if proof.get("approval_id") != auth_info.get("approval_id"):
+        raise PermissionError("AUTH_PROOF_APPROVAL_ID_MISMATCH")
+    if operation not in proof.get("allowed_operations", []):
+        raise PermissionError(f"STAGE_OPERATION_NOT_AUTHORIZED: {operation}")
+
+    ok_sb, err_sb, det_sb = validate_isolated_sandbox_path(stage_dir)
+    if not ok_sb:
+        raise PermissionError(f"{err_sb}: {json.dumps(det_sb, ensure_ascii=False)}")
+
+    stage_abs = Path(os.path.abspath(str(stage_dir)))
+    stage_abs.mkdir(parents=True, exist_ok=True)
+    pinned_id = _file_identity(stage_abs)
+    ctx_id = f"stg_{uuid.uuid4().hex}{secrets.token_hex(8)}"
+    ctx = StageTransactionContext(
+        stage_abs,
+        str(proof["approval_id"]),
+        operation,
+        _cap_key=_STAGE_CTX_CAPABILITY_SENTINEL,
+        _ctx_id=ctx_id,
+        _pinned_dir_identity=pinned_id,
+    )
+    _ACTIVE_STAGE_CONTEXTS[ctx_id] = ctx
+    try:
+        yield ctx
+    finally:
+        ctx._revoked = True
+        _ACTIVE_STAGE_CONTEXTS.pop(ctx_id, None)
+
+
+def verify_active_stage_context(stage_tx_ctx: Any, *paths_to_check: Optional[Path]) -> None:
+    """
+    Verifies that `stage_tx_ctx` is a live, unrevoked, registry-backed `StageTransactionContext`,
+    that its staging directory inode has NOT been swapped, and that EVERY path in `paths_to_check`
+    resides strictly inside `stage_tx_ctx._stage_dir` with zero symlinks or hardlinks.
+    """
+    if not isinstance(stage_tx_ctx, StageTransactionContext):
+        raise PermissionError("DIRECT_UNAUTHENTICATED_PCB_WRITE_PROHIBITED: Missing verified StageTransactionContext.")
+    if stage_tx_ctx._revoked or _ACTIVE_STAGE_CONTEXTS.get(stage_tx_ctx._ctx_id) is not stage_tx_ctx:
+        raise PermissionError("STAGE_CONTEXT_REVOKED_OR_UNREGISTERED: StageTransactionContext is not active.")
+    cur_id = _file_identity(stage_tx_ctx._stage_dir)
+    if stage_tx_ctx._pinned_dir_identity is not None and cur_id != stage_tx_ctx._pinned_dir_identity:
+        raise PermissionError(f"STAGE_DIRECTORY_REPLACED_RACE_DETECTED: {stage_tx_ctx._stage_dir}")
+
+    tmp_root = Path(tempfile.gettempdir()).resolve()
+    for p in paths_to_check:
+        if p is None:
+            continue
+        p_abs = Path(os.path.abspath(str(p)))
+        sym = has_symlink_component(p_abs, stop_at=tmp_root)
+        if sym is not None:
+            raise PermissionError(f"SYMLINK_WRITE_TARGET_PROHIBITED: {sym}")
+        if is_hardlinked_file(p_abs):
+            raise PermissionError(f"HARDLINK_WRITE_TARGET_PROHIBITED: {p_abs}")
+        ok_sb, err_sb, det_sb = validate_isolated_sandbox_path(p_abs)
+        if not ok_sb:
+            raise PermissionError(f"{err_sb}: {json.dumps(det_sb, ensure_ascii=False)}")
+        res = Path(os.path.realpath(str(p_abs)))
         try:
-            res.relative_to(self._stage_dir)
+            res.relative_to(stage_tx_ctx._stage_dir)
         except ValueError as exc:
             raise PermissionError(
-                f"DIRECT_UNAUTHENTICATED_PCB_WRITE_PROHIBITED: {res} is outside verified isolated stage {self._stage_dir}"
+                f"DIRECT_UNAUTHENTICATED_PCB_WRITE_PROHIBITED: {res} is outside verified isolated stage {stage_tx_ctx._stage_dir}"
             ) from exc
 
 

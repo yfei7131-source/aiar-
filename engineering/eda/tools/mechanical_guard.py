@@ -603,12 +603,25 @@ def main() -> int:
     ap.add_argument("--out", type=Path, default=None, help="Write JSON report to path")
     args = ap.parse_args()
 
+    if args.out:
+        import sys as _sys
+        _v3_dir = Path(__file__).resolve().parents[1] / "EDA-03" / "tools"
+        if str(_v3_dir) not in _sys.path:
+            _sys.path.insert(0, str(_v3_dir))
+        import halo_trust_core as _htc
+        ok_a, err_a, det_a = _htc.validate_auxiliary_output_path(
+            args.out, input_paths=[args.pcb, args.mech_spec], purpose="mechanical_guard_report"
+        )
+        if not ok_a:
+            print(json.dumps({"status": "FAIL", "exit_code": 1, "failure_code": err_a, "detail": det_a}, indent=2, ensure_ascii=False))
+            return 1
     reg = tuple(float(v) for v in args.region.split(",")) if args.region else None
     rep = check_board_mechanical(args.pcb, args.mech_spec, reg)
     text = json.dumps(rep, indent=2, ensure_ascii=False)
     if args.out:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(text, encoding="utf-8")
+        _htc.safe_write_auxiliary_file(
+            args.out, text, input_paths=[args.pcb, args.mech_spec], purpose="mechanical_guard_report"
+        )
     print(text)
     return 0 if rep["passed"] else 2
 

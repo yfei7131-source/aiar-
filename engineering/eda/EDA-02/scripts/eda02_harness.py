@@ -59,13 +59,17 @@ def _via_sig(v: Any) -> Tuple[Any, ...]:
 
 
 def force_refill_zones_kicad9(pcb_path: Path, base_pcb_for_sidecars: Optional[Path] = None) -> Dict[str, Any]:
-    """Refill all zones natively using KiCad 9.0.9 ZONE_FILLER on an isolated copy (refuses formal protected paths)."""
+    """
+    Refill all zones natively using KiCad 9.0.9 ZONE_FILLER ONLY on a verified ephemeral isolated
+    tempdir copy outside all repositories and Git worktrees (`V320-PATH-01` & `V320-API-03`).
+    """
     _v3_dir = Path(__file__).resolve().parents[2] / "EDA-03" / "tools"
     if str(_v3_dir) not in sys.path:
         sys.path.insert(0, str(_v3_dir))
     import halo_trust_core as _htc
-    if _htc.is_formal_protected_path(pcb_path):
-        raise PermissionError(f"DIRECT_FORMAL_PCB_WRITE_PROHIBITED: {pcb_path}")
+    ok_sb, err_sb, det_sb = _htc.validate_isolated_sandbox_path(pcb_path)
+    if not ok_sb:
+        raise PermissionError(f"DIRECT_FORMAL_OR_NON_SANDBOX_PCB_WRITE_PROHIBITED ({err_sb}): {det_sb}")
     src_sc = base_pcb_for_sidecars or pcb_path
     sidecars = {}
     for suf in (".kicad_pro", ".kicad_dru"):
@@ -250,8 +254,17 @@ def audit_candidate_board(
     whitelist_nets: Optional[Set[str]] = None,
     export_fab: bool = True,
 ) -> Dict[str, Any]:
-    """Read-only T03 audit: stages `cand_pcb` into an isolated temp copy so input PCBs are NEVER mutated (V311-CLI-02)."""
+    """Read-only T03 audit: stages `cand_pcb` into an isolated temp copy so input PCBs are NEVER mutated (V311-CLI-02 + V320-PATH-02)."""
     import tempfile as _tf
+    _v3_dir = Path(__file__).resolve().parents[2] / "EDA-03" / "tools"
+    if str(_v3_dir) not in sys.path:
+        sys.path.insert(0, str(_v3_dir))
+    import halo_trust_core as _htc
+    ok_od, err_od, det_od = _htc.validate_auxiliary_output_path(
+        out_dir / "t03_audit_report.json", input_paths=[base_pcb, cand_pcb], purpose="eda02_harness_audit_out_dir"
+    )
+    if not ok_od:
+        raise PermissionError(f"{err_od}: {det_od}")
     out_dir.mkdir(parents=True, exist_ok=True)
     with _tf.TemporaryDirectory(prefix="eda02_ro_audit_") as _td:
         _stage_dir = Path(_td)
@@ -316,7 +329,12 @@ def audit_candidate_board(
             "qa01_diff": qa01,
             "physical_fab_audit": fab,
         }
-        (out_dir / "t03_audit_report.json").write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
+        _htc.safe_write_auxiliary_file(
+            out_dir / "t03_audit_report.json",
+            json.dumps(rep, indent=2, ensure_ascii=False),
+            input_paths=[base_pcb, cand_pcb],
+            purpose="eda02_harness_audit_report",
+        )
         return rep
 
 

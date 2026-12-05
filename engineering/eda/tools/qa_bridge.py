@@ -434,13 +434,26 @@ def main() -> int:
     ap.add_argument("--allow-via-reloc", type=int, default=0)
     args = ap.parse_args()
 
+    _v3_dir = Path(__file__).resolve().parents[1] / "EDA-03" / "tools"
+    if str(_v3_dir) not in sys.path:
+        sys.path.insert(0, str(_v3_dir))
+    import halo_trust_core as _htc
+    ok_d, err_d, det_d = _htc.validate_auxiliary_output_path(
+        args.out_dir / "qa_diff_report.json", input_paths=[args.before, args.after], purpose="qa_bridge_out_dir"
+    )
+    if not ok_d:
+        print(json.dumps({"status": "FAIL", "exit_code": 1, "failure_code": err_d, "detail": det_d}, indent=2, ensure_ascii=False))
+        return 1
     reg = tuple(float(v) for v in args.region.split(",")) if args.region else None
     rep = verify_before_after(
         args.before, args.after, args.out_dir, reg,
         args.qa_repo, args.kicad_cli, args.allow_track_mod, args.allow_via_reloc,
     )
-    (args.out_dir / "qa_diff_report.json").write_text(
-        json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8"
+    _htc.safe_write_auxiliary_file(
+        args.out_dir / "qa_diff_report.json",
+        json.dumps(rep, indent=2, ensure_ascii=False),
+        input_paths=[args.before, args.after],
+        purpose="qa_bridge_report",
     )
     print(json.dumps({
         "agent1_status": rep["agent1_interface"]["status"],
