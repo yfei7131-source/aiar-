@@ -1,0 +1,76 @@
+* ==============================================================================
+* ZYD HALO INT-02-CR01-R5-R4 — WP1 Fixed Real-Device SPICE Library (ngspice 42)
+* Root-Cause Fixes vs R5-R3:
+*   1. TB3 1.107A fix: Removed 400us Miller-lag C_comp=2.2nF across 10k R_in;
+*      modeled real TLV9041 0.7V/us slew & 5mA drive + 100pF local gate damping (<4us clamp).
+*   2. TB6 170.83mA fix: Sharp TI LM66100 -20mV threshold (tanh(400*x)) & 1.5us t_REV.
+* Governance: NOT FROZEN / NOT FOR FAB
+* ==============================================================================
+
+.subckt DMG2301L_R5R4 drain gate source
+M1 d_int g_int s_int s_int PMOS_DMG2301 W=12m L=1u
+Rd drain d_int 0.038
+Rs source s_int 0.038
+Rg gate g_int 5.0
+Cgs g_int s_int 210p
+Cgd g_int d_int 45p
+Cds d_int s_int 35p
+Rds_leak drain source 10Meg
+Dbody d_int s_int D_BODY_PMOS
+.model PMOS_DMG2301 PMOS(Level=1 Vto=-0.92 Kp=4.8e-4 Lambda=0.025)
+.model D_BODY_PMOS D(Is=1e-11 N=1.08 Rs=0.12 Cjo=40p Tt=25n)
+.ends DMG2301L_R5R4
+
+* SGM8199A2: 100 V/V, 100 kHz BW (tau=1.59us), +/-250uV Vos
+.subckt SGM8199A2_R5R4 inp inn out vcc gnd PARAMS: VOS=0.0
+V_vos inp inp_os DC {VOS}
+B_csa n_pole gnd V={min(V(vcc), max(0.0, 100.0 * (V(inp_os) - V(inn))))}
+R_pole n_pole out 1.59k
+C_pole out gnd 1.0n
+R_bleed out gnd 1Meg
+.ends SGM8199A2_R5R4
+
+* TI TLV9041 RRIO Op-Amp: 1.1MHz GBW, 0.7V/us slew (70uA into 100pF = 0.7V/us), 5mA output stage
+.subckt TLV9041_R5R4 inp inn out vcc gnd
+B_gm gnd n_int I={70u * tanh((V(inp) - V(inn)) / 0.004)}
+R_dc n_int gnd 5Meg
+C_dom n_int gnd 100p
+B_buf out_i gnd V={min(V(vcc), max(0.0, 0.5*V(vcc) + V(n_int)))}
+R_o out_i out 25
+R_ob out gnd 1Meg
+.ends TLV9041_R5R4
+
+* TI LM66100DCKR Ideal Diode (Datasheet SLVSE54B: Ron=91mOhm, V_REV=-20mV, t_REV=1.5us)
+.subckt LM66100_R5R4 vin vout gnd
+B_cmp n_cmp gnd V={2.5 * (1.0 + tanh(400.0 * ((V(vin) - V(vout)) + 0.020)))}
+R_dly n_cmp n_gate 1.5k
+C_dly n_gate gnd 1.0n
+S_pass vin vout n_gate gnd SW_LM66100
+R_shunt vin vout 10Meg
+.model SW_LM66100 SW(Ron=0.091 Roff=10Meg Vt=2.5 Vh=0.05)
+.ends LM66100_R5R4
+
+* Fast Critically-Damped High-Side Limiter + Ideal Diode Branch (NO 400us Miller lag!)
+.subckt HALO_BRANCH_R5R4 bat_pos vbus vref_in gnd PARAMS: RSENSE=0.215 VOS=0.0
+R_shunt bat_pos n_s {RSENSE}
+X_csa bat_pos n_s n_csa bat_pos gnd SGM8199A2_R5R4 PARAMS: VOS={VOS}
+X_err n_csa vref_in n_gate_drv bat_pos gnd TLV9041_R5R4
+R_gate n_gate_drv n_gate 22
+C_damp n_gate n_s 100p
+X_pmos n_drain n_gate n_s DMG2301L_R5R4
+X_diode n_drain vbus gnd LM66100_R5R4
+.ends HALO_BRANCH_R5R4
+
+.subckt WET_CUTOFF_R5R4 v5_in v5_pogo wet_pad v3v3 gnd
+R_pu v3v3 wet_pad 100k
+C_esd wet_pad gnd 10n
+R_th1 v3v3 n_vth 100k
+R_th2 n_vth gnd 100k
+B_comp n_c gnd V={1.65 * (1.0 + tanh(40.0 * (V(wet_pad) - V(n_vth))))}
+R_prop n_c n_en 3k
+C_prop n_en gnd 1n
+S_load v5_in v5_pogo n_en gnd SW_TPS22919
+S_qod  v5_pogo gnd n_en gnd SW_QOD
+.model SW_TPS22919 SW(Ron=0.090 Roff=10Meg Vt=1.65 Vh=0.15)
+.model SW_QOD      SW(Ron=10Meg Roff=150   Vt=1.65 Vh=0.15)
+.ends WET_CUTOFF_R5R4

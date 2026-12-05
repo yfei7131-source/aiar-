@@ -1,0 +1,139 @@
+{
+  "audit_type": "READ_ONLY_EDA02_PATCH_COMPATIBILITY_DRYRUN",
+  "governance_status": "NOT FROZEN / NOT FOR FAB",
+  "snap0_status": "NOT_GENERATED / WAIT_QA02_EDA02_PATCH_ADMISSION",
+  "snap0_blocking_reason": "Pinned QA-01 commit (8b83bda3b247a9485adf967d321ba7979502cf3d, 2026-12-04T08:19Z) predated EDA-02 commit (984155eaf8b183c51fb12f6fd04b9b3caec924f0, 2026-12-04T12:06Z). Under the strict R3 execution sequence, Window 00 MUST NOT promote EDA-02 patches to SNAP-0 until Window 01 (QA-02) countersigns the A0 Truth Table and issues independent R3 admission for both patches.",
+  "security_finding_for_window_06_and_01": {
+    "applier_has_internal_base_sha_guard": false,
+    "recommendation": "Window 06 should add mandatory `assert sha256(target_pcb) == patch['base_pcb_sha256']` inside `apply_patch_v2()` in R3 tooling hardening; Window 00 independently verified exact base SHA match before running this dry-run."
+  },
+  "all_dryruns_compatible": true,
+  "applier_sha256": "5d8943c6d998445f02b7ab8b3f5fd7d35f6ea2b65643f70cda9a2d118033a693",
+  "boards": [
+    {
+      "board": "PCB1",
+      "pre_snap_file": "PCB1_Right_Main_r6r2.kicad_pcb",
+      "pre_snap_bytes": 334824,
+      "pre_snap_sha256": "d43736d9ff2bad83aaf9f0cc6752a71034b24b0e34e8343166157f72e3761c4f",
+      "eda02_commit": "984155eaf8b183c51fb12f6fd04b9b3caec924f0",
+      "eda02_patch_path": "engineering/eda/EDA-02/patches/PCB1_Right_Main_r6r2_halo_v2_incremental_patch.json",
+      "eda02_patch_bytes": 41184,
+      "eda02_patch_sha256": "d963e6e13d3b0a09a259c357cc8c0f6d45f1076f67d183c308dc21ff2fa0454f",
+      "declared_base_pcb_sha256": "d43736d9ff2bad83aaf9f0cc6752a71034b24b0e34e8343166157f72e3761c4f",
+      "base_sha_exact_match": true,
+      "patch_summary": {
+        "added_tracks": 217,
+        "added_vias": 23,
+        "added_zones": 6,
+        "removed_legacy_tracks": 0,
+        "removed_legacy_vias": 0,
+        "nets_touched": [
+          "CSA_IN_RR",
+          "GND",
+          "G_CHG_RB",
+          "G_CHG_RR",
+          "HP_NODE_RB",
+          "I2C_SCL",
+          "I2C_SDA",
+          "RF_50OHM",
+          "RF_ANT",
+          "VBUS_5V",
+          "VSYS"
+        ]
+      },
+      "dry_run_exit_code": 0,
+      "dry_run_result": {
+        "dry_run": true,
+        "would_apply": {
+          "tracks": 217,
+          "vias": 23,
+          "zones": 6
+        }
+      },
+      "isolated_preview_apply_exit_code": 0,
+      "isolated_preview_apply_result_with_libs": {
+        "dry_run": false,
+        "patch_name": "ZYD_HALO_EDA02_PCB1_HALO_V2_CLEAN",
+        "applied": {
+          "tracks": 217,
+          "vias": 23,
+          "zones": 6
+        },
+        "drc_before_err_short_warn_unconn": [
+          0,
+          0,
+          61,
+          116
+        ],
+        "drc_after_err_short_warn_unconn": [
+          0,
+          0,
+          61,
+          63
+        ],
+        "passed": true,
+        "rolled_back": false
+      },
+      "dry_run_ok": true
+    },
+    {
+      "board": "PCB2",
+      "pre_snap_file": "PCB2_Left_Sub_30mm_r6r2.kicad_pcb",
+      "pre_snap_bytes": 287430,
+      "pre_snap_sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+      "eda02_commit": "984155eaf8b183c51fb12f6fd04b9b3caec924f0",
+      "eda02_patch_path": "engineering/eda/EDA-02/patches/PCB2_Left_Sub_30mm_r6r2_halo_v2_incremental_patch.json",
+      "eda02_patch_bytes": 17520,
+      "eda02_patch_sha256": "3ffbdd0256c6f6b51d57aaf788ceeb154244855cff304806e8a7e632f6dd8b26",
+      "declared_base_pcb_sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+      "base_sha_exact_match": true,
+      "patch_summary": {
+        "added_tracks": 79,
+        "added_vias": 17,
+        "added_zones": 6,
+        "removed_legacy_tracks": 0,
+        "removed_legacy_vias": 0,
+        "nets_touched": [
+          "DET_L_REM",
+          "GATE_REV_LR",
+          "GND",
+          "VSYS"
+        ]
+      },
+      "dry_run_exit_code": 0,
+      "dry_run_result": {
+        "dry_run": true,
+        "would_apply": {
+          "tracks": 79,
+          "vias": 17,
+          "zones": 6
+        }
+      },
+      "isolated_preview_apply_exit_code": 0,
+      "isolated_preview_apply_result_with_libs": {
+        "dry_run": false,
+        "patch_name": "ZYD_HALO_EDA02_PCB2_HALO_V2_CLEAN",
+        "applied": {
+          "tracks": 79,
+          "vias": 17,
+          "zones": 6
+        },
+        "drc_before_err_short_warn_unconn": [
+          0,
+          0,
+          59,
+          72
+        ],
+        "drc_after_err_short_warn_unconn": [
+          0,
+          0,
+          59,
+          44
+        ],
+        "passed": true,
+        "rolled_back": false
+      },
+      "dry_run_ok": true
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+* IC01 Worst-Case Electrical Stress & SOA Audit: Q_REV (Vds/Vgs) & NST3946DXV6 (Vce/Veb/Ic)
+* Tests normal 4.35V reversal, 0V unplugged battery vs 4.35V VSYS, and 5.5V VBUS-to-VSYS fault surge!
+.include /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_convergence/power_safety_audit/halo_ic01_power_safety_ext.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+* Battery side drops 4.35V -> 3.0V -> 0.0V while VSYS surges to 4.35V then 5.50V (USB fault)
+V_BAT_IN vin_src 0 PWL(0 4.35 0.5m 4.35 0.52m 3.00 1.5m 3.00 1.52m 0.0 3.0m 0.0)
+R_BAT_IN vin_src vin 0.25
+V_SYS_BUS vout 0 PWL(0 4.10 0.45m 4.10 0.50m 4.35 2.0m 4.35 2.02m 5.50 3.0m 5.50)
+
+* Probe ideal diode with MCP6566 + NST3946DXV6 + DMP2240UW-7 (Vos=+10mV MAX)
+X_ID vin vout 0 FAST_IDEAL_DIODE_DMP2240 PARAMS: VOS_CMP=0.010
+
+.tran 1u 3.0m 0 2u
+.control
+run
+let i_bat = -i(V_BAT_IN)
+let vds_qrev = abs(v(vin) - v(vout))
+let vgs_qrev = abs(v(x_id.gate_rev) - v(vout))
+let vce_qn = abs(v(x_id.n_cn))
+let veb_qp = abs(v(vout) - v(x_id.n_bp))
+let vce_qp = abs(v(vout) - v(x_id.n_qpc))
+let i_pcol = abs((v(x_id.n_qpc) - v(x_id.gate_rev)) / 330.0)
+let i_cp = abs((v(x_id.n_bp) - v(x_id.n_cn)) / 1000.0)
+
+meas tran i_rev_peak_mA    MIN i_bat    from=0.45m to=3.0m
+meas tran i_rev_ss_5p5v    AVG i_bat    from=2.4m to=2.95m
+meas tran qrev_vds_max_4v35 MAX vds_qrev from=0 to=1.95m
+meas tran qrev_vds_max_5v50 MAX vds_qrev from=0 to=3.0m
+meas tran qrev_vgs_max_all  MAX vgs_qrev from=0 to=3.0m
+meas tran qn_vce_max_all    MAX vce_qn   from=0 to=3.0m
+meas tran qp_vce_max_all    MAX vce_qp   from=0 to=3.0m
+meas tran qp_veb_max_all    MAX veb_qp   from=0 to=3.0m
+meas tran qp_ic_peak_A      MAX i_pcol   from=0 to=3.0m
+meas tran qn_ic_peak_A      MAX i_cp     from=0 to=3.0m
+quit
+.endc
+.end

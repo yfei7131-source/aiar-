@@ -1,0 +1,80 @@
+{
+  "schema": "zyd_halo_snap1_readiness_ic01_r1c_v1",
+  "task_id": "IC01-R1-C-00",
+  "generated_date": "2026-12-05",
+  "window": "00_MASTER",
+  "snap1_ready": false,
+  "verdict": "BLOCKED / WAIT_INPUT",
+  "hardware_rework_status": "ALL_00_MASTER_IC01_R1B_HARDWARE_DEFECTS_CLOSED_IN_NATIVE_CAD",
+  "governance_preservation": {
+    "freeze_status": "NOT FROZEN / NOT FOR FAB",
+    "snap1_published": false,
+    "formal_pcb_routing_started": false,
+    "d08_b_approved": false,
+    "t02_closed": false,
+    "historical_38_gates": {
+      "total": 38,
+      "PASS": 6,
+      "OPEN": 29,
+      "CONDITIONAL": 1,
+      "FAIL": 1,
+      "BLOCKED": 1
+    }
+  },
+  "native_verification_summary": {
+    "kicad_9_0_9": {
+      "boards": "PCB1 (6L), PCB2 (6L), PCB3 (4L)",
+      "total_footprints": 314,
+      "drc_errors": 0,
+      "drc_shorts": 0,
+      "drc_dangling": 0,
+      "drc_schematic_parity": 0,
+      "drc_warnings": 149,
+      "erc_errors": 0,
+      "erc_warnings": 0,
+      "netlists_exported": "3/3 rc=0"
+    },
+    "ngspice_42": {
+      "testbenches_passed": "7/7 (all_ok=True, 0 NaNs, 0 hardcoded host paths)",
+      "orig_m09_preserved_fail_V": 2.329902
+    },
+    "freecad_1_1_3": {
+      "verdict": "PASS_FULL90_AND_IC01_R1C_RWK01_TO_RWK04_ZERO_COLLISION",
+      "internal_vs_shell_90": 0,
+      "internal_vs_internal_153": 0,
+      "power_envelopes_4": 0,
+      "rwk01_to_rwk04_all_closed": true
+    }
+  },
+  "closed_master_blockers": [
+    "SNAP1-HW-01 / FW02-R1-M03: BAT_RR_N wired end-to-end across J_TAIL_1/3 Pin 10",
+    "SNAP1-HW-02 / FW02-R1-M01: Real vendor datasheet physical pinouts & IPC footprints on all IC & connector families (0 placeholders)",
+    "SNAP1-HW-02B: All 4 BQ2970x Pin 4 (VSS) & Pin 6 (V-) wired + BAT RC & V- sense resistors",
+    "FW02-R1-M02: All 10 RB521CM-30T2R polarity corrected to Pin 1=Cathode(K), Pin 2=Anode(A)",
+    "FW02-R1-M04..M08, M10: BOOT0+TPs, GPIO3/UART0 freed, 10pF C0G XTAL caps, VBUS_DET 100k/150k, Skin/ADC1 filters, TCA6408A pulls, PCB3 0402 ESD clamps, PCB2 J_FPC_L1.4/5 NC (0 ERC warnings)",
+    "ME RWK-01..RWK-04: C2/C3 cleared TAIL_FPC, PCB3 B.Cu cleared 6.50mm USB4505 shield, USB4505-03-0-A 3.16mm + 4x TH stakes + 9.24mm R=0.40mm U-slot + J_TAIL_3 rot=90, D_SUP_LB 0.380mm edge margin",
+    "SCM-P0-01..04 & P1: USB4505-03-0-A, Hirose FH35C staggered 0.60mm & DF40C 2x5, active TI CSD85301Q2, active Bottom-Port PUI Audio DMM-4026-B-I2S-R (rejecting DOA top-port MSM261S4030H0R), BQ27427 0.215mm NSMD, PCB3 4L TH, NST3946 ¥38.51 & 5th FPC ¥135"
+  ],
+  "remaining_blockers_preventing_snap1_release": [
+    {
+      "id": "BLK-EXT-01",
+      "owner": "01_QA + 02_FW + 04_ME + 05_SCM",
+      "desc": "Incremental IC01-R1-C re-signoff required from all 4 peer windows against the new candidate commit."
+    },
+    {
+      "id": "BLK-EXT-02",
+      "owner": "06_EDA + 01_QA",
+      "desc": "HALO EDA Executor v3.1.1 failed QA admission (V311-TRUST-01 & V311-CLI-02); v3.2 fix & independent 01_QA PASS required before formal routing."
+    },
+    {
+      "id": "BLK-EXT-03",
+      "owner": "CENTRAL_OWNER",
+      "desc": "Formal Owner ruling required on: (1) D08-B 3-part M09 split criteria; (2) PCB via process (2x6L TH + 1x4L TH ¥560 vs conditional PCB1+2 POFV ¥620) & remaining 17 legacy 0.35mm via re-drill whitelist; (3) PACK-142 (¥355/3.50g/400mW@3.20V) vs PACK-149 (¥430/4.05g/545mW@3.20V)."
+    },
+    {
+      "id": "BLK-EXT-04",
+      "owner": "OWNER + 05_SCM + EVT",
+      "desc": "0/5 formal RFQs closed (G14/G15 OPEN) & physical EVT bench/thermal/weighing/drop/fatigue tests NOT_RUN (T02/G13/G16/G26/G29/G32/G33 OPEN)."
+    }
+  ]
+}

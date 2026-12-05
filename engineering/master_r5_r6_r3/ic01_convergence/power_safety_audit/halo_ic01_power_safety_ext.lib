@@ -1,0 +1,202 @@
+* ZYD HALO IC01 Power Safety Extension Library (includes r6r3 verified library)
+.include /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/b_power_spice/lib/halo_real_devices_r6r3.lib
+
+* Diodes Inc DMP2240UW-7 (SOT-323, ACTIVE, Vds=-20V, Rds_on<=200mOhm @ -2.5V / 150mOhm @ -4.5V)
+.subckt DMP2240UW_IC01 drain gate source
+M1 d_int g_int s_int s_int PMOS_DMP2240_IC01 W=10m L=1u
+Rd drain d_int 0.060
+Rs source s_int 0.060
+Rg gate g_int 6.0
+Cgs g_int s_int 450p
+Cgd g_int d_int 55p
+Cds d_int s_int 65p
+Rds_leak drain source 10Meg
+Dbody d_int s_int D_BODY_DMP2240
+.model PMOS_DMP2240_IC01 PMOS(Level=1 Vto=-0.75 Kp=4.2e-4 Lambda=0.025)
+.model D_BODY_DMP2240 D(Is=1e-11 N=1.08 Rs=0.14 Cjo=50p Tt=20n)
+.ends DMP2240UW_IC01
+
+* onsemi NTS2101PT1G (SC70-3 0.95mm, ACTIVE, WARNING: V(BR)DSS=-8.0V ONLY!, Rds_on<=120mOhm @ -2.5V)
+.subckt NTS2101P_IC01 drain gate source
+M1 d_int g_int s_int s_int PMOS_NTS2101_IC01 W=14m L=1u
+Rd drain d_int 0.032
+Rs source s_int 0.032
+Rg gate g_int 5.0
+Cgs g_int s_int 520p
+Cgd g_int d_int 60p
+Cds d_int s_int 70p
+Rds_leak drain source 10Meg
+Dbody d_int s_int D_BODY_NTS2101
+.model PMOS_NTS2101_IC01 PMOS(Level=1 Vto=-0.65 Kp=5.4e-4 Lambda=0.025)
+.model D_BODY_NTS2101 D(Is=1e-11 N=1.08 Rs=0.10 Cjo=52p Tt=18n)
+.ends NTS2101P_IC01
+
+* TI TLV7041DCKR (SC70-5 Open-Drain Nanopower Comparator: Iq=335nA, t_PD=3.0us SLOW!)
+.subckt TLV7041_OD_IC01 inp inn out vcc gnd PARAMS: VOS_CMP=0.0
+V_vos inn inn_os DC {VOS_CMP}
+D_esd_p_hi inp vcc D_ESD_T70
+D_esd_p_lo gnd inp D_ESD_T70
+D_esd_m_hi inn vcc D_ESD_T70
+D_esd_m_lo gnd inn D_ESD_T70
+C_in_p inp gnd 4p
+C_in_m inn gnd 4p
+B_en  n_en  gnd V={0.5 * (1.0 + tanh((V(vcc) - 1.55) / 0.10))}
+B_on  n_on  gnd V={V(n_en) * 0.5 * (1.0 + tanh(1500.0 * ((V(inn_os) - V(inp)) + 0.002 * (2.0 * V(n_dly) - 1.0))))}
+* 3.0us propagation delay (datasheet typ @ 100mV overdrive; up to 5-10us @ 10mV overdrive!)
+R_pd  n_on  n_dly 30k
+C_pd  n_dly gnd 100p
+B_od  out   gnd I={0.5 * (V(out) + sqrt(V(out)*V(out) + 1e-6)) * (V(n_dly) / 80.0 + 1e-10)}
+D_od_gnd gnd out D_ESD_T70
+B_iq  vcc   gnd I={0.335u * tanh(max(0.0, V(vcc)) / 0.5)}
+.model D_ESD_T70 D(Is=1e-13 N=1.05 Rs=25)
+.ends TLV7041_OD_IC01
+
+* Parameterized Ideal Diode variants for exact Q_REV & Comparator A/B testing
+.subckt FAST_IDEAL_DIODE_DMP2240 vin vout gnd PARAMS: VOS_CMP=0.0
+D_sup_in  vin  vcc_cmp D_BAT54_R3
+D_sup_out vout vcc_cmp D_BAT54_R3
+C_cmp     vcc_cmp gnd 10n
+R_cmp_bl  vcc_cmp gnd 10Meg
+R_inp_t vout    cmp_inp 150k
+C_inp_t vout    cmp_inp 47p
+R_inp_b cmp_inp gnd     1.50Meg
+C_inp_b cmp_inp gnd     4.7p
+R_inm_t vin     cmp_inm 150k
+C_inm_t vin     cmp_inm 47p
+R_inm_b cmp_inm gnd     1.40Meg
+C_inm_b cmp_inm gnd     4.7p
+R_hys   cmp_out cmp_inp 22Meg
+X_cmp   cmp_inp cmp_inm cmp_out vcc_cmp gnd MCP6566_OD_R6R3 PARAMS: VOS_CMP={VOS_CMP}
+R_grev  gate_rev n_dpd   22
+D_pd    n_dpd    cmp_out D_BAT54_R3
+R_gsrev gate_rev vout    100k
+R_pu    vout     cmp_out 22k
+C_bn    cmp_out  n_bn    100p
+R_ben   n_bn     gnd     100k
+D_ben   gnd      n_bn    D_BAT54_R3
+Q_n     n_cn     n_bn    gnd      Q_MMDT3904_R3
+R_cp    n_cn     n_bp    1.0k
+R_ebp   vout     n_bp    47k
+Q_p     n_qpc    n_bp    vout     Q_MMDT3906_R3
+R_pcol  n_qpc    gate_rev 330
+X_qrev  vin      gate_rev vout    DMP2240UW_IC01
+.model D_BAT54_R3    D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_MMDT3904_R3 NPN(Is=6.734f Bf=200 Br=4.0 Vaf=74.03 Ikf=0.06678 Ise=6.734f Ne=1.259 Rb=10 Rc=1.0 Re=0.5 Cje=4.5p Cjc=3.6p Tf=0.3n Tr=50n)
+.model Q_MMDT3906_R3 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends FAST_IDEAL_DIODE_DMP2240
+
+.subckt FAST_IDEAL_DIODE_NTS2101 vin vout gnd PARAMS: VOS_CMP=0.0
+D_sup_in  vin  vcc_cmp D_BAT54_R3
+D_sup_out vout vcc_cmp D_BAT54_R3
+C_cmp     vcc_cmp gnd 10n
+R_cmp_bl  vcc_cmp gnd 10Meg
+R_inp_t vout    cmp_inp 150k
+C_inp_t vout    cmp_inp 47p
+R_inp_b cmp_inp gnd     1.50Meg
+C_inp_b cmp_inp gnd     4.7p
+R_inm_t vin     cmp_inm 150k
+C_inm_t vin     cmp_inm 47p
+R_inm_b cmp_inm gnd     1.40Meg
+C_inm_b cmp_inm gnd     4.7p
+R_hys   cmp_out cmp_inp 22Meg
+X_cmp   cmp_inp cmp_inm cmp_out vcc_cmp gnd MCP6566_OD_R6R3 PARAMS: VOS_CMP={VOS_CMP}
+R_grev  gate_rev n_dpd   22
+D_pd    n_dpd    cmp_out D_BAT54_R3
+R_gsrev gate_rev vout    100k
+R_pu    vout     cmp_out 22k
+C_bn    cmp_out  n_bn    100p
+R_ben   n_bn     gnd     100k
+D_ben   gnd      n_bn    D_BAT54_R3
+Q_n     n_cn     n_bn    gnd      Q_MMDT3904_R3
+R_cp    n_cn     n_bp    1.0k
+R_ebp   vout     n_bp    47k
+Q_p     n_qpc    n_bp    vout     Q_MMDT3906_R3
+R_pcol  n_qpc    gate_rev 330
+X_qrev  vin      gate_rev vout    NTS2101P_IC01
+.model D_BAT54_R3    D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_MMDT3904_R3 NPN(Is=6.734f Bf=200 Br=4.0 Vaf=74.03 Ikf=0.06678 Ise=6.734f Ne=1.259 Rb=10 Rc=1.0 Re=0.5 Cje=4.5p Cjc=3.6p Tf=0.3n Tr=50n)
+.model Q_MMDT3906_R3 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends FAST_IDEAL_DIODE_NTS2101
+
+.subckt FAST_IDEAL_DIODE_TLV7041 vin vout gnd PARAMS: VOS_CMP=0.0
+D_sup_in  vin  vcc_cmp D_BAT54_R3
+D_sup_out vout vcc_cmp D_BAT54_R3
+C_cmp     vcc_cmp gnd 10n
+R_cmp_bl  vcc_cmp gnd 10Meg
+R_inp_t vout    cmp_inp 150k
+C_inp_t vout    cmp_inp 47p
+R_inp_b cmp_inp gnd     1.50Meg
+C_inp_b cmp_inp gnd     4.7p
+R_inm_t vin     cmp_inm 150k
+C_inm_t vin     cmp_inm 47p
+R_inm_b cmp_inm gnd     1.40Meg
+C_inm_b cmp_inm gnd     4.7p
+R_hys   cmp_out cmp_inp 22Meg
+X_cmp   cmp_inp cmp_inm cmp_out vcc_cmp gnd TLV7041_OD_IC01 PARAMS: VOS_CMP={VOS_CMP}
+R_grev  gate_rev n_dpd   22
+D_pd    n_dpd    cmp_out D_BAT54_R3
+R_gsrev gate_rev vout    100k
+R_pu    vout     cmp_out 22k
+C_bn    cmp_out  n_bn    100p
+R_ben   n_bn     gnd     100k
+D_ben   gnd      n_bn    D_BAT54_R3
+Q_n     n_cn     n_bn    gnd      Q_MMDT3904_R3
+R_cp    n_cn     n_bp    1.0k
+R_ebp   vout     n_bp    47k
+Q_p     n_qpc    n_bp    vout     Q_MMDT3906_R3
+R_pcol  n_qpc    gate_rev 330
+X_qrev  vin      gate_rev vout    DMP2160UW_R6R1
+.model D_BAT54_R3    D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_MMDT3904_R3 NPN(Is=6.734f Bf=200 Br=4.0 Vaf=74.03 Ikf=0.06678 Ise=6.734f Ne=1.259 Rb=10 Rc=1.0 Re=0.5 Cje=4.5p Cjc=3.6p Tf=0.3n Tr=50n)
+.model Q_MMDT3906_R3 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends FAST_IDEAL_DIODE_TLV7041
+
+.subckt HALO_BRANCH_DMP2240 vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.215 VOS=0.0 VOS_CMP=0.0
+R_shunt vbat_sw csa_in {RSENSE}
+X_csa   vbat_sw csa_in csa_out vbat_sw gnd SGM8199A2_R6R1 PARAMS: VOS={VOS}
+R_csa   csa_out err_inp 47k
+C_filt  err_inp gnd     4.7n
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm 4.7n
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1
+R_g     op_out  gate_lim 4.7k
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_BAT54WS_R6
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_MMDT3906_R6
+Q_hp2   err_inp  hp_b2  csa_in Q_MMDT3906_R6
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+X_diode drain vbus gnd FAST_IDEAL_DIODE_DMP2240 PARAMS: VOS_CMP={VOS_CMP}
+.model D_BAT54WS_R6 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_MMDT3906_R6 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_DMP2240
+
+.subckt HALO_BRANCH_NTS2101 vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.215 VOS=0.0 VOS_CMP=0.0
+R_shunt vbat_sw csa_in {RSENSE}
+X_csa   vbat_sw csa_in csa_out vbat_sw gnd SGM8199A2_R6R1 PARAMS: VOS={VOS}
+R_csa   csa_out err_inp 47k
+C_filt  err_inp gnd     4.7n
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm 4.7n
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1
+R_g     op_out  gate_lim 4.7k
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_BAT54WS_R6
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_MMDT3906_R6
+Q_hp2   err_inp  hp_b2  csa_in Q_MMDT3906_R6
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+X_diode drain vbus gnd FAST_IDEAL_DIODE_NTS2101 PARAMS: VOS_CMP={VOS_CMP}
+.model D_BAT54WS_R6 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_MMDT3906_R6 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_NTS2101

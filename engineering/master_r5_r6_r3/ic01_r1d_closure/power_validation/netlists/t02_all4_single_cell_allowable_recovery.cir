@@ -1,0 +1,97 @@
+* T02: All 4 Single-Cell Rails Sub-CC Allowable Load & Slew Recovery (50ms window, 12 Ohm fault 5..8ms -> allowable load)
+.include ../lib/halo_ic01_r1d_portable.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+V_REF n_ref 0 DC 1.250
+V_SWF cf 0 PWL(0 0 4.99m 0 5.01m 5 7.99m 5 8.01m 0 50m 0)
+.model SW_F SW(Ron=0.1 Roff=10Meg Vt=2.5 Vh=0.2)
+
+* 1) RB (38mA CC, RSENSE=0.330, ESR=0.450) -> 150 Ohm (~28mA < 38mA)
+V_RB  rb_oc 0 DC 4.35
+R_RB  rb_oc rb_in 0.450
+X_RB  rb_in v_rb n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+C_RB  v_rb 0 47u
+RL_RB v_rb 0 150
+SF_RB v_rb f_rb cf 0 SW_F
+RF_RB f_rb 0 12
+
+* 2) LB_149 (89mA CC, RSENSE=0.140, ESR=0.350) -> 68 Ohm (~62mA < 89mA)
+V_LB9  lb9_oc 0 DC 4.35
+R_LB9  lb9_oc lb9_in 0.350
+X_LB9  lb9_in v_lb9 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.140
+C_LB9  v_lb9 0 47u
+RL_LB9 v_lb9 0 68
+SF_LB9 v_lb9 f_lb9 cf 0 SW_F
+RF_LB9 f_lb9 0 12
+
+* 3) LB_142 (38mA CC symmetric LP400718, RSENSE=0.330, ESR=0.450) -> 150 Ohm (~28mA < 38mA)
+V_LB2  lb2_oc 0 DC 4.35
+R_LB2  lb2_oc lb2_in 0.450
+X_LB2  lb2_in v_lb2 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+C_LB2  v_lb2 0 47u
+RL_LB2 v_lb2 0 150
+SF_LB2 v_lb2 f_lb2 cf 0 SW_F
+RF_LB2 f_lb2 0 12
+
+* 4) RR (58mA CC, RSENSE=0.215, ESR=0.620) -> 200 Ohm (~21.6mA) AND RR heavy sub-CC -> 100 Ohm (~43mA)
+V_RR1  rr1_oc 0 DC 4.35
+R_RR1  rr1_oc rr1_in 0.620
+X_RR1  rr1_in v_rr200 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+C_RR1  v_rr200 0 47u
+RL_RR1 v_rr200 0 200
+SF_RR1 v_rr200 f_rr1 cf 0 SW_F
+RF_RR1 f_rr1 0 12
+
+V_RR2  rr2_oc 0 DC 4.35
+R_RR2  rr2_oc rr2_in 0.620
+X_RR2  rr2_in v_rr100 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+C_RR2  v_rr100 0 47u
+RL_RR2 v_rr100 0 100
+SF_RR2 v_rr100 f_rr2 cf 0 SW_F
+RF_RR2 f_rr2 0 12
+
+* 5) LR (58mA CC, RSENSE=0.215, ESR=0.620) -> 100 Ohm (~43mA < 58mA)
+V_LR  lr_oc 0 DC 4.35
+R_LR  lr_oc lr_in 0.620
+X_LR  lr_in v_lr100 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+C_LR  v_lr100 0 47u
+RL_LR v_lr100 0 100
+SF_LR v_lr100 f_lr cf 0 SW_F
+RF_LR f_lr 0 12
+
+.tran 10u 50m 0 10u
+.control
+run
+set wr_vecnames
+wrdata ../waveforms/t02_all4_single_cell_allowable_recovery.dat v(v_rb) v(v_lb9) v(v_lb2) v(v_rr200) v(v_rr100) v(v_lr100)
+let i_rb  = -i(V_RB)
+let i_lb9 = -i(V_LB9)
+let i_lb2 = -i(V_LB2)
+let i_rr1 = -i(V_RR1)
+let i_rr2 = -i(V_RR2)
+let i_lr  = -i(V_LR)
+meas tran rb_v13ms    AVG v(v_rb)    from=11m to=13.8m
+meas tran rb_v48ms    AVG v(v_rb)    from=46m to=49.5m
+meas tran rb_ipk      MAX i_rb       from=5m to=8m
+meas tran rb_t3v9     WHEN v(v_rb)=3.90 RISE=1 td=8.1m
+meas tran lb149_v13ms AVG v(v_lb9)   from=11m to=13.8m
+meas tran lb149_v48ms AVG v(v_lb9)   from=46m to=49.5m
+meas tran lb149_ipk   MAX i_lb9      from=5m to=8m
+meas tran lb149_t3v9  WHEN v(v_lb9)=3.90 RISE=1 td=8.1m
+meas tran lb142_v13ms AVG v(v_lb2)   from=11m to=13.8m
+meas tran lb142_v48ms AVG v(v_lb2)   from=46m to=49.5m
+meas tran lb142_ipk   MAX i_lb2      from=5m to=8m
+meas tran rr200_v13ms AVG v(v_rr200) from=11m to=13.8m
+meas tran rr200_v48ms AVG v(v_rr200) from=46m to=49.5m
+meas tran rr200_ipk   MAX i_rr1      from=5m to=8m
+meas tran rr200_t3v9  WHEN v(v_rr200)=3.90 RISE=1 td=8.1m
+meas tran rr100_v13ms AVG v(v_rr100) from=11m to=13.8m
+meas tran rr100_v48ms AVG v(v_rr100) from=46m to=49.5m
+meas tran rr100_ipk   MAX i_rr2      from=5m to=8m
+meas tran rr100_t3v9  WHEN v(v_rr100)=3.90 RISE=1 td=8.1m
+meas tran lr100_v13ms AVG v(v_lr100) from=11m to=13.8m
+meas tran lr100_v48ms AVG v(v_lr100) from=46m to=49.5m
+meas tran lr100_ipk   MAX i_lr       from=5m to=8m
+quit
+.endc
+.end

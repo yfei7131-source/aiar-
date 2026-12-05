@@ -1,0 +1,55 @@
+* IC01-R1 FW02-AUDIT-F1/F2/F3 PCB2 & PCB3 Moisture Cutoff + WET_INT Schottky OR-Diode Proof
+.include /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1_convergence/power_topology_audit/halo_ic01_r1_ext.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+V_VSYS vsys 0 DC 4.35
+V_3V3  v3v3 0 DC 3.30
+
+* PCB1: Shared active-LOW WET_INT pull-up to 3V3 (U1.19 MCU IRQ)
+R_WET_INT_PU v3v3 wet_int 100k
+C_WET_INT    wet_int 0 22p
+
+* PCB3 (Right Pogo): U36 powered from VSYS (F1 fix!) + ratiometric 0.5*VSYS divider (F2 fix!) + D_WET_R (F3 fix!)
+R_VTH_R1 vsys vth_r 100k
+R_VTH_R2 vth_r 0 100k
+C_VTH_R  vth_r 0 100n
+R_SNS_R  vsys wet_pad_r 100k
+* Right moisture event: 1.0ms..2.5ms -> R_water = 10k (<100k threshold)
+V_WET_R  cw_r 0 PWL(0 0 0.99m 0 1.01m 5 2.49m 5 2.51m 0 6m 0)
+S_WET_R  wet_pad_r nw_r cw_r 0 SW_WET
+R_WAT_R  nw_r 0 10k
+X_U36    wet_pad_r vth_r wet_en_r vsys 0 TLV7031_PP_R1
+D_WET_R  wet_int wet_en_r D_RB521_R1
+
+* PCB2 (Left Pogo): U27 powered from 3V3 + 1.65V divider (F2 fix!) + WET_EN_L -> U2.10 + D_WET_L (F3 fix!)
+R_VTH_L1 v3v3 vth_l 100k
+R_VTH_L2 vth_l 0 100k
+C_VTH_L  vth_l 0 100n
+R_SNS_L  v3v3 wet_pad_l 100k
+* Left moisture event: 3.5ms..5.0ms -> R_water = 10k (<100k threshold)
+V_WET_L  cw_l 0 PWL(0 0 3.49m 0 3.51m 5 4.99m 5 5.01m 0 6m 0)
+S_WET_L  wet_pad_l nw_l cw_l 0 SW_WET
+R_WAT_L  nw_l 0 10k
+X_U27    wet_pad_l vth_l wet_en_l v3v3 0 TLV7031_PP_R1
+D_WET_L  wet_int wet_en_l D_RB521_R1
+
+.model SW_WET SW(Ron=1 Roff=100Meg Vt=2.5 Vh=0.2)
+.model D_RB521_R1 D(Is=2e-7 N=1.05 Rs=1.2 Cjo=8p Tt=2n)
+.tran 5u 6m 0 5u
+.control
+run
+set wr_vecnames
+wrdata /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1_convergence/power_topology_audit/wf_r1_wet_cutoff_f1_f2_f3.dat v(wet_int) v(wet_en_r) v(wet_en_l) v(vth_r) v(vth_l)
+meas tran dry_wet_int_max     MAX v(wet_int)  from=0.2m to=0.9m
+meas tran dry_wet_en_r_v      AVG v(wet_en_r) from=0.2m to=0.9m
+meas tran dry_wet_en_l_v      AVG v(wet_en_l) from=0.2m to=0.9m
+meas tran r_wet_en_r_low_v    AVG v(wet_en_r) from=1.3m to=2.3m
+meas tran r_wet_int_irq_v     AVG v(wet_int)  from=1.3m to=2.3m
+meas tran r_wet_en_l_iso_v    AVG v(wet_en_l) from=1.3m to=2.3m
+meas tran l_wet_en_l_low_v    AVG v(wet_en_l) from=3.8m to=4.8m
+meas tran l_wet_int_irq_v     AVG v(wet_int)  from=3.8m to=4.8m
+meas tran l_wet_en_r_iso_v    AVG v(wet_en_r) from=3.8m to=4.8m
+meas tran rec_dry_wet_int_v   AVG v(wet_int)  from=5.3m to=5.9m
+quit
+.endc
+.end
