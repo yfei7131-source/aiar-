@@ -1,76 +1,44 @@
 {
-  "governance_status": "NOT FROZEN / NOT FOR FAB / DO NOT CLAIM <=3000 OR <=50g PASSED",
-  "r6r2_baseline_totals": {
-    "bom_lines": 60,
-    "unit_cost_cny": 2066.35,
-    "moq_cash_cny": 2736.72,
-    "mass_g": 40.136
+  "schema_version": "1.2.0-ic01-r1",
+  "governance_status": "NOT FROZEN / NOT FOR FAB / DO NOT CLAIM <=3000 OR <=50g PASSED (0/5 RFQs CLOSED)",
+  "bom_line_count": 64,
+  "master_bom_integrated_totals_with_paid_2x6l_1x4l": {
+    "unit_cost_cny": 2496.42,
+    "moq_cash_cny": 3197.7,
+    "mass_g": 40.181,
+    "note": "Replaces invalidated ¥150 free-POFV line with 05_SCM paid ¥560 2x6L+1x4L split; full tax+freight+SMT audit owned by 05_SCM (see dual-basis reconciliation below)."
   },
-  "r6r3_eco_staging_totals": {
-    "bom_lines": 63,
-    "unit_cost_cny": 2079.21,
-    "moq_cash_cny": 2766.62,
-    "mass_g": 40.168
+  "scm02_c06ee9d2_authoritative_cash_reconciliation": {
+    "scm02_commit": "c06ee9d2799cf8aaa89e17522edb2a3563c84f19",
+    "ic01_s1_audited_paid_6l_th_panel3_cny": 3617.96,
+    "ic01_s2b_exec_2x6l_1x4l_me02_pack142_cny": 2902.53,
+    "ic01_s2b_exec_2x6l_1x4l_me02_pack149_cny": 2977.53,
+    "ic01_s2c_exec_lab_self_asm_pack142_cny": 2744.83,
+    "ic01_s3_post_rfq_assumption_cny": 2566.83,
+    "ic01_r1_incremental_delta_est_cny": 10.5,
+    "ic01_r1_projected_s2b_pack142_cny": 2913.03,
+    "ic01_r1_projected_s2c_pack142_cny": 2755.33,
+    "formal_rfq_closed": "0/5 OPEN (0.0% SUPPLIER_QUOTE)",
+    "g14_3000_cap_status": "OPEN (conditionally achievable via IC01-S2B/S2C, NOT CLOSED until 5 RFQs quoted)",
+    "g15_2000_target_status": "OPEN (QTY=1 cash floor ¥2,566.83 + ¥10.50 = +¥577.33 above ¥2,000 target; QTY=5 amortized ¥1,420.63/set)"
   },
-  "r6r2_to_r6r3_delta": {
-    "new_bom_lines": 3,
-    "added_board_components": 36,
-    "unit_cost_delta_cny": 12.86,
-    "moq_cash_delta_cny": 29.9,
-    "mass_delta_g": 0.032
+  "pack_configuration_recommendation": {
+    "recommended_a0_lock": "PACK-142 (2x LP400718 + 2x GRP220535)",
+    "rationale": "Avoids +¥75.00 MOQ cash & 3rd cell MPN (GRP220550) in RFQ-01 while preserving 04_ME parametric compatibility for PACK-149; awaiting formal SNAP-1 owner lock."
   },
-  "budget_and_mass_compliance": {
-    "a0_qty1_cash_ceiling_cny": 3000.0,
-    "a0_qty1_target_cny": 2000.0,
-    "budget_3000_gate_status": "OPEN_NOT_VERIFIED (0/5 formal RFQs closed; legacy ¥150 free-6L PCB baseline INVALIDATED by 05_SCM)",
-    "cost_reconciliation_dual_basis": {
-      "master_reference_r6r2_basis_cny": 2766.62,
-      "master_reference_caveat": "Uses historical R6-R2 ¥150 free-6L PCB placeholder — INVALIDATED by 05_SCM (agent/scm-02 @ b3b7db67); retained ONLY to isolate incremental +¥29.90 MOQ / +¥12.86 unit delta of the 36 new power parts.",
-      "scm02_paid_6l_th_unoptimized_R3_S1_cny": 3564.32,
-      "scm02_R3_S1_plus_ic01_36parts_est_cny": 3594.22,
-      "scm02_paid_2x6L_1x4L_optimized_R3_S2C_cny": 2761.79,
-      "scm02_R3_S2C_plus_ic01_36parts_est_cny": 2791.69,
-      "scm02_best_conditional_R3_S3_cny": 2583.79,
-      "scm02_formal_rfq_closed": "0/5 OPEN"
-    },
-    "mass_ceiling_g": 50.0,
-    "mass_50g_gate_status": "OPEN_NOT_VERIFIED_PENDING_WEIGHING_AND_RFQ_CELL_SPECS",
-    "mass_estimates_g": {
-      "master_bom_nominal_g": 40.168,
-      "me02_net_g": 40.091,
-      "me02_with_8pct_margin_plus_ic01_36parts_g": 43.33
-    },
-    "ic01_mpn_reconciliations_for_scm02": [
-      "U5-05J (Q_OFF x4): Primary locked to onsemi NST3946DXV6T1G (SOT-563, 23.5k+ DigiKey stock; Pin1/2/6=PNP, Pin4/5/3=NPN). Alternate MMDT3946V-TP requires 180-deg PnP rotation!",
-      "U5-05A (Comparator x4): MCP6566T-E/LT (47ns, 56k+ DigiKey stock) LOCKED; TLV7041DCKR (3.0us) REJECTED by IC01 ngspice TB6 (-331.5mA spike, 97,693x higher reverse charge!).",
-      "U5-05B (Q_REV x4): DMP2160UW-7 NRND -> DMP2240UW-7 (Active -20V SOT-323) electrically verified in IC01 ngspice (-4.0mV TB5, 3.64x Vds margin at 5.5V, -96nA TB7); awaiting 04_ME SOT-323 max-height sign-off vs -8V NTS2101PT1G.",
-      "J_USB (PCB3): BOM GCT USB4110-GF-A is TOP-MOUNT (mismatch with ME-02 mid-mount U-slot!); reconcile to GCT USB4505-GF-A (1.0mm offset) or USB4510-GF-A (1.6mm offset) with 04_ME & 05_SCM before SNAP-1.",
-      "U5-29 (PCB Fab): Endorse 05_SCM proposal to evaluate PCB3 as 4L 0.8mm ENIG (saves ¥300-350) while awaiting central ruling on 91/267 via-in-pad dog-bone vs paid 6L POFV (¥680 JLC)."
-    ]
+  "mass_budget_summary_g": {
+    "master_bom_net_mass_g": 40.181,
+    "me02_ic01_net_mass_with_36parts_g": 40.122,
+    "me02_ic01_r1_projected_net_mass_g": 40.135,
+    "me02_ic01_r1_with_8pct_mfg_margin_g": 43.346,
+    "active_hard_gate_g": 50.0,
+    "d09_optimization_target_g": 40.0,
+    "d09_gap_a0_with_margin_g": 3.346,
+    "d09_gap_a1_with_margin_g": 8.464,
+    "unweighed_rfq_mass_pct": 24.8,
+    "g13_g16_status": "OPEN (physical weighing NOT_RUN)"
   },
   "deltas": [
-    {
-      "eco_id": "ECO-05",
-      "bom_id": "U5-20",
-      "change": "REPLACE_FOOTPRINT_FIX",
-      "old_mpn": "X322540MOB4SI",
-      "new_mpn": "OT201640MJBA4SL",
-      "qty_delta": 0,
-      "unit_cny_delta": -0.3,
-      "moq_cny_delta": 3.0,
-      "mass_g_delta": 0.0
-    },
-    {
-      "eco_id": "POLICY-6L-TH",
-      "bom_id": "U5-29",
-      "change": "POLICY_ALIGN",
-      "old_mpn": "JLC-CN-6L-POFV-ENIG-PANEL3",
-      "new_mpn": "JLC-CN-6L-TH-STD-PANEL3",
-      "qty_delta": 0,
-      "unit_cny_delta": 0.0,
-      "moq_cny_delta": 0.0,
-      "mass_g_delta": 0.0
-    },
     {
       "eco_id": "ECO-01",
       "bom_id": "U5-05A",
@@ -78,8 +46,30 @@
       "old_mpn": "TLV3201AIDCKR",
       "new_mpn": "MCP6566T-E/LT",
       "qty_delta": 0,
-      "unit_cny_delta": 5.76,
-      "moq_cny_delta": 7.2,
+      "unit_cny_delta": -7.2,
+      "moq_cny_delta": -9.0,
+      "mass_g_delta": 0.0
+    },
+    {
+      "eco_id": "ECO-R1-07",
+      "bom_id": "U5-05B",
+      "change": "REPLACE_NRND_20V",
+      "old_mpn": "DMP2160UW-7 (NRND)",
+      "new_mpn": "NTS4101PT1G (-20V 0.90mm 83mOhm)",
+      "qty_delta": 0,
+      "unit_cny_delta": 2.92,
+      "moq_cny_delta": 7.3,
+      "mass_g_delta": 0.0
+    },
+    {
+      "eco_id": "ECO-R1-06",
+      "bom_id": "U5-20",
+      "change": "FIX_P0_DOA_XTAL",
+      "old_mpn": "OT201640MJBA4SL (ACTIVE XO DOA)",
+      "new_mpn": "7D040000E01 (LCSC C648970 Passive 40MHz)",
+      "qty_delta": 0,
+      "unit_cny_delta": 0.74,
+      "moq_cny_delta": -0.81,
       "mass_g_delta": 0.0
     },
     {
@@ -87,89 +77,55 @@
       "bom_id": "U5-05J",
       "change": "ADD",
       "old_mpn": "NONE",
-      "new_mpn": "NST3946DXV6T1G (alt: MMDT3946V-TP 180deg-rot)",
+      "new_mpn": "NST3946DXV6T1G (SOT-563)",
       "qty_delta": 4,
       "unit_cny_delta": 2.04,
       "moq_cny_delta": 5.1,
       "mass_g_delta": 0.016
     },
     {
-      "eco_id": "ECO-01",
+      "eco_id": "ECO-01+R1-03",
       "bom_id": "U5-05K",
       "change": "ADD",
       "old_mpn": "NONE",
-      "new_mpn": "RB521CM-30T2R",
-      "qty_delta": 8,
-      "unit_cny_delta": 4.64,
-      "moq_cny_delta": 11.6,
-      "mass_g_delta": 0.008
+      "new_mpn": "RB521CM-30T2R (8x active turn-off + 2x D_WET_L/R)",
+      "qty_delta": 10,
+      "unit_cny_delta": 4.1,
+      "moq_cny_delta": 8.19,
+      "mass_g_delta": 0.01
     },
     {
       "eco_id": "ECO-01",
       "bom_id": "U5-05L",
       "change": "ADD",
       "old_mpn": "NONE",
-      "new_mpn": "RC0201 / GRM0335C1H101JA01D",
+      "new_mpn": "24x 0201 Active Turn-Off Passives",
       "qty_delta": 24,
       "unit_cny_delta": 0.72,
       "moq_cny_delta": 3.0,
       "mass_g_delta": 0.008
     },
     {
-      "eco_id": "ECO-02",
-      "bom_id": "ZERO_PART",
-      "change": "ZERO_NEW_PART",
-      "old_mpn": "N/A",
-      "new_mpn": "Zero-new-part ESP32-S3 dual-I2C split (I2C0 PCB1 + I2C1 PCB2 U21) & PCB2 3V3 entry",
-      "qty_delta": 0,
-      "unit_cny_delta": 0.0,
-      "moq_cny_delta": 0.0,
-      "mass_g_delta": 0.0
+      "eco_id": "ECO-R1-02..05",
+      "bom_id": "U5-05M",
+      "change": "ADD_FW02_R1",
+      "old_mpn": "NONE",
+      "new_mpn": "31x 0201 (I2C0/1 PU, VTH_1V65, WET_SNS, 4-cell ADC1, VBUS_DET, EN_RST) + 2x existing U5-26 Skin NTCs",
+      "qty_delta": 31,
+      "unit_cny_delta": 1.09,
+      "moq_cny_delta": 10.5,
+      "mass_g_delta": 0.011
     },
     {
-      "eco_id": "ECO-03",
-      "bom_id": "ZERO_PART",
-      "change": "ZERO_NEW_PART",
-      "old_mpn": "N/A",
-      "new_mpn": "Zero-new-part BMI270 U3.1 VDDIO moved 1V8 -> 3V3",
+      "eco_id": "POLICY-6L-TH",
+      "bom_id": "U5-29",
+      "change": "POLICY_AND_PAID_PRICE_FIX",
+      "old_mpn": "JLC-CN-6L-POFV-ENIG-PANEL3 (¥150 INVALIDATED)",
+      "new_mpn": "JLC-CN-2X6L-TH-PLUS-1X4L-PCB3 (¥560 Paid)",
       "qty_delta": 0,
-      "unit_cny_delta": 0.0,
-      "moq_cny_delta": 0.0,
-      "mass_g_delta": 0.0
-    },
-    {
-      "eco_id": "ECO-04",
-      "bom_id": "ZERO_PART",
-      "change": "ZERO_NEW_PART",
-      "old_mpn": "N/A",
-      "new_mpn": "Zero-new-part U11 MAX98357A pin 1 fixed I2S_DIN -> I2S_DOUT",
-      "qty_delta": 0,
-      "unit_cny_delta": 0.0,
-      "moq_cny_delta": 0.0,
-      "mass_g_delta": 0.0
-    },
-    {
-      "eco_id": "ECO-06",
-      "bom_id": "ZERO_PART",
-      "change": "ZERO_NEW_PART",
-      "old_mpn": "N/A",
-      "new_mpn": "Zero-new-part J_TAIL_1 relocated (36.20,3.90)->(29.50,3.90) clearing SPK_R & MK1",
-      "qty_delta": 0,
-      "unit_cny_delta": 0.0,
-      "moq_cny_delta": 0.0,
-      "mass_g_delta": 0.0
-    },
-    {
-      "eco_id": "ECO-07",
-      "bom_id": "ZERO_PART",
-      "change": "ZERO_NEW_PART",
-      "old_mpn": "N/A",
-      "new_mpn": "Zero-new-part PCB3 U35 TUSB320L GPIO standalone UFP mode",
-      "qty_delta": 0,
-      "unit_cny_delta": 0.0,
-      "moq_cny_delta": 0.0,
+      "unit_cny_delta": 410.0,
+      "moq_cny_delta": 410.0,
       "mass_g_delta": 0.0
     }
-  ],
-  "schema_version": "1.1.0-ic01"
+  ]
 }

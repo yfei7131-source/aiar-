@@ -1,0 +1,71 @@
+* IC01-R1 M09 Root-Cause & 4-Branch Parallel System Load-Sharing Proof (ngspice-42)
+.include /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1_convergence/power_topology_audit/halo_ic01_r1_ext.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+* Circuit A: EXACT UNMODIFIED Historical TB3-A Single-Branch (R_LD0=200 || R_LD1=58 = 44.96 Ohm permanent!)
+V_BAT_A  n_oca  0 DC 4.35
+R_CELL_A n_oca  vbata 0.620
+V_REF_A  n_refa 0 DC 1.2519
+X_LIM_A  vbata  vouta n_refa 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.21285 VOS=-0.00025
+C_OUT_A  vouta  0 47u
+R_LD0_A  vouta  0 200
+V_SW1_A  c1a    0 PWL(0 0 1.99m 0 2.01m 5 14m 5)
+S_LD1_A  vouta  nr1a c1a 0 SW_LD
+R_LD1_A  nr1a   0 58
+V_SW2_A  c2a    0 PWL(0 0 4.99m 0 5.01m 5 7.99m 5 8.01m 0 14m 0)
+S_LD2_A  vouta  nr2a c2a 0 SW_LD
+R_LD2_A  nr2a   0 12
+
+* Circuit B: Real 4-Branch Parallel Glasses System (RB 38mA + RR 58mA + LB 89mA + LR 58mA) under EXACT SAME TB3-A Permanent 44.96 Ohm Load!
+V_REF_S  n_refs 0 DC 1.2519
+* RB (38mA CC -> RSENSE=0.330 Ohm)
+V_BAT_RB n_ocrb 0 DC 4.35
+R_CEL_RB n_ocrb vbatrb 0.450
+X_BR_RB  vbatrb vsys4 n_refs 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+* RR (58mA CC -> RSENSE=0.215 Ohm)
+V_BAT_RR n_ocrr 0 DC 4.35
+R_CEL_RR n_ocrr vbatrr 0.620
+X_BR_RR  vbatrr vsys4 n_refs 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+* LB (89mA CC -> RSENSE=0.140 Ohm)
+V_BAT_LB n_oclb 0 DC 4.35
+R_CEL_LB n_oclb vbatlb 0.350
+X_BR_LB  vbatlb vsys4 n_refs 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.140
+* LR (58mA CC -> RSENSE=0.215 Ohm)
+V_BAT_LR n_oclr 0 DC 4.35
+R_CEL_LR n_oclr vbatlr 0.620
+X_BR_LR  vbatlr vsys4 n_refs 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+
+C_OUT_4  vsys4  0 100u
+R_LD0_4  vsys4  0 200
+V_SW1_4  c14    0 PWL(0 0 1.99m 0 2.01m 5 14m 5)
+S_LD1_4  vsys4  nr14 c14 0 SW_LD
+R_LD1_4  nr14   0 58
+V_SW2_4  c24    0 PWL(0 0 4.99m 0 5.01m 5 7.99m 5 8.01m 0 14m 0)
+S_LD2_4  vsys4  nr24 c24 0 SW_LD
+R_LD2_4  nr24   0 12
+
+.model SW_LD SW(Ron=0.1 Roff=10Meg Vt=2.5 Vh=0.2)
+.tran 5u 14m 0 5u
+.control
+run
+set wr_vecnames
+wrdata /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1_convergence/power_topology_audit/wf_r1_m09_single_vs_4branch.dat v(vouta) v(vsys4)
+let ia = -i(V_BAT_A)
+let i_rb = -i(V_BAT_RB)
+let i_rr = -i(V_BAT_RR)
+let i_lb = -i(V_BAT_LB)
+let i_lr = -i(V_BAT_LR)
+let i_tot4 = i_rb + i_rr + i_lb + i_lr
+meas tran hist_tb3a_single_vout_rec AVG v(vouta) from=11m to=13.8m
+meas tran hist_tb3a_single_i_rec    AVG ia       from=11m to=13.8m
+meas tran sys4_tb3a_vsys_rec        AVG v(vsys4) from=11m to=13.8m
+meas tran sys4_tb3a_vsys_min_ovl    MIN v(vsys4) from=5m to=8m
+meas tran sys4_tb3a_itot_rec        AVG i_tot4   from=11m to=13.8m
+meas tran sys4_tb3a_irb_rec         AVG i_rb     from=11m to=13.8m
+meas tran sys4_tb3a_irr_rec         AVG i_rr     from=11m to=13.8m
+meas tran sys4_tb3a_ilb_rec         AVG i_lb     from=11m to=13.8m
+meas tran sys4_tb3a_ilr_rec         AVG i_lr     from=11m to=13.8m
+meas tran sys4_tb3a_irr_max         MAX i_rr     from=0m to=14m
+quit
+.endc
+.end

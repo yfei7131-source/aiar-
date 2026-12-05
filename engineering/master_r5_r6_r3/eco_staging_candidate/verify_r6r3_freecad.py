@@ -96,23 +96,31 @@ pwr_blocks = [
     ("IC01_PWR_BLK_PCB2_REAR",  Part.makeBox(1.80,  9.5, 6.65, FreeCAD.Vector(-70.00, -36.5, -3.325)), "PCB2_REAR_12MM"),
 ]
 
-# 1. ECO-ME-01A: PCB1 J_TAIL_1 & MK1 gasket (center at x_pcb=35.15, y_pcb=2.10 -> Y=-52.15, Z=+1.80)
+# 1. ECO-ME-01A + IC01-ECO-01: PCB1 J_TAIL_1, MK1 gasket & Q_REV_RR Z3->Z2 F.Cu clearance (ME-02 v2.1 TAIL_FPC_10P_R X=[67.70, 67.85])
 spk_r_me02 = Part.makeBox(2.00, 12.0, 7.00, FreeCAD.Vector(65.50, -61.00, -3.50))
+tail_fpc_me02 = Part.makeBox(0.15, 35.2, 3.20, FreeCAD.Vector(67.70, -83.40, -1.60))
 mk1_gasket = Part.makeCylinder(1.10, 1.50, FreeCAD.Vector(67.05, -17.00 - 35.15, 3.90 - 2.10), FreeCAD.Vector(1, 0, 0))
 jtail1_old = Part.makeBox(1.50, 4.44, 3.35, FreeCAD.Vector(67.05, -17.00 - 36.20 - 2.22, 3.90 - 3.90 - 1.675))
 jtail1_new = Part.makeBox(1.50, 4.44, 3.35, FreeCAD.Vector(67.05, -17.00 - 29.50 - 2.22, 3.90 - 3.90 - 1.675))
 qoff_z3_bcu = Part.makeBox(0.55, 1.70, 2.00, FreeCAD.Vector(68.00, -57.00, -1.00))
+# IC01-ECO-01: Old Q_REV_RR (0.95mm @ Z3 B.Cu 38.415, 3.765) vs new NTS4101PT1G (0.90mm @ Z2 F.Cu 18.70, 5.90 -> X=[69.35, 70.25])
+qrev_rr_old_z3_bcu = Part.makeBox(0.95, 2.10, 2.10, FreeCAD.Vector(68.55 - 0.95, -17.00 - 38.415 - 1.05, 3.90 - 3.765 - 1.05))
+qrev_rr_new_z2_fcu = Part.makeBox(0.90, 2.06, 2.40, FreeCAD.Vector(69.35, -17.00 - 18.70 - 1.03, 3.90 - 5.90 - 1.20))
 
 old_jtail_vs_spk = float(jtail1_old.common(spk_r_me02).Volume)
 old_jtail_vs_mk1 = float(jtail1_old.common(mk1_gasket).Volume)
 new_jtail_vs_spk = float(jtail1_new.common(spk_r_me02).Volume)
 new_jtail_vs_mk1 = float(jtail1_new.common(mk1_gasket).Volume)
 qoff_z3_vs_spk = float(qoff_z3_bcu.common(spk_r_me02).Volume)
+qoff_z3_vs_tailfpc = float(qoff_z3_bcu.common(tail_fpc_me02).Volume)
+old_qrev_vs_tailfpc = float(qrev_rr_old_z3_bcu.common(tail_fpc_me02).Volume)
+new_qrev_vs_tailfpc = float(qrev_rr_new_z2_fcu.common(tail_fpc_me02).Volume)
+new_qrev_vs_spk = float(qrev_rr_new_z2_fcu.common(spk_r_me02).Volume)
 
-# 2. ECO-ME-02: PCB3 0.80mm FR-4 mid-mount USB-C U-slot (local board coords: X=0..17, Y=0..7.4, Z=-0.4..+0.4)
+# 2. ECO-ME-02: PCB3 0.80mm FR-4 mid-mount USB-C U-slot + ME-02 v2.1 DN_PCB3_1 @ x=3.50 (local board coords: X=0..17, Y=0..7.4, Z=-0.4..+0.4)
 pcb3_fr4_old = Part.makeBox(17.0, 7.4, 0.80, FreeCAD.Vector(0.0, 0.0, -0.40))
 pcb3_uslot_cut = Part.makeBox(9.10, 4.65, 1.20, FreeCAD.Vector(4.80, 2.75, -0.60))
-pcb3_notch_cut = Part.makeBox(1.20, 0.45, 1.20, FreeCAD.Vector(3.20, 0.00, -0.60))
+pcb3_notch_cut = Part.makeBox(1.20, 0.45, 1.20, FreeCAD.Vector(2.90, 0.00, -0.60))
 pcb3_fr4_ic01 = pcb3_fr4_old.cut(pcb3_uslot_cut).cut(pcb3_notch_cut)
 # Mid-mount USB-C body inside slot (8.94 wide x 4.55 inside slot [y=2.85..7.40], +-1.28mm straddling FR-4 midplane!)
 usbc_mid_body = Part.makeBox(8.94, 4.55, 2.56, FreeCAD.Vector(9.35 - 4.47, 2.85, -1.28))
@@ -161,12 +169,15 @@ ok = (
     and new_jtail_vs_spk < 1e-3
     and new_jtail_vs_mk1 < 1e-3
     and qoff_z3_vs_spk < 1e-3
+    and qoff_z3_vs_tailfpc < 1e-3
+    and new_qrev_vs_tailfpc < 1e-3
+    and new_qrev_vs_spk < 1e-3
     and pcb3_ic01_usbc_clash < 1e-3
     and mk2_ic01_vs_jfpc < 1e-3
 )
 report = {
     "freecad_version": ".".join(FreeCAD.Version()[:3]),
-    "stage": "IC01_PRE_SNAP1_CONVERGED_CANDIDATE",
+    "stage": "IC01_R1_CONVERGED_PRE_SNAP1_CANDIDATE",
     "governance_status": "NOT FROZEN / NOT FOR FAB",
     "total_internal_vs_shell_pairs_checked": len(internals) * len(shells),
     "excluded_pairs": 0,
@@ -181,7 +192,14 @@ report = {
         "ic01_jtail1_29p5_vs_spk_r_mm3": round(new_jtail_vs_spk, 4),
         "ic01_jtail1_29p5_vs_mk1_gasket_mm3": round(new_jtail_vs_mk1, 4),
         "ic01_qoff_nst3946_0p55mm_z3_vs_spk_r_mm3": round(qoff_z3_vs_spk, 4),
-        "resolved": (old_jtail_vs_spk > 1.0 and new_jtail_vs_spk == 0.0 and new_jtail_vs_mk1 == 0.0),
+        "ic01_qoff_nst3946_0p55mm_z3_vs_tailfpc_mm3": round(qoff_z3_vs_tailfpc, 4),
+        "resolved": (old_jtail_vs_spk > 1.0 and new_jtail_vs_spk == 0.0 and new_jtail_vs_mk1 == 0.0 and qoff_z3_vs_tailfpc == 0.0),
+    },
+    "ic01_r1_eco01_qrev_rr_z3_to_z2_fcu_audit": {
+        "legacy_79af0b68_qrev_rr_z3_bcu_vs_tailfpc_mm3": round(old_qrev_vs_tailfpc, 4),
+        "ic01_r1_qrev_rr_nts4101p_0p90mm_z2_fcu_vs_tailfpc_mm3": round(new_qrev_vs_tailfpc, 4),
+        "ic01_r1_qrev_rr_nts4101p_0p90mm_z2_fcu_vs_spk_r_mm3": round(new_qrev_vs_spk, 4),
+        "resolved": (old_qrev_vs_tailfpc > 0.1 and new_qrev_vs_tailfpc == 0.0 and new_qrev_vs_spk == 0.0),
     },
     "eco_me02_pcb3_usbc_uslot_audit": {
         "legacy_unslotted_pcb3_vs_midmount_usbc_mm3": round(pcb3_old_usbc_clash, 4),

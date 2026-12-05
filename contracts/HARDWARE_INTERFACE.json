@@ -1,29 +1,26 @@
 {
-  "schema_version": "1.1.0-ic01-rc",
+  "schema_version": "1.2.0-ic01-r1",
   "contract_path": "contracts/HARDWARE_INTERFACE.json",
   "owner_window": "00_MASTER",
-  "updated_at": "2026-12-04",
-  "governance_status": "NOT FROZEN / NOT FOR FAB",
+  "updated_at": "2026-12-05",
+  "governance_status": "INTERMEDIATE_IC01_R1_CANDIDATE / NOT FROZEN / NOT FOR FAB / SNAP-1 BLOCKED",
   "baseline_lock_ref": "contracts/BASELINE_LOCK.json",
   "input_commits_consumed": {
-    "02_FW_01": "d1ba1449fa435f36ee101dd908352f36471622d5",
-    "04_ME_01": "81c947e339586f6953c557fc6339ed7da70efa46",
-    "05_SCM_01": "0bb61a0365580cce815f883fd13f7c383b189379",
-    "06_EDA_02": "984155eaf8b183c51fb12f6fd04b9b3caec924f0",
-    "mgmt_main_ic01": "81b03afa7c0262f8b7ad2db6edc483978b0614c8",
-    "01_QA_02": "90aae2d8107ea057f9b8ed7c6ff5eb1cde1b7add",
-    "02_FW_02": "9220772352e0f7f7c3b9caadd58e714fa74ac4a1",
-    "03_SW_02": "25aa20bb151f396937a6b3b458f42ab0142330c1",
-    "04_ME_02": "6b171f40ac95c26588f3ae3817e2c8edb859106a",
-    "05_SCM_02": "b3b7db673194c0f3acb5855d1b7849763aeb7f9c",
-    "06_EDA_03": "b7574026d975a7edf1d95a07ec4011dcab1c63a5"
+    "central_management_main": "72420069cd2ab8ac27e9b2ac2e45d0053932aa71",
+    "00_MASTER_input_head": "284696a2eaba8f5ec571d78a3637cde177cfd4d5",
+    "01_QA_02": "23f32b1906c1cc6852b3aa209dce26c4e537d36b",
+    "02_FW_02": "9a7a83e9d28686cb756dd8e4893bd07287e12479",
+    "03_SW_02": "6b7d4934c4ec42394aa3d0737991bcefb84baadf",
+    "04_ME_02": "1fc5cd71f022fb81bed2afdc49448f2cc9be657c",
+    "05_SCM_02": "c06ee9d2799cf8aaa89e17522edb2a3563c84f19",
+    "06_EDA_03": "6f13e44cc94765f04e1b8fa7be0f8ee1ddecb02e"
   },
   "phase_a_pre_decisions": {
     "DEC_A1_dual_bq27427_i2c_conflict": {
       "problem": "U6 (PCB1 BQ27427) and U21 (PCB2 BQ27427) share fixed 7-bit I2C address 0x55 on shared I2C_SDA/I2C_SCL.",
       "decision": "ZERO_NEW_PART_DUAL_I2C_SPLIT: Leverage ESP32-S3's 2 native hardware I2C controllers (I2C0 + I2C1). Keep I2C0 (I2C_SDA/I2C_SCL) on PCB1 (U6 @ 0x55, U2 TCA6408A @ 0x20, U3 BMI270 @ 0x68, brow FPC pins 4/5) so EDA-02's existing PCB1 I2C routes stay valid; assign dedicated I2C1 (I2C1_SDA/I2C1_SCL) on U1 spare pads 30/31 -> J_FPC_R1 pins 12/13 -> brow FPC -> J_FPC_L1 pins 12/13 -> U21 (PCB2 BQ27427_L @ 0x55). Zero I2C MUX IC required!",
       "new_parts_added": 0,
-      "status": "STAGED_IN_ECO_CANDIDATE_AWAITING_FW02_CONFIRMATION"
+      "status": "IMPLEMENTED_WITH_PULLUPS_IN_IC01_R1_AWAITING_FW02_FINAL_ACK"
     },
     "DEC_A2_bmi270_vddio_domain": {
       "problem": "PRE-SNAP wired U3 (BMI270) pin 1 VDDIO to 1V8 while I2C_SDA/I2C_SCL are pulled up to 3V3 (exceeds VDDIO+0.3V=2.1V absolute maximum, causing ESD diode back-powering into 1V8).",
@@ -55,10 +52,10 @@
         "charger": "Dedicated BQ25170DSGR per cell (U7 RB, U8 RR, U22 LB, U23 LR) with local 10k NTC TS monitoring",
         "primary_cell_protector": "Dedicated BQ29700/BQ29703 per cell (U9 RB, U10 RR, U24 LB, U25 LR) driving back-to-back low-side FETs",
         "discharge_cc_limiter": "Dedicated SGM8199A2 + TLV9041 + DMG2301L PZ3-opt CC loop + MMDT3906 split-base hot-plug clamp per cell",
-        "reverse_blocking_ideal_diode_r6r3": "RECTIFIED in R6-R3: MCP6566T-E/LT (SC70-5 Open-Drain UVLO High-Z) + MMDT3946-7-F/V (complementary NPN+PNP one-shot active turn-off) + BAT54S + DMP2160UW-7 -> eliminates -344.9mA push-pull & -28.8mA naive OD brown-out hazards (verified -40.5 nA peak in native ngspice 42)"
+        "reverse_blocking_ideal_diode_r6r3": "RECTIFIED in R6-R3 + IC01-R1: MCP6566T-E/LT (SC70-5 Open-Drain UVLO High-Z) + onsemi NST3946DXV6T1G (SOT-563 complementary PNP+NPN one-shot) + 2x ROHM RB521CM-30T2R (SOD-923/VMN2M; ZERO BAT54S!) + active -20V 83mOhm 0.90mm onsemi NTS4101PT1G -> verified -20.87uA peak / -0.651uA SS @ 5.5V fault in ngspice-42."
       },
-      "four_cell_independent_sampling_status": "OPEN / NOT_VERIFIED (MUST NOT BE MARKED PASS)",
-      "sampling_gap_honest_disclosure": "In PRE-SNAP and R6-R3 ECO staging, both BQ27427 gauges (U6 PCB1, U21 PCB2) sense VSYS rail only (SRN/SRP sense pins are NC), and ZERO individual cell-voltage dividers, NTC lines, or CSA outputs are routed to ESP32-S3 ADC1 pins (GPIO1..GPIO10). Therefore independent 4-cell SoC/voltage/temperature telemetry is NOT verified on current hardware.",
+      "four_cell_independent_sampling_status": "STAGED_IN_IC01_R1_HARDWARE_NETLIST / OPEN_ON_SILICON_UNTIL_EVT (4x 1M/1M+100nF ADC1 dividers + 2x Skin NTCs now wired to U1.33..35,37,38,39 via J_FPC_L1/R1.14/15/17; silicon calibration NOT_RUN)",
+      "sampling_gap_honest_disclosure": "IC01-R1 closed the schematic/PCB wiring gap by instantiating 4x 1M/1M+100nF ADC1 cell dividers (RB/RR/LB/LR) and 2x Skin NTCs (TH_SKIN_R/L) plus dual BQ27427 (U6 I2C0 0x55, U21 I2C1 0x55 on VSYS). Physical ADC accuracy, calibration, and thermal bring-up remain OPEN until EVT hardware.",
       "proposed_adc1_expansion_for_snap1": {
         "strict_rule": "MUST use ESP32-S3 ADC1 ONLY (GPIO1..GPIO10) — NEVER ADC2 (disabled when Wi-Fi active).",
         "proposed_channels": [
@@ -92,12 +89,12 @@
     },
     "DEC_A7_me01_pre_interferences": {
       "J_TAIL_1_relocation": "Relocated PCB1 B.Cu J_TAIL_1 from (36.20, 3.90) -> (29.50, 3.90) mm (dx=-6.70 mm), clearing 5.960 mm^3 SPK_R_0712 collision and MK1 2.20 mm acoustic gasket ring.",
-      "MK2_symmetry": "PRE-SNAP MK2 is at PCB2 (6.20, 1.90) (hinge-side); ME-01 recommends x=24.50 mm near-ear symmetry. Logged as OPEN_FIELD_04 pending ME-02 acoustic/routing sign-off before SNAP-1.",
-      "PCB3_usbc_cutout_and_datums": "Record mid-mount USB-C 0.8mm PCB cutout & DN_PCB1/2/3_1 datum notches for fab drawing package (G02/G07)."
+      "MK2_symmetry": "RESOLVED IN IC01/IC01-R1 (ME-02 MK2-A): Relocated MK2 to PCB2 F.Cu (24.50, 2.00) + Dia 0.90mm NPTH (23.75, 2.00) + cleared Dia 2.20mm B.Cu gasket; L/R axial offset reduced 29.7mm -> 11.4mm.",
+      "PCB3_usbc_cutout_and_datums": "IMPLEMENTED IN IC01-R1: PCB3 9.10x4.65mm (R=0.30mm) mid-mount U-slot + rear-row 16P J_USB @ (9.35, 5.30); top-edge datum notches aligned to ME-02 v2.1 (PCB1 25.50 / PCB2 12.00 / PCB3 3.50 mm); Q_REV_RR moved to Z2 F.Cu clearing TAIL_FPC_10P_R (0.0000mm3)."
     },
     "DEC_A8_scm01_bom_and_process": {
-      "Y1_crystal_fix": "Updated Y1 MPN from X322540MOB4SI (3225 mismatch) -> OT201640MJBA4SL (true 2016 40MHz +/-10ppm, SCM-01 verified).",
-      "power_rectification_bom_additions": "4x MCP6566T-E/LT (replaces TLV3201AIDCKR), 4x MMDT3946-7-F or MMDT3946V-TP, 4x BAT54S (dual Schottky for D_pd+D_ben), 24x 0201 passives (6/branch).",
+      "Y1_crystal_fix": "P0 DOA FIXED IN IC01-R1: Retracted active CMOS oscillator OT201640MJBA4SL; replaced with true passive 40MHz +/-10ppm 7.5pF crystal HD-Crystal 7D040000E01 (LCSC C648970, alt Epson FA-128 40.0000MF10Z-K3) on real IPC CCW 2016 footprint.",
+      "power_rectification_bom_additions": "4x MCP6566T-E/LT (SC70-5), 4x onsemi NTS4101PT1G (-20V 83mOhm 0.90mm), 4x onsemi NST3946DXV6T1G (SOT-563), 10x ROHM RB521CM-30T2R (SOD-923: 8x active turn-off + 2x D_WET_L/R; NO BAT54S), 24x 0201 power passives + 31x 0201 IC01-R1 FW-02 passives + 2x existing U5-26 0402 Skin NTCs.",
       "scm01_candidates_pending_electrical_signoff": [
         "ICS-43434 (EOL) -> INMP441/SPH0645/IM73A135 (requires footprint/acoustic verification)",
         "CSD85302L (0 stock) -> SiA517DJ/DMN2058U dual N-FET (requires BQ2970x Ron/Rds_on verification)",
@@ -105,7 +102,7 @@
         "2450AT18A100E (OOS) -> 2450AT18B100E/Johanson matching",
         "USB4110-GF-A (GCT) vs USB4105/HRO TYPE-C-31-M-12 (mid-mount footprint check)"
       ],
-      "pcb_fab_policy": "6L standard through-hole (0.20/0.40mm via, 0.09/0.09mm trace/space, FR-4 0.8mm)."
+      "pcb_fab_policy": "Default Paid 6L FR-4 0.8mm Standard TH (PCB1+PCB2, 0.20/0.40mm target, 0.09/0.09mm) + 4L 0.8mm ENIG (PCB3 w/ USB-C U-slot) = ¥560 per 05_SCM c06ee9d2 & 04_ME approval; legacy ¥150 free-POFV INVALIDATED."
     }
   },
   "i2c_bus_map": {
@@ -115,9 +112,9 @@
         "SDA": "U1.4",
         "SCL": "U1.5"
       },
-      "physical_esp32s3_target_gpio": "GPIO8 (SDA) / GPIO9 (SCL) [proposed, confirm with FW-02]",
+      "physical_esp32s3_target_gpio": "GPIO9 (SDA) / GPIO10 (SCL) [aligned w/ 02_FW 9a7a83e9 to keep GPIO1..GPIO8 contiguous ADC1!]",
       "voltage_V": 3.3,
-      "pullups": "2.2k..4.7k to 3V3 on PCB1",
+      "pullups": "INSTANTIATED IN IC01-R1: R_I2C0_SDA, R_I2C0_SCL = 2.2k 0201 to 3V3 on PCB1",
       "frequency_kHz": 400,
       "devices": [
         {
@@ -159,7 +156,7 @@
       "physical_esp32s3_target_gpio": "GPIO17 (SDA) / GPIO18 (SCL) [proposed, confirm with FW-02]",
       "fpc_routing": "J_FPC_R1.12/13 -> Brow FPC -> J_FPC_L1.12/13",
       "voltage_V": 3.3,
-      "pullups": "4.7k to 3V3 on PCB2 (adjacent to U21)",
+      "pullups": "INSTANTIATED IN IC01-R1: R_I2C1_SDA, R_I2C1_SCL = 4.7k 0201 to 3V3 on PCB2 (adjacent to U21)",
       "frequency_kHz": 100,
       "devices": [
         {
@@ -187,84 +184,76 @@
     },
     "logical_to_physical_esp32s3_gpio_plan": [
       {
+        "net": "ADC_VBAT_RB",
+        "r6r3_pad": "U1.33",
+        "target_esp32s3_gpio": "GPIO1 (ADC1_CH0)",
+        "dir": "ANALOG_IN",
+        "v": "0..2.2",
+        "notes": "IC01-R1: 1M/1M+100nF divider on PCB1"
+      },
+      {
+        "net": "ADC_VBAT_RR",
+        "r6r3_pad": "U1.34",
+        "target_esp32s3_gpio": "GPIO2 (ADC1_CH1)",
+        "dir": "ANALOG_IN",
+        "v": "0..2.2",
+        "notes": "IC01-R1: 1M/1M+100nF divider on PCB1"
+      },
+      {
+        "net": "ADC_VBAT_LB",
+        "r6r3_pad": "U1.35",
+        "target_esp32s3_gpio": "GPIO3 (ADC1_CH2)",
+        "dir": "ANALOG_IN",
+        "v": "0..2.2",
+        "notes": "IC01-R1: 1M/1M+100nF PCB2 via J_FPC_L1/R1.14"
+      },
+      {
+        "net": "ADC_VBAT_LR",
+        "r6r3_pad": "U1.37",
+        "target_esp32s3_gpio": "GPIO4 (ADC1_CH3)",
+        "dir": "ANALOG_IN",
+        "v": "0..2.2",
+        "notes": "IC01-R1: 1M/1M+100nF PCB2 via J_FPC_L1/R1.15"
+      },
+      {
+        "net": "ADC_SKIN_R",
+        "r6r3_pad": "U1.38",
+        "target_esp32s3_gpio": "GPIO5 (ADC1_CH4)",
+        "dir": "ANALOG_IN",
+        "v": "0..3.3",
+        "notes": "IC01-R1: TH_SKIN_R 10k NTC + 10k PU on PCB1 (D05)"
+      },
+      {
+        "net": "ADC_SKIN_L",
+        "r6r3_pad": "U1.39",
+        "target_esp32s3_gpio": "GPIO6 (ADC1_CH5)",
+        "dir": "ANALOG_IN",
+        "v": "0..3.3",
+        "notes": "IC01-R1: TH_SKIN_L 10k NTC + 10k PU PCB2 via J_FPC_L1/R1.17 (D05)"
+      },
+      {
+        "net": "EXT_ID_RESV",
+        "r6r3_pad": "U1.43,45 (spare)",
+        "target_esp32s3_gpio": "GPIO7/GPIO8 (ADC1_CH6/7)",
+        "dir": "ANALOG_IN",
+        "v": "0..3.3",
+        "notes": "Preserved contiguous ADC1 channels per 02_FW"
+      },
+      {
         "net": "I2C_SDA",
         "r6r3_pad": "U1.4",
-        "target_esp32s3_gpio": "GPIO8",
+        "target_esp32s3_gpio": "GPIO9",
         "dir": "BIDIR_OD",
         "v": 3.3,
-        "notes": "I2C0 SDA"
+        "notes": "I2C0 SDA (2.2k PU on PCB1; shifted off GPIO8 per 02_FW)"
       },
       {
         "net": "I2C_SCL",
         "r6r3_pad": "U1.5",
-        "target_esp32s3_gpio": "GPIO9",
+        "target_esp32s3_gpio": "GPIO10",
         "dir": "OUT_OD",
         "v": 3.3,
-        "notes": "I2C0 SCL"
-      },
-      {
-        "net": "I2C1_SDA",
-        "r6r3_pad": "U1.30",
-        "target_esp32s3_gpio": "GPIO17",
-        "dir": "BIDIR_OD",
-        "v": 3.3,
-        "notes": "ECO-02: I2C1 SDA to PCB2 U21"
-      },
-      {
-        "net": "I2C1_SCL",
-        "r6r3_pad": "U1.31",
-        "target_esp32s3_gpio": "GPIO18",
-        "dir": "OUT_OD",
-        "v": 3.3,
-        "notes": "ECO-02: I2C1 SCL to PCB2 U21"
-      },
-      {
-        "net": "I2S_BCLK",
-        "r6r3_pad": "U1.6",
-        "target_esp32s3_gpio": "GPIO41",
-        "dir": "OUT",
-        "v": 3.3,
-        "notes": "I2S0/1 shared BCLK"
-      },
-      {
-        "net": "I2S_LRCLK",
-        "r6r3_pad": "U1.7",
-        "target_esp32s3_gpio": "GPIO42",
-        "dir": "OUT",
-        "v": 3.3,
-        "notes": "I2S0/1 shared WS"
-      },
-      {
-        "net": "I2S_DOUT",
-        "r6r3_pad": "U1.8",
-        "target_esp32s3_gpio": "GPIO40",
-        "dir": "OUT",
-        "v": 3.3,
-        "notes": "Speaker TX (U11 fixed + U20)"
-      },
-      {
-        "net": "I2S_DIN",
-        "r6r3_pad": "U1.9",
-        "target_esp32s3_gpio": "GPIO39",
-        "dir": "IN",
-        "v": 3.3,
-        "notes": "Dual MEMS mic RX (MK1 + MK2)"
-      },
-      {
-        "net": "USB_DM",
-        "r6r3_pad": "U1.20",
-        "target_esp32s3_gpio": "GPIO19 (fixed)",
-        "dir": "BIDIR_DIFF",
-        "v": 3.3,
-        "notes": "Hardware USB D-"
-      },
-      {
-        "net": "USB_DP",
-        "r6r3_pad": "U1.21",
-        "target_esp32s3_gpio": "GPIO20 (fixed)",
-        "dir": "BIDIR_DIFF",
-        "v": 3.3,
-        "notes": "Hardware USB D+"
+        "notes": "I2C0 SCL (2.2k PU on PCB1)"
       },
       {
         "net": "DET_R_REM",
@@ -272,7 +261,7 @@
         "target_esp32s3_gpio": "GPIO11",
         "dir": "IN",
         "v": 3.3,
-        "notes": "Right rear battery hot-swap detect (also on U2.4)"
+        "notes": "Right detachable battery detect (also U2.4)"
       },
       {
         "net": "DET_L_REM",
@@ -280,47 +269,15 @@
         "target_esp32s3_gpio": "GPIO12",
         "dir": "IN",
         "v": 3.3,
-        "notes": "Left rear battery hot-swap detect (also on U2.5)"
+        "notes": "Left detachable battery detect (also U2.5)"
       },
       {
         "net": "WET_INT",
         "r6r3_pad": "U1.19",
         "target_esp32s3_gpio": "GPIO13",
-        "dir": "IN_IRQ",
+        "dir": "IN_IRQ_ACTIVE_LOW",
         "v": 3.3,
-        "notes": "Moisture fault interrupt"
-      },
-      {
-        "net": "SPI_OPT_CLK",
-        "r6r3_pad": "U1.10",
-        "target_esp32s3_gpio": "GPIO36",
-        "dir": "OUT",
-        "v": 3.3,
-        "notes": "Reserved optical SPI CLK (avoid OPI PSRAM pins if R8!)"
-      },
-      {
-        "net": "SPI_OPT_MOSI",
-        "r6r3_pad": "U1.11",
-        "target_esp32s3_gpio": "GPIO35",
-        "dir": "OUT",
-        "v": 3.3,
-        "notes": "Reserved optical SPI MOSI"
-      },
-      {
-        "net": "SPI_OPT_CS_R",
-        "r6r3_pad": "U1.12",
-        "target_esp32s3_gpio": "GPIO37",
-        "dir": "OUT",
-        "v": 3.3,
-        "notes": "Reserved right optical CS"
-      },
-      {
-        "net": "SPI_OPT_CS_L",
-        "r6r3_pad": "U1.13",
-        "target_esp32s3_gpio": "GPIO38",
-        "dir": "OUT",
-        "v": 3.3,
-        "notes": "Reserved left optical CS"
+        "notes": "IC01-R1: Wired-OR via D_WET_R (PCB3) + D_WET_L (PCB1) + 100k PU; L/R isolated via U2.10 WET_EN_L!"
       },
       {
         "net": "CAM_PCLK",
@@ -328,7 +285,7 @@
         "target_esp32s3_gpio": "GPIO14",
         "dir": "IN",
         "v": 3.3,
-        "notes": "Camera PCLK (LCD/CAM peripheral)"
+        "notes": "Camera PCLK"
       },
       {
         "net": "CAM_VSYNC",
@@ -347,12 +304,116 @@
         "notes": "Camera HREF"
       },
       {
-        "net": "ADC1_RESERVED",
-        "r6r3_pad": "U1.33..35,37",
-        "target_esp32s3_gpio": "GPIO1..GPIO4 (ADC1_CH0..3)",
-        "dir": "ANALOG_IN",
-        "v": "0..2.5",
-        "notes": "OPEN: Reserved for optional 4-cell voltage sampling (NEVER ADC2)"
+        "net": "I2C1_SDA",
+        "r6r3_pad": "U1.30",
+        "target_esp32s3_gpio": "GPIO17",
+        "dir": "BIDIR_OD",
+        "v": 3.3,
+        "notes": "I2C1 SDA to PCB2 U21 (4.7k PU on PCB2)"
+      },
+      {
+        "net": "I2C1_SCL",
+        "r6r3_pad": "U1.31",
+        "target_esp32s3_gpio": "GPIO18",
+        "dir": "OUT_OD",
+        "v": 3.3,
+        "notes": "I2C1 SCL to PCB2 U21 (4.7k PU on PCB2)"
+      },
+      {
+        "net": "USB_DM",
+        "r6r3_pad": "U1.20",
+        "target_esp32s3_gpio": "GPIO19 (fixed)",
+        "dir": "BIDIR_DIFF",
+        "v": 3.3,
+        "notes": "Native USB D-"
+      },
+      {
+        "net": "USB_DP",
+        "r6r3_pad": "U1.21",
+        "target_esp32s3_gpio": "GPIO20 (fixed)",
+        "dir": "BIDIR_DIFF",
+        "v": 3.3,
+        "notes": "Native USB D+"
+      },
+      {
+        "net": "BTN_MAIN",
+        "r6r3_pad": "U1.41",
+        "target_esp32s3_gpio": "GPIO21",
+        "dir": "IN_IRQ",
+        "v": 3.3,
+        "notes": "IC01-R1: Temple tactile main button via J_FPC_R2.11"
+      },
+      {
+        "net": "IMU_INT1",
+        "r6r3_pad": "U1.42",
+        "target_esp32s3_gpio": "GPIO44",
+        "dir": "IN_IRQ",
+        "v": 3.3,
+        "notes": "IC01-R1: BMI270 U3.4 interrupt"
+      },
+      {
+        "net": "SPI_OPT_CLK",
+        "r6r3_pad": "U1.10",
+        "target_esp32s3_gpio": "GPIO38",
+        "dir": "OUT",
+        "v": 3.3,
+        "notes": "Moved off GPIO35/36/37 for Octal PSRAM (PICO-1-N8R8) compat per 02_FW!"
+      },
+      {
+        "net": "SPI_OPT_MOSI",
+        "r6r3_pad": "U1.11",
+        "target_esp32s3_gpio": "GPIO47",
+        "dir": "OUT",
+        "v": 3.3,
+        "notes": "Octal PSRAM safe"
+      },
+      {
+        "net": "SPI_OPT_CS_R",
+        "r6r3_pad": "U1.12",
+        "target_esp32s3_gpio": "GPIO48",
+        "dir": "OUT",
+        "v": 3.3,
+        "notes": "Octal PSRAM safe"
+      },
+      {
+        "net": "SPI_OPT_CS_L",
+        "r6r3_pad": "U1.13",
+        "target_esp32s3_gpio": "GPIO43",
+        "dir": "OUT",
+        "v": 3.3,
+        "notes": "Octal PSRAM safe"
+      },
+      {
+        "net": "I2S_DIN",
+        "r6r3_pad": "U1.9",
+        "target_esp32s3_gpio": "GPIO39",
+        "dir": "IN",
+        "v": 3.3,
+        "notes": "Dual MEMS mic RX (MK1 + MK2)"
+      },
+      {
+        "net": "I2S_DOUT",
+        "r6r3_pad": "U1.8",
+        "target_esp32s3_gpio": "GPIO40",
+        "dir": "OUT",
+        "v": 3.3,
+        "notes": "Stereo speaker TX (U11 + U20)"
+      },
+      {
+        "net": "I2S_BCLK",
+        "r6r3_pad": "U1.6",
+        "target_esp32s3_gpio": "GPIO41",
+        "dir": "OUT",
+        "v": 3.3,
+        "notes": "I2S BCLK"
+      },
+      {
+        "net": "I2S_LRCLK",
+        "r6r3_pad": "U1.7",
+        "target_esp32s3_gpio": "GPIO42",
+        "dir": "OUT",
+        "v": 3.3,
+        "notes": "I2S LRCLK"
       }
     ]
   },
@@ -499,62 +560,62 @@
         {
           "pin": "14",
           "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
+          "r6r3_net": "ADC_VBAT_LB",
+          "direction": "ANALOG_IN",
+          "voltage_domain_V": "0..2.2",
           "max_current_mA": 0,
           "power_and_hotswap_state": "Always-off/NC",
-          "eco_change": null
+          "eco_change": "IC01-R1: ADC_VBAT_LB"
         },
         {
           "pin": "15",
           "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
+          "r6r3_net": "ADC_VBAT_LR",
+          "direction": "ANALOG_IN",
+          "voltage_domain_V": "0..2.2",
           "max_current_mA": 0,
           "power_and_hotswap_state": "Always-off/NC",
-          "eco_change": null
+          "eco_change": "IC01-R1: ADC_VBAT_LR"
         },
         {
           "pin": "16",
           "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
+          "r6r3_net": "WET_EN_L",
+          "direction": "IN",
+          "voltage_domain_V": "3.30",
           "max_current_mA": 0,
           "power_and_hotswap_state": "Always-off/NC",
-          "eco_change": null
+          "eco_change": "IC01-R1: WET_EN_L"
         },
         {
           "pin": "17",
           "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
+          "r6r3_net": "ADC_SKIN_L",
+          "direction": "ANALOG_IN",
+          "voltage_domain_V": "0..3.3",
           "max_current_mA": 0,
           "power_and_hotswap_state": "Always-off/NC",
-          "eco_change": null
+          "eco_change": "IC01-R1: ADC_SKIN_L"
         },
         {
           "pin": "18",
           "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
+          "r6r3_net": "OPT_DET",
+          "direction": "IN",
+          "voltage_domain_V": "3.30",
           "max_current_mA": 0,
           "power_and_hotswap_state": "Always-off/NC",
-          "eco_change": null
+          "eco_change": "IC01-R1: OPT_DET"
         },
         {
           "pin": "19",
           "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
+          "r6r3_net": "VSYS_OPT_EN",
+          "direction": "OUT",
+          "voltage_domain_V": "3.30",
           "max_current_mA": 0,
           "power_and_hotswap_state": "Always-off/NC",
-          "eco_change": null
+          "eco_change": "IC01-R1: VSYS_OPT_EN"
         },
         {
           "pin": "20",
@@ -720,22 +781,22 @@
         {
           "pin": "10",
           "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
+          "r6r3_net": "PRIVACY_LED_SENSE",
+          "direction": "IN",
+          "voltage_domain_V": "3.30",
           "max_current_mA": 0,
           "power_and_hotswap_state": "Always-off/NC",
-          "eco_change": null
+          "eco_change": "IC01-R1: PRIVACY_LED_SENSE"
         },
         {
           "pin": "11",
           "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
+          "r6r3_net": "BTN_MAIN",
+          "direction": "IN_IRQ",
+          "voltage_domain_V": "3.30",
           "max_current_mA": 0,
           "power_and_hotswap_state": "Always-off/NC",
-          "eco_change": null
+          "eco_change": "IC01-R1: BTN_MAIN"
         },
         {
           "pin": "12",
@@ -1021,42 +1082,42 @@
         {
           "pin": "14",
           "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
+          "r6r3_net": "ADC_VBAT_LB",
+          "direction": "ANALOG_OUT",
+          "voltage_domain_V": "0..2.2",
           "max_current_mA": 0,
           "power_and_hotswap_state": "Always-off/NC",
-          "eco_change": null
+          "eco_change": "IC01-R1: ADC_VBAT_LB"
         },
         {
           "pin": "15",
           "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
+          "r6r3_net": "ADC_VBAT_LR",
+          "direction": "ANALOG_OUT",
+          "voltage_domain_V": "0..2.2",
           "max_current_mA": 0,
           "power_and_hotswap_state": "Always-off/NC",
-          "eco_change": null
+          "eco_change": "IC01-R1: ADC_VBAT_LR"
         },
         {
           "pin": "16",
           "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
+          "r6r3_net": "WET_EN_L",
+          "direction": "OUT",
+          "voltage_domain_V": "3.30",
           "max_current_mA": 0,
           "power_and_hotswap_state": "Always-off/NC",
-          "eco_change": null
+          "eco_change": "IC01-R1: WET_EN_L"
         },
         {
           "pin": "17",
           "presnap_net": "NC",
-          "r6r3_net": "NC",
-          "direction": "NC",
-          "voltage_domain_V": "N/A",
+          "r6r3_net": "ADC_SKIN_L",
+          "direction": "ANALOG_OUT",
+          "voltage_domain_V": "0..3.3",
           "max_current_mA": 0,
           "power_and_hotswap_state": "Always-off/NC",
-          "eco_change": null
+          "eco_change": "IC01-R1: ADC_SKIN_L"
         },
         {
           "pin": "18",
@@ -1654,38 +1715,116 @@
       "description": "Electrically qualify SCM-01 substitutes for ICS-43434 (EOL), CSD85302L (0 stock), TCA6408ARSVR, and 2450AT18A100E."
     }
   ],
-  "task_id": "INT-02-CR01-R5-R6-R3-IC01",
+  "task_id": "INT-02-CR01-R5-R6-R3-IC01-R1",
   "ic01_cross_window_closures": {
     "power_safety_and_m09": {
-      "m09_historical_tb3a": "2.329825 V < 3.90 V -> FAIL (PRESERVED UNMODIFIED; proven by Ohm's Law: 58.5mA CC * 44.96 Ohm = 2.63V max; reaching 3.90V requires 86.74mA > 62mA 2C cell limit!)",
+      "m09_historical_tb3a": "2.330011 V < 3.90 V -> FAIL (PRESERVED UNMODIFIED; proven by Ohm's Law: 58.5mA CC * 44.96 Ohm = 2.63V max; reaching 3.90V requires 86.74mA > 62mA 2C cell limit; T02 OPEN, D08-B UNAPPROVED)",
+      "m09_four_branch_parallel_system_proof": "4.327598 V >= 3.90 V under identical 44.96 Ohm TB3-A permanent load (98.045mA balanced across RB=22.76 / RR=21.55 / LB=32.20 / LR=21.55 mA; supplementary system proof, does NOT replace historical M09 gate)",
       "m09_proposed_tb3b": "4.198225 V >= 3.90 V -> PASS_CANDIDATE_PENDING_OWNER_D08B",
-      "tb7_uvlo_and_unplug": "MCP6566T-E/LT + onsemi NST3946DXV6T1G + 2x ROHM RB521CM-30T2R + 6x 0201 -> -40.5 nA UVLO (-96.3 nA with DMP2240UW-7), -0.517 uA unplug; BJT SOA 100% PASS (<5.5V/40V, <11mA/200mA)",
+      "tb7_uvlo_and_unplug": "MCP6566T-E/LT + onsemi NST3946DXV6T1G + 2x ROHM RB521CM-30T2R + 6x 0201 + onsemi NTS4101PT1G -> -20.87 uA peak @ 4.35V, -0.651 uA SS @ 5.50V (3.64x Vds margin); BJT SOA 100% PASS (<5.5V/40V, <11mA/200mA)",
       "comparator_ruling": "LOCK MCP6566T-E/LT (47ns, -19.1uA / 0.037nC in IC01 TB6); REJECT TLV7041DCKR (3.0us, -331.5mA / 3,632.7nC = 97,693x worse!)",
-      "qrev_u5_05b_ruling": "RECOMMEND Active -20V DMP2240UW-7 (-4.0mV TB5 vs NRND DMP2160UW-7, 3.64x Vds margin at 5.5V fault) over -8V NTS2101PT1G (only 1.45x at 5.5V); pending 04_ME SOT-323 max-height sign-off",
-      "low_soc_fw_cutoff_confirmed": "IC01 ngspice TB5 confirms 3.05V cell @ 140mA drops 3V3 to 2.971-2.975V (<3.00V ESP32-S3 VDD_min); 02_FW MUST enforce 3.20V 0% SOC cutoff for A0 (TPS62A01 100% pass-through) or evaluate Buck-Boost for EVT-B.",
+      "qrev_u5_05b_ruling": "LOCKED IN IC01-R1: Active -20V 83mOhm 0.90mm onsemi NTS4101PT1G (TB5 3V3_min=2.976108V, +1.061mV better than NRND DMP2160UW-7 and +5.088mV better than DMP2240UW-7; 3.64x Vds margin at 5.5V fault; -8V NTS2101PT1G withdrawn)",
+      "fw02_wet_cutoff_f1_f2_f3_proof": "PASS in ngspice-42: PCB3 U36.5 -> VSYS, VTH_1V65 dividers on PCB2/PCB3, Schottky OR-diodes D_WET_L/R -> WET_INT; dry WET_INT=3.3106V (0 overvoltage back-feed); R or L wet pulls WET_EN=0.0025V & WET_INT=0.1404V with opposite side isolated (3.30V/4.35V).",
+      "low_soc_fw_cutoff_confirmed": "ngspice TB5 confirms 3.05V cell @ 140mA drops 3V3 to 2.976V (<3.00V ESP32-S3 VDD_min); 02_FW MUST enforce 3.20V 0% SOC cutoff for A0 (TPS62A01 100% pass-through) or evaluate Buck-Boost for EVT-B.",
       "bjt_pinout_polarity_lock": "onsemi NST3946DXV6T1G locked as primary (Pin1=E_PNP(VSYS), 2=B_PNP(N_BP), 3=C_NPN(N_CN), 4=E_NPN(GND), 5=B_NPN(N_BN), 6=C_PNP(N_QPC)). Diodes/MCC MMDT3946V is 180-deg rotated!"
     },
-    "mechanical_ecos_implemented_in_ic01_candidate": {
+    "mechanical_ecos_implemented_in_ic01_r1_candidate": {
       "ECO_ME_01A": "IMPLEMENTED & VERIFIED: PCB1 J_TAIL_1 @ B.Cu (29.50, 3.90), SPK_R clash 6.693 -> 0.0000 mm^3, MK1 gasket 0.0000 mm^3.",
-      "ECO_ME_02": "IMPLEMENTED & VERIFIED (MPN RECONCILIATION OPEN): PCB3 Edge.Cuts 9.10x4.65mm (R=0.30mm) mid-mount U-slot cut; J_USB real rear-row 16P footprint @ (9.35, 5.30), FR-4 clash 32.542 -> 0.0000 mm^3. CRITICAL CATCH: BOM GCT USB4110-GF-A is TOP-MOUNT — 04_ME & 05_SCM must confirm GCT USB4505-GF-A (1.0mm offset) or USB4510-GF-A (1.6mm offset) before SNAP-1!",
+      "ECO_ME_01_QREV_RR": "IMPLEMENTED & VERIFIED IN IC01-R1 (04_ME IC01-ECO-01 P0): Q_REV_RR moved out of PCB1_Z3 B.Cu (0.2812 mm^3 TAIL_FPC clash -> 0.0000 mm^3) onto PCB1_Z2 F.Cu (18.635, 5.575, <=1.05mm height zone); 0.55mm Q_HP_RB swapped to B.Cu.",
+      "ECO_ME_02": "IMPLEMENTED & VERIFIED (MPN LOCK PENDING 04_ME/05_SCM): PCB3 Edge.Cuts 9.10x4.65mm (R=0.30mm) mid-mount U-slot cut; J_USB real rear-row 16P footprint @ (9.35, 5.30), FR-4 clash 32.542 -> 0.0000 mm^3. Legacy BOM GCT USB4110-GF-A (top-mount) flagged for lock to GCT USB4505-GF-A or USB4510-GF-A before SNAP-1.",
       "ECO_ME_03": "IMPLEMENTED & VERIFIED: PCB2 MK2 moved (6.20, 1.90) -> (24.50, 2.00) (L/R offset 29.7mm -> 11.4mm), Dia 0.90mm NPTH @ (23.75, 2.00), J_FPC_L1 clash 2.149 -> 0.0000 mm^3.",
-      "ECO_ME_04": "IMPLEMENTED & VERIFIED: Top-edge 1.20x0.45mm datum notches on PCB1 (x=19.50), PCB2 (x=15.00), PCB3 (x=3.80); MK1 Dia 0.90mm NPTH @ (35.15, 2.10) + cleared Dia 2.20mm B.Cu gasket; all 36 new IPC parts satisfy 0.35mm top/bottom rail keepout.",
-      "ECO_ME_05": "VERIFIED: All 36 new parts <= 0.55mm (SOT-563 0.55mm, SOD-923 0.40mm, 0201 0.33mm); rejected tall T520A107 (1.80mm) & DMP2045U-7 (1.10mm SOT-23)."
+      "ECO_ME_04": "IMPLEMENTED & VERIFIED IN IC01-R1 (ME-02 v2.1 DATUM ALIGNMENT): Top-edge 1.20x0.45mm datum notches aligned to exact ME-02 v2.1 slots: PCB1 (x=25.50), PCB2 (x=12.00), PCB3 (x=3.50); MK1 Dia 0.90mm NPTH @ (35.15, 2.10) + cleared Dia 2.20mm B.Cu gasket; all 71 added IPC parts satisfy >=0.35mm top/bottom pad rail keepout.",
+      "ECO_ME_05": "VERIFIED: All 36 power + 35 FW-02 added parts <= 0.90mm (NTS4101PT1G 0.90mm <= 0.95mm Z2 F.Cu; SOT-563 0.55mm; SOD-923 0.40mm; 0201 0.33mm); rejected tall T520A107 (1.80mm) & DMP2045U-7 (1.10mm SOT-23)."
     },
     "firmware_protocol_v1_1_0_alignment": {
-      "fw_protocol_version": "1.1.0 (agent/fw-02 @ 92207723)",
-      "i2c_topology": "HALO_I2C_TOPO_DUAL_BUS (I2C0 on PCB1: U6 0x55, U2 0x20, U3 0x68; I2C1 via Brow FPC J_FPC_R1/L1 pins 12/13 -> PCB2 U21 0x55). Zero new IC!",
+      "fw_protocol_version": "1.1.0 (agent/fw-02 @ 9a7a83e9)",
+      "i2c_topology": "HALO_I2C_TOPO_DUAL_BUS (I2C0 on PCB1 w/ 2.2k PU: U6 0x55, U2 0x20, U3 0x68; I2C1 via Brow FPC J_FPC_R1/L1 pins 12/13 -> PCB2 U21 0x55 w/ 4.7k PU). Zero new IC!",
       "bmi270_vddio_matched_in_staging": true,
-      "bmi270_fab_note": "Staging U3.1 moved 1V8->3V3; physical LGA-14 vendor footprint replacement before fab MUST tie Pin5(VDDIO)=3V3, Pin12(CSB)=3V3, Pin1(SDO)=GND (0x68), Pin6/7=GND, Pin8(VDD)=1V8 or 3V3.",
+      "bmi270_fab_note": "Staging U3.1 moved 1V8->3V3 and U3.4 wired to IMU_INT1 (U1.42); physical LGA-14 vendor footprint replacement before fab MUST tie Pin5(VDDIO)=3V3, Pin12(CSB)=3V3, Pin1(SDO)=GND (0x68), Pin6/7=GND, Pin8(VDD)=1V8 or 3V3.",
       "four_cell_observability_honest_state": {
-        "DET_R_REM_and_DET_L_REM": "OBSERVABLE (U1 + U2 TCA6408A)",
-        "WET_INT_combined": "OBSERVABLE_COMBINED_ONLY (separate WET_EN_L / WET_EN_R to TCA6408A OPEN pending FW-02 IC01-1)",
-        "per_cell_V_I_SOC_RB_RR_LB_LR": "UNAVAILABLE_ON_CURRENT_HW (protocol v1.1.0 measurement_state='unavailable'; 4x ADC1 GPIO1..4 dividers OPEN pending FW-02 IC01-1)",
-        "four_bq25170_STAT_CE": "UNAVAILABLE_ON_CURRENT_HW (TCA6408A expansion OPEN pending FW-02 IC01-1)",
-        "two_skin_NTCs_for_D05": "UNAVAILABLE_ON_CURRENT_HW (2x ADC1 GPIO5..6 or I2C TMP112 OPEN pending FW-02 IC01-1)",
-        "EXT_ID_OPT_DET_PRIVACY_LED_SENSE": "OPEN_PENDING_FW02_IC01_AND_A1_ICD (camera capture remains firmware-locked until physical privacy LED interlock verified)"
+        "DET_R_REM_and_DET_L_REM": "WIRED_IN_IC01_R1 (U1.17/18 + U2.4/5)",
+        "WET_INT_and_WET_EN_L_isolation": "WIRED_AND_NGSPICE_VERIFIED_IN_IC01_R1 (D_WET_R/L -> WET_INT U1.19 + WET_EN_L -> U2.10 via J_FPC_L1/R1.16)",
+        "per_cell_V_RB_RR_LB_LR": "WIRED_IN_IC01_R1_NETLIST / SILICON_OPEN_UNTIL_EVT (4x 1M/1M+100nF dividers -> U1.33/34/35/37 GPIO1..4; calibration NOT_RUN)",
+        "four_bq25170_STAT_CE": "UNAVAILABLE_ON_CURRENT_HW (kept minimal per 02_FW; charger IC STAT/CE not routed to TCA6408A)",
+        "two_skin_NTCs_for_D05": "WIRED_IN_IC01_R1_NETLIST / SILICON_OPEN_UNTIL_EVT (TH_SKIN_R/L + 10k -> U1.38/39 GPIO5..6)",
+        "PRIVACY_LED_SENSE_OPT_DET_VSYS_OPT_EN_VBUS_DET_BTN_MAIN_IMU_INT1": "WIRED_IN_IC01_R1_NETLIST (U2.6/7/9/11 + U1.41/42 + EN_RST RC; awaiting 02_FW formal sign-off & EVT bring-up)"
       },
-      "mcu_flash_decision_open": "ESP32-S3FH4R2 (4MB Flash, 4,000+ LCSC stock) remains baseline; ESP32-S3-PICO-1-N8R2 (8MB Flash, ~620 DigiKey, +¥47.84 MOQ; N8R8 LCSC 0 stock) logged OPEN pending 02_FW OTA partition budget confirmation."
+      "mcu_flash_decision_open": "ESP32-S3FH4R2 (4MB Flash, 4,000+ LCSC stock) remains baseline; ESP32-S3-PICO-1-N8R2 (8MB Flash, ~620 DigiKey, +¥47.84 MOQ; N8R8 LCSC 0 stock) logged OPEN pending 02_FW OTA partition budget confirmation. SPI_OPT moved off GPIO35/36/37 for Octal PSRAM forward compatibility."
     }
+  },
+  "bound_ic01_r1_artifacts": {
+    "master_eco_delta": "engineering/master_r5_r6_r3/ic01_r1_convergence/MASTER_ECO_DELTA.json",
+    "snap1_readiness": "engineering/master_r5_r6_r3/ic01_r1_convergence/SNAP1_READINESS.json",
+    "pcb_sha256": {
+      "PCB1": "b0c4ae773d61969a7b4e783093ea043d6a225a4c62825e9fbbcb0c03ee6d9259",
+      "PCB2": "abd913a6181e695b7d7938dcf9a36d05235c32ba2458d633d8b9617139b10952",
+      "PCB3": "97a9f68be843a21fd6cc2364def5f8258d6b7726c2bd0a63ac82b2db5e62fdb7"
+    },
+    "sch_sha256": {
+      "PCB1": "adb5c2a8bfbd890379e6172a54a05ec3382d5639d8f418461d42838557b33cef",
+      "PCB2": "f77f5af2aac9a5604d09d100525741df0a7158f25b9fe842fa5acdee4c9f7ca9",
+      "PCB3": "6c78291450d53dcb8f87db38a9a259f6a802710e5e55bca174a0e2d009f26b2c"
+    },
+    "netlist_sha256": {
+      "PCB1": "5e418f38889ef229b92af0227a1e4521291f74a3cecd4e63cd61d028262955e0",
+      "PCB2": "1e110585d9454d562778dd4bd6e3064976a22179affa7ca7164b76eda9ae7802",
+      "PCB3": "4277632452b39559133deb171ccb1d30ba7dd3eec92037ec6e129b4c9ec75401"
+    }
+  },
+  "tca6408a_u2_gpio_expander_map": {
+    "ref": "U2",
+    "mpn": "TCA6408ARSVR",
+    "bus": "I2C0 (0x20)",
+    "voltage_V": 3.3,
+    "pins": {
+      "P0 (U2.4)": {
+        "net": "DET_R_REM",
+        "dir": "IN",
+        "desc": "Right detachable battery presence"
+      },
+      "P1 (U2.5)": {
+        "net": "DET_L_REM",
+        "dir": "IN",
+        "desc": "Left detachable battery presence"
+      },
+      "P2 (U2.6)": {
+        "net": "PRIVACY_LED_SENSE",
+        "dir": "IN",
+        "desc": "IC01-R1: Camera privacy LED hardware interlock via J_FPC_R2.10"
+      },
+      "P3 (U2.7)": {
+        "net": "OPT_DET",
+        "dir": "IN",
+        "desc": "IC01-R1: A1 optical module presence detect via J_FPC_R1.18"
+      },
+      "P4 (U2.9)": {
+        "net": "VSYS_OPT_EN",
+        "dir": "OUT",
+        "desc": "IC01-R1: A1 optical rail load-switch enable via J_FPC_R1.19"
+      },
+      "P5 (U2.10)": {
+        "net": "WET_EN_L",
+        "dir": "IN",
+        "desc": "IC01-R1: Left pogo wet-cutoff monitor (LOW=Left wet; isolates L vs R when WET_INT fires!)"
+      },
+      "P6 (U2.11)": {
+        "net": "VBUS_DET",
+        "dir": "IN",
+        "desc": "IC01-R1: USB-C VBUS_5V attach detect via 100k/100k divider (2.5V HIGH)"
+      },
+      "P7 (U2.12)": {
+        "net": "SPARE_P7",
+        "dir": "RESV",
+        "desc": "Reserved"
+      }
+    }
+  },
+  "ic01_r1_closures_summary": {
+    "fw02_f1_to_f5_netlist_bugs": "ALL 5 CLOSED IN IC01-R1 SCHEMATIC & PCB (verified KiCad 9 DRC/ERC/netlist + ngspice-42)",
+    "scm02_p0_doa_y1_crystal": "CLOSED (active XO retracted -> passive 7D040000E01 + IPC CCW 2016 footprint)",
+    "scm02_me02_u5_05b_qrev": "CLOSED (NTS4101PT1G -20V 83mOhm 0.90mm active MOSFET; -8V NTS2101PT1G withdrawn; Q_REV_RR moved to Z2 F.Cu)",
+    "qa02_m0_blk_01_02_03": "CLOSED IN IC01-R1 (U1/U11/U20 GND EPADs, U6/U21 3x3 DSBGA-9, SC70_5_MCP6566_IPC, HALO_IC01.kicad_sym 0 lib_symbol_issues, legacy Schottky references scrubbed)",
+    "m09_power_gate_honest_status": "HISTORICAL TB3-A = 2.330011V FAIL PRESERVED UNMODIFIED (T02 OPEN, D08-B UNAPPROVED); 4-branch parallel system proof = 4.327598V under same 44.96 Ohm load",
+    "snap1_readiness": "BLOCKED / WAIT_INPUT (awaiting 01_QA v3.1+ admission, 02/04/05 IC01-R1 signoffs, and central owner D08-B/process/whitelist ruling)"
   }
 }

@@ -1,9 +1,9 @@
 {
-  "schema_version": "1.1.0-ic01",
+  "schema_version": "1.2.0-ic01-r1",
   "contract_path": "contracts/BASELINE_LOCK.json",
   "owner_window": "00_MASTER",
-  "updated_at": "2026-12-04",
-  "governance_status": "NOT FROZEN / NOT FOR FAB",
+  "updated_at": "2026-12-05",
+  "governance_status": "NOT FROZEN / NOT FOR FAB / SNAP-1 BLOCKED (NOT PUBLISHED)",
   "gates_baseline": {
     "total": 38,
     "pass": 6,
@@ -15,7 +15,7 @@
   },
   "anchors": {
     "repository": "https://github.com/yfei7131-source/aiar-",
-    "management_anchor_main": "81b03afa7c0262f8b7ad2db6edc483978b0614c8",
+    "management_anchor_main": "72420069cd2ab8ac27e9b2ac2e45d0053932aa71",
     "r2_engineering_anchor": "366076e02ee057fcca0ee8e22cde7943366c8b95",
     "r2_original_zip": {
       "path": "research/INT-02/CR01-R5-R6-R2/ZYD_HALO_INT-02-CR01-R5-R6-R2_MASTER_Package.zip",
@@ -60,7 +60,7 @@
         "pr": "#7"
       }
     },
-    "management_anchor_main_prior": "f5246ac7ec02c99c6141a1f518358347410feaa0",
+    "management_anchor_main_prior": "81b03afa7c0262f8b7ad2db6edc483978b0614c8",
     "ic01_peer_commits_verified_from_agent_index": {
       "00_MASTER_prior": {
         "branch": "agent/master-r5-r6-r3",
@@ -103,6 +103,50 @@
         "pr": "#13",
         "ic01_ahead": 0
       }
+    },
+    "ic01_r1_peer_commits_from_agent_index_72420069": {
+      "00_MASTER_input_head": {
+        "branch": "agent/master-r5-r6-r3",
+        "commit": "284696a2eaba8f5ec571d78a3637cde177cfd4d5",
+        "pr": "#14",
+        "state": "IC01_PRE_SNAP1_INPUT"
+      },
+      "01_QA": {
+        "branch": "agent/qa-02",
+        "commit": "23f32b1906c1cc6852b3aa209dce26c4e537d36b",
+        "pr": "#11",
+        "state": "V3_ADMISSION_PENDING"
+      },
+      "02_FW": {
+        "branch": "agent/fw-02",
+        "commit": "9a7a83e9d28686cb756dd8e4893bd07287e12479",
+        "pr": "#12",
+        "state": "HOST_PASS_INTERFACE_PENDING"
+      },
+      "03_SW": {
+        "branch": "agent/sw-02",
+        "commit": "6b7d4934c4ec42394aa3d0737991bcefb84baadf",
+        "pr": "#10",
+        "state": "MOCK_PROTOCOL_PASS"
+      },
+      "04_ME": {
+        "branch": "agent/me-02",
+        "commit": "1fc5cd71f022fb81bed2afdc49448f2cc9be657c",
+        "pr": "#9",
+        "state": "ECO_RECONCILIATION_PENDING"
+      },
+      "05_SCM": {
+        "branch": "agent/scm-02",
+        "commit": "c06ee9d2799cf8aaa89e17522edb2a3563c84f19",
+        "pr": "#8",
+        "state": "RFQ_OPEN"
+      },
+      "06_EDA": {
+        "branch": "agent/eda-03",
+        "commit": "6f13e44cc94765f04e1b8fa7be0f8ee1ddecb02e",
+        "pr": "#13",
+        "state": "V3_1_ADMISSION_BLOCKED"
+      }
     }
   },
   "manufacturing_process_policy": {
@@ -113,7 +157,7 @@
     "locked_copper_whitelist_modification": "PROHIBITED_BY_DEFAULT (requires evidence + central approval BEFORE SNAP-1)",
     "min_passive_package": "01005 (008004 strictly PROHIBITED)",
     "legacy_via_in_pad_audit_verified": "267 legacy vias (127 PCB1, 113 PCB2-A, 27 PCB3) are 100% 0.35/0.20mm (annular ring 0.075mm < 0.10mm standard floor) with 91/267 (34.1%) drill holes inside SMD pads (43/39/9) — 100% independently confirming 05_SCM byte audit.",
-    "pcb3_4layer_split_candidate": "ENDORSED_FOR_OWNER_APPROVAL: Downgrading PCB3 (7 parts, 17x7.4mm) from 6L -> 4L 0.8mm ENIG saves ¥300-350 per 05_SCM."
+    "pcb3_4layer_split_candidate": "ENDORSED_BY_00_04_05_PENDING_OWNER_LOCK: Downgrading PCB3 (12 parts, 17x7.4mm w/ USB-C U-slot) from 6L -> 4L 0.80mm ENIG approved by 04_ME (zero mech impact) & recommended by 05_SCM (¥560 2x6L+1x4L split)."
   },
   "snapshots": {
     "PRE_SNAP": {
@@ -172,22 +216,39 @@
       "unlock_condition": "Window 01 (QA-02) countersigns TRUTH_TABLE_A0 and publishes independent R3 admission record for EDA-02 patches."
     },
     "ECO_STAGING_CANDIDATE": {
-      "status": "IC01_PRE_SNAP1_CANDIDATE_VERIFIED_NOT_SNAP1_NOT_FOR_FAB",
+      "status": "IC01_R1_INTERMEDIATE_CANDIDATE_VERIFIED_NOT_SNAP1_NOT_FOR_FAB",
       "directory": "engineering/master_r5_r6_r3/eco_staging_candidate/",
-      "description": "IC01 converged Pre-SNAP-1 hardware candidate built deterministically on PRE-SNAP: integrates ALL 36 new parts on real IPC-7351 Density-C footprints (HALO_R6R3_REAL.pretty, verified onsemi NST3946DXV6T1G pinout), ME-02 ECO-ME-01A (J_TAIL_1 @ 29.50,3.90), ECO-ME-02 (PCB3 9.10x4.65mm R=0.30mm mid-mount USB-C U-slot + J_USB @ 9.35,5.30), ECO-ME-03 (PCB2 MK2 @ 24.50,2.00 + NPTH), ECO-ME-04 (3x top datum notches + MK1/MK2 Dia 0.90mm NPTH + 0.35mm rail keepout), FW-02 I2C0/I2C1 split + BMI270 3V3 VDDIO + U11 I2S_DOUT + TUSB320L standalone, and ZERO dangling tracks/vias (0/0/0 DRC err, 0/0/0 shorts, 0/0/0 parity, 0/0/0 ERC err, 59/57/3 = 119 warnings < PRE-SNAP 124). NOT SNAP-1; do NOT treat as frozen routing baseline!",
-      "fp_lib_table_sha256": "4352eb8a92c675eaf3960aa63c293e1870ce0c8456ab0e968ef38f5cbf4ad27f",
+      "master_eco_delta_ref": "engineering/master_r5_r6_r3/ic01_r1_convergence/MASTER_ECO_DELTA.json",
+      "snap1_readiness_ref": "engineering/master_r5_r6_r3/ic01_r1_convergence/SNAP1_READINESS.json",
+      "d09_gap_register_ref": "engineering/master_r5_r6_r3/ic01_r1_convergence/D09_GAP_REGISTER.csv",
+      "unconnected_classification_ref": "engineering/master_r5_r6_r3/ic01_r1_convergence/UNCONNECTED_CLASSIFICATION_385_AND_IC01R1.json",
+      "fp_lib_table_sha256": "5dc96fed322c5034d032591c96e8a35dbf103450fa51738455b3b39bbe3f848b",
+      "sym_lib_table_sha256": "a571abdf64700f54994947b45a8b612683b7001f38d67f000788bcd9d9b23554",
+      "shared_symbol_lib_sha256": "c0c53f5127bd56c307a81a1ca0ca416d999b205979613f425df1fc043251a0b4",
       "real_ipc_footprints_sha256": {
-        "NPTH_ACOUSTIC_0P90MM.kicad_mod": "0329158916bc7473276c52618ea5be7eb7d7d5c4c0e2882cf5e002f877e2b000",
-        "PASSIVE_0201_0603M_IPC.kicad_mod": "8e875f38933ec64172cf29f7cb366f07dc16c50e09341ce534036b03ea2b97f3",
-        "SOD923_VMN2M_ROHM_IPC.kicad_mod": "6bef6a5dc2c88a200dae69cd234db00399ca218169e038ad0421fafcfda19f6e",
-        "SOT563_NST3946DXV6_IPC.kicad_mod": "e8ae5b7c42f192fece3cef12a1f165429a640ad684ff7702a992224c91f86d69",
-        "USB_C_MidMount_16P_GCT_USB4505_IPC.kicad_mod": "6341a00ccada454e55b792a140649ccb9a27a99eaa502d7c54d24b00d1d32f1c"
+        "DSBGA9_BQ27427YZFR_IPC.kicad_mod": "833a85d9cfab6e5ed501f0536210a3d7a0d0b4a30516d5cf2c1d69f8e6a505db",
+        "NPTH_ACOUSTIC_0P90MM.kicad_mod": "6fe6a3a850b10d1ca029f3c0c09ecee0b1b441a9da2998fe83a3b71ea35e013f",
+        "PASSIVE_0201_0603M_IPC.kicad_mod": "c5a4aff22426d9b51540bbea57fd3da94f8ef5d8bd4e23d045afd3edc9db02ea",
+        "PASSIVE_0402_1005M_IPC.kicad_mod": "e86d695b23ab983908edf2d982b54a802d07956842875e7e25ed8acf5ed7a386",
+        "QFN56_ESP32S3_EPAD_IPC.kicad_mod": "80a030f8d39020cb73a5d5b43868ab6fec01edebe6f5b5073414535661a09e3c",
+        "SC70_5_MCP6566_IPC.kicad_mod": "dba96443fd034a1eab34e5f2daac72f1ff3fb1cd391f8d5dca2a8637c88a212b",
+        "SOD923_VMN2M_ROHM_IPC.kicad_mod": "d849961287c5a67b8bf164cefcccf61a44d81d2bb8900c6549a5dbc709752b1f",
+        "SOT323_SC70_3_NTS4101P_IPC.kicad_mod": "b3007cd930e95a72a9b633f024579faeb58866a972836716af35031b99b09792",
+        "SOT563_NST3946DXV6_IPC.kicad_mod": "14dcd681cbab7aa97bc2e3b9e64a528b15167645c7adb27bd61d28113900bcf3",
+        "TQFN16_MAX98357A_EPAD_IPC.kicad_mod": "febe1a60ec9ef6236995afa14f31c44042d97da64a31be7f5ec2b5b2bd9c7da7",
+        "USB_C_MidMount_16P_GCT_USB4505_IPC.kicad_mod": "b43448ae0962218740fe194e60c75f95163e3ecc71e01ab72e04e15deef51f1e",
+        "XTAL_2016_4P_CCW_IPC.kicad_mod": "982b9d48782171c153b760a0c266af9e24e547b13c1aebf5853d0dd9ecea3151"
       },
-      "new_36_parts_verification": {
-        "new_36_count": 36,
-        "all_new_36_rail_safe": true,
-        "all_new_36_gasket_clear": true,
-        "max_new_height_mm": 0.55
+      "live_placement_checks": {
+        "pwr36_count": 36,
+        "fw_r1_added_count": 35,
+        "all_added_pad_rail_0p30mm_safe": true,
+        "all_added_pad_rail_0p35mm_safe": true,
+        "all_added_gasket_clear": true,
+        "q_rev_rr_cleared_from_z3_bcu": true,
+        "y1_passive_xtal_verified": true,
+        "u1_u11_u20_epads_verified": true,
+        "u6_u21_dsbga9_verified": true
       },
       "key_component_coordinates": {
         "PCB1:H_MK1_ACOUSTIC": {
@@ -198,7 +259,8 @@
           ],
           "rot_deg": 0.0,
           "value": "NPTH_0P90_MIC_PORT",
-          "fpid": "HALO_R6R3_REAL:NPTH_ACOUSTIC_0P90MM"
+          "fpid": "HALO_R6R3_REAL:NPTH_ACOUSTIC_0P90MM",
+          "pad_count": 0
         },
         "PCB1:J_TAIL_1": {
           "layer": "B.Cu",
@@ -208,7 +270,8 @@
           ],
           "rot_deg": 0.0,
           "value": "DF40C-10DP-0.4V",
-          "fpid": "HALO_R6R2:DF40C_10P"
+          "fpid": "HALO_R6R2:DF40C_10P",
+          "pad_count": 10
         },
         "PCB1:MK1": {
           "layer": "F.Cu",
@@ -218,7 +281,52 @@
           ],
           "rot_deg": 0.0,
           "value": "ICS-43434",
-          "fpid": "HALO_R6R2:ICS43434_MIC"
+          "fpid": "HALO_R6R2:ICS43434_MIC",
+          "pad_count": 6
+        },
+        "PCB1:Q_HP_RB": {
+          "layer": "B.Cu",
+          "xy_mm": [
+            38.025,
+            4.795
+          ],
+          "rot_deg": 0.0,
+          "value": "MMDT3906V-7",
+          "fpid": "HALO_R6R2:MMDT3906V_SOT563",
+          "pad_count": 6
+        },
+        "PCB1:Q_REV_RB": {
+          "layer": "F.Cu",
+          "xy_mm": [
+            21.05,
+            6.22
+          ],
+          "rot_deg": 0.0,
+          "value": "NTS4101PT1G",
+          "fpid": "HALO_R6R3_REAL:SOT323_SC70_3_NTS4101P_IPC",
+          "pad_count": 3
+        },
+        "PCB1:Q_REV_RR": {
+          "layer": "F.Cu",
+          "xy_mm": [
+            18.635,
+            5.575
+          ],
+          "rot_deg": 0.0,
+          "value": "NTS4101PT1G",
+          "fpid": "HALO_R6R3_REAL:SOT323_SC70_3_NTS4101P_IPC",
+          "pad_count": 3
+        },
+        "PCB1:U1": {
+          "layer": "F.Cu",
+          "xy_mm": [
+            10.2,
+            3.9
+          ],
+          "rot_deg": 0.0,
+          "value": "ESP32-S3FH4R2",
+          "fpid": "HALO_R6R3_REAL:QFN56_ESP32S3_EPAD_IPC",
+          "pad_count": 57
         },
         "PCB1:U11": {
           "layer": "F.Cu",
@@ -228,17 +336,19 @@
           ],
           "rot_deg": 0.0,
           "value": "MAX98357AETE+T",
-          "fpid": "HALO_R6R2:MAX98357A"
+          "fpid": "HALO_R6R3_REAL:TQFN16_MAX98357A_EPAD_IPC",
+          "pad_count": 17
         },
         "PCB1:U15": {
           "layer": "B.Cu",
           "xy_mm": [
             25.8,
-            1.75
+            2.0
           ],
           "rot_deg": 0.0,
           "value": "MCP6566T-E/LT",
-          "fpid": "HALO_R6R2:TLV3201AIDCKR_SC70_5"
+          "fpid": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+          "pad_count": 5
         },
         "PCB1:U18": {
           "layer": "B.Cu",
@@ -248,7 +358,19 @@
           ],
           "rot_deg": 0.0,
           "value": "MCP6566T-E/LT",
-          "fpid": "HALO_R6R2:TLV3201AIDCKR_SC70_5"
+          "fpid": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+          "pad_count": 5
+        },
+        "PCB1:U2": {
+          "layer": "F.Cu",
+          "xy_mm": [
+            15.6,
+            1.5
+          ],
+          "rot_deg": 0.0,
+          "value": "TCA6408ARSVR",
+          "fpid": "HALO_R6R2:TCA6408A",
+          "pad_count": 16
         },
         "PCB1:U3": {
           "layer": "F.Cu",
@@ -258,7 +380,19 @@
           ],
           "rot_deg": 0.0,
           "value": "BMI270",
-          "fpid": "HALO_R6R2:BMI270"
+          "fpid": "HALO_R6R2:BMI270",
+          "pad_count": 14
+        },
+        "PCB1:U6": {
+          "layer": "F.Cu",
+          "xy_mm": [
+            20.8,
+            3.95
+          ],
+          "rot_deg": 0.0,
+          "value": "BQ27427YZFR",
+          "fpid": "HALO_R6R3_REAL:DSBGA9_BQ27427YZFR_IPC",
+          "pad_count": 9
         },
         "PCB1:Y1": {
           "layer": "F.Cu",
@@ -267,8 +401,9 @@
             5.8
           ],
           "rot_deg": 0.0,
-          "value": "OT201640MJBA4SL",
-          "fpid": "HALO_R6R2:XTAL_2016"
+          "value": "7D040000E01",
+          "fpid": "HALO_R6R3_REAL:XTAL_2016_4P_CCW_IPC",
+          "pad_count": 4
         },
         "PCB2:D1": {
           "layer": "F.Cu",
@@ -278,7 +413,8 @@
           ],
           "rot_deg": 0.0,
           "value": "USBLC6-2SC6",
-          "fpid": "HALO_R6R2:USBLC6"
+          "fpid": "HALO_R6R2:USBLC6",
+          "pad_count": 6
         },
         "PCB2:H_MK2_ACOUSTIC": {
           "layer": "F.Cu",
@@ -288,7 +424,8 @@
           ],
           "rot_deg": 0.0,
           "value": "NPTH_0P90_MIC_PORT",
-          "fpid": "HALO_R6R3_REAL:NPTH_ACOUSTIC_0P90MM"
+          "fpid": "HALO_R6R3_REAL:NPTH_ACOUSTIC_0P90MM",
+          "pad_count": 0
         },
         "PCB2:MK2": {
           "layer": "F.Cu",
@@ -298,7 +435,85 @@
           ],
           "rot_deg": 0.0,
           "value": "ICS-43434",
-          "fpid": "HALO_R6R2:ICS43434_MIC"
+          "fpid": "HALO_R6R2:ICS43434_MIC",
+          "pad_count": 6
+        },
+        "PCB2:Q_HP_LB": {
+          "layer": "B.Cu",
+          "xy_mm": [
+            22.1,
+            4.0
+          ],
+          "rot_deg": 0.0,
+          "value": "MMDT3906V-7",
+          "fpid": "HALO_R6R2:MMDT3906V_SOT563",
+          "pad_count": 6
+        },
+        "PCB2:Q_REV_LB": {
+          "layer": "B.Cu",
+          "xy_mm": [
+            26.6,
+            1.38
+          ],
+          "rot_deg": 90.0,
+          "value": "NTS4101PT1G",
+          "fpid": "HALO_R6R3_REAL:SOT323_SC70_3_NTS4101P_IPC",
+          "pad_count": 3
+        },
+        "PCB2:Q_REV_LR": {
+          "layer": "B.Cu",
+          "xy_mm": [
+            27.6,
+            6.02
+          ],
+          "rot_deg": 90.0,
+          "value": "NTS4101PT1G",
+          "fpid": "HALO_R6R3_REAL:SOT323_SC70_3_NTS4101P_IPC",
+          "pad_count": 3
+        },
+        "PCB2:U20": {
+          "layer": "F.Cu",
+          "xy_mm": [
+            2.3,
+            3.7
+          ],
+          "rot_deg": 0.0,
+          "value": "MAX98357AETE+T",
+          "fpid": "HALO_R6R3_REAL:TQFN16_MAX98357A_EPAD_IPC",
+          "pad_count": 17
+        },
+        "PCB2:U21": {
+          "layer": "F.Cu",
+          "xy_mm": [
+            6.0,
+            5.4
+          ],
+          "rot_deg": 0.0,
+          "value": "BQ27427YZFR",
+          "fpid": "HALO_R6R3_REAL:DSBGA9_BQ27427YZFR_IPC",
+          "pad_count": 9
+        },
+        "PCB2:U27": {
+          "layer": "F.Cu",
+          "xy_mm": [
+            20.6,
+            1.8
+          ],
+          "rot_deg": 0.0,
+          "value": "TLV7031DCKR",
+          "fpid": "HALO_R6R2:TLV7031",
+          "pad_count": 5
+        },
+        "PCB2:U28": {
+          "layer": "F.Cu",
+          "xy_mm": [
+            20.6,
+            5.5
+          ],
+          "rot_deg": 0.0,
+          "value": "TPS22919DCKR",
+          "fpid": "HALO_R6R2:TPS22919",
+          "pad_count": 6
         },
         "PCB2:U31": {
           "layer": "B.Cu",
@@ -308,7 +523,8 @@
           ],
           "rot_deg": 0.0,
           "value": "MCP6566T-E/LT",
-          "fpid": "HALO_R6R2:TLV3201AIDCKR_SC70_5"
+          "fpid": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+          "pad_count": 5
         },
         "PCB2:U34": {
           "layer": "B.Cu",
@@ -318,7 +534,19 @@
           ],
           "rot_deg": 0.0,
           "value": "MCP6566T-E/LT",
-          "fpid": "HALO_R6R2:TLV3201AIDCKR_SC70_5"
+          "fpid": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+          "pad_count": 5
+        },
+        "PCB3:J_TAIL_3": {
+          "layer": "B.Cu",
+          "xy_mm": [
+            2.4,
+            3.7
+          ],
+          "rot_deg": 0.0,
+          "value": "DF40C-10DP-0.4V",
+          "fpid": "HALO_R6R2:DF40C_10P",
+          "pad_count": 10
         },
         "PCB3:J_USB": {
           "layer": "F.Cu",
@@ -328,7 +556,8 @@
           ],
           "rot_deg": 0.0,
           "value": "GCT_USB4505_MIDMOUNT_CAND",
-          "fpid": "HALO_R6R3_REAL:USB_C_MidMount_16P_GCT_USB4505_IPC"
+          "fpid": "HALO_R6R3_REAL:USB_C_MidMount_16P_GCT_USB4505_IPC",
+          "pad_count": 18
         },
         "PCB3:U35": {
           "layer": "F.Cu",
@@ -338,119 +567,184 @@
           ],
           "rot_deg": 0.0,
           "value": "TUSB320LAIRWBR",
-          "fpid": "HALO_R6R2:TUSB320LAI"
+          "fpid": "HALO_R6R2:TUSB320LAI",
+          "pad_count": 12
+        },
+        "PCB3:U36": {
+          "layer": "B.Cu",
+          "xy_mm": [
+            15.3,
+            1.75
+          ],
+          "rot_deg": 0.0,
+          "value": "TLV7031DCKR",
+          "fpid": "HALO_R6R2:TLV7031",
+          "pad_count": 5
+        },
+        "PCB3:U37": {
+          "layer": "B.Cu",
+          "xy_mm": [
+            15.3,
+            5.65
+          ],
+          "rot_deg": 0.0,
+          "value": "TPS22919DCKR",
+          "fpid": "HALO_R6R2:TPS22919",
+          "pad_count": 6
         }
       },
       "boards": {
         "PCB1": {
           "pcb_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB1_Right_Main_r6r3_eco_staging.kicad_pcb",
-          "pcb_bytes": 383969,
-          "pcb_sha256": "9c99aa53b3b4c3c4acde18beff6a427953036c8529753d662984154ac335fc2d",
+          "pcb_bytes": 363212,
+          "pcb_sha256": "b0c4ae773d61969a7b4e783093ea043d6a225a4c62825e9fbbcb0c03ee6d9259",
           "sch_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB1_Right_Main_r6r3_eco_staging.kicad_sch",
-          "sch_bytes": 394373,
-          "sch_sha256": "604dfb035c6c4e7f2c7c6d25c1eec9119ad0fd54e9aa274b38d27a195600feae",
-          "dru_sha256": "3d74160be5f0828bcbd3c0c0bbfb9d944bf7ebaa1650177b31efbc05f9a6f4d4",
+          "sch_bytes": 441840,
+          "sch_sha256": "adb5c2a8bfbd890379e6172a54a05ec3382d5639d8f418461d42838557b33cef",
+          "netlist_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB1_Right_Main_r6r3_eco_staging.net",
+          "netlist_bytes": 193618,
+          "netlist_sha256": "5e418f38889ef229b92af0227a1e4521291f74a3cecd4e63cd61d028262955e0",
+          "dru_sha256": "743346d5efb7c3f5b486e548406e457649b9e8b9dbcf4bfdb4f4f1f719946268",
           "pro_sha256": "8af65c6c9ab0d868462687f0e5ef945203647df22efbfc6590404ba5955db806",
-          "footprint_count": 116,
+          "footprint_count": 132,
+          "track_count": 491,
+          "via_count": 61,
           "drc_errors": 0,
           "drc_shorts": 0,
-          "drc_warnings": 59,
+          "drc_warnings": 235,
+          "drc_warnings_by_type": {
+            "warning:via_diameter": 61,
+            "warning:track_width": 57,
+            "warning:lib_footprint_mismatch": 56,
+            "warning:annular_width": 61
+          },
           "drc_dangling_tracks": 0,
           "drc_dangling_vias": 0,
-          "drc_unconnected_total": 191,
-          "drc_unconnected_unique_nets": 66,
+          "drc_unconnected_total": 274,
+          "drc_unconnected_unique_nets": 91,
           "drc_schematic_parity_conflicts": 0,
-          "erc_errors": 0
+          "erc_errors": 0,
+          "erc_warnings": 11,
+          "erc_by_type": {
+            "warning:global_label_dangling": 11
+          }
         },
         "PCB2": {
           "pcb_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r3_eco_staging.kicad_pcb",
-          "pcb_bytes": 303032,
-          "pcb_sha256": "693a102f7689894138aa2a28a27206424cea54eade06d7527c3637672f14efa6",
+          "pcb_bytes": 305763,
+          "pcb_sha256": "abd913a6181e695b7d7938dcf9a36d05235c32ba2458d633d8b9617139b10952",
           "sch_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r3_eco_staging.kicad_sch",
-          "sch_bytes": 317247,
-          "sch_sha256": "0ca1864382ca7a3e9f23f2a63ddd72581e2187d3787887601226528220791b09",
-          "dru_sha256": "3d74160be5f0828bcbd3c0c0bbfb9d944bf7ebaa1650177b31efbc05f9a6f4d4",
+          "sch_bytes": 356271,
+          "sch_sha256": "f77f5af2aac9a5604d09d100525741df0a7158f25b9fe842fa5acdee4c9f7ca9",
+          "netlist_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r3_eco_staging.net",
+          "netlist_bytes": 164184,
+          "netlist_sha256": "1e110585d9454d562778dd4bd6e3064976a22179affa7ca7164b76eda9ae7802",
+          "dru_sha256": "7f869e2ef42fd730f8c3dc966321038c24e20fbaa9e92b8347c415f199089d79",
           "pro_sha256": "ea4cfc85f49632e7d272972b5a123b006fd5ba0493f54fee287c275bfe176ed8",
-          "footprint_count": 105,
+          "footprint_count": 119,
+          "track_count": 408,
+          "via_count": 43,
           "drc_errors": 0,
           "drc_shorts": 0,
-          "drc_warnings": 57,
+          "drc_warnings": 206,
+          "drc_warnings_by_type": {
+            "warning:via_diameter": 43,
+            "warning:track_width": 67,
+            "warning:lib_footprint_mismatch": 53,
+            "warning:annular_width": 43
+          },
           "drc_dangling_tracks": 0,
           "drc_dangling_vias": 0,
-          "drc_unconnected_total": 172,
-          "drc_unconnected_unique_nets": 61,
+          "drc_unconnected_total": 218,
+          "drc_unconnected_unique_nets": 68,
           "drc_schematic_parity_conflicts": 0,
-          "erc_errors": 0
+          "erc_errors": 0,
+          "erc_warnings": 2,
+          "erc_by_type": {
+            "warning:global_label_dangling": 2
+          }
         },
         "PCB3": {
           "pcb_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB3_Right_Tail_USBC_r6r3_eco_staging.kicad_pcb",
-          "pcb_bytes": 37992,
-          "pcb_sha256": "573529c2553764558ee5e9c36bec99e4538bf92a4a048f60390bbe0f9e3f087f",
+          "pcb_bytes": 47975,
+          "pcb_sha256": "97a9f68be843a21fd6cc2364def5f8258d6b7726c2bd0a63ac82b2db5e62fdb7",
           "sch_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB3_Right_Tail_USBC_r6r3_eco_staging.kicad_sch",
-          "sch_bytes": 43202,
-          "sch_sha256": "1d16dc05b3a20e534f2a468d0fc4d86eac486ea060227053a15e17f27095db17",
-          "dru_sha256": "3d74160be5f0828bcbd3c0c0bbfb9d944bf7ebaa1650177b31efbc05f9a6f4d4",
+          "sch_bytes": 55638,
+          "sch_sha256": "6c78291450d53dcb8f87db38a9a259f6a802710e5e55bca174a0e2d009f26b2c",
+          "netlist_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB3_Right_Tail_USBC_r6r3_eco_staging.net",
+          "netlist_bytes": 22759,
+          "netlist_sha256": "4277632452b39559133deb171ccb1d30ba7dd3eec92037ec6e129b4c9ec75401",
+          "dru_sha256": "6aa8e011999404da74c7e88b52bfdeb9b80acb12ce7a9345123b257f96fa9579",
           "pro_sha256": "c2aefa059207b87cf42ea8f0d907c0a8cc45f1944aa90a69f46b4e26d634e248",
-          "footprint_count": 7,
+          "footprint_count": 12,
+          "track_count": 77,
+          "via_count": 13,
           "drc_errors": 0,
           "drc_shorts": 0,
-          "drc_warnings": 3,
+          "drc_warnings": 37,
+          "drc_warnings_by_type": {
+            "warning:via_diameter": 13,
+            "warning:track_width": 8,
+            "warning:lib_footprint_mismatch": 3,
+            "warning:annular_width": 13
+          },
           "drc_dangling_tracks": 0,
           "drc_dangling_vias": 0,
-          "drc_unconnected_total": 22,
-          "drc_unconnected_unique_nets": 9,
+          "drc_unconnected_total": 33,
+          "drc_unconnected_unique_nets": 14,
           "drc_schematic_parity_conflicts": 0,
-          "erc_errors": 0
+          "erc_errors": 0,
+          "erc_warnings": 1,
+          "erc_by_type": {
+            "warning:global_label_dangling": 1
+          }
         }
       },
       "freecad_verdict": "PASS_FULL90_AND_IC01_ME01A_ME02_ME03_ZERO_COLLISION",
-      "spice_power_safety_status": "FAIL_HISTORICAL_M09_PENDING_D08B"
+      "spice_power_safety_status": "FAIL_HISTORICAL_M09_PENDING_D08B (4-branch parallel proof=4.328V, NTS4101PT1G PASS, FW02 F1/F2/F3 PASS)"
     },
     "SNAP_1": {
-      "status": "BLOCKED / WAIT_INPUT",
-      "wait_artifacts": [
+      "status": "BLOCKED / NOT_PUBLISHED / WAIT_INPUT",
+      "published": false,
+      "snap1_readiness_ref": "engineering/master_r5_r6_r3/ic01_r1_convergence/SNAP1_READINESS.json",
+      "blocking_wait_artifacts": [
         {
-          "wait_id": "WAIT_01_QA_ADMISSION_JSON",
-          "owner": "01_QA",
-          "branch": "agent/qa-02",
-          "current_commit": "90aae2d8107ea057f9b8ed7c6ff5eb1cde1b7add",
-          "required_artifact": "QA_ADMISSION.json + independent verification of 06 HALO v3 (b7574026), 00 PRE-SNAP & IC01 36-part IPC footprints, and locked KiCad 9 CLI params"
+          "wait_id": "WAIT_01_QA_V3_1_INDEPENDENT_ADMISSION",
+          "owner_window": "01_QA (agent/qa-02 @ 23f32b19) + 06_EDA (agent/eda-03 @ 6f13e44c)",
+          "severity": "P0_HARD_GATE",
+          "current_state": "BLOCKED: 06_EDA v3.1.0-ic01 (6f13e44c) still has expected_manifest & self-signed whitelist issues noted in CENTRAL_REVIEW.md and has NOT been independently admitted by 01_QA.",
+          "required_artifact": "Fixed 06_EDA executor commit + 01_QA independent QA_ADMISSION.json admitting HALO v3.x AND countersigning 00_MASTER IC01-R1 candidate (with commit & SHA-256)."
         },
         {
-          "wait_id": "WAIT_02_FW_IC01_INTERFACE_ACK",
-          "owner": "02_FW",
-          "branch": "agent/fw-02",
-          "current_commit": "9220772352e0f7f7c3b9caadd58e714fa74ac4a1",
-          "required_artifact": "IC01-1 sign-off on contracts/HARDWARE_INTERFACE.json v1.1.0-ic01-rc: 4-cell ADC1 divider scope, 2x skin NTCs, TCA6408A bit map (WET_EN_L/R, BQ25170 STAT/CE), TUSB320L GPIO mode, and 4MB vs 8MB Flash"
+          "wait_id": "WAIT_02_FW_IC01_R1_INTERFACE_SIGNOFF",
+          "owner_window": "02_FW (agent/fw-02 @ 9a7a83e9)",
+          "severity": "P0_INTERFACE_GATE",
+          "current_state": "WAIT_INPUT: 00_MASTER implemented all F1..F5 fixes, 4x ADC1, 2x Skin NTCs, and ESP32-S3 GPIO map recommendations in IC01-R1; awaits 02_FW formal sign-off on contracts/HARDWARE_INTERFACE.json v1.2.0-ic01-r1.",
+          "required_artifact": "02_FW IC01-R1 sign-off JSON/MD binding contracts/HARDWARE_INTERFACE.json v1.2.0-ic01-r1 SHA-256 & 4MB vs 8MB Flash confirmation."
         },
         {
-          "wait_id": "WAIT_04_ME_IC01_ACK",
-          "owner": "04_ME",
-          "branch": "agent/me-02",
-          "current_commit": "6b171f40ac95c26588f3ae3817e2c8edb859106a",
-          "required_artifact": "IC01-1 sign-off on IC01_NEW_36_PARTS_PLACEMENT_AND_BOM.csv (exact XY/height), J_USB mid-mount MPN swap (USB4110 top-mount -> USB4505/4510 mid-mount), and SOT-323 DMP2240UW-7 max height vs 0.95mm cap"
+          "wait_id": "WAIT_04_ME_IC01_R1_BREP_AND_USBC_ACK",
+          "owner_window": "04_ME (agent/me-02 @ 1fc5cd71)",
+          "severity": "P0_MECHANICAL_GATE",
+          "current_state": "WAIT_INPUT: 00_MASTER resolved IC01-ECO-01..05 (Q_REV_RR->Z2 F.Cu, PCB3 U-slot, MK1/MK2 NPTH, DN_PCB1/2/3_1=25.5/12.0/3.5, NTS4101PT1G 0.90mm); awaits 04_ME B-Rep regression on IC01-R1 PCBs + GCT USB4505/4510 mid-mount MPN & R=0.30/0.40mm corner confirmation.",
+          "required_artifact": "04_ME IC01-R1 audit JSON binding IC01-R1 PCB SHA-256s + locked mid-mount USB-C MPN."
         },
         {
-          "wait_id": "WAIT_05_SCM_IC01_36PARTS_AND_PROCESS",
-          "owner": "05_SCM",
-          "branch": "agent/scm-02",
-          "current_commit": "b3b7db673194c0f3acb5855d1b7849763aeb7f9c",
-          "required_artifact": "Updated sourcing/SOURCING_CANDIDATES.csv pricing/stock audit for IC01 36 new parts (NST3946DXV6T1G, RB521CM-30T2R, MCP6566T-E/LT, 24x 0201) + DMP2240UW-7 + GCT USB4505/4510-GF-A + formal RFQ status"
+          "wait_id": "WAIT_05_SCM_IC01_R1_BOM_AND_RFQS",
+          "owner_window": "05_SCM (agent/scm-02 @ c06ee9d2)",
+          "severity": "P1_COST_AND_BOM_GATE",
+          "current_state": "WAIT_INPUT: 00_MASTER adopted 7D040000E01, NTS4101PT1G, +2x RB521CM, +31x 0201 FW-02 passives, and ¥560 2x6L+1x4L split; 5/5 external RFQs remain 0.0% formal vendor quotes.",
+          "required_artifact": "05_SCM IC01-R1 incremental cost check + PACK-142 lock confirmation + external RFQ-01..05 formal vendor quotes."
         },
         {
-          "wait_id": "WAIT_OWNER_D08B_AND_PROCESS_APPROVAL",
-          "owner": "CENTRAL_OWNER",
-          "branch": "main",
-          "current_commit": "81b03afa7c0262f8b7ad2db6edc483978b0614c8",
-          "required_artifact": "Formal owner ruling on: (1) D08-B M09 stimulus update (TB3-A 2.330V Ohm's Law contradiction vs TB3-B 4.198V), (2) 91/267 legacy via-in-pad dog-bone vs paid 6L POFV (¥680 JLC) + PCB3 4L split, (3) 06_EDA whitelist WL-PCB1-01..03 / WL-PCB2-01, (4) timing of full vendor physical footprint swap (U1/U6/U21/U3/DF40C) before SNAP-1 vs INT-03"
+          "wait_id": "WAIT_OWNER_D08B_PROCESS_AND_WHITELIST_RULING",
+          "owner_window": "CENTRAL_OWNER",
+          "severity": "P0_GOVERNANCE_GATE",
+          "current_state": "OPEN: D08-B unapproved (T02 stays FAIL/OPEN); PCB via process (dog-bone 91/267 legacy via-in-pad vs paid 6L POFV ¥680) & 06_EDA WL-PCB1-01..03/WL-PCB2-01 whitelist await formal owner approval.",
+          "required_artifact": "Central owner ruling on D08-B, 6L TH vs paid POFV + PCB3 4L split, PACK-142 vs PACK-149 lock, and authorized whitelist signature."
         }
       ],
-      "minimum_rectification_before_minting_snap1": [
-        "Receive 01_QA QA_ADMISSION.json admitting HALO v3 & countersigning PRE-SNAP / IC01 IPC footprints",
-        "Close open IC01-1 interface items from 02_FW, 04_ME, 05_SCM (USB4505/4510 mid-mount MPN, DMP2240UW-7 height, 4-cell ADC1 sampling decision)",
-        "Receive central owner decision on D08-B (M09), via-in-pad/POFV + PCB3 4L process, and locked-copper whitelist",
-        "Once approved, mint immutable SNAP-1 snapshot and freeze 00_MASTER concurrent netlist/geometry edits until 06_EDA completes IC01-3 routing"
-      ]
+      "note": "Per IC01-R1 governance discipline, SNAP-1 release lock MUST NOT be minted until 01_QA independently admits 06_EDA v3.x, 02/04/05 sign off IC01-R1 candidate, and central owner rules on D08-B/process/whitelist."
     },
     "FINAL": {
       "status": "NOT_GENERATED",
@@ -459,14 +753,14 @@
     }
   },
   "affected_consumers": {
-    "01_QA": "Countersign TRUTH_TABLE_A0; publish EDA-02 patch admission to unlock SNAP-0.",
-    "02_FW": "Review contracts/HARDWARE_INTERFACE.json v1.0.0-draft-r6r3; confirm I2C1 GPIO mapping, ADC1 4-cell sampling plan, and TUSB320L GPIO standalone mode.",
-    "03_SW": "No breaking protocol change; observe four-cell sampling remains OPEN/NOT_VERIFIED until EVT hardware.",
-    "04_ME": "Verify relocated J_TAIL_1 (29.50, 3.90) and MMDT3946/BAT54S B.Cu height envelope (<=0.55-1.0mm); confirm whether MK2 moves to x=24.50mm.",
-    "05_SCM": "Price incremental R3 ECO delta (MCP6566T-E/LT + MMDT3946 + BAT54S + Y1 OT201640MJBA4SL); maintain 6L through-hole fab baseline.",
-    "06_EDA": "Do NOT submit formal routing patches until SNAP-1 is published; add mandatory base_pcb_sha256 check inside apply_halo_v2_patch.py."
+    "01_QA": "Independently admit fixed 06_EDA HALO v3.x executor (QA_ADMISSION.json) and verify 00_MASTER IC01-R1 candidate PCBs/BOM/netlists (M0-BLK-01..03 closed; 0/0/0 KiCad 9.0.9 DRC/ERC/parity).",
+    "02_FW": "Review and formally sign off contracts/HARDWARE_INTERFACE.json v1.2.0-ic01-r1 (all F1..F5 closed, 4x ADC1 + 2x Skin NTC + U2 P2..P6 + EN_RST wired, SPI_OPT off GPIO35/36/37, I2C0 -> GPIO9/10); confirm 4MB vs 8MB Flash budget.",
+    "03_SW": "No breaking FW-02 v1.1.0 protocol change; four-cell ADC1 & skin NTC wiring now staged in IC01-R1 hardware netlist, silicon calibration remains OPEN until EVT.",
+    "04_ME": "Run B-Rep regression on IC01-R1 PCBs (Q_REV_RR -> Z2 F.Cu 18.635,5.575, NTS4101PT1G 0.90mm, DN_PCB1/2/3_1 = 25.50/12.00/3.50mm, PCB3 U-slot, MK1/MK2 NPTH); lock GCT USB4505-GF-A vs USB4510-GF-A mid-mount MPN & R=0.30/0.40mm corner.",
+    "05_SCM": "Verify IC01-R1 incremental BOM delta (+¥10.50 MOQ: 7D040000E01, NTS4101PT1G, +2x RB521CM, +31x 0201 FW-02 passives, ¥560 2x6L+1x4L split), confirm PACK-142 lock, and close 5/5 external vendor RFQs.",
+    "06_EDA": "Do NOT start formal routing until SNAP-1 is published; remediate HALO v3.1+ manifest/whitelist checks for 01_QA independent admission; review 385/525 unconnected classification & WL-PCB1-01..03 / WL-PCB2-01 (U1 north shift REJECTED)."
   },
-  "task_id": "INT-02-CR01-R5-R6-R3-IC01",
+  "task_id": "INT-02-CR01-R5-R6-R3-IC01-R1",
   "toolchains_verified_natively": {
     "kicad_cli": "9.0.9",
     "pcbnew": "9.0.9",
