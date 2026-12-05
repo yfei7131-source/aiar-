@@ -89,7 +89,7 @@ def add_title_block(fig, sheet_no: str, title: str, subtitle: str):
     )
     fig.text(
         0.99, 0.008,
-        "ME-02-v2.0-R3-PHASE-A | R6-R2 Anchor 366076e | FreeCAD 1.1.3 Native B-Rep | Physical Strength, Fatigue & Comfort UNVERIFIED",
+        "ME-02-v2.4-IC01-R1C | MASTER 8e0a2cee (314 FPs) | FreeCAD 1.1.3 Native B-Rep | Physical Strength, Fatigue, Thermal & Comfort UNVERIFIED",
         ha="right", fontsize=7.5, color="#64748B",
     )
 

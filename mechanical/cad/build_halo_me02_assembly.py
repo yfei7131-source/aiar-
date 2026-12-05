@@ -28,7 +28,7 @@ import Part
 from FreeCAD import Rotation, Vector
 
 MECH_ROOT = Path(__file__).resolve().parent.parent
-SNAP_PATH = MECH_ROOT / "baseline_snapshot" / "pcb_layout_snapshot_r6r3_master_ab28e60c.json"
+SNAP_PATH = MECH_ROOT / "baseline_snapshot" / "pcb_layout_snapshot_r6r3_master_8e0a2cee.json"
 CAT_PATH = MECH_ROOT / "baseline_snapshot" / "component_package_catalog.json"
 CAD_DIR = MECH_ROOT / "cad"
 SUB_DIR = CAD_DIR / "subassemblies"
@@ -188,17 +188,26 @@ def build_component_local_shape(pkg: dict) -> Part.Shape:
         shell_outer = Part.makeBox(bx, by, hz, Vector(-bx / 2, -by / 2, z_bot))
         long_y = [e for e in shell_outer.Edges if abs(e.Length - by) < 0.05]
         shell_outer = safe_fillet(shell_outer, 0.75, long_y)
-        # Inner cavity opening from +Y face
+        # Inner cavity opening from +Y face + true mid-mount rear step clearing 0.80mm FR-4 north of U-slot (y_local < -2.55)
         cav_w, cav_h, cav_d = bx - 0.68, hz - 0.68, by - 0.80
         cav = Part.makeBox(cav_w, cav_d, cav_h, Vector(-cav_w / 2, -by / 2 + 0.80, z_ctr - cav_h / 2))
         shell = shell_outer.cut(cav)
+        if "offset_above_fcu_mm" in pkg:
+            pcb_straddle_cut = Part.makeBox(bx + 1.0, 1.00, P["pcb_t"] + 0.04, Vector(-bx / 2 - 0.5, -by / 2 - 0.1, -P["pcb_t"] / 2.0 - 0.02))
+            shell = shell.cut(pcb_straddle_cut)
         # Central USB-C tongue
         tongue = Part.makeBox(6.69, 4.45, 0.70, Vector(-6.69 / 2, -by / 2 + 1.0, z_ctr - 0.35))
-        # Mid-mount mounting ears on +/-X sides seated on PCB F.Cu plane (z=+0.40)
+        # Mid-mount mounting ears on +/-X sides seated on PCB F.Cu plane (z=+0.40) + 4x TH shell stakes (S1..S4)
         ear_z = P["pcb_t"] / 2.0 if "offset_above_fcu_mm" in pkg else -0.20
         ear_l = Part.makeBox(0.55, 2.2, 0.40, Vector(-bx / 2 - 0.55, -1.8, ear_z))
         ear_r = Part.makeBox(0.55, 2.2, 0.40, Vector(bx / 2, -1.8, ear_z))
-        return shell.fuse(tongue).fuse(ear_l).fuse(ear_r)
+        assy = shell.fuse(tongue).fuse(ear_l).fuse(ear_r)
+        if pkg.get("has_4x_th_shell_stakes"):
+            for sx, sy in pkg.get("th_stakes_local_xy_mm", []):
+                # 0.80mm through-hole shell stake extending through 0.80mm PCB + 0.40mm solder protrusion below B.Cu
+                stake = Part.makeBox(0.40, 0.95, 1.60, Vector(sx - 0.20, sy - 0.475, -1.20))
+                assy = assy.fuse(stake)
+        return assy
 
     if style == "npth_hole":
         # Non-plated acoustic through-hole visual datum marker (zero height, excluded from solid collision)
@@ -650,12 +659,14 @@ def build_split_temple_shell(side: str):
         screws.append(sc)
     screw_compound = Part.makeCompound(screws)
 
-    # Thermal management liners (APG 0.10mm outboard away from ANT1 + 0.32mm inboard skin isolation liner)
+    # Thermal management liners (APG 0.10mm outboard away from ANT1 + local MK1 1.10mm max-height cutout + 0.32mm inboard skin isolation liner)
     if side == "R":
-        apg = Part.makeBox(0.10, 35.0, 7.2, Vector(70.42, -58.5, -3.6))          # Y=-58.5..-23.5 (clear of ANT1!)
-        skin_liner = Part.makeBox(0.32, 30.0, 7.2, Vector(65.42, -48.0, -3.6))  # Front PCB1 hotspot skin shield
+        apg_raw = Part.makeBox(0.10, 35.0, 7.2, Vector(70.42, -58.5, -3.6))          # Y=-58.5..-23.5 (clear of ANT1!)
+        mk1_relief = Part.makeBox(0.20, 5.2, 3.8, Vector(70.37, -55.5, -0.2))       # Local relief over MK1 (PUI DMM-4026 1.10mm max!)
+        apg = apg_raw.cut(mk1_relief)
+        skin_liner = Part.makeBox(0.32, 30.0, 7.2, Vector(65.42, -48.0, -3.6))      # Front PCB1 hotspot skin shield
     else:
-        apg = Part.makeBox(0.10, 27.0, 7.0, Vector(-70.52, -44.2, -3.5))        # Stops at -44.2 -> clear of L_QR_FPC (-44.5)!
+        apg = Part.makeBox(0.10, 27.0, 7.0, Vector(-70.52, -44.2, -3.5))            # Stops at -44.2 -> clear of L_QR_FPC (-44.5)!
         skin_liner = Part.makeBox(0.32, 29.0, 7.0, Vector(-65.74, -46.5, -3.5))
 
     return {
@@ -819,11 +830,20 @@ def build_pcb_substrates():
     pcb2 = Part.makeBox(0.80, 30.00, 7.40, Vector(-69.20, -47.00, -3.70))
     pcb2 = pcb2.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(-69.40, -29.60, 3.25)))
 
-    # PCB3: 17.0 x 7.40 x 0.80mm at X=[67.60, 68.40], Y=[-98.00, -81.00], Z=[-3.70, +3.70]; DN_PCB3_1 @ x_pcb=3.50 (Y=-85.10..-83.90)
+    # PCB3: 17.0 x 7.40 x 0.80mm (4L ENIG TH) at X=[67.60, 68.40], Y=[-98.00, -81.00], Z=[-3.70, +3.70]; DN_PCB3_1 @ x_pcb=3.50 (Y=-85.10..-83.90)
     pcb3 = Part.makeBox(0.80, 17.00, 7.40, Vector(67.60, -98.00, -3.70))
-    # Mid-mount USB-C U-slot (ab28e60 cut: 9.10x4.65mm x_pcb=[4.80, 13.90]; GCT USB4505-03-0-A rec 9.24x4.65mm + 4x TH stakes tracked for rework)
-    usbc_slot = Part.makeBox(1.2, 9.10, 4.65, Vector(67.40, -94.90, -3.70))
+    # Mid-mount USB-C U-slot (IC01-R1-C 8e0a2cee: 9.24x4.65mm x_pcb=[4.73, 13.97] -> Y_world=[-94.97, -85.73], inner corner R=0.40mm)
+    uslot_main = Part.makeBox(1.2, 9.24, 4.25, Vector(67.40, -94.97, -3.70))
+    uslot_top = Part.makeBox(1.2, 8.44, 0.45, Vector(67.40, -94.57, 0.50))
+    uslot_c1 = Part.makeCylinder(0.40, 1.2, Vector(67.40, -86.13, 0.55), Vector(1, 0, 0))
+    uslot_c2 = Part.makeCylinder(0.40, 1.2, Vector(67.40, -94.57, 0.55), Vector(1, 0, 0))
+    usbc_slot = uslot_main.fuse(uslot_top).fuse(uslot_c1).fuse(uslot_c2)
     pcb3 = pcb3.cut(usbc_slot)
+    # Cut 4x plated TH shell retention stake slots (S1..S4 at x_pcb=4.16/14.54, y_pcb=3.60/6.20)
+    for sx_pcb, sy_pcb in ((4.16, 6.20), (4.16, 3.60), (14.54, 6.20), (14.54, 3.60)):
+        wy_s = -81.00 - sx_pcb
+        wz_s = 3.70 - sy_pcb
+        pcb3 = pcb3.cut(Part.makeBox(1.2, 0.44, 0.99, Vector(67.40, wy_s - 0.22, wz_s - 0.495)))
     pcb3 = pcb3.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(67.40, -85.10, 3.25)))
 
     return {

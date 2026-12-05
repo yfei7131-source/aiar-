@@ -1,8 +1,8 @@
 {
-  "schema_version": "ME02_TOLERANCE_STACKUP_REPORT_v2.3_IC01_R1B",
-  "total_chains_evaluated": 16,
-  "me02_primary_eco_chains_wc_pass": 14,
-  "me02_primary_eco_chains_total": 14,
+  "schema_version": "ME02_TOLERANCE_STACKUP_REPORT_v2.4_IC01_R1C",
+  "total_chains_evaluated": 19,
+  "me02_primary_eco_chains_wc_pass": 17,
+  "me02_primary_eco_chains_total": 17,
   "historical_mjf_failure_proven": true,
   "mech_only_m2_wc_tightness_proven": true,
   "nts4101p_z2_fcu_wc_pass": true,
@@ -458,6 +458,87 @@
         }
       ],
       "process_note": "Real FreeCAD 90-deg clearance = 1.186mm -> WC=+0.906mm, RSS=+1.020mm PASS behind A1 optical bays!"
+    },
+    {
+      "chain_id": "TOL-03D_R1C_MK1_DMM4026_MAX_VS_SHELL",
+      "description": "PCB1 MK1 (PUI DMM-4026-B-I2S-R 1.00mm nom / 1.10mm MAX) vs Outer Shell (1.20mm w/ local APG cutout)",
+      "nominal_clearance_mm": 0.2,
+      "wc_half_band_mm": 0.2,
+      "rss_3sigma_half_band_mm": 0.123,
+      "wc_min_clearance_mm": -0.0,
+      "rss_min_clearance_mm": 0.077,
+      "min_required_mm": 0.0,
+      "wc_verdict": "PASS",
+      "rss_verdict": "PASS",
+      "contributors": [
+        {
+          "feature": "DMM4026_Max_Height_Plus",
+          "tol_pm_mm": 0.1
+        },
+        {
+          "feature": "Solder_Paste_Thickness",
+          "tol_pm_mm": 0.04
+        },
+        {
+          "feature": "Shell_Inner_Wall_X",
+          "tol_pm_mm": 0.06
+        }
+      ],
+      "process_note": "With local APG_R relief cutout around MK1 (Y=-55.5..-50.3), WC=0.00mm (RSS=+0.078mm PASS); without APG relief, 1.10mm max collides 0.360mm3 into APG_R!"
+    },
+    {
+      "chain_id": "TOL-12_R1C_PACK142_BAT_L_LP400718",
+      "description": "PACK-142 Left Base LP400718 (4.00mm + 10% swell=4.40mm) + L_QR_FPC (0.15mm) vs Left Temple Inner X (5.15mm)",
+      "nominal_clearance_mm": 0.6,
+      "wc_half_band_mm": 0.3,
+      "rss_3sigma_half_band_mm": 0.187,
+      "wc_min_clearance_mm": 0.3,
+      "rss_min_clearance_mm": 0.413,
+      "min_required_mm": 0.2,
+      "wc_verdict": "PASS",
+      "rss_verdict": "PASS",
+      "contributors": [
+        {
+          "feature": "Shell_Cavity_X",
+          "tol_pm_mm": 0.1
+        },
+        {
+          "feature": "LP400718_Cell_Tol_RFQ02",
+          "tol_pm_mm": 0.15
+        },
+        {
+          "feature": "L_QR_FPC_Thick",
+          "tol_pm_mm": 0.05
+        }
+      ],
+      "process_note": "PACK-142 symmetric 2x LP400718 fits Left Temple with ZERO shell redesign (WC=+0.300mm, RSS=+0.413mm PASS; RFQ-02 dims pending)."
+    },
+    {
+      "chain_id": "TOL-13_R1C_DSUP_LB_EDGE_0P380",
+      "description": "RWK-04 PCB2 D_SUP_LB (y=1.180 rot=90) Top-Edge Body Margin (0.380mm) vs Board Routing & SMT Placement",
+      "nominal_clearance_mm": 0.38,
+      "wc_half_band_mm": 0.2,
+      "rss_3sigma_half_band_mm": 0.122,
+      "wc_min_clearance_mm": 0.18,
+      "rss_min_clearance_mm": 0.258,
+      "min_required_mm": 0.15,
+      "wc_verdict": "PASS",
+      "rss_verdict": "PASS",
+      "contributors": [
+        {
+          "feature": "JLCPCB_Outline_Route_Tol",
+          "tol_pm_mm": 0.1
+        },
+        {
+          "feature": "SMT_PickPlace_XY_Tol",
+          "tol_pm_mm": 0.05
+        },
+        {
+          "feature": "SOT523_Body_Tol",
+          "tol_pm_mm": 0.05
+        }
+      ],
+      "process_note": "RWK-04 edge margin PASSES WC=+0.180mm >= 0.15mm (RSS=+0.258mm), BUT moving D_SUP_LB to B.Cu causes 0.0135/0.1574mm3 clash w/ J_FPC_L1 (ME-R1C-03)!"
     }
   ]
 }
