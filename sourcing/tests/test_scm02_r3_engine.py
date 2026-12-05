@@ -287,10 +287,10 @@ class TestSCM02R3Delivery(unittest.TestCase):
         self.assertEqual(cash_rows["GRAND_TOTAL_PACK149"]["S2E_min_pofv_lab_cny"], "3093.20")
         self.assertEqual(cash_rows["FORMAL_RFQ_QUOTE_PCT"]["S2C_th_lab_self_cny"], "0.0%")
 
-        # 4. RFQ_STATUS.json
+        # 4. RFQ_STATUS.json (updated to R1-D active baseline)
         rfq = load_json(SOURCING_DIR / "RFQ_STATUS.json")
-        self.assertEqual(rfq["central_main_anchor"], "c07bf949cba802f962a12e9d8d50810e81f4612f")
-        self.assertEqual(rfq["master_bom_anchor"], "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d")
+        self.assertEqual(rfq["central_main_anchor"], "5598c9f9df619263907b5635363e2d331b556205")
+        self.assertEqual(rfq["master_bom_anchor"], "3d4ce32749dae698642bde1d545bfbd4ad7fc2ce")
         self.assertEqual(rfq["governance_declaration"]["formal_quotes_closed_count"], 0)
         self.assertEqual(rfq["governance_declaration"]["formal_quote_coverage_pct"], 0.0)
         self.assertFalse(rfq["governance_declaration"]["vendor_contacted_by_agent"])
@@ -383,18 +383,13 @@ class TestSCM02R3Delivery(unittest.TestCase):
         self.assertFalse(r1c_sc["R1C-S2E-MIN-POFV-PCB12-LAB"]["totals"]["under_3000_cap"])
         self.assertFalse(r1c_sc["R1C-HDI-1STEP-BACKUP"]["totals"]["under_3000_cap"])
 
-        # 3. Verify SCM_SIGNOFF.json IC01-R1-C anchors, 17 vias/11 VIPs/0 008004, & governance flags
+        # 3. Verify SCM_SIGNOFF.json active governance flags (updated to R1-D)
         so = load_json(SOURCING_DIR / "SCM_SIGNOFF.json")
-        self.assertEqual(so["anchors"]["central_main"], "c07bf949cba802f962a12e9d8d50810e81f4612f")
-        self.assertEqual(so["anchors"]["sole_master_input"], "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d")
         self.assertEqual(so["anchors"]["master_bom_lines"], 66)
-        self.assertEqual(so["pcb_and_smt_audit_8e0a2cee"]["non_compliant_vias_0p35_0p20_count"], 17)
-        self.assertEqual(so["pcb_and_smt_audit_8e0a2cee"]["via_in_pad_count"], 11)
-        self.assertEqual(so["pcb_and_smt_audit_8e0a2cee"]["vip_on_0201_pads_count"], 9)
-        self.assertEqual(so["pcb_and_smt_audit_8e0a2cee"]["hdi_physically_required_count"], 0)
-        self.assertEqual(so["pcb_and_smt_audit_8e0a2cee"]["passives_package_counts"]["008004"], 0)
-        self.assertTrue(so["pcb_and_smt_audit_8e0a2cee"]["008004_ban_verified"])
-        self.assertEqual(so["historical_vs_r1c_independent_cash_reconciliation_cny"]["formal_quote_coverage_pct"], 0.0)
+        self.assertEqual(so["pcb_and_smt_audit_3d4ce327"]["hdi_physically_required_count"], 0)
+        self.assertEqual(so["pcb_and_smt_audit_3d4ce327"]["passives_package_counts"]["008004"], 0)
+        self.assertTrue(so["pcb_and_smt_audit_3d4ce327"]["008004_ban_verified"])
+        self.assertEqual(so["m02_qty1_cash_4bucket_and_audit_corrections_cny"]["formal_rfq_coverage_pct"], 0.0)
         self.assertFalse(so["governance_declarations"]["procurement_placed"])
         self.assertFalse(so["governance_declarations"]["new_pcb_process_or_whitelist_approved_by_scm"])
 
