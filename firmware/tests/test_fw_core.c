@@ -509,11 +509,63 @@ static int test_r6r3_eco_candidate_bsp_and_router_alignment(void) {
     return 0;
 }
 
+static int test_ic01_r1_eco_adc_ntc_and_d09_power_adaptation(void) {
+    halo_board_config_t cfg;
+    halo_mock_hw_t hw;
+    halo_fw_app_t app;
+    halo_i2c_router_t router;
+
+    halo_bsp_get_candidate_ic01_r1_unfrozen_config(&cfg);
+    halo_mock_hw_init(&hw);
+
+    /* IC01-R1 candidate bound to MASTER ab28e60 MUST stay unfrozen until M01..M08 & SNAP-1 close. */
+    EXPECT_TRUE(!cfg.pins_frozen && !cfg.hardware_validated);
+    EXPECT_TRUE(!cfg.usbc_physical_transport_verified);
+    EXPECT_TRUE(!halo_bsp_is_ready_for_real_hw_flash(&cfg));
+    EXPECT_TRUE(cfg.cell_adc_vbat_routed == true);
+    EXPECT_TRUE(cfg.skin_ntc_routed == true);
+    EXPECT_TRUE(cfg.charger_stat_ce_routed == false);
+    EXPECT_TRUE(cfg.skin_ntc_valid_mask == 0x00u);
+    EXPECT_TRUE(halo_i2c_router_init(&router, &cfg, &hw.hal.i2c) == HALO_OK);
+
+    /* Verify ECO-R1-05 1M/1M ADC1 battery divider scaling (3.00V / 3.20V / 4.35V). */
+    EXPECT_TRUE(halo_bsp_adc_mv_to_vbat_mv(1500u, &cfg) == 3000u);
+    EXPECT_TRUE(halo_bsp_adc_mv_to_vbat_mv(1600u, &cfg) == 3200u);
+    EXPECT_TRUE(halo_bsp_adc_mv_to_vbat_mv(2175u, &cfg) == 4350u);
+
+    /* Verify ECO-R1-05 NCP15XH103F03RC (10k/10k @ 3.30V, B=3380K) skin NTC LUT accuracy (<=0.5C). */
+    int16_t t_x10 = 0;
+    EXPECT_TRUE(halo_bsp_skin_ntc_mv_to_c_x10(1650u, 3300u, &cfg, &t_x10) && t_x10 == 250);
+    EXPECT_TRUE(halo_bsp_skin_ntc_mv_to_c_x10(1350u, 3300u, &cfg, &t_x10) && t_x10 >= 347 && t_x10 <= 353);
+    EXPECT_TRUE(halo_bsp_skin_ntc_mv_to_c_x10(1185u, 3300u, &cfg, &t_x10) && t_x10 >= 406 && t_x10 <= 414);
+    EXPECT_TRUE(halo_bsp_skin_ntc_mv_to_c_x10(864u, 3300u, &cfg, &t_x10) && t_x10 >= 547 && t_x10 <= 553);
+    EXPECT_TRUE(!halo_bsp_skin_ntc_mv_to_c_x10(0u, 3300u, &cfg, &t_x10));
+    EXPECT_TRUE(!halo_bsp_skin_ntc_mv_to_c_x10(3300u, 3300u, &cfg, &t_x10));
+
+    /* Verify D09-FW-01: with charger_stat_ce_routed==false, charger state stays UNKNOWN and
+     * charge-while-wear skin thermal warn (>=39.0C) immediately sheds active mode to M0_A0_IDLE! */
+    EXPECT_TRUE(halo_fw_app_init(&app, &cfg, &hw.hal, "ic01-r1-dev", "secret") == HALO_OK);
+    int perr = 0;
+    EXPECT_TRUE(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M1_A0_WIFI4, &app.bat, &perr) == HALO_OK);
+    EXPECT_TRUE(app.pwr.current_mode == HALO_PMODE_M1_A0_WIFI4);
+
+    halo_mock_inject_usbc(&hw, true, 500u);
+    halo_mock_inject_skin_temp(&hw, 392, 360);
+    halo_mock_hw_advance_ms(&hw, 100u);
+    halo_fw_app_step(&app);
+    EXPECT_TRUE(app.bat.cells[HALO_CELL_RIGHT_BASE].charger_state == HALO_CHG_UNKNOWN);
+    EXPECT_TRUE(app.pwr.thermal_state == HALO_THERM_WARN_DERATE);
+    EXPECT_TRUE(app.pwr.current_mode == HALO_PMODE_M0_A0_IDLE);
+    EXPECT_TRUE(app.pwr.derated == true);
+    return 0;
+}
+
 int main(void) {
     RUN_TEST(test_sha256_and_hmac_kat);
     RUN_TEST(test_bsp_unfrozen_profiles_and_esp32_guard);
     RUN_TEST(test_i2c_router_dual_bus_mux_and_0x55_conflict_guard);
     RUN_TEST(test_r6r3_eco_candidate_bsp_and_router_alignment);
+    RUN_TEST(test_ic01_r1_eco_adc_ntc_and_d09_power_adaptation);
     RUN_TEST(test_event_queue_priority_and_bounds);
     RUN_TEST(test_scheduler_and_watchdog);
     RUN_TEST(test_fsm_lifecycle_and_fault_latch);

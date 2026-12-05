@@ -141,25 +141,32 @@ halo_status_t halo_bat_poll(halo_battery_mgr_t *bm, const halo_hal_t *hal, const
                          (s.hw_prot_flags == HALO_HW_PROT_NONE) &&
                          temp_ok_for_chg &&
                          (s.soc_pct < 100u);
-        if (hal->power_hw.set_charge_enable) {
-            (void)hal->power_hw.set_charge_enable(hal->power_hw.ctx, (halo_cell_slot_t)i, allow_chg);
-            s.charging = allow_chg;
-        }
-        /* Update charger_state only if charger observability is present (else preserve UNKNOWN). */
-        if ((s.valid_mask & HALO_CELL_VALID_CHARGER) != 0u) {
-            if (!s.present) {
-                s.charger_state = HALO_CHG_IDLE;
-            } else if (wet_l || wet_r || s.hw_prot_flags != HALO_HW_PROT_NONE) {
-                s.charger_state = HALO_CHG_FAULT;
-            } else if (bm->usbc_power_present && !temp_ok_for_chg) {
-                s.charger_state = HALO_CHG_THERMAL_PAUSED;
-            } else if (allow_chg) {
-                s.charger_state = HALO_CHG_CHARGING;
-            } else if (bm->usbc_power_present && s.soc_pct >= 100u) {
-                s.charger_state = HALO_CHG_DONE;
-            } else {
-                s.charger_state = HALO_CHG_IDLE;
+        if (cfg->charger_stat_ce_routed) {
+            if (hal->power_hw.set_charge_enable) {
+                (void)hal->power_hw.set_charge_enable(hal->power_hw.ctx, (halo_cell_slot_t)i, allow_chg);
+                s.charging = allow_chg;
             }
+            /* Update charger_state only if charger observability is present (else preserve UNKNOWN). */
+            if ((s.valid_mask & HALO_CELL_VALID_CHARGER) != 0u) {
+                if (!s.present) {
+                    s.charger_state = HALO_CHG_IDLE;
+                } else if (wet_l || wet_r || s.hw_prot_flags != HALO_HW_PROT_NONE) {
+                    s.charger_state = HALO_CHG_FAULT;
+                } else if (bm->usbc_power_present && !temp_ok_for_chg) {
+                    s.charger_state = HALO_CHG_THERMAL_PAUSED;
+                } else if (allow_chg) {
+                    s.charger_state = HALO_CHG_CHARGING;
+                } else if (bm->usbc_power_present && s.soc_pct >= 100u) {
+                    s.charger_state = HALO_CHG_DONE;
+                } else {
+                    s.charger_state = HALO_CHG_IDLE;
+                }
+            }
+        } else {
+            /* IC01-R1 D09 honesty: 4x BQ25170 STAT/CE are unwired; FW cannot gate or read HW charger state. */
+            s.charging = false;
+            s.charger_state = HALO_CHG_UNKNOWN;
+            s.valid_mask &= (uint8_t)(~HALO_CELL_VALID_CHARGER);
         }
         bm->cells[i] = s;
     }

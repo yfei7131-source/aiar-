@@ -19,6 +19,8 @@ Runs:
 
 from __future__ import annotations
 
+import csv
+import hashlib
 import json
 import os
 import platform
@@ -143,11 +145,55 @@ def _verify_c11_spec_error_code_parity() -> Dict[str, Any]:
     }
 
 
+def _verify_ic01_r1_deliverables() -> Dict[str, Any]:
+    ic01_dir = FW_DIR / "docs" / "ic01_r1"
+    signoff_path = ic01_dir / "FW_HARDWARE_SIGNOFF.json"
+    delta_path = ic01_dir / "FW_INTERFACE_DELTA.json"
+    pin_csv = ic01_dir / "PIN_AND_POWER_MAPPING.csv"
+    eco_csv = ic01_dir / "ECO_IMPACT_MATRIX.csv"
+
+    signoff = json.loads(signoff_path.read_text(encoding="utf-8"))
+    delta = json.loads(delta_path.read_text(encoding="utf-8"))
+    with pin_csv.open(encoding="utf-8", newline="") as f:
+        pin_rows = list(csv.DictReader(f))
+    with eco_csv.open(encoding="utf-8", newline="") as f:
+        eco_rows = list(csv.DictReader(f))
+
+    # Verify core v1.1.0 protocol files remain bit-for-bit untouched
+    expected_proto = delta["protocol_compatibility_ruling"]["unchanged_core_protocol_artifacts"]
+    proto_mismatches = []
+    for rel, meta in expected_proto.items():
+        actual_sha = hashlib.sha256((REPO_DIR / rel).read_bytes()).hexdigest()
+        if actual_sha != meta["sha256"]:
+            proto_mismatches.append({"path": rel, "expected": meta["sha256"], "actual": actual_sha})
+
+    ok = (
+        signoff.get("task_id") == "IC01-R1-B-02"
+        and signoff.get("bound_upstream_inputs", {}).get("sole_master_input_commit") == "ab28e60cec9fb773c69b2308f06a00530b010cae"
+        and signoff.get("bound_upstream_inputs", {}).get("central_management_main_commit") == "463ca538407612e8be88fa1afe76e46fcd3cb837"
+        and len(eco_rows) == 10
+        and len(pin_rows) >= 20
+        and len(proto_mismatches) == 0
+    )
+    return {
+        "status": "PASS" if ok else "FAIL",
+        "overall_signoff_verdict": signoff.get("overall_signoff_verdict"),
+        "interface_verdict_count": len(signoff.get("interface_level_verdicts", [])),
+        "mandatory_rework_count": len(signoff.get("mandatory_master_rework_items", [])),
+        "pin_and_power_mapping_rows": len(pin_rows),
+        "eco_impact_matrix_rows": len(eco_rows),
+        "protocol_v1_1_0_immutable_verified": len(proto_mismatches) == 0,
+        "protocol_mismatches": proto_mismatches,
+    }
+
+
 def main() -> int:
     tc = _detect_toolchain()
     report: Dict[str, Any] = {
-        "round": "INT-02-CR01-R5-R6-R3-IC01",
-        "central_main_baseline": "81b03afa7c0262f8b7ad2db6edc483978b0614c8",
+        "round": "INT-02-CR01-R5-R6-R3-IC01-R1",
+        "task_id": "IC01-R1-B-02",
+        "central_main_baseline": "463ca538407612e8be88fa1afe76e46fcd3cb837",
+        "sole_master_input_commit": "ab28e60cec9fb773c69b2308f06a00530b010cae",
         "window": "02_FW (FW-02)",
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "host_os": f"{platform.system()} {platform.release()}",
@@ -261,41 +307,55 @@ def main() -> int:
         print("SW-02 IC01 CROSS-WINDOW E2E FAILED:\n", out, err, file=sys.stderr)
         return rc
 
-    # 8. Target MCU cross-build probe, Real Hardware Board test (BLOCKED), & IC01-3 SNAP-1 gate (WAIT_INPUT)
+    # 8. Validate IC01-R1-B-02 signoff deliverables & protocol v1.1.0 immutability
+    ic01_r1_chk = _verify_ic01_r1_deliverables()
+    report["steps"]["ic01_r1_deliverables_and_protocol_immutability"] = ic01_r1_chk
+    if ic01_r1_chk.get("status") != "PASS":
+        print("IC01-R1 DELIVERABLES CHECK FAILED:\n", json.dumps(ic01_r1_chk, indent=2), file=sys.stderr)
+        return 1
+
+    # 9. Target MCU cross-build probe, Real Hardware Board test (BLOCKED), & IC01-R1 SNAP-1 signoff gate (REWORK / WAIT_INPUT)
     mcu_probe = _probe_esp32s3_toolchain(tc)
     report["steps"]["target_mcu_esp32s3_cross_build"] = mcu_probe
     report["steps"]["real_hardware_board_and_usbc_physical_test"] = {
         "status": "BLOCKED",
         "blocking_reasons": [
             "No EVT physical board exists (NOT FROZEN / NOT FOR FAB).",
-            "WAIT_contracts_HARDWARE_INTERFACE: pins_frozen=false; 00_MASTER eco_staging_candidate @ 79af0b6 still has 5 critical/high PCB netlist defects (F1..F5) and is ECO_STAGED_NOT_SNAP1.",
+            "00_MASTER ab28e60cec9fb773c69b2308f06a00530b010cae hardware signoff verdict = REWORK (4 CRITICAL + 4 HIGH defects: FW02-R1-M01..M08).",
             "USB-C physical CDC/DFU transport is NOT verified (usbc_physical_transport_verified=false).",
         ],
     }
-    report["steps"]["ic01_3_snap1_regression"] = {
-        "status": "WAIT_INPUT",
-        "wait_artifact": "WAIT_SNAP1_BASELINE_LOCK_AND_HARDWARE_INTERFACE",
+    report["steps"]["ic01_r1_snap1_signoff_gate"] = {
+        "status": "REWORK",
+        "wait_artifact": "WAIT_MASTER_REWORK_M01_TO_M08_AND_SNAP1",
         "required_upstream_window": "00_MASTER (agent/master-r5-r6-r3)",
-        "current_observed_00_master_commit": "79af0b682544151acf443e313ee51a359d41c285",
-        "current_observed_00_master_status": "ECO_STAGED_NOT_SNAP1",
-        "required_files": [
-            "contracts/BASELINE_LOCK.json (SNAP_1=PUBLISHED, QA/ME/SCM/FW sign-offs closed)",
-            "contracts/HARDWARE_INTERFACE.json (SNAP-1 with pins_frozen=true, F1..F5 PCB netlist fixes closed, final MCU/GPIO/I2C/ADC1/TUSB320L/BMI270 table)",
+        "audited_00_master_commit": "ab28e60cec9fb773c69b2308f06a00530b010cae",
+        "signoff_file": "firmware/docs/ic01_r1/FW_HARDWARE_SIGNOFF.json",
+        "blocking_rework_ids": [
+            "FW02-R1-M01 (CRITICAL: real vendor pinouts + mandatory passives on U1/U2/U3/U6/U21/U27/U28/U35/U36/U37)",
+            "FW02-R1-M02 (CRITICAL: RB521CM-30T2R SOD-923/VMN2M 1=K 2=A polarity reversed on all 10 diodes)",
+            "FW02-R1-M03 (CRITICAL: BAT_RR_N open-circuited between PCB3 J_POGO_R.3 and PCB1 Q2.1)",
+            "FW02-R1-M04 (CRITICAL: missing GPIO0 BOOT/DFU strap, GPIO3/43/44 conflicts, unspecified C_X1/C_X2)",
+            "FW02-R1-M05 (HIGH: VBUS_DET 100k/100k = 2.25V < TCA6408A VIH=2.31V at 4.5V VBUS)",
+            "FW02-R1-M06 (HIGH: J_USB MPN/pinout mismatch between PCB3.net USB4505 and contract/BOM USB4110)",
+            "FW02-R1-M07 (HIGH: zero filter caps on ADC_SKIN_R/L; Brow FPC EMI pickup)",
+            "FW02-R1-M08 (HIGH: floating TCA6408A P2/P3/P4 without external pulls; DET_R_REM ESD)",
         ],
     }
 
     report["verification_tiers"] = {
-        "host_c11_unit_and_fault_injection_12_of_12": "PASS",
+        "host_c11_unit_and_fault_injection_13_of_13": "PASS",
         "c11_spec_error_code_parity_47_of_47": "PASS",
         "host_c11_and_python_shared_vectors_18_of_18": "PASS",
         "cross_window_sw01_v100_e2e_compat": "PASS",
         "cross_window_sw02_ic01_v100_and_v110_e2e": "PASS",
+        "ic01_r1_deliverables_and_protocol_immutability": "PASS",
         "target_mcu_esp32s3_cross_build": mcu_probe["status"],
         "real_hardware_board_and_usbc_physical_test": "BLOCKED",
-        "ic01_3_snap1_incremental_regression": "WAIT_INPUT",
+        "ic01_r1_hardware_interface_signoff": "REWORK",
     }
-    report["ic01_1_status"] = "PASS"
-    report["ic01_3_status"] = "WAIT_INPUT"
+    report["ic01_r1_b_02_signoff_verdict"] = "REWORK"
+    report["protocol_v1_1_0_change_required"] = False
     report["overall_host_simulation_status"] = "PASS"
     report["overall_hardware_bringup_status"] = "BLOCKED"
     report["overall_window_exit_status"] = "WAIT_INPUT"
@@ -303,7 +363,7 @@ def main() -> int:
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     out_file = EVIDENCE_DIR / "local_verification_report.json"
     out_file.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"IC01-1 HOST SIMULATION, PARITY & SW-01/SW-02 E2E PASSED; MCU/BOARD BLOCKED; IC01-3 WAIT_INPUT. Report: {out_file}")
+    print(f"IC01-R1-B-02 HOST REGRESSION (13/13, 47/47, 18/18, SW-01/02) PASSED; TARGET MCU BLOCKED; HW SIGNOFF=REWORK. Report: {out_file}")
     return 0
 
 

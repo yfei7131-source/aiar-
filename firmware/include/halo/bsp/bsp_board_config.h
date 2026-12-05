@@ -68,6 +68,16 @@ typedef struct {
     bool usbc_tusb320l_i2c_routed;         /* R2 audit: J_TAIL_3 lacks I2C lines -> ECO required */
     bool usbc_physical_transport_verified; /* MUST stay false until real EVT USB-C verification */
     uint8_t skin_ntc_valid_mask;           /* Bit0=skin_left, Bit1=skin_right */
+
+    /* IC01-R1 ECO-R1-05 & D09 analog sensing / charger-control hardware parameters */
+    uint16_t adc_vbat_div_top_kohm;        /* 1000 kOhm (R_ADC*1) */
+    uint16_t adc_vbat_div_bot_kohm;        /* 1000 kOhm (R_ADC*2) -> 0.50 ratio */
+    uint16_t skin_ntc_pullup_ohm;          /* 10000 Ohm (R_SKIN_R/L) */
+    uint16_t skin_ntc_r25_ohm;             /* 10000 Ohm (NCP15XH103F03RC @ 25C) */
+    uint16_t skin_ntc_beta_k;              /* 3380 K (B25/50) */
+    bool cell_adc_vbat_routed;             /* true in IC01-R1 ab28e60 netlist */
+    bool skin_ntc_routed;                  /* true in IC01-R1 ab28e60 netlist */
+    bool charger_stat_ce_routed;           /* false in IC01-R1: 4x BQ25170 STAT/CE unwired (D09 gap) */
 } halo_board_config_t;
 
 void halo_bsp_get_host_mock_config(halo_board_config_t *out);
@@ -75,6 +85,10 @@ void halo_bsp_get_candidate_s3fh4r2_pack142_config(halo_board_config_t *out);
 void halo_bsp_get_candidate_s3pico_n8r2_pack149_config(halo_board_config_t *out);
 void halo_bsp_get_candidate_s3pico_pack149_config(halo_board_config_t *out);
 void halo_bsp_get_candidate_r6r3_eco_unfrozen_config(halo_board_config_t *out);
+void halo_bsp_get_candidate_ic01_r1_unfrozen_config(halo_board_config_t *out);
+uint16_t halo_bsp_adc_mv_to_vbat_mv(uint16_t adc_mv, const halo_board_config_t *cfg);
+bool halo_bsp_skin_ntc_mv_to_c_x10(uint16_t adc_mv, uint16_t vdd_mv, const halo_board_config_t *cfg,
+                                   int16_t *temp_c_x10_out);
 const char *halo_bsp_pack_name(halo_pack_profile_t pack);
 const char *halo_bsp_i2c_topo_name(halo_i2c_topo_t topo);
 bool halo_bsp_is_ready_for_real_hw_flash(const halo_board_config_t *cfg);

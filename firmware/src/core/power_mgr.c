@@ -44,6 +44,11 @@ halo_status_t halo_pwr_poll_thermal(halo_power_mgr_t *pm, const halo_hal_t *hal,
     } else if (max_skin >= cfg->skin_warn_c_x10 || pm->max_cell_c_x10 >= cfg->cell_charge_max_c_x10) {
         pm->thermal_state = HALO_THERM_WARN_DERATE;
         pm->derated = true;
+        /* D09-FW-01 charge-while-wear safety: when BQ25170 STAT/CE is unwired (!charger_stat_ce_routed)
+         * and VBUS is attached, FW cannot pause 26%-loss linear charging heat, so immediately shed active load. */
+        if (bm->usbc_power_present && !cfg->charger_stat_ce_routed) {
+            pm->current_mode = HALO_PMODE_M0_A0_IDLE;
+        }
     } else {
         pm->thermal_state = HALO_THERM_NORMAL;
         pm->derated = (bm->priority == HALO_DISCHARGE_BASE_ONLY_DERATED);
