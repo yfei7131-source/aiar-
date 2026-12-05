@@ -114,3 +114,11 @@ CR01-R5-R4-LOCAL哈希由本次结果ZIP计算；CR01-R5-R4哈希沿用已校验
 - 维持管理成熟度AR40%、A0 75%、阶段收口18.2%、最近正式整机评分82/100及38项门禁原状态。NOT FROZEN / NOT FOR FAB。
 - 负责人已取消Gemini独立提示词审核；GPT直接管理、审核与下发，Antigravity执行。IC01正式任务规划已登记，用户可下发本地七窗口；实际本地启动及完成状态未核实。先前置接口/QA解锁，再00发布SNAP-1，再06正式布线及联合回归。详见 `research/INT-02/CR01-R5-R6-R3/IC01_TASK_PLAN.md` 与 `research/INT-02/CR01-R5-R6-R3/CENTRAL_REVIEW.md`。
 - 本次仅管理文本同步，不合并PR、不修改正式工程、不重复上传专项文件；原始七份ZIP未单独归档main。
+
+
+## 2026-12-05 IC01 中央验收及D09提案（最新管理快照）
+- IC01七窗口7/7交付，CONDITIONAL PASS / WAIT_INPUT；七候选分支最新HEAD详见 `research/INT-02/CR01-R5-R6-R3/IC01/AGENT_INDEX.json`，14 PR OPEN。SNAP-1未发布、FINAL未生成。
+- MASTER新暂存未连接385（191/172/22）、警告119、规则错误0；原M09 2.329825V FAIL，T02未关闭；EDA v3.1.0仍存在缺清单绕过及补丁自授权问题，禁止正式布线。FW主机12/12独立复跑、SW模拟协议v1.1.0联调；ME含裕量A0 43.332g/A1 48.45g；SCM综合候选2744.83元，RFQ 0/5。详见 `research/INT-02/CR01-R5-R6-R3/IC01/CENTRAL_REVIEW.md`。
+- AR40%、A0 75%、阶段2/11=18.2%、最近正式82/100沿用；38门禁6 PASS/29 OPEN/1 CONDITIONAL/1 FAIL/1 BLOCKED不变。IC01-R1定向整改规划见 `research/INT-02/CR01-R5-R6-R3/IC01/IC01_R1_TASK_PLAN.md`，不启动R4。
+- D09新增＜40g优化目标、热路径及系统级硬件集成；≤50g现有硬门禁保持，D09尚非新强制门禁。见 `research/INT-02/CR01-R5-R6-R3/IC01/D09_TECHNICAL_TARGETS_PROPOSAL.md`。生命周期规划见 `research/INT-02/CR01-R5-R6-R3/IC01/LIFECYCLE_ROADMAP.md`，不修改11阶段分母。
+- 原始IC01外层及七份内部ZIP已在本地计算SHA256及预期Git blob，索引见 `research/INT-02/CR01-R5-R6-R3/IC01/ARCHIVE_INDEX.json`；二进制未上传。此次仅管理文本同步，不合并PR、不采购、不投板、不冻结、不放行INT-03。
