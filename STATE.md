@@ -131,3 +131,10 @@ CR01-R5-R4-LOCAL哈希由本次结果ZIP计算；CR01-R5-R4哈希沿用已校验
 - 当前会话实际CRC 4/4、主清单491/491；SCM Python测试20/22通过，1失败1报错均为历史R6-R2 ZIP缺失。当前环境未安装KiCad/ngspice/FreeCAD，未独立原生复跑。详见 `research/INT-02/CR01-R5-R6-R3/IC01-R1/CENTRAL_REVIEW.md` 和 `research/INT-02/CR01-R5-R6-R3/IC01-R1/INDEPENDENT_RETEST.json`。
 - AR40%、A0 75%、2/11=18.2%、最近正式82/100及38门禁原状态沿用。D09仅优化目标。下一步01/02/04/05联合签认，见 `research/INT-02/CR01-R5-R6-R3/IC01-R1/JOINT_SIGNOFF_PLAN.md`；不启动R2/R4。
 - 原始四份ZIP本地哈希已记录 `research/INT-02/CR01-R5-R6-R3/IC01-R1/ARCHIVE_INDEX.json`，二进制未上传。此次仅管理文本同步，不合并PR、不冻结、不采购、不投板、不放行INT-03。
+
+
+## 2026-12-05 IC01-R1-B 联合签认及R1-C执行规划（最新）
+- 四窗口交付，中央裁定REWORK，SNAP-1 BLOCKED，FINAL未生成；七窗口候选已同步，14 PR OPEN。见 research/INT-02/CR01-R5-R6-R3/IC01-R1-B/CENTRAL_REVIEW.md、AGENT_INDEX.json。
+- QA V311-TRUST-01/V311-CLI-02实证，M09仍FAIL；FW M01-M10、ME RWK-01..04、SCM P0-01..04及P1待00集中ECO。A0 43.376g/A1 48.494g含裕量估算，普通通孔选择性装配2971.42元候选，RFQ0/5。原始四ZIP CRC及哈希本次复核、二进制未上传。历史独立测试记录不冒充本次复跑。
+- 负责人确认D08-B分工况验证但未批准阈值、PACK142优先/149备选、通孔优先/必要POFV、D09优化目标及仅缺陷回归。见 research/INT-02/CR01-R5-R6-R3/IC01-R1-B/OWNER_DECISIONS.md。
+- 下一步IC01-R1-C 00/06双窗口（执行尚待本地确认），其他等待，03暂停；见 research/INT-02/CR01-R5-R6-R3/IC01-R1-B/IC01_R1_C_TASK_PLAN.md。AR40%、A0 75%、2/11=18.2%、82/100及38门禁6/29/1/1/1不变。NOT FROZEN / NOT FOR FAB，不启动R2/R4，不合并PR、不采购、不投板、不放行INT-03。
