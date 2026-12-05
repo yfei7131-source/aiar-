@@ -1,0 +1,246 @@
+{
+  "schema_version": "2.0.0",
+  "tool_version": "2.0.0",
+  "generated_utc": "2026-12-04T15:33:03Z",
+  "command": "interface-check:ic01",
+  "overall_status": "FAIL",
+  "exit_code": 1,
+  "provenance": {},
+  "tools": {},
+  "summary": {
+    "total_checks": 6,
+    "mandatory_checks": 6,
+    "checks_by_status": {
+      "PASS": 4,
+      "FAIL": 1,
+      "NOT_RUN": 0,
+      "BLOCKED": 1,
+      "UNKNOWN": 0
+    },
+    "mandatory_by_status": {
+      "PASS": 4,
+      "FAIL": 1,
+      "NOT_RUN": 0,
+      "BLOCKED": 1,
+      "UNKNOWN": 0
+    },
+    "total_error_findings": 2,
+    "total_warning_findings": 1,
+    "unknown_count": 0,
+    "wait_count": 5
+  },
+  "checks": [
+    {
+      "check_id": "IC01_00_MASTER_CONTRACTS",
+      "name": "IC01 00_MASTER Shared Contracts Verification (BASELINE_LOCK & HARDWARE_INTERFACE)",
+      "domain": "cross_branch_interface",
+      "mandatory": true,
+      "status": "PASS",
+      "proven_by": "static_parser",
+      "summary": "00_MASTER (79af0b68): PRE_SNAP=PUBLISHED_READONLY_NOT_FOR_FAB, SNAP_1=NOT_GENERATED, open_fields=6, errors=0, warnings=1.",
+      "metrics": {
+        "master_commit": "79af0b682544151acf443e313ee51a359d41c285",
+        "baseline_lock_sha256": "803768cfd816440c9a6b77e04ff535da653bbdc208fa7c9382cf3ad3481764bb",
+        "hardware_interface_sha256": "7443ac48a6e2b6d728ff2d92823c756abbb6f94b9c623168732c2d821a2f6988",
+        "hardware_interface_schema": "1.0.0-draft-r6r3",
+        "presnap_status": "PUBLISHED_READONLY_NOT_FOR_FAB",
+        "snap0_status": "NOT_GENERATED",
+        "snap1_status": "NOT_GENERATED",
+        "final_status": "NOT_GENERATED",
+        "open_fields_count": 6
+      },
+      "finding_counts": {
+        "error": 0,
+        "warning": 1,
+        "info": 0
+      },
+      "findings": [
+        {
+          "code": "CONTRACT_BOM_DIODE_NAMING_MISMATCH",
+          "severity": "warning",
+          "category": "cross_branch_interface",
+          "message": "contracts/{BASELINE_LOCK,HARDWARE_INTERFACE}.json reference 'BAT54S' (3-pin) while eco_staging BOM/PCB use 8x 'RB521CM-30T2R' (2-pin SOD-923)."
+        }
+      ],
+      "unknown_items": [],
+      "inputs": []
+    },
+    {
+      "check_id": "IC01_FW02_SW02_PROTOCOL",
+      "name": "IC01 FW-02 (v1.1.0) <-> SW-02 Protocol Alignment Verification",
+      "domain": "cross_branch_interface",
+      "mandatory": true,
+      "status": "FAIL",
+      "proven_by": "static_parser",
+      "summary": "FW-02 v1.1.0 (18 vectors) vs SW-02 v1.0.0: 2 mismatch(es).",
+      "metrics": {
+        "fw_commit": "9220772352e0f7f7c3b9caadd58e714fa74ac4a1",
+        "sw_commit": "25aa20bb151f396937a6b3b458f42ab0142330c1",
+        "fw_protocol_version": "1.1.0",
+        "sw_expected_version": "1.0.0",
+        "sw_pinned_fw_commit": "d1ba1449fa435f36ee101dd908352f36471622d5",
+        "fw_protocol_sha256": "d4f598a367a5061315ee472fc82a32e59412d0d9030061ca34967a9407655f0a",
+        "fw_vectors_sha256": "e8fab1640737953cfa7ae54bfe4ce19032655589458c63f2d51a23d7c14716bb",
+        "fw_vector_count": 18
+      },
+      "finding_counts": {
+        "error": 2,
+        "warning": 0,
+        "info": 0
+      },
+      "findings": [
+        {
+          "code": "FW_SW_PROTOCOL_VERSION_MISMATCH",
+          "severity": "error",
+          "category": "cross_branch_interface",
+          "message": "FW-02 protocol is v1.1.0 (92207723), but SW-02 (25aa20bb) is still pinned to v1.0.0 (d1ba1449)."
+        },
+        {
+          "code": "FW_SW_COMMIT_LAG",
+          "severity": "error",
+          "category": "cross_branch_interface",
+          "message": "SW-02 PROTOCOL_DEPENDENCY.json source_commit=d1ba1449fa435f36ee101dd908352f36471622d5 lags FW-02=9220772352e0f7f7c3b9caadd58e714fa74ac4a1."
+        }
+      ],
+      "unknown_items": [],
+      "inputs": []
+    },
+    {
+      "check_id": "IC01_ME02_MECHANICAL",
+      "name": "IC01 ME-02 Mechanical Interface Verification",
+      "domain": "cross_branch_interface",
+      "mandatory": true,
+      "status": "PASS",
+      "proven_by": "static_parser",
+      "summary": "ME-02 (6b171f40): ZYD_HALO_MECHANICAL_INTERFACE_v2.0 (25074 B).",
+      "metrics": {
+        "me_commit": "6b171f40ac95c26588f3ae3817e2c8edb859106a",
+        "sha256": "9293947781f19c126641835f9f292bafc4710d914e7373bfc7bb35ce135195bd",
+        "size_bytes": 25074,
+        "schema_version": "ZYD_HALO_MECHANICAL_INTERFACE_v2.0",
+        "structure_version": "ME-02-v2.0-R3-PHASE-A-CANDIDATE"
+      },
+      "finding_counts": {
+        "error": 0,
+        "warning": 0,
+        "info": 0
+      },
+      "findings": [],
+      "unknown_items": [],
+      "inputs": []
+    },
+    {
+      "check_id": "IC01_SCM02_SOURCING",
+      "name": "IC01 SCM-02 Sourcing & Incremental BOM Verification",
+      "domain": "cross_branch_interface",
+      "mandatory": true,
+      "status": "PASS",
+      "proven_by": "static_parser",
+      "summary": "SCM-02 (b3b7db67): 33 candidates, 11 ECO rows, 008004=0.",
+      "metrics": {
+        "scm_commit": "b3b7db673194c0f3acb5855d1b7849763aeb7f9c",
+        "sourcing_candidates_sha256": "b8c195f6fb7b589526ce07e09e13e813fa35b3dfcf85788234b8953f3b149a62",
+        "sourcing_candidates_rows": 33,
+        "incremental_bom_sha256": "8110ab65dfe3c51a023013f938e3e89add54a5c6982d9c5bdcc5d140de9287e5",
+        "incremental_bom_rows": 11,
+        "forbidden_008004_rows": 0
+      },
+      "finding_counts": {
+        "error": 0,
+        "warning": 0,
+        "info": 0
+      },
+      "findings": [],
+      "unknown_items": [],
+      "inputs": []
+    },
+    {
+      "check_id": "IC01_EDA03_TOOLS_PRESENCE",
+      "name": "IC01 EDA-03 HALO v3.0.0 Tool Presence & Hashes",
+      "domain": "cross_branch_interface",
+      "mandatory": true,
+      "status": "PASS",
+      "proven_by": "static_parser",
+      "summary": "EDA-03 (b7574026): v3 patch engine, SI/PI auditor, and v2 CLI wrapper present & hashed.",
+      "metrics": {
+        "eda03_commit": "b7574026d975a7edf1d95a07ec4011dcab1c63a5",
+        "halo_patch_engine_v3_sha256": "f410dd5d025e4440584835ccf37c2248dd7806562ae4586081b7f3fbd53311eb",
+        "sipi_audit_sha256": "b0ea39baf31cc2a3c81508dbb0ebd61e7e3c7dc54415b629b921fea6d625a338",
+        "apply_v2_wrapper_sha256": "2ce710a18abc559049e49a392b8581dba9b531c69178d9e3a30222603ae5aa5f"
+      },
+      "finding_counts": {
+        "error": 0,
+        "warning": 0,
+        "info": 0
+      },
+      "findings": [],
+      "unknown_items": [],
+      "inputs": []
+    },
+    {
+      "check_id": "IC01_DOWNSTREAM_WAIT_GATE",
+      "name": "IC01-2/3 Downstream Handoff Dependency Gate (WAIT_INPUT)",
+      "domain": "cross_branch_interface",
+      "mandatory": true,
+      "status": "BLOCKED",
+      "proven_by": "static_parser",
+      "summary": "IC01-2/3 blocked on 5 pending cross-window artifact(s): ['WAIT_06_V3_SECURITY_FIX', 'WAIT_00_SNAP_1', 'WAIT_03_SW_FW02_V110_SYNC', 'WAIT_06_SNAP1_ROUTING_PATCH', 'WAIT_00_FINAL_CANDIDATE'].",
+      "metrics": {
+        "wait_ids": [
+          "WAIT_06_V3_SECURITY_FIX",
+          "WAIT_00_SNAP_1",
+          "WAIT_03_SW_FW02_V110_SYNC",
+          "WAIT_06_SNAP1_ROUTING_PATCH",
+          "WAIT_00_FINAL_CANDIDATE"
+        ],
+        "wait_count": 5
+      },
+      "finding_counts": {
+        "error": 0,
+        "warning": 0,
+        "info": 0
+      },
+      "findings": [],
+      "unknown_items": [],
+      "inputs": []
+    }
+  ],
+  "unknown_items": [],
+  "waits": [
+    {
+      "wait_id": "WAIT_06_V3_SECURITY_FIX",
+      "owner": "06_EDA",
+      "expected_artifact": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py (v3.0.1 hardened)",
+      "status": "BLOCKED",
+      "reason": "Fix V3-DEF-01A (KiCad 9 SWIG b_cand.Remove() crash), V3-DEF-01B (external 00-signed --whitelist), V3-DEF-02 (mandatory target_manifest), V3-DEF-03 (normalized DRC/exclusion/per-net unconnected), V3-DEF-04 (Value/FPID/008004/keepout/PCB_ARC/zone-delete)."
+    },
+    {
+      "wait_id": "WAIT_00_SNAP_1",
+      "owner": "00_MASTER",
+      "expected_artifact": "SNAP-1 package + updated contracts/{BASELINE_LOCK,HARDWARE_INTERFACE}.json",
+      "status": "BLOCKED",
+      "reason": "IC01-2: Fix placeholder footprints (USB4110_MID, BQ27427 DSBGA-9, ESP32/MAX98357A EPAD), clean 45 dangling tracks/vias & 234 ERC warnings, align BAT54S vs RB521CM-30T2R, integrate 02/04/05 inputs & power safety, and formally publish SNAP-1."
+    },
+    {
+      "wait_id": "WAIT_03_SW_FW02_V110_SYNC",
+      "owner": "03_SW",
+      "expected_artifact": "software/app/PROTOCOL_DEPENDENCY.json (v1.1.0 @ 92207723)",
+      "status": "BLOCKED",
+      "reason": "IC01-1: Upgrade SW-02 from FW-01 v1.0.0 (d1ba1449) to FW-02 v1.1.0 (92207723) and complete simulator E2E regression."
+    },
+    {
+      "wait_id": "WAIT_06_SNAP1_ROUTING_PATCH",
+      "owner": "06_EDA",
+      "expected_artifact": "SNAP-1 bound formal routing patches + whitelist manifest",
+      "status": "BLOCKED",
+      "reason": "IC01-3: Route strictly on published SNAP-1 SHA after 01_QA full admission of hardened v3 engine."
+    },
+    {
+      "wait_id": "WAIT_00_FINAL_CANDIDATE",
+      "owner": "00_MASTER",
+      "expected_artifact": "FINAL hardware candidate package (PCB1/2/3 + SCH + BOM + SPICE + CAD + Gerber/D356)",
+      "status": "BLOCKED",
+      "reason": "IC01-3 / Phase E: 01_QA performs final byte-level native KiCad 9/10, ngspice, FreeCAD, and cross-branch E2E acceptance."
+    }
+  ]
+}

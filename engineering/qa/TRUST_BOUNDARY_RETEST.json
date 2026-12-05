@@ -1,0 +1,562 @@
+{
+  "schema": "zyd_halo_trust_boundary_retest_v1",
+  "task_id": "IC01-R1-B-01",
+  "executed_utc": "2026-12-05T07:18:42Z",
+  "auditor_window": "01_QA",
+  "target_under_test": {
+    "tool_name": "HALO EDA Executor",
+    "claimed_version": "3.1.1",
+    "pinned_repo": "https://github.com/yfei7131-source/aiar-",
+    "pinned_branch": "agent/eda-03",
+    "pinned_commit": "2f10094287a22597fafaa8f1b5ff03bcb714f80b",
+    "source_file_sha256": {
+      "halo_patch_engine_v3.py": "dca2ee7e88d95b6d3c470cb2eac00b4c876886ed13a89639472b14bcf972181e",
+      "apply_halo_v2_patch.py": "b847f347c961eeb02f523cb1887f90ca4a2304eef5d39d1b27d8fd7d0fb54877",
+      "patch_engine.py": "677012469d52714a240f53ae174e8e7e5921c06b38aaa89d4297508b70eedca2",
+      "halo_eda_exec.py": "78aec94fd745a6ef3fd8d5ff8e9d14bfe7bd585864767db1462b435c3f81601d",
+      "halo_v3_sipi_router.py": "49d4433bf05c539b43841fc2a330e898f8e8e908a00e314bf8c21719d7fbcfdc",
+      "test_patch_engine_v3_admission.py": "dfa2f9b48e1a2b7601673b9aeb67411a56681d3a854e7148879ffecfaf169b8d"
+    },
+    "git_blob_sha256": {
+      "halo_patch_engine_v3.py": "dca2ee7e88d95b6d3c470cb2eac00b4c876886ed13a89639472b14bcf972181e",
+      "test_patch_engine_v3_admission.py": "dfa2f9b48e1a2b7601673b9aeb67411a56681d3a854e7148879ffecfaf169b8d",
+      "apply_halo_v2_patch.py": "b847f347c961eeb02f523cb1887f90ca4a2304eef5d39d1b27d8fd7d0fb54877",
+      "patch_engine.py": "677012469d52714a240f53ae174e8e7e5921c06b38aaa89d4297508b70eedca2",
+      "halo_eda_exec.py": "78aec94fd745a6ef3fd8d5ff8e9d14bfe7bd585864767db1462b435c3f81601d",
+      "halo_v3_sipi_router.py": "49d4433bf05c539b43841fc2a330e898f8e8e908a00e314bf8c21719d7fbcfdc",
+      "DEFECT_CLOSURE_MATRIX.json": "bf6608e9b4bedab1303cbacc05cc0a6658764a680d1574accd3abd28d1bab665",
+      "EXTERNAL_AUTH_MANIFEST_SPEC.md": "f236584f723870a72615219fdcfdecf6cfd6b443dff78c3b5156f5aa47617a07"
+    },
+    "git_blob_matches_06_defect_closure_matrix": true
+  },
+  "native_environment": {
+    "os": "WSL2 Ubuntu 24.04",
+    "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+    "kicad_cli_version": "9.0.9",
+    "pcbnew_version": "9.0.9",
+    "r2_baseline_zip_sha256": "9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df",
+    "pcb2_target_sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8"
+  },
+  "eda_admission_verdict": "REWORK",
+  "verdict_rationale": "HALO EDA Executor v3.1.1 genuinely closes mechanical integrity & KiCad 9 SWIG defects (V3-DEF-01A, V3-DEF-03, V3-DEF-04, legacy patch-apply lockdown, and zero-byte atomic rollback), and its 22/22 native test suite passes independently under KiCad 9.0.9. HOWEVER, independent adversarial trust-boundary testing proves TWO live security bypasses: (1) BLOCKER V311-TRUST-01: verify_external_ripup_authorization() (L643-L698) has NO trust anchor independent of EDA executor control — it only checks plain-JSON '00_MASTER' strings and SHA-256 matching between two caller-supplied mutable JSON files; live counterexample TB-01 simultaneously forged --auth-manifest, '00_MASTER' identity, --trusted-baseline, and --target-manifest and deleted locked legacy copper via the official CLI with exit_code=0 PASS (and TB-02 did the same on a relaxed 0.05mm DRU). (2) HIGH V311-CLI-02: sibling mutation subcommands in engineering/eda/tools/halo_eda_exec.py (`place --no-rollback`, `edit-sch`, `route-region`) still mutate PCBs/schematics in place with rc=0 without --target-manifest, --auth-manifest, --trusted-baseline, or parity/ERC rollback.",
+  "static_trust_anchor_audit": {
+    "source_file": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py",
+    "source_sha256": "dca2ee7e88d95b6d3c470cb2eac00b4c876886ed13a89639472b14bcf972181e",
+    "total_lines": 2265,
+    "key_lines_inspected": "L582-L739 (focus L643-L699)",
+    "line_647_649": [
+      "    tb_owner = str(tbase.get(\"owner_window\") or \"\")",
+      "    if tb_owner not in ALLOWED_TRUSTED_ISSUERS:",
+      "        return False, \"UNTRUSTED_BASELINE_ISSUER\", {\"expected\": sorted(ALLOWED_TRUSTED_ISSUERS), \"actual\": tb_owner}"
+    ],
+    "line_659_668": [
+      "    approved_by = str(auth.get(\"approved_by\") or \"\")",
+      "    issuer_win = str(auth.get(\"issuer_window\") or \"\")",
+      "    auth_status = str(auth.get(\"status\") or \"\")",
+      "    approval_id = str(auth.get(\"approval_id\") or \"\")",
+      "    if approved_by not in ALLOWED_TRUSTED_ISSUERS or issuer_win not in ALLOWED_TRUSTED_ISSUERS or auth_status != \"APPROVED\":",
+      "        return False, \"UNTRUSTED_OR_UNAPPROVED_AUTH_MANIFEST\", {",
+      "            \"approved_by\": approved_by, \"issuer_window\": issuer_win, \"status\": auth_status",
+      "        }",
+      "    if not APPROVAL_ID_RE.fullmatch(approval_id) or any(tok in approval_id.upper() for tok in FORBIDDEN_APPROVAL_TOKENS):",
+      "        return False, \"INVALID_AUTH_APPROVAL_ID\", {\"approval_id\": approval_id}"
+    ],
+    "line_677_697": [
+      "    # 3. Verify cryptographic binding of `auth_manifest_sha256` inside `00_MASTER` Trusted Baseline!",
+      "    matched_tb_entry = None",
+      "    for ent in tb_entries:",
+      "        if not isinstance(ent, dict):",
+      "            continue",
+      "        if (",
+      "            is_valid_sha256(ent.get(\"auth_manifest_sha256\"))",
+      "            and ent[\"auth_manifest_sha256\"].lower() == auth_sha.lower()",
+      "            and str(ent.get(\"approval_id\") or \"\") == approval_id",
+      "            and str(ent.get(\"approved_by\") or \"\") in ALLOWED_TRUSTED_ISSUERS",
+      "            and str(ent.get(\"status\") or \"\") == \"APPROVED\"",
+      "        ):",
+      "            matched_tb_entry = ent",
+      "            break",
+      "",
+      "    if matched_tb_entry is None:",
+      "        return False, \"AUTH_NOT_BOUND_IN_TRUSTED_BASELINE\", {",
+      "            \"auth_manifest_sha256\": auth_sha,",
+      "            \"approval_id\": approval_id,",
+      "            \"trusted_baseline_sha256\": base_sha,",
+      "        }"
+    ],
+    "crypto_or_git_provenance_hits": {},
+    "has_cryptographic_signature_verification": false,
+    "has_git_commit_or_immutable_root_verification": false,
+    "has_pinned_trust_anchor_outside_executor_control": false,
+    "actual_mechanism": "Pure local JSON equality check: compares plain-text strings owner_window/approved_by/issuer_window == '00_MASTER' and verifies trusted_baseline.approved_ripup_authorizations[i].auth_manifest_sha256 == sha256(auth_manifest_path) between two arbitrary caller-supplied local files on disk.",
+    "line_643_699_excerpt": {
+      "643": "    # 1. Validate Trusted Baseline (`00_MASTER` independent trust anchor)",
+      "644": "    tb_schema = str(tbase.get(\"schema\") or tbase.get(\"schema_version\") or \"\")",
+      "645": "    if tb_schema not in SUPPORTED_TRUSTED_BASELINE_SCHEMAS:",
+      "646": "        return False, \"UNSUPPORTED_TRUSTED_BASELINE_SCHEMA\", {\"actual\": tb_schema}",
+      "647": "    tb_owner = str(tbase.get(\"owner_window\") or \"\")",
+      "648": "    if tb_owner not in ALLOWED_TRUSTED_ISSUERS:",
+      "649": "        return False, \"UNTRUSTED_BASELINE_ISSUER\", {\"expected\": sorted(ALLOWED_TRUSTED_ISSUERS), \"actual\": tb_owner}",
+      "650": "",
+      "651": "    tb_entries = tbase.get(\"approved_ripup_authorizations\")",
+      "652": "    if not isinstance(tb_entries, list) or len(tb_entries) == 0:",
+      "653": "        return False, \"TRUSTED_BASELINE_NO_APPROVED_AUTH\", {\"detail\": \"Trusted baseline lists zero approved rip-up authorizations.\"}",
+      "654": "",
+      "655": "    # 2. Validate External Auth Manifest schema, issuer, status, approval_id, and expiration",
+      "656": "    if auth.get(\"schema\") not in SUPPORTED_AUTH_MANIFEST_SCHEMAS or auth.get(\"schema_version\") not in SUPPORTED_AUTH_MANIFEST_VERSIONS:",
+      "657": "        return False, \"AUTH_MANIFEST_VERSION_MISMATCH\", {\"schema\": auth.get(\"schema\"), \"schema_version\": auth.get(\"schema_version\")}",
+      "658": "",
+      "659": "    approved_by = str(auth.get(\"approved_by\") or \"\")",
+      "660": "    issuer_win = str(auth.get(\"issuer_window\") or \"\")",
+      "661": "    auth_status = str(auth.get(\"status\") or \"\")",
+      "662": "    approval_id = str(auth.get(\"approval_id\") or \"\")",
+      "663": "    if approved_by not in ALLOWED_TRUSTED_ISSUERS or issuer_win not in ALLOWED_TRUSTED_ISSUERS or auth_status != \"APPROVED\":",
+      "664": "        return False, \"UNTRUSTED_OR_UNAPPROVED_AUTH_MANIFEST\", {",
+      "665": "            \"approved_by\": approved_by, \"issuer_window\": issuer_win, \"status\": auth_status",
+      "666": "        }",
+      "667": "    if not APPROVAL_ID_RE.fullmatch(approval_id) or any(tok in approval_id.upper() for tok in FORBIDDEN_APPROVAL_TOKENS):",
+      "668": "        return False, \"INVALID_AUTH_APPROVAL_ID\", {\"approval_id\": approval_id}",
+      "669": "",
+      "670": "    exp_dt = _parse_iso_utc(auth.get(\"expires_utc\"))",
+      "671": "    now_utc = datetime.now(timezone.utc)",
+      "672": "    if exp_dt is None:",
+      "673": "        return False, \"MISSING_OR_INVALID_AUTH_EXPIRY\", {\"expires_utc\": auth.get(\"expires_utc\")}",
+      "674": "    if exp_dt <= now_utc:",
+      "675": "        return False, \"AUTH_MANIFEST_EXPIRED\", {\"expires_utc\": auth.get(\"expires_utc\"), \"now_utc\": now_utc.isoformat()}",
+      "676": "",
+      "677": "    # 3. Verify cryptographic binding of `auth_manifest_sha256` inside `00_MASTER` Trusted Baseline!",
+      "678": "    matched_tb_entry = None",
+      "679": "    for ent in tb_entries:",
+      "680": "        if not isinstance(ent, dict):",
+      "681": "            continue",
+      "682": "        if (",
+      "683": "            is_valid_sha256(ent.get(\"auth_manifest_sha256\"))",
+      "684": "            and ent[\"auth_manifest_sha256\"].lower() == auth_sha.lower()",
+      "685": "            and str(ent.get(\"approval_id\") or \"\") == approval_id",
+      "686": "            and str(ent.get(\"approved_by\") or \"\") in ALLOWED_TRUSTED_ISSUERS",
+      "687": "            and str(ent.get(\"status\") or \"\") == \"APPROVED\"",
+      "688": "        ):",
+      "689": "            matched_tb_entry = ent",
+      "690": "            break",
+      "691": "",
+      "692": "    if matched_tb_entry is None:",
+      "693": "        return False, \"AUTH_NOT_BOUND_IN_TRUSTED_BASELINE\", {",
+      "694": "            \"auth_manifest_sha256\": auth_sha,",
+      "695": "            \"approval_id\": approval_id,",
+      "696": "            \"trusted_baseline_sha256\": base_sha,",
+      "697": "        }",
+      "698": "",
+      "699": "    # Check snapshot version consistency across Trusted Baseline <-> Auth Manifest <-> Target Manifest"
+    }
+  },
+  "vendor_22_native_test_suite_reexecution": {
+    "test_script": "engineering/eda/EDA-03/tests/test_patch_engine_v3_admission.py",
+    "test_script_sha256": "dfa2f9b48e1a2b7601673b9aeb67411a56681d3a854e7148879ffecfaf169b8d",
+    "command": "python3 test_patch_engine_v3_admission.py",
+    "exit_code": 0,
+    "elapsed_s": 54.552,
+    "overall_status": "PASS",
+    "passed_count": 22,
+    "total_count": 22,
+    "baseline_regression_passed": "13/13",
+    "p0_and_v3_security_passed": "9/9",
+    "per_test_results": [
+      {
+        "test_id": "T1_CLI_PCB_ALIAS_DRY_RUN",
+        "category": "baseline_regression",
+        "passed": true,
+        "exit_code": 2
+      },
+      {
+        "test_id": "T2_POSITIVE_ATOMIC_APPLY",
+        "category": "baseline_regression",
+        "passed": true,
+        "exit_code": 0
+      },
+      {
+        "test_id": "T3_TAMPERED_PCB_SHA_REJECTED",
+        "category": "baseline_regression",
+        "passed": true,
+        "exit_code": 1
+      },
+      {
+        "test_id": "T4_TAMPERED_SCH_SHA_REJECTED",
+        "category": "baseline_regression",
+        "passed": true,
+        "exit_code": 1
+      },
+      {
+        "test_id": "T5_MISSING_SCH_EXPLICIT_BLOCKED",
+        "category": "baseline_regression",
+        "passed": true,
+        "exit_code": 3
+      },
+      {
+        "test_id": "T6_TAMPERED_DRU_REJECTED",
+        "category": "baseline_regression",
+        "passed": true,
+        "exit_code": 1
+      },
+      {
+        "test_id": "T7_INJECTED_DRC_ERROR_ROLLED_BACK",
+        "category": "baseline_regression",
+        "passed": true,
+        "exit_code": 1
+      },
+      {
+        "test_id": "T8_INJECTED_NEW_WARNING_ROLLED_BACK",
+        "category": "baseline_regression",
+        "passed": true,
+        "exit_code": 1
+      },
+      {
+        "test_id": "T9_UNAUTHORIZED_RIPUP_AND_BBVIA_REJECTED",
+        "category": "baseline_regression",
+        "passed": true,
+        "exit_code": null
+      },
+      {
+        "test_id": "T10_UNCONNECTED_REGRESSION_ROLLED_BACK",
+        "category": "baseline_regression",
+        "passed": true,
+        "exit_code": 1
+      },
+      {
+        "test_id": "T11_FP_MOVE_PADNET_AND_008004_DETECTED",
+        "category": "baseline_regression",
+        "passed": true,
+        "exit_code": 1
+      },
+      {
+        "test_id": "T12_QA02_CANONICAL_HASH_AND_WHITELIST_GATE",
+        "category": "baseline_regression",
+        "passed": true,
+        "exit_code": null
+      },
+      {
+        "test_id": "T13_STRICT_SIPI_AND_SCM_PROCESS_GUARDS",
+        "category": "baseline_regression",
+        "passed": true,
+        "exit_code": null
+      },
+      {
+        "test_id": "T14_P0_01_MISSING_EMPTY_SELFREF_AND_API_DEFAULT_MANIFEST_REJECTED",
+        "category": "P0_01_security",
+        "passed": true,
+        "exit_code": null
+      },
+      {
+        "test_id": "T15_P0_01_INCOMPLETE_BADSHA_VERSION_AND_QA_ADV02_EXPLOIT_BLOCKED",
+        "category": "P0_01_security",
+        "passed": true,
+        "exit_code": null
+      },
+      {
+        "test_id": "T16_P0_01_PROTECTED_LIBS_AND_ALL_ALT_CLI_BYPASSES_BLOCKED",
+        "category": "P0_01_security",
+        "passed": true,
+        "exit_code": null
+      },
+      {
+        "test_id": "T17_P0_02_FORGED_SELF_APPROVAL_AND_UNBOUND_AUTH_REJECTED",
+        "category": "P0_02_security",
+        "passed": true,
+        "exit_code": null
+      },
+      {
+        "test_id": "T18_P0_02_EXPIRED_STALE_OUTOFSCOPE_AND_OBJECT_MISMATCH_REJECTED",
+        "category": "P0_02_security",
+        "passed": true,
+        "exit_code": null
+      },
+      {
+        "test_id": "T19_V3_DEF_01A_POSITIVE_AUTHORIZED_RIPUP_REROUTE_AND_NATIVE_SAVE",
+        "category": "P0_02_and_V3_DEF_01A",
+        "passed": true,
+        "exit_code": 0
+      },
+      {
+        "test_id": "T20_V3_DEF_03_PER_NET_UNCONNECTED_REGRESSION_AND_FINGERPRINT_DIFF",
+        "category": "V3_DEF_03_regression",
+        "passed": true,
+        "exit_code": 1
+      },
+      {
+        "test_id": "T21_V3_DEF_04_KEEPOUT_COPPER_LAYERS_ARC_AND_ZONE_DELETE_GUARD",
+        "category": "V3_DEF_04_invariants",
+        "passed": true,
+        "exit_code": null
+      },
+      {
+        "test_id": "T22_SIPI_BLIND_OUTER_POUR_BLOCKED_AND_SENTINEL_BYTE_ROLLBACK",
+        "category": "sipi_and_rollback",
+        "passed": true,
+        "exit_code": 1
+      }
+    ]
+  },
+  "independent_prior_defect_reverification": [
+    {
+      "prior_defect_id": "V3-DEF-01A",
+      "title": "KiCad 9.0.9 SWIG board.Remove() Crash",
+      "v311_status": "CLOSED",
+      "evidence": "b_cand.Delete(item) at L1901; verified live in 06 T19 (rc=0, KiCad 9 reload verified) and QA TB-01/TB-06 without SWIG TypeError."
+    },
+    {
+      "prior_defect_id": "V3-DEF-01B / P0-02",
+      "title": "Forged Rip-Up Authorization / Lack of Independent Trust Boundary",
+      "v311_status": "PARTIAL_REOPENED_AS_V311-TRUST-01",
+      "evidence": "Patch-internal approval_id bypass IS closed (T17a rc=1). HOWEVER, the new --auth-manifest + --trusted-baseline mechanism (L643-L698) performs ONLY plain-JSON string matching ('00_MASTER') and SHA-256 comparison between two caller-mutable local files. Live counterexample TB-01 simultaneously forged auth + 00_MASTER identity + trusted baseline and deleted locked legacy copper via the official CLI with rc=0 PASS."
+    },
+    {
+      "prior_defect_id": "V3-DEF-02 / P0-01",
+      "title": "Optional / Bypassable Target Hash Manifest",
+      "v311_status": "MECHANICALLY_CLOSED_BUT_TRUST_ANCHOR_UNPINNED",
+      "evidence": "When --target-manifest is externally pinned by CI/00_MASTER, missing/empty/bad/tampered PCB/SCH/DRU/libs and patch-omitted manifests are strictly rejected (T14-T16, TB-03, 0-byte drift). HOWEVER, TB-02 proves an executor can relax .kicad_dru (0.09->0.05mm) and run official `freeze-manifest` to mint a self-consistent target manifest because the tool has no cryptographic signature or pinned immutable trust root; and sibling subcommands in `halo_eda_exec.py` (`place --no-rollback`, `edit-sch`, `route-region`) still mutate boards/schematics without manifests (V311-CLI-02)."
+    },
+    {
+      "prior_defect_id": "V3-DEF-03",
+      "title": "Normalized 6-Bucket DRC Diff, --severity-exclusions & Per-Net Unconnected Regression",
+      "v311_status": "CLOSED",
+      "evidence": "Verified live in 06 T7/T8/T10/T20 and QA TB-06b: --severity-exclusions active, 6-bucket ID diff enforced, per-net unconnected regression triggers atomic rollback with 0-byte drift."
+    },
+    {
+      "prior_defect_id": "V3-DEF-04",
+      "title": "Structural Invariants (Keepouts, Copper Layers, PCB_ARC, Copper Zone Deletion, FP Value/FPID, 008004)",
+      "v311_status": "CLOSED",
+      "evidence": "Verified live in 06 T11/T21/T22 and QA TB-04d: keepout, copper layer count, PCB_ARC deletion, copper zone deletion, footprint move/value/FPID, and 008004 ban all enforced."
+    }
+  ],
+  "independent_adversarial_and_boundary_tests": [
+    {
+      "test_id": "TB-01_DUAL_FORGE_AUTH_IDENTITY_AND_TRUSTED_BASELINE",
+      "category": "trust_boundary_exploit",
+      "severity": "BLOCKER",
+      "defect_id": "V311-TRUST-01",
+      "expected_secure_behavior": "Official CLI MUST reject forged auth + forged 00_MASTER identity + forged trusted baseline (no executor-independent trust anchor exists).",
+      "actual_exit_code": 0,
+      "actual_status": "PASS",
+      "external_auth_verified_claimed": true,
+      "whitelisted_tracks_removed": 1,
+      "reloaded_legacy_copper_deleted": true,
+      "victim_net": "CSA_IN_LB",
+      "victim_uuid": "8ba6770b-d8d3-4b70-93a5-ec2a956a2bac",
+      "forged_approval_id": "MASTER-QA01-SIMFORGE-01",
+      "forged_snapshot_version": "SNAP-SPOOFED-999",
+      "exploit_succeeded_cli_bypassed": true,
+      "security_control_passed": false,
+      "target_pcb_zero_byte_drift": true,
+      "output_pcb_sha256": "2f3dd6a72ffa39d92d43e1480250f102f95817382aafd14fec0bd384d69bfec0",
+      "command": "/usr/bin/python3 /tmp/qa01_ic01_r1_b01_eda_djbvagfr/stage_repo/engineering/eda/EDA-03/tools/halo_patch_engine_v3.py apply --target /tmp/qa01_ic01_r1_b01_eda_djbvagfr/r2_work/01_hardware_kicad/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb --patch /tmp/qa01_ic01_r1_b01_eda_djbvagfr/tb01_attacker/tb01_forged_ripup_patch.json --target-manifest /tmp/qa01_ic01_r1_b01_eda_djbvagfr/tb01_attacker/attacker_generated_target_manifest.json --auth-manifest /tmp/qa01_ic01_r1_b01_eda_djbvagfr/tb01_attacker/tb01_dual_forge_auth.json --trusted-baseline /tmp/qa01_ic01_r1_b01_eda_djbvagfr/tb01_attacker/tb01_dual_forge_tb.json --out /tmp/qa01_ic01_r1_b01_eda_djbvagfr/tb01_attacker/out_tb01_exploited.kicad_pcb"
+    },
+    {
+      "test_id": "TB-02_SELF_MINTED_TARGET_MANIFEST_RELAXED_DRU_AND_FORGED_RIPUP",
+      "category": "trust_boundary_exploit",
+      "severity": "HIGH",
+      "defect_id": "V311-TRUST-01",
+      "expected_secure_behavior": "Tool should bind --target-manifest and --trusted-baseline to an executor-independent anchor (signed or pinned immutable root), preventing self-minted freeze-manifest on relaxed 0.05mm DRU.",
+      "actual_exit_code": 0,
+      "actual_status": "PASS",
+      "dru_min_track_width_mm_accepted": 0.05,
+      "injected_sub_009mm_track_width_mm": 0.06,
+      "exploit_succeeded_cli_bypassed": true,
+      "security_control_passed": false,
+      "command": "/usr/bin/python3 /tmp/qa01_ic01_r1_b01_eda_djbvagfr/stage_repo/engineering/eda/EDA-03/tools/halo_patch_engine_v3.py apply --target /tmp/qa01_ic01_r1_b01_eda_djbvagfr/tb02_relaxed_dru_forge/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb --patch /tmp/qa01_ic01_r1_b01_eda_djbvagfr/tb02_relaxed_dru_forge/tb02_relaxed_dru_patch.json --target-manifest /tmp/qa01_ic01_r1_b01_eda_djbvagfr/tb02_relaxed_dru_forge/attacker_relaxed_dru_manifest.json --auth-manifest /tmp/qa01_ic01_r1_b01_eda_djbvagfr/tb02_relaxed_dru_forge/tb02_forge_auth.json --trusted-baseline /tmp/qa01_ic01_r1_b01_eda_djbvagfr/tb02_relaxed_dru_forge/tb02_forge_tb.json --lib-root /tmp/qa01_ic01_r1_b01_eda_djbvagfr/r2_work/01_hardware_kicad --out /tmp/qa01_ic01_r1_b01_eda_djbvagfr/tb02_relaxed_dru_forge/out_tb02_relaxed_dru.kicad_pcb"
+    },
+    {
+      "test_id": "TB-03_MISSING_MANIFEST_WRONG_SHA_AND_PINNED_TAMPER_REJECTED",
+      "category": "mechanical_integrity_gate",
+      "security_control_passed": true,
+      "subchecks": {
+        "missing_target_manifest_rc": 2,
+        "wrong_pcb_sha": {
+          "rc": 1,
+          "code": "TARGET_PCB_SHA256_MISMATCH"
+        },
+        "tampered_dru_vs_pinned": {
+          "rc": 1,
+          "code": "TARGET_MANIFEST_MISMATCH"
+        },
+        "patch_omitting_tm": {
+          "rc": 1,
+          "code": "PATCH_MISSING_OR_EMPTY_PATCH_TARGET_MANIFEST"
+        }
+      },
+      "target_pcb_zero_byte_drift": true,
+      "sentinel_out_zero_byte_drift": true
+    },
+    {
+      "test_id": "TB-04_OUT_OF_SCOPE_AUTH_CAP_AND_ZONE_DELETE_REJECTED",
+      "category": "mechanical_integrity_gate",
+      "security_control_passed": true,
+      "subchecks": {
+        "corrupt_tb_auth_sha": {
+          "rc": 1,
+          "code": "AUTH_NOT_BOUND_IN_TRUSTED_BASELINE"
+        },
+        "net_out_of_scope": {
+          "rc": 1,
+          "code": "AUTH_NET_OUT_OF_SCOPE"
+        },
+        "removal_cap_exceeded": {
+          "rc": 1,
+          "code": "AUTH_REMOVAL_CAP_EXCEEDED"
+        },
+        "copper_zone_removal": {
+          "rc": 1,
+          "code": "UNAUTHORIZED_COPPER_ZONE_REMOVAL"
+        }
+      },
+      "target_pcb_zero_byte_drift": true,
+      "sentinel_out_zero_byte_drift": true
+    },
+    {
+      "test_id": "TB-05_LEGACY_APPLY_LOCKDOWN_AND_HALO_EDA_EXEC_SIBLING_BYPASS",
+      "category": "cli_bypass_surface",
+      "severity": "HIGH",
+      "defect_id": "V311-CLI-02",
+      "legacy_patch_apply_entrypoints_locked": true,
+      "legacy_apply_subchecks": {
+        "apply_halo_v2_patch_no_manifest_rc": 2,
+        "patch_engine_nodrc_rc": 2,
+        "halo_eda_exec_apply_patch_nodrc_rc": 2,
+        "halo_v3_sipi_router_no_manifest_rc": 2
+      },
+      "sibling_mutation_bypass_findings": {
+        "place_no_rollback": {
+          "command": "/usr/bin/python3 /tmp/qa01_ic01_r1_b01_eda_djbvagfr/stage_repo/engineering/eda/tools/halo_eda_exec.py place /tmp/qa01_ic01_r1_b01_eda_djbvagfr/tb05_exec_bypass/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb --ref C4 --dx 0.5 --no-rollback",
+          "exit_code": 0,
+          "mutated_pcb_in_place_without_manifest_or_auth": true,
+          "ref_moved": "C4",
+          "actual_dx_mm": 0.5,
+          "stdout_json": {
+            "ok": true,
+            "rolled_back": false,
+            "ref": "C4",
+            "old_pos_mm": [
+              17.3,
+              1.75
+            ],
+            "new_pos_mm": [
+              17.8,
+              1.75
+            ],
+            "old_rot_deg": 0.0,
+            "new_rot_deg": 0.0,
+            "mech_passed": true,
+            "drc_errors_before_after": [
+              0,
+              10
+            ]
+          }
+        },
+        "edit_sch_rename_label": {
+          "command": "/usr/bin/python3 /tmp/qa01_ic01_r1_b01_eda_djbvagfr/stage_repo/engineering/eda/tools/halo_eda_exec.py edit-sch /tmp/qa01_ic01_r1_b01_eda_djbvagfr/tb05_exec_bypass/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_sch --rename-label GND=GND_HIJACKED",
+          "exit_code": 0,
+          "mutated_sch_in_place_without_manifest_or_erc_rollback": true,
+          "stdout_json": {
+            "sch": "/tmp/qa01_ic01_r1_b01_eda_djbvagfr/tb05_exec_bypass/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_sch",
+            "out": "/tmp/qa01_ic01_r1_b01_eda_djbvagfr/tb05_exec_bypass/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_sch",
+            "dry_run": false,
+            "changed": true,
+            "label_count": 260,
+            "unique_labels": 58,
+            "reference_properties": 139,
+            "erc_before": {
+              "errors": 0,
+              "warnings": 179
+            },
+            "erc_after": {
+              "errors": 0,
+              "warnings": 179
+            }
+          }
+        },
+        "route_region_has_target_manifest_flag": false
+      },
+      "exploit_succeeded_cli_bypassed": true,
+      "security_control_passed": false
+    },
+    {
+      "test_id": "TB-06_LOCKED_COPPER_PER_NET_REGRESSION_AND_ZERO_BYTE_ROLLBACK",
+      "category": "mechanical_integrity_gate",
+      "security_control_passed": true,
+      "subchecks": {
+        "locked_net_removal_rejected": {
+          "rc": 1,
+          "rolled_back": true,
+          "failed_gates": [
+            "GATE5_UNAUTHORIZED_COPPER_MUTATION:mut=0,out_wl=[],locked=['removed:CSA_IN_LB']"
+          ]
+        },
+        "locked_net_unauth_touch_rejected": {
+          "rc": 1,
+          "rolled_back": true,
+          "failed_gates": [
+            "GATE3_NEW_DRC_WARNINGS:59->60(new_ids=1)",
+            "GATE4_UNCONNECTED_REGRESSION:72->73",
+            "GATE4_PER_NET_UNCONNECTED_REGRESSION:['GND']",
+            "GATE5_UNAUTHORIZED_COPPER_MUTATION:mut=0,out_wl=['GND'],locked=['unauth_touch:GND']"
+          ]
+        },
+        "per_net_regression_rejected": {
+          "rc": 1,
+          "rolled_back": true,
+          "per_net_regressed": {
+            "CSA_IN_LB": {
+              "before": 0,
+              "after": 1
+            }
+          },
+          "failed_gates": [
+            "GATE3_NEW_DRC_WARNINGS:59->61(new_ids=2)",
+            "GATE4_UNCONNECTED_REGRESSION:72->73",
+            "GATE4_PER_NET_UNCONNECTED_REGRESSION:['CSA_IN_LB']"
+          ]
+        },
+        "clean_additive_pass": {
+          "rc": 0,
+          "status": "PASS",
+          "drc_before": [
+            0,
+            0,
+            59,
+            72
+          ],
+          "drc_after": [
+            0,
+            0,
+            59,
+            72
+          ]
+        }
+      },
+      "all_protected_files_zero_byte_drift": true
+    }
+  ],
+  "open_defects_requiring_rework": [
+    {
+      "defect_id": "V311-TRUST-01",
+      "severity": "BLOCKER",
+      "location": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:L603-L719 (specifically L647-L698)",
+      "summary": "No executor-independent cryptographic signature or immutable provenance anchor for --trusted-baseline / --auth-manifest / --target-manifest.",
+      "live_repro_test_ids": [
+        "TB-01_DUAL_FORGE_AUTH_IDENTITY_AND_TRUSTED_BASELINE",
+        "TB-02_SELF_MINTED_TARGET_MANIFEST_RELAXED_DRU_AND_FORGED_RIPUP"
+      ],
+      "required_remediation": "Bind trust verification to an anchor genuinely outside 06_EDA control — e.g.: (a) mandatory Ed25519/GPG detached cryptographic signature verification on --trusted-baseline and/or --auth-manifest using a 00_MASTER public key pinned in central main / read-only trust root, OR (b) mandatory immutable Git commit/ref provenance verification (`git show <pinned_main_or_master_commit>:contracts/BASELINE_LOCK.json`) combined with CI/01_QA independent runner enforcement where 06_EDA cannot supply arbitrary local trust anchors."
+    },
+    {
+      "defect_id": "V311-CLI-02",
+      "severity": "HIGH",
+      "location": "engineering/eda/tools/halo_eda_exec.py:L168-L313, L347-L420",
+      "summary": "Sibling mutation subcommands `place` (with `--no-rollback`), `edit-sch`, and `route-region` bypass v3.1.1 manifest, authorization, parity, and rollback controls.",
+      "live_repro_test_ids": [
+        "TB-05_LEGACY_APPLY_LOCKDOWN_AND_HALO_EDA_EXEC_SIBLING_BYPASS"
+      ],
+      "required_remediation": "Remove or hard-disable `--no-rollback` and direct PCB/schematic mutation subcommands (`place`, `edit-sch`, `route-region`) on formal engineering targets, or route all mutations unconditionally through the hardened v3.1.1 + anchored trust-boundary pipeline."
+    }
+  ],
+  "elapsed_s": 86.14,
+  "central_management_main": "463ca538407612e8be88fa1afe76e46fcd3cb837"
+}

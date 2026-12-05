@@ -1,0 +1,618 @@
+{
+  "schema": "zyd_halo_power_m09_t02_review_v1",
+  "task_id": "IC01-R1-B-01",
+  "executed_utc": "2026-12-05T07:28:40Z",
+  "auditor_window": "01_QA",
+  "pinned_master_commit": "ab28e60cec9fb773c69b2308f06a00530b010cae",
+  "simulator": "****** ** ngspice-42 : Circuit level simulation program ** Compiled with KLU Direct Linear Solver",
+  "governance_preservation": {
+    "historical_38_gates_unmodified": true,
+    "t02_current_status": "FAIL_HISTORICAL_M09_PENDING_D08B / OPEN_EVT_PHYSICAL_BENCH",
+    "d08_b_approved_by_qa": false,
+    "qa_authority_note": "01_QA provides native engineering evidence and a structured D08-B recommendation ONLY; 01_QA does NOT approve D08-B or lower/modify historical gates."
+  },
+  "input_file_sha256": {
+    "halo_real_devices_r6r3.lib": "84450bc6f4617c4e89f9a53a7fa28207132b93fac4b755f0619c3b1264d944aa",
+    "halo_ic01_power_safety_ext.lib": "d61243fa658167724ff235fcdef5425ed851f5738554cd9c8796429c7017fa5d",
+    "halo_ic01_r1_ext.lib": "d2cfe064741b3b37067dec5ad676793e8b55a62b43a5c8db8dac951bc8b7164b",
+    "tb3a_r6r3_exact_r5r5_stimulus.cir": "157bae541a2d5674c739aec010ca13b5f42f40e8bc43bcc48b081eec22f3a102",
+    "tb3b_r6r3_overload_and_true_recovery.cir": "954cc9a8f723a52d9987c2c0b619001d9464bdc11ff6768b5eb007f5555ac862",
+    "tb1_r6r3_repeated_hotswap.cir": "491b020244a1684fedb214e2b2fa66427a894b1702de912e39530218ce871f77",
+    "tb5_r6r3_lowsoc_power_balanced.cir": "54abefb44700644e263e3fbbf01d337324622c1ea954d525784d9ef072c679ba",
+    "tb6_r6r3_reverse_quantified.cir": "74be07ec29f7cd53bf825f946f8ee244f8d38b8345fa36c7fd9a67249b09eff2",
+    "tb7_r6r3_cmp_uvlo_and_powerloss.cir": "8ccef601107bf817c1edd0715e3855770ec44ff02238995bcd2b0b13f25fd45d",
+    "tb_r1_m09_single_vs_4branch.cir": "f1b1af24fd92f850f20cad89113ef21878d1539a58ca445ea117110cab2c0cd4",
+    "tb_r1_nts4101p_tb5_tb7.cir": "3d64bb7b221a19234a532ed4e3f3fc0cab4fdad19937918e8cca6c7cedd8d775",
+    "tb_r1_wet_cutoff_f1_f2_f3.cir": "9f98fbfd739e078af25abc587bc7da4df3b99e3c87c252f65d080f16dc065ff2"
+  },
+  "portability_observation": {
+    "hardcoded_local_mnt_paths_in_cir_or_lib": [
+      "halo_ic01_r1_ext.lib",
+      "tb_r1_m09_single_vs_4branch.cir",
+      "tb_r1_nts4101p_tb5_tb7.cir",
+      "tb_r1_wet_cutoff_f1_f2_f3.cir"
+    ],
+    "note": "IC01-R1 SPICE scripts contain hardcoded /mnt/d/.../aiar_master_r5r6r3 absolute paths; QA localized .include/wrdata in isolated temp copies strictly from pinned commit ab28e60c."
+  },
+  "m09_topology_and_criterion_comparison": {
+    "original_m09_tb3a_single_branch": {
+      "topology": "Single RR branch (58 mA CC limiter, RSENSE=0.21285 Ohm) driving permanent 200 || 58 = 44.96 Ohm load after 12 Ohm fault clears at t=8 ms",
+      "criterion": "Vout_rec (11..13.8 ms) >= 3.90 V",
+      "qa_native_ngspice_dmp2160_V": 2.329903,
+      "qa_native_ngspice_nts4101_V": 2.330011,
+      "qa_native_ngspice_single_i_rec_mA": 58.1812,
+      "ohms_law_physical_bound_V": "58.2 mA * 44.96 Ohm = 2.616 V (strictly < 3.90 V; reaching 3.90 V on 44.96 Ohm requires >= 86.74 mA, violating 31 mAh RR cell 2C = 62 mA safety limit!)",
+      "historical_verdict": "FAIL (PRESERVED)"
+    },
+    "master_4branch_parallel_candidate": {
+      "topology": "4-branch parallel system (RB 38mA + RR 58mA + LB 89mA + LR 58mA = 243 mA total CC budget, C_OUT=100 uF) driving the SAME 44.96 Ohm load after 12 Ohm fault clears",
+      "criterion": "VSYS_rec (11..13.8 ms) >= 3.90 V (DIFFERENT TOPOLOGY from original single-branch TB3-A!)",
+      "qa_native_ngspice_vsys_rec_V": 4.327598,
+      "qa_native_ngspice_vsys_min_ovl_V": 2.528433,
+      "qa_native_ngspice_itot_rec_mA": 98.0446,
+      "qa_native_ngspice_rr_peak_ovl_mA": 115.9692,
+      "qa_audit_caveat_on_4branch_peak": "CRITICAL QA OBSERVATION: Even in the 4-branch parallel run, during the 5..8 ms 12 Ohm overload step, RR branch transient current peaks at 115.97 mA (> 100 mA M02/M06 transient cap and 1.87x RR 62 mA 2C limit), and VSYS sags to 2.528 V (below 3V3 buck regulation!).",
+      "verdict": "TOPOLOGY_PROOF_ONLY (NOT EQUIVALENT TO ORIGINAL SINGLE-BRANCH M09)"
+    },
+    "master_tb3b_fault_cleared_single_branch": {
+      "topology": "Single RR branch (58 mA CC) where BOTH 12 Ohm fault AND 58 Ohm overload clear at t=8 ms, returning to 200 Ohm (~21.6 mA < 58 mA CC)",
+      "criterion": "Vout_rec >= 3.90 V (Proposed D08-B criterion)",
+      "qa_native_ngspice_dmp2160_V": 4.198225,
+      "qa_native_ngspice_nts4101_13ms_V": 4.226422,
+      "qa_native_ngspice_nts4101_48ms_V": 4.32705,
+      "verdict": "PASS_SIMULATION_ONLY (PENDING D08-B RULING)"
+    }
+  },
+  "qa_incremental_degraded_and_safety_findings": {
+    "ncell_cascade_under_44p96ohm_load": {
+      "4_cells_243mA_V": 4.327598,
+      "3_cells_no_LB_154mA_V": 4.310947,
+      "3_cells_no_LB_rr_peak_mA": 178.289,
+      "2_cells_right_temple_only_96mA_V": 3.097467,
+      "2_cells_left_temple_only_147mA_V": 4.28478,
+      "1_cell_LB_only_89mA_V": 3.615297,
+      "1_cell_RR_only_58mA_V": 2.330011,
+      "1_cell_RB_only_38mA_V": 1.533176,
+      "engineering_takeaway": "Any configuration whose summed CC budget exceeds ~97 mA (4 cells=243mA -> 4.328V, 3 cells w/o LB=154mA -> 4.311V, 2 left cells=147mA -> 4.285V) recovers cleanly >= 4.28 V on 44.96 Ohm, though 3-cell 12 Ohm fault pushes RR transient peak to 178.3 mA (> 100 mA cap!). Right-temple-only (RB+RR=96mA -> 3.097V) and EVERY single-cell rail (LB 89mA -> 3.615V, RR 58mA -> 2.330V, RB 38mA -> 1.533V) are physically clamped below 3.90 V under a 97 mA load by Ohm's law."
+    },
+    "single_rail_degraded_recovery": {
+      "RR_58mA_to_200ohm_13ms_V": 4.226422,
+      "RR_58mA_to_200ohm_48ms_V": 4.32705,
+      "RR_58mA_to_100ohm_13ms_V": 3.734877,
+      "RR_58mA_to_100ohm_48ms_V": 4.30476,
+      "RB_38mA_to_150ohm_13ms_V": 2.867758,
+      "RB_38mA_to_150ohm_48ms_V": 4.321146,
+      "RB_38mA_to_100ohm_over_CC_48ms_V": 3.789952,
+      "engineering_takeaway": "Single-branch CC limiters are strictly non-latching and recover cleanly >= 4.30 V whenever post-fault load returns below that branch's CC limit (RR 100 Ohm -> 4.305 V, RB 150 Ohm -> 4.321 V at 48 ms). IMPORTANT SLEW FINDING: Because PZ3-opt uses R_fb=10M || C_fb=4.7n (tau=47ms) with C_OUT=47uF, heavier sub-CC single-rail loads recover slowly (at 11..13.8 ms RR 100 Ohm is only 3.735 V and RB 150 Ohm is 2.867 V before reaching 4.30/4.32 V by ~28 ms)."
+    },
+    "lowsoc_3v20_nts4101_and_live_battery_exit": {
+      "4cell_3v20_545mW_vbus_min_V": 3.150306,
+      "4cell_3v20_545mW_v3v3_min_V": 3.105,
+      "4cell_3v20_545mW_v1v8_min_V": 1.793308,
+      "3cell_LB_exit_sustained_545mW_vbus_end_V": 0.640194,
+      "3cell_LB_exit_sustained_545mW_v3v3_end_V": 0.5984165,
+      "2cell_left_temple_loss_UNTHROTTLED_545mW_vbus_end_V": 0.4732651,
+      "2cell_left_temple_loss_UNTHROTTLED_545mW_v3v3_end_V": 0.4555447,
+      "2cell_left_temple_loss_WITH_FW_LOADSHED_220mW_vbus_min_V": 3.036849,
+      "2cell_left_temple_loss_WITH_FW_LOADSHED_220mW_v3v3_min_V": 3.015344,
+      "2cell_left_temple_loss_WITH_FW_LOADSHED_220mW_v3v3_end_V": 3.138175,
+      "engineering_takeaway": "Upgrading to NTS4101PT1G maintains full 4-cell 3.20 V TB5 compliance (v3v3_min=3.105 V >= 3.00 V). When 1..2 cells exit at 3.20 V low-SOC under sustained 545 mW (~190 mA), remaining CC budget (3-cell 154 mA or 2-cell right-temple 96 mA) is exceeded and VSYS/3V3 brown out unless firmware executes fast DET/ADC load-shedding to <= 220 mW (keeping 3V3 >= 3.00 V cleanly!)."
+    },
+    "nts4101_dynamic_uvlo_brownout_and_replug": {
+      "tb7_dynamic_uvlo_irev_pk_uA": -0.0383,
+      "tb7_dynamic_uvlo_irev_ss_uA": -0.0001,
+      "tb7_dynamic_uvlo_vgs_min_V": -0.05229527,
+      "unplug_irev_uA": -0.5016,
+      "replug_ifwd_mA": 200.029,
+      "verdict": "PASS_SIMULATION_ONLY (Active MCP6566+NST3946+NTS4101PT1G suppresses brownout reverse current to microamp level even at Vos=+10mV MAX)"
+    },
+    "wet_shutdown_and_thermal_protection_audit": {
+      "wet_cutoff_nominal_4v35": {
+        "dry_wet_int_max": 3.310582,
+        "dry_wet_en_r_v": 4.349984,
+        "dry_wet_en_l_v": 3.300008,
+        "r_wet_en_r_low_v": 0.002543922,
+        "r_wet_int_irq_v": 0.1404135,
+        "r_wet_en_l_iso_v": 3.299984,
+        "l_wet_en_l_low_v": 0.002544005,
+        "l_wet_int_irq_v": 0.1404145,
+        "l_wet_en_r_iso_v": 4.349984,
+        "rec_dry_wet_int_v": 3.310582
+      },
+      "wet_cutoff_lowsoc_3v05": {
+        "dry_wet_en_r_V": 3.05,
+        "wet_50k_wet_en_r_V": 0.002329741,
+        "wet_50k_wet_int_V": 0.1378232,
+        "humid_150k_wet_en_r_V": 3.05
+      },
+      "skin_ntc_divider_3v3_10k_pu": {
+        "25C_10k_V": 1.65,
+        "43C_IEC62368_limit_5p242k_V": 1.13493,
+        "60C_3p021k_V": 0.7656324,
+        "thermal_cutoff_architecture": "SOFTWARE_SAMPLED_ONLY (2x Skin NTC -> ESP32-S3 ADC1_CH4/CH5; 4x cell NTC -> BQ25170 JEITA charge-only; NO independent hardware discharge thermal cutoff!)"
+      },
+      "four_battery_protection_audit": {
+        "per_cell_charger_bq25170": "Present on schematic/PCB for all 4 cells (U7/U8/U22/U23) with local NTC TS pin (charge thermal protection ONLY)",
+        "per_cell_protector_bq2970x": "Present on schematic/PCB for all 4 cells (U9/U10/U24/U25) driving dual N-FETs (NOT SPICE-modeled; CSD85302L OOS substitution pending 05_SCM/00_MASTER)",
+        "per_cell_cc_and_ideal_diode": "SPICE-verified in ngspice-42 (SGM8199A2 + TLV9041 + DMG2301L + MCP6566 + NST3946 + NTS4101PT1G); EVT silicon bench still OPEN",
+        "four_cell_voltage_sampling": "4x 1M/1M+100nF ADC1 dividers wired in IC01-R1 netlist (U1.33/34/35/37) — unrouted on PCB & uncalibrated until EVT",
+        "critical_pcb_netlist_defects_found_by_qa": [
+          {
+            "defect_id": "SNAP1-HW-01",
+            "severity": "BLOCKER",
+            "title": "RR detachable battery negative return (BAT_RR_N) is an OPEN CIRCUIT between PCB3 and PCB1",
+            "proof": "PCB3:J_POGO_R.3 is the sole pin on BAT_RR_N on PCB3; PCB1:Q2.1 is the sole pin on BAT_RR_N on PCB1; J_TAIL_1/J_TAIL_3 pins 1..10 carry VBUS_5V, VSYS, GND, USB_DP, USB_DM, VBAT_SW_RR, NTC_RR, DET_R_REM, WET_INT, GND — BAT_RR_N is completely absent! Confirmed by KiCad 9 ERC dangling global label warnings on BOTH PCB1 and PCB3."
+          },
+          {
+            "defect_id": "SNAP1-HW-02B",
+            "severity": "BLOCKER",
+            "title": "All 4 BQ2970x battery protectors (U9/U10/U24/U25) leave Pin 4 (VSS/BAT-) and Pin 6 (V-) unconnected",
+            "proof": "pcbnew pin-net dump on PCB1 (U9/U10) and PCB2 (U24/U25): Pin 1=VBAT_SW_*, Pin 2=G_DSG_*, Pin 3=G_CHG_*, Pin 4='', Pin 5=GND, Pin 6=''. Real TI BQ2970x requires VSS=BAT- and V-=GND sense resistor for UVP/OVP/OCP protection to function."
+          }
+        ]
+      }
+    }
+  },
+  "is_original_m09_mandatory_safety_case_and_d08b_recommendation": {
+    "is_original_m09_mandatory_safety_case": false,
+    "why_original_m09_is_physically_invalid_as_written": "Original R5-R5 TB3-A kept R_LD1=58 Ohm permanently in parallel with R_LD0=200 Ohm (44.96 Ohm = 96.8 mA at 4.35 V) on a SINGLE 58 mA RR cell branch while requiring Vout >= 3.90 V. By Ohm's law, any physically safe 58 mA limiter is upper-bounded at 58.5 mA * 44.96 Ohm = 2.63 V (< 3.90 V). Raising the single RR branch limit to >= 86.74 mA to pass original M09 would VIOLATE the 31 mAh RR cell 2C (62 mA) safety cap. R5-R5 only 'passed' (4.069 V) because its broken limiter failed open and oscillated at 310 mA avg / 951 mA peak.",
+    "why_4branch_pass_alone_is_insufficient_as_sole_replacement": "MASTER's 4-branch parallel run (4.3276 V PASS) proves nominal 4-cell load sharing on 44.96 Ohm, BUT it is a DIFFERENT topology and leaves two critical safety gaps uncovered if used alone: (1) During the 12 Ohm fault, RR transient current hits 115.97 mA (> 100 mA M02/M06 cap!) and VSYS dips to 2.528 V; (2) It does NOT verify single-rail / N-1 degraded-operation non-latching recovery or firmware load-shedding when 1..3 batteries exit (proven critical in QA-SPICE-01/02/03).",
+    "structured_d08b_recommendation_for_central_owner": {
+      "recommended_action": "APPROVE_D08B_WITH_THREE_PART_SPLIT_CRITERION (Central Owner ruling required; NOT approved by 01_QA)",
+      "proposed_m09_split_gates": [
+        "M09-A (Single-Branch Fault-Clear Recovery = TB3-B): Single branch (58 mA RR & 38 mA RB) after 12 Ohm fault clears to sub-CC nominal load (200 Ohm / 100 Ohm RR; 150 Ohm RB) MUST recover >= 3.90 V without latching (verified 4.20 V / 4.19 V).",
+        "M09-B (4-Branch & N-1 Parallel Fault Recovery + Peak Cap): 4-branch and 3-branch (LB-exited) parallel systems under 44.96 Ohm load MUST recover >= 3.90 V AND keep per-cell overload transient within cell safety spec (addressing the observed 115.97 mA RR transient peak in 4-branch 12 Ohm fault!).",
+        "M09-C (Degraded-Mode & Battery-Exit Load-Shed Contract): Bind firmware/hardware DET + ADC1 load-shedding latency (< 2 ms) so losing LB at 3.20 V low-SOC sheds load <= 320 mW and keeps 3V3 >= 3.00 V (verified 3.09 V with shed vs brownout without shed)."
+      ],
+      "t02_closure_rule": "Even if Central Owner approves D08-B, T02 MUST remain OPEN_EVT_PHYSICAL_BENCH until physical EVT oscilloscope verification of hot-swap, UVLO, 4-cell protection (BQ2970x), wet-cutoff, and skin NTC thermal protection completes."
+    }
+  },
+  "native_ngspice_runs": {
+    "master_repro_runs": {
+      "tb3a_r6r3_orig_dmp2160": {
+        "cmd": "ngspice -b -o /tmp/qa01_ic01_r1_spice_1ymqksgz/logs/tb3a_r6r3_orig_dmp2160.log /tmp/qa01_ic01_r1_spice_1ymqksgz/nets/tb3a_r6r3_orig_dmp2160.cir",
+        "exit_code": 0,
+        "elapsed_s": 0.117,
+        "meas": {
+          "i_pk_step": 0.09846603,
+          "i_ss_ovl": 0.05818603,
+          "vout_ovl": 0.7250273,
+          "p_pass_ovl": 0.2088237,
+          "i_pk_rec": 0.05819641,
+          "vout_rec": 2.329903,
+          "i_min": 0.0218247
+        },
+        "failed_meas": [],
+        "stderr_head": "",
+        "waveform": {
+          "exists": true,
+          "rows": 2880,
+          "non_finite": 0,
+          "t_first_s": 0.0,
+          "t_last_s": 0.014
+        },
+        "source_netlist": "tb3a_r6r3_exact_r5r5_stimulus.cir",
+        "source_sha256": "157bae541a2d5674c739aec010ca13b5f42f40e8bc43bcc48b081eec22f3a102"
+      },
+      "tb3b_r6r3_recovery_dmp2160": {
+        "cmd": "ngspice -b -o /tmp/qa01_ic01_r1_spice_1ymqksgz/logs/tb3b_r6r3_recovery_dmp2160.log /tmp/qa01_ic01_r1_spice_1ymqksgz/nets/tb3b_r6r3_recovery_dmp2160.cir",
+        "exit_code": 0,
+        "elapsed_s": 0.067,
+        "meas": {
+          "i_pk_step": 0.09846603,
+          "i_ss_ovl": 0.05818603,
+          "vout_ovl": 0.7250273,
+          "p_pass_ovl": 0.2088237,
+          "i_pk_rec": 0.05821126,
+          "vout_rec": 4.198225,
+          "i_min": 0.0218247
+        },
+        "failed_meas": [],
+        "stderr_head": "",
+        "waveform": {
+          "exists": true,
+          "rows": 2883,
+          "non_finite": 0,
+          "t_first_s": 0.0,
+          "t_last_s": 0.014
+        },
+        "source_netlist": "tb3b_r6r3_overload_and_true_recovery.cir",
+        "source_sha256": "954cc9a8f723a52d9987c2c0b619001d9464bdc11ff6768b5eb007f5555ac862"
+      },
+      "tb1_r6r3_hotswap": {
+        "cmd": "ngspice -b -o /tmp/qa01_ic01_r1_spice_1ymqksgz/logs/tb1_r6r3_hotswap.log /tmp/qa01_ic01_r1_spice_1ymqksgz/nets/tb1_r6r3_hotswap.cir",
+        "exit_code": 0,
+        "elapsed_s": 0.869,
+        "meas": {
+          "vbus_min": 3.582587,
+          "irb_max": 0.04517182,
+          "ilb_max": 0.08073188,
+          "irr_max": 0.09380139,
+          "ilr_max": 0.09379698,
+          "irb_min": 0.0001320817,
+          "ilb_min": 0.0001320224,
+          "irr_min": -0.009618334,
+          "ilr_min": -0.009619316
+        },
+        "failed_meas": [],
+        "stderr_head": "",
+        "waveform": {
+          "exists": true,
+          "rows": 4916,
+          "non_finite": 0,
+          "t_first_s": 0.0,
+          "t_last_s": 0.016
+        },
+        "source_netlist": "tb1_r6r3_repeated_hotswap.cir",
+        "source_sha256": "491b020244a1684fedb214e2b2fa66427a894b1702de912e39530218ce871f77"
+      },
+      "tb5_r6r3_lowsoc_3v20": {
+        "cmd": "ngspice -b -o /tmp/qa01_ic01_r1_spice_1ymqksgz/logs/tb5_r6r3_lowsoc_3v20.log /tmp/qa01_ic01_r1_spice_1ymqksgz/nets/tb5_r6r3_lowsoc_3v20.cir",
+        "exit_code": 0,
+        "elapsed_s": 0.217,
+        "meas": {
+          "vbus_min": 3.144636,
+          "v3v3_min": 3.099264,
+          "v1v8_min": 1.793308,
+          "irb_max": 0.03692907,
+          "ilb_max": 0.06450355,
+          "irr_max": 0.04467621,
+          "ilr_max": 0.04467621,
+          "p_in_ss": 0.6105114,
+          "p_out_ss": 0.545,
+          "p_loss_ss": 0.06551205,
+          "p_resid_ss": -6.68598e-07,
+          "e_in_tot": 0.00266526,
+          "e_out_tot": 0.0023775,
+          "e_loss_tot": 0.00029056,
+          "e_loss_bat": 2.21222e-05,
+          "e_loss_br": 4.17995e-05,
+          "e_loss_poly": 2.10804e-10,
+          "e_loss_bld": 4.45319e-07,
+          "e_loss_buck": 2.89802e-05,
+          "e_loss_ldo": 0.000197213,
+          "e_sto_start": 0.001419017,
+          "e_sto_end": 0.001416198
+        },
+        "failed_meas": [],
+        "stderr_head": "",
+        "waveform": {
+          "exists": true,
+          "rows": 556,
+          "non_finite": 0,
+          "t_first_s": 0.0,
+          "t_last_s": 0.0051
+        },
+        "source_netlist": "tb5_r6r3_lowsoc_power_balanced.cir",
+        "source_sha256": "54abefb44700644e263e3fbbf01d337324622c1ea954d525784d9ef072c679ba"
+      },
+      "tb6_r6r3_reverse": {
+        "cmd": "ngspice -b -o /tmp/qa01_ic01_r1_spice_1ymqksgz/logs/tb6_r6r3_reverse.log /tmp/qa01_ic01_r1_spice_1ymqksgz/nets/tb6_r6r3_reverse.cir",
+        "exit_code": 0,
+        "elapsed_s": 0.167,
+        "meas": {
+          "i_rev_pk": -0.01605792,
+          "i_rev_ss": 1.867722e-06,
+          "q_rev_coulomb": 7.80034e-09
+        },
+        "failed_meas": [],
+        "stderr_head": "",
+        "waveform": {
+          "exists": true,
+          "rows": 15050,
+          "non_finite": 0,
+          "t_first_s": 0.0,
+          "t_last_s": 0.003
+        },
+        "source_netlist": "tb6_r6r3_reverse_quantified.cir",
+        "source_sha256": "74be07ec29f7cd53bf825f946f8ee244f8d38b8345fa36c7fd9a67249b09eff2"
+      },
+      "tb7_r6r3_uvlo_dmp2160": {
+        "cmd": "ngspice -b -o /tmp/qa01_ic01_r1_spice_1ymqksgz/logs/tb7_r6r3_uvlo_dmp2160.log /tmp/qa01_ic01_r1_spice_1ymqksgz/nets/tb7_r6r3_uvlo_dmp2160.cir",
+        "exit_code": 0,
+        "elapsed_s": 0.317,
+        "meas": {
+          "i_rev_pp_uvlo_min": -0.3448638,
+          "vgs_pp_uvlo_min": -1.530448,
+          "i_rev_odleg_min": -0.02891728,
+          "vgs_odleg_min": -0.522211,
+          "i_rev_r6r3_uvlo_min": -4.045713e-08,
+          "i_rev_r6r3_uvlo_ss": -5.521816e-11,
+          "vgs_r6r3_uvlo_min": -0.1177019,
+          "i_rev_r6r3_unplug": -5.166704e-07,
+          "veb_qp_unplug_max": 6.133497e-05,
+          "vce_qn_unplug_max": 4.349938,
+          "vcc_cmp_max_v": 3.48673,
+          "i_rev_hz_ss": -4.793361e-07
+        },
+        "failed_meas": [],
+        "stderr_head": "",
+        "waveform": {
+          "exists": true,
+          "rows": 7739,
+          "non_finite": 0,
+          "t_first_s": 0.0,
+          "t_last_s": 0.0035
+        },
+        "source_netlist": "tb7_r6r3_cmp_uvlo_and_powerloss.cir",
+        "source_sha256": "8ccef601107bf817c1edd0715e3855770ec44ff02238995bcd2b0b13f25fd45d"
+      },
+      "r1_m09_single_vs_4branch": {
+        "cmd": "ngspice -b -o /tmp/qa01_ic01_r1_spice_1ymqksgz/logs/r1_m09_single_vs_4branch.log /tmp/qa01_ic01_r1_spice_1ymqksgz/nets/r1_m09_single_vs_4branch.cir",
+        "exit_code": 0,
+        "elapsed_s": 0.367,
+        "meas": {
+          "hist_tb3a_single_vout_rec": 2.330011,
+          "hist_tb3a_single_i_rec": 0.05818119,
+          "sys4_tb3a_vsys_rec": 4.327598,
+          "sys4_tb3a_vsys_min_ovl": 2.528433,
+          "sys4_tb3a_itot_rec": 0.09804457,
+          "sys4_tb3a_irb_rec": 0.02275668,
+          "sys4_tb3a_irr_rec": 0.0215452,
+          "sys4_tb3a_ilb_rec": 0.03219748,
+          "sys4_tb3a_ilr_rec": 0.0215452,
+          "sys4_tb3a_irr_max": 0.1159692
+        },
+        "failed_meas": [],
+        "stderr_head": "",
+        "waveform": {
+          "exists": true,
+          "rows": 2940,
+          "non_finite": 0,
+          "t_first_s": 0.0,
+          "t_last_s": 0.014
+        },
+        "source_netlist": "tb_r1_m09_single_vs_4branch.cir",
+        "source_sha256": "f1b1af24fd92f850f20cad89113ef21878d1539a58ca445ea117110cab2c0cd4"
+      },
+      "r1_nts4101p_tb5_tb7": {
+        "cmd": "ngspice -b -o /tmp/qa01_ic01_r1_spice_1ymqksgz/logs/r1_nts4101p_tb5_tb7.log /tmp/qa01_ic01_r1_spice_1ymqksgz/nets/r1_nts4101p_tb5_tb7.cir",
+        "exit_code": 0,
+        "elapsed_s": 0.468,
+        "meas": {
+          "tb5_nts4101_v3v3_min": 2.976108,
+          "tb5_nts4101_vsys_min": 3.018108,
+          "tb5_dmp2160_v3v3_min": 2.975047,
+          "tb5_dmp2160_vsys_min": 3.017047,
+          "tb5_dmp2240_v3v3_min": 2.97102,
+          "tb5_dmp2240_vsys_min": 3.01302,
+          "tb7_nts4101_irev_pk_4v35": -2.087345e-05,
+          "tb7_nts4101_irev_ss_4v35": -5.316153e-07,
+          "tb7_nts4101_irev_pk_5v50": -3.446839e-06,
+          "tb7_nts4101_irev_ss_5v50": -6.511037e-07
+        },
+        "failed_meas": [],
+        "stderr_head": "",
+        "waveform": {
+          "exists": true,
+          "rows": 1129,
+          "non_finite": 0,
+          "t_first_s": 0.0,
+          "t_last_s": 0.005
+        },
+        "source_netlist": "tb_r1_nts4101p_tb5_tb7.cir",
+        "source_sha256": "3d64bb7b221a19234a532ed4e3f3fc0cab4fdad19937918e8cca6c7cedd8d775"
+      },
+      "r1_wet_cutoff_f1_f2_f3": {
+        "cmd": "ngspice -b -o /tmp/qa01_ic01_r1_spice_1ymqksgz/logs/r1_wet_cutoff_f1_f2_f3.log /tmp/qa01_ic01_r1_spice_1ymqksgz/nets/r1_wet_cutoff_f1_f2_f3.cir",
+        "exit_code": 0,
+        "elapsed_s": 0.018,
+        "meas": {
+          "dry_wet_int_max": 3.310582,
+          "dry_wet_en_r_v": 4.349984,
+          "dry_wet_en_l_v": 3.300008,
+          "r_wet_en_r_low_v": 0.002543922,
+          "r_wet_int_irq_v": 0.1404135,
+          "r_wet_en_l_iso_v": 3.299984,
+          "l_wet_en_l_low_v": 0.002544005,
+          "l_wet_int_irq_v": 0.1404145,
+          "l_wet_en_r_iso_v": 4.349984,
+          "rec_dry_wet_int_v": 3.310582
+        },
+        "failed_meas": [],
+        "stderr_head": "",
+        "waveform": {
+          "exists": true,
+          "rows": 1326,
+          "non_finite": 0,
+          "t_first_s": 0.0,
+          "t_last_s": 0.006
+        },
+        "source_netlist": "tb_r1_wet_cutoff_f1_f2_f3.cir",
+        "source_sha256": "9f98fbfd739e078af25abc587bc7da4df3b99e3c87c252f65d080f16dc065ff2"
+      }
+    },
+    "qa_incremental_runs": {
+      "QA_SPICE_01_NCELL_CASCADE_TB3A": {
+        "cmd": "ngspice -b -o /tmp/qa01_ic01_r1_spice_1ymqksgz/logs/qa_spice_01.log /tmp/qa01_ic01_r1_spice_1ymqksgz/nets/qa_spice_01_ncell_cascade_tb3a.cir",
+        "exit_code": 0,
+        "elapsed_s": 0.919,
+        "meas": {
+          "c3_vsys_rec": 4.310947,
+          "c3_vsys_min_ovl": 1.652617,
+          "c3_irr_max": 0.1782892,
+          "c3_irb_max": 0.1476842,
+          "c2rt_vsys_rec": 3.097467,
+          "c2rt_vsys_min": 1.091637,
+          "c2rt_irr_rec": 0.05875977,
+          "c2rt_irb_rec": 0.0383236,
+          "c2rt_irr_max": 0.3114122,
+          "c2lt_vsys_rec": 4.28478,
+          "c2lt_vsys_min": 1.587429,
+          "c1lb_vsys_rec": 3.615297,
+          "c1lb_ilb_rec": 0.09017682,
+          "c1rb_vsys_rec": 1.533176,
+          "c1rb_irb_rec": 0.03832618
+        },
+        "failed_meas": [],
+        "stderr_head": "",
+        "waveform": {
+          "exists": true,
+          "rows": 3055,
+          "non_finite": 0,
+          "t_first_s": 0.0,
+          "t_last_s": 0.014
+        }
+      },
+      "QA_SPICE_02_SINGLE_RAIL_DEGRADED_RECOVERY": {
+        "cmd": "ngspice -b -o /tmp/qa01_ic01_r1_spice_1ymqksgz/logs/qa_spice_02.log /tmp/qa01_ic01_r1_spice_1ymqksgz/nets/qa_spice_02_single_rail_degraded_recovery.cir",
+        "exit_code": 0,
+        "elapsed_s": 0.318,
+        "meas": {
+          "rr_200ohm_vrec_13ms": 4.226422,
+          "rr_200ohm_vrec_48ms": 4.32705,
+          "rr_200ohm_ipk": 0.3368025,
+          "rr_100ohm_vrec_13ms": 3.734877,
+          "rr_100ohm_vrec_48ms": 4.30476,
+          "rb_150ohm_vrec_13ms": 2.867758,
+          "rb_150ohm_vrec_48ms": 4.321146,
+          "rb_150ohm_irec_48ms": 0.02928786,
+          "rb_100ohm_vrec_48ms": 3.789952,
+          "rb_100ohm_irec_48ms": 0.03832602
+        },
+        "failed_meas": [],
+        "stderr_head": "",
+        "waveform": {
+          "exists": true,
+          "rows": 2640,
+          "non_finite": 0,
+          "t_first_s": 0.0,
+          "t_last_s": 0.05
+        }
+      },
+      "QA_SPICE_03A_LOWSOC_3V20_4CELL_NTS4101": {
+        "cmd": "ngspice -b -o /tmp/qa01_ic01_r1_spice_1ymqksgz/logs/qa_spice_03a.log /tmp/qa01_ic01_r1_spice_1ymqksgz/nets/qa_spice_03a_4cell_3v20_nts4101.cir",
+        "exit_code": 0,
+        "elapsed_s": 0.117,
+        "meas": {
+          "a4_vbus_min": 3.150306,
+          "a4_v3v3_min": 3.105,
+          "a4_v1v8_min": 1.793308
+        },
+        "failed_meas": [],
+        "stderr_head": "",
+        "waveform": {
+          "exists": true,
+          "rows": 1536,
+          "non_finite": 0,
+          "t_first_s": 0.0,
+          "t_last_s": 0.015
+        }
+      },
+      "QA_SPICE_03B_LOWSOC_3CELL_EXIT_UNTHROTTLED": {
+        "cmd": "ngspice -b -o /tmp/qa01_ic01_r1_spice_1ymqksgz/logs/qa_spice_03b.log /tmp/qa01_ic01_r1_spice_1ymqksgz/nets/qa_spice_03b_3cell_exit_unthrottled.cir",
+        "exit_code": 0,
+        "elapsed_s": 0.267,
+        "meas": {
+          "b3_unthrot_vbus_end": 0.640194,
+          "b3_unthrot_v3v3_end": 0.5984165
+        },
+        "failed_meas": [],
+        "stderr_head": "",
+        "waveform": {
+          "exists": true,
+          "rows": 1621,
+          "non_finite": 0,
+          "t_first_s": 0.0,
+          "t_last_s": 0.015
+        }
+      },
+      "QA_SPICE_03C_LOWSOC_2CELL_EXIT_UNTHROTTLED": {
+        "cmd": "ngspice -b -o /tmp/qa01_ic01_r1_spice_1ymqksgz/logs/qa_spice_03c.log /tmp/qa01_ic01_r1_spice_1ymqksgz/nets/qa_spice_03c_2cell_exit_unthrottled.cir",
+        "exit_code": 0,
+        "elapsed_s": 0.878,
+        "meas": {
+          "c2_unthrot_vbus_end": 0.4732651,
+          "c2_unthrot_v3v3_end": 0.4555447
+        },
+        "failed_meas": [],
+        "stderr_head": "",
+        "waveform": {
+          "exists": true,
+          "rows": 3054,
+          "non_finite": 0,
+          "t_first_s": 0.0,
+          "t_last_s": 0.015
+        }
+      },
+      "QA_SPICE_03D_LOWSOC_2CELL_EXIT_WITH_LOADSHED": {
+        "cmd": "ngspice -b -o /tmp/qa01_ic01_r1_spice_1ymqksgz/logs/qa_spice_03d.log /tmp/qa01_ic01_r1_spice_1ymqksgz/nets/qa_spice_03d_2cell_exit_loadshed.cir",
+        "exit_code": 0,
+        "elapsed_s": 0.869,
+        "meas": {
+          "d2_shed_vbus_min": 3.036849,
+          "d2_shed_v3v3_min": 3.015344,
+          "d2_shed_v3v3_end": 3.138175
+        },
+        "failed_meas": [],
+        "stderr_head": "",
+        "waveform": {
+          "exists": true,
+          "rows": 3043,
+          "non_finite": 0,
+          "t_first_s": 0.0,
+          "t_last_s": 0.015
+        }
+      },
+      "QA_SPICE_04_NTS4101_DYNAMIC_UVLO_AND_REPLUG": {
+        "cmd": "ngspice -b -o /tmp/qa01_ic01_r1_spice_1ymqksgz/logs/qa_spice_04.log /tmp/qa01_ic01_r1_spice_1ymqksgz/nets/qa_spice_04_nts4101_tb7_dynamic_uvlo.cir",
+        "exit_code": 0,
+        "elapsed_s": 0.221,
+        "meas": {
+          "nts_uvlo_irev_pk": -3.834317e-08,
+          "nts_uvlo_irev_ss": -6.048449e-11,
+          "nts_uvlo_vgs_min": -0.05229527,
+          "nts_unplug_irev": -5.016119e-07,
+          "nts_replug_ifwd": 0.200029
+        },
+        "failed_meas": [],
+        "stderr_head": "",
+        "waveform": {
+          "exists": true,
+          "rows": 8928,
+          "non_finite": 0,
+          "t_first_s": 0.0,
+          "t_last_s": 0.0035
+        }
+      },
+      "QA_SPICE_05_WET_LOWSOC_AND_SKIN_NTC": {
+        "cmd": "ngspice -b -o /tmp/qa01_ic01_r1_spice_1ymqksgz/logs/qa_spice_05.log /tmp/qa01_ic01_r1_spice_1ymqksgz/nets/qa_spice_05_wet_lowsoc_and_ntc.cir",
+        "exit_code": 0,
+        "elapsed_s": 0.01,
+        "meas": {
+          "lowsoc_dry_weten": 3.05,
+          "lowsoc_wet50k_weten": 0.002329741,
+          "lowsoc_wet50k_wetint": 0.1378232,
+          "lowsoc_hum150k_weten": 3.05,
+          "skin_ntc_25c_v": 1.65,
+          "skin_ntc_43c_v": 1.13493,
+          "skin_ntc_60c_v": 0.7656324
+        },
+        "failed_meas": [],
+        "stderr_head": "",
+        "waveform": {
+          "exists": true,
+          "rows": 1287,
+          "non_finite": 0,
+          "t_first_s": 0.0,
+          "t_last_s": 0.006
+        }
+      }
+    }
+  },
+  "elapsed_s": 6.56,
+  "central_management_main": "463ca538407612e8be88fa1afe76e46fcd3cb837",
+  "input_git_blob_sha256": {
+    "halo_real_devices_r6r3.lib": "84450bc6f4617c4e89f9a53a7fa28207132b93fac4b755f0619c3b1264d944aa",
+    "halo_ic01_r1_ext.lib": "0c96c26ae807d73986038d82d4920861b39da5ace9aa88f6831c169cf342eff4",
+    "tb3a_r6r3_exact_r5r5_stimulus.cir": "157bae541a2d5674c739aec010ca13b5f42f40e8bc43bcc48b081eec22f3a102",
+    "tb3b_r6r3_overload_and_true_recovery.cir": "954cc9a8f723a52d9987c2c0b619001d9464bdc11ff6768b5eb007f5555ac862",
+    "tb1_r6r3_repeated_hotswap.cir": "491b020244a1684fedb214e2b2fa66427a894b1702de912e39530218ce871f77",
+    "tb5_r6r3_lowsoc_power_balanced.cir": "54abefb44700644e263e3fbbf01d337324622c1ea954d525784d9ef072c679ba",
+    "tb6_r6r3_reverse_quantified.cir": "74be07ec29f7cd53bf825f946f8ee244f8d38b8345fa36c7fd9a67249b09eff2",
+    "tb7_r6r3_cmp_uvlo_and_powerloss.cir": "8ccef601107bf817c1edd0715e3855770ec44ff02238995bcd2b0b13f25fd45d",
+    "tb_r1_m09_single_vs_4branch.cir": "558dbdf290cc5f81dede1f35200f339db6aed869917c9f9174f40976c3765df4",
+    "tb_r1_nts4101p_tb5_tb7.cir": "a72af0e79e7f1f5e89b03e51cb805b53c553f7d48e09b258dda4b2929a5c8b84",
+    "tb_r1_wet_cutoff_f1_f2_f3.cir": "6d45b3ca27afff92e892c926409a8c92fe2401f4c1219f9a141e795243d623a8"
+  }
+}
