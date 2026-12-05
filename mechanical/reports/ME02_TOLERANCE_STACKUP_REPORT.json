@@ -1,10 +1,11 @@
 {
-  "schema_version": "ME02_TOLERANCE_STACKUP_REPORT_v2.0",
-  "total_chains_evaluated": 14,
-  "me02_primary_eco_chains_wc_pass": 12,
-  "me02_primary_eco_chains_total": 12,
+  "schema_version": "ME02_TOLERANCE_STACKUP_REPORT_v2.2_IC01_R1",
+  "total_chains_evaluated": 16,
+  "me02_primary_eco_chains_wc_pass": 13,
+  "me02_primary_eco_chains_total": 13,
   "historical_mjf_failure_proven": true,
   "mech_only_m2_wc_tightness_proven": true,
+  "dmp2240_z3_failure_proven": true,
   "chains": [
     {
       "chain_id": "TOL-01A_BASELINE_MJF",
@@ -156,6 +157,41 @@
         }
       ],
       "process_note": "Proves why M2/ECO-ME-01B fallback is tight (WC=-0.15mm FAIL / RSS=+0.061mm PASS) unless Q3/Q4 height drops <=0.85mm; confirms ECO-ME-01A superiority."
+    },
+    {
+      "chain_id": "TOL-03C_284696a2_QREV_DMP2240_Z3",
+      "description": "Unmodified 284696a2 Q_REV_RR (DMP2240UW-7 1.10mm max) in PCB1_Z3 B.Cu vs TAIL_FPC (0.70mm headroom) & SPK_R (1.05mm nom gap)",
+      "nominal_clearance_mm": -0.05,
+      "wc_half_band_mm": 0.4,
+      "rss_3sigma_half_band_mm": 0.189,
+      "wc_min_clearance_mm": -0.45,
+      "rss_min_clearance_mm": -0.239,
+      "min_required_mm": 0.0,
+      "wc_verdict": "FAIL",
+      "rss_verdict": "FAIL",
+      "contributors": [
+        {
+          "feature": "Shell_Cavity_X",
+          "tol_pm_mm": 0.1
+        },
+        {
+          "feature": "PCB1_Thick",
+          "tol_pm_mm": 0.08
+        },
+        {
+          "feature": "DMP2240_SOT323_Tol",
+          "tol_pm_mm": 0.05
+        },
+        {
+          "feature": "SPK_0712_Thick_RFQ05",
+          "tol_pm_mm": 0.12
+        },
+        {
+          "feature": "TAIL_FPC_Thick",
+          "tol_pm_mm": 0.05
+        }
+      ],
+      "process_note": "PROVES DMP2240UW-7 (1.10mm) HARD-FAILS in PCB1_Z3 (nom=-0.05mm, WC=-0.45mm vs SPK_R + collides TAIL_FPC); APPROVED ONLY in Z2 (limit 1.50mm) or PCB2 (limit 1.85mm)."
     },
     {
       "chain_id": "TOL-04_RIGHT_AXIAL_92p5",
@@ -332,13 +368,13 @@
       "process_note": "Maintains >=0.09mm WC contact compression on Pin 7 while preserving Last-Make/First-Break."
     },
     {
-      "chain_id": "TOL-10_USBC_SHELL_ALIGN",
-      "description": "PCB3 GCT USB4110-GF-A (8.94mm) in Shell Bottom Aperture (9.40mm) per side",
-      "nominal_clearance_mm": 0.23,
+      "chain_id": "TOL-10A_USB4505_Y_APERTURE",
+      "description": "PCB3 GCT USB4505-GF-A Width (8.94mm) in Widened Shell Bottom Aperture (9.50mm) per side",
+      "nominal_clearance_mm": 0.28,
       "wc_half_band_mm": 0.21,
       "rss_3sigma_half_band_mm": 0.124,
-      "wc_min_clearance_mm": 0.02,
-      "rss_min_clearance_mm": 0.106,
+      "wc_min_clearance_mm": 0.07,
+      "rss_min_clearance_mm": 0.156,
       "min_required_mm": 0.0,
       "wc_verdict": "PASS",
       "rss_verdict": "PASS",
@@ -352,11 +388,38 @@
           "tol_pm_mm": 0.08
         },
         {
-          "feature": "USB4110_SMT_Placement",
+          "feature": "USB4505_SMT_Placement",
           "tol_pm_mm": 0.05
         }
       ],
-      "process_note": "Positive clearance per side (WC=+0.02mm, RSS=+0.11mm); aligned exactly to J_USB Y=-90.35mm under ECO-ME-02/04."
+      "process_note": "Positive clearance per side (WC=+0.07mm, RSS=+0.157mm); aligned to J_USB Y=-90.35mm & DN_PCB3_1 x=3.80mm."
+    },
+    {
+      "chain_id": "TOL-10B_USB4505_3p16_X_APERTURE",
+      "description": "PCB3 GCT USB4505-GF-A Outer Shell Height (3.16mm, 1.00mm offset) in Widened Shell Aperture X (3.60mm @ X=67.82) per side",
+      "nominal_clearance_mm": 0.22,
+      "wc_half_band_mm": 0.18,
+      "rss_3sigma_half_band_mm": 0.107,
+      "wc_min_clearance_mm": 0.04,
+      "rss_min_clearance_mm": 0.113,
+      "min_required_mm": 0.0,
+      "wc_verdict": "PASS",
+      "rss_verdict": "PASS",
+      "contributors": [
+        {
+          "feature": "Shell_Aperture_X",
+          "tol_pm_mm": 0.08
+        },
+        {
+          "feature": "PCB3_X_Seating_And_Thick",
+          "tol_pm_mm": 0.05
+        },
+        {
+          "feature": "USB4505_Shell_Height_Tol",
+          "tol_pm_mm": 0.05
+        }
+      ],
+      "process_note": "IC01-R1 CRITICAL FIX: Widening X aperture from 3.20mm -> 3.60mm restores WC=+0.04mm/side PASS (old 3.20mm interfered by 0.16mm with real 3.16mm USB4505!)."
     },
     {
       "chain_id": "TOL-11_MIN_WALL_DFM",

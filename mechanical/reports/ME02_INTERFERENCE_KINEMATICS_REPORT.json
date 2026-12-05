@@ -1,7 +1,7 @@
 {
-  "schema_version": "ME02_INTERFERENCE_KINEMATICS_REPORT_v2.0",
+  "schema_version": "ME02_INTERFERENCE_KINEMATICS_REPORT_v2.2_IC01_R1",
   "freecad_version": "1.1.3",
-  "baseline_anchor": "R5-R6-R2 MASTER (366076e) | WAIT_SNAP-1 & WAIT_FINAL",
+  "baseline_anchor": "Central 72420069 | MASTER 284696a2 (228 FPs) | WAIT_SNAP-1 & WAIT_FINAL",
   "governance": "CANDIDATE / NOT FROZEN / NOT FOR FAB / PHYSICAL_STRENGTH_LIFE_COMFORT_UNVERIFIED",
   "inherited_t03_nominal_checks": {
     "count": 247,
@@ -10,39 +10,41 @@
   },
   "r6r2_unmodified_pcb_snapshot_findings": [
     {
-      "finding_id": "ME02-PCB-01",
-      "severity": "HARD_INTERFERENCE_IN_R6R2_SNAPSHOT",
+      "finding_id": "ME02-R1-01",
+      "severity": "CLOSED_IN_284696a2",
       "pair": [
-        "PCB1_J_TAIL_1 (R6-R2 B.Cu x=36.2, y=3.9, mated 1.50mm)",
-        "SPK_R_0712_SLIM (Symmetric Inboard)"
+        "PCB1_J_TAIL_1 (284696a2 B.Cu 29.50, 3.90, mated 1.50mm)",
+        "SPK_R_0712_SLIM + MK1"
       ],
-      "intersection_vol_mm3": 5.9598,
-      "status": "FAIL",
-      "phase_a_mech_first_relief": "Option M2 (forward speaker cavity Y=-50.6..-38.6 + rearward horn) eliminates collision to 0.0000 mm^3 with zero PCB edits, but leaves MK1 gasket blocked & Q3/Q4 WC=-0.15mm.",
-      "root_cause": "R6-R2 traceability sheet used unmated 0.90mm height for J_TAIL_1 (ignoring mated 1.50mm DF40C-10DP/10DS stack) and omitted MK1 (0.98mm) opposite it; real stack = 0.80+0.98+1.50+2.00 = 5.28mm > 5.15mm inner X.",
-      "action_owner": "Window 00 via PRE_SNAP1_PCB_ECO_REQUEST_FOR_00.json (Primary: ECO-ME-01A move J_TAIL_1 to B.Cu 29.50, 3.90; Fallback: ECO-ME-01B y=5.30 + M2 cavity)."
+      "intersection_vol_mm3": 0.0,
+      "min_3d_distance_to_mk1_mm": 2.4824,
+      "status": "PASS",
+      "action_owner": "CLOSED by Window 00 284696a2 ECO-06."
     },
     {
-      "finding_id": "ME02-PCB-02",
-      "severity": "ACOUSTIC_PORT_OBSTRUCTION_IN_R6R2_SNAPSHOT",
+      "finding_id": "ME02-R1-02",
+      "severity": "OPEN_Z3_TAIL_FPC_COLLISION_IN_284696a2",
       "pair": [
-        "PCB1_J_TAIL_1 (B.Cu y=2.01..5.79mm)",
-        "PCB1_MK1 (ICS-43434 bottom-port acoustic gasket y=1.00..3.20mm)"
+        "Unmodified 284696a2 PCB1_Z3 B.Cu (Q_REV_RR, C2, C3)",
+        "TAIL_FPC_10P_R + SPK_R_0712"
       ],
-      "min_3d_distance_mm": 0.8,
-      "gasket_2d_overlap_vol_mm3": 1.0492,
+      "q_rev_rr_vs_tailfpc_vol_mm3": 0.2812,
+      "c2_vs_tailfpc_vol_mm3": 0.134,
+      "c3_vs_tailfpc_vol_mm3": 0.1628,
       "status": "FAIL",
-      "action_owner": "Window 00 (intra-PCB overlap cannot be solved by shell; resolved by ECO-ME-01A [+2.25mm] or ECO-ME-01B [+0.21mm])."
+      "action_owner": "Window 00 before SNAP-1: flip C2/C3 to F.Cu (37.60,5.45) & (31.60,4.55); move Q_REV_RR (DMP2240UW-7 1.10mm) to PCB1_Z2 B.Cu or swap to -20V DFN <=0.60mm."
     },
     {
-      "finding_id": "ME02-PCB-03",
-      "severity": "MISSING_MIDMOUNT_USBC_CUTOUT_IN_R6R2_PCB3",
+      "finding_id": "ME02-R1-03",
+      "severity": "PARTIAL_CLOSED_IN_284696a2_SHELL_WIDENED_BY_ME02",
       "pair": [
-        "PCB3 Edge.Cuts (plain 17.0x7.4mm rectangle)",
-        "GCT USB4110-GF-A mid-mount receptacle"
+        "PCB3 GCT USB4505-GF-A (real 3.16mm H, 1.00mm offset)",
+        "Right Temple Bottom Aperture (widened 9.50x3.60mm @ X=67.82)"
       ],
-      "status": "FAIL",
-      "action_owner": "Window 00 via ECO-ME-02 (add 9.10x4.65mm bottom U-slot R=0.30mm + align J_USB y_pcb=5.30 before SNAP-1)."
+      "j_usb_vs_outer_body_vol_mm3": 0.0,
+      "j_usb_min_clearance_to_shell_mm": 0.22,
+      "status": "PASS",
+      "action_owner": "ME-02 widened shell aperture to 9.50x3.60mm (PASS). Window 00 to verify 9.24mm PCB3 cutout width & through-hole side retention stakes against GCT USB4505 drawing."
     }
   ],
   "phase_a_cavity_relief_summary": {
@@ -58,19 +60,19 @@
     "approved_minimal_ripple_fallback": "M3B_FALLBACK_ECO_ME01B_JTAIL1_Y_NUDGE_PLUS_M2_CAVITY"
   },
   "me02_targeted_static_brep_checks_eco_target": {
-    "total_new_pairs_checked": 860,
+    "total_new_pairs_checked": 956,
     "total_collisions": 0,
     "verdict": "PASS",
     "snap1_dependency_note": "Zero collision verified for ECO-ME-01A/02 compliant target geometry; formal SNAP-1 sign-off remains BLOCKED (WAIT_SNAP-1) until Window 00 publishes SNAP-1 PCBs.",
     "zones": {
       "Z1_Right_Temple_Internals_vs_Shells": {
-        "pairs_checked": 118,
+        "pairs_checked": 130,
         "collisions": 0,
         "details": [],
         "verdict": "PASS"
       },
       "Z2_Left_Temple_Internals_vs_Shells": {
-        "pairs_checked": 90,
+        "pairs_checked": 102,
         "collisions": 0,
         "details": [],
         "verdict": "PASS"
@@ -82,13 +84,13 @@
         "verdict": "PASS"
       },
       "Z4_Right_Temple_Internal_vs_Internal": {
-        "pairs_checked": 339,
+        "pairs_checked": 375,
         "collisions": 0,
         "details": [],
         "verdict": "PASS"
       },
       "Z5_Left_Temple_Internal_vs_Internal": {
-        "pairs_checked": 255,
+        "pairs_checked": 291,
         "collisions": 0,
         "details": [],
         "verdict": "PASS"

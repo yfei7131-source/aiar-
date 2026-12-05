@@ -91,3 +91,42 @@ Stdout:
   VERIFY_ME02_MASS_DONE | A0_Net=40.091g | A0_+8%=43.298g | Conf(BREP/DS/RFQ)=70.7%/4.5%/24.8% | CoG=[0.8, -39.71, -4.67] | Nose/Ear=64.2%/35.8%
   IC01_ECO_AUDIT_DONE | FPs=226 (+36 added, 16 moved) | J_TAIL_1_vs_SPK=0.0000mm3 | MechColls=1 | CompColls=0 | HeightViols=1 | RailViols=32(new=24) | DatumNotchColls=0 | AcousticViols=5 | PCB3_USlot=False | +36Mass=0.0312g
 ================================================================================
+
+================================================================================
+[IC01-R1 CONTINUATION RUN — CENTRAL 72420069 / MASTER 284696a2 / SCM c06ee9d2]
+Date UTC: 2026-12-05
+Input HEAD on agent/me-02: 1fc5cd71f022fb81bed2afdc49448f2cc9be657c
+================================================================================
+
+[STEP 9] EXTRACT MASTER 284696a2 228-FOOTPRINT SNAPSHOT (READ-ONLY RAW BYTES)
+Command:
+  python "D:\AI-AR眼镜\产品设计\AI眼镜\_halo_me02_wt\mechanical\baseline_snapshot\sync_pcb_snapshot.py" --source "...\master_284696a2\pcbs" --snapshot-tag "R5-R6-R3_IC01_MASTER_284696a2" --mutability "IC01_CONVERGED_PRE_SNAP1_WAIT_SNAP1" --out "...\pcb_layout_snapshot_r6r3_master_284696a2.json"
+Exit Code: 0
+Stdout:
+  SYNC_SNAPSHOT_OK | Tag=R5-R6-R3_IC01_MASTER_284696a2 | TotalFPs=228 | PCB1=9c99aa53b3b4 | PCB2=693a102f7689 | PCB3=573529c25537 -> pcb_layout_snapshot_r6r3_master_284696a2.json
+
+[STEP 10] FREECAD 1.1.3 INCREMENTAL CAD UPDATE (GCT USB4505 3.16mm + 9.50x3.60 APERTURE + MK2 Y=-40.75 + DN 19.5/15.0/3.8) & VERIFICATION SUITE
+Command:
+  wsl -e bash -c 'export LD_LIBRARY_PATH=/mnt/d/ZYD-Toolchain/freecad/lib; export PYTHONPATH=/mnt/d/ZYD-Toolchain/freecad/lib:/mnt/d/ZYD-Toolchain/freecad/Mod; /mnt/d/ZYD-Toolchain/freecad/bin/python "/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_me02_wt/mechanical/cad/build_halo_me02_assembly.py" && /mnt/d/ZYD-Toolchain/freecad/bin/python "/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_me02_wt/mechanical/cad/run_me02_verification_suite.py"'
+Exit Code: 0
+Stdout:
+  ME02_BUILD_OK | FreeCAD=1.1.3 | Snap=R6-R3-IC01-284696a2 | FCStd=730005B | STEP=5712562B | Manifest=268 | StepLib=44 | STLs=12
+  VERIFY_ME02_BREP_DONE | NewPairs=956 | ME02_StaticCollisions=0 | R6R2_JTAIL1_ConflictVol=0.0000mm3 | Fold0_90=['PASS', 'PASS', 'PASS', 'PASS', 'PASS'] | DualFold=PASS(0.226mm) | QRTraj=['PASS', 'PASS', 'PASS', 'PASS']
+  VERIFY_ME02_TOL_DONE | Primary_WC_Pass=13/13 | Hist_MJF_Fail=True | M2_TightWC_Fail=True
+  VERIFY_ME02_MASS_DONE | A0_Net=40.148g | A0_+8%=43.36g | Conf(BREP/DS/RFQ)=70.6%/4.6%/24.8% | CoG=[0.84, -39.75, -4.67] | Nose/Ear=64.2%/35.8%
+
+[STEP 11] FREECAD 1.1.3 FULL 228-FP UNMODIFIED 284696a2 AUDIT & 7-ZONE B-REP VOLUME UTILIZATION MODEL
+Command:
+  wsl -e bash -c 'export LD_LIBRARY_PATH=/mnt/d/ZYD-Toolchain/freecad/lib; export PYTHONPATH=/mnt/d/ZYD-Toolchain/freecad/lib:/mnt/d/ZYD-Toolchain/freecad/Mod; /mnt/d/ZYD-Toolchain/freecad/bin/python "/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_me02_wt/mechanical/cad/run_me02_ic01_r1_audit_and_volumes.py"'
+Exit Code: 0
+Stdout:
+  IC01_R1_284696a2_AUDIT_DONE | FPs=228 | J_TAIL_1_vs_SPK=0.0000mm3 | MechColls=3 | CompColls=0 | HeightViols=3 | QREV_1p10_vs_SPK=0.0937mm3 | USB4505_vs_Old3p20=1.0332mm3 | USB4505_vs_New3p60=0.0000mm3 | DNColls=0 | GasketViols=0 | Rail<0.30=4
+  VOLUME_UTILIZATION_DONE | A0_Gross=14886.8mm3 | A0_Occ=5553.0mm3 (37.3%) | A0_Forb=1958.2mm3 (13.2%) | A0_EffUtil=43.0% | A0_Free=7375.6mm3
+
+[STEP 12] 2D DRAWINGS REFRESH (DWG-02 USB4505 3.16mm + DWG-05 MK2 CLOSED) & FULL SHA256SUMS
+Command:
+  python "D:\AI-AR眼镜\产品设计\AI眼镜\_halo_me02_wt\mechanical\cad\generate_2d_drawings.py"
+Exit Code: 0
+Stdout:
+  DRAWINGS_GENERATED: 15 files in D:\AI-AR眼镜\产品设计\AI眼镜\_halo_me02_wt\mechanical\drawings
+================================================================================

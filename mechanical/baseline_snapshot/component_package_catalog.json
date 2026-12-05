@@ -1,7 +1,7 @@
 {
-  "schema_version": "ME02_COMPONENT_CATALOG_v2.1_IC01",
+  "schema_version": "ME02_COMPONENT_CATALOG_v2.2_IC01_R1",
   "governance_status": "CANDIDATE / NOT FROZEN / NOT FOR FAB",
-  "lookup_policy": "Prefix-agnostic lookup by normalized short footprint name (fp.split(':')[-1]), seamlessly supporting HALO_R5R4, HALO_R6R1, HALO_R6R2, SNAP-0, SNAP-1, and FINAL.",
+  "lookup_policy": "Prefix-agnostic lookup by normalized short footprint name (fp.split(':')[-1]), seamlessly supporting HALO_R5R4, HALO_R6R1, HALO_R6R2, HALO_R6R3, HALO_R6R3_REAL, SNAP-0, SNAP-1, and FINAL.",
   "model_class_definitions": {
     "REAL_COMPONENT_MODEL": "Multi-feature B-Rep 3D geometry traceable to manufacturer mechanical drawing or JEDEC/IPC-7351 standard outline.",
     "INTERIM_ENVELOPE_MODEL": "Bounding/feature-proxy envelope pending formal supplier 3D STEP or RFQ confirmation (RFQ-01..05 or domestic module).",
@@ -368,7 +368,7 @@
     },
     "DMP2160UW_SOT323": {
       "bom_id": "U5-05B",
-      "mpn": "DMP2160UW-7 (NRND, 0.95mm) — PENDING -20V LOW-PROFILE ALT (<=0.95mm Z2 / <=0.85mm Z3)",
+      "mpn": "DMP2240UW-7 (1.10mm max SOT-323 candidate; replaces NRND DMP2160UW-7 0.95mm)",
       "package": "SOT-323 (SC-70)",
       "model_class": "REAL_COMPONENT_MODEL",
       "body_x_mm": 2.0,
@@ -394,7 +394,8 @@
       ],
       "model_confidence": "HIGH_VENDOR_MECHANICAL_DRAWING",
       "mass_confidence": "MEDIUM_DATASHEET_OR_JEDEC_EST",
-      "r6r2_delta_note": "CRITICAL SCM-02 (b3b7db67) + ME-02 IC01 JOINT GUARD: Withdraw prior NTS2101PT1G recommendation (official onsemi datasheet confirms V(BR)DSS=-8.0V, NOT -20V!). REJECT DMP2045U-7 / DMP2035U-7 (SOT-23 1.10mm exceeds 0.95mm cap). In 79af0b68, ECO-06 displaced Q_REV_RR (0.95mm) to PCB1_Z3 B.Cu (38.41,3.77) violating Z3<=0.85mm & TAIL_FPC corridor! Window 00 must either move Q_REV_RR back into Z2 (x<=31.0) or select a -20V DFN1006/DFN1616 (<=0.60mm) MOSFET."
+      "r6r2_delta_note": "IC01-R1 ME-02 FORMAL RULING ON DMP2240UW-7 (Diodes Inc SOT-323 A_max=1.10mm): APPROVED for PCB1_Z2 (Q_REV_RB, B.Cu limit 1.50mm) and PCB2_Z1 (Q_REV_LB/LR, B.Cu limit 1.85mm). REJECTED for PCB1_Z3 (Q_REV_RR currently at B.Cu 37.91, 3.33 in 284696a2): 1.10mm exceeds Z3<=0.85mm, collides with TAIL_FPC_10P_R, AND exceeds the 1.05mm nominal PCB1-to-SPK_R gap (WC=-0.45mm hard crash!). Window 00 MUST relocate Q_REV_RR back into PCB1_Z2 (x<=31.0mm, B.Cu) or swap U5-05B in Z3 to a -20V DFN (<=0.60mm).",
+      "candidate_alt_max_height_z_mm": 1.1
     },
     "ESP32_S3FH4R2": {
       "bom_id": "U5-01",
@@ -578,8 +579,8 @@
       "mpn": "GRM188R60J476ME15",
       "package": "0603 Metric 1608 MLCC",
       "model_class": "REAL_COMPONENT_MODEL",
-      "body_x_mm": 1.6,
-      "body_y_mm": 0.8,
+      "body_x_mm": 0.8,
+      "body_y_mm": 1.6,
       "height_z_mm": 0.9,
       "height_tol_plus_mm": 0.1,
       "unit_mass_g": 0.01,
@@ -632,13 +633,38 @@
       "mass_confidence": "MEDIUM_DATASHEET_OR_JEDEC_EST",
       "r6r3_ic01_note": "Window 00 79af0b68 adds 4x Q_OFF_* MMDT3946V-TP (SOT-563 1.60x1.60x0.55mm); SCM-02 recommends NST3906DXV6T1G (identical SOT-563 envelope, 23.5k DigiKey stock)."
     },
+    "NPTH_ACOUSTIC_0P90MM": {
+      "bom_id": "U5-14_PORT",
+      "mpn": "NPTH_0P90_MIC_PORT",
+      "package": "Dia 0.90mm Unplated Acoustic Through-Hole (NPTH)",
+      "model_class": "REAL_COMPONENT_MODEL",
+      "body_x_mm": 0.9,
+      "body_y_mm": 0.9,
+      "height_z_mm": 0.0,
+      "height_tol_plus_mm": 0.0,
+      "unit_mass_g": 0.0,
+      "step_model": "PAD_FLAT_CONTACT.step",
+      "style": "npth_hole",
+      "color_rgb": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "dimension_source": "HALO_R6R3_REAL:NPTH_ACOUSTIC_0P90MM (284696a2 ECO-12; Dia 0.90mm NPTH + Dia 2.20mm B.Cu gasket keepout)",
+      "short_name": "NPTH_ACOUSTIC_0P90MM",
+      "compatible_library_prefixes": [
+        "HALO_R6R3_REAL"
+      ],
+      "model_confidence": "HIGH_PCB_FOOTPRINT_PAD",
+      "mass_confidence": "ZERO_MASS_NPTH_HOLE"
+    },
     "PASSIVE_0201": {
       "bom_id": "U5-23 / U5-05F/G/H/I / U5-05L",
       "mpn": "GRM0335C1E472JE01 (0.33mm) / GRM0335C1H101JA01D (0.33mm) / RC0201 (0.25mm)",
       "package": "0201 Metric 0603 Precision Passive",
       "model_class": "REAL_COMPONENT_MODEL",
-      "body_x_mm": 0.6,
-      "body_y_mm": 0.3,
+      "body_x_mm": 0.3,
+      "body_y_mm": 0.6,
       "height_z_mm": 0.33,
       "height_tol_plus_mm": 0.03,
       "unit_mass_g": 0.0003,
@@ -662,6 +688,31 @@
       "mass_confidence": "MEDIUM_CATALOG_NOMINAL",
       "r6r2_delta_note": "Updated from 0.25mm (R6-R1) to 0.33mm (R6-R2 U5-05H C0G/NP0 4.7nF).",
       "r6r3_ic01_note": "Window 00 79af0b68 adds 24x 0201 passives (U5-05L); conservative 0.33mm max height verified across all 0201 instances."
+    },
+    "PASSIVE_0201_0603M_IPC": {
+      "bom_id": "U5-05L",
+      "mpn": "GRM0335C1H101JA01D (0.33mm) / RC0201FR (0.25mm)",
+      "package": "0201 Metric 0603 IPC-7351 Real Footprint",
+      "model_class": "REAL_COMPONENT_MODEL",
+      "body_x_mm": 0.3,
+      "body_y_mm": 0.6,
+      "height_z_mm": 0.33,
+      "height_tol_plus_mm": 0.03,
+      "unit_mass_g": 0.0003,
+      "step_model": "PASSIVE_0201.step",
+      "style": "chip_res",
+      "color_rgb": [
+        0.48,
+        0.38,
+        0.26
+      ],
+      "dimension_source": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC (284696a2 ECO-10; IPC-7351B 0603M 0.60x0.30x0.33mm max)",
+      "short_name": "PASSIVE_0201_0603M_IPC",
+      "compatible_library_prefixes": [
+        "HALO_R6R3_REAL"
+      ],
+      "model_confidence": "HIGH_VENDOR_MECHANICAL_DRAWING",
+      "mass_confidence": "MEDIUM_CATALOG_NOMINAL"
     },
     "POGO_8P_PAD": {
       "bom_id": "U5-18",
@@ -775,6 +826,56 @@
         "HALO_R6R1",
         "HALO_R6R2",
         "HALO_R6R3"
+      ],
+      "model_confidence": "HIGH_VENDOR_MECHANICAL_DRAWING",
+      "mass_confidence": "MEDIUM_DATASHEET_OR_JEDEC_EST"
+    },
+    "SOD923_VMN2M_ROHM_IPC": {
+      "bom_id": "U5-05K",
+      "mpn": "ROHM RB521CM-30T2R",
+      "package": "SOD-923 / VMN2M Real IPC Footprint",
+      "model_class": "REAL_COMPONENT_MODEL",
+      "body_x_mm": 1.0,
+      "body_y_mm": 0.6,
+      "height_z_mm": 0.4,
+      "height_tol_plus_mm": 0.04,
+      "unit_mass_g": 0.001,
+      "step_model": "DIODE_SOD923_VMN2M_RB521CM.step",
+      "style": "chip_cap",
+      "color_rgb": [
+        0.16,
+        0.16,
+        0.2
+      ],
+      "dimension_source": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC + ROHM RB521CM-30T2R Official Datasheet (1.00x0.60x0.40mm max)",
+      "short_name": "SOD923_VMN2M_ROHM_IPC",
+      "compatible_library_prefixes": [
+        "HALO_R6R3_REAL"
+      ],
+      "model_confidence": "HIGH_VENDOR_MECHANICAL_DRAWING",
+      "mass_confidence": "MEDIUM_DATASHEET_OR_JEDEC_EST"
+    },
+    "SOT563_NST3946DXV6_IPC": {
+      "bom_id": "U5-05J",
+      "mpn": "onsemi NST3946DXV6T1G (SOT-563; 180-deg polarity fixed vs MMDT3946V)",
+      "package": "SOT-563 Real IPC Footprint (6-Lead)",
+      "model_class": "REAL_COMPONENT_MODEL",
+      "body_x_mm": 1.6,
+      "body_y_mm": 1.6,
+      "height_z_mm": 0.55,
+      "height_tol_plus_mm": 0.05,
+      "unit_mass_g": 0.004,
+      "step_model": "BJT_SOT563_MMDT3906V.step",
+      "style": "sot",
+      "color_rgb": [
+        0.17,
+        0.18,
+        0.21
+      ],
+      "dimension_source": "HALO_R6R3_REAL:SOT563_NST3946DXV6_IPC + onsemi NST3946DXV6T1G Official Datasheet (1.60x1.60x0.55mm max)",
+      "short_name": "SOT563_NST3946DXV6_IPC",
+      "compatible_library_prefixes": [
+        "HALO_R6R3_REAL"
       ],
       "model_confidence": "HIGH_VENDOR_MECHANICAL_DRAWING",
       "mass_confidence": "MEDIUM_DATASHEET_OR_JEDEC_EST"
@@ -1104,9 +1205,38 @@
       "model_confidence": "HIGH_VENDOR_MECHANICAL_DRAWING",
       "mass_confidence": "MEDIUM_DATASHEET_OR_JEDEC_EST"
     },
+    "USB_C_MidMount_16P_GCT_USB4505_IPC": {
+      "bom_id": "U5-16",
+      "mpn": "GCT USB4505-GF-A (1.00mm offset primary; USB4510-GF-A 1.60mm fallback; replaces top-mount USB4110-GF-A)",
+      "package": "Mid-Mount 16P USB Type-C 2.0 Receptacle (0.80mm PCB)",
+      "model_class": "REAL_COMPONENT_MODEL",
+      "body_x_mm": 8.94,
+      "body_y_mm": 6.5,
+      "height_z_mm": 3.16,
+      "offset_above_fcu_mm": 1.0,
+      "offset_below_fcu_mm": 2.16,
+      "offset_below_bcu_mm": 1.36,
+      "height_tol_plus_mm": 0.1,
+      "unit_mass_g": 0.38,
+      "step_model": "CONN_GCT_USB4505_MIDMOUNT.step",
+      "style": "usbc_midmount",
+      "color_rgb": [
+        0.75,
+        0.77,
+        0.8
+      ],
+      "dimension_source": "GCT USB4505-GF-A Official Manufacturer Drawing (8.94mm W x 6.50mm L x 3.16mm outer H; 1.00mm offset above 0.80mm PCB F.Cu; rec PCB cutout 9.24mm W)",
+      "cutout_note": "CRITICAL IC01-R1 ME CATCH: Real GCT USB4505/4510 outer shell height is 3.16mm (NOT 2.56mm!). ME-02 widened right temple bottom shell aperture to 9.50x3.60mm centered at X=67.82, Y=-90.35. Window 00 should verify 9.24mm PCB3 cutout width & through-hole side shell retention stakes against GCT USB4505 drawing before SNAP-1.",
+      "short_name": "USB_C_MidMount_16P_GCT_USB4505_IPC",
+      "compatible_library_prefixes": [
+        "HALO_R6R3_REAL"
+      ],
+      "model_confidence": "HIGH_VENDOR_MECHANICAL_DRAWING",
+      "mass_confidence": "MEDIUM_DATASHEET_OR_JEDEC_EST"
+    },
     "XTAL_2016": {
       "bom_id": "U5-20",
-      "mpn": "OT201640MJBA4SL (ECO-05 true 2016 40MHz +/-10ppm)",
+      "mpn": "HD-Crystal 7D040000E01 / Epson FA-128 40.0000MF10Z-K3 (passive 2016 0.50-0.55mm; SCM-02 c06ee9d2 rejected active XO OT201640MJBA4SL)",
       "package": "SMD Crystal 2016 (4-pad)",
       "model_class": "REAL_COMPONENT_MODEL",
       "body_x_mm": 2.0,
@@ -1132,7 +1262,7 @@
       ],
       "model_confidence": "HIGH_VENDOR_MECHANICAL_DRAWING",
       "mass_confidence": "MEDIUM_DATASHEET_OR_JEDEC_EST",
-      "r6r3_ic01_note": "Window 00 ECO-05 resolved historical 3225/2016 MPN-footprint mismatch."
+      "r6r3_ic01_note": "SCM-02 c06ee9d2 caught that OT201640MJBA4SL is an active CMOS XO (DOA on ESP32-S3 XTAL pins) and recommended passive 2016 crystal 7D040000E01 (LCSC C648970) or FA-128 40.0000MF10Z-K3 (2.0x1.6x0.50mm). Mechanically H<=0.55mm fits PCB1_Z1/Z2 F.Cu with large margin."
     }
   },
   "offboard_modules": {
@@ -1297,8 +1427,13 @@
     }
   },
   "ic01_sync_refs": {
-    "master_00_eco_staging_commit": "79af0b682544151acf443e313ee51a359d41c285",
-    "scm_02_commit": "b3b7db673194c0f3acb5855d1b7849763aeb7f9c",
-    "central_baseline_commit": "81b03afa7c0262f8b7ad2db6edc483978b0614c8"
+    "central_baseline_commit": "72420069cd2ab8ac27e9b2ac2e45d0053932aa71",
+    "master_00_commit": "284696a2eaba8f5ec571d78a3637cde177cfd4d5",
+    "scm_02_commit": "c06ee9d2799cf8aaa89e17522edb2a3563c84f19",
+    "qa_01_commit": "23f32b1906c1cc6852b3aa209dce26c4e537d36b",
+    "fw_02_commit": "9a7a83e9d28686cb756dd8e4893bd07287e12479",
+    "sw_02_commit": "6b7d4934c4ec42394aa3d0737991bcefb84baadf",
+    "eda_03_commit": "6f13e44cc94765f04e1b8fa7be0f8ee1ddecb02e",
+    "prior_master_79af0b68": "79af0b682544151acf443e313ee51a359d41c285"
   }
 }

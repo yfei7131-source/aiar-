@@ -1,0 +1,216 @@
+{
+  "schema_version": "ME_KEEP_OUT_AND_HEIGHT_v2.2_IC01_R1",
+  "governance_status": "CANDIDATE / NOT FROZEN / NOT FOR FAB / DIRECTLY CONSUMABLE BY 00_MASTER & 06_EDA",
+  "anchors": {
+    "central_main_commit": "72420069cd2ab8ac27e9b2ac2e45d0053932aa71",
+    "master_00_audited_commit": "284696a2eaba8f5ec571d78a3637cde177cfd4d5",
+    "scm_02_sync_commit": "c06ee9d2799cf8aaa89e17522edb2a3563c84f19",
+    "pcb_sha256_audited": {
+      "PCB1": "9c99aa53b3b4c3c4acde18beff6a427953036c8529753d662984154ac335fc2d",
+      "PCB2": "693a102f7689894138aa2a28a27206424cea54eade06d7527c3637672f14efa6",
+      "PCB3": "573529c2553764558ee5e9c36bec99e4538bf92a4a048f60390bbe0f9e3f087f"
+    }
+  },
+  "board_outlines_and_stackup": {
+    "nominal_thickness_mm": 0.80,
+    "thickness_tol_mm": 0.08,
+    "outline_route_tol_mm": 0.10,
+    "layer_policy": "PCB1/PCB2: 6L FR-4 0.80mm standard TH (0.20/0.40mm via default); PCB3: 4L FR-4 0.80mm ME APPROVED",
+    "boards": {
+      "PCB1": {
+        "outline_mm": {"x_min": 0.0, "x_max": 42.0, "y_min": 0.0, "y_max": 7.80},
+        "world_origin_bcu_mm": [68.55, -17.00, 3.90],
+        "world_substrate_x_mm": [68.55, 69.35],
+        "f_cu_faces": "+X_world (OUTBOARD toward APG)",
+        "b_cu_faces": "-X_world (INBOARD toward SPK_R & head)",
+        "datum_notch_adopted_from_284696a2": {"id": "DN_PCB1_1", "edge": "y=0", "x_span_mm": [18.90, 20.10], "y_span_mm": [0.00, 0.45], "tol_mm": 0.08, "collisions": 0}
+      },
+      "PCB2": {
+        "outline_mm": {"x_min": 0.0, "x_max": 30.0, "y_min": 0.0, "y_max": 7.40},
+        "world_origin_bcu_mm": [-68.40, -17.00, 3.70],
+        "world_substrate_x_mm": [-69.20, -68.40],
+        "f_cu_faces": "-X_world (OUTBOARD toward APG)",
+        "b_cu_faces": "+X_world (INBOARD toward head)",
+        "datum_notch_adopted_from_284696a2": {"id": "DN_PCB2_1", "edge": "y=0", "x_span_mm": [14.40, 15.60], "y_span_mm": [0.00, 0.45], "tol_mm": 0.08, "collisions": 0}
+      },
+      "PCB3": {
+        "outline_mm": {"x_min": 0.0, "x_max": 17.0, "y_min": 0.0, "y_max": 7.40},
+        "world_origin_bcu_mm": [67.60, -81.00, 3.70],
+        "world_substrate_x_mm": [67.60, 68.40],
+        "f_cu_faces": "+X_world (OUTBOARD)",
+        "b_cu_faces": "-X_world (INBOARD)",
+        "datum_notch_adopted_from_284696a2": {"id": "DN_PCB3_1", "edge": "y=0", "x_span_mm": [3.20, 4.40], "y_span_mm": [0.00, 0.45], "tol_mm": 0.08, "collisions": 0},
+        "usbc_midmount_uslot": {
+          "status_in_284696a2": "CUT_9P10x4P65_VERIFY_9P24_AND_TH_STAKES",
+          "current_284696a2_slot_mm": {"x_span": [4.80, 13.90], "width": 9.10, "y_span": [2.75, 7.40], "depth": 4.65, "corner_r": 0.30},
+          "gct_usb4505_official_rec_slot_mm": {"x_span": [4.73, 13.97], "width": 9.24, "y_span": [2.75, 7.40], "depth": 4.65, "corner_r": 0.30},
+          "j_usb_target_xy_mm": [9.35, 5.30],
+          "copper_keepout_around_slot_mm": 0.25,
+          "mechanical_retention_warning": "Official GCT USB4505-GF-A uses 4x through-hole shell stakes flanking the 9.24mm cutout; verify against GCT drawing so insertion/pry forces do not peel rear SMT pads."
+        }
+      }
+    }
+  },
+  "height_limit_zones_mm": {
+    "PCB1": [
+      {
+        "zone_id": "PCB1_Z1_ANTENNA_FRONT",
+        "x_span_mm": [0.0, 5.5],
+        "y_span_mm": [0.0, 7.80],
+        "f_cu_max_h_mm": 1.35,
+        "b_cu_max_h_mm": 0.35,
+        "notes": "ANT1 (1.30mm) on F.Cu sits inside 0.25mm local outboard shell relief; zero copper/metal in ANT1 keepout."
+      },
+      {
+        "zone_id": "PCB1_Z2_CORE_FRONT",
+        "x_span_mm": [5.5, 32.0],
+        "y_span_mm": [0.0, 7.80],
+        "f_cu_max_h_mm": 1.05,
+        "b_cu_max_h_mm": 1.50,
+        "notes": "F.Cu clears 0.10mm APG (U1 0.90mm -> 0.17mm TIM gap). B.Cu accommodates J_TAIL_1 (1.50mm mated @ 29.50,3.90) & DMP2240UW-7 (1.10mm max APPROVED here!)."
+      },
+      {
+        "zone_id": "PCB1_Z3_TAIL_FPC_CORRIDOR",
+        "x_span_mm": [32.0, 42.0],
+        "y_span_mm": [2.30, 5.50],
+        "f_cu_max_h_mm": 1.05,
+        "b_cu_max_h_mm": 0.65,
+        "notes": "STRICT 0.65mm B.Cu CAP under TAIL_FPC_10P_R (0.70mm headroom; clears 0.55mm NST3946DXV6T1G & 0.40mm RB521CM). Unmodified 284696a2 VIOLATIONS: Q_REV_RR, C2, C3!"
+      },
+      {
+        "zone_id": "PCB1_Z3_SPEAKER_OUTSIDE_FPC",
+        "x_span_mm": [32.0, 42.0],
+        "y_span_mm": [[0.35, 2.30], [5.50, 7.45]],
+        "f_cu_max_h_mm": 1.05,
+        "b_cu_max_h_mm": 0.85,
+        "notes": "Faces SPK_R_0712 across 1.05mm nominal gap; 0.85mm cap preserves positive WC clearance to speaker. DMP2240UW-7 (1.10mm) REJECTED here too!"
+      }
+    ],
+    "PCB2": [
+      {
+        "zone_id": "PCB2_Z1_FULL_LENGTH",
+        "x_span_mm": [0.0, 30.0],
+        "y_span_mm": [0.0, 7.40],
+        "f_cu_max_h_mm": 1.15,
+        "b_cu_max_h_mm": 1.85,
+        "notes": "DMP2240UW-7 (1.10mm max) APPROVED on B.Cu (Q_REV_LB/LR). J_FPC_L1 (B.Cu 4.90,3.70) has 1.85mm actuator flip clearance."
+      }
+    ],
+    "PCB3": [
+      {
+        "zone_id": "PCB3_Z1_FRONT_TAIL_LINK",
+        "x_span_mm": [0.0, 4.5],
+        "y_span_mm": [0.0, 7.40],
+        "f_cu_max_h_mm": 1.10,
+        "b_cu_max_h_mm": 1.65,
+        "notes": "Accommodates J_TAIL_3 (1.50mm mated @ 2.40,3.70)."
+      },
+      {
+        "zone_id": "PCB3_Z2_USBC_MIDMOUNT",
+        "x_span_mm": [4.5, 14.2],
+        "y_span_mm": [0.0, 7.40],
+        "f_cu_max_h_mm": 1.05,
+        "b_cu_max_h_mm": 1.40,
+        "notes": "GCT USB4505-GF-A (3.16mm total: +1.00mm above F.Cu, -1.36mm below B.Cu; X=[66.24,69.40]) APPROVED PRIMARY. GCT USB4510-GF-A (+1.60mm above F.Cu, -0.76mm below B.Cu; X=[66.84,70.00]) APPROVED FALLBACK."
+      },
+      {
+        "zone_id": "PCB3_Z3_QR_END",
+        "x_span_mm": [14.2, 17.0],
+        "y_span_mm": [0.0, 7.40],
+        "f_cu_max_h_mm": 1.10,
+        "b_cu_max_h_mm": 1.20,
+        "notes": "J_POGO_R solder pads feeding QR_Socket_8Pin_Mag_R."
+      }
+    ]
+  },
+  "keepout_regions": [
+    {
+      "keepout_id": "KO-RF-ANT1",
+      "board": "PCB1",
+      "layers": "ALL_LAYERS_AND_SHELL_INTERIOR",
+      "shape": "RECT",
+      "x_span_mm": [0.0, 5.0],
+      "y_span_mm": [0.0, 3.8],
+      "rule": "STRICT NO-COPPER / NO-VIA / NO-METAL / NO-APG / NO-FPC (284696a2 status: 0 violations PASS)"
+    },
+    {
+      "keepout_id": "KO-ACOUSTIC-MK1",
+      "board": "PCB1",
+      "layers": "B.Cu + NPTH",
+      "shape": "CIRCLE",
+      "center_xy_mm": [35.15, 2.10],
+      "npth_drill_dia_mm": 0.90,
+      "gasket_keepout_dia_mm": 2.20,
+      "rule": "Zero B.Cu components/vias inside Dia 2.20mm elastomeric seal ring (284696a2 status: 0 violations PASS; shell vent Y=-52.15mm)"
+    },
+    {
+      "keepout_id": "KO-ACOUSTIC-MK2",
+      "board": "PCB2",
+      "layers": "B.Cu + NPTH",
+      "shape": "CIRCLE",
+      "center_xy_mm": [23.75, 2.00],
+      "npth_drill_dia_mm": 0.90,
+      "gasket_keepout_dia_mm": 2.20,
+      "rule": "Zero B.Cu components/vias inside Dia 2.20mm elastomeric seal ring (284696a2 status: 0 violations PASS; shell vent Y=-40.75mm)"
+    },
+    {
+      "keepout_id": "KO-EDGE-CLAMP-RAILS",
+      "board": "PCB1 + PCB2 + PCB3",
+      "layers": "F.Cu + B.Cu",
+      "shape": "TOP_AND_BOTTOM_STRIPS",
+      "preferred_body_margin_mm": 0.35,
+      "hard_body_floor_mm": 0.30,
+      "hard_copper_floor_mm": 0.25,
+      "segmented_tab_relief": "ME-02 segmented clamping tabs avoid PCB2 x=1..4 (3x SOT-563 bodies @ 0.28-0.29mm, copper 0.44mm). Window 00 MUST rotate PCB2 C5 (F.Cu 3.385,0.943) to rot=90deg (0.143 -> 0.543mm)!"
+    },
+    {
+      "keepout_id": "KO-TAIL-FPC-CORRIDOR",
+      "board": "PCB1",
+      "layers": "B.Cu",
+      "shape": "RECT",
+      "x_span_mm": [32.0, 42.0],
+      "y_span_mm": [2.30, 5.50],
+      "max_bcu_height_mm": 0.65,
+      "rule": "TAIL_FPC_10P_R passes at X=[67.70,67.85] (0.70mm headroom over PCB1 B.Cu 68.55). Relocate 284696a2 Q_REV_RR, C2, C3 out of this corridor."
+    }
+  ],
+  "verified_plug_and_play_relocation_recommendations_for_00": [
+    {
+      "board": "PCB1",
+      "ref": "C2",
+      "current_284696a2": {"layer": "B.Cu", "xy_mm": [37.425, 5.183], "rot_deg": 0.0, "issue": "Collides TAIL_FPC_10P_R (0.1340mm3) & exceeds Z3 0.65mm cap"},
+      "recommended_snap1": {"layer": "F.Cu", "xy_mm": [37.60, 5.45], "rot_deg": 0.0, "verified_clearance": "0 collisions, H=0.90mm <= 1.05mm F.Cu cap"}
+    },
+    {
+      "board": "PCB1",
+      "ref": "C3",
+      "current_284696a2": {"layer": "B.Cu", "xy_mm": [34.305, 4.943], "rot_deg": 0.0, "issue": "Collides TAIL_FPC_10P_R (0.1628mm3) & exceeds Z3 0.65mm cap"},
+      "recommended_snap1": {"layer": "F.Cu", "xy_mm": [31.60, 4.55], "rot_deg": 90.0, "verified_clearance": "0 collisions, H=0.90mm <= 1.05mm F.Cu cap"}
+    },
+    {
+      "board": "PCB1",
+      "ref": "Q_REV_RR",
+      "current_284696a2": {"layer": "B.Cu", "xy_mm": [37.905, 3.33], "rot_deg": 0.0, "issue": "Collides TAIL_FPC (0.2812mm3) AND at DMP2240UW-7 1.10mm crashes SPK_R (0.0937mm3, WC=-0.45mm!)"},
+      "recommended_snap1_options": [
+        "Option A (Preferred): Move Q_REV_RR (DMP2240UW-7 1.10mm) back into PCB1_Z2 B.Cu (x<=31.0mm, B.Cu cap 1.50mm) by nudging 1-2x 0201 resistors.",
+        "Option B (Zero Z2 churn): Keep Q_REV_RR in PCB1_Z3 B.Cu ONLY if swapped to a -20V low-profile DFN (H_max <= 0.60mm, subject to 00 electrical & 05 SCM stock check)."
+      ]
+    },
+    {
+      "board": "PCB2",
+      "ref": "C5",
+      "current_284696a2": {"layer": "F.Cu", "xy_mm": [3.385, 0.943], "rot_deg": 0.0, "issue": "MLCC_0603 body_y=1.60mm -> top-edge body margin 0.143mm (<0.30mm floor!)"},
+      "recommended_snap1": {"layer": "F.Cu", "xy_mm": [3.385, 0.943], "rot_deg": 90.0, "verified_clearance": "Top-edge body margin improves 0.143mm -> 0.543mm (>=0.35mm PASS)"}
+    }
+  ],
+  "critical_component_height_rulings": {
+    "U5_16_USB_C": "ME PRIMARY APPROVED: GCT USB4505-GF-A (3.16mm H, 1.00mm offset above F.Cu, X=[66.24,69.40]); FALLBACK APPROVED: GCT USB4510-GF-A (3.16mm H, 1.60mm offset, X=[66.84,70.00] -> shift shell aperture X to 68.42mm). REJECT top-mount USB4110-GF-A.",
+    "U5_05B_DMP2240UW_7": "APPROVED in PCB1_Z2 (Q_REV_RB, cap 1.50mm) & PCB2_Z1 (Q_REV_LB/LR, cap 1.85mm); REJECTED in PCB1_Z3 (Q_REV_RR, 1.10mm hard crash!).",
+    "U5_24A_C1_C4": "KEMET T527I107 (1.00mm <= 1.05mm) APPROVED; REJECT T520A107 (1.80mm).",
+    "U5_05A_MCP6566": "MCP6566T-E/LT SC70-5 (1.00mm) APPROVED.",
+    "U5_05J_NST3946DXV6T1G": "SOT-563 (0.55mm) APPROVED everywhere incl. PCB1_Z3 TAIL_FPC corridor.",
+    "U5_05K_RB521CM_30T2R": "SOD-923 (0.40mm) APPROVED everywhere.",
+    "U5_20_XTAL_2016": "Align to SCM-02 c06ee9d2 passive 2016 crystal (7D040000E01 / FA-128, 0.50-0.55mm APPROVED); active XO OT201640MJBA4SL withdrawn by 05_SCM.",
+    "U5_05L_0201": "PASSIVE_0201_0603M_IPC (0.33mm max; 01005 floor, 008004 PROHIBITED) APPROVED everywhere."
+  }
+}

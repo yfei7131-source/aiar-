@@ -24,7 +24,7 @@ from FreeCAD import Vector
 MECH_ROOT = Path(__file__).resolve().parent.parent
 CAD_DIR = MECH_ROOT / "cad"
 REP_DIR = MECH_ROOT / "reports"
-SNAP_PATH = MECH_ROOT / "baseline_snapshot" / "pcb_layout_snapshot_r6r2.json"
+SNAP_PATH = MECH_ROOT / "baseline_snapshot" / "pcb_layout_snapshot_r6r3_master_284696a2.json"
 CAT_PATH = MECH_ROOT / "baseline_snapshot" / "component_package_catalog.json"
 VOL_CACHE_PATH = REP_DIR / "ME02_CAD_VOLUME_GEOMETRY_CACHE.json"
 TRADE_STUDY_PATH = REP_DIR / "ME02_PHASE_A_CAVITY_RELIEF_TRADE_STUDY.json"
@@ -72,45 +72,53 @@ def run_interference_and_kinematics():
     def get(name):
         return objs[name]
 
-    # Collect PCB component groups
-    pcb1_me02 = [n for n in objs if n.startswith("PCB1_") and "6L_0p8mm" not in n and "ORIG_CONFLICT" not in n]
-    pcb2_me02 = [n for n in objs if n.startswith("PCB2_") and "6L_0p8mm" not in n]
-    pcb3_me02 = [n for n in objs if n.startswith("PCB3_") and "6L_0p8mm" not in n]
+    # Collect PCB component groups (exclude zero-height NPTH markers & unmodified conflict reference clones)
+    pcb1_me02 = [n for n in objs if n.startswith("PCB1_") and "6L_0p8mm" not in n and "ORIG_CONFLICT" not in n and "NPTH_MARKER" not in n]
+    pcb2_me02 = [n for n in objs if n.startswith("PCB2_") and "6L_0p8mm" not in n and "ORIG_CONFLICT" not in n and "NPTH_MARKER" not in n]
+    pcb3_me02 = [n for n in objs if n.startswith("PCB3_") and "6L_0p8mm" not in n and "ORIG_CONFLICT" not in n and "NPTH_MARKER" not in n]
 
     # ------------------------------------------------------------------
-    # 1. Explicit R6-R2 Unmodified Snapshot Audit (J_TAIL_1 vs SPK_R_0712)
+    # 1. Explicit MASTER 284696a2 Unmodified Snapshot Audit vs Historical R6-R2
     # ------------------------------------------------------------------
-    r6r2_jtail_vs_spkr = common_vol(get("PCB1_J_TAIL_1_R6R2_ORIG_CONFLICT"), get("SPK_R_0712_SLIM_INTERIM"))
-    r6r2_jtail_vs_mk1_dist = min_dist(get("PCB1_J_TAIL_1_R6R2_ORIG_CONFLICT"), get("PCB1_MK1"))
+    jtail_name = "PCB1_J_TAIL_1_R6R2_ORIG_CONFLICT" if "PCB1_J_TAIL_1_R6R2_ORIG_CONFLICT" in objs else "PCB1_J_TAIL_1"
+    r6r2_jtail_vs_spkr = common_vol(get(jtail_name), get("SPK_R_0712_SLIM_INTERIM"))
+    r6r2_jtail_vs_mk1_dist = min_dist(get(jtail_name), get("PCB1_MK1"))
+    qrev_vs_tailfpc = common_vol(get("PCB1_Q_REV_RR_ORIG_CONFLICT"), get("TAIL_FPC_10P_R")) if "PCB1_Q_REV_RR_ORIG_CONFLICT" in objs else 0.0
+    c2_vs_tailfpc = common_vol(get("PCB1_C2_ORIG_CONFLICT"), get("TAIL_FPC_10P_R")) if "PCB1_C2_ORIG_CONFLICT" in objs else 0.0
+    c3_vs_tailfpc = common_vol(get("PCB1_C3_ORIG_CONFLICT"), get("TAIL_FPC_10P_R")) if "PCB1_C3_ORIG_CONFLICT" in objs else 0.0
+    jusb_vs_shell = common_vol(get("PCB3_J_USB"), get("A0_Temple_R_Outer_Body"))
+    jusb_dist_shell = min_dist(get("PCB3_J_USB"), get("A0_Temple_R_Outer_Body"))
 
     trade_study = json.loads(TRADE_STUDY_PATH.read_text(encoding="utf-8")) if TRADE_STUDY_PATH.exists() else {}
 
     r6r2_audit_findings = [
         {
-            "finding_id": "ME02-PCB-01",
-            "severity": "HARD_INTERFERENCE_IN_R6R2_SNAPSHOT",
-            "pair": ["PCB1_J_TAIL_1 (R6-R2 B.Cu x=36.2, y=3.9, mated 1.50mm)", "SPK_R_0712_SLIM (Symmetric Inboard)"],
+            "finding_id": "ME02-R1-01",
+            "severity": "CLOSED_IN_284696a2",
+            "pair": ["PCB1_J_TAIL_1 (284696a2 B.Cu 29.50, 3.90, mated 1.50mm)", "SPK_R_0712_SLIM + MK1"],
             "intersection_vol_mm3": round(r6r2_jtail_vs_spkr, 4),
-            "status": "FAIL" if r6r2_jtail_vs_spkr > VOL_THRESH else "PASS",
-            "phase_a_mech_first_relief": "Option M2 (forward speaker cavity Y=-50.6..-38.6 + rearward horn) eliminates collision to 0.0000 mm^3 with zero PCB edits, but leaves MK1 gasket blocked & Q3/Q4 WC=-0.15mm.",
-            "root_cause": "R6-R2 traceability sheet used unmated 0.90mm height for J_TAIL_1 (ignoring mated 1.50mm DF40C-10DP/10DS stack) and omitted MK1 (0.98mm) opposite it; real stack = 0.80+0.98+1.50+2.00 = 5.28mm > 5.15mm inner X.",
-            "action_owner": "Window 00 via PRE_SNAP1_PCB_ECO_REQUEST_FOR_00.json (Primary: ECO-ME-01A move J_TAIL_1 to B.Cu 29.50, 3.90; Fallback: ECO-ME-01B y=5.30 + M2 cavity).",
+            "min_3d_distance_to_mk1_mm": round(r6r2_jtail_vs_mk1_dist, 4),
+            "status": "PASS" if r6r2_jtail_vs_spkr <= VOL_THRESH else "FAIL",
+            "action_owner": "CLOSED by Window 00 284696a2 ECO-06.",
         },
         {
-            "finding_id": "ME02-PCB-02",
-            "severity": "ACOUSTIC_PORT_OBSTRUCTION_IN_R6R2_SNAPSHOT",
-            "pair": ["PCB1_J_TAIL_1 (B.Cu y=2.01..5.79mm)", "PCB1_MK1 (ICS-43434 bottom-port acoustic gasket y=1.00..3.20mm)"],
-            "min_3d_distance_mm": round(r6r2_jtail_vs_mk1_dist, 4),
-            "gasket_2d_overlap_vol_mm3": 1.0492,
-            "status": "FAIL",
-            "action_owner": "Window 00 (intra-PCB overlap cannot be solved by shell; resolved by ECO-ME-01A [+2.25mm] or ECO-ME-01B [+0.21mm]).",
+            "finding_id": "ME02-R1-02",
+            "severity": "OPEN_Z3_TAIL_FPC_COLLISION_IN_284696a2",
+            "pair": ["Unmodified 284696a2 PCB1_Z3 B.Cu (Q_REV_RR, C2, C3)", "TAIL_FPC_10P_R + SPK_R_0712"],
+            "q_rev_rr_vs_tailfpc_vol_mm3": round(qrev_vs_tailfpc, 4),
+            "c2_vs_tailfpc_vol_mm3": round(c2_vs_tailfpc, 4),
+            "c3_vs_tailfpc_vol_mm3": round(c3_vs_tailfpc, 4),
+            "status": "FAIL" if max(qrev_vs_tailfpc, c2_vs_tailfpc, c3_vs_tailfpc) > VOL_THRESH else "PASS",
+            "action_owner": "Window 00 before SNAP-1: flip C2/C3 to F.Cu (37.60,5.45) & (31.60,4.55); move Q_REV_RR (DMP2240UW-7 1.10mm) to PCB1_Z2 B.Cu or swap to -20V DFN <=0.60mm.",
         },
         {
-            "finding_id": "ME02-PCB-03",
-            "severity": "MISSING_MIDMOUNT_USBC_CUTOUT_IN_R6R2_PCB3",
-            "pair": ["PCB3 Edge.Cuts (plain 17.0x7.4mm rectangle)", "GCT USB4110-GF-A mid-mount receptacle"],
-            "status": "FAIL",
-            "action_owner": "Window 00 via ECO-ME-02 (add 9.10x4.65mm bottom U-slot R=0.30mm + align J_USB y_pcb=5.30 before SNAP-1).",
+            "finding_id": "ME02-R1-03",
+            "severity": "PARTIAL_CLOSED_IN_284696a2_SHELL_WIDENED_BY_ME02",
+            "pair": ["PCB3 GCT USB4505-GF-A (real 3.16mm H, 1.00mm offset)", "Right Temple Bottom Aperture (widened 9.50x3.60mm @ X=67.82)"],
+            "j_usb_vs_outer_body_vol_mm3": round(jusb_vs_shell, 4),
+            "j_usb_min_clearance_to_shell_mm": round(jusb_dist_shell, 4),
+            "status": "PASS" if jusb_vs_shell <= VOL_THRESH else "FAIL",
+            "action_owner": "ME-02 widened shell aperture to 9.50x3.60mm (PASS). Window 00 to verify 9.24mm PCB3 cutout width & through-hole side retention stakes against GCT USB4505 drawing.",
         },
     ]
 
@@ -378,9 +386,9 @@ def run_interference_and_kinematics():
         })
 
     report = {
-        "schema_version": "ME02_INTERFERENCE_KINEMATICS_REPORT_v2.0",
+        "schema_version": "ME02_INTERFERENCE_KINEMATICS_REPORT_v2.2_IC01_R1",
         "freecad_version": ".".join(FreeCAD.Version()[:3]),
-        "baseline_anchor": "R5-R6-R2 MASTER (366076e) | WAIT_SNAP-1 & WAIT_FINAL",
+        "baseline_anchor": "Central 72420069 | MASTER 284696a2 (228 FPs) | WAIT_SNAP-1 & WAIT_FINAL",
         "governance": "CANDIDATE / NOT FROZEN / NOT FOR FAB / PHYSICAL_STRENGTH_LIFE_COMFORT_UNVERIFIED",
         "inherited_t03_nominal_checks": {
             "count": 247,
@@ -485,6 +493,14 @@ def run_tolerance_stackup():
             "Proves why M2/ECO-ME-01B fallback is tight (WC=-0.15mm FAIL / RSS=+0.061mm PASS) unless Q3/Q4 height drops <=0.85mm; confirms ECO-ME-01A superiority.",
         ),
         eval_chain(
+            "TOL-03C_284696a2_QREV_DMP2240_Z3",
+            "Unmodified 284696a2 Q_REV_RR (DMP2240UW-7 1.10mm max) in PCB1_Z3 B.Cu vs TAIL_FPC (0.70mm headroom) & SPK_R (1.05mm nom gap)",
+            1.05 - 1.10,
+            [("Shell_Cavity_X", 0.10), ("PCB1_Thick", 0.08), ("DMP2240_SOT323_Tol", 0.05), ("SPK_0712_Thick_RFQ05", 0.12), ("TAIL_FPC_Thick", 0.05)],
+            0.00,
+            "PROVES DMP2240UW-7 (1.10mm) HARD-FAILS in PCB1_Z3 (nom=-0.05mm, WC=-0.45mm vs SPK_R + collides TAIL_FPC); APPROVED ONLY in Z2 (limit 1.50mm) or PCB2 (limit 1.85mm).",
+        ),
+        eval_chain(
             "TOL-04_RIGHT_AXIAL_92p5",
             "Right Temple Axial Stack (4.0 Hinge + 42.0 PCB1 + 19.0 BAT_RB + 17.0 PCB3 + 5.5 QR = 87.5mm) vs 92.5mm",
             92.50 - 87.50,
@@ -533,12 +549,20 @@ def run_tolerance_stackup():
             "Maintains >=0.09mm WC contact compression on Pin 7 while preserving Last-Make/First-Break.",
         ),
         eval_chain(
-            "TOL-10_USBC_SHELL_ALIGN",
-            "PCB3 GCT USB4110-GF-A (8.94mm) in Shell Bottom Aperture (9.40mm) per side",
-            (9.40 - 8.94) / 2.0,
-            [("Shell_Aperture_Y", 0.08), ("PCB3_Datum_Notch_Y", 0.08), ("USB4110_SMT_Placement", 0.05)],
+            "TOL-10A_USB4505_Y_APERTURE",
+            "PCB3 GCT USB4505-GF-A Width (8.94mm) in Widened Shell Bottom Aperture (9.50mm) per side",
+            (9.50 - 8.94) / 2.0,
+            [("Shell_Aperture_Y", 0.08), ("PCB3_Datum_Notch_Y", 0.08), ("USB4505_SMT_Placement", 0.05)],
             0.00,
-            "Positive clearance per side (WC=+0.02mm, RSS=+0.11mm); aligned exactly to J_USB Y=-90.35mm under ECO-ME-02/04.",
+            "Positive clearance per side (WC=+0.07mm, RSS=+0.157mm); aligned to J_USB Y=-90.35mm & DN_PCB3_1 x=3.80mm.",
+        ),
+        eval_chain(
+            "TOL-10B_USB4505_3p16_X_APERTURE",
+            "PCB3 GCT USB4505-GF-A Outer Shell Height (3.16mm, 1.00mm offset) in Widened Shell Aperture X (3.60mm @ X=67.82) per side",
+            (3.60 - 3.16) / 2.0,
+            [("Shell_Aperture_X", 0.08), ("PCB3_X_Seating_And_Thick", 0.05), ("USB4505_Shell_Height_Tol", 0.05)],
+            0.00,
+            "IC01-R1 CRITICAL FIX: Widening X aperture from 3.20mm -> 3.60mm restores WC=+0.04mm/side PASS (old 3.20mm interfered by 0.16mm with real 3.16mm USB4505!).",
         ),
         eval_chain(
             "TOL-11_MIN_WALL_DFM",
@@ -558,15 +582,16 @@ def run_tolerance_stackup():
         ),
     ]
 
-    ref_exclusions = {"TOL-01A_BASELINE_MJF", "TOL-03B_ME02_M2_MECH_ONLY_CAVITY"}
+    ref_exclusions = {"TOL-01A_BASELINE_MJF", "TOL-03B_ME02_M2_MECH_ONLY_CAVITY", "TOL-03C_284696a2_QREV_DMP2240_Z3"}
     primary_chains = [c for c in chains if c["chain_id"] not in ref_exclusions]
     summary = {
-        "schema_version": "ME02_TOLERANCE_STACKUP_REPORT_v2.0",
+        "schema_version": "ME02_TOLERANCE_STACKUP_REPORT_v2.2_IC01_R1",
         "total_chains_evaluated": len(chains),
         "me02_primary_eco_chains_wc_pass": sum(1 for c in primary_chains if c["wc_verdict"] == "PASS"),
         "me02_primary_eco_chains_total": len(primary_chains),
         "historical_mjf_failure_proven": chains[0]["wc_verdict"] == "FAIL",
         "mech_only_m2_wc_tightness_proven": next(c for c in chains if c["chain_id"] == "TOL-03B_ME02_M2_MECH_ONLY_CAVITY")["wc_verdict"] == "FAIL",
+        "dmp2240_z3_failure_proven": next(c for c in chains if c["chain_id"] == "TOL-03C_284696a2_QREV_DMP2240_Z3")["wc_verdict"] == "FAIL",
         "chains": chains,
     }
     (REP_DIR / "ME02_TOLERANCE_STACKUP_REPORT.json").write_text(
@@ -654,15 +679,15 @@ def run_mass_and_cog(snap_file: Path):
     a1_proj_net_g = a0_net_g - a0_lenses_g - a0_fillers_g + a1_opt_placeholder_g
 
     report = {
-        "schema_version": "ME02_MASS_COG_BUDGET_REPORT_v2.0",
-        "governance": "CAD_AND_BOM_CALCULATED_NOT_PHYSICALLY_WEIGHED (G13/G16 OPEN; PHYSICAL WEIGHING NOT_RUN)",
+        "schema_version": "ME02_MASS_COG_BUDGET_REPORT_v2.2_IC01_R1",
+        "governance": "CAD_AND_BOM_CALCULATED_NOT_PHYSICALLY_WEIGHED (G13/G16 OPEN; PHYSICAL WEIGHING NOT_RUN; D09 <40g IS UNAPPROVED PROPOSAL ONLY)",
         "mfg_process_basis": "SCM-01 MECH-05 Hybrid (JLC Black SLA 1.15g/cm3 Front Frame + 3201PA-F SLS 1.01g/cm3 Temples)",
         "pack_config": "PACK-149 (LP400718 + GRP220550 + 2x GRP220535)",
         "mass_breakdown_g": {
             "freecad_brep_computed_structural_pcb_fpc_g": round(brep_mass_total, 3),
             "bom_datasheet_offboard_connectors_g": round(bom_datasheet_mass_total, 3),
             "bom_rfq_unweighed_modules_bat_spk_cam_qr_g": round(bom_rfq_est_mass_total, 3),
-            "pcb_190_components_catalog_g": round(elec_mass, 3),
+            "pcb_228_components_catalog_g": round(elec_mass, 3),
             "solder_adhesive_wires_allowance_g": misc_mass,
             "by_subassembly_g": by_sub,
         },

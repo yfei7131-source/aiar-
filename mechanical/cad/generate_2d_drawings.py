@@ -234,12 +234,12 @@ def make_dwg_02():
             (65.60, -1.60, 0.15, 3.20, "#F97316", "#C2410C", "10P FPC"),
             (70.15, -3.60, 0.35, 7.20, "#FED7AA", "#EA580C", "Foam"),
         ]),
-        ("D-D: PCB3 + USB-C Down", "ECO-ME-02: GCT USB4110-GF-A X=68.0\nPCB U-Slot 9.1x4.65 (y_usb=5.30)\nShell Aperture 9.4x3.2 @ Y=-90.35", [
+        ("D-D: PCB3 + USB4505 Down", "IC01-R1: GCT USB4505-GF-A (3.16mm H!)\n1.00mm offset -> X=[66.24..69.40]\nWidened Aperture 9.5x3.6 @ X=67.82", [
             (64.50, -5.0, 7.0, 10.0, "#CBD5E1", "#0F172A", ""),
             (65.40, -4.05, 5.15, 8.10, "#FFFFFF", "#475569", ""),
             (67.60, -3.70, 0.80, 7.40, "#22C55E", "#14532D", "PCB3"),
-            (66.72, -4.90, 2.56, 6.50, "#94A3B8", "#0F172A", "USB4110\n2.56x6.50"),
-            (66.40, -5.05, 3.20, 1.05, "#DBEAFE", "#1D4ED8", "Exit"),
+            (66.24, -4.90, 3.16, 6.50, "#94A3B8", "#0F172A", "USB4505\n3.16x6.50"),
+            (66.02, -5.05, 3.60, 1.05, "#DBEAFE", "#1D4ED8", "3.60 Exit"),
         ]),
         ("E-E: Left BAT_L + SPK_L / Mini", "Left: GRP220550 (2.62) + SPK_L (2.00)\n+ L_QR_FPC (0.15) inside 5.15mm X_in\nWC=+0.03mm (+0.19 RSS)", [
             (-71.50, -5.0, 7.0, 10.0, "#CBD5E1", "#0F172A", ""),
@@ -455,14 +455,14 @@ def make_dwg_05():
     ax.add_patch(patches.Rectangle((-61.0, -14), 12.0, 8, fc="#60A5FA", ec="#1D4ED8", lw=1.2))
     ax.axvline(-55.0, color="#1D4ED8", ls="--", lw=0.9)
     ax.text(-55.0, 18.0, "SPK L/R SYMMETRIC\nY=-55.0mm (ECO-ME-01A Optimal Bay)", ha="center", fontsize=7.8, color="#1D4ED8", fontweight="bold")
-    # Microphones: MK1 at Y=-52.9, MK2 current R6R2 at Y=-23.2 vs ECO-ME-03 recommended Y=-41.5
-    ax.plot(-52.9, 10, "go", ms=8, label="MK1 (PCB1 R6-R2: Y=-52.9)")
-    ax.plot(-23.2, -10, "rs", ms=8, label="MK2 (PCB2 R6-R2: Y=-23.2 — 29.7mm offset!)")
-    ax.plot(-41.5, -10, "g^", ms=8, label="MK2 ECO-ME-03 Target (x_pcb2=24.5 -> Y=-41.5)")
-    ax.annotate("", xy=(-41.5, -10), xytext=(-23.2, -10), arrowprops=dict(arrowstyle="->", color="#15803D", lw=1.4))
+    # Microphones: MK1 port Y=-52.15, MK2 CLOSED in 284696a2 at x_pcb2=24.50 (port Y=-40.75 -> 11.4mm offset!)
+    ax.plot(-52.15, 10, "go", ms=8, label="MK1 Port (H_MK1: Y=-52.15, 0 gasket viols)")
+    ax.plot(-23.2, -10, "rs", ms=7, alpha=0.45, label="MK2 Legacy R6-R2 (Y=-23.2, 29.7mm offset)")
+    ax.plot(-40.75, -10, "g^", ms=9, label="MK2 284696a2 CLOSED (H_MK2: Y=-40.75, 11.4mm offset!)")
+    ax.annotate("", xy=(-40.75, -10), xytext=(-23.2, -10), arrowprops=dict(arrowstyle="->", color="#15803D", lw=1.4))
     # USB-C on Right
-    ax.add_patch(patches.Rectangle((-95.05, 4.0), 9.4, 3.0, fc="#F59E0B", ec="#92400E", lw=1.2))
-    ax.text(-90.35, 1.5, "USB-C Down Y=-90.35\n(10.2mm ahead of ear)", ha="center", va="top", fontsize=7.0, color="#92400E", fontweight="bold")
+    ax.add_patch(patches.Rectangle((-95.10, 4.0), 9.5, 3.0, fc="#F59E0B", ec="#92400E", lw=1.2))
+    ax.text(-90.35, 1.5, "GCT USB4505 (3.16mm)\n9.5x3.6 Aperture Y=-90.35", ha="center", va="top", fontsize=7.0, color="#92400E", fontweight="bold")
     ax.legend(loc="lower left", fontsize=7.5)
     ax.set_xlim(-118, -5)
     ax.set_ylim(-25, 25)

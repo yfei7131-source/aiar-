@@ -28,7 +28,7 @@ import Part
 from FreeCAD import Rotation, Vector
 
 MECH_ROOT = Path(__file__).resolve().parent.parent
-SNAP_PATH = MECH_ROOT / "baseline_snapshot" / "pcb_layout_snapshot_r6r2.json"
+SNAP_PATH = MECH_ROOT / "baseline_snapshot" / "pcb_layout_snapshot_r6r3_master_284696a2.json"
 CAT_PATH = MECH_ROOT / "baseline_snapshot" / "component_package_catalog.json"
 CAD_DIR = MECH_ROOT / "cad"
 SUB_DIR = CAD_DIR / "subassemblies"
@@ -176,21 +176,35 @@ def build_component_local_shape(pkg: dict) -> Part.Shape:
     style = pkg.get("style", "qfn")
 
     if style == "usbc_midmount":
-        # GCT USB4110-GF-A mid-mount USB-C receptacle (oriented with mouth pointing along +Y_pcb -> -Z_world!)
-        # Local frame: X=8.94mm wide, Y=6.50mm deep (+Y = downward mating exit), Z=2.56mm thick centered on Z=0
-        shell_outer = Part.makeBox(bx, by, hz, Vector(-bx / 2, -by / 2, -hz / 2))
+        # Real Mid-Mount USB-C receptacle (GCT USB4505-GF-A: 8.94x6.50x3.16mm, 1.00mm offset above 0.80mm F.Cu -> z_top=+1.40, z_bot=-1.76;
+        # or legacy symmetric USB4110_MID 2.56mm centered on Z=0). Mouth points along +Y_pcb -> -Z_world!
+        if "offset_above_fcu_mm" in pkg:
+            z_top = (P["pcb_t"] / 2.0) + float(pkg["offset_above_fcu_mm"])
+            z_bot = z_top - hz
+            z_ctr = (z_top + z_bot) / 2.0
+        else:
+            z_ctr = 0.0
+            z_bot = -hz / 2.0
+        shell_outer = Part.makeBox(bx, by, hz, Vector(-bx / 2, -by / 2, z_bot))
         long_y = [e for e in shell_outer.Edges if abs(e.Length - by) < 0.05]
         shell_outer = safe_fillet(shell_outer, 0.75, long_y)
         # Inner cavity opening from +Y face
         cav_w, cav_h, cav_d = bx - 0.68, hz - 0.68, by - 0.80
-        cav = Part.makeBox(cav_w, cav_d, cav_h, Vector(-cav_w / 2, -by / 2 + 0.80, -cav_h / 2))
+        cav = Part.makeBox(cav_w, cav_d, cav_h, Vector(-cav_w / 2, -by / 2 + 0.80, z_ctr - cav_h / 2))
         shell = shell_outer.cut(cav)
         # Central USB-C tongue
-        tongue = Part.makeBox(6.69, 4.45, 0.70, Vector(-6.69 / 2, -by / 2 + 1.0, -0.35))
-        # Mid-mount mounting ears on +/-X sides
-        ear_l = Part.makeBox(0.55, 2.2, 0.40, Vector(-bx / 2 - 0.55, -1.8, -0.20))
-        ear_r = Part.makeBox(0.55, 2.2, 0.40, Vector(bx / 2, -1.8, -0.20))
+        tongue = Part.makeBox(6.69, 4.45, 0.70, Vector(-6.69 / 2, -by / 2 + 1.0, z_ctr - 0.35))
+        # Mid-mount mounting ears on +/-X sides seated on PCB F.Cu plane (z=+0.40)
+        ear_z = P["pcb_t"] / 2.0 if "offset_above_fcu_mm" in pkg else -0.20
+        ear_l = Part.makeBox(0.55, 2.2, 0.40, Vector(-bx / 2 - 0.55, -1.8, ear_z))
+        ear_r = Part.makeBox(0.55, 2.2, 0.40, Vector(bx / 2, -1.8, ear_z))
         return shell.fuse(tongue).fuse(ear_l).fuse(ear_r)
+
+    if style == "npth_hole":
+        # Non-plated acoustic through-hole visual datum marker (zero height, excluded from solid collision)
+        ring_out = Part.makeCylinder(bx / 2.0, 0.02, Vector(0, 0, 0))
+        ring_in = Part.makeCylinder(max(0.10, bx / 2.0 - 0.08), 0.04, Vector(0, 0, -0.01))
+        return ring_out.cut(ring_in)
 
     if style == "zif_conn":
         # Hirose FH35C-25S-0.3SHW(50) ZIF connector with back-flip actuator bar
@@ -229,11 +243,17 @@ def build_component_local_shape(pkg: dict) -> Part.Shape:
         return body.fuse(leads)
 
     if style in ("chip_res", "chip_cap", "inductor"):
-        # Molded passive with end terminations
-        t_end = max(0.10, bx * 0.18)
-        mid = Part.makeBox(max(0.10, bx - 2 * t_end), by, hz * 0.96, Vector(-(bx - 2 * t_end) / 2, -by / 2, 0.0))
-        e1 = Part.makeBox(t_end, by, hz, Vector(-bx / 2, -by / 2, 0.0))
-        e2 = Part.makeBox(t_end, by, hz, Vector(bx / 2 - t_end, -by / 2, 0.0))
+        # Molded passive with end terminations along longer body axis (matches exact KiCad local pad orientation)
+        if by > bx:
+            t_end = max(0.08, by * 0.18)
+            mid = Part.makeBox(bx, max(0.10, by - 2 * t_end), hz * 0.96, Vector(-bx / 2, -(by - 2 * t_end) / 2, 0.0))
+            e1 = Part.makeBox(bx, t_end, hz, Vector(-bx / 2, -by / 2, 0.0))
+            e2 = Part.makeBox(bx, t_end, hz, Vector(-bx / 2, by / 2 - t_end, 0.0))
+        else:
+            t_end = max(0.08, bx * 0.18)
+            mid = Part.makeBox(max(0.10, bx - 2 * t_end), by, hz * 0.96, Vector(-(bx - 2 * t_end) / 2, -by / 2, 0.0))
+            e1 = Part.makeBox(t_end, by, hz, Vector(-bx / 2, -by / 2, 0.0))
+            e2 = Part.makeBox(t_end, by, hz, Vector(bx / 2 - t_end, -by / 2, 0.0))
         return mid.fuse(e1).fuse(e2)
 
     if style == "bga":
@@ -598,14 +618,14 @@ def build_split_temple_shell(side: str):
     spk_vent = Part.makeBox(1.20, 4.0, 1.5, Vector(vent_x, -57.0, 3.9))
     hollow = hollow.cut(spk_nozzle).cut(spk_vent)
 
-    # Bottom-port MEMS mic acoustic vent hole (Ø1.0mm on bottom wall)
-    mic_y = -52.90 if side == "R" else -23.20
+    # Bottom-port MEMS mic acoustic vent hole (Ø1.10mm on bottom wall, coaxial with H_MK1_ACOUSTIC Y=-52.15 & H_MK2_ACOUSTIC Y=-40.75!)
+    mic_y = -52.15 if side == "R" else -40.75
     mic_port = Part.makeCylinder(0.55, 2.0, Vector(xc, mic_y, -5.2), Vector(0, 0, 1))
     hollow = hollow.cut(mic_port)
 
-    # Right temple ONLY: Downward USB-C aperture centered EXACTLY on PCB3 J_USB (Y=-90.35, X=68.00)
+    # Right temple ONLY: Downward USB-C aperture widened to 3.60 x 9.50 mm centered on real 3.16mm GCT USB4505-GF-A (X=67.82, Y=-90.35)!
     if side == "R":
-        usbc_cut = Part.makeBox(3.20, 9.40, 2.50, Vector(68.00 - 1.60, -90.35 - 4.70, -5.50))
+        usbc_cut = Part.makeBox(3.60, 9.50, 2.50, Vector(67.82 - 1.80, -90.35 - 4.75, -5.50))
         hollow = hollow.cut(usbc_cut)
 
     # Split clamshell cleanly into Outer Body and Inner Skin Cover at the inboard seam plane!
@@ -790,21 +810,21 @@ def build_offboard_temple_internals():
 
 
 def build_pcb_substrates():
-    """Build exact 6L 0.80mm PCB1, PCB2, PCB3 substrates (incl. PCB3 USB-C mid-mount U-slot & zero-conflict IC01 datum notches!)."""
-    # PCB1: 42.0 x 7.80 x 0.80mm at X=[68.55, 69.35], Y=[-59.00, -17.00], Z=[-3.90, +3.90]; DN_PCB1_1 @ x_pcb=25.50 (Y=-42.50)
+    """Build exact 6L 0.80mm PCB1, PCB2, PCB3 substrates aligned 1:1 with MASTER 284696a2 datum notches (19.50/15.00/3.80) & PCB3 USB-C U-slot."""
+    # PCB1: 42.0 x 7.80 x 0.80mm at X=[68.55, 69.35], Y=[-59.00, -17.00], Z=[-3.90, +3.90]; DN_PCB1_1 @ x_pcb=19.50 (Y=-37.10..-35.90)
     pcb1 = Part.makeBox(0.80, 42.00, 7.80, Vector(68.55, -59.00, -3.90))
-    pcb1 = pcb1.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(68.35, -43.10, 3.45)))
+    pcb1 = pcb1.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(68.35, -37.10, 3.45)))
 
-    # PCB2: 30.0 x 7.40 x 0.80mm at X=[-69.20, -68.40], Y=[-47.00, -17.00], Z=[-3.70, +3.70]; DN_PCB2_1 @ x_pcb=12.00 (Y=-29.00)
+    # PCB2: 30.0 x 7.40 x 0.80mm at X=[-69.20, -68.40], Y=[-47.00, -17.00], Z=[-3.70, +3.70]; DN_PCB2_1 @ x_pcb=15.00 (Y=-32.60..-31.40)
     pcb2 = Part.makeBox(0.80, 30.00, 7.40, Vector(-69.20, -47.00, -3.70))
-    pcb2 = pcb2.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(-69.40, -29.60, 3.25)))
+    pcb2 = pcb2.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(-69.40, -32.60, 3.25)))
 
-    # PCB3: 17.0 x 7.40 x 0.80mm at X=[67.60, 68.40], Y=[-98.00, -81.00], Z=[-3.70, +3.70]; DN_PCB3_1 @ x_pcb=3.50 (Y=-84.50)
+    # PCB3: 17.0 x 7.40 x 0.80mm at X=[67.60, 68.40], Y=[-98.00, -81.00], Z=[-3.70, +3.70]; DN_PCB3_1 @ x_pcb=3.80 (Y=-85.40..-84.20)
     pcb3 = Part.makeBox(0.80, 17.00, 7.40, Vector(67.60, -98.00, -3.70))
-    # Mandatory GCT USB4110-GF-A mid-mount U-slot (x_pcb=[4.80, 13.90] -> Y=[-94.90, -85.80], bottom depth 4.65mm)
+    # Mid-mount USB-C U-slot (284696a2 cut: 9.10x4.65mm x_pcb=[4.80, 13.90]; GCT USB4505 rec 9.24x4.65mm tracked in ME_INTERFACE_v2.2)
     usbc_slot = Part.makeBox(1.2, 9.10, 4.65, Vector(67.40, -94.90, -3.70))
     pcb3 = pcb3.cut(usbc_slot)
-    pcb3 = pcb3.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(67.40, -85.10, 3.25)))
+    pcb3 = pcb3.cut(Part.makeBox(1.2, 1.20, 0.45, Vector(67.40, -85.40, 3.25)))
 
     return {
         "PCB1_Right_Main_6L_0p8mm": pcb1,
@@ -873,10 +893,17 @@ def main():
         Part.export([tmp_obj], str(LIB_DIR / stp_name))
         doc.removeObject(tmp_obj.Name)
 
-    # 3. Place ALL 190 real PCB footprints from R6-R2 MASTER snapshot (prefix-agnostic)!
+    # 3. Place ALL real PCB footprints from active snapshot (228 FPs on 284696a2, prefix-agnostic)!
     pcb_comp_shapes = {"PCB1": [], "PCB2": [], "PCB3": []}
     manifest_rows = []
-    snap_tag = snap.get("baseline_tag", "R6-R2")
+    snap_tag = snap.get("baseline_tag", "R6-R3-IC01-284696a2")
+
+    # Clean ME-02 IC01-R1 target coordinates for the 3 Z3-displaced parts in 284696a2 (keeping unmodified audit clones too!)
+    z3_target_overrides = {
+        ("PCB1", "C2"): (37.60, 5.45, 0.0, "F.Cu"),
+        ("PCB1", "C3"): (31.60, 4.55, 90.0, "F.Cu"),
+        ("PCB1", "Q_REV_RR"): (27.50, 3.90, 0.0, "B.Cu"),  # Representative Z2 B.Cu target (clear of SPK_R & TAIL_FPC)
+    }
 
     for bid in ("PCB1", "PCB2", "PCB3"):
         board_data = snap["boards"][bid]
@@ -885,14 +912,18 @@ def main():
             pkg = resolve_pkg(pkg_map, fpid)
             local_shp = build_component_local_shape(pkg)
             is_mid = pkg.get("style") == "usbc_midmount"
-            # For J_USB mid-mount downward exit on PCB3 (ECO-ME-02 target y_pcb=5.30 so mouth sits flush at Z=-4.90)
+            # For J_USB mid-mount downward exit on PCB3 (284696a2 already sets y_pcb=5.30!)
             y_use = 5.30 if (bid == "PCB3" and fp["ref"] == "J_USB") else fp["y_mm"]
             w_shp = map_pcb_local_to_world(local_shp, bid, fp["x_mm"], y_use, fp["rot_deg"], fp["layer"], is_midmount=is_mid)
             note = f"EXACT_{snap_tag}_SNAPSHOT"
-            if bid == "PCB1" and fp["ref"] == "J_TAIL_1":
+            if bid == "PCB1" and fp["ref"] == "J_TAIL_1" and fp["x_mm"] > 32.0:
                 note = "R6R2_UNMODIFIED_CONFLICT_5p960mm3; ECO-ME-01A_TARGET_BCU_29p50_3p90"
+            elif bid == "PCB1" and fp["ref"] == "J_TAIL_1":
+                note = "ECO-ME-01A_CLOSED_IN_284696a2 (B.Cu 29.50, 3.90; 0.000mm3 vs SPK_R & MK1)"
+            elif (bid, fp["ref"]) in z3_target_overrides and fp["layer"] == "B.Cu" and fp["x_mm"] > 32.0:
+                note = "IC01-R1_OPEN_Z3_CONFLICT_IN_284696a2 (collides TAIL_FPC_10P_R; ME02 target slot provided)"
             elif bid == "PCB3" and fp["ref"] == "J_USB":
-                note = "ECO-ME-02_MIDMOUNT_SLOT_REQUIRED_AT_SNAP1 (y_pcb=5.30 flush exit)"
+                note = "ECO-ME-02_USLOT_CUT_IN_284696a2 (GCT USB4505-GF-A 3.16mm height; shell aperture widened 9.50x3.60mm)"
             pcb_comp_shapes[bid].append((fp["ref"], w_shp, pkg, fp, note))
             bb = w_shp.BoundBox
             manifest_rows.append(
@@ -944,16 +975,24 @@ def main():
     for bid, target_dict in (("PCB1", sa02_shapes), ("PCB3", sa02_shapes), ("PCB2", sa03_shapes)):
         p0201_list = []
         for ref, w_shp, pkg, fp, note in pcb_comp_shapes[bid]:
+            if pkg.get("style") == "npth_hole":
+                target_dict[f"{bid}_{ref}_NPTH_MARKER"] = w_shp
+                continue
             if "0201" in fp["footprint"]:
                 p0201_list.append(w_shp)
             else:
                 safe_name = f"{bid}_{ref}".replace("-", "_")
-                # Keep BOTH exact R6-R2 unmodified J_TAIL_1 (for automated conflict verification) AND ECO-ME-01A target!
-                if bid == "PCB1" and ref == "J_TAIL_1":
+                if bid == "PCB1" and ref == "J_TAIL_1" and fp["x_mm"] > 32.0:
                     target_dict[f"{safe_name}_R6R2_ORIG_CONFLICT"] = w_shp
                     loc = build_component_local_shape(pkg)
                     reloc = map_pcb_local_to_world(loc, "PCB1", 29.50, 3.90, 0.0, "B.Cu", is_midmount=False)
                     target_dict[f"{safe_name}_ECO_ME01A_TARGET"] = reloc
+                elif (bid, ref) in z3_target_overrides and fp["layer"] == "B.Cu" and fp["x_mm"] > 32.0:
+                    target_dict[f"{safe_name}_ORIG_CONFLICT"] = w_shp
+                    tx, ty, trot, tlay = z3_target_overrides[(bid, ref)]
+                    loc = build_component_local_shape(pkg)
+                    reloc = map_pcb_local_to_world(loc, bid, tx, ty, trot, tlay, is_midmount=False)
+                    target_dict[f"{safe_name}_ME02_IC01R1_TARGET"] = reloc
                 else:
                     target_dict[safe_name] = w_shp
         if p0201_list:
