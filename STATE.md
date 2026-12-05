@@ -146,3 +146,10 @@ CR01-R5-R4-LOCAL哈希由本次结果ZIP计算；CR01-R5-R4哈希沿用已校验
 - AR40%、A0 75%、2/11=18.2%、82/100及38门禁6/29/1/1/1不变。142 A0含裕42.797g；自装2872.23元仅估算，未实测/真实RFQ。既有产品决策和工艺边界继承。
 - 本轮仅管理文本同步，上一窗口ZIP CRC/哈希计数继承；当前原始ZIP不可读取，未上传二进制、未复算SHA256、未原生复跑。详见 research/INT-02/CR01-R5-R6-R3/IC01-R1-C/CENTRAL_REVIEW.md、AGENT_INDEX.json、ARCHIVE_INDEX.json。
 - 下一步01/02/04/05四窗口增量签认，00/03/06暂停，见 research/INT-02/CR01-R5-R6-R3/IC01-R1-C/VERIFY_TASK_PLAN.md；本地执行尚未确认。禁止正式布线、合并PR、冻结、采购、投板及INT-03放行。
+
+
+## 2026-12-06 IC01-R1-C-VERIFY 中央验收（最新）
+- 四窗口4/4已交付并同步候选分支，14 PR OPEN。中央REWORK；SNAP-1 BLOCKED、FINAL未生成、NOT FROZEN / NOT FOR FAB。详见 research/INT-02/CR01-R5-R6-R3/IC01-R1-C-VERIFY/CENTRAL_REVIEW.md / AGENT_INDEX.json。
+- QA发现4类BLOCKER真实引脚、BQ27427采样旁路、DRU规则弱化、EDA隔离未授权写入、可信根未部署；M09仍FAIL，T02未关闭，D08-B具体阈值未批准。FW核心Xtensa交叉编译交付、完整ESP-IDF/实板阻断，纯软件0.5ms不能保证。ME细粒度模型验证发现新干涉，142 A0净39.599g/含裕42.767g、A1占位47.885g；SCM 142普通通孔自装2958.20元仅条件估算，RFQ0/5。D09持续。
+- 本轮GPT实际CRC4/4、主清单356/356、SHA256SUMS360/360，主机FW16/16、QA交付一致性3/3、SCM24/24；关键远端Blob12/13原字节一致，1项FW CRLF归一化后匹配。未原生复跑KiCad/ngspice/FreeCAD/目标编译；二进制ZIP未上传，已登记真实哈希。
+- 维持AR40%、A0 75%、2/11=18.2%、最近正式82/100（非本轮新评分）及38门禁6/29/1/1/1。下一步建议00/06 IC01-R1-D定向闭环，尚未下发，详见 research/INT-02/CR01-R5-R6-R3/IC01-R1-C-VERIFY/NEXT_TASK_PLAN.md。禁止正式布线、合并PR、冻结、采购、投板及INT-03放行。
