@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "profile_version": "2026-12-04-scm02-ic01-r3-v2",
+    "profile_version": "2026-12-05-scm02-ic01-r1b-ab28e60c",
     "inherits_from": "sourcing/data/mfg_profiles.json (commit 0bb61a0365580cce815f883fd13f7c383b189379)",
     "currency": "CNY",
-    "policy": "R3/IC01 defaults to 6L Standard Through-Hole paid pricing (NO free POFV or 0-CNY coupon assumptions; historical 266.78 / 263.28 / Master 2,766.62 nominal headroom formally invalidated)."
+    "policy": "R3/IC01-R1-B defaults to 6L Standard Through-Hole paid pricing (NO free POFV or 0-CNY coupon assumptions; historical 266.78 / 263.28 / Master 2,766.62 nominal headroom formally invalidated; whole-board HDI prohibited for A0)."
   },
   "assembly_profiles_ic01": {
     "IC01_JLC_ECON_1SIDE_AUDITED": {
@@ -29,6 +29,30 @@
       "xray_fee_cny": 40.0,
       "override_total_cny": null,
       "yield_risk": "LOW-MEDIUM (Highest turnkey yield for 36 added parts; MCP6566T-E/LT & MMDT3946V-TP still require global/consigned sourcing since not on LCSC)"
+    },
+    "IC01R1B_JLC_1SIDE_0201_AUDITED": {
+      "label": "IC01-R1-B Audited JLC 1-Side F.Cu SMT (19 Prior + 4 New U5-05M F.Cu 0201 MPNs: 2.2k/10k/1M/1uF; 0201 forces Standard PCBA tier!) + 0.08mm B.Cu Stencil",
+      "engineering_fee_cny": 50.0,
+      "stencil_fee_cny": 55.0,
+      "extended_part_fee_per_mpn_cny": 20.0,
+      "assumed_extended_mpns": 23,
+      "solder_joints": 424,
+      "joint_fee_cny": 0.015,
+      "xray_fee_cny": 0.0,
+      "override_total_cny": null,
+      "yield_risk": "MEDIUM-HIGH (JLCPCB Economic PCBA excludes 0201 -> actual JLC turnkey forces Standard PCBA ~¥591; off-loading 4 new U5-05M 0201s to B.Cu/manual stencil saves ¥80)"
+    },
+    "IC01R1B_JLC_STD_2SIDE_FULL": {
+      "label": "IC01-R1-B JLC Standard Full 2-Side SMT (ab28e60c 263 FPs, 33 unique MPNs incl. U5-05M 0201s) + 2 Stencils + BGA X-Ray",
+      "engineering_fee_cny": 300.0,
+      "stencil_fee_cny": 120.0,
+      "extended_part_fee_per_mpn_cny": 10.0,
+      "assumed_extended_mpns": 33,
+      "solder_joints": 818,
+      "joint_fee_cny": 0.015,
+      "xray_fee_cny": 40.0,
+      "override_total_cny": null,
+      "yield_risk": "LOW-MEDIUM (Standard PCBA natively supports 0201; MCP6566/NTS4101/NST3946/USB4505 still require DigiKey global consignment)"
     }
   },
   "pcb_fpc_profiles_r3": {
@@ -69,6 +93,26 @@
       "dock_2l_pcb_cny": 15.0,
       "process_tier": "CONDITIONAL_6L_TH_PAID_POFV",
       "lead_time_days": "5-7",
+      "price_type": "ACTUAL_PUBLIC",
+      "valid_for_r3_baseline": true
+    },
+    "R3_MIN_POFV_PCB12_SPLIT4L": {
+      "label": "IC01-R1-B Minimum Conditional POFV Scope: PCB1+PCB2 6L 0.8mm ENIG Paid POFV (2-Design Panel ¥560) + PCB3 4L 0.8mm ENIG TH (¥60) = ¥620 (+¥60 vs TH split) + 5-Piece FPC (¥95)",
+      "pcb_rigid_cny": 620.0,
+      "fpc_flex_cny": 95.0,
+      "dock_2l_pcb_cny": 5.0,
+      "process_tier": "CONDITIONAL_MIN_POFV_PCB12_PLUS_4L_PCB3",
+      "lead_time_days": "5-7",
+      "price_type": "ACTUAL_PUBLIC",
+      "valid_for_r3_baseline": true
+    },
+    "R3_MASTER_AB28_NOMINAL": {
+      "label": "00_MASTER ab28e60c BOM Nominal PCB/FPC Line (U5-29 ¥560 paid 2x6L+1x4L + U5-30 ¥120 4-pc FPC + U5-35 ¥20 Dock 2L)",
+      "pcb_rigid_cny": 560.0,
+      "fpc_flex_cny": 120.0,
+      "dock_2l_pcb_cny": 20.0,
+      "process_tier": "MASTER_AB28_NOMINAL_INCOMPLETE_NON_PCB_ADDERS",
+      "lead_time_days": "4-6",
       "price_type": "ACTUAL_PUBLIC",
       "valid_for_r3_baseline": true
     },

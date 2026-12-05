@@ -1,0 +1,45 @@
+{
+  "schema_version": "ZYD_HALO_SCM_TEST_RETEST_IC01_R1B_v1.0",
+  "task_id": "IC01-R1-B-05-PART-C",
+  "audit_date": "2026-12-05",
+  "central_main_anchor": "463ca538407612e8be88fa1afe76e46fcd3cb837",
+  "prior_central_retest_finding": {
+    "source": "research/INT-02/CR01-R5-R6-R3/IC01-R1/INDEPENDENT_RETEST.json",
+    "command": "python -m unittest discover -s sourcing/tests -v",
+    "prior_result": "20 PASS / 1 FAIL / 1 ERROR (total 22)",
+    "failed_test": "test_01_r6r2_master_zip_and_bom_hashes: AssertionError: zpath.exists() false",
+    "errored_test": "test_07_r6r2_real_pcb_via_in_pad_audit_matches_matrix: FileNotFoundError",
+    "root_cause": "Central retest ran inside extracted ZYD_HALO_SCM-02_IC01-R1_Delivery_Package.zip which contained only sourcing/ and omitted research/INT-02/CR01-R5-R6-R2/ZYD_HALO_INT-02-CR01-R5-R6-R2_MASTER_Package.zip."
+  },
+  "restored_r6r2_input": {
+    "github_archived_path": "research/INT-02/CR01-R5-R6-R2/ZYD_HALO_INT-02-CR01-R5-R6-R2_MASTER_Package.zip",
+    "source_commit": "463ca538407612e8be88fa1afe76e46fcd3cb837",
+    "expected_bytes": 3358738,
+    "verified_bytes": 3358738,
+    "sha256_expected": "9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df",
+    "sha256_verified": "9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df",
+    "main_head_disk_triple_match": true,
+    "bundled_unmodified_in_delivery_zip": true
+  },
+  "zero_test_assertion_tampering_on_blocked_tests": true,
+  "phase1_unmodified_c3bc430a_retest": {
+    "commit_tested": "c3bc430a0e99db8c7c40cc0c83efb1c58f4ce949",
+    "blocked_2_tests_command": "python -m unittest sourcing.tests.test_scm02_r3_engine.TestSCM02R3Delivery.test_01_r6r2_master_zip_and_bom_hashes sourcing.tests.test_scm02_r3_engine.TestSCM02R3Delivery.test_07_r6r2_real_pcb_via_in_pad_audit_matches_matrix -v",
+    "blocked_2_tests_exit_code": 0,
+    "blocked_2_tests_result": "Ran 2 tests in 0.095s OK (test_01=ok, test_07=ok; 0 assertion modifications)",
+    "full_22_tests_command": "python -m unittest discover -s sourcing/tests -v",
+    "full_22_tests_exit_code": 0,
+    "full_22_tests_result": "Ran 22 tests in 0.406s OK (22 PASS / 0 FAIL / 0 ERROR)"
+  },
+  "phase2_ic01_r1b_incremental_regression": {
+    "command": "python sourcing/tools/run_scm02_verification.py && python -m unittest discover -s sourcing/tests -v",
+    "total_tests": 23,
+    "pass_count": 23,
+    "fail_count": 0,
+    "error_count": 0,
+    "test_01_status": "PASS (assertions 100% unmodified)",
+    "test_07_status": "PASS (assertions 100% unmodified; verified 267 vias / 91 drill-in-pad on R6-R2 ZIP)",
+    "new_test_12_status": "PASS (verifies ab28e60c 64-line BOM SHA256, 19 UNDER_REWORK locks, 525/267/0-HDI PCB matrix, PACK-142/149, SCM_SIGNOFF, SCM_TEST_RETEST)",
+    "standalone_unzipped_delivery_zip_retest": "VERIFIED_23_OF_23_PASS_IN_ISOLATED_TEMP_DIR (delivery ZIP includes exact unmodified archived R6-R2 ZIP at research/INT-02/CR01-R5-R6-R2/...)"
+  }
+}
