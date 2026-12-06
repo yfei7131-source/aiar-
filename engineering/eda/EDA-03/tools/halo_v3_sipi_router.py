@@ -52,7 +52,7 @@ import halo_patch_engine_v3 as hp3  # noqa: E402
 import halo_trust_core as htc  # noqa: E402
 import sipi_return_current_audit as sipi  # noqa: E402
 
-ROUTER_VERSION = "3.2.3"
+ROUTER_VERSION = "3.2.4"
 FASTROUTE_CANDIDATES = [
     Path("/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_eda02_candidates_src/fastroute-0.1.16/extracted/fastroute-0.1.16-linux-x64/fastroute"),
     Path(os.environ.get("FASTROUTE_BIN", "")) if os.environ.get("FASTROUTE_BIN") else Path("/nonexistent"),
@@ -379,9 +379,11 @@ def apply_authorized_whitelist_ripup(
     governed_output_pcb: Optional[Path] = None,
     platform_admission_path: Optional[Path] = None,
     formal_target_clearance_path: Optional[Path] = None,
+    isolated_test_qa_trust_root: Optional[Path] = None,
+    replay_checkpoint_path: Optional[Path] = None,
     stage_tx_ctx: Optional[Any] = None,
 ) -> Dict[str, Any]:
-    """Applies ONLY Ed25519-verified MASTER rip-ups bound to pinned trust root & live UUIDs (v3.2.3)."""
+    """Applies ONLY Ed25519-verified MASTER rip-ups bound to pinned trust root & live UUIDs (v3.2.4)."""
     b = pcbnew.LoadBoard(str(pcb_path))
     ref_pcb = governed_target_pcb or pcb_path
     live_m = hp3.build_target_manifest(ref_pcb, b, explicit_lib_root)
@@ -408,6 +410,8 @@ def apply_authorized_whitelist_ripup(
         output_pcb_path=governed_output_pcb,
         platform_admission_path=platform_admission_path,
         formal_target_clearance_path=formal_target_clearance_path,
+        isolated_test_qa_trust_root=isolated_test_qa_trust_root,
+        replay_checkpoint_path=replay_checkpoint_path,
     )
     if not ok:
         raise ValueError(f"External rip-up authorization rejected ({err_code}): {info}")
@@ -447,6 +451,8 @@ def run_halo_v3_sipi(
     isolated_test_trust_root: Optional[Path] = None,
     platform_admission_path: Optional[Path] = None,
     formal_target_clearance_path: Optional[Path] = None,
+    isolated_test_qa_trust_root: Optional[Path] = None,
+    replay_checkpoint_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     t0 = time.time()
     proc_rules = hp3.load_process_rules_from_manifest(process_manifest, process_tier)
@@ -454,7 +460,7 @@ def run_halo_v3_sipi(
     # V311-TRUST-01 + V320-PATH-01/02: Load pinned trust root & validate workdir/targets BEFORE staging!
     ok_wd, err_wd, det_wd = htc.validate_auxiliary_output_path(
         workdir / f"{board_key}_halo_v3_full_report.json",
-        input_paths=[input_pcb, output_pcb, target_manifest_path, whitelist_path, trusted_baseline_path, replay_ledger_path, platform_admission_path, formal_target_clearance_path],
+        input_paths=[input_pcb, output_pcb, target_manifest_path, whitelist_path, trusted_baseline_path, replay_ledger_path, replay_checkpoint_path, platform_admission_path, formal_target_clearance_path, isolated_test_qa_trust_root],
         isolated_test_mode=isolated_test_mode,
         purpose="sipi_router_workdir",
     )
@@ -533,6 +539,8 @@ def run_halo_v3_sipi(
         output_paths=[output_pcb],
         platform_admission_path=platform_admission_path,
         formal_target_clearance_path=formal_target_clearance_path,
+        isolated_test_qa_trust_root=isolated_test_qa_trust_root,
+        replay_checkpoint_path=replay_checkpoint_path,
     )
     if not ok_au:
         rec_rc = int(au_info.get("recommended_exit_code", htc.EXIT_FAIL)) if isinstance(au_info, dict) else htc.EXIT_FAIL
@@ -558,6 +566,8 @@ def run_halo_v3_sipi(
                 governed_target_pcb=input_pcb, governed_output_pcb=output_pcb,
                 platform_admission_path=platform_admission_path,
                 formal_target_clearance_path=formal_target_clearance_path,
+                isolated_test_qa_trust_root=isolated_test_qa_trust_root,
+                replay_checkpoint_path=replay_checkpoint_path,
                 stage_tx_ctx=stage_ctx,
             )
 
@@ -721,6 +731,8 @@ def run_halo_v3_sipi(
         base_operation="route_region",
         platform_admission_path=platform_admission_path,
         formal_target_clearance_path=formal_target_clearance_path,
+        isolated_test_qa_trust_root=isolated_test_qa_trust_root,
+        replay_checkpoint_path=replay_checkpoint_path,
     )
 
     # Run SI/PI + Return-Path + Blocker Audit
@@ -766,8 +778,10 @@ def main() -> int:
     ap.add_argument("--platform-admission", dest="platform_admission", type=Path, default=None)
     ap.add_argument("--formal-target-clearance", dest="formal_target_clearance", type=Path, default=None)
     ap.add_argument("--replay-ledger", dest="replay_ledger", type=Path, default=None)
+    ap.add_argument("--replay-checkpoint", dest="replay_checkpoint", type=Path, default=None)
     ap.add_argument("--isolated-test-mode", action="store_true")
     ap.add_argument("--isolated-test-trust-root", dest="isolated_test_trust_root", type=Path, default=None)
+    ap.add_argument("--isolated-test-qa-trust-root", dest="isolated_test_qa_trust_root", type=Path, default=None)
     ap.add_argument("--lib-root", type=Path, default=None)
     ap.add_argument("--mech-spec", type=Path, default=None, help="Optional 04_ME MECHANICAL_INTERFACE.json v2.0")
     ap.add_argument("--process-manifest", type=Path, default=None, help="Optional 05_SCM pcb_process_matrix_r3.json")
@@ -781,6 +795,7 @@ def main() -> int:
         replay_ledger_path=args.replay_ledger,
         isolated_test_mode=args.isolated_test_mode, isolated_test_trust_root=args.isolated_test_trust_root,
         platform_admission_path=args.platform_admission, formal_target_clearance_path=args.formal_target_clearance,
+        isolated_test_qa_trust_root=args.isolated_test_qa_trust_root, replay_checkpoint_path=args.replay_checkpoint,
     )
     gv = rep["atomic_8gate_verification"]
     out_j = args.workdir / f"{args.board_key}_halo_v3_full_report.json"

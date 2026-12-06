@@ -220,7 +220,8 @@ def main() -> int:
             ["place", str(target_pcb), "--ref", "MK2", "--dx", "0.0", "--dy", "0.0",
              "--out", str(out_g01b), "--target-manifest", str(signed_tm_p),
              "--auth-manifest", str(a_g01b), "--trusted-baseline", str(tb_g01b),
-             "--platform-admission", str(pa_valid_p)] + iso_flags,
+             "--platform-admission", str(pa_valid_p),
+             "--isolated-test-qa-trust-root", str(auth_ca.qa_trust_root_path)] + iso_flags,
         )
         aud_b = rep_g01b.get("audit_record") or {}
         b_after_g01a = pcbnew.LoadBoard(str(out_g01a))
@@ -228,7 +229,7 @@ def main() -> int:
 
         ok_g01 = (
             rc_g01a == 0 and rep_g01a.get("status") == "PASS"
-            and aud_a.get("schema") == "halo_v323_execution_audit_v2"
+            and aud_a.get("schema") == "halo_v324_execution_audit_v3"
             and aud_a.get("target_class") == "CONTROLLED_TEST_SNAPSHOT_NON_FORMAL"
             and aud_a.get("target_class_verified") is True
             and aud_a.get("approval_namespace") == "TEST-CAP"
@@ -238,6 +239,7 @@ def main() -> int:
             and rc_g01b == 0 and rep_g01b.get("status") == "PASS"
             and aud_b.get("admission_stage") == "STAGE_4_POST_PLATFORM_CAPABILITY_TEST"
             and aud_b.get("credential_hashes", {}).get("platform_capability_admission_sha256") == sha(pa_valid_p)
+            and aud_b.get("credential_hashes", {}).get("qa_trust_root_sha256") == sha(auth_ca.qa_trust_root_path)
             and legacy_preserved_g01
             and sha(target_pcb) == orig_pcb_sha
         )
@@ -511,9 +513,9 @@ def main() -> int:
         g04_sub["cross_ns_snap1_on_test_rejected"] = htc.validate_approval_namespace_and_id("SNAP1-FORMAL-IC01-R1F-001", "SNAP1-FORMAL", "CONTROLLED_TEST_SNAPSHOT_NON_FORMAL")[:2]
         g04_sub["cross_id_snap1_in_test_ns_rejected"] = htc.validate_approval_namespace_and_id("SNAP1-FORMAL-IC01-R1F-001", "TEST-CAP", "CONTROLLED_TEST_SNAPSHOT_NON_FORMAL")[:2]
 
-        # Continuous ReplayLedger: seed legacy v2 entry, execute new v3 consume, verify old entry preserved & cross-class nonce/id blocked
-        cont_ledger_p = tdp / "ledger" / "continuous_v2_to_v3_ledger.json"
-        cont_ledger_p.write_text(json.dumps({
+        # Continuous ReplayLedger (R1G-EDA-LEDGER-01): unauthorized silent v2 write blocked, authorized migration preserves v2 -> v4
+        cont_ledger_v2_p = tdp / "ledger" / "legacy_v2_source_ledger.json"
+        cont_ledger_v2_p.write_text(json.dumps({
             "schema": "halo_replay_ledger_v2",
             "consumed": [{
                 "approval_id": "MASTER-LEGACY-HIST-001",
@@ -534,6 +536,29 @@ def main() -> int:
             preserve_raw_approval_id=True,
         )
         out_g04_1 = tdp / "out_g04" / "first_ok.kicad_pcb"
+        # First confirm silent write on unmigrated legacy v2 ledger fails closed (rc=3 REPLAY_LEDGER_UNAUTHORIZED_LEGACY_MIGRATION)
+        rc_40_unauth, rep_40_unauth, _, _ = run_cli(
+            V3_CLI,
+            ["apply", "--target", str(target_pcb), "--patch", str(valid_patch),
+             "--target-manifest", str(signed_tm_p), "--auth-manifest", str(a_g04_1),
+             "--trusted-baseline", str(tb_g04_1), "--out", str(out_g04_1),
+             "--isolated-test-mode", "--isolated-test-trust-root", str(auth_ca.trust_root_path),
+             "--replay-ledger", str(cont_ledger_v2_p)],
+        )
+        # Perform authorized migration v2 -> v4 preserving all historical records
+        cont_ledger_p = tdp / "ledger" / "continuous_v4_migrated_ledger.json"
+        mig_auth_p = ca_dir / "g04_mig_auth.json"
+        auth_ca.write_signed_ledger_migration_auth(
+            mig_auth_p, source_ledger_path=cont_ledger_v2_p, target_ledger_path=cont_ledger_p,
+            source_schema="halo_replay_ledger_v2", source_consumed_count=1,
+            target_ledger_id="iso_migrated_g04_ledger", environment="ISOLATED_TEST_ONLY",
+        )
+        iso_m_ctx_g04, _, _, _ = htc.load_pinned_trust_root(
+            isolated_test_mode=True, isolated_test_trust_root=auth_ca.trust_root_path, target_paths_to_guard=[target_pcb]
+        )
+        assert iso_m_ctx_g04 is not None
+        htc.migrate_replay_ledger_authorized(cont_ledger_v2_p, cont_ledger_p, mig_auth_p, iso_m_ctx_g04)
+
         rc_41, rep_41, _, _ = run_cli(
             V3_CLI,
             ["apply", "--target", str(target_pcb), "--patch", str(valid_patch),
@@ -599,8 +624,9 @@ def main() -> int:
             and g04_sub["generic_master_rejected"] == (False, "INVALID_AUTH_APPROVAL_ID")
             and g04_sub["cross_ns_snap1_on_test_rejected"] == (False, "APPROVAL_NAMESPACE_TARGET_CLASS_MISMATCH")
             and g04_sub["cross_id_snap1_in_test_ns_rejected"] == (False, "APPROVAL_NAMESPACE_ID_PREFIX_MISMATCH")
+            and rc_40_unauth == 3 and rep_40_unauth.get("failure_code") == "REPLAY_LEDGER_UNAUTHORIZED_LEGACY_MIGRATION"
             and rc_41 == 0
-            and ledger_after.get("schema") == "halo_replay_ledger_v3"
+            and ledger_after.get("schema") == "halo_replay_ledger_v4"
             and len(ledger_after.get("consumed", [])) == 2
             and ledger_after["consumed"][0]["approval_id"] == "MASTER-LEGACY-HIST-001"
             and ledger_after["consumed"][1]["approval_namespace"] == "TEST-CAP"
@@ -643,11 +669,16 @@ def main() -> int:
             ok_b, err_b, _ = htc.validate_auxiliary_output_path(dest_b, isolated_test_mode=True)
             g05_sub[f"aux_block_{bname}"] = [ok_b, err_b]
 
-        # 5b. Isolated cryptographic matrix for `verify_qa_admission_credentials`
+        # 5b. Isolated dual-root cryptographic matrix for `verify_qa_admission_credentials` (`DEC-09`)
         iso_tr_ctx, _, _, _ = htc.load_pinned_trust_root(
             isolated_test_mode=True, isolated_test_trust_root=auth_ca.trust_root_path, target_paths_to_guard=[target_pcb]
         )
         assert iso_tr_ctx is not None
+        iso_qa_ctx, _, _, _ = htc.load_pinned_qa_trust_root(
+            isolated_test_mode=True, isolated_test_qa_trust_root=auth_ca.qa_trust_root_path,
+            master_trust_root=iso_tr_ctx, target_paths_to_guard=[target_pcb],
+        )
+        assert iso_qa_ctx is not None
         live_m_g05 = hp3.build_target_manifest(target_pcb, pcbnew.LoadBoard(str(target_pcb)), hw_root)
         live_h_g05 = {
             "pcb_sha256": live_m_g05["target_pcb_sha256"],
@@ -668,39 +699,41 @@ def main() -> int:
             approved_cleanup_uuids=["uuid-clean-1"],
         )
 
-        # Positive isolated verifier check (`allow_isolated_formal_verifier_test=True`)
+        # Positive isolated verifier check (`allow_isolated_formal_verifier_test=True`, independent `qa_trust_root`)
         g05_sub["pos_both_qa_creds"] = htc.verify_qa_admission_credentials(
             "FORMAL_SNAP1", iso_tr_ctx, pa_valid_p, fc_valid_p,
             live_target_hashes=live_h_g05, canonical_target_pcb_path_sha=tp_sha_g05,
             target_manifest_sha256=tm_sha_g05, snapshot_version="R1G-ISO-TEST",
             requested_cleanup_uuids={"uuid-clean-1"}, allow_isolated_formal_verifier_test=True,
+            qa_trust_root=iso_qa_ctx,
         )[:3]
         # Platform admission alone CANNOT authorize formal routing
         g05_sub["platform_only_rejected"] = htc.verify_qa_admission_credentials(
             "FORMAL_SNAP1", iso_tr_ctx, pa_valid_p, None,
             live_target_hashes=live_h_g05, canonical_target_pcb_path_sha=tp_sha_g05,
             target_manifest_sha256=tm_sha_g05, snapshot_version="R1G-ISO-TEST",
-            allow_isolated_formal_verifier_test=True,
+            allow_isolated_formal_verifier_test=True, qa_trust_root=iso_qa_ctx,
         )[:3]
         # Missing platform admission
         g05_sub["missing_platform_rejected"] = htc.verify_qa_admission_credentials(
             "FORMAL_SNAP1", iso_tr_ctx, None, fc_valid_p,
             live_target_hashes=live_h_g05, canonical_target_pcb_path_sha=tp_sha_g05,
             target_manifest_sha256=tm_sha_g05, snapshot_version="R1G-ISO-TEST",
-            allow_isolated_formal_verifier_test=True,
+            allow_isolated_formal_verifier_test=True, qa_trust_root=iso_qa_ctx,
         )[:3]
         # Swapped credentials (PA <-> FC)
         g05_sub["swapped_creds_rejected"] = htc.verify_qa_admission_credentials(
             "FORMAL_SNAP1", iso_tr_ctx, fc_valid_p, pa_valid_p,
             live_target_hashes=live_h_g05, canonical_target_pcb_path_sha=tp_sha_g05,
             target_manifest_sha256=tm_sha_g05, snapshot_version="R1G-ISO-TEST",
-            allow_isolated_formal_verifier_test=True,
+            allow_isolated_formal_verifier_test=True, qa_trust_root=iso_qa_ctx,
         )[:3]
         # Formal clearance attached to non-formal test target
         g05_sub["fc_on_test_target_rejected"] = htc.verify_qa_admission_credentials(
             "CONTROLLED_TEST_SNAPSHOT_NON_FORMAL", iso_tr_ctx, pa_valid_p, fc_valid_p,
             live_target_hashes=live_h_g05, canonical_target_pcb_path_sha=tp_sha_g05,
             target_manifest_sha256=tm_sha_g05, snapshot_version="R1G-ISO-TEST",
+            qa_trust_root=iso_qa_ctx,
         )[:3]
         # Platform admission setting formal_routing_authorized=True
         pa_bad_flag_p = ca_dir / "qa_plat_bad_flag.json"
@@ -709,9 +742,9 @@ def main() -> int:
             "FORMAL_SNAP1", iso_tr_ctx, pa_bad_flag_p, fc_valid_p,
             live_target_hashes=live_h_g05, canonical_target_pcb_path_sha=tp_sha_g05,
             target_manifest_sha256=tm_sha_g05, snapshot_version="R1G-ISO-TEST",
-            allow_isolated_formal_verifier_test=True,
+            allow_isolated_formal_verifier_test=True, qa_trust_root=iso_qa_ctx,
         )[:3]
-        # 00_MASTER trying to sign QA platform admission -> role mismatch!
+        # 00_MASTER trying to sign QA platform admission -> rejected against independent qa_trust_root!
         pa_master_spoof_p = ca_dir / "qa_plat_master_spoof.json"
         auth_ca.write_signed_qa_platform_admission(
             pa_master_spoof_p, priv=auth_ca.master_priv, key_id=auth_ca.master_key_id, signer_role="00_MASTER"
@@ -720,9 +753,9 @@ def main() -> int:
             "FORMAL_SNAP1", iso_tr_ctx, pa_master_spoof_p, fc_valid_p,
             live_target_hashes=live_h_g05, canonical_target_pcb_path_sha=tp_sha_g05,
             target_manifest_sha256=tm_sha_g05, snapshot_version="R1G-ISO-TEST",
-            allow_isolated_formal_verifier_test=True,
+            allow_isolated_formal_verifier_test=True, qa_trust_root=iso_qa_ctx,
         )[:3]
-        # 01_QA trying to sign 00_MASTER target_manifest -> role mismatch!
+        # 01_QA trying to sign 00_MASTER target_manifest -> rejected against master_trust_root!
         tm_qa_spoof_p = ca_dir / "tm_qa_spoof.json"
         auth_ca.write_signed_target_manifest(
             tm_qa_spoof_p, draft_tm_obj, priv=auth_ca.qa_priv, key_id=auth_ca.qa_key_id, signer_role="01_QA"
@@ -730,22 +763,23 @@ def main() -> int:
         g05_sub["qa_signing_master_tm_rejected"] = htc.verify_signed_target_manifest_envelope(
             tm_qa_spoof_p, None, iso_tr_ctx
         )[:2]
-        # Stale engine version ("3.2.2" instead of "3.2.3") & uncleared cleanup UUID
+        # Stale engine version ("3.2.2") & uncleared cleanup UUID
         pa_oldver_p = ca_dir / "qa_plat_322.json"
         auth_ca.write_signed_qa_platform_admission(pa_oldver_p, admitted_engine_version="3.2.2")
         g05_sub["stale_engine_ver_rejected"] = htc.verify_qa_admission_credentials(
             "FORMAL_SNAP1", iso_tr_ctx, pa_oldver_p, fc_valid_p,
             live_target_hashes=live_h_g05, canonical_target_pcb_path_sha=tp_sha_g05,
             target_manifest_sha256=tm_sha_g05, snapshot_version="R1G-ISO-TEST",
-            allow_isolated_formal_verifier_test=True,
+            allow_isolated_formal_verifier_test=True, qa_trust_root=iso_qa_ctx,
         )[:3]
         g05_sub["uncleared_uuid_rejected"] = htc.verify_qa_admission_credentials(
             "FORMAL_SNAP1", iso_tr_ctx, pa_valid_p, fc_valid_p,
             live_target_hashes=live_h_g05, canonical_target_pcb_path_sha=tp_sha_g05,
             target_manifest_sha256=tm_sha_g05, snapshot_version="R1G-ISO-TEST",
             requested_cleanup_uuids={"uuid-UNAPPROVED-999"}, allow_isolated_formal_verifier_test=True,
+            qa_trust_root=iso_qa_ctx,
         )[:3]
-        # Simulated PRODUCTION TrustRootContext (00_MASTER only, no 01_QA key approved yet) -> EXIT_BLOCKED (3)!
+        # Simulated PRODUCTION TrustRootContext (independent qa_trust_root.json undeployed) -> EXIT_BLOCKED (3)!
         sim_prod_ctx = htc.TrustRootContext(
             execution_mode="PRODUCTION",
             is_production=True,
@@ -755,7 +789,7 @@ def main() -> int:
             keys={k: v for k, v in iso_tr_ctx.keys.items() if v.signer_role == "00_MASTER"},
             revoked_key_ids=set(),
         )
-        g05_sub["prod_qa_trust_chain_unapproved_blocked"] = htc.verify_qa_admission_credentials(
+        g05_sub["prod_qa_trust_root_undeployed_blocked"] = htc.verify_qa_admission_credentials(
             "FORMAL_SNAP1", sim_prod_ctx, pa_valid_p, fc_valid_p,
             live_target_hashes=live_h_g05, canonical_target_pcb_path_sha=tp_sha_g05,
             target_manifest_sha256=tm_sha_g05, snapshot_version="R1G-ISO-TEST",
@@ -772,11 +806,11 @@ def main() -> int:
             and g05_sub["swapped_creds_rejected"] == (False, "QA_PLATFORM_ADMISSION_SIGNATURE_DOMAIN_MISMATCH", 1)
             and g05_sub["fc_on_test_target_rejected"] == (False, "FORMAL_CLEARANCE_FORBIDDEN_ON_TEST_TARGET", 1)
             and g05_sub["pa_formal_true_rejected"] == (False, "PLATFORM_ADMISSION_MUST_NOT_AUTHORIZE_FORMAL_ROUTING", 1)
-            and g05_sub["master_signing_qa_cred_rejected"] == (False, "QA_PLATFORM_ADMISSION_SIGNER_ROLE_MISMATCH", 1)
-            and g05_sub["qa_signing_master_tm_rejected"] == (False, "TARGET_MANIFEST_SIGNER_ROLE_MISMATCH")
+            and g05_sub["master_signing_qa_cred_rejected"] == (False, "QA_PLATFORM_ADMISSION_UNKNOWN_SIGNING_KEY_ID", 1)
+            and g05_sub["qa_signing_master_tm_rejected"] == (False, "TARGET_MANIFEST_UNKNOWN_SIGNING_KEY_ID")
             and g05_sub["stale_engine_ver_rejected"] == (False, "PLATFORM_ADMISSION_ENGINE_VERSION_MISMATCH", 1)
             and g05_sub["uncleared_uuid_rejected"] == (False, "FORMAL_CLEARANCE_CLEANUP_UUID_NOT_CLEARED", 1)
-            and g05_sub["prod_qa_trust_chain_unapproved_blocked"] == (False, "PRODUCTION_QA_TRUST_CHAIN_UNAPPROVED_BLOCKED", 3)
+            and g05_sub["prod_qa_trust_root_undeployed_blocked"] == (False, "PRODUCTION_QA_TRUST_ROOT_UNDEPLOYED", 3)
         )
         results.append({
             "test_id": "SEC-G05_SPLIT_QA_CREDENTIALS_SWAPS_ROLES_AND_PROD_TRUST_CHAIN_BLOCK",
@@ -811,8 +845,8 @@ def main() -> int:
             not htc.verify_signed_envelope(tm_tpl, htc.DOMAIN_TARGET_MANIFEST, iso_tr_ctx, "TM")[0],
             not htc.verify_signed_envelope(au_tpl, htc.DOMAIN_AUTH_GRANT, iso_tr_ctx, "AU")[0],
             not htc.verify_signed_envelope(tb_tpl, htc.DOMAIN_TRUSTED_BASELINE, iso_tr_ctx, "TB")[0],
-            not htc.verify_signed_envelope(pa_tpl, htc.DOMAIN_PLATFORM_CAPABILITY_ADMISSION, iso_tr_ctx, "PA", allowed_roles=htc.REQUIRED_QA_SIGNER_ROLES)[0],
-            not htc.verify_signed_envelope(fc_tpl, htc.DOMAIN_FORMAL_TARGET_CLEARANCE, iso_tr_ctx, "FC", allowed_roles=htc.REQUIRED_QA_SIGNER_ROLES)[0],
+            not htc.verify_signed_envelope(pa_tpl, htc.DOMAIN_PLATFORM_CAPABILITY_ADMISSION, iso_qa_ctx, "PA", allowed_roles=htc.REQUIRED_QA_SIGNER_ROLES)[0],
+            not htc.verify_signed_envelope(fc_tpl, htc.DOMAIN_FORMAL_TARGET_CLEARANCE, iso_qa_ctx, "FC", allowed_roles=htc.REQUIRED_QA_SIGNER_ROLES)[0],
         ]
 
         # Multi-file atomic rollback check (`tx_fail_after_index=0`) + clean retry

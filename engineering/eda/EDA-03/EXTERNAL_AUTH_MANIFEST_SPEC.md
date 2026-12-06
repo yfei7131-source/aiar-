@@ -1,35 +1,39 @@
-# ZYD HALO EDA-03 — 外部目标清单、Ed25519 签名授权、双准入凭证与抗重放规范 (Candidate `v3.2.3`)
+# ZYD HALO EDA-03 — 双信任根、防重放账本、目标清单与双 QA 准入规范 (Candidate `v3.2.4`)
 
-- **适用版本**：`HALO EDA Executor v3.2.3`（候选版本，非生产准入发布；任务 `IC01-R1-G-06`）
-- **闭环范围**：定向关闭 `GAP-V322-M04-01`、`GAP-V322-M04-02`、`GAP-V322-M04-03` 及 `OBS-04` 模板漂移，完整保留 `v3.2.2` 既有验签、路径保护、锁铜、8 门禁及多文件 WAL 原子回滚。
-
----
-
-## 1. 五大独立 Ed25519 域分离标签（Domain Separation）
-
-| 域标签 (`signature.domain`) | 对应文件 | 允许签名角色 | 用途 |
-| :--- | :--- | :---: | :--- |
-| `ZYD-HALO-V320-TARGET-MANIFEST-V1` | `--target-manifest` (`halo_target_manifest_v2` `2.0.0`) | `00_MASTER` / `CENTRAL_SECURITY_ADMIN` | 绑定目标工程 10+ 项哈希、`target_class` 与规范化路径哈希 |
-| `ZYD-HALO-V320-AUTH-GRANT-V1` | `--auth-manifest` (`halo_master_authorization_v2` `2.1.0`) | `00_MASTER` / `CENTRAL_SECURITY_ADMIN` | 绑定 `target_class`、`approval_namespace`、目标/输出路径哈希、操作范围与单次 `nonce` |
-| `ZYD-HALO-V320-TRUSTED-BASELINE-V1` | `--trusted-baseline` (`halo_master_trusted_baseline_v2` `2.1.0`) | `00_MASTER` / `CENTRAL_SECURITY_ADMIN` | 锚定授权与目标清单哈希、`target_class` 与 `approval_namespace` |
-| `ZYD-HALO-V323-QA-PLATFORM-ADMISSION-V1` | `--platform-admission` (`halo_qa_platform_capability_admission_v1` `1.0.0`) | `01_QA`（生产信任链待中央批准前 `BLOCKED`） | Stage 4 平台能力准入（强制 `formal_routing_authorized == false`，绝不可单独授权正式布线） |
-| `ZYD-HALO-V323-QA-FORMAL-CLEARANCE-V1` | `--formal-target-clearance` (`halo_qa_formal_target_clearance_v1` `1.0.0`) | `01_QA`（生产信任链待中央批准前 `BLOCKED`） | Stage 6 正式目标放行（强制绑定引擎版本、Stage 4 凭证哈希、规范化目标路径哈希、全量正式目标哈希及清理 UUID） |
+- **适用版本**：`HALO EDA Executor v3.2.4`（候选版本，非生产准入发布；任务 `IC01-R1-H-06`）
+- **闭环范围**：定向闭环 `R1G-EDA-LEDGER-01`（防重放账本 fail-closed、独立外部检查点、受控引导/迁移、并发与崩溃恢复）与 `DEC-09`（独立 `/etc/zyd-halo/trust_root/qa_trust_root.json`、双根公钥实体零复用、真实执行器代码与依赖摘要绑定），完整保留 `v3.2.3` 既有目标分类、路径互斥、命名空间、锁铜、8 门禁与原子回滚。
 
 ---
 
-## 2. 目标分类 (`target_class`)、路径互斥与命名空间绑定
+## 1. 独立双信任根与七大 Ed25519 域分离标签 (`DEC-09`)
 
-| `target_class` | 强制 `approval_namespace` | 允许 `approval_id` 正则 | 允许文件系统域（严格互斥，不靠文件名或前缀） | Stage 4/6 QA 凭证要求 |
-| :--- | :---: | :--- | :--- | :--- |
-| `CONTROLLED_TEST_SNAPSHOT_NON_FORMAL` | `TEST-CAP` | `^(?:MASTER-)?TEST-CAP-[A-Z0-9][A-Z0-9_-]{2,63}$` | 仅限 `NON_FORMAL_TEST_DOMAIN`（脱离全部正式保护目录、Git 仓库/工作树、`/srv/zyd-halo/ro` 及 `/etc/zyd-halo`） | **不要求**（消除 Stage 3/4 循环依赖；禁止附带 `QA_FORMAL_TARGET_CLEARANCE`） |
-| `FORMAL_SNAP1` | `SNAP1-FORMAL` | `^(?:MASTER-)?SNAP1-FORMAL-[A-Z0-9][A-Z0-9_-]{2,63}$` | 仅限 `PRODUCTION` 模式下的 `FORMAL_RELEASE_DOMAIN`（严禁 `--isolated-test-mode`、临时目录或测试工作区） | **强制同时要求**已验签的 `QA_PLATFORM_CAPABILITY_ADMISSION` + `QA_FORMAL_TARGET_CLEARANCE` |
+- **MASTER 生产信任根**：`/etc/zyd-halo/trust_root/master_trust_root.json`（`halo_trust_root_v2`，仅允许 `00_MASTER` / `CENTRAL_SECURITY_ADMIN`）
+- **独立 QA 生产信任根**：`/etc/zyd-halo/trust_root/qa_trust_root.json`（`halo_qa_trust_root_v1` `1.0.0`，`root:root 0444`、`nlink=1`、非符号链接、原生 POSIX 文件系统，仅允许 `01_QA`）
+- **跨根严格隔离**：禁止两根指向同一文件/inode、禁止任何 `key_id` 或 32 字节 Ed25519 公钥实体（`public_key_sha256`）跨根复用（`DUAL_TRUST_ROOT_PUBLIC_KEY_REUSE_FORBIDDEN`）、禁止 MASTER 代签 QA 凭证或 QA 代签 MASTER 授权。
 
-- **旧 Schema Fail-Closed**：`halo_target_manifest_v1`、`halo_master_authorization_v2` `2.0.0`、`halo_master_trusted_baseline_v2` `2.0.0` 或缺失/未知 `target_class` 均无条件拒绝（`rc=1`），目标文件零字节修改。
-- **连续防重放 (`halo_replay_ledger_v3`)**：兼容读取历史 `v1`/`v2`/`v3` 账本且永不清空；全局拦截跨类别/跨命名空间的 `nonce`、`approval_id` 或 `auth_manifest_sha256` 复用，并记录 `target_class`、`approval_namespace`、`admission_stage` 及全部凭证哈希。
-- **生产签名权边界**：既有生产信任根 `halo_trust_root_v2` 仅授权 `00_MASTER` / `CENTRAL_SECURITY_ADMIN`。`v3.2.3` 不自行创造 `01_QA` 生产签名权；在中央与负责人批准独立 `qa_trust_root.json` 或 `halo_trust_root_v3` 前，生产 `FORMAL_SNAP1` 保持 fail-closed 返回 **`rc=3`** (`PRODUCTION_QA_TRUST_CHAIN_UNAPPROVED_BLOCKED`)。
+| 域标签 (`signature.domain`) | 对应文件 / Schema | 校验信任根 | 允许签名角色 |
+| :--- | :--- | :---: | :---: |
+| `ZYD-HALO-V320-TARGET-MANIFEST-V1` | `--target-manifest` (`halo_target_manifest_v2` `2.0.0`/`3.2.4`) | `master_trust_root.json` | `00_MASTER` / `CENTRAL_SECURITY_ADMIN` |
+| `ZYD-HALO-V320-AUTH-GRANT-V1` | `--auth-manifest` (`halo_master_authorization_v2` `2.1.0`) | `master_trust_root.json` | `00_MASTER` / `CENTRAL_SECURITY_ADMIN` |
+| `ZYD-HALO-V320-TRUSTED-BASELINE-V1` | `--trusted-baseline` (`halo_master_trusted_baseline_v2` `2.1.0`) | `master_trust_root.json` | `00_MASTER` / `CENTRAL_SECURITY_ADMIN` |
+| `ZYD-HALO-V324-LEDGER-BOOTSTRAP-V1` | 账本生产首次引导授权 (`halo_ledger_bootstrap_authorization_v1`) | `master_trust_root.json` | `00_MASTER` / `CENTRAL_SECURITY_ADMIN` |
+| `ZYD-HALO-V324-LEDGER-MIGRATION-V1` | 旧账本受控迁移授权 (`halo_ledger_migration_authorization_v1`) | `master_trust_root.json` | `00_MASTER` / `CENTRAL_SECURITY_ADMIN` |
+| `ZYD-HALO-V324-QA-PLATFORM-ADMISSION-V1` | `--platform-admission` (`halo_qa_platform_capability_admission_v1` `1.1.0`) | `qa_trust_root.json` | `01_QA` |
+| `ZYD-HALO-V324-QA-FORMAL-CLEARANCE-V1` | `--formal-target-clearance` (`halo_qa_formal_target_clearance_v1` `1.1.0`) | `qa_trust_root.json` | `01_QA` |
 
 ---
 
-## 3. 示例模板与验证器严格对齐 (`OBS-04`)
+## 2. QA 双准入凭证真实代码/依赖/双根/证据绑定与零循环依赖
 
-`templates/` 下全部 6 份模板均携带显式非生产声明与占位签名，严格通过真实结构验证器（`validate_target_manifest_strict`、`validate_auth_grant_schema_strict`、`validate_trusted_baseline_schema_strict`、`validate_qa_platform_admission_schema_strict`、`validate_qa_formal_clearance_schema_strict`），同时确保永远无法通过 Ed25519 密码学验签。
+- **Stage 4 平台能力准入 (`QA_PLATFORM_CAPABILITY_ADMISSION.json` `1.1.0`)**：强制 `formal_routing_authorized == false`，绑定实时计算的 `executor_code_bundle_sha256`（10 个受控运行时 Python 模块整包摘要）、`dependency_fingerprint_sha256`（引擎/Python/`cryptography`/`pcbnew` 版本摘要）、`pinned_master_trust_root_sha256`、`pinned_qa_trust_root_sha256` 及 `controlled_test_evidence`；绝不可替代 Stage 6 授权正式布线。
+- **Stage 6 正式目标准入 (`QA_FORMAL_TARGET_CLEARANCE.json` `1.1.0`)**：强制 `formal_routing_authorized == true`，绑定上述全部实时代码/依赖/双根摘要、`platform_admission_sha256`、规范化目标路径哈希、全部正式目标工程哈希与清理 UUID 白名单。
+- **零循环依赖**：`CONTROLLED_TEST_SNAPSHOT_NON_FORMAL` 未携带 QA 凭证时，既不要求 `qa_trust_root.json` 也不要求 Stage 4 凭证；`FORMAL_SNAP1` 必须同时满足 MASTER 独立正式授权 + Stage 4 平台准入 + Stage 6 正式目标准入。
+
+---
+
+## 3. 防重放账本 Fail-Closed、外部独立检查点与崩溃恢复 (`R1G-EDA-LEDGER-01`)
+
+- **活动 Schema**：`halo_replay_ledger_v4` (`4.0.0`)，包含 `ledger_id`、`environment`、`sequence_number`、链式 `prev_entry_sha256`/`entry_sha256`、`chain_tip_sha256`、`ledger_state_sha256`、`pending_commits` 与 `consumed`（跨类别/跨命名空间全局校验 `nonce`、`approval_id`、`auth_manifest_sha256` 唯一性）。
+- **严格 Fail-Closed**：损坏 JSON、0 字节空文件、未知 Schema、字段/类型非法、重复身份、哈希链断裂、I/O 错误、生产缺失未初始化账本、未授权旧 Schema（`v1`/`v2`/`v3`）写入、与独立检查点回滚/截断/脱节均直接拒绝并保留原始文件零篡改，严禁退化为 `[]` 或未消费。
+- **独立外部检查点**：生产候选路径 `/var/log/zyd-halo-audit/ledger_checkpoint.jsonl`（`halo_replay_checkpoint_v1`，`root` 只追加信任域，禁止与 `replay_ledger.json` 处于同一目录/可回滚域）。DEC-11 宿主未选，真实部署持久性仍为 `BLOCKED`。
+- **并发与崩溃顺序**：Windows 缺少等价 POSIX 锁/持久化语义时生产模式直接 `BLOCKED`（`rc=3`）；POSIX 下通过 `fcntl.flock(LOCK_EX)` + 两阶段 WAL `pending_commits` 预留（目标写入前落盘 -> 提交成功后提升为 `consumed` / 经核验完整回滚后清除 / 崩溃后保守阻断并通过 `recover_replay_ledger_crash_state()` 确定性恢复）消除并发双写与提交后崩溃重放窗口。

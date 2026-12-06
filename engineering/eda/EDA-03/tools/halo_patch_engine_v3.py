@@ -47,9 +47,9 @@ if str(_THIS_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(_THIS_TOOLS_DIR))
 import halo_trust_core as htc  # noqa: E402
 
-ENGINE_VERSION = "3.2.3"
+ENGINE_VERSION = "3.2.4"
 SUPPORTED_TARGET_MANIFEST_SCHEMAS = {"halo_target_manifest_v2"}
-SUPPORTED_TARGET_MANIFEST_VERSIONS = {"2.0.0", "3.2.3"}
+SUPPORTED_TARGET_MANIFEST_VERSIONS = {"2.0.0", "3.2.3", "3.2.4"}
 SUPPORTED_AUTH_MANIFEST_SCHEMAS = {"halo_master_authorization_v2"}
 SUPPORTED_AUTH_MANIFEST_VERSIONS = {"2.1.0"}
 SUPPORTED_TRUSTED_BASELINE_SCHEMAS = {"halo_master_trusted_baseline_v2"}
@@ -665,6 +665,8 @@ def verify_signed_patch_authorization(
     output_pcb_path: Optional[Path] = None,
     platform_admission_path: Optional[Path] = None,
     formal_target_clearance_path: Optional[Path] = None,
+    isolated_test_qa_trust_root: Optional[Path] = None,
+    replay_checkpoint_path: Optional[Path] = None,
 ) -> Tuple[bool, Optional[str], Dict[str, Any]]:
     """
     V311-TRUST-01 / P0-02 / IC01-R1-G cryptographic authorization verifier (`v3.2.3`):
@@ -713,6 +715,8 @@ def verify_signed_patch_authorization(
         platform_admission_path=platform_admission_path,
         formal_target_clearance_path=formal_target_clearance_path,
         requested_cleanup_uuids=req_uuids_hint if req_uuids_hint else None,
+        isolated_test_qa_trust_root=isolated_test_qa_trust_root,
+        replay_checkpoint_path=replay_checkpoint_path,
     )
     if not ok_bundle:
         return False, err_bundle, b_info
@@ -863,6 +867,9 @@ def verify_signed_patch_authorization(
         "auth_manifest_sha256": b_info["auth_manifest_sha256"],
         "trusted_baseline_sha256": b_info["trusted_baseline_sha256"],
         "target_manifest_sha256": b_info["target_manifest_sha256"],
+        "qa_trust_root_sha256": b_info.get("qa_trust_root_sha256"),
+        "executor_code_bundle_sha256": b_info.get("executor_code_bundle_sha256"),
+        "dependency_fingerprint_sha256": b_info.get("dependency_fingerprint_sha256"),
         "platform_capability_admission_sha256": b_info.get("platform_capability_admission_sha256"),
         "formal_target_clearance_sha256": b_info.get("formal_target_clearance_sha256"),
         "allowed_operations": b_info["allowed_operations"],
@@ -870,6 +877,9 @@ def verify_signed_patch_authorization(
         "auth_signature_meta": b_info["auth_signature_meta"],
         "trusted_baseline_signature_meta": b_info["trusted_baseline_signature_meta"],
         "replay_ledger_path": b_info["replay_ledger_path"],
+        "replay_checkpoint_path": b_info.get("replay_checkpoint_path"),
+        "replay_ledger_sequence_number": b_info.get("replay_ledger_sequence_number"),
+        "replay_checkpoint_sha256": b_info.get("replay_checkpoint_sha256"),
         "approved_track_uuids": approved_track_uuids,
         "approved_via_uuids": approved_via_uuids,
         "approved_arc_uuids": approved_arc_uuids,
@@ -1688,15 +1698,19 @@ def apply_patch_v3(
     tx_fail_after_index: Optional[int] = None,
     platform_admission_path: Optional[Path] = None,
     formal_target_clearance_path: Optional[Path] = None,
+    isolated_test_qa_trust_root: Optional[Path] = None,
+    replay_checkpoint_path: Optional[Path] = None,
+    ledger_fail_before_finalize: bool = False,
 ) -> Dict[str, Any]:
     """
-    Hardened formal patch apply entrypoint (`v3.2.3`).
+    Hardened formal patch apply entrypoint (`v3.2.4`).
     Enforces:
-      - OS-protected production Ed25519 trust root (or explicitly separated isolated test trust root).
+      - OS-protected production MASTER & independent 01_QA Ed25519 trust roots (`DEC-09`).
       - Ed25519-signed `--target-manifest`, `--auth-manifest`, and `--trusted-baseline` with signed `target_class`,
         `approval_namespace`, and canonical target/output path hash bindings.
-      - Independent `01_QA`-signed `--platform-admission` and `--formal-target-clearance` for `FORMAL_SNAP1`.
-      - Continuous lock-protected anti-replay ledger across all classes.
+      - Independent `01_QA`-signed `--platform-admission` and `--formal-target-clearance` bound to live code/dependency
+        digests, dual trust roots, controlled test evidence, and formal target hashes.
+      - Fail-closed lock-protected `halo_replay_ledger_v4` with independent external checkpoint & WAL two-phase reserve/finalize.
       - Isolated KiCad 9.0.9 staging, 8-gate zero-regression validation, and write-ahead multi-file atomic commit.
     """
     t_start = time.time()
@@ -1708,11 +1722,13 @@ def apply_patch_v3(
 
     cred_paths = {
         "trust_root": isolated_test_trust_root if isolated_test_mode else htc.PRODUCTION_TRUST_ROOT_PATH,
+        "qa_trust_root": isolated_test_qa_trust_root if isolated_test_mode else htc.PRODUCTION_QA_TRUST_ROOT_PATH,
         "target_manifest": target_manifest_path,
         "auth_manifest": auth_manifest_path,
         "trusted_baseline": trusted_baseline_path,
         "platform_admission": platform_admission_path,
         "formal_target_clearance": formal_target_clearance_path,
+        "replay_checkpoint": replay_checkpoint_path if isolated_test_mode else htc.DEFAULT_PRODUCTION_REPLAY_CHECKPOINT,
     }
 
     def _fail(code: str, exit_code: int = EXIT_FAIL, rolled_back: bool = False, **extra: Any) -> Dict[str, Any]:
@@ -1770,7 +1786,7 @@ def apply_patch_v3(
         if trust_ctx is None:
             return _fail(tr_err or "TRUST_ROOT_LOAD_FAILED", exit_code=tr_rc, trust_root_detail=tr_det)
 
-        ctrl_inputs = [patch_path, target_manifest_path, auth_manifest_path, trusted_baseline_path, replay_ledger_path, platform_admission_path, formal_target_clearance_path]
+        ctrl_inputs = [patch_path, target_manifest_path, auth_manifest_path, trusted_baseline_path, replay_ledger_path, replay_checkpoint_path, platform_admission_path, formal_target_clearance_path, isolated_test_qa_trust_root]
         for role_lbl, tp_chk in (("target", target_pcb), ("output", output_pcb)):
             if tp_chk is None:
                 continue
@@ -1905,6 +1921,8 @@ def apply_patch_v3(
             output_pcb_path=output_pcb,
             platform_admission_path=platform_admission_path,
             formal_target_clearance_path=formal_target_clearance_path,
+            isolated_test_qa_trust_root=isolated_test_qa_trust_root,
+            replay_checkpoint_path=replay_checkpoint_path,
         )
         if not ok_auth:
             rec_rc = int(det_auth.get("recommended_exit_code", EXIT_FAIL)) if isinstance(det_auth, dict) else EXIT_FAIL
@@ -2149,7 +2167,8 @@ def apply_patch_v3(
                 output_pcb.parent.mkdir(parents=True, exist_ok=True)
                 ro_baselines: List[Optional[Path]] = [
                     patch_path, target_manifest_path, auth_manifest_path, trusted_baseline_path,
-                    platform_admission_path, formal_target_clearance_path,
+                    platform_admission_path, formal_target_clearance_path, replay_checkpoint_path,
+                    isolated_test_qa_trust_root,
                 ]
                 if output_pcb != target_pcb.resolve():
                     ro_baselines.append(target_pcb)
@@ -2164,33 +2183,57 @@ def apply_patch_v3(
                     dst_s = output_pcb.with_suffix(ext)
                     if not dst_s.exists():
                         tx.add_file_from_path(dst_s, orig_p)
+
+                # Phase 1 WAL-coupled ReplayLedger reservation BEFORE mutating any target byte!
+                rl_obj = htc.ReplayLedger(
+                    replay_ledger_path or htc.DEFAULT_PRODUCTION_REPLAY_LEDGER,
+                    isolated_test_mode=isolated_test_mode,
+                    checkpoint_path=replay_checkpoint_path,
+                )
+                exp_pre = {str(it.dest): it.pre_sha256 for it in tx._items}
+                exp_post = {str(it.dest): it.new_sha256 for it in tx._items}
+                try:
+                    rl_obj.reserve_for_commit(
+                        transaction_id=tx.tx_id,
+                        approval_id=verified_auth_info["approval_id"],
+                        nonce=verified_auth_info["nonce"],
+                        auth_sha256=verified_auth_info["auth_manifest_sha256"],
+                        operation_type=base_operation,
+                        target_sha256=live_manifest["target_pcb_sha256"],
+                        expected_files_pre_sha256=exp_pre,
+                        expected_files_post_sha256=exp_post,
+                        journal_path=tx.journal_path,
+                        approval_namespace=verified_auth_info.get("approval_namespace"),
+                        target_class=verified_auth_info.get("target_class"),
+                        admission_stage=verified_auth_info.get("admission_stage"),
+                        target_manifest_sha256=verified_auth_info.get("target_manifest_sha256"),
+                        trusted_baseline_sha256=verified_auth_info.get("trusted_baseline_sha256"),
+                        platform_capability_admission_sha256=verified_auth_info.get("platform_capability_admission_sha256"),
+                        formal_target_clearance_sha256=verified_auth_info.get("formal_target_clearance_sha256"),
+                    )
+                except htc.ReplayLedgerError as rle:
+                    return _fail(rle.failure_code, exit_code=rle.exit_code, rolled_back=True, ledger_detail=rle.detail)
+
                 tx_summary = tx.commit(fail_after_index=tx_fail_after_index)
                 if not tx_summary.get("committed"):
+                    rb_ok = bool(tx_summary.get("rollback_verification", {}).get("all_restored_exact_sha256", False))
+                    if rb_ok:
+                        rl_obj.abort_reservation_after_verified_rollback(tx.tx_id, rollback_verified=True)
                     return _fail(
                         "MULTI_FILE_ATOMIC_COMMIT_ROLLED_BACK",
                         rolled_back=True,
                         transaction_summary=tx_summary,
                     )
                 output_sha = sha256_file(output_pcb)
-                # Record single-use replay nonce ONLY after verified atomic commit
-                htc.ReplayLedger(
-                    replay_ledger_path or htc.DEFAULT_PRODUCTION_REPLAY_LEDGER,
-                    isolated_test_mode=isolated_test_mode,
-                ).record_consumed(
-                    approval_id=verified_auth_info["approval_id"],
-                    nonce=verified_auth_info["nonce"],
-                    auth_sha256=verified_auth_info["auth_manifest_sha256"],
-                    operation_type=base_operation,
-                    target_sha256=live_manifest["target_pcb_sha256"],
-                    transaction_id=tx_summary["tx_id"],
-                    approval_namespace=verified_auth_info.get("approval_namespace"),
-                    target_class=verified_auth_info.get("target_class"),
-                    admission_stage=verified_auth_info.get("admission_stage"),
-                    target_manifest_sha256=verified_auth_info.get("target_manifest_sha256"),
-                    trusted_baseline_sha256=verified_auth_info.get("trusted_baseline_sha256"),
-                    platform_capability_admission_sha256=verified_auth_info.get("platform_capability_admission_sha256"),
-                    formal_target_clearance_sha256=verified_auth_info.get("formal_target_clearance_sha256"),
-                )
+                if ledger_fail_before_finalize:
+                    return _fail(
+                        "SIMULATED_POST_COMMIT_CRASH_BEFORE_LEDGER_FINALIZE",
+                        exit_code=EXIT_BLOCKED,
+                        rolled_back=False,
+                        transaction_summary=tx_summary,
+                    )
+                # Phase 2 WAL finalize: promote pending_commit -> hash-chained consumed seq=N+1
+                rl_obj.finalize_consumed(tx.tx_id)
 
             post_target_sha = sha256_file(target_pcb)
             post_out_sha = sha256_file(output_pcb) if (output_pcb and output_pcb.exists()) else None
@@ -2319,8 +2362,10 @@ def build_cli_parser() -> argparse.ArgumentParser:
     pa.add_argument("--platform-admission", dest="platform_admission", type=Path, default=None, help="Stage 4 01_QA-signed platform capability admission JSON (`QA_PLATFORM_CAPABILITY_ADMISSION.json`)")
     pa.add_argument("--formal-target-clearance", dest="formal_target_clearance", type=Path, default=None, help="Stage 6 01_QA-signed formal target clearance JSON (`QA_FORMAL_TARGET_CLEARANCE.json`, mandatory for FORMAL_SNAP1)")
     pa.add_argument("--replay-ledger", dest="replay_ledger", type=Path, default=None, help="Persistent anti-replay nonce ledger JSON path")
+    pa.add_argument("--replay-checkpoint", dest="replay_checkpoint", type=Path, default=None, help="Independent external replay checkpoint JSONL (isolated test mode only; production pins /var/log/zyd-halo-audit/ledger_checkpoint.jsonl)")
     pa.add_argument("--isolated-test-mode", action="store_true", help="Explicit isolated test mode (FORBIDDEN on formal targets; never counts as production admission)")
-    pa.add_argument("--isolated-test-trust-root", dest="isolated_test_trust_root", type=Path, default=None, help="Isolated test-only Ed25519 trust root JSON (only valid with --isolated-test-mode)")
+    pa.add_argument("--isolated-test-trust-root", dest="isolated_test_trust_root", type=Path, default=None, help="Isolated test-only MASTER Ed25519 trust root JSON (only valid with --isolated-test-mode)")
+    pa.add_argument("--isolated-test-qa-trust-root", dest="isolated_test_qa_trust_root", type=Path, default=None, help="Isolated test-only independent 01_QA Ed25519 trust root JSON (DEC-09; only valid with --isolated-test-mode)")
     pa.add_argument("--out", type=Path, default=None, help="Destination .kicad_pcb (optional when --dry-run is set)")
     pa.add_argument("--nets", default="", help="Optional comma-separated net subset filter")
     pa.add_argument("--locked-nets", default="", help="Optional comma-separated locked-copper nets")
@@ -2443,7 +2488,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.report:
         ok_rep, err_rep, det_rep = htc.validate_auxiliary_output_path(
             args.report,
-            input_paths=[args.target, args.patch, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.out, args.replay_ledger, args.platform_admission, args.formal_target_clearance],
+            input_paths=[args.target, args.patch, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.out, args.replay_ledger, args.replay_checkpoint, args.platform_admission, args.formal_target_clearance, args.isolated_test_qa_trust_root],
             isolated_test_mode=args.isolated_test_mode,
             purpose="apply_report",
         )
@@ -2464,12 +2509,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         isolated_test_trust_root=args.isolated_test_trust_root,
         platform_admission_path=args.platform_admission,
         formal_target_clearance_path=args.formal_target_clearance,
+        isolated_test_qa_trust_root=args.isolated_test_qa_trust_root,
+        replay_checkpoint_path=args.replay_checkpoint,
     )
     if args.report:
         htc.safe_write_auxiliary_file(
             args.report,
             json.dumps(rep, indent=2, ensure_ascii=False),
-            input_paths=[args.target, args.patch, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.out, args.replay_ledger, args.platform_admission, args.formal_target_clearance],
+            input_paths=[args.target, args.patch, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.out, args.replay_ledger, args.replay_checkpoint, args.platform_admission, args.formal_target_clearance, args.isolated_test_qa_trust_root],
             isolated_test_mode=args.isolated_test_mode,
             purpose="apply_report",
         )

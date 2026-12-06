@@ -1,31 +1,31 @@
 ---
 name: halo-eda-executor
-description: "ZYD HALO 6-layer JLC06081H KiCad 9.0.9 headless EDA execution skill (candidate v3.2.3, NOT production-admitted). Provides verify-only Ed25519 trust-root verification, signed target_class & canonical path hash bindings (GAP-V322-M04-01), TEST-CAP vs SNAP1-FORMAL namespace isolation & continuous anti-replay ledger (GAP-V322-M04-02), independent 01_QA platform capability & formal target clearance credentials without circular dependency (GAP-V322-M04-03), strict template-validator parity (OBS-04), write-ahead multi-file atomic transactions, and KiCad 9.0.9 8-gate zero-regression verification."
+description: "ZYD HALO 6-layer JLC06081H KiCad 9.0.9 headless EDA execution skill (candidate v3.2.4, NOT production-admitted). Provides verify-only Ed25519 dual trust-root separation (DEC-09 independent /etc/zyd-halo/trust_root/qa_trust_root.json vs master_trust_root.json), fail-closed hash-chained ReplayLedger v4 with independent external checkpoint & WAL crash recovery (R1G-EDA-LEDGER-01), signed target_class & canonical path bindings, TEST-CAP vs SNAP1-FORMAL namespace isolation, live executor code/dependency/evidence digest binding on QA credentials without circular dependency, and KiCad 9.0.9 8-gate atomic commit."
 license: MIT
 metadata:
   author: ZYD HALO 06_EDA (branch agent/eda-03)
-  version: "3.2.3"
+  version: "3.2.4"
   release_status: "CANDIDATE_NOT_RELEASED"
   primary_engine: "KiCad 9.0.9 Native (WSL2 Ubuntu 24.04 pcbnew + kicad-cli + cryptography Ed25519)"
 ---
 
-# HALO EDA Executor Skill (Candidate `v3.2.3`)
+# HALO EDA Executor Skill (Candidate `v3.2.4`)
 
-Deterministic, cryptographically anchored, SI/PI-disciplined 6-layer KiCad `9.0.9` candidate execution layer for ZYD HALO (`IC01-R1-G-06`).
+Deterministic, cryptographically anchored, SI/PI-disciplined 6-layer KiCad `9.0.9` candidate execution layer for ZYD HALO (`IC01-R1-H-06`).
 
-## Non-Negotiable `v3.2.3` Security & Governance Invariants
+## Non-Negotiable `v3.2.4` Security & Governance Invariants
 
-1. **Verify-Only Ed25519 Trust Root (`V311-TRUST-01`)**:
+1. **Dual Verify-Only Ed25519 Trust Roots (`V311-TRUST-01` + `DEC-09`)**:
    - Runtime executor contains ZERO private keys or signing functions (`Ed25519PublicKey` verify-only).
-   - Default `PRODUCTION` mode pins root-owned `0444` `/etc/zyd-halo/trust_root/master_trust_root.json`; fails closed (`rc=3`, `PRODUCTION_TRUST_ROOT_UNDEPLOYED`) when undeployed.
-2. **Signed `target_class` & Canonical Path Hash Binding (`GAP-V322-M04-01`)**:
-   - Mandatory signed `target_class` (`CONTROLLED_TEST_SNAPSHOT_NON_FORMAL` vs `FORMAL_SNAP1`) across `halo_target_manifest_v2` (`2.0.0`), `halo_master_authorization_v2` (`2.1.0`), and `halo_master_trusted_baseline_v2` (`2.1.0`). Legacy schemas fail closed (`rc=1`).
-   - Enforces canonical realpath SHA-256 bindings on target & output paths and strict mutual exclusion between non-formal test domains and formal release domains (never relying on filenames or prefixes).
-3. **Namespace Isolation & Continuous Anti-Replay (`GAP-V322-M04-02`)**:
-   - Cryptographically binds `TEST-CAP` (`^(?:MASTER-)?TEST-CAP-*`) <-> `CONTROLLED_TEST_SNAPSHOT_NON_FORMAL` and `SNAP1-FORMAL` (`^(?:MASTER-)?SNAP1-FORMAL-*`) <-> `FORMAL_SNAP1`; generic `MASTER-*` prefixes are rejected.
-   - Continuous `ReplayLedger` (`halo_replay_ledger_v3`) is never wiped and rejects global `nonce`, `approval_id`, or `auth_manifest_sha256` reuse across all classes.
-4. **Independent Split QA Credentials Without Circular Dependency (`GAP-V322-M04-03`)**:
-   - `CONTROLLED_TEST_SNAPSHOT_NON_FORMAL` executes without requiring Stage 4/6 QA credentials (breaking Stage 3/4 circular deadlock).
-   - `FORMAL_SNAP1` mandatorily requires BOTH `01_QA`-signed `--platform-admission` (`QA_PLATFORM_CAPABILITY_ADMISSION.json`, `formal_routing_authorized=false`) AND `--formal-target-clearance` (`QA_FORMAL_TARGET_CLEARANCE.json`, bound to exact engine version & live formal target hashes). Production `01_QA` trust-chain extension remains `BLOCKED` (`rc=3`) pending Central/Owner approval.
-5. **Governance Red Lines**:
-   - `qa_admission_self_signed = false`; candidate `v3.2.3` completion does NOT constitute production admission or formal PCB routing authorization.
+   - Default `PRODUCTION` mode pins root-owned `0444` `/etc/zyd-halo/trust_root/master_trust_root.json` (`00_MASTER`/`CENTRAL_SECURITY_ADMIN` ONLY) AND independent `/etc/zyd-halo/trust_root/qa_trust_root.json` (`01_QA` ONLY).
+   - Cross-role signing and reusing the same 32-byte Ed25519 public key entity across both roots are strictly rejected (`DUAL_TRUST_ROOT_PUBLIC_KEY_REUSE_FORBIDDEN`). Undeployed roots fail closed (`rc=3`).
+2. **Fail-Closed Anti-Replay Ledger & Independent External Checkpoint (`R1G-EDA-LEDGER-01`)**:
+   - `halo_replay_ledger_v4` strictly validates schema, record fields/types, hash-chain continuity, and global uniqueness across all classes/namespaces; corrupted JSON, empty files, unknown schemas, invalid records, I/O errors, unexpected missing ledgers, and rollback/truncation against independent `/var/log/zyd-halo-audit/ledger_checkpoint.jsonl` ALL fail closed (never treated as empty or unconsumed; original anomalous bytes preserved untouched).
+   - Production first bootstrap and legacy `v1`/`v2`/`v3` migration require signed independent authorization (`bootstrap_replay_ledger_authorized` / `migrate_replay_ledger_authorized`). Windows lacks equivalent POSIX lock/durability semantics and is blocked in production (`rc=3`).
+   - Two-phase WAL commit reservation (`reserve_for_commit` -> `tx.commit` -> `finalize_consumed`) blocks concurrent double-writes and recovers pre/post-commit crash states conservatively.
+3. **Signed `target_class`, Namespace Isolation & Live Digest-Bound Split QA Credentials**:
+   - Retains all `v3.2.3` `target_class`, canonical realpath/FS-case-aware path bindings, and `TEST-CAP` vs `SNAP1-FORMAL` namespace isolation.
+   - `CONTROLLED_TEST_SNAPSHOT_NON_FORMAL` executes without requiring `qa_trust_root.json` or Stage 4 credentials (zero circular dependency).
+   - `FORMAL_SNAP1` requires independent `00_MASTER` formal authorization + `01_QA`-signed Stage 4 `--platform-admission` (`formal_routing_authorized=false`, bound to live `executor_code_bundle_sha256`, `dependency_fingerprint_sha256`, both trust roots, and controlled test evidence) + `01_QA`-signed Stage 6 `--formal-target-clearance` (bound to Stage 4 SHA-256, live digests, and formal target hashes).
+4. **Governance Red Lines**:
+   - `qa_admission_self_signed = false`; `DEC-09` design approval does NOT authorize production key generation/deployment; Stage 1 new-version admission requires independent `01_QA` review; Stage 2–7 remain `BLOCKED` (`formal_routing_authorized = false`).

@@ -49,8 +49,12 @@ def apply_patch_v2(
     replay_ledger_path: Optional[Path] = None,
     isolated_test_mode: bool = False,
     isolated_test_trust_root: Optional[Path] = None,
+    platform_admission_path: Optional[Path] = None,
+    formal_target_clearance_path: Optional[Path] = None,
+    isolated_test_qa_trust_root: Optional[Path] = None,
+    replay_checkpoint_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Delegates unconditionally to v3.2.0 apply_patch_v3."""
+    """Delegates unconditionally to v3.2.4 apply_patch_v3."""
     return apply_patch_v3(
         target_pcb=target_pcb,
         patch_path=patch_path,
@@ -64,6 +68,10 @@ def apply_patch_v2(
         replay_ledger_path=replay_ledger_path,
         isolated_test_mode=isolated_test_mode,
         isolated_test_trust_root=isolated_test_trust_root,
+        platform_admission_path=platform_admission_path,
+        formal_target_clearance_path=formal_target_clearance_path,
+        isolated_test_qa_trust_root=isolated_test_qa_trust_root,
+        replay_checkpoint_path=replay_checkpoint_path,
     )
 
 

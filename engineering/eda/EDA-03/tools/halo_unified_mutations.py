@@ -98,6 +98,8 @@ def _verify_common_preflight(
     isolated_test_trust_root: Optional[Path],
     platform_admission_path: Optional[Path] = None,
     formal_target_clearance_path: Optional[Path] = None,
+    isolated_test_qa_trust_root: Optional[Path] = None,
+    replay_checkpoint_path: Optional[Path] = None,
 ) -> Tuple[
     Optional[htc.TrustRootContext],
     Optional[Dict[str, Any]],
@@ -120,7 +122,7 @@ def _verify_common_preflight(
     if trust_ctx is None:
         return None, None, None, None, None, tr_err or "TRUST_ROOT_LOAD_FAILED", tr_rc, tr_det
 
-    ctrl_inputs = [target_manifest_path, auth_manifest_path, trusted_baseline_path, replay_ledger_path, platform_admission_path, formal_target_clearance_path]
+    ctrl_inputs = [target_manifest_path, auth_manifest_path, trusted_baseline_path, replay_ledger_path, replay_checkpoint_path, platform_admission_path, formal_target_clearance_path, isolated_test_qa_trust_root]
     for gp in guard_paths:
         ok_gt, err_gt, det_gt = htc.validate_governed_write_target(
             gp, isolated_test_mode=isolated_test_mode, role="governed_target",
@@ -175,6 +177,8 @@ def _verify_common_preflight(
         output_paths=output_paths,
         platform_admission_path=platform_admission_path,
         formal_target_clearance_path=formal_target_clearance_path,
+        isolated_test_qa_trust_root=isolated_test_qa_trust_root,
+        replay_checkpoint_path=replay_checkpoint_path,
     )
     if not ok_auth:
         rec_rc = int(auth_info.get("recommended_exit_code", htc.EXIT_FAIL)) if isinstance(auth_info, dict) else htc.EXIT_FAIL
@@ -203,9 +207,11 @@ def governed_place_footprint_v320(
     isolated_test_trust_root: Optional[Path] = None,
     platform_admission_path: Optional[Path] = None,
     formal_target_clearance_path: Optional[Path] = None,
+    isolated_test_qa_trust_root: Optional[Path] = None,
+    replay_checkpoint_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
-    Unified v3.2.3 governed footprint placement.
+    Unified v3.2.4 governed footprint placement.
     `--no-rollback` is permanently removed; every placement requires Ed25519-signed authorization
     explicitly scoping `allowed_refs` & `max_delta_mm`, executes in an isolated copy with mechanical
     + KiCad 9.0.9 DRC + schematic parity + per-net unconnected gates, and commits atomically.
@@ -219,11 +225,13 @@ def governed_place_footprint_v320(
     ext_tm_obj: Optional[Dict[str, Any]] = None
     cred_paths = {
         "trust_root": isolated_test_trust_root if isolated_test_mode else htc.PRODUCTION_TRUST_ROOT_PATH,
+        "qa_trust_root": isolated_test_qa_trust_root if isolated_test_mode else htc.PRODUCTION_QA_TRUST_ROOT_PATH,
         "target_manifest": target_manifest_path,
         "auth_manifest": auth_manifest_path,
         "trusted_baseline": trusted_baseline_path,
         "platform_admission": platform_admission_path,
         "formal_target_clearance": formal_target_clearance_path,
+        "replay_checkpoint": replay_checkpoint_path if isolated_test_mode else htc.DEFAULT_PRODUCTION_REPLAY_CHECKPOINT,
     }
 
     def _fail(code: str, rc: int = htc.EXIT_FAIL, rolled_back: bool = False, **extra: Any) -> Dict[str, Any]:
@@ -262,6 +270,7 @@ def governed_place_footprint_v320(
         target_pcb, out_check_list, target_manifest_path, auth_manifest_path, trusted_baseline_path,
         "place_footprint", explicit_lib_root, replay_ledger_path, isolated_test_mode, isolated_test_trust_root,
         platform_admission_path=platform_admission_path, formal_target_clearance_path=formal_target_clearance_path,
+        isolated_test_qa_trust_root=isolated_test_qa_trust_root, replay_checkpoint_path=replay_checkpoint_path,
     )
     if err or trust_ctx is None or live_m is None or auth_info is None or b_orig is None:
         return _fail(err or "PREFLIGHT_FAILED", rc=rc, detail=det)
@@ -386,7 +395,8 @@ def governed_place_footprint_v320(
 
         ro_base_pl: List[Optional[Path]] = [
             target_manifest_path, auth_manifest_path, trusted_baseline_path,
-            platform_admission_path, formal_target_clearance_path,
+            platform_admission_path, formal_target_clearance_path, replay_checkpoint_path,
+            isolated_test_qa_trust_root,
         ]
         if out_pcb.resolve() != target_pcb.resolve():
             ro_base_pl.append(target_pcb)
@@ -401,28 +411,38 @@ def governed_place_footprint_v320(
             dst_s = out_pcb.with_suffix(ext)
             if not dst_s.exists():
                 tx.add_file_from_path(dst_s, orig_p)
-        tx_summary = tx.commit()
-        if not tx_summary.get("committed"):
-            return _fail("MULTI_FILE_ATOMIC_COMMIT_ROLLED_BACK", rolled_back=True, transaction_summary=tx_summary)
-
-        htc.ReplayLedger(
+        rl_pl = htc.ReplayLedger(
             replay_ledger_path or htc.DEFAULT_PRODUCTION_REPLAY_LEDGER,
             isolated_test_mode=isolated_test_mode,
-        ).record_consumed(
-            approval_id=auth_info["approval_id"],
-            nonce=auth_info["nonce"],
-            auth_sha256=auth_info["auth_manifest_sha256"],
-            operation_type="place_footprint",
-            target_sha256=live_m["target_pcb_sha256"],
-            transaction_id=tx_summary["tx_id"],
-            approval_namespace=auth_info.get("approval_namespace"),
-            target_class=auth_info.get("target_class"),
-            admission_stage=auth_info.get("admission_stage"),
-            target_manifest_sha256=auth_info.get("target_manifest_sha256"),
-            trusted_baseline_sha256=auth_info.get("trusted_baseline_sha256"),
-            platform_capability_admission_sha256=auth_info.get("platform_capability_admission_sha256"),
-            formal_target_clearance_sha256=auth_info.get("formal_target_clearance_sha256"),
+            checkpoint_path=replay_checkpoint_path,
         )
+        try:
+            rl_pl.reserve_for_commit(
+                transaction_id=tx.tx_id,
+                approval_id=auth_info["approval_id"],
+                nonce=auth_info["nonce"],
+                auth_sha256=auth_info["auth_manifest_sha256"],
+                operation_type="place_footprint",
+                target_sha256=live_m["target_pcb_sha256"],
+                expected_files_pre_sha256={str(it.dest): it.pre_sha256 for it in tx._items},
+                expected_files_post_sha256={str(it.dest): it.new_sha256 for it in tx._items},
+                journal_path=tx.journal_path,
+                approval_namespace=auth_info.get("approval_namespace"),
+                target_class=auth_info.get("target_class"),
+                admission_stage=auth_info.get("admission_stage"),
+                target_manifest_sha256=auth_info.get("target_manifest_sha256"),
+                trusted_baseline_sha256=auth_info.get("trusted_baseline_sha256"),
+                platform_capability_admission_sha256=auth_info.get("platform_capability_admission_sha256"),
+                formal_target_clearance_sha256=auth_info.get("formal_target_clearance_sha256"),
+            )
+        except htc.ReplayLedgerError as rle:
+            return _fail(rle.failure_code, rc=rle.exit_code, rolled_back=True, detail=rle.detail)
+        tx_summary = tx.commit()
+        if not tx_summary.get("committed"):
+            if tx_summary.get("rollback_verification", {}).get("all_restored_exact_sha256", False):
+                rl_pl.abort_reservation_after_verified_rollback(tx.tx_id, rollback_verified=True)
+            return _fail("MULTI_FILE_ATOMIC_COMMIT_ROLLED_BACK", rolled_back=True, transaction_summary=tx_summary)
+        rl_pl.finalize_consumed(tx.tx_id)
 
     post_t = htc.sha256_file(target_pcb)
     post_o = htc.sha256_file(out_pcb)
@@ -467,9 +487,11 @@ def governed_edit_schematic_v320(
     isolated_test_trust_root: Optional[Path] = None,
     platform_admission_path: Optional[Path] = None,
     formal_target_clearance_path: Optional[Path] = None,
+    isolated_test_qa_trust_root: Optional[Path] = None,
+    replay_checkpoint_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
-    Unified v3.2.3 governed schematic edit (`edit-sch`).
+    Unified v3.2.4 governed schematic edit (`edit-sch`).
     Requires matching PCB/PRO/DRU sidecars, Ed25519-signed target manifest + authorization (`edit_schematic`,
     exact `allowed_label_renames`), executes in an isolated stage with native KiCad 9.0.9 ERC + PCB schematic
     parity verification, and commits atomically via `AtomicMultiFileTransaction`.
@@ -484,11 +506,13 @@ def governed_edit_schematic_v320(
     ext_tm_obj: Optional[Dict[str, Any]] = None
     cred_paths = {
         "trust_root": isolated_test_trust_root if isolated_test_mode else htc.PRODUCTION_TRUST_ROOT_PATH,
+        "qa_trust_root": isolated_test_qa_trust_root if isolated_test_mode else htc.PRODUCTION_QA_TRUST_ROOT_PATH,
         "target_manifest": target_manifest_path,
         "auth_manifest": auth_manifest_path,
         "trusted_baseline": trusted_baseline_path,
         "platform_admission": platform_admission_path,
         "formal_target_clearance": formal_target_clearance_path,
+        "replay_checkpoint": replay_checkpoint_path if isolated_test_mode else htc.DEFAULT_PRODUCTION_REPLAY_CHECKPOINT,
     }
 
     def _fail(code: str, rc: int = htc.EXIT_FAIL, rolled_back: bool = False, **extra: Any) -> Dict[str, Any]:
@@ -530,6 +554,7 @@ def governed_edit_schematic_v320(
         target_pcb, sch_out_list, target_manifest_path, auth_manifest_path, trusted_baseline_path,
         "edit_schematic", explicit_lib_root, replay_ledger_path, isolated_test_mode, isolated_test_trust_root,
         platform_admission_path=platform_admission_path, formal_target_clearance_path=formal_target_clearance_path,
+        isolated_test_qa_trust_root=isolated_test_qa_trust_root, replay_checkpoint_path=replay_checkpoint_path,
     )
     if err or trust_ctx is None or live_m is None or auth_info is None:
         return _fail(err or "PREFLIGHT_FAILED", rc=rc, detail=det)
@@ -627,7 +652,8 @@ def governed_edit_schematic_v320(
 
         ro_base_sch: List[Optional[Path]] = [
             target_manifest_path, auth_manifest_path, trusted_baseline_path,
-            platform_admission_path, formal_target_clearance_path,
+            platform_admission_path, formal_target_clearance_path, replay_checkpoint_path,
+            isolated_test_qa_trust_root,
         ]
         if out_sch.resolve() != target_sch.resolve():
             ro_base_sch.append(target_sch)
@@ -638,28 +664,38 @@ def governed_edit_schematic_v320(
             readonly_baseline_paths=ro_base_sch,
         )
         tx.add_file_from_path(out_sch, cand_sch_st)
-        tx_summary = tx.commit()
-        if not tx_summary.get("committed"):
-            return _fail("MULTI_FILE_ATOMIC_COMMIT_ROLLED_BACK", rolled_back=True, transaction_summary=tx_summary)
-
-        htc.ReplayLedger(
+        rl_sch = htc.ReplayLedger(
             replay_ledger_path or htc.DEFAULT_PRODUCTION_REPLAY_LEDGER,
             isolated_test_mode=isolated_test_mode,
-        ).record_consumed(
-            approval_id=auth_info["approval_id"],
-            nonce=auth_info["nonce"],
-            auth_sha256=auth_info["auth_manifest_sha256"],
-            operation_type="edit_schematic",
-            target_sha256=live_m["target_sch_sha256"],
-            transaction_id=tx_summary["tx_id"],
-            approval_namespace=auth_info.get("approval_namespace"),
-            target_class=auth_info.get("target_class"),
-            admission_stage=auth_info.get("admission_stage"),
-            target_manifest_sha256=auth_info.get("target_manifest_sha256"),
-            trusted_baseline_sha256=auth_info.get("trusted_baseline_sha256"),
-            platform_capability_admission_sha256=auth_info.get("platform_capability_admission_sha256"),
-            formal_target_clearance_sha256=auth_info.get("formal_target_clearance_sha256"),
+            checkpoint_path=replay_checkpoint_path,
         )
+        try:
+            rl_sch.reserve_for_commit(
+                transaction_id=tx.tx_id,
+                approval_id=auth_info["approval_id"],
+                nonce=auth_info["nonce"],
+                auth_sha256=auth_info["auth_manifest_sha256"],
+                operation_type="edit_schematic",
+                target_sha256=live_m["target_sch_sha256"],
+                expected_files_pre_sha256={str(it.dest): it.pre_sha256 for it in tx._items},
+                expected_files_post_sha256={str(it.dest): it.new_sha256 for it in tx._items},
+                journal_path=tx.journal_path,
+                approval_namespace=auth_info.get("approval_namespace"),
+                target_class=auth_info.get("target_class"),
+                admission_stage=auth_info.get("admission_stage"),
+                target_manifest_sha256=auth_info.get("target_manifest_sha256"),
+                trusted_baseline_sha256=auth_info.get("trusted_baseline_sha256"),
+                platform_capability_admission_sha256=auth_info.get("platform_capability_admission_sha256"),
+                formal_target_clearance_sha256=auth_info.get("formal_target_clearance_sha256"),
+            )
+        except htc.ReplayLedgerError as rle:
+            return _fail(rle.failure_code, rc=rle.exit_code, rolled_back=True, detail=rle.detail)
+        tx_summary = tx.commit()
+        if not tx_summary.get("committed"):
+            if tx_summary.get("rollback_verification", {}).get("all_restored_exact_sha256", False):
+                rl_sch.abort_reservation_after_verified_rollback(tx.tx_id, rollback_verified=True)
+            return _fail("MULTI_FILE_ATOMIC_COMMIT_ROLLED_BACK", rolled_back=True, transaction_summary=tx_summary)
+        rl_sch.finalize_consumed(tx.tx_id)
 
     post_s = htc.sha256_file(target_sch)
     post_o = htc.sha256_file(out_sch)
@@ -711,9 +747,11 @@ def governed_route_region_v320(
     isolated_test_trust_root: Optional[Path] = None,
     platform_admission_path: Optional[Path] = None,
     formal_target_clearance_path: Optional[Path] = None,
+    isolated_test_qa_trust_root: Optional[Path] = None,
+    replay_checkpoint_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
-    Unified v3.2.3 governed `route-region`.
+    Unified v3.2.4 governed `route-region`.
     Validates Ed25519 trust root, signed target manifest & authorization (`route_region`), runs
     routing EXCLUSIVELY inside an isolated staging directory with an in-process `StageTransactionContext`,
     exports a `v3` patch, and commits ONLY via `halo_patch_engine_v3.apply_patch_v3` (8-gate atomic commit).
@@ -722,16 +760,19 @@ def governed_route_region_v320(
     pre_out_sha = htc.sha256_file(output_pcb) if output_pcb else None
     cred_paths = {
         "trust_root": isolated_test_trust_root if isolated_test_mode else htc.PRODUCTION_TRUST_ROOT_PATH,
+        "qa_trust_root": isolated_test_qa_trust_root if isolated_test_mode else htc.PRODUCTION_QA_TRUST_ROOT_PATH,
         "target_manifest": target_manifest_path,
         "auth_manifest": auth_manifest_path,
         "trusted_baseline": trusted_baseline_path,
         "platform_admission": platform_admission_path,
         "formal_target_clearance": formal_target_clearance_path,
+        "replay_checkpoint": replay_checkpoint_path if isolated_test_mode else htc.DEFAULT_PRODUCTION_REPLAY_CHECKPOINT,
     }
     trust_ctx, live_m, auth_info, ext_tm, _, err, rc, det = _verify_common_preflight(
         input_pcb, [output_pcb] if output_pcb else [], target_manifest_path, auth_manifest_path, trusted_baseline_path,
         "route_region", explicit_lib_root, replay_ledger_path, isolated_test_mode, isolated_test_trust_root,
         platform_admission_path=platform_admission_path, formal_target_clearance_path=formal_target_clearance_path,
+        isolated_test_qa_trust_root=isolated_test_qa_trust_root, replay_checkpoint_path=replay_checkpoint_path,
     )
     if err or trust_ctx is None or live_m is None or auth_info is None or ext_tm is None:
         post_in_sha = htc.sha256_file(input_pcb)
@@ -814,4 +855,6 @@ def governed_route_region_v320(
             base_operation="route_region",
             platform_admission_path=platform_admission_path,
             formal_target_clearance_path=formal_target_clearance_path,
+            isolated_test_qa_trust_root=isolated_test_qa_trust_root,
+            replay_checkpoint_path=replay_checkpoint_path,
         )

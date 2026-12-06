@@ -209,6 +209,8 @@ def cmd_place(args: argparse.Namespace) -> int:
         isolated_test_trust_root=args.isolated_test_trust_root,
         platform_admission_path=args.platform_admission,
         formal_target_clearance_path=args.formal_target_clearance,
+        isolated_test_qa_trust_root=args.isolated_test_qa_trust_root,
+        replay_checkpoint_path=args.replay_checkpoint,
     )
     print(json.dumps(rep, indent=2, ensure_ascii=False))
     return int(rep.get("exit_code", 1))
@@ -253,6 +255,8 @@ def cmd_route_region(args: argparse.Namespace) -> int:
         isolated_test_trust_root=args.isolated_test_trust_root,
         platform_admission_path=args.platform_admission,
         formal_target_clearance_path=args.formal_target_clearance,
+        isolated_test_qa_trust_root=args.isolated_test_qa_trust_root,
+        replay_checkpoint_path=args.replay_checkpoint,
     )
     if args.report:
         htc.safe_write_auxiliary_file(
@@ -282,6 +286,8 @@ def cmd_edit_sch(args: argparse.Namespace) -> int:
         isolated_test_trust_root=args.isolated_test_trust_root,
         platform_admission_path=args.platform_admission,
         formal_target_clearance_path=args.formal_target_clearance,
+        isolated_test_qa_trust_root=args.isolated_test_qa_trust_root,
+        replay_checkpoint_path=args.replay_checkpoint,
     )
     print(json.dumps(rep, indent=2, ensure_ascii=False))
     return int(rep.get("exit_code", 1))
@@ -337,9 +343,11 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--platform-admission", dest="platform_admission", type=Path, default=None)
         sp.add_argument("--formal-target-clearance", dest="formal_target_clearance", type=Path, default=None)
         sp.add_argument("--replay-ledger", dest="replay_ledger", type=Path, default=None)
+        sp.add_argument("--replay-checkpoint", dest="replay_checkpoint", type=Path, default=None)
         sp.add_argument("--lib-root", type=Path, default=None)
         sp.add_argument("--isolated-test-mode", action="store_true")
         sp.add_argument("--isolated-test-trust-root", dest="isolated_test_trust_root", type=Path, default=None)
+        sp.add_argument("--isolated-test-qa-trust-root", dest="isolated_test_qa_trust_root", type=Path, default=None)
 
     p = sub.add_parser("place", help="Governed v3.2.0 footprint placement (`--no-rollback` removed)")
     p.add_argument("pcb", type=Path)
@@ -402,6 +410,8 @@ def build_parser() -> argparse.ArgumentParser:
                 isolated_test_trust_root=a.isolated_test_trust_root,
                 platform_admission_path=a.platform_admission,
                 formal_target_clearance_path=a.formal_target_clearance,
+                isolated_test_qa_trust_root=a.isolated_test_qa_trust_root,
+                replay_checkpoint_path=a.replay_checkpoint,
             )
         )
     ))

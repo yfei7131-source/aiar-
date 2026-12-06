@@ -43,6 +43,7 @@ import secrets
 import shutil
 import stat
 import subprocess
+import sys
 import tempfile
 import uuid
 from dataclasses import dataclass, field
@@ -55,23 +56,33 @@ try:
 except ImportError:  # pragma: no cover (non-POSIX fallback)
     fcntl = None  # type: ignore[assignment]
 
+try:
+    import msvcrt
+except ImportError:  # pragma: no cover (POSIX)
+    msvcrt = None  # type: ignore[assignment]
+
+import cryptography
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-ENGINE_VERSION = "3.2.3"
+ENGINE_VERSION = "3.2.4"
 
-# Hardcoded, non-overridable OS-protected production trust root (owned by root, mode 0444/0644, non-writable by executor)
+# Hardcoded, non-overridable OS-protected production trust roots & ledger/checkpoint paths
 PRODUCTION_TRUST_ROOT_DIR = Path("/etc/zyd-halo/trust_root")
 PRODUCTION_TRUST_ROOT_PATH = PRODUCTION_TRUST_ROOT_DIR / "master_trust_root.json"
+PRODUCTION_QA_TRUST_ROOT_PATH = PRODUCTION_TRUST_ROOT_DIR / "qa_trust_root.json"
 DEFAULT_PRODUCTION_REPLAY_LEDGER = Path("/var/lib/zyd-halo/replay_ledger.json")
+DEFAULT_PRODUCTION_REPLAY_CHECKPOINT = Path("/var/log/zyd-halo-audit/ledger_checkpoint.jsonl")
 
-# Domain separation tags (prevent cross-artifact signature replay)
+# Domain separation tags (prevent cross-artifact and cross-root signature replay)
 DOMAIN_TARGET_MANIFEST = "ZYD-HALO-V320-TARGET-MANIFEST-V1"
 DOMAIN_AUTH_GRANT = "ZYD-HALO-V320-AUTH-GRANT-V1"
 DOMAIN_TRUSTED_BASELINE = "ZYD-HALO-V320-TRUSTED-BASELINE-V1"
-DOMAIN_PLATFORM_CAPABILITY_ADMISSION = "ZYD-HALO-V323-QA-PLATFORM-ADMISSION-V1"
-DOMAIN_FORMAL_TARGET_CLEARANCE = "ZYD-HALO-V323-QA-FORMAL-CLEARANCE-V1"
+DOMAIN_PLATFORM_CAPABILITY_ADMISSION = "ZYD-HALO-V324-QA-PLATFORM-ADMISSION-V1"
+DOMAIN_FORMAL_TARGET_CLEARANCE = "ZYD-HALO-V324-QA-FORMAL-CLEARANCE-V1"
+DOMAIN_LEDGER_BOOTSTRAP_AUTH = "ZYD-HALO-V324-LEDGER-BOOTSTRAP-V1"
+DOMAIN_LEDGER_MIGRATION_AUTH = "ZYD-HALO-V324-LEDGER-MIGRATION-V1"
 
 TARGET_CLASS_CONTROLLED_TEST = "CONTROLLED_TEST_SNAPSHOT_NON_FORMAL"
 TARGET_CLASS_FORMAL_SNAP1 = "FORMAL_SNAP1"
@@ -86,14 +97,36 @@ TARGET_CLASS_TO_NAMESPACE = {
 }
 
 SUPPORTED_TRUST_ROOT_SCHEMAS = {"halo_trust_root_v2"}
+SUPPORTED_QA_TRUST_ROOT_SCHEMAS = {"halo_qa_trust_root_v1"}
+SUPPORTED_QA_TRUST_ROOT_VERSIONS = {"1.0.0"}
 SUPPORTED_AUTH_GRANT_SCHEMAS = {"halo_master_authorization_v2"}
 SUPPORTED_AUTH_GRANT_VERSIONS = {"2.1.0"}
 SUPPORTED_TRUSTED_BASELINE_V2_SCHEMAS = {"halo_master_trusted_baseline_v2"}
 SUPPORTED_TRUSTED_BASELINE_V2_VERSIONS = {"2.1.0"}
 SUPPORTED_QA_PLATFORM_ADMISSION_SCHEMAS = {"halo_qa_platform_capability_admission_v1"}
-SUPPORTED_QA_PLATFORM_ADMISSION_VERSIONS = {"1.0.0"}
+SUPPORTED_QA_PLATFORM_ADMISSION_VERSIONS = {"1.1.0"}
 SUPPORTED_QA_FORMAL_CLEARANCE_SCHEMAS = {"halo_qa_formal_target_clearance_v1"}
-SUPPORTED_QA_FORMAL_CLEARANCE_VERSIONS = {"1.0.0"}
+SUPPORTED_QA_FORMAL_CLEARANCE_VERSIONS = {"1.1.0"}
+
+ACTIVE_REPLAY_LEDGER_SCHEMA = "halo_replay_ledger_v4"
+ACTIVE_REPLAY_LEDGER_VERSION = "4.0.0"
+LEGACY_REPLAY_LEDGER_SCHEMAS = {"halo_replay_ledger_v1", "halo_replay_ledger_v2", "halo_replay_ledger_v3"}
+SUPPORTED_REPLAY_CHECKPOINT_SCHEMAS = {"halo_replay_checkpoint_v1"}
+SUPPORTED_LEDGER_BOOTSTRAP_SCHEMAS = {"halo_ledger_bootstrap_authorization_v1"}
+SUPPORTED_LEDGER_MIGRATION_SCHEMAS = {"halo_ledger_migration_authorization_v1"}
+
+GOVERNED_EXECUTOR_MODULE_RELPATHS: Tuple[str, ...] = (
+    "EDA-02/scripts/apply_halo_v2_patch.py",
+    "EDA-02/scripts/halo_v2_hybrid_router.py",
+    "EDA-03/tools/halo_patch_engine_v3.py",
+    "EDA-03/tools/halo_trust_core.py",
+    "EDA-03/tools/halo_unified_mutations.py",
+    "EDA-03/tools/halo_v3_sipi_router.py",
+    "EDA-03/tools/sipi_return_current_audit.py",
+    "tools/halo_eda_exec.py",
+    "tools/patch_engine.py",
+    "tools/router_6l_hdi.py",
+)
 
 SUPPORTED_MUTATION_OPERATIONS = {
     "apply_patch",
@@ -119,6 +152,12 @@ FORBIDDEN_OVERRIDE_ENV_VARS = (
     "HALO_TRUST_ROOT",
     "HALO_TRUST_ROOT_PATH",
     "HALO_MASTER_PUBKEY",
+    "HALO_QA_TRUST_ROOT",
+    "HALO_QA_TRUST_ROOT_PATH",
+    "HALO_QA_PUBKEY",
+    "HALO_REPLAY_CHECKPOINT",
+    "HALO_REPLAY_CHECKPOINT_PATH",
+    "HALO_DISABLE_CHECKPOINT",
     "HALO_SKIP_SIGNATURE",
     "HALO_BYPASS_AUTH",
     "HALO_ALLOW_TEST_KEY_IN_PROD",
@@ -181,6 +220,8 @@ PROTECTED_AUX_BASENAMES = {
     "fp-lib-table",
     "sym-lib-table",
     "master_trust_root.json",
+    "qa_trust_root.json",
+    "ledger_checkpoint.jsonl",
 }
 _PROTECTED_AUX_BASENAMES_UPPER = {n.upper() for n in PROTECTED_AUX_BASENAMES}
 UNSUPPORTED_TRUST_ROOT_FS_TYPES = {"9p", "drvfs", "vfat", "msdos", "ntfs", "ntfs3", "fuseblk", "cifs", "smb3", "smbfs", "exfat"}
@@ -1033,7 +1074,12 @@ def validate_replay_ledger_path(
     input_paths: Sequence[Optional[Path]] = (),
     isolated_test_mode: bool = False,
 ) -> Tuple[bool, Optional[str], Dict[str, Any]]:
-    """Validates replay ledger path against formal overwrite, symlinks, hardlinks, and non-ledger clobber."""
+    """
+    Validates replay ledger path against formal overwrite, symlinks, hardlinks, and non-ledger config clobber.
+    Corrupt JSON, 0-byte files, and unknown ledger schemas are passed cleanly to `ReplayLedger.validate_and_load()`
+    (which ALWAYS fails closed without modifying a single byte), while existing unrelated non-ledger JSON files
+    without a `schema` or `consumed` key fail closed as `REPLAY_LEDGER_NON_LEDGER_FILE_OVERWRITE_FORBIDDEN`.
+    """
     ok, err, det = validate_auxiliary_output_path(
         ledger_path, input_paths=input_paths, isolated_test_mode=isolated_test_mode, purpose="replay_ledger"
     )
@@ -1041,17 +1087,20 @@ def validate_replay_ledger_path(
         return False, err, det
     if ledger_path.exists():
         try:
-            obj = json.loads(ledger_path.read_text(encoding="utf-8"))
-            if not isinstance(obj, dict) or obj.get("schema") not in ("halo_replay_ledger_v1", "halo_replay_ledger_v2", "halo_replay_ledger_v3") or not isinstance(obj.get("consumed"), list):
+            raw = ledger_path.read_bytes()
+        except OSError:
+            return True, None, det
+        if raw.strip():
+            try:
+                obj = json.loads(raw.decode("utf-8"))
+            except Exception:
+                # Defer to ReplayLedger.validate_and_load() -> REPLAY_LEDGER_CORRUPT_JSON (fail closed, 0-byte drift)
+                return True, None, det
+            if isinstance(obj, dict) and ("schema" not in obj and "consumed" not in obj):
                 return False, "REPLAY_LEDGER_NON_LEDGER_FILE_OVERWRITE_FORBIDDEN", {
                     "path": str(ledger_path),
-                    "detail": "Refusing to overwrite an existing file that is not a valid halo_replay_ledger JSON.",
+                    "detail": "Refusing to overwrite an existing non-ledger JSON file as a replay ledger.",
                 }
-        except Exception:
-            return False, "REPLAY_LEDGER_NON_LEDGER_FILE_OVERWRITE_FORBIDDEN", {
-                "path": str(ledger_path),
-                "detail": "Refusing to overwrite an existing non-JSON file as a replay ledger.",
-            }
     return True, None, det
 
 
@@ -1199,6 +1248,48 @@ class TrustRootContext:
     pinned_git_commit: Optional[str] = None
 
 
+def _probe_pcbnew_version() -> str:
+    try:
+        import pcbnew  # type: ignore
+        return str(pcbnew.Version())
+    except Exception:
+        return "UNAVAILABLE"
+
+
+def compute_runtime_executor_digests() -> Dict[str, Any]:
+    """
+    Computes deterministic live SHA-256 digests over ALL governed runtime executor Python modules
+    and runtime dependency versions (`DEC-09`: binds QA credentials to actual code + dependencies,
+    never merely a version string).
+    """
+    eda_root = Path(__file__).resolve().parents[2]
+    module_hashes: Dict[str, str] = {}
+    missing: List[str] = []
+    for rel in GOVERNED_EXECUTOR_MODULE_RELPATHS:
+        fp = eda_root / rel
+        if not fp.exists() or not fp.is_file():
+            missing.append(f"engineering/eda/{rel}")
+            continue
+        module_hashes[f"engineering/eda/{rel}"] = sha256_bytes(fp.read_bytes())
+    if missing:
+        raise RuntimeError(f"MISSING_GOVERNED_EXECUTOR_MODULES: {missing}")
+    code_bundle_sha = sha256_bytes(canonical_json_bytes(module_hashes))
+    dep_manifest = {
+        "engine_version": ENGINE_VERSION,
+        "python_version": f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}",
+        "cryptography_version": str(getattr(cryptography, "__version__", "unknown")),
+        "pcbnew_version": _probe_pcbnew_version(),
+    }
+    dep_sha = sha256_bytes(canonical_json_bytes(dep_manifest))
+    return {
+        "engine_version": ENGINE_VERSION,
+        "executor_code_bundle_sha256": code_bundle_sha,
+        "dependency_fingerprint_sha256": dep_sha,
+        "module_sha256": module_hashes,
+        "dependency_manifest": dep_manifest,
+    }
+
+
 def _load_ed25519_pubkey(entry: Dict[str, Any]) -> Tuple[Ed25519PublicKey, str]:
     if "public_key_pem" in entry and isinstance(entry["public_key_pem"], str):
         pem_bytes = entry["public_key_pem"].encode("utf-8")
@@ -1338,7 +1429,8 @@ def load_pinned_trust_root(
         kid = str(ent.get("key_id") or "").strip()
         role = str(ent.get("signer_role") or "").strip()
         prod_ok = bool(ent.get("production_allowed", False))
-        allowed_root_roles = ALLOWED_SIGNER_ROLES if not isolated_test_mode else (ALLOWED_SIGNER_ROLES | REQUIRED_QA_SIGNER_ROLES)
+        # DEC-09: master_trust_root accepts ONLY 00_MASTER / CENTRAL_SECURITY_ADMIN in ALL modes (01_QA strictly separated!)
+        allowed_root_roles = ALLOWED_SIGNER_ROLES
         if not kid or role not in allowed_root_roles:
             return None, "TRUST_ROOT_INVALID_KEY_METADATA", EXIT_FAIL, {"key_id": kid, "signer_role": role}
         if not isolated_test_mode:
@@ -1347,6 +1439,8 @@ def load_pinned_trust_root(
         else:
             if prod_ok or not kid.startswith("TEST-ISOLATED-"):
                 return None, "PRODUCTION_KEY_FORBIDDEN_IN_ISOLATED_TEST", EXIT_FAIL, {"key_id": kid}
+        if kid in keys_map:
+            return None, "TRUST_ROOT_DUPLICATE_KEY_ID", EXIT_FAIL, {"key_id": kid}
         try:
             pub, pub_sha = _load_ed25519_pubkey(ent)
         except Exception as exc:
@@ -1374,6 +1468,241 @@ def load_pinned_trust_root(
         pinned_git_commit=data.get("pinned_git_commit"),
     )
     return ctx, None, EXIT_PASS, {}
+
+
+def verify_dual_trust_root_disjointness(
+    master_trust_root: TrustRootContext,
+    qa_trust_root: TrustRootContext,
+) -> Tuple[bool, Optional[str], Dict[str, Any]]:
+    """
+    Enforces DEC-09 strict cryptographic & role separation between `master_trust_root.json`
+    (`00_MASTER`/`CENTRAL_SECURITY_ADMIN`) and `qa_trust_root.json` (`01_QA`):
+      - Rejects identical files or OS inode aliases.
+      - Rejects mixed production/isolated execution modes.
+      - Rejects ANY role leakage across roots.
+      - Rejects ANY shared `key_id` OR shared 32-byte Ed25519 public key entity (`public_key_sha256`).
+    """
+    m_p = Path(master_trust_root.trust_root_path)
+    q_p = Path(qa_trust_root.trust_root_path)
+    if _same_fs_path(m_p, q_p):
+        return False, "MASTER_AND_QA_TRUST_ROOT_SAME_FILE_FORBIDDEN", {
+            "master_trust_root": str(m_p), "qa_trust_root": str(q_p)
+        }
+    m_ino = _file_identity(m_p)
+    q_ino = _file_identity(q_p)
+    if m_ino is not None and q_ino is not None and m_ino == q_ino:
+        return False, "MASTER_AND_QA_TRUST_ROOT_SAME_FILE_FORBIDDEN", {"inode_collision": True}
+    if master_trust_root.is_production != qa_trust_root.is_production:
+        return False, "TRUST_ROOT_EXECUTION_MODE_MISMATCH", {
+            "master_is_production": master_trust_root.is_production,
+            "qa_is_production": qa_trust_root.is_production,
+        }
+    if any(k.signer_role not in ALLOWED_SIGNER_ROLES for k in master_trust_root.keys.values()):
+        return False, "DUAL_TRUST_ROOT_ROLE_SEPARATION_VIOLATION", {"root": "master_trust_root"}
+    if any(k.signer_role not in REQUIRED_QA_SIGNER_ROLES for k in qa_trust_root.keys.values()):
+        return False, "DUAL_TRUST_ROOT_ROLE_SEPARATION_VIOLATION", {"root": "qa_trust_root"}
+
+    overlap_kids = sorted(set(master_trust_root.keys.keys()) & set(qa_trust_root.keys.keys()))
+    if overlap_kids:
+        return False, "DUAL_TRUST_ROOT_KEY_ID_REUSE_FORBIDDEN", {"overlapping_key_ids": overlap_kids}
+
+    m_pubs = {k.public_key_sha256 for k in master_trust_root.keys.values()}
+    q_pubs = {k.public_key_sha256 for k in qa_trust_root.keys.values()}
+    overlap_pubs = sorted(m_pubs & q_pubs)
+    if overlap_pubs:
+        return False, "DUAL_TRUST_ROOT_PUBLIC_KEY_REUSE_FORBIDDEN", {
+            "overlapping_public_key_sha256": overlap_pubs,
+            "detail": "DEC-09 prohibits reusing the same Ed25519 public key entity across MASTER and 01_QA trust roots.",
+        }
+    return True, None, {
+        "master_trust_root_sha256": master_trust_root.trust_root_sha256,
+        "qa_trust_root_sha256": qa_trust_root.trust_root_sha256,
+        "disjoint_verified": True,
+    }
+
+
+def load_pinned_qa_trust_root(
+    isolated_test_mode: bool = False,
+    isolated_test_qa_trust_root: Optional[Path] = None,
+    master_trust_root: Optional[TrustRootContext] = None,
+    target_paths_to_guard: Sequence[Path] = (),
+) -> Tuple[Optional[TrustRootContext], Optional[str], int, Dict[str, Any]]:
+    """
+    Loads and strictly validates the independent `01_QA` trust root (`DEC-09`):
+      - Production candidate path: `/etc/zyd-halo/trust_root/qa_trust_root.json`
+        (root:root, strict 0444 read-only, single link `nlink=1`, non-symlink, native POSIX FS,
+        non-writable by executor, no env/CLI override). Fails closed `EXIT_BLOCKED (3)` if undeployed.
+      - Accepts ONLY `signer_role == "01_QA"` keys; rejects MASTER/CENTRAL_SECURITY_ADMIN keys.
+      - When `master_trust_root` is provided, enforces `verify_dual_trust_root_disjointness()`.
+    """
+    bad_env = [k for k in FORBIDDEN_OVERRIDE_ENV_VARS if os.environ.get(k)]
+    if bad_env:
+        return None, "TRUST_ROOT_ENV_OVERRIDE_PROHIBITED", EXIT_FAIL, {
+            "forbidden_env_vars_set": bad_env,
+            "detail": "Environment variables may never override or weaken HALO trust root verification.",
+        }
+
+    if not isolated_test_mode:
+        if isolated_test_qa_trust_root is not None:
+            return None, "TEST_QA_TRUST_ROOT_FORBIDDEN_IN_PRODUCTION", EXIT_FAIL, {
+                "detail": "--isolated-test-qa-trust-root cannot be supplied without explicit --isolated-test-mode."
+            }
+        root_path = PRODUCTION_QA_TRUST_ROOT_PATH
+        if not root_path.exists():
+            return None, "PRODUCTION_QA_TRUST_ROOT_UNDEPLOYED", EXIT_BLOCKED, {
+                "expected_production_qa_trust_root": str(root_path),
+                "production_qa_trust_root_deployed": False,
+                "detail": (
+                    "Independent 01_QA production trust root is not deployed at OS-protected path "
+                    f"{root_path}. Per DEC-09, production QA verification fails closed (BLOCKED) pending "
+                    "offline key ceremony, OOB fingerprint confirmation, and approved Stage 2 deployment."
+                ),
+            }
+        if root_path.is_symlink():
+            return None, "PRODUCTION_QA_TRUST_ROOT_SYMLINK_FORBIDDEN", EXIT_BLOCKED, {"path": str(root_path)}
+        try:
+            res_p = root_path.resolve(strict=True)
+            res_p.relative_to(PRODUCTION_TRUST_ROOT_DIR.resolve())
+        except Exception:
+            return None, "PRODUCTION_QA_TRUST_ROOT_PATH_ESCAPE", EXIT_BLOCKED, {"path": str(root_path)}
+
+        if os.name == "posix":
+            st = root_path.lstat()
+            parent_st = root_path.parent.lstat()
+            if stat.S_ISREG(st.st_mode) and int(st.st_nlink) > 1:
+                return None, "PRODUCTION_QA_TRUST_ROOT_HARDLINK_FORBIDDEN", EXIT_BLOCKED, {
+                    "path": str(root_path), "nlink": int(st.st_nlink)
+                }
+            fstype = _detect_linux_mount_fstype(root_path)
+            if fstype in UNSUPPORTED_TRUST_ROOT_FS_TYPES or str(res_p).startswith("/mnt/"):
+                return None, "PRODUCTION_QA_TRUST_ROOT_UNSUPPORTED_FS", EXIT_BLOCKED, {
+                    "path": str(root_path), "fstype": fstype,
+                    "detail": "Production QA trust root must reside on native POSIX filesystem, not DrvFs/9p/NTFS.",
+                }
+            if st.st_uid != 0 or st.st_gid != 0 or parent_st.st_uid != 0:
+                return None, "PRODUCTION_QA_TRUST_ROOT_NOT_ADMIN_OWNED", EXIT_BLOCKED, {
+                    "file_uid": st.st_uid, "file_gid": st.st_gid, "dir_uid": parent_st.st_uid, "required_uid_gid": [0, 0]
+                }
+            if (st.st_mode & 0o777) != 0o444 or (parent_st.st_mode & (stat.S_IWGRP | stat.S_IWOTH)) != 0:
+                return None, "PRODUCTION_QA_TRUST_ROOT_WRITABLE_PERMISSIONS", EXIT_BLOCKED, {
+                    "file_mode": oct(st.st_mode & 0o777), "required_file_mode": "0o444",
+                    "dir_mode": oct(parent_st.st_mode & 0o777),
+                }
+            if os.geteuid() != 0 and (os.access(root_path, os.W_OK) or os.access(root_path.parent, os.W_OK)):
+                return None, "PRODUCTION_QA_TRUST_ROOT_WRITABLE_BY_EXECUTOR", EXIT_BLOCKED, {"path": str(root_path)}
+        else:
+            return None, "PRODUCTION_QA_TRUST_ROOT_UNSUPPORTED_OS", EXIT_BLOCKED, {
+                "os_name": os.name,
+                "detail": "Production QA trust root custody requires POSIX root-owned 0444 filesystem.",
+            }
+    else:
+        if isolated_test_qa_trust_root is None:
+            return None, "MISSING_ISOLATED_TEST_QA_TRUST_ROOT", EXIT_FAIL, {
+                "detail": "Verifying QA credentials in --isolated-test-mode requires explicit --isolated-test-qa-trust-root <path>."
+            }
+        if not isolated_test_qa_trust_root.exists():
+            return None, "ISOLATED_TEST_QA_TRUST_ROOT_NOT_FOUND", EXIT_FAIL, {"path": str(isolated_test_qa_trust_root)}
+        ok_qr_sb, err_qr_sb, det_qr_sb = validate_isolated_sandbox_path(isolated_test_qa_trust_root)
+        if not ok_qr_sb:
+            return None, err_qr_sb or "ISOLATED_TEST_QA_TRUST_ROOT_PATH_REJECTED", EXIT_FAIL, det_qr_sb
+        for tp in target_paths_to_guard:
+            if tp is None:
+                continue
+            ok_sb, err_sb, det_sb = validate_isolated_sandbox_path(tp)
+            if not ok_sb:
+                return None, err_sb or "ISOLATED_TEST_MODE_FORBIDDEN_ON_FORMAL_TARGET", EXIT_FAIL, det_sb
+        root_path = isolated_test_qa_trust_root
+
+    try:
+        raw_bytes = root_path.read_bytes()
+        root_sha = sha256_bytes(raw_bytes)
+        data = json.loads(raw_bytes.decode("utf-8"))
+    except Exception as exc:
+        return None, "INVALID_QA_TRUST_ROOT_JSON", EXIT_BLOCKED if not isolated_test_mode else EXIT_FAIL, {"error": str(exc)}
+
+    if (
+        not isinstance(data, dict)
+        or data.get("schema") not in SUPPORTED_QA_TRUST_ROOT_SCHEMAS
+        or data.get("schema_version") not in SUPPORTED_QA_TRUST_ROOT_VERSIONS
+    ):
+        return None, "UNSUPPORTED_QA_TRUST_ROOT_SCHEMA", EXIT_FAIL, {
+            "actual_schema": data.get("schema") if isinstance(data, dict) else None,
+            "actual_version": data.get("schema_version") if isinstance(data, dict) else None,
+        }
+
+    root_purpose = str(data.get("root_purpose") or "")
+    if not isolated_test_mode:
+        if root_purpose != "PRODUCTION_QA_TRUST_ROOT" or data.get("deployment_status") != "DEPLOYED":
+            return None, "PRODUCTION_QA_TRUST_ROOT_INVALID_PURPOSE", EXIT_BLOCKED, {
+                "root_purpose": root_purpose, "deployment_status": data.get("deployment_status")
+            }
+    else:
+        if root_purpose != "ISOLATED_TEST_QA_ONLY_NOT_PRODUCTION":
+            return None, "ISOLATED_TEST_QA_TRUST_ROOT_INVALID_PURPOSE", EXIT_FAIL, {
+                "expected": "ISOLATED_TEST_QA_ONLY_NOT_PRODUCTION", "actual": root_purpose
+            }
+
+    raw_keys = data.get("keys")
+    if not isinstance(raw_keys, list) or not raw_keys:
+        return None, "QA_TRUST_ROOT_NO_KEYS", EXIT_BLOCKED if not isolated_test_mode else EXIT_FAIL, {}
+
+    keys_map: Dict[str, TrustedKeyEntry] = {}
+    seen_pub_shas: Set[str] = set()
+    revoked: Set[str] = {str(k) for k in data.get("revoked_key_ids", []) if isinstance(k, str)}
+    for ent in raw_keys:
+        if not isinstance(ent, dict):
+            return None, "QA_TRUST_ROOT_MALFORMED_KEY", EXIT_FAIL, {}
+        kid = str(ent.get("key_id") or "").strip()
+        role = str(ent.get("signer_role") or "").strip()
+        prod_ok = bool(ent.get("production_allowed", False))
+        if not kid or role not in REQUIRED_QA_SIGNER_ROLES:
+            return None, "QA_TRUST_ROOT_INVALID_SIGNER_ROLE", EXIT_FAIL, {
+                "key_id": kid, "signer_role": role, "allowed_roles": sorted(REQUIRED_QA_SIGNER_ROLES)
+            }
+        if not isolated_test_mode:
+            if not prod_ok or kid.upper().startswith("TEST"):
+                return None, "TEST_KEY_REJECTED_IN_PRODUCTION", EXIT_BLOCKED, {"key_id": kid}
+        else:
+            if prod_ok or not kid.startswith("TEST-ISOLATED-QA"):
+                return None, "PRODUCTION_KEY_FORBIDDEN_IN_ISOLATED_TEST", EXIT_FAIL, {"key_id": kid}
+        if kid in keys_map:
+            return None, "QA_TRUST_ROOT_DUPLICATE_KEY_ID", EXIT_FAIL, {"key_id": kid}
+        try:
+            pub, pub_sha = _load_ed25519_pubkey(ent)
+        except Exception as exc:
+            return None, "QA_TRUST_ROOT_INVALID_PUBLIC_KEY", EXIT_FAIL, {"key_id": kid, "error": str(exc)}
+        if pub_sha in seen_pub_shas:
+            return None, "QA_TRUST_ROOT_DUPLICATE_PUBLIC_KEY", EXIT_FAIL, {"key_id": kid}
+        seen_pub_shas.add(pub_sha)
+        nb = parse_iso_utc(ent.get("not_before_utc")) if ent.get("not_before_utc") else None
+        na = parse_iso_utc(ent.get("not_after_utc")) if ent.get("not_after_utc") else None
+        keys_map[kid] = TrustedKeyEntry(
+            key_id=kid,
+            signer_role=role,
+            public_key=pub,
+            public_key_sha256=pub_sha,
+            production_allowed=prod_ok,
+            not_before_utc=nb,
+            not_after_utc=na,
+        )
+
+    qa_ctx = TrustRootContext(
+        execution_mode="PRODUCTION" if not isolated_test_mode else "ISOLATED_TEST_MODE_NOT_PRODUCTION_ADMISSION",
+        is_production=not isolated_test_mode,
+        trust_root_path=str(root_path.resolve()),
+        trust_root_sha256=root_sha,
+        root_purpose=root_purpose,
+        keys=keys_map,
+        revoked_key_ids=revoked,
+        pinned_git_commit=data.get("pinned_git_commit"),
+    )
+
+    if master_trust_root is not None:
+        ok_disj, err_disj, det_disj = verify_dual_trust_root_disjointness(master_trust_root, qa_ctx)
+        if not ok_disj:
+            return None, err_disj or "DUAL_TRUST_ROOT_PUBLIC_KEY_REUSE_FORBIDDEN", EXIT_FAIL, det_disj
+
+    return qa_ctx, None, EXIT_PASS, {}
 
 
 def verify_signed_envelope(
@@ -1607,22 +1936,31 @@ def validate_qa_platform_admission_schema_strict(
     obj: Any,
     *,
     expected_engine_version: str = ENGINE_VERSION,
-    expected_trust_root_sha256: Optional[str] = None,
+    expected_master_trust_root_sha256: Optional[str] = None,
+    expected_qa_trust_root_sha256: Optional[str] = None,
+    expected_executor_code_bundle_sha256: Optional[str] = None,
+    expected_dependency_fingerprint_sha256: Optional[str] = None,
     now_utc: Optional[datetime] = None,
     allow_template_status: bool = False,
 ) -> Tuple[bool, Optional[str], Dict[str, Any]]:
-    """Strict schema & invariant validator for Stage 4 `QA_PLATFORM_CAPABILITY_ADMISSION.json` (`GAP-V322-M04-03`)."""
+    """
+    Strict schema & live digest validator for Stage 4 `QA_PLATFORM_CAPABILITY_ADMISSION.json` (`DEC-09`, v1.1.0).
+    Binds actual executor code digest, dependency digest, BOTH trust-root digests, and controlled test evidence.
+    """
     if not isinstance(obj, dict):
         return False, "INVALID_PLATFORM_ADMISSION_JSON", {}
     if obj.get("schema") not in SUPPORTED_QA_PLATFORM_ADMISSION_SCHEMAS or obj.get("schema_version") not in SUPPORTED_QA_PLATFORM_ADMISSION_VERSIONS:
-        return False, "UNSUPPORTED_PLATFORM_ADMISSION_SCHEMA", {"schema": obj.get("schema"), "schema_version": obj.get("schema_version")}
+        return False, "UNSUPPORTED_PLATFORM_ADMISSION_SCHEMA", {
+            "schema": obj.get("schema"),
+            "schema_version": obj.get("schema_version"),
+            "required_schema_versions": sorted(SUPPORTED_QA_PLATFORM_ADMISSION_VERSIONS),
+        }
     if obj.get("credential_type") != "QA_PLATFORM_CAPABILITY_ADMISSION":
         return False, "CREDENTIAL_TYPE_MISMATCH", {"expected": "QA_PLATFORM_CAPABILITY_ADMISSION", "actual": obj.get("credential_type")}
     if obj.get("admission_stage") != "STAGE_4_PLATFORM_CAPABILITY":
         return False, "INVALID_PLATFORM_ADMISSION_STAGE", {"actual": obj.get("admission_stage")}
     if obj.get("issuer_role") != "01_QA":
         return False, "UNTRUSTED_PLATFORM_ADMISSION_ISSUER", {"actual": obj.get("issuer_role")}
-    # Platform capability admission MUST NEVER authorize formal PCB routing!
     if obj.get("formal_routing_authorized") is not False:
         return False, "PLATFORM_ADMISSION_MUST_NOT_AUTHORIZE_FORMAL_ROUTING", {
             "formal_routing_authorized": obj.get("formal_routing_authorized")
@@ -1634,13 +1972,50 @@ def validate_qa_platform_admission_schema_strict(
         return False, "PLATFORM_ADMISSION_ENGINE_VERSION_MISMATCH", {
             "expected": expected_engine_version, "actual": obj.get("admitted_engine_version")
         }
-    tr_sha = obj.get("pinned_trust_root_sha256")
-    if not is_valid_sha256(tr_sha):
-        return False, "PLATFORM_ADMISSION_INVALID_TRUST_ROOT_SHA", {"pinned_trust_root_sha256": tr_sha}
-    if expected_trust_root_sha256 is not None and tr_sha.lower() != expected_trust_root_sha256.lower():
-        return False, "PLATFORM_ADMISSION_TRUST_ROOT_MISMATCH", {
-            "expected": expected_trust_root_sha256, "actual": tr_sha
+
+    code_sha = obj.get("executor_code_bundle_sha256")
+    if not is_valid_sha256(code_sha):
+        return False, "PLATFORM_ADMISSION_INVALID_EXECUTOR_CODE_DIGEST", {"executor_code_bundle_sha256": code_sha}
+    if expected_executor_code_bundle_sha256 is not None and code_sha.lower() != expected_executor_code_bundle_sha256.lower():
+        return False, "PLATFORM_ADMISSION_EXECUTOR_CODE_DIGEST_MISMATCH", {
+            "expected": expected_executor_code_bundle_sha256, "actual": code_sha
         }
+
+    dep_sha = obj.get("dependency_fingerprint_sha256")
+    if not is_valid_sha256(dep_sha):
+        return False, "PLATFORM_ADMISSION_INVALID_DEPENDENCY_DIGEST", {"dependency_fingerprint_sha256": dep_sha}
+    if expected_dependency_fingerprint_sha256 is not None and dep_sha.lower() != expected_dependency_fingerprint_sha256.lower():
+        return False, "PLATFORM_ADMISSION_DEPENDENCY_DIGEST_MISMATCH", {
+            "expected": expected_dependency_fingerprint_sha256, "actual": dep_sha
+        }
+
+    mtr_sha = obj.get("pinned_master_trust_root_sha256")
+    if not is_valid_sha256(mtr_sha):
+        return False, "PLATFORM_ADMISSION_INVALID_MASTER_TRUST_ROOT_SHA", {"pinned_master_trust_root_sha256": mtr_sha}
+    if expected_master_trust_root_sha256 is not None and mtr_sha.lower() != expected_master_trust_root_sha256.lower():
+        return False, "PLATFORM_ADMISSION_MASTER_TRUST_ROOT_MISMATCH", {
+            "expected": expected_master_trust_root_sha256, "actual": mtr_sha
+        }
+
+    qtr_sha = obj.get("pinned_qa_trust_root_sha256")
+    if not is_valid_sha256(qtr_sha):
+        return False, "PLATFORM_ADMISSION_INVALID_QA_TRUST_ROOT_SHA", {"pinned_qa_trust_root_sha256": qtr_sha}
+    if expected_qa_trust_root_sha256 is not None and qtr_sha.lower() != expected_qa_trust_root_sha256.lower():
+        return False, "PLATFORM_ADMISSION_QA_TRUST_ROOT_MISMATCH", {
+            "expected": expected_qa_trust_root_sha256, "actual": qtr_sha
+        }
+
+    cte = obj.get("controlled_test_evidence")
+    if not isinstance(cte, dict):
+        return False, "PLATFORM_ADMISSION_MISSING_TEST_EVIDENCE", {}
+    if (
+        not is_valid_sha256(cte.get("evidence_report_sha256"))
+        or cte.get("tested_target_class") != TARGET_CLASS_CONTROLLED_TEST
+        or cte.get("controlled_test_passed") is not True
+        or cte.get("replay_ledger_continuity_verified") is not True
+    ):
+        return False, "PLATFORM_ADMISSION_INVALID_TEST_EVIDENCE", {"controlled_test_evidence": cte}
+
     iss = parse_iso_utc(obj.get("issued_utc"))
     exp = parse_iso_utc(obj.get("expires_utc"))
     if iss is None or exp is None:
@@ -1658,6 +2033,10 @@ def validate_qa_formal_clearance_schema_strict(
     obj: Any,
     *,
     expected_engine_version: str = ENGINE_VERSION,
+    expected_master_trust_root_sha256: Optional[str] = None,
+    expected_qa_trust_root_sha256: Optional[str] = None,
+    expected_executor_code_bundle_sha256: Optional[str] = None,
+    expected_dependency_fingerprint_sha256: Optional[str] = None,
     expected_platform_admission_sha256: Optional[str] = None,
     expected_snapshot_version: Optional[str] = None,
     expected_target_pcb_path_sha256: Optional[str] = None,
@@ -1667,11 +2046,15 @@ def validate_qa_formal_clearance_schema_strict(
     now_utc: Optional[datetime] = None,
     allow_template_status: bool = False,
 ) -> Tuple[bool, Optional[str], Dict[str, Any]]:
-    """Strict schema & live hash validator for Stage 6 `QA_FORMAL_TARGET_CLEARANCE.json` (`GAP-V322-M04-03`)."""
+    """Strict schema & live digest/hash validator for Stage 6 `QA_FORMAL_TARGET_CLEARANCE.json` (`DEC-09`, v1.1.0)."""
     if not isinstance(obj, dict):
         return False, "INVALID_FORMAL_CLEARANCE_JSON", {}
     if obj.get("schema") not in SUPPORTED_QA_FORMAL_CLEARANCE_SCHEMAS or obj.get("schema_version") not in SUPPORTED_QA_FORMAL_CLEARANCE_VERSIONS:
-        return False, "UNSUPPORTED_FORMAL_CLEARANCE_SCHEMA", {"schema": obj.get("schema"), "schema_version": obj.get("schema_version")}
+        return False, "UNSUPPORTED_FORMAL_CLEARANCE_SCHEMA", {
+            "schema": obj.get("schema"),
+            "schema_version": obj.get("schema_version"),
+            "required_schema_versions": sorted(SUPPORTED_QA_FORMAL_CLEARANCE_VERSIONS),
+        }
     if obj.get("credential_type") != "QA_FORMAL_TARGET_CLEARANCE":
         return False, "CREDENTIAL_TYPE_MISMATCH", {"expected": "QA_FORMAL_TARGET_CLEARANCE", "actual": obj.get("credential_type")}
     if obj.get("admission_stage") != "STAGE_6_FORMAL_TARGET_CLEARANCE":
@@ -1689,6 +2072,39 @@ def validate_qa_formal_clearance_schema_strict(
         return False, "FORMAL_CLEARANCE_ENGINE_VERSION_MISMATCH", {
             "expected": expected_engine_version, "actual": obj.get("admitted_engine_version")
         }
+
+    code_sha = obj.get("executor_code_bundle_sha256")
+    if not is_valid_sha256(code_sha):
+        return False, "FORMAL_CLEARANCE_INVALID_EXECUTOR_CODE_DIGEST", {"executor_code_bundle_sha256": code_sha}
+    if expected_executor_code_bundle_sha256 is not None and code_sha.lower() != expected_executor_code_bundle_sha256.lower():
+        return False, "FORMAL_CLEARANCE_EXECUTOR_CODE_DIGEST_MISMATCH", {
+            "expected": expected_executor_code_bundle_sha256, "actual": code_sha
+        }
+
+    dep_sha = obj.get("dependency_fingerprint_sha256")
+    if not is_valid_sha256(dep_sha):
+        return False, "FORMAL_CLEARANCE_INVALID_DEPENDENCY_DIGEST", {"dependency_fingerprint_sha256": dep_sha}
+    if expected_dependency_fingerprint_sha256 is not None and dep_sha.lower() != expected_dependency_fingerprint_sha256.lower():
+        return False, "FORMAL_CLEARANCE_DEPENDENCY_DIGEST_MISMATCH", {
+            "expected": expected_dependency_fingerprint_sha256, "actual": dep_sha
+        }
+
+    mtr_sha = obj.get("pinned_master_trust_root_sha256")
+    if not is_valid_sha256(mtr_sha):
+        return False, "FORMAL_CLEARANCE_INVALID_MASTER_TRUST_ROOT_SHA", {"pinned_master_trust_root_sha256": mtr_sha}
+    if expected_master_trust_root_sha256 is not None and mtr_sha.lower() != expected_master_trust_root_sha256.lower():
+        return False, "FORMAL_CLEARANCE_MASTER_TRUST_ROOT_MISMATCH", {
+            "expected": expected_master_trust_root_sha256, "actual": mtr_sha
+        }
+
+    qtr_sha = obj.get("pinned_qa_trust_root_sha256")
+    if not is_valid_sha256(qtr_sha):
+        return False, "FORMAL_CLEARANCE_INVALID_QA_TRUST_ROOT_SHA", {"pinned_qa_trust_root_sha256": qtr_sha}
+    if expected_qa_trust_root_sha256 is not None and qtr_sha.lower() != expected_qa_trust_root_sha256.lower():
+        return False, "FORMAL_CLEARANCE_QA_TRUST_ROOT_MISMATCH", {
+            "expected": expected_qa_trust_root_sha256, "actual": qtr_sha
+        }
+
     pa_sha = obj.get("platform_admission_sha256")
     if not is_valid_sha256(pa_sha):
         return False, "FORMAL_CLEARANCE_INVALID_PLATFORM_ADMISSION_SHA", {"platform_admission_sha256": pa_sha}
@@ -1755,13 +2171,18 @@ def verify_qa_admission_credentials(
     other_control_paths: Sequence[Optional[Path]] = (),
     now_utc: Optional[datetime] = None,
     allow_isolated_formal_verifier_test: bool = False,
+    qa_trust_root: Optional[TrustRootContext] = None,
+    isolated_test_qa_trust_root: Optional[Path] = None,
+    runtime_digests: Optional[Dict[str, Any]] = None,
 ) -> Tuple[bool, Optional[str], int, Dict[str, Any]]:
     """
     Independently verifies Stage 4 `QA_PLATFORM_CAPABILITY_ADMISSION` and Stage 6 `QA_FORMAL_TARGET_CLEARANCE`
-    without creating circular admission dependencies (`GAP-V322-M04-03`):
-      - `CONTROLLED_TEST_SNAPSHOT_NON_FORMAL`: never requires Stage 4 or Stage 6 credentials; rejects Stage 6 clearance.
-      - `FORMAL_SNAP1`: mandatorily requires BOTH verified Stage 4 and Stage 6 credentials signed by `01_QA`.
-      - In `PRODUCTION` mode, if `trust_root` has no approved `01_QA` key (pending Central/Owner ruling), fails closed `EXIT_BLOCKED (3)`.
+    against the SEPARATE `01_QA` trust root (`DEC-09`) without creating circular admission dependencies:
+      - `CONTROLLED_TEST_SNAPSHOT_NON_FORMAL` without QA credentials NEVER requires `qa_trust_root.json` or
+        Stage 4 admission (zero circular dependency for Stage 1 & Stage 3).
+      - `FORMAL_SNAP1` mandatorily requires verified independent `qa_trust_root` (disjoint from `master_trust_root`),
+        verified Stage 4 platform admission, AND verified Stage 6 formal target clearance bound to live executor code,
+        dependency fingerprint, BOTH trust roots, and formal target hashes.
     """
     other_resolved = {p.resolve() for p in other_control_paths if p is not None and p.exists()}
     if platform_admission_path is not None and formal_target_clearance_path is not None:
@@ -1774,6 +2195,18 @@ def verify_qa_admission_credentials(
 
     now = now_utc or datetime.now(timezone.utc)
 
+    def _resolve_qa_root() -> Tuple[Optional[TrustRootContext], Optional[str], int, Dict[str, Any]]:
+        if qa_trust_root is not None:
+            ok_d, err_d, det_d = verify_dual_trust_root_disjointness(trust_root, qa_trust_root)
+            if not ok_d:
+                return None, err_d or "DUAL_TRUST_ROOT_PUBLIC_KEY_REUSE_FORBIDDEN", EXIT_FAIL, det_d
+            return qa_trust_root, None, EXIT_PASS, {}
+        return load_pinned_qa_trust_root(
+            isolated_test_mode=not trust_root.is_production,
+            isolated_test_qa_trust_root=isolated_test_qa_trust_root,
+            master_trust_root=trust_root,
+        )
+
     if target_class == TARGET_CLASS_CONTROLLED_TEST:
         if formal_target_clearance_path is not None:
             return False, "FORMAL_CLEARANCE_FORBIDDEN_ON_TEST_TARGET", EXIT_FAIL, {
@@ -1784,16 +2217,16 @@ def verify_qa_admission_credentials(
             stage = "STAGE_3_CONTROLLED_TEST_SNAPSHOT" if trust_root.is_production else "STAGE_1_ISOLATED_TEST"
             return True, None, EXIT_PASS, {
                 "admission_stage": stage,
+                "qa_trust_root_sha256": None,
                 "platform_capability_admission_sha256": None,
                 "formal_target_clearance_sha256": None,
             }
-        # Optional post-Stage-4 controlled test with explicit platform admission
         if not platform_admission_path.exists():
             return False, "PLATFORM_ADMISSION_NOT_FOUND", EXIT_FAIL, {"path": str(platform_admission_path)}
-        if trust_root.is_production and not any(k.signer_role in REQUIRED_QA_SIGNER_ROLES for k in trust_root.keys.values()):
-            return False, "PRODUCTION_QA_TRUST_CHAIN_UNAPPROVED_BLOCKED", EXIT_BLOCKED, {
-                "detail": "Production 01_QA signing trust chain has not yet been approved by Central/Owner; cannot self-create production QA signing authority."
-            }
+        eff_qa_root, q_err, q_rc, q_det = _resolve_qa_root()
+        if eff_qa_root is None:
+            return False, q_err or "PRODUCTION_QA_TRUST_ROOT_UNDEPLOYED", q_rc, q_det
+        digests = runtime_digests or compute_runtime_executor_digests()
         try:
             pa_raw = platform_admission_path.read_bytes()
             pa_sha = sha256_bytes(pa_raw)
@@ -1801,19 +2234,27 @@ def verify_qa_admission_credentials(
         except Exception as exc:
             return False, "INVALID_PLATFORM_ADMISSION_JSON", EXIT_FAIL, {"error": str(exc)}
         ok_sig, err_sig, sig_meta = verify_signed_envelope(
-            pa_obj, DOMAIN_PLATFORM_CAPABILITY_ADMISSION, trust_root, "QA_PLATFORM_ADMISSION",
+            pa_obj, DOMAIN_PLATFORM_CAPABILITY_ADMISSION, eff_qa_root, "QA_PLATFORM_ADMISSION",
             allowed_roles=REQUIRED_QA_SIGNER_ROLES, now_utc=now,
         )
         if not ok_sig:
             return False, err_sig, EXIT_FAIL, sig_meta
         ok_pa, err_pa, det_pa = validate_qa_platform_admission_schema_strict(
-            pa_obj, expected_engine_version=ENGINE_VERSION,
-            expected_trust_root_sha256=trust_root.trust_root_sha256, now_utc=now,
+            pa_obj,
+            expected_engine_version=ENGINE_VERSION,
+            expected_master_trust_root_sha256=trust_root.trust_root_sha256,
+            expected_qa_trust_root_sha256=eff_qa_root.trust_root_sha256,
+            expected_executor_code_bundle_sha256=digests["executor_code_bundle_sha256"],
+            expected_dependency_fingerprint_sha256=digests["dependency_fingerprint_sha256"],
+            now_utc=now,
         )
         if not ok_pa:
             return False, err_pa, EXIT_FAIL, det_pa
         return True, None, EXIT_PASS, {
             "admission_stage": "STAGE_4_POST_PLATFORM_CAPABILITY_TEST",
+            "qa_trust_root_sha256": eff_qa_root.trust_root_sha256,
+            "executor_code_bundle_sha256": digests["executor_code_bundle_sha256"],
+            "dependency_fingerprint_sha256": digests["dependency_fingerprint_sha256"],
             "platform_capability_admission_sha256": pa_sha,
             "formal_target_clearance_sha256": None,
         }
@@ -1837,10 +2278,10 @@ def verify_qa_admission_credentials(
     if not formal_target_clearance_path.exists():
         return False, "FORMAL_TARGET_CLEARANCE_NOT_FOUND", EXIT_FAIL, {"path": str(formal_target_clearance_path)}
 
-    if trust_root.is_production and not any(k.signer_role in REQUIRED_QA_SIGNER_ROLES for k in trust_root.keys.values()):
-        return False, "PRODUCTION_QA_TRUST_CHAIN_UNAPPROVED_BLOCKED", EXIT_BLOCKED, {
-            "detail": "Production 01_QA signing key/trust-root extension requires Central/Owner approval; v3.2.3 fails closed without creating unauthorized production signing power."
-        }
+    eff_qa_root, q_err, q_rc, q_det = _resolve_qa_root()
+    if eff_qa_root is None:
+        return False, q_err or "PRODUCTION_QA_TRUST_ROOT_UNDEPLOYED", q_rc, q_det
+    digests = runtime_digests or compute_runtime_executor_digests()
 
     try:
         pa_raw = platform_admission_path.read_bytes()
@@ -1856,20 +2297,25 @@ def verify_qa_admission_credentials(
         return False, "INVALID_FORMAL_CLEARANCE_JSON", EXIT_FAIL, {"error": str(exc)}
 
     ok_pa_sig, err_pa_sig, pa_sig_meta = verify_signed_envelope(
-        pa_obj, DOMAIN_PLATFORM_CAPABILITY_ADMISSION, trust_root, "QA_PLATFORM_ADMISSION",
+        pa_obj, DOMAIN_PLATFORM_CAPABILITY_ADMISSION, eff_qa_root, "QA_PLATFORM_ADMISSION",
         allowed_roles=REQUIRED_QA_SIGNER_ROLES, now_utc=now,
     )
     if not ok_pa_sig:
         return False, err_pa_sig, EXIT_FAIL, pa_sig_meta
     ok_pa, err_pa, det_pa = validate_qa_platform_admission_schema_strict(
-        pa_obj, expected_engine_version=ENGINE_VERSION,
-        expected_trust_root_sha256=trust_root.trust_root_sha256, now_utc=now,
+        pa_obj,
+        expected_engine_version=ENGINE_VERSION,
+        expected_master_trust_root_sha256=trust_root.trust_root_sha256,
+        expected_qa_trust_root_sha256=eff_qa_root.trust_root_sha256,
+        expected_executor_code_bundle_sha256=digests["executor_code_bundle_sha256"],
+        expected_dependency_fingerprint_sha256=digests["dependency_fingerprint_sha256"],
+        now_utc=now,
     )
     if not ok_pa:
         return False, err_pa, EXIT_FAIL, det_pa
 
     ok_fc_sig, err_fc_sig, fc_sig_meta = verify_signed_envelope(
-        fc_obj, DOMAIN_FORMAL_TARGET_CLEARANCE, trust_root, "QA_FORMAL_CLEARANCE",
+        fc_obj, DOMAIN_FORMAL_TARGET_CLEARANCE, eff_qa_root, "QA_FORMAL_CLEARANCE",
         allowed_roles=REQUIRED_QA_SIGNER_ROLES, now_utc=now,
     )
     if not ok_fc_sig:
@@ -1877,6 +2323,10 @@ def verify_qa_admission_credentials(
     ok_fc, err_fc, det_fc = validate_qa_formal_clearance_schema_strict(
         fc_obj,
         expected_engine_version=ENGINE_VERSION,
+        expected_master_trust_root_sha256=trust_root.trust_root_sha256,
+        expected_qa_trust_root_sha256=eff_qa_root.trust_root_sha256,
+        expected_executor_code_bundle_sha256=digests["executor_code_bundle_sha256"],
+        expected_dependency_fingerprint_sha256=digests["dependency_fingerprint_sha256"],
         expected_platform_admission_sha256=pa_sha,
         expected_snapshot_version=snapshot_version,
         expected_target_pcb_path_sha256=canonical_target_pcb_path_sha,
@@ -1890,6 +2340,9 @@ def verify_qa_admission_credentials(
 
     return True, None, EXIT_PASS, {
         "admission_stage": "STAGE_7_FORMAL_SNAP1_MUTATION",
+        "qa_trust_root_sha256": eff_qa_root.trust_root_sha256,
+        "executor_code_bundle_sha256": digests["executor_code_bundle_sha256"],
+        "dependency_fingerprint_sha256": digests["dependency_fingerprint_sha256"],
         "platform_capability_admission_sha256": pa_sha,
         "formal_target_clearance_sha256": fc_sha,
         "qa_platform_signature_meta": pa_sig_meta,
@@ -1913,6 +2366,9 @@ def verify_signed_authorization_bundle(
     platform_admission_path: Optional[Path] = None,
     formal_target_clearance_path: Optional[Path] = None,
     requested_cleanup_uuids: Optional[Set[str]] = None,
+    qa_trust_root: Optional[TrustRootContext] = None,
+    isolated_test_qa_trust_root: Optional[Path] = None,
+    replay_checkpoint_path: Optional[Path] = None,
 ) -> Tuple[bool, Optional[str], Dict[str, Any]]:
     """
     Unified v3.2.3 cryptographic authorization verifier used by ALL governed mutation entrypoints
@@ -2160,7 +2616,7 @@ def verify_signed_authorization_bundle(
     if missing_ops:
         return False, "AUTH_OPERATION_OUT_OF_SCOPE", {"missing_operations": missing_ops, "allowed_operations": sorted(allowed_ops_set)}
 
-    # 8. Independent QA platform capability & formal target clearance check (zero circular dependency!)
+    # 8. Independent QA platform capability & formal target clearance check (DEC-09 dual trust root, zero circular dependency!)
     ok_qa, err_qa, qa_rc, qa_info = verify_qa_admission_credentials(
         target_class=auth_target_class,
         trust_root=trust_root,
@@ -2171,8 +2627,10 @@ def verify_signed_authorization_bundle(
         target_manifest_sha256=tm_sha,
         snapshot_version=auth_snap,
         requested_cleanup_uuids=requested_cleanup_uuids,
-        other_control_paths=[patch_path, target_manifest_path, auth_manifest_path, trusted_baseline_path, replay_ledger_path],
+        other_control_paths=[patch_path, target_manifest_path, auth_manifest_path, trusted_baseline_path, replay_ledger_path, replay_checkpoint_path],
         now_utc=now,
+        qa_trust_root=qa_trust_root,
+        isolated_test_qa_trust_root=isolated_test_qa_trust_root,
     )
     if not ok_qa:
         return False, err_qa or "QA_ADMISSION_CREDENTIAL_REJECTED", {
@@ -2185,25 +2643,35 @@ def verify_signed_authorization_bundle(
             "target_manifest_sha256": tm_sha,
         }
 
-    # 9. Continuous ReplayLedger check (global single-use nonce, approval_id & auth_manifest_sha256 across all classes)
+    # 9. Fail-closed Continuous ReplayLedger check (R1G-EDA-LEDGER-01: strict schema, checkpoint, crash state, global uniqueness)
     eff_ledger_path = replay_ledger_path or DEFAULT_PRODUCTION_REPLAY_LEDGER
     ok_lp, err_lp, det_lp = validate_replay_ledger_path(
         eff_ledger_path,
-        input_paths=[auth_manifest_path, trusted_baseline_path, target_manifest_path, platform_admission_path, formal_target_clearance_path],
+        input_paths=[auth_manifest_path, trusted_baseline_path, target_manifest_path, platform_admission_path, formal_target_clearance_path, replay_checkpoint_path],
         isolated_test_mode=not trust_root.is_production,
     )
     if not ok_lp:
         return False, err_lp or "REPLAY_LEDGER_PATH_INVALID", det_lp
 
-    ledger = ReplayLedger(eff_ledger_path, isolated_test_mode=not trust_root.is_production)
-    if ledger.is_replayed(approval_id, nonce, auth_sha):
-        return False, "AUTH_REPLAY_DETECTED", {
+    try:
+        ledger = ReplayLedger(
+            eff_ledger_path,
+            isolated_test_mode=not trust_root.is_production,
+            checkpoint_path=replay_checkpoint_path,
+        )
+        ledger_meta = ledger.preflight_check(approval_id, nonce, auth_sha)
+    except ReplayLedgerError as exc:
+        return False, exc.failure_code, {
+            **exc.detail,
+            "recommended_exit_code": exc.exit_code,
             "approval_id": approval_id,
             "approval_namespace": approval_namespace,
             "target_class": auth_target_class,
             "nonce": nonce,
             "auth_manifest_sha256": auth_sha,
-            "replay_ledger": str(ledger.path),
+            "trusted_baseline_sha256": base_sha,
+            "target_manifest_sha256": tm_sha,
+            "replay_ledger": str(eff_ledger_path),
         }
 
     proof_token = f"{uuid.uuid4().hex}{secrets.token_hex(16)}"
@@ -2215,6 +2683,7 @@ def verify_signed_authorization_bundle(
         "nonce": nonce,
         "allowed_operations": sorted(allowed_ops_set),
         "trust_root_sha256": trust_root.trust_root_sha256,
+        "qa_trust_root_sha256": qa_info.get("qa_trust_root_sha256"),
         "is_production": trust_root.is_production,
     }
 
@@ -2232,46 +2701,916 @@ def verify_signed_authorization_bundle(
         "auth_manifest_sha256": auth_sha,
         "trusted_baseline_sha256": base_sha,
         "target_manifest_sha256": tm_sha,
+        "qa_trust_root_sha256": qa_info.get("qa_trust_root_sha256"),
+        "executor_code_bundle_sha256": qa_info.get("executor_code_bundle_sha256"),
+        "dependency_fingerprint_sha256": qa_info.get("dependency_fingerprint_sha256"),
         "platform_capability_admission_sha256": qa_info.get("platform_capability_admission_sha256"),
         "formal_target_clearance_sha256": qa_info.get("formal_target_clearance_sha256"),
         "allowed_operations": sorted(allowed_ops_set),
         "auth_signature_meta": au_sig_meta,
         "trusted_baseline_signature_meta": tb_sig_meta,
         "replay_ledger_path": str(ledger.path),
+        "replay_checkpoint_path": str(ledger.checkpoint_path) if ledger.checkpoint_path else None,
+        "replay_ledger_sequence_number": ledger_meta.get("sequence_number"),
+        "replay_checkpoint_sha256": ledger_meta.get("checkpoint_file_sha256"),
         "_internal_auth_proof_token": proof_token,
     }
 
 
-class ReplayLedger:
-    """Lock-protected continuous anti-replay ledger (never wiped; enforces cross-namespace/cross-class uniqueness)."""
+class ReplayLedgerError(RuntimeError):
+    """Fail-closed exception raised for ANY replay ledger or checkpoint integrity/availability/replay violation."""
 
-    def __init__(self, path: Path, *, isolated_test_mode: bool = False) -> None:
+    def __init__(self, failure_code: str, exit_code: int = EXIT_FAIL, detail: Optional[Dict[str, Any]] = None) -> None:
+        self.failure_code = failure_code
+        self.exit_code = exit_code
+        self.detail = detail or {}
+        super().__init__(f"{failure_code}: {json.dumps(self.detail, ensure_ascii=False)}")
+
+
+def _compute_ledger_entry_sha256(entry_without_hash: Dict[str, Any]) -> str:
+    clean = {k: v for k, v in entry_without_hash.items() if k != "entry_sha256"}
+    return sha256_bytes(canonical_json_bytes(clean))
+
+
+def _compute_ledger_state_sha256(
+    ledger_id: str,
+    environment: str,
+    sequence_number: int,
+    chain_tip_sha256: str,
+    consumed_count: int,
+) -> str:
+    return sha256_bytes(canonical_json_bytes({
+        "ledger_id": ledger_id,
+        "environment": environment,
+        "sequence_number": sequence_number,
+        "chain_tip_sha256": chain_tip_sha256,
+        "consumed_count": consumed_count,
+    }))
+
+
+def _compute_checkpoint_entry_sha256(rec: Dict[str, Any]) -> str:
+    clean = {k: v for k, v in rec.items() if k != "checkpoint_entry_sha256"}
+    return sha256_bytes(canonical_json_bytes(clean))
+
+
+def _validate_checkpoint_domain_separation(
+    ledger_path: Path,
+    checkpoint_path: Path,
+    *,
+    isolated_test_mode: bool,
+) -> None:
+    """
+    Ensures the external checkpoint NEVER shares the same file or rollbackable parent directory
+    as the replay ledger (`R1G-EDA-LEDGER-01`). In POSIX production mode, also enforces root-owned
+    non-executor-writable native POSIX custody.
+    """
+    l_abs = Path(os.path.abspath(str(ledger_path)))
+    c_abs = Path(os.path.abspath(str(checkpoint_path)))
+    if _same_fs_path(l_abs, c_abs) or _same_fs_path(l_abs.parent, c_abs.parent):
+        raise ReplayLedgerError(
+            "REPLAY_CHECKPOINT_SAME_TRUST_DOMAIN_FORBIDDEN",
+            EXIT_FAIL,
+            {
+                "ledger_path": str(ledger_path),
+                "checkpoint_path": str(checkpoint_path),
+                "detail": "External replay checkpoint MUST reside in an independent trust domain / directory separate from replay_ledger.json.",
+            },
+        )
+    if c_abs.is_symlink():
+        raise ReplayLedgerError("REPLAY_CHECKPOINT_SYMLINK_FORBIDDEN", EXIT_FAIL, {"checkpoint_path": str(checkpoint_path)})
+    if is_hardlinked_file(c_abs):
+        raise ReplayLedgerError("REPLAY_CHECKPOINT_HARDLINK_FORBIDDEN", EXIT_FAIL, {"checkpoint_path": str(checkpoint_path)})
+
+    if not isolated_test_mode:
+        if os.name != "posix":
+            raise ReplayLedgerError(
+                "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
+                EXIT_BLOCKED,
+                {"os_name": os.name, "detail": "Production replay ledger & external checkpoint require POSIX flock & root custody."},
+            )
+        if not c_abs.exists():
+            raise ReplayLedgerError(
+                "REPLAY_CHECKPOINT_MISSING_BLOCKED",
+                EXIT_BLOCKED,
+                {
+                    "checkpoint_path": str(checkpoint_path),
+                    "detail": "Independent root-owned append-only replay checkpoint is missing; production mode fails closed.",
+                },
+            )
+        try:
+            st = c_abs.lstat()
+            pst = c_abs.parent.lstat()
+        except OSError as exc:
+            raise ReplayLedgerError("REPLAY_CHECKPOINT_IO_ERROR", EXIT_FAIL, {"error": str(exc)})
+        fstype = _detect_linux_mount_fstype(c_abs)
+        if fstype in UNSUPPORTED_TRUST_ROOT_FS_TYPES or str(c_abs.resolve()).startswith("/mnt/"):
+            raise ReplayLedgerError("REPLAY_CHECKPOINT_UNSUPPORTED_FS", EXIT_BLOCKED, {"fstype": fstype})
+        if st.st_uid != 0 or pst.st_uid != 0:
+            raise ReplayLedgerError(
+                "REPLAY_CHECKPOINT_NOT_ADMIN_OWNED",
+                EXIT_BLOCKED,
+                {"file_uid": st.st_uid, "dir_uid": pst.st_uid, "required_uid": 0},
+            )
+        if (st.st_mode & (stat.S_IWGRP | stat.S_IWOTH)) != 0 or (pst.st_mode & (stat.S_IWGRP | stat.S_IWOTH)) != 0:
+            raise ReplayLedgerError(
+                "REPLAY_CHECKPOINT_WRITABLE_PERMISSIONS",
+                EXIT_BLOCKED,
+                {"file_mode": oct(st.st_mode & 0o777), "dir_mode": oct(pst.st_mode & 0o777)},
+            )
+        if os.geteuid() != 0 and (os.access(c_abs, os.W_OK) or os.access(c_abs.parent, os.W_OK)):
+            raise ReplayLedgerError("REPLAY_CHECKPOINT_WRITABLE_BY_EXECUTOR", EXIT_BLOCKED, {"checkpoint_path": str(checkpoint_path)})
+
+
+def load_and_verify_external_checkpoint(checkpoint_path: Path) -> Tuple[Dict[str, Any], str]:
+    """
+    Strictly parses and hash-chain-verifies an append-only `halo_replay_checkpoint_v1` JSONL file.
+    Returns `(latest_checkpoint_record, checkpoint_file_sha256)`. Fails closed on ANY anomaly.
+    """
+    try:
+        raw = checkpoint_path.read_bytes()
+    except OSError as exc:
+        raise ReplayLedgerError("REPLAY_CHECKPOINT_IO_ERROR", EXIT_FAIL, {"path": str(checkpoint_path), "error": str(exc)})
+    if not raw.strip():
+        raise ReplayLedgerError("REPLAY_CHECKPOINT_EMPTY_CORRUPT", EXIT_FAIL, {"path": str(checkpoint_path)})
+    file_sha = sha256_bytes(raw)
+    try:
+        lines = [ln for ln in raw.decode("utf-8").splitlines() if ln.strip()]
+    except UnicodeDecodeError as exc:
+        raise ReplayLedgerError("REPLAY_CHECKPOINT_CORRUPT_JSON", EXIT_FAIL, {"path": str(checkpoint_path), "error": str(exc)})
+    if not lines:
+        raise ReplayLedgerError("REPLAY_CHECKPOINT_EMPTY_CORRUPT", EXIT_FAIL, {"path": str(checkpoint_path)})
+
+    prev_sha = "GENESIS"
+    expected_ledger_id: Optional[str] = None
+    prev_ledger_seq = -1
+    latest: Optional[Dict[str, Any]] = None
+    for idx, ln in enumerate(lines):
+        try:
+            rec = json.loads(ln)
+        except Exception as exc:
+            raise ReplayLedgerError("REPLAY_CHECKPOINT_CORRUPT_JSON", EXIT_FAIL, {"line_index": idx, "error": str(exc)})
+        if not isinstance(rec, dict) or rec.get("schema") not in SUPPORTED_REPLAY_CHECKPOINT_SCHEMAS:
+            raise ReplayLedgerError("REPLAY_CHECKPOINT_UNKNOWN_SCHEMA", EXIT_FAIL, {"line_index": idx, "schema": rec.get("schema") if isinstance(rec, dict) else None})
+        cseq = rec.get("checkpoint_seq")
+        lseq = rec.get("ledger_sequence_number")
+        if isinstance(cseq, bool) or not isinstance(cseq, int) or cseq != idx:
+            raise ReplayLedgerError("REPLAY_CHECKPOINT_NON_MONOTONIC_SEQ", EXIT_FAIL, {"expected": idx, "actual": cseq})
+        if isinstance(lseq, bool) or not isinstance(lseq, int) or lseq < 0 or lseq < prev_ledger_seq:
+            raise ReplayLedgerError("REPLAY_CHECKPOINT_LEDGER_SEQ_REGRESSION", EXIT_FAIL, {"prev": prev_ledger_seq, "actual": lseq})
+        lid = str(rec.get("ledger_id") or "").strip()
+        if not lid:
+            raise ReplayLedgerError("REPLAY_CHECKPOINT_MISSING_LEDGER_ID", EXIT_FAIL, {"line_index": idx})
+        if expected_ledger_id is None:
+            expected_ledger_id = lid
+        elif lid != expected_ledger_id:
+            raise ReplayLedgerError("REPLAY_CHECKPOINT_LEDGER_ID_CHANGED", EXIT_FAIL, {"expected": expected_ledger_id, "actual": lid})
+        if rec.get("prev_checkpoint_sha256") != prev_sha:
+            raise ReplayLedgerError("REPLAY_CHECKPOINT_CHAIN_BROKEN", EXIT_FAIL, {"line_index": idx})
+        if not is_valid_sha256(rec.get("ledger_file_sha256")) or not is_valid_sha256(rec.get("checkpoint_entry_sha256")):
+            raise ReplayLedgerError("REPLAY_CHECKPOINT_INVALID_HASH", EXIT_FAIL, {"line_index": idx})
+        tip = rec.get("ledger_chain_tip_sha256")
+        if lseq == 0:
+            if tip != "GENESIS":
+                raise ReplayLedgerError("REPLAY_CHECKPOINT_INVALID_GENESIS_TIP", EXIT_FAIL, {"line_index": idx, "tip": tip})
+        elif not is_valid_sha256(tip):
+            raise ReplayLedgerError("REPLAY_CHECKPOINT_INVALID_TIP_HASH", EXIT_FAIL, {"line_index": idx, "tip": tip})
+        calc_sha = _compute_checkpoint_entry_sha256(rec)
+        if calc_sha.lower() != str(rec["checkpoint_entry_sha256"]).lower():
+            raise ReplayLedgerError("REPLAY_CHECKPOINT_ENTRY_TAMPERED", EXIT_FAIL, {"line_index": idx})
+        prev_sha = calc_sha
+        prev_ledger_seq = lseq
+        latest = rec
+
+    assert latest is not None
+    return latest, file_sha
+
+
+def append_external_checkpoint_record(
+    ledger_path: Path,
+    checkpoint_path: Path,
+    *,
+    isolated_test_mode: bool = False,
+) -> Dict[str, Any]:
+    """
+    Privileged host-admin / independent-domain helper that seals the current validated state of
+    `ledger_path` (`halo_replay_ledger_v4`) onto the append-only external checkpoint JSONL.
+    Enforces domain separation (`checkpoint_path.parent != ledger_path.parent`) and strict monotonicity.
+    """
+    if _same_fs_path(Path(os.path.abspath(str(ledger_path))), Path(os.path.abspath(str(checkpoint_path)))) or _same_fs_path(
+        Path(os.path.abspath(str(ledger_path))).parent, Path(os.path.abspath(str(checkpoint_path))).parent
+    ):
+        raise ReplayLedgerError("REPLAY_CHECKPOINT_SAME_TRUST_DOMAIN_FORBIDDEN", EXIT_FAIL, {})
+    if checkpoint_path.is_symlink() or is_hardlinked_file(checkpoint_path):
+        raise ReplayLedgerError("REPLAY_CHECKPOINT_SYMLINK_OR_HARDLINK_FORBIDDEN", EXIT_FAIL, {"path": str(checkpoint_path)})
+
+    # Parse ledger strictly WITHOUT expecting checkpoint to already reflect the new state
+    rl = ReplayLedger(ledger_path, isolated_test_mode=isolated_test_mode, checkpoint_path=None)
+    state = rl.validate_and_load(allow_isolated_missing=False, allow_pending_commits=False, verify_checkpoint=False)
+    assert state is not None
+    if state.get("is_legacy"):
+        raise ReplayLedgerError("REPLAY_LEDGER_UNAUTHORIZED_LEGACY_MIGRATION", EXIT_BLOCKED, {"schema": state.get("schema")})
+    raw_ledger = ledger_path.read_bytes()
+    ledger_sha = sha256_bytes(raw_ledger)
+
+    prev_sha = "GENESIS"
+    next_cseq = 0
+    if checkpoint_path.exists():
+        latest, _ = load_and_verify_external_checkpoint(checkpoint_path)
+        if latest["ledger_id"] != state["ledger_id"]:
+            raise ReplayLedgerError("REPLAY_LEDGER_ID_MISMATCH_CHECKPOINT", EXIT_FAIL, {})
+        if state["sequence_number"] < latest["ledger_sequence_number"]:
+            raise ReplayLedgerError("REPLAY_LEDGER_ROLLBACK_OR_TRUNCATION_DETECTED", EXIT_FAIL, {})
+        prev_sha = latest["checkpoint_entry_sha256"]
+        next_cseq = latest["checkpoint_seq"] + 1
+
+    rec: Dict[str, Any] = {
+        "schema": "halo_replay_checkpoint_v1",
+        "checkpoint_seq": next_cseq,
+        "ledger_id": state["ledger_id"],
+        "ledger_sequence_number": state["sequence_number"],
+        "ledger_chain_tip_sha256": state["chain_tip_sha256"],
+        "ledger_file_sha256": ledger_sha,
+        "consumed_count": len(state["consumed"]),
+        "prev_checkpoint_sha256": prev_sha,
+        "recorded_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    rec["checkpoint_entry_sha256"] = _compute_checkpoint_entry_sha256(rec)
+    checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+    line = (json.dumps(rec, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
+    with checkpoint_path.open("ab") as f:
+        f.write(line)
+        f.flush()
+        try:
+            os.fsync(f.fileno())
+        except OSError:
+            pass
+    _fsync_dir(checkpoint_path.parent)
+    return rec
+
+
+class ReplayLedger:
+    """
+    Fail-closed, lock-protected, hash-chained continuous anti-replay ledger (`R1G-EDA-LEDGER-01`, v3.2.4):
+      - Strict schema (`halo_replay_ledger_v4`), record field/type, chain-hash, and global uniqueness validation.
+      - NEVER converts corrupted JSON, empty files, unknown schemas, invalid structures, I/O errors,
+        unexpected missing ledgers, or checkpoint mismatches into `[]` or unconsumed `False`.
+      - Enforces POSIX `fcntl.flock(LOCK_EX)` in production (blocks lock-free Windows production execution).
+      - Supports two-phase WAL reservation (`reserve_for_commit` -> `finalize_consumed` / verified rollback)
+        and conservative crash-state blocking (`REPLAY_LEDGER_UNCERTAIN_CRASH_STATE_BLOCKED`).
+    """
+
+    def __init__(
+        self,
+        path: Path,
+        *,
+        isolated_test_mode: bool = False,
+        checkpoint_path: Optional[Path] = None,
+    ) -> None:
         self.path = path
         self.isolated_test_mode = isolated_test_mode
+        if not isolated_test_mode:
+            if checkpoint_path is not None and not _same_fs_path(checkpoint_path, DEFAULT_PRODUCTION_REPLAY_CHECKPOINT):
+                raise ReplayLedgerError(
+                    "REPLAY_CHECKPOINT_OVERRIDE_FORBIDDEN_IN_PRODUCTION",
+                    EXIT_FAIL,
+                    {"provided": str(checkpoint_path), "pinned": str(DEFAULT_PRODUCTION_REPLAY_CHECKPOINT)},
+                )
+            self.checkpoint_path: Optional[Path] = DEFAULT_PRODUCTION_REPLAY_CHECKPOINT
+        else:
+            self.checkpoint_path = checkpoint_path
 
-    def _read_entries(self) -> List[Dict[str, Any]]:
-        if not self.path.exists():
-            return []
+    def _assert_platform_lock_supported(self) -> None:
+        if not self.isolated_test_mode and (os.name != "posix" or fcntl is None):
+            raise ReplayLedgerError(
+                "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
+                EXIT_BLOCKED,
+                {
+                    "os_name": os.name,
+                    "fcntl_available": fcntl is not None,
+                    "detail": "Production replay ledger requires POSIX fcntl.flock & durable atomic rename semantics; Windows production execution is blocked.",
+                },
+            )
+
+    @contextlib.contextmanager
+    def _exclusive_lock(self) -> Iterator[None]:
+        self._assert_platform_lock_supported()
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        lock_path = self.path.with_suffix(self.path.suffix + ".lock")
+        if lock_path.is_symlink():
+            raise ReplayLedgerError("SYMLINK_WRITE_TARGET_PROHIBITED", EXIT_FAIL, {"lock_path": str(lock_path)})
+        if is_hardlinked_file(lock_path):
+            raise ReplayLedgerError("HARDLINK_WRITE_TARGET_PROHIBITED", EXIT_FAIL, {"lock_path": str(lock_path)})
+        with lock_path.open("a+b") as lf:
+            if fcntl is not None:
+                fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+            elif msvcrt is not None:
+                lf.seek(0)
+                if lf.tell() == 0:
+                    lf.write(b"0")
+                    lf.flush()
+                lf.seek(0)
+                msvcrt.locking(lf.fileno(), msvcrt.LK_LOCK, 1)
+            try:
+                yield
+            finally:
+                if fcntl is not None:
+                    fcntl.flock(lf.fileno(), fcntl.LOCK_UN)
+                elif msvcrt is not None:
+                    try:
+                        lf.seek(0)
+                        msvcrt.locking(lf.fileno(), msvcrt.LK_UNLCK, 1)
+                    except OSError:
+                        pass
+
+    def _validate_consumed_entry_common(
+        self,
+        ent: Any,
+        idx: int,
+        seen_nonces: Set[str],
+        seen_aids: Set[str],
+        seen_auths: Set[str],
+        *,
+        is_v4: bool,
+    ) -> Tuple[str, str, str]:
+        if not isinstance(ent, dict):
+            raise ReplayLedgerError("REPLAY_LEDGER_INVALID_RECORD_SCHEMA", EXIT_FAIL, {"index": idx, "reason": "entry_not_dict"})
+        aid = ent.get("approval_id")
+        nonce = ent.get("nonce")
+        auth_sha = ent.get("auth_manifest_sha256")
+        op = ent.get("operation_type")
+        tsha = ent.get("target_sha256")
+        txid = ent.get("transaction_id")
+        cutc = ent.get("consumed_utc")
+
+        if not isinstance(aid, str) or not aid.strip():
+            raise ReplayLedgerError("REPLAY_LEDGER_INVALID_RECORD_SCHEMA", EXIT_FAIL, {"index": idx, "field": "approval_id"})
+        if not isinstance(nonce, str) or not nonce.strip():
+            raise ReplayLedgerError("REPLAY_LEDGER_INVALID_RECORD_SCHEMA", EXIT_FAIL, {"index": idx, "field": "nonce"})
+        if not is_valid_sha256(auth_sha):
+            raise ReplayLedgerError("REPLAY_LEDGER_INVALID_RECORD_SCHEMA", EXIT_FAIL, {"index": idx, "field": "auth_manifest_sha256"})
+        if not isinstance(op, str) or op not in SUPPORTED_MUTATION_OPERATIONS:
+            raise ReplayLedgerError("REPLAY_LEDGER_INVALID_RECORD_SCHEMA", EXIT_FAIL, {"index": idx, "field": "operation_type", "actual": op})
+        if not is_valid_sha256(tsha):
+            raise ReplayLedgerError("REPLAY_LEDGER_INVALID_RECORD_SCHEMA", EXIT_FAIL, {"index": idx, "field": "target_sha256"})
+        if not isinstance(txid, str) or not txid.strip():
+            raise ReplayLedgerError("REPLAY_LEDGER_INVALID_RECORD_SCHEMA", EXIT_FAIL, {"index": idx, "field": "transaction_id"})
+        if parse_iso_utc(cutc) is None:
+            raise ReplayLedgerError("REPLAY_LEDGER_INVALID_RECORD_SCHEMA", EXIT_FAIL, {"index": idx, "field": "consumed_utc"})
+
+        if is_v4 and not bool(ent.get("migrated_legacy", False)):
+            if ent.get("approval_namespace") not in SUPPORTED_APPROVAL_NAMESPACES:
+                raise ReplayLedgerError("REPLAY_LEDGER_INVALID_RECORD_SCHEMA", EXIT_FAIL, {"index": idx, "field": "approval_namespace"})
+            if ent.get("target_class") not in SUPPORTED_TARGET_CLASSES:
+                raise ReplayLedgerError("REPLAY_LEDGER_INVALID_RECORD_SCHEMA", EXIT_FAIL, {"index": idx, "field": "target_class"})
+            if not isinstance(ent.get("admission_stage"), str) or not str(ent.get("admission_stage")).strip():
+                raise ReplayLedgerError("REPLAY_LEDGER_INVALID_RECORD_SCHEMA", EXIT_FAIL, {"index": idx, "field": "admission_stage"})
+
+        auth_norm = str(auth_sha).lower()
+        if nonce in seen_nonces or aid in seen_aids or auth_norm in seen_auths:
+            raise ReplayLedgerError(
+                "REPLAY_LEDGER_DUPLICATE_IDENTITY_CORRUPT",
+                EXIT_FAIL,
+                {"index": idx, "approval_id": aid, "nonce": nonce, "auth_manifest_sha256": auth_norm},
+            )
+        seen_nonces.add(nonce)
+        seen_aids.add(aid)
+        seen_auths.add(auth_norm)
+        return aid, nonce, auth_norm
+
+    def _parse_and_validate_bytes(self, raw: bytes) -> Dict[str, Any]:
+        if len(raw) == 0 or not raw.strip():
+            raise ReplayLedgerError("REPLAY_LEDGER_EMPTY_FILE", EXIT_FAIL, {"path": str(self.path), "bytes": len(raw)})
+        raw_sha = sha256_bytes(raw)
         try:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
-            if isinstance(data, dict) and isinstance(data.get("consumed"), list):
-                return data["consumed"]
-        except Exception:
-            pass
-        return []
+            data = json.loads(raw.decode("utf-8"))
+        except Exception as exc:
+            raise ReplayLedgerError(
+                "REPLAY_LEDGER_CORRUPT_JSON",
+                EXIT_FAIL,
+                {"path": str(self.path), "raw_sha256": raw_sha, "error": str(exc)},
+            )
+        if not isinstance(data, dict):
+            raise ReplayLedgerError("REPLAY_LEDGER_INVALID_ROOT_TYPE", EXIT_FAIL, {"path": str(self.path), "raw_sha256": raw_sha})
 
-    def is_replayed(self, approval_id: str, nonce: str, auth_sha256: str) -> bool:
-        for ent in self._read_entries():
-            if not isinstance(ent, dict):
-                continue
-            # Global uniqueness across ALL target_classes and approval_namespaces
+        schema = data.get("schema")
+        if schema == ACTIVE_REPLAY_LEDGER_SCHEMA:
+            if data.get("schema_version") != ACTIVE_REPLAY_LEDGER_VERSION:
+                raise ReplayLedgerError("REPLAY_LEDGER_UNSUPPORTED_VERSION", EXIT_FAIL, {"schema_version": data.get("schema_version")})
+            lid = str(data.get("ledger_id") or "").strip()
+            if not lid:
+                raise ReplayLedgerError("REPLAY_LEDGER_MISSING_LEDGER_ID", EXIT_FAIL, {})
+            env_tag = str(data.get("environment") or "")
+            expected_env = "ISOLATED_TEST_ONLY" if self.isolated_test_mode else "PRODUCTION"
+            if env_tag != expected_env:
+                raise ReplayLedgerError(
+                    "REPLAY_LEDGER_ENVIRONMENT_MISMATCH",
+                    EXIT_FAIL,
+                    {"expected": expected_env, "actual": env_tag},
+                )
+            seq_num = data.get("sequence_number")
+            if isinstance(seq_num, bool) or not isinstance(seq_num, int) or seq_num < 0:
+                raise ReplayLedgerError("REPLAY_LEDGER_INVALID_SEQUENCE_NUMBER", EXIT_FAIL, {"sequence_number": seq_num})
+            consumed = data.get("consumed")
+            pending = data.get("pending_commits")
+            if not isinstance(consumed, list) or not isinstance(pending, list):
+                raise ReplayLedgerError("REPLAY_LEDGER_INVALID_STRUCTURE", EXIT_FAIL, {})
+            if len(consumed) != seq_num:
+                raise ReplayLedgerError(
+                    "REPLAY_LEDGER_SEQUENCE_COUNT_MISMATCH",
+                    EXIT_FAIL,
+                    {"sequence_number": seq_num, "consumed_count": len(consumed)},
+                )
+            if not self.isolated_test_mode and seq_num == 0:
+                if not is_valid_sha256(data.get("bootstrap_authorization_sha256")):
+                    raise ReplayLedgerError(
+                        "REPLAY_LEDGER_UNEXPECTED_EMPTY_LEDGER",
+                        EXIT_FAIL,
+                        {"detail": "Empty production ledger lacks signed bootstrap_authorization_sha256."},
+                    )
+
+            seen_nonces: Set[str] = set()
+            seen_aids: Set[str] = set()
+            seen_auths: Set[str] = set()
+            prev_sha = "GENESIS"
+            for idx, ent in enumerate(consumed):
+                self._validate_consumed_entry_common(ent, idx, seen_nonces, seen_aids, seen_auths, is_v4=True)
+                eseq = ent.get("seq")
+                if isinstance(eseq, bool) or not isinstance(eseq, int) or eseq != idx + 1:
+                    raise ReplayLedgerError("REPLAY_LEDGER_CHAIN_INTEGRITY_FAILED", EXIT_FAIL, {"index": idx, "expected_seq": idx + 1, "actual_seq": eseq})
+                if ent.get("prev_entry_sha256") != prev_sha:
+                    raise ReplayLedgerError("REPLAY_LEDGER_CHAIN_INTEGRITY_FAILED", EXIT_FAIL, {"index": idx, "reason": "prev_entry_sha256_mismatch"})
+                if not is_valid_sha256(ent.get("entry_sha256")):
+                    raise ReplayLedgerError("REPLAY_LEDGER_CHAIN_INTEGRITY_FAILED", EXIT_FAIL, {"index": idx, "reason": "invalid_entry_sha256"})
+                calc_esha = _compute_ledger_entry_sha256(ent)
+                if calc_esha.lower() != str(ent["entry_sha256"]).lower():
+                    raise ReplayLedgerError("REPLAY_LEDGER_CHAIN_INTEGRITY_FAILED", EXIT_FAIL, {"index": idx, "reason": "entry_sha256_mismatch"})
+                prev_sha = calc_esha
+
+            expected_tip = "GENESIS" if seq_num == 0 else prev_sha
+            if str(data.get("chain_tip_sha256") or "") != expected_tip:
+                raise ReplayLedgerError(
+                    "REPLAY_LEDGER_CHAIN_INTEGRITY_FAILED",
+                    EXIT_FAIL,
+                    {"expected_tip": expected_tip, "actual_tip": data.get("chain_tip_sha256")},
+                )
+            calc_state_sha = _compute_ledger_state_sha256(lid, env_tag, seq_num, expected_tip, len(consumed))
+            if not is_valid_sha256(data.get("ledger_state_sha256")) or str(data["ledger_state_sha256"]).lower() != calc_state_sha.lower():
+                raise ReplayLedgerError(
+                    "REPLAY_LEDGER_STATE_HASH_MISMATCH",
+                    EXIT_FAIL,
+                    {"expected": calc_state_sha, "actual": data.get("ledger_state_sha256")},
+                )
+
+            for p_idx, pend in enumerate(pending):
+                if (
+                    not isinstance(pend, dict)
+                    or not isinstance(pend.get("tx_id"), str) or not str(pend.get("tx_id")).strip()
+                    or not isinstance(pend.get("approval_id"), str) or not str(pend.get("approval_id")).strip()
+                    or not isinstance(pend.get("nonce"), str) or not str(pend.get("nonce")).strip()
+                    or not is_valid_sha256(pend.get("auth_manifest_sha256"))
+                ):
+                    raise ReplayLedgerError("REPLAY_LEDGER_INVALID_PENDING_RECORD", EXIT_FAIL, {"index": p_idx})
+
+            return {
+                "is_legacy": False,
+                "schema": schema,
+                "ledger_id": lid,
+                "environment": env_tag,
+                "sequence_number": seq_num,
+                "chain_tip_sha256": expected_tip,
+                "ledger_state_sha256": calc_state_sha,
+                "ledger_file_sha256": raw_sha,
+                "bootstrap_authorization_sha256": data.get("bootstrap_authorization_sha256"),
+                "migrated_from": data.get("migrated_from"),
+                "consumed": consumed,
+                "pending_commits": pending,
+                "raw_doc": data,
+            }
+
+        if schema in LEGACY_REPLAY_LEDGER_SCHEMAS:
+            consumed = data.get("consumed")
+            if not isinstance(consumed, list):
+                raise ReplayLedgerError("REPLAY_LEDGER_INVALID_STRUCTURE", EXIT_FAIL, {"schema": schema})
+            if len(consumed) == 0:
+                raise ReplayLedgerError(
+                    "REPLAY_LEDGER_UNEXPECTED_EMPTY_LEDGER",
+                    EXIT_FAIL,
+                    {"schema": schema, "detail": "Empty legacy replay ledger is rejected fail-closed."},
+                )
+            seen_nonces = set()
+            seen_aids = set()
+            seen_auths = set()
+            for idx, ent in enumerate(consumed):
+                self._validate_consumed_entry_common(ent, idx, seen_nonces, seen_aids, seen_auths, is_v4=False)
+            return {
+                "is_legacy": True,
+                "schema": schema,
+                "ledger_id": None,
+                "environment": None,
+                "sequence_number": len(consumed),
+                "chain_tip_sha256": None,
+                "ledger_state_sha256": None,
+                "ledger_file_sha256": raw_sha,
+                "consumed": consumed,
+                "pending_commits": [],
+                "raw_doc": data,
+            }
+
+        raise ReplayLedgerError(
+            "REPLAY_LEDGER_UNKNOWN_SCHEMA",
+            EXIT_FAIL,
+            {"path": str(self.path), "schema": schema, "raw_sha256": raw_sha},
+        )
+
+    def _verify_against_checkpoint(self, state: Optional[Dict[str, Any]]) -> Optional[str]:
+        if self.checkpoint_path is None:
+            return None
+        _validate_checkpoint_domain_separation(self.path, self.checkpoint_path, isolated_test_mode=self.isolated_test_mode)
+        if not self.checkpoint_path.exists():
+            if not self.isolated_test_mode:
+                raise ReplayLedgerError("REPLAY_CHECKPOINT_MISSING_BLOCKED", EXIT_BLOCKED, {"checkpoint_path": str(self.checkpoint_path)})
+            return None
+        latest, cp_sha = load_and_verify_external_checkpoint(self.checkpoint_path)
+        if state is None:
+            raise ReplayLedgerError(
+                "REPLAY_LEDGER_MISSING_AGAINST_CHECKPOINT",
+                EXIT_FAIL,
+                {
+                    "ledger_path": str(self.path),
+                    "checkpoint_ledger_sequence_number": latest["ledger_sequence_number"],
+                    "checkpoint_ledger_id": latest["ledger_id"],
+                },
+            )
+        if state.get("is_legacy"):
+            raise ReplayLedgerError("REPLAY_LEDGER_UNAUTHORIZED_LEGACY_MIGRATION", EXIT_BLOCKED, {"schema": state.get("schema")})
+        if state["ledger_id"] != latest["ledger_id"]:
+            raise ReplayLedgerError(
+                "REPLAY_LEDGER_ID_MISMATCH_CHECKPOINT",
+                EXIT_FAIL,
+                {"ledger_id": state["ledger_id"], "checkpoint_ledger_id": latest["ledger_id"]},
+            )
+        if state["sequence_number"] < latest["ledger_sequence_number"]:
+            raise ReplayLedgerError(
+                "REPLAY_LEDGER_ROLLBACK_OR_TRUNCATION_DETECTED",
+                EXIT_FAIL,
+                {"ledger_seq": state["sequence_number"], "checkpoint_seq": latest["ledger_sequence_number"]},
+            )
+        if state["sequence_number"] > latest["ledger_sequence_number"]:
+            raise ReplayLedgerError(
+                "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED",
+                EXIT_BLOCKED,
+                {
+                    "ledger_seq": state["sequence_number"],
+                    "checkpoint_seq": latest["ledger_sequence_number"],
+                    "detail": "Ledger advanced past latest sealed external checkpoint; privileged checkpoint seal required before next write.",
+                },
+            )
+        if (
+            state["chain_tip_sha256"] != latest["ledger_chain_tip_sha256"]
+            or state["ledger_file_sha256"].lower() != str(latest["ledger_file_sha256"]).lower()
+        ):
+            raise ReplayLedgerError(
+                "REPLAY_LEDGER_CHECKPOINT_HASH_MISMATCH",
+                EXIT_FAIL,
+                {
+                    "ledger_tip": state["chain_tip_sha256"],
+                    "checkpoint_tip": latest["ledger_chain_tip_sha256"],
+                    "ledger_file_sha256": state["ledger_file_sha256"],
+                    "checkpoint_file_sha256": latest["ledger_file_sha256"],
+                },
+            )
+        return cp_sha
+
+    def validate_and_load(
+        self,
+        *,
+        allow_isolated_missing: bool = False,
+        allow_pending_commits: bool = False,
+        verify_checkpoint: bool = True,
+    ) -> Optional[Dict[str, Any]]:
+        self._assert_platform_lock_supported()
+        if self.path.is_symlink():
+            raise ReplayLedgerError("SYMLINK_WRITE_TARGET_PROHIBITED", EXIT_FAIL, {"path": str(self.path)})
+        if is_hardlinked_file(self.path):
+            raise ReplayLedgerError("HARDLINK_WRITE_TARGET_PROHIBITED", EXIT_FAIL, {"path": str(self.path)})
+
+        if not self.path.exists():
+            if verify_checkpoint and self.checkpoint_path is not None and self.checkpoint_path.exists():
+                self._verify_against_checkpoint(None)
+            if not self.isolated_test_mode:
+                raise ReplayLedgerError(
+                    "REPLAY_LEDGER_MISSING_UNINITIALIZED_PRODUCTION",
+                    EXIT_BLOCKED,
+                    {
+                        "path": str(self.path),
+                        "detail": "Production replay ledger does not exist; explicit authorized bootstrap is required before production writes.",
+                    },
+                )
+            if allow_isolated_missing:
+                return None
+            raise ReplayLedgerError("REPLAY_LEDGER_MISSING_FILE", EXIT_FAIL, {"path": str(self.path)})
+
+        try:
+            raw = self.path.read_bytes()
+        except OSError as exc:
+            raise ReplayLedgerError("REPLAY_LEDGER_IO_ERROR", EXIT_FAIL, {"path": str(self.path), "error": str(exc)})
+
+        state = self._parse_and_validate_bytes(raw)
+        if not allow_pending_commits and state["pending_commits"]:
+            raise ReplayLedgerError(
+                "REPLAY_LEDGER_UNCERTAIN_CRASH_STATE_BLOCKED",
+                EXIT_BLOCKED,
+                {
+                    "path": str(self.path),
+                    "pending_tx_ids": [p["tx_id"] for p in state["pending_commits"]],
+                    "detail": "Unresolved in-flight commit reservation detected; run recover_replay_ledger_crash_state() before further writes.",
+                },
+            )
+        if verify_checkpoint:
+            cp_sha = self._verify_against_checkpoint(state)
+            state["checkpoint_file_sha256"] = cp_sha
+        return state
+
+    @staticmethod
+    def _matches_identity(entries: Sequence[Dict[str, Any]], approval_id: str, nonce: str, auth_sha256: str) -> bool:
+        auth_norm = str(auth_sha256).lower()
+        for ent in entries:
             if ent.get("nonce") == nonce:
                 return True
             if ent.get("approval_id") == approval_id:
                 return True
-            if ent.get("auth_manifest_sha256") == auth_sha256:
+            if str(ent.get("auth_manifest_sha256") or "").lower() == auth_norm:
                 return True
         return False
+
+    def is_replayed(self, approval_id: str, nonce: str, auth_sha256: str) -> bool:
+        """
+        Fail-closed replay check: raises `ReplayLedgerError` on ANY corruption, unknown schema,
+        invalid record, I/O error, missing production ledger, unresolved crash state, or checkpoint mismatch.
+        NEVER converts anomalous ledger state into `False`.
+        """
+        state = self.validate_and_load(allow_isolated_missing=self.isolated_test_mode, allow_pending_commits=False)
+        if state is None:
+            return False
+        return self._matches_identity(state["consumed"], approval_id, nonce, auth_sha256)
+
+    def preflight_check(self, approval_id: str, nonce: str, auth_sha256: str) -> Dict[str, Any]:
+        """Full preflight check used by `verify_signed_authorization_bundle()` across all mutation entrypoints."""
+        state = self.validate_and_load(allow_isolated_missing=self.isolated_test_mode, allow_pending_commits=False)
+        if state is None:
+            return {"sequence_number": 0, "checkpoint_file_sha256": None, "isolated_genesis_pending": True}
+        if self._matches_identity(state["consumed"], approval_id, nonce, auth_sha256):
+            raise ReplayLedgerError(
+                "AUTH_REPLAY_DETECTED",
+                EXIT_FAIL,
+                {"approval_id": approval_id, "nonce": nonce, "auth_manifest_sha256": auth_sha256},
+            )
+        if state.get("is_legacy"):
+            raise ReplayLedgerError(
+                "REPLAY_LEDGER_UNAUTHORIZED_LEGACY_MIGRATION",
+                EXIT_BLOCKED,
+                {
+                    "legacy_schema": state["schema"],
+                    "consumed_count": len(state["consumed"]),
+                    "detail": "Legacy replay ledger requires authorized migration to halo_replay_ledger_v4 before new writes.",
+                },
+            )
+        return {
+            "ledger_id": state["ledger_id"],
+            "sequence_number": state["sequence_number"],
+            "checkpoint_file_sha256": state.get("checkpoint_file_sha256"),
+        }
+
+    def _build_v4_doc(
+        self,
+        *,
+        ledger_id: str,
+        environment: str,
+        consumed: List[Dict[str, Any]],
+        pending_commits: List[Dict[str, Any]],
+        bootstrap_authorization_sha256: Optional[str] = None,
+        migrated_from: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        seq_num = len(consumed)
+        tip = "GENESIS" if seq_num == 0 else str(consumed[-1]["entry_sha256"])
+        state_sha = _compute_ledger_state_sha256(ledger_id, environment, seq_num, tip, seq_num)
+        doc: Dict[str, Any] = {
+            "schema": ACTIVE_REPLAY_LEDGER_SCHEMA,
+            "schema_version": ACTIVE_REPLAY_LEDGER_VERSION,
+            "ledger_id": ledger_id,
+            "environment": environment,
+            "sequence_number": seq_num,
+            "chain_tip_sha256": tip,
+            "ledger_state_sha256": state_sha,
+            "pending_commits": pending_commits,
+            "consumed": consumed,
+        }
+        if bootstrap_authorization_sha256 is not None:
+            doc["bootstrap_authorization_sha256"] = bootstrap_authorization_sha256
+        if migrated_from is not None:
+            doc["migrated_from"] = migrated_from
+        return doc
+
+    def _make_v4_consumed_entry(
+        self,
+        *,
+        seq: int,
+        prev_entry_sha256: str,
+        approval_id: str,
+        nonce: str,
+        auth_sha256: str,
+        operation_type: str,
+        target_sha256: str,
+        transaction_id: str,
+        approval_namespace: Optional[str],
+        target_class: Optional[str],
+        admission_stage: Optional[str],
+        target_manifest_sha256: Optional[str],
+        trusted_baseline_sha256: Optional[str],
+        platform_capability_admission_sha256: Optional[str],
+        formal_target_clearance_sha256: Optional[str],
+        consumed_utc: Optional[str] = None,
+        migrated_legacy: bool = False,
+    ) -> Dict[str, Any]:
+        ent: Dict[str, Any] = {
+            "seq": seq,
+            "prev_entry_sha256": prev_entry_sha256,
+            "approval_id": approval_id,
+            "approval_namespace": approval_namespace,
+            "target_class": target_class,
+            "admission_stage": admission_stage,
+            "nonce": nonce,
+            "auth_manifest_sha256": str(auth_sha256).lower(),
+            "target_manifest_sha256": target_manifest_sha256,
+            "trusted_baseline_sha256": trusted_baseline_sha256,
+            "platform_capability_admission_sha256": platform_capability_admission_sha256,
+            "formal_target_clearance_sha256": formal_target_clearance_sha256,
+            "operation_type": operation_type,
+            "target_sha256": str(target_sha256).lower(),
+            "transaction_id": transaction_id,
+            "consumed_utc": consumed_utc or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        if migrated_legacy:
+            ent["migrated_legacy"] = True
+        ent["entry_sha256"] = _compute_ledger_entry_sha256(ent)
+        return ent
+
+    def _load_or_init_isolated_locked(self, *, allow_pending_commits: bool = False, verify_checkpoint: bool = True) -> Dict[str, Any]:
+        state = self.validate_and_load(
+            allow_isolated_missing=self.isolated_test_mode,
+            allow_pending_commits=allow_pending_commits,
+            verify_checkpoint=verify_checkpoint,
+        )
+        if state is None:
+            # Legitimate first-time isolated test genesis ONLY (never reached in PRODUCTION)
+            lid = f"iso_ledger_{uuid.uuid4().hex[:16]}"
+            doc = self._build_v4_doc(
+                ledger_id=lid,
+                environment="ISOLATED_TEST_ONLY",
+                consumed=[],
+                pending_commits=[],
+            )
+            return {
+                "is_legacy": False,
+                "schema": ACTIVE_REPLAY_LEDGER_SCHEMA,
+                "ledger_id": lid,
+                "environment": "ISOLATED_TEST_ONLY",
+                "sequence_number": 0,
+                "chain_tip_sha256": "GENESIS",
+                "ledger_state_sha256": doc["ledger_state_sha256"],
+                "bootstrap_authorization_sha256": None,
+                "migrated_from": None,
+                "consumed": [],
+                "pending_commits": [],
+                "raw_doc": doc,
+            }
+        if state.get("is_legacy"):
+            raise ReplayLedgerError(
+                "REPLAY_LEDGER_UNAUTHORIZED_LEGACY_MIGRATION",
+                EXIT_BLOCKED,
+                {"legacy_schema": state["schema"], "consumed_count": len(state["consumed"])},
+            )
+        return state
+
+    def reserve_for_commit(
+        self,
+        *,
+        transaction_id: str,
+        approval_id: str,
+        nonce: str,
+        auth_sha256: str,
+        operation_type: str,
+        target_sha256: str,
+        expected_files_pre_sha256: Dict[str, Optional[str]],
+        expected_files_post_sha256: Dict[str, str],
+        journal_path: Path,
+        approval_namespace: Optional[str] = None,
+        target_class: Optional[str] = None,
+        admission_stage: Optional[str] = None,
+        target_manifest_sha256: Optional[str] = None,
+        trusted_baseline_sha256: Optional[str] = None,
+        platform_capability_admission_sha256: Optional[str] = None,
+        formal_target_clearance_sha256: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """
+        Phase 1 of WAL-coupled atomic commit: under exclusive lock, verifies ledger + checkpoint +
+        zero pending commits + global uniqueness, then durably writes a `pending_commit` record
+        BEFORE target hardware bytes are modified (preventing concurrent double-writes & post-commit crash replay).
+        """
+        ok_lp, err_lp, det_lp = validate_replay_ledger_path(self.path, isolated_test_mode=self.isolated_test_mode)
+        if not ok_lp:
+            raise ReplayLedgerError(err_lp or "REPLAY_LEDGER_PATH_INVALID", EXIT_FAIL, det_lp)
+        with self._exclusive_lock():
+            state = self._load_or_init_isolated_locked(allow_pending_commits=False, verify_checkpoint=True)
+            if self._matches_identity(state["consumed"], approval_id, nonce, auth_sha256):
+                raise ReplayLedgerError("AUTH_REPLAY_DETECTED", EXIT_FAIL, {"approval_id": approval_id, "nonce": nonce})
+            pend_rec = {
+                "tx_id": transaction_id,
+                "approval_id": approval_id,
+                "approval_namespace": approval_namespace,
+                "target_class": target_class,
+                "admission_stage": admission_stage,
+                "nonce": nonce,
+                "auth_manifest_sha256": str(auth_sha256).lower(),
+                "target_manifest_sha256": target_manifest_sha256,
+                "trusted_baseline_sha256": trusted_baseline_sha256,
+                "platform_capability_admission_sha256": platform_capability_admission_sha256,
+                "formal_target_clearance_sha256": formal_target_clearance_sha256,
+                "operation_type": operation_type,
+                "target_sha256": str(target_sha256).lower(),
+                "expected_files_pre_sha256": expected_files_pre_sha256,
+                "expected_files_post_sha256": expected_files_post_sha256,
+                "journal_path": str(journal_path),
+                "reserved_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            }
+            doc = self._build_v4_doc(
+                ledger_id=state["ledger_id"],
+                environment=state["environment"],
+                consumed=list(state["consumed"]),
+                pending_commits=[pend_rec],
+                bootstrap_authorization_sha256=state.get("bootstrap_authorization_sha256"),
+                migrated_from=state.get("migrated_from"),
+            )
+            _atomic_write_bytes_no_follow(self.path, (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+            return pend_rec
+
+    def abort_reservation_after_verified_rollback(self, transaction_id: str, *, rollback_verified: bool) -> None:
+        """Clears `pending_commit` ONLY when atomic rollback cryptographically verified 100% pre-SHA restoration."""
+        if not rollback_verified:
+            return
+        with self._exclusive_lock():
+            state = self._load_or_init_isolated_locked(allow_pending_commits=True, verify_checkpoint=False)
+            rem = [p for p in state["pending_commits"] if p.get("tx_id") != transaction_id]
+            doc = self._build_v4_doc(
+                ledger_id=state["ledger_id"],
+                environment=state["environment"],
+                consumed=list(state["consumed"]),
+                pending_commits=rem,
+                bootstrap_authorization_sha256=state.get("bootstrap_authorization_sha256"),
+                migrated_from=state.get("migrated_from"),
+            )
+            _atomic_write_bytes_no_follow(self.path, (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+
+    def finalize_consumed(self, transaction_id: str) -> Dict[str, Any]:
+        """Phase 2 of WAL-coupled atomic commit: promotes `pending_commit` -> hash-chained `consumed` seq=N+1."""
+        with self._exclusive_lock():
+            state = self._load_or_init_isolated_locked(allow_pending_commits=True, verify_checkpoint=False)
+            match = [p for p in state["pending_commits"] if p.get("tx_id") == transaction_id]
+            if not match:
+                raise ReplayLedgerError("REPLAY_LEDGER_MISSING_RESERVATION_FOR_FINALIZE", EXIT_FAIL, {"tx_id": transaction_id})
+            p = match[0]
+            if self._matches_identity(state["consumed"], p["approval_id"], p["nonce"], p["auth_manifest_sha256"]):
+                raise ReplayLedgerError("AUTH_REPLAY_DETECTED", EXIT_FAIL, {"approval_id": p["approval_id"], "nonce": p["nonce"]})
+            entries = list(state["consumed"])
+            new_ent = self._make_v4_consumed_entry(
+                seq=len(entries) + 1,
+                prev_entry_sha256=state["chain_tip_sha256"],
+                approval_id=p["approval_id"],
+                nonce=p["nonce"],
+                auth_sha256=p["auth_manifest_sha256"],
+                operation_type=p["operation_type"],
+                target_sha256=p["target_sha256"],
+                transaction_id=transaction_id,
+                approval_namespace=p.get("approval_namespace"),
+                target_class=p.get("target_class"),
+                admission_stage=p.get("admission_stage"),
+                target_manifest_sha256=p.get("target_manifest_sha256"),
+                trusted_baseline_sha256=p.get("trusted_baseline_sha256"),
+                platform_capability_admission_sha256=p.get("platform_capability_admission_sha256"),
+                formal_target_clearance_sha256=p.get("formal_target_clearance_sha256"),
+            )
+            entries.append(new_ent)
+            rem = [x for x in state["pending_commits"] if x.get("tx_id") != transaction_id]
+            doc = self._build_v4_doc(
+                ledger_id=state["ledger_id"],
+                environment=state["environment"],
+                consumed=entries,
+                pending_commits=rem,
+                bootstrap_authorization_sha256=state.get("bootstrap_authorization_sha256"),
+                migrated_from=state.get("migrated_from"),
+            )
+            _atomic_write_bytes_no_follow(self.path, (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+            return new_ent
 
     def record_consumed(
         self,
@@ -2289,49 +3628,348 @@ class ReplayLedger:
         trusted_baseline_sha256: Optional[str] = None,
         platform_capability_admission_sha256: Optional[str] = None,
         formal_target_clearance_sha256: Optional[str] = None,
-    ) -> None:
-        ok_lp, err_lp, det_lp = validate_replay_ledger_path(
-            self.path, isolated_test_mode=self.isolated_test_mode
-        )
+    ) -> Dict[str, Any]:
+        """Single-step lock-protected fail-closed consume (validates schema, checkpoint, crash state & uniqueness)."""
+        ok_lp, err_lp, det_lp = validate_replay_ledger_path(self.path, isolated_test_mode=self.isolated_test_mode)
         if not ok_lp:
-            raise PermissionError(f"{err_lp}: {json.dumps(det_lp, ensure_ascii=False)}")
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        lock_path = self.path.with_suffix(self.path.suffix + ".lock")
-        if lock_path.is_symlink():
-            raise PermissionError(f"SYMLINK_WRITE_TARGET_PROHIBITED: {lock_path}")
-        with lock_path.open("a+b") as lf:
-            if fcntl is not None:
-                fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
-            try:
-                entries = self._read_entries()
-                if any(
-                    e.get("nonce") == nonce
-                    or e.get("approval_id") == approval_id
-                    or e.get("auth_manifest_sha256") == auth_sha256
-                    for e in entries if isinstance(e, dict)
-                ):
-                    raise RuntimeError(f"AUTH_REPLAY_DETECTED during atomic consume: {approval_id}/{nonce}")
-                entries.append({
-                    "approval_id": approval_id,
-                    "approval_namespace": approval_namespace,
-                    "target_class": target_class,
-                    "admission_stage": admission_stage,
-                    "nonce": nonce,
-                    "auth_manifest_sha256": auth_sha256,
-                    "target_manifest_sha256": target_manifest_sha256,
-                    "trusted_baseline_sha256": trusted_baseline_sha256,
-                    "platform_capability_admission_sha256": platform_capability_admission_sha256,
-                    "formal_target_clearance_sha256": formal_target_clearance_sha256,
-                    "operation_type": operation_type,
-                    "target_sha256": target_sha256,
-                    "transaction_id": transaction_id,
-                    "consumed_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                })
-                payload = json.dumps({"schema": "halo_replay_ledger_v3", "consumed": entries}, indent=2).encode("utf-8")
-                _atomic_write_bytes_no_follow(self.path, payload)
-            finally:
-                if fcntl is not None:
-                    fcntl.flock(lf.fileno(), fcntl.LOCK_UN)
+            raise ReplayLedgerError(err_lp or "REPLAY_LEDGER_PATH_INVALID", EXIT_FAIL, det_lp)
+        with self._exclusive_lock():
+            state = self._load_or_init_isolated_locked(allow_pending_commits=False, verify_checkpoint=True)
+            if self._matches_identity(state["consumed"], approval_id, nonce, auth_sha256):
+                raise ReplayLedgerError("AUTH_REPLAY_DETECTED", EXIT_FAIL, {"approval_id": approval_id, "nonce": nonce})
+            entries = list(state["consumed"])
+            new_ent = self._make_v4_consumed_entry(
+                seq=len(entries) + 1,
+                prev_entry_sha256=state["chain_tip_sha256"],
+                approval_id=approval_id,
+                nonce=nonce,
+                auth_sha256=auth_sha256,
+                operation_type=operation_type,
+                target_sha256=target_sha256,
+                transaction_id=transaction_id,
+                approval_namespace=approval_namespace or NAMESPACE_TEST_CAP,
+                target_class=target_class or TARGET_CLASS_CONTROLLED_TEST,
+                admission_stage=admission_stage or "STAGE_1_ISOLATED_TEST",
+                target_manifest_sha256=target_manifest_sha256,
+                trusted_baseline_sha256=trusted_baseline_sha256,
+                platform_capability_admission_sha256=platform_capability_admission_sha256,
+                formal_target_clearance_sha256=formal_target_clearance_sha256,
+            )
+            entries.append(new_ent)
+            doc = self._build_v4_doc(
+                ledger_id=state["ledger_id"],
+                environment=state["environment"],
+                consumed=entries,
+                pending_commits=[],
+                bootstrap_authorization_sha256=state.get("bootstrap_authorization_sha256"),
+                migrated_from=state.get("migrated_from"),
+            )
+            _atomic_write_bytes_no_follow(self.path, (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+            return new_ent
+
+
+def bootstrap_replay_ledger_authorized(
+    ledger_path: Path,
+    bootstrap_auth_path: Path,
+    trust_root: TrustRootContext,
+    *,
+    checkpoint_path: Optional[Path] = None,
+    now_utc: Optional[datetime] = None,
+) -> Dict[str, Any]:
+    """
+    Controlled, Ed25519-authorized genesis creation of a new `halo_replay_ledger_v4` ledger
+    (`R1G-EDA-LEDGER-01`). Refuses to overwrite any existing ledger or reset any existing checkpoint.
+    """
+    isolated = not trust_root.is_production
+    if not bootstrap_auth_path.exists():
+        raise ReplayLedgerError("LEDGER_BOOTSTRAP_AUTH_NOT_FOUND", EXIT_FAIL, {"path": str(bootstrap_auth_path)})
+    if ledger_path.exists():
+        raise ReplayLedgerError("REPLAY_LEDGER_ALREADY_EXISTS_REFUSE_OVERWRITE", EXIT_FAIL, {"path": str(ledger_path)})
+    if checkpoint_path is not None and checkpoint_path.exists():
+        raise ReplayLedgerError("REPLAY_CHECKPOINT_ALREADY_EXISTS_REFUSE_RESET", EXIT_FAIL, {"path": str(checkpoint_path)})
+    ok_lp, err_lp, det_lp = validate_replay_ledger_path(ledger_path, input_paths=[bootstrap_auth_path, checkpoint_path], isolated_test_mode=isolated)
+    if not ok_lp:
+        raise ReplayLedgerError(err_lp or "REPLAY_LEDGER_PATH_INVALID", EXIT_FAIL, det_lp)
+
+    raw_auth = bootstrap_auth_path.read_bytes()
+    auth_sha = sha256_bytes(raw_auth)
+    try:
+        auth = json.loads(raw_auth.decode("utf-8"))
+    except Exception as exc:
+        raise ReplayLedgerError("INVALID_LEDGER_BOOTSTRAP_AUTH_JSON", EXIT_FAIL, {"error": str(exc)})
+    now = now_utc or datetime.now(timezone.utc)
+    ok_sig, err_sig, sig_meta = verify_signed_envelope(
+        auth, DOMAIN_LEDGER_BOOTSTRAP_AUTH, trust_root, "LEDGER_BOOTSTRAP_AUTH",
+        allowed_roles=ALLOWED_SIGNER_ROLES, now_utc=now,
+    )
+    if not ok_sig:
+        raise ReplayLedgerError(err_sig or "LEDGER_BOOTSTRAP_AUTH_SIGNATURE_INVALID", EXIT_FAIL, sig_meta)
+    if auth.get("schema") not in SUPPORTED_LEDGER_BOOTSTRAP_SCHEMAS or auth.get("status") != "APPROVED":
+        raise ReplayLedgerError("INVALID_LEDGER_BOOTSTRAP_AUTH_SCHEMA", EXIT_FAIL, {"schema": auth.get("schema")})
+    exp_env = "ISOLATED_TEST_ONLY" if isolated else "PRODUCTION"
+    if auth.get("environment") != exp_env:
+        raise ReplayLedgerError("LEDGER_BOOTSTRAP_ENVIRONMENT_MISMATCH", EXIT_FAIL, {"expected": exp_env, "actual": auth.get("environment")})
+    lid = str(auth.get("ledger_id") or "").strip()
+    if not lid:
+        raise ReplayLedgerError("LEDGER_BOOTSTRAP_MISSING_LEDGER_ID", EXIT_FAIL, {})
+    exp_lpath_sha = auth.get("canonical_ledger_path_sha256")
+    act_lpath_sha = canonical_fs_path_sha256(ledger_path)
+    if not is_valid_sha256(exp_lpath_sha) or exp_lpath_sha.lower() != act_lpath_sha.lower():
+        raise ReplayLedgerError("LEDGER_BOOTSTRAP_PATH_HASH_MISMATCH", EXIT_FAIL, {"expected": exp_lpath_sha, "actual": act_lpath_sha})
+    iss = parse_iso_utc(auth.get("issued_utc"))
+    exp = parse_iso_utc(auth.get("expires_utc"))
+    if iss is None or exp is None or now < iss or exp <= now:
+        raise ReplayLedgerError("LEDGER_BOOTSTRAP_AUTH_WINDOW_INVALID", EXIT_FAIL, {})
+
+    rl = ReplayLedger(ledger_path, isolated_test_mode=isolated, checkpoint_path=None)
+    with rl._exclusive_lock():
+        if ledger_path.exists():
+            raise ReplayLedgerError("REPLAY_LEDGER_ALREADY_EXISTS_REFUSE_OVERWRITE", EXIT_FAIL, {"path": str(ledger_path)})
+        doc = rl._build_v4_doc(
+            ledger_id=lid,
+            environment=exp_env,
+            consumed=[],
+            pending_commits=[],
+            bootstrap_authorization_sha256=auth_sha,
+        )
+        payload = (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+        _atomic_write_bytes_no_follow(ledger_path, payload)
+    return {
+        "status": "BOOTSTRAPPED",
+        "ledger_path": str(ledger_path),
+        "ledger_id": lid,
+        "environment": exp_env,
+        "sequence_number": 0,
+        "ledger_file_sha256": sha256_bytes(payload),
+        "bootstrap_authorization_sha256": auth_sha,
+    }
+
+
+def migrate_replay_ledger_authorized(
+    source_ledger_path: Path,
+    target_ledger_path: Path,
+    migration_auth_path: Path,
+    trust_root: TrustRootContext,
+    *,
+    now_utc: Optional[datetime] = None,
+) -> Dict[str, Any]:
+    """
+    Controlled, Ed25519-authorized migration from legacy `halo_replay_ledger_v1/v2/v3` to
+    hash-chained `halo_replay_ledger_v4` (`R1G-EDA-LEDGER-01`). Preserves 100% of consumed records
+    and original identities with auditable `migrated_from` provenance.
+    """
+    isolated = not trust_root.is_production
+    if not source_ledger_path.exists():
+        raise ReplayLedgerError("LEGACY_LEDGER_SOURCE_NOT_FOUND", EXIT_FAIL, {"path": str(source_ledger_path)})
+    if not migration_auth_path.exists():
+        raise ReplayLedgerError("LEDGER_MIGRATION_AUTH_NOT_FOUND", EXIT_FAIL, {"path": str(migration_auth_path)})
+    ok_lp, err_lp, det_lp = validate_replay_ledger_path(target_ledger_path, input_paths=[migration_auth_path], isolated_test_mode=isolated)
+    if not ok_lp:
+        raise ReplayLedgerError(err_lp or "REPLAY_LEDGER_PATH_INVALID", EXIT_FAIL, det_lp)
+
+    raw_auth = migration_auth_path.read_bytes()
+    auth_sha = sha256_bytes(raw_auth)
+    try:
+        auth = json.loads(raw_auth.decode("utf-8"))
+    except Exception as exc:
+        raise ReplayLedgerError("INVALID_LEDGER_MIGRATION_AUTH_JSON", EXIT_FAIL, {"error": str(exc)})
+    now = now_utc or datetime.now(timezone.utc)
+    ok_sig, err_sig, sig_meta = verify_signed_envelope(
+        auth, DOMAIN_LEDGER_MIGRATION_AUTH, trust_root, "LEDGER_MIGRATION_AUTH",
+        allowed_roles=ALLOWED_SIGNER_ROLES, now_utc=now,
+    )
+    if not ok_sig:
+        raise ReplayLedgerError(err_sig or "LEDGER_MIGRATION_AUTH_SIGNATURE_INVALID", EXIT_FAIL, sig_meta)
+    if auth.get("schema") not in SUPPORTED_LEDGER_MIGRATION_SCHEMAS or auth.get("status") != "APPROVED":
+        raise ReplayLedgerError("INVALID_LEDGER_MIGRATION_AUTH_SCHEMA", EXIT_FAIL, {"schema": auth.get("schema")})
+    exp_env = "ISOLATED_TEST_ONLY" if isolated else "PRODUCTION"
+    if auth.get("environment") != exp_env:
+        raise ReplayLedgerError("LEDGER_MIGRATION_ENVIRONMENT_MISMATCH", EXIT_FAIL, {"expected": exp_env, "actual": auth.get("environment")})
+    iss = parse_iso_utc(auth.get("issued_utc"))
+    exp = parse_iso_utc(auth.get("expires_utc"))
+    if iss is None or exp is None or now < iss or exp <= now:
+        raise ReplayLedgerError("LEDGER_MIGRATION_AUTH_WINDOW_INVALID", EXIT_FAIL, {})
+
+    src_rl = ReplayLedger(source_ledger_path, isolated_test_mode=isolated, checkpoint_path=None)
+    src_state = src_rl.validate_and_load(allow_isolated_missing=False, allow_pending_commits=False, verify_checkpoint=False)
+    assert src_state is not None
+    if not src_state.get("is_legacy"):
+        raise ReplayLedgerError("LEDGER_MIGRATION_SOURCE_NOT_LEGACY", EXIT_FAIL, {"schema": src_state.get("schema")})
+
+    if str(auth.get("source_schema") or "") != src_state["schema"]:
+        raise ReplayLedgerError("LEDGER_MIGRATION_SOURCE_SCHEMA_MISMATCH", EXIT_FAIL, {"expected": auth.get("source_schema"), "actual": src_state["schema"]})
+    if not is_valid_sha256(auth.get("source_ledger_sha256")) or str(auth["source_ledger_sha256"]).lower() != src_state["ledger_file_sha256"].lower():
+        raise ReplayLedgerError("LEDGER_MIGRATION_SOURCE_SHA_MISMATCH", EXIT_FAIL, {"expected": auth.get("source_ledger_sha256"), "actual": src_state["ledger_file_sha256"]})
+    if int(auth.get("source_consumed_count", -1)) != len(src_state["consumed"]):
+        raise ReplayLedgerError("LEDGER_MIGRATION_COUNT_MISMATCH", EXIT_FAIL, {"expected": auth.get("source_consumed_count"), "actual": len(src_state["consumed"])})
+    tgt_lid = str(auth.get("target_ledger_id") or "").strip()
+    if not tgt_lid:
+        raise ReplayLedgerError("LEDGER_MIGRATION_MISSING_LEDGER_ID", EXIT_FAIL, {})
+    exp_tpath_sha = auth.get("canonical_target_ledger_path_sha256")
+    act_tpath_sha = canonical_fs_path_sha256(target_ledger_path)
+    if not is_valid_sha256(exp_tpath_sha) or exp_tpath_sha.lower() != act_tpath_sha.lower():
+        raise ReplayLedgerError("LEDGER_MIGRATION_TARGET_PATH_MISMATCH", EXIT_FAIL, {"expected": exp_tpath_sha, "actual": act_tpath_sha})
+
+    dst_rl = ReplayLedger(target_ledger_path, isolated_test_mode=isolated, checkpoint_path=None)
+    with dst_rl._exclusive_lock():
+        v4_entries: List[Dict[str, Any]] = []
+        prev_sha = "GENESIS"
+        for idx, old in enumerate(src_state["consumed"]):
+            v4_e = dst_rl._make_v4_consumed_entry(
+                seq=idx + 1,
+                prev_entry_sha256=prev_sha,
+                approval_id=old["approval_id"],
+                nonce=old["nonce"],
+                auth_sha256=old["auth_manifest_sha256"],
+                operation_type=old["operation_type"],
+                target_sha256=old["target_sha256"],
+                transaction_id=old["transaction_id"],
+                approval_namespace=old.get("approval_namespace"),
+                target_class=old.get("target_class"),
+                admission_stage=old.get("admission_stage"),
+                target_manifest_sha256=old.get("target_manifest_sha256"),
+                trusted_baseline_sha256=old.get("trusted_baseline_sha256"),
+                platform_capability_admission_sha256=old.get("platform_capability_admission_sha256"),
+                formal_target_clearance_sha256=old.get("formal_target_clearance_sha256"),
+                consumed_utc=old["consumed_utc"],
+                migrated_legacy=True,
+            )
+            v4_entries.append(v4_e)
+            prev_sha = v4_e["entry_sha256"]
+        migrated_meta = {
+            "source_schema": src_state["schema"],
+            "source_ledger_sha256": src_state["ledger_file_sha256"],
+            "migration_authorization_sha256": auth_sha,
+            "migrated_consumed_count": len(v4_entries),
+            "migrated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        doc = dst_rl._build_v4_doc(
+            ledger_id=tgt_lid,
+            environment=exp_env,
+            consumed=v4_entries,
+            pending_commits=[],
+            migrated_from=migrated_meta,
+        )
+        payload = (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+        _atomic_write_bytes_no_follow(target_ledger_path, payload)
+    return {
+        "status": "MIGRATED",
+        "source_schema": src_state["schema"],
+        "target_schema": ACTIVE_REPLAY_LEDGER_SCHEMA,
+        "ledger_id": tgt_lid,
+        "migrated_consumed_count": len(v4_entries),
+        "target_ledger_file_sha256": sha256_bytes(payload),
+        "migration_authorization_sha256": auth_sha,
+    }
+
+
+def recover_replay_ledger_crash_state(
+    ledger: ReplayLedger,
+    *,
+    allowed_root: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """
+    Deterministic conservative crash recovery bridging `AtomicMultiFileTransaction` journals
+    and `ReplayLedger.pending_commits` (`R1G-EDA-LEDGER-01`):
+      - Case 1 (Post-commit crash): all target files on disk match `expected_files_post_sha256`
+        -> PROMOTES the pending reservation to `consumed` so the committed grant can NEVER be replayed!
+      - Case 2 (Pre-commit/mid-commit crash): invokes `recover_incomplete_transactions()` on the
+        journal directory; ONLY if 100% of files match exact `expected_files_pre_sha256` after recovery,
+        clears the aborted reservation cleanly.
+      - Case 3 (Ambiguous/tampered state): refuses to clear or guess; keeps `pending_commits` frozen
+        and returns `REPLAY_LEDGER_UNRECOVERABLE_UNCERTAIN_STATE` (conservative fail closed).
+    """
+    with ledger._exclusive_lock():
+        state = ledger.validate_and_load(allow_isolated_missing=False, allow_pending_commits=True, verify_checkpoint=False)
+        assert state is not None
+        if state.get("is_legacy"):
+            raise ReplayLedgerError("REPLAY_LEDGER_UNAUTHORIZED_LEGACY_MIGRATION", EXIT_BLOCKED, {})
+        if not state["pending_commits"]:
+            return {"status": "CLEAN_NO_PENDING_COMMITS", "resolved": []}
+
+        entries = list(state["consumed"])
+        remaining_pending: List[Dict[str, Any]] = []
+        resolutions: List[Dict[str, Any]] = []
+        any_unrecoverable = False
+
+        for p in state["pending_commits"]:
+            tx_id = p["tx_id"]
+            pre_map: Dict[str, Optional[str]] = p.get("expected_files_pre_sha256") or {}
+            post_map: Dict[str, str] = p.get("expected_files_post_sha256") or {}
+            jp_str = p.get("journal_path")
+            j_dir = Path(jp_str).parent if jp_str else None
+
+            def _live_matches(expected: Dict[str, Optional[str]]) -> bool:
+                if not expected:
+                    return False
+                for fp_s, exp_h in expected.items():
+                    act_h = sha256_file(Path(fp_s))
+                    if act_h != exp_h:
+                        return False
+                return True
+
+            # Case 1: Target commit already completed before crash -> MUST promote to consumed!
+            if post_map and _live_matches(post_map):
+                prev_tip = "GENESIS" if not entries else str(entries[-1]["entry_sha256"])
+                new_ent = ledger._make_v4_consumed_entry(
+                    seq=len(entries) + 1,
+                    prev_entry_sha256=prev_tip,
+                    approval_id=p["approval_id"],
+                    nonce=p["nonce"],
+                    auth_sha256=p["auth_manifest_sha256"],
+                    operation_type=p["operation_type"],
+                    target_sha256=p["target_sha256"],
+                    transaction_id=tx_id,
+                    approval_namespace=p.get("approval_namespace"),
+                    target_class=p.get("target_class"),
+                    admission_stage=p.get("admission_stage"),
+                    target_manifest_sha256=p.get("target_manifest_sha256"),
+                    trusted_baseline_sha256=p.get("trusted_baseline_sha256"),
+                    platform_capability_admission_sha256=p.get("platform_capability_admission_sha256"),
+                    formal_target_clearance_sha256=p.get("formal_target_clearance_sha256"),
+                )
+                entries.append(new_ent)
+                if jp_str and Path(jp_str).exists():
+                    try:
+                        Path(jp_str).unlink(missing_ok=True)
+                    except OSError:
+                        pass
+                resolutions.append({"tx_id": tx_id, "action": "PROMOTED_COMMITTED_GRANT_TO_CONSUMED", "seq": new_ent["seq"]})
+                continue
+
+            # Case 2: Attempt journal rollback recovery and verify exact pre-commit SHA-256 on ALL files
+            if j_dir is not None and j_dir.exists():
+                recover_incomplete_transactions(
+                    j_dir,
+                    allowed_root=allowed_root or j_dir,
+                    isolated_test_mode=ledger.isolated_test_mode,
+                )
+            if pre_map and _live_matches(pre_map):
+                resolutions.append({"tx_id": tx_id, "action": "ABORTED_AFTER_EXACT_PRE_SHA_RESTORATION"})
+                continue
+
+            # Case 3: Uncertain / tampered target state -> keep frozen fail closed!
+            any_unrecoverable = True
+            remaining_pending.append(p)
+            resolutions.append({"tx_id": tx_id, "action": "FROZEN_UNRECOVERABLE_UNCERTAIN_STATE"})
+
+        doc = ledger._build_v4_doc(
+            ledger_id=state["ledger_id"],
+            environment=state["environment"],
+            consumed=entries,
+            pending_commits=remaining_pending,
+            bootstrap_authorization_sha256=state.get("bootstrap_authorization_sha256"),
+            migrated_from=state.get("migrated_from"),
+        )
+        _atomic_write_bytes_no_follow(ledger.path, (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+        if any_unrecoverable:
+            return {
+                "status": "BLOCKED",
+                "failure_code": "REPLAY_LEDGER_UNRECOVERABLE_UNCERTAIN_STATE",
+                "resolved": resolutions,
+                "remaining_pending_tx_ids": [p["tx_id"] for p in remaining_pending],
+            }
+        return {"status": "RECOVERED", "resolved": resolutions, "sequence_number": len(entries)}
 
 
 @dataclass
@@ -2833,11 +4471,15 @@ def build_post_execution_audit_record(
         return sha256_file(p) if (p is not None and p.exists() and p.is_file()) else None
 
     tr_sha = trust_root.trust_root_sha256 if trust_root else _csha("trust_root_sha256", "trust_root")
+    qtr_sha = _csha("qa_trust_root_sha256", "qa_trust_root")
     tm_sha = _csha("target_manifest_sha256", "target_manifest")
     au_sha = _csha("auth_manifest_sha256", "auth_manifest")
     tb_sha = _csha("trusted_baseline_sha256", "trusted_baseline")
     pa_sha = _csha("platform_capability_admission_sha256", "platform_admission")
     fc_sha = _csha("formal_target_clearance_sha256", "formal_target_clearance")
+    cp_sha = _csha("replay_checkpoint_sha256", "replay_checkpoint")
+    code_sha = info.get("executor_code_bundle_sha256")
+    dep_sha = info.get("dependency_fingerprint_sha256")
 
     tclass = info.get("target_class") or claimed_target_class
     tclass_verified = bool(info.get("target_class_verified", False))
@@ -2852,7 +4494,7 @@ def build_post_execution_audit_record(
         }
 
     rec: Dict[str, Any] = {
-        "schema": "halo_v323_execution_audit_v2",
+        "schema": "halo_v324_execution_audit_v3",
         "engine_version": ENGINE_VERSION,
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "operation_type": operation_type,
@@ -2868,6 +4510,11 @@ def build_post_execution_audit_record(
         "approval_namespace": app_ns,
         "admission_stage": adm_stage,
         "trust_root_sha256": tr_sha,
+        "qa_trust_root_sha256": qtr_sha,
+        "executor_code_bundle_sha256": code_sha,
+        "dependency_fingerprint_sha256": dep_sha,
+        "replay_ledger_sequence_number": info.get("replay_ledger_sequence_number"),
+        "replay_checkpoint_sha256": cp_sha,
         "approval_id": info.get("approval_id"),
         "nonce": info.get("nonce"),
         "verified_key_id": (info.get("auth_signature_meta") or {}).get("key_id"),
@@ -2879,11 +4526,13 @@ def build_post_execution_audit_record(
         "formal_target_clearance_sha256": fc_sha,
         "credential_hashes": {
             "trust_root_sha256": tr_sha,
+            "qa_trust_root_sha256": qtr_sha,
             "target_manifest_sha256": tm_sha,
             "auth_manifest_sha256": au_sha,
             "trusted_baseline_sha256": tb_sha,
             "platform_capability_admission_sha256": pa_sha,
             "formal_target_clearance_sha256": fc_sha,
+            "replay_checkpoint_sha256": cp_sha,
         },
         "target_files_before_sha256": target_files_before,
         "target_files_after_sha256": target_files_after,

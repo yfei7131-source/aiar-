@@ -236,6 +236,8 @@ def apply_patch(
     isolated_test_trust_root: Optional[Path] = None,
     platform_admission_path: Optional[Path] = None,
     formal_target_clearance_path: Optional[Path] = None,
+    isolated_test_qa_trust_root: Optional[Path] = None,
+    replay_checkpoint_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
     IC01-R1-C Security Lockdown: Legacy EDA-01 `patch_engine.py` apply entrypoint is strictly delegated to
@@ -271,6 +273,8 @@ def apply_patch(
         isolated_test_trust_root=isolated_test_trust_root,
         platform_admission_path=platform_admission_path,
         formal_target_clearance_path=formal_target_clearance_path,
+        isolated_test_qa_trust_root=isolated_test_qa_trust_root,
+        replay_checkpoint_path=replay_checkpoint_path,
     )
 
 
@@ -294,8 +298,10 @@ def main() -> int:
     p_app.add_argument("--platform-admission", dest="platform_admission", type=Path, default=None)
     p_app.add_argument("--formal-target-clearance", dest="formal_target_clearance", type=Path, default=None)
     p_app.add_argument("--replay-ledger", dest="replay_ledger", type=Path, default=None)
+    p_app.add_argument("--replay-checkpoint", dest="replay_checkpoint", type=Path, default=None)
     p_app.add_argument("--isolated-test-mode", action="store_true")
     p_app.add_argument("--isolated-test-trust-root", dest="isolated_test_trust_root", type=Path, default=None)
+    p_app.add_argument("--isolated-test-qa-trust-root", dest="isolated_test_qa_trust_root", type=Path, default=None)
     p_app.add_argument("--out", type=Path, default=None)
     p_app.add_argument("--nets", default=None, help="Comma-separated net filter")
     p_app.add_argument("--lib-root", type=Path, default=None)
@@ -327,6 +333,8 @@ def main() -> int:
         isolated_test_trust_root=args.isolated_test_trust_root,
         platform_admission_path=args.platform_admission,
         formal_target_clearance_path=args.formal_target_clearance,
+        isolated_test_qa_trust_root=args.isolated_test_qa_trust_root,
+        replay_checkpoint_path=args.replay_checkpoint,
     )
     print(json.dumps(res, indent=2, ensure_ascii=False))
     return int(res.get("exit_code", 1))
