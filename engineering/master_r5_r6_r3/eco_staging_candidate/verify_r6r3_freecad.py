@@ -151,6 +151,10 @@ def datasheet_max_height_mm(ref: str, val: str, fpid: str) -> float:
     if "LP5907" in u or ref == "U5": return 0.40
     if "BQ27427" in u or ref in ("U6", "U21"): return 0.625
     if "BQ25170" in u or ref in ("U7", "U8", "U22", "U23"): return 0.80
+    if "TLV9022" in u or "TLV9022" in val.upper() or (ref == "U19" and "WSON8" in u): return 0.80  # TI DSG0008A 0.80mm MAX!
+    if "TLV9021" in val.upper(): return 1.10
+    if ref in ("C_FG_VDD_R", "C_FG_VDD_L") or "CL05A475" in val.upper(): return 0.65  # Samsung CL05A475MP5NRNC 0402 0.65mm MAX!
+    if ref in ("R_SHED_V1", "R_SHED_V2"): return 0.40  # Susumu RG1005P 0402 thin-film 0.40mm MAX!
     if "BQ2970" in u or ref in ("U9", "U10", "U24", "U25"): return 0.75
     if "MAX98357" in u or ref in ("U11", "U20"): return 0.80
     if "TUSB320" in u or ref == "U35": return 0.40
@@ -228,6 +232,10 @@ def check_board_3d(bn: str, pcb_path: Path, bw: float, bh: float, notch_x: float
         mech_obstacles.append(("MK1_ACOUSTIC_GASKET_BCU", Part.makeCylinder(1.10, 1.50, FreeCAD.Vector(35.15, 2.10, -1.90), FreeCAD.Vector(0, 0, 1))))
         # ANT1 RF Keepout [0..5.25, 0..4.10] (excluding ANT1 itself!)
         mech_obstacles.append(("ANT1_RF_KEEPOUT", Part.makeBox(5.25, 4.10, 4.0, FreeCAD.Vector(0.0, 0.0, -2.0))))
+        # 04_ME Thermal_APG_Spreader_R on F.Cu: sits at 1.070mm above F.Cu (Z_local = 0.40 + 1.07 = 1.47..1.57), x=[6.50..41.50], y=[0.30..7.50], minus MK1 local relief x=[33.3..38.5], y=[0.30..4.10]
+        apg_r_raw = Part.makeBox(35.0, 7.20, 0.10, FreeCAD.Vector(6.50, 0.30, 1.47))
+        mk1_rel_local = Part.makeBox(5.20, 3.80, 0.30, FreeCAD.Vector(33.30, 0.30, 1.40))
+        mech_obstacles.append(("THERMAL_APG_SPREADER_R_1P07MM", apg_r_raw.cut(mk1_rel_local)))
     elif bn == "PCB2":
         # MK2 B.Cu silicone gasket: centered (23.75, 2.00), R=1.10, B.Cu side
         mech_obstacles.append(("MK2_ACOUSTIC_GASKET_BCU", Part.makeCylinder(1.10, 1.50, FreeCAD.Vector(23.75, 2.00, -1.90), FreeCAD.Vector(0, 0, 1))))
@@ -436,7 +444,7 @@ all_pass = (
 
 report = {
     "freecad_version": ".".join(FreeCAD.Version()[:3]),
-    "stage": "IC01_R1_D_LIVE_FOOTPRINT_3D_BREP_AUDIT",
+    "stage": "IC01_R1_F_LIVE_FOOTPRINT_3D_BREP_AUDIT",
     "governance_status": "NOT FROZEN / NOT FOR FAB",
     "covers_all_live_kicad_footprints": True,
     "total_live_footprints_parsed": tot_fps,

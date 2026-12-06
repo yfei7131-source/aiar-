@@ -89,8 +89,9 @@
         "vias_surviving_exact_uuid_preserved": true
       }
     },
-    "zero_unauthorized_locked_copper_or_via_deletion": true,
-    "explanation": "From 3d4ce327 to IC01-R1-E-00: ALL 3 surviving legacy vias (PCB1:1, PCB2:2, PCB3:0) were preserved 100% untouched by exact UUID (0 vias removed, 0 vias added). ONLY 1 track segment on PCB1 (net changed by R1D-HW-SHED-01 / R1D-SCM-01 authorized ECO clearance) was pruned to prevent short/dangling violations (PCB2 tracks: 47->47 untouched; PCB3 tracks: 1->1 untouched; 0 routing tracks added across all 3 boards)."
+    "zero_unauthorized_locked_copper_or_via_deletion": false,
+    "hw_doc_01_r1f_erratum": "CORRECTED IN IC01-R1-F-00: All 3 surviving legacy vias (PCB1:1, PCB2:2, PCB3:0) were preserved 100% untouched (0 vias deleted, 0 locked copper deleted). However, the 1 PCB1 track segment removed in R1-E (UUID e9140517-3bd9-47d8-b74c-8d4c3526cb41 on net XTAL_P, F.Cu (3.95,4.90)->(4.10,5.05), length=0.2121mm, locked=false) was an UNCHANGED-NET historical deletion performed without explicit prior Owner authorization (a dead micro-stub off C_X1.1; XTAL_P unconnected count stayed 2->2 with zero connectivity loss). No retroactive authorization is claimed; R1-F guarantees 0 formal copper/via mutations (95->95 tracks, 3->3 vias).",
+    "explanation": "From 3d4ce327 to IC01-R1-E-00: ALL 3 surviving legacy vias (PCB1:1, PCB2:2, PCB3:0) were preserved 100% untouched by exact UUID (0 vias removed, 0 vias added, 0 locked objects deleted). One unlocked 0.2121mm dead micro-stub on unchanged net XTAL_P (UUID e9140517-3bd9-47d8-b74c-8d4c3526cb41) was removed during PCB1 cleanup without prior explicit Owner authorization (recorded honestly per HW-DOC-01; XTAL_P unconnected remained 2->2; PCB2 tracks: 47->47 untouched; PCB3 tracks: 1->1 untouched; 0 routing tracks added across all 3 boards)."
   },
   "surviving_legacy_vias_and_vip_audit": {
     "total_surviving_vias": 3,
@@ -117,7 +118,7 @@
           "R_HYS_RB.2 (PASSIVE_0201)"
         ],
         "is_bga_vip": false,
-        "minimal_repair_proposal_unapproved": "OPTION_A_PRIORITY_TH_\u00a50 (requires Owner whitelist authorization): Relocate via out of R_HYS_RB.2 0201 SMD pad to free dog-bone site (30.425, 0.950) w/ 0.12mm short stub on F.Cu and enlarge pad/drill 0.35/0.20mm -> 0.40/0.20mm (0.10mm annular ring). OPTION_B_CONDITIONAL_POFV_+\u00a560: Keep VIP at (30.425, 0.500) under paid JLC 6L POFV (\u00a5620 vs \u00a5560)."
+        "minimal_repair_proposal_unapproved": "SUPERSEDED & RETRACTED IN IC01-R1-F-00 (HW-DOC-01): The R1-E F.Cu (30.425, 0.950) dog-bone proposal failed independent 01_QA verification (caused 3 DRC errors vs B.Cu R_S1.1 and broke B.Cu R_HYS_RB.2 connectivity) and is formally RETRACTED. Replaced by DEC-01 isolated-copy-verified deletion whitelist in ic01_r1f_closure/R1F_COPPER_CLEANUP_WHITELIST.json (deletes orphaned via 0f940fa3 + 2 dead stubs -> 0 DRC errors, 0 unconnected increase; NOT applied to formal PCBs pending Owner authorization)."
       },
       {
         "board": "PCB2",
@@ -159,7 +160,7 @@
   },
   "pcb2_restored_power_track_width_warnings": {
     "count": 4,
-    "rule": "HALO_R3_PWR_BUS_WIDTH_AUDIT (warning: track_width >= 0.18mm on VSYS/VSYS_SRC_R/VSYS_SRC_L/3V3/VBUS_5V/1V8)",
+    "rule": "HALO_R3_PWR_BUS_WIDTH_AUDIT (warning: track_width >= 0.18mm; exact verbatim PCB2.kicad_dru nets: VBUS_5V, VSYS, VSYS_SRC_L, V5_POGO_L, VBAT_SW_LB, VBAT_SW_LR)",
     "resolution_policy": "DEFERRED_TO_AUTHORIZED_ROUTING_PHASE (do NOT route or widen locked copper prior to SNAP-1 & Owner whitelist)",
     "warnings": [
       {
@@ -196,7 +197,7 @@
     "status": "PROPOSAL_ONLY_UNAPPROVED_WAITING_CENTRAL_OWNER",
     "self_approved_by_00_master": false,
     "requested_rulings": [
-      "AUTH-COPPER-01: Authorize 00_MASTER / 06_EDA (post-QA admission) minimal 3-via whitelist to (a) move PCB1 VIP 0f940fa3 out of R_HYS_RB.2 to dog-bone (30.425, 0.950) & enlarge to 0.40/0.20mm, and (b) enlarge PCB2 free-standing vias 913d34af & 371cd670 in-place to 0.40/0.20mm -> enables Ordinary TH \u00a5560 (saves \u00a560 vs POFV, 0 VIPs).",
+      "AUTH-COPPER-01 (UPDATED IN R1-F / DEC-01): Retract failed R1-E dog-bone (30.425, 0.950) and instead review the isolated-copy-verified 12-object whitelist (3 orphaned legacy vias + 9 associated dead micro-stubs) in ic01_r1f_closure/R1F_COPPER_CLEANUP_WHITELIST.json -> 0 DRC errors, 0 VIPs, 0 sub-0.40/0.20mm vias, 0 unconnected increase (PCB2 -2 isolated islands) -> enables Ordinary TH ¥560.",
       "AUTH-COPPER-02: Confirm Ordinary TH (PCB1/2 6L 0.80mm ENIG \u00a5500 + PCB3 4L 0.80mm ENIG \u00a560 = \u00a5560) as default vs conditional Paid POFV (\u00a5620).",
       "AUTH-COPPER-03: Confirm 4 PCB2 power-bus track_width warnings (<0.18mm) and pre-routing unconnected items remain deferred to authorized post-SNAP-1 routing."
     ]

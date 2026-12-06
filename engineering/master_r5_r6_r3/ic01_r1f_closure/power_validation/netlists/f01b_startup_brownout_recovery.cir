@@ -1,0 +1,87 @@
+* F01b (IC01-R1-F Real 0V Cold Startup -> Brownout -> 3.12V Recovery, NO POR assumed)
+.include ../lib/halo_ic01_r1f_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+* Startup/Brownout/Recovery nom_hiz (VOS=+0.00mV start_low=0.0)
+V_vsys_nom_hiz vsys_nom_hiz 0 PWL(0 0.0 2.0m 3.80 4.0m 3.80 5.0m 2.95 6.5m 2.95 7.5m 3.12 10.0m 3.12)
+V_3v3_nom_hiz  v3v3_nom_hiz 0 PWL(0 0.0 1.32m 0.0 1.60m 3.30 4.6m 3.30 5.0m 2.95 6.5m 2.95 7.5m 3.12 10.0m 3.12)
+V_ref_nom_hiz  vref_nom_hiz 0 PWL(0 0.0 0.95m 0.0 1.10m 1.25 10.0m 1.25)
+V_dl_nom_hiz   dlsw_nom_hiz 0 DC 3.3
+V_dr_nom_hiz   drsw_nom_hiz 0 DC 3.3
+X_sh_nom_hiz vsys_nom_hiz v3v3_nom_hiz vref_nom_hiz dlsw_nom_hiz drsw_nom_hiz hws_nom_hiz hwl_nom_hiz sdr_nom_hiz sdl_nom_hiz opt_nom_hiz detl_nom_hiz detr_nom_hiz 0 HALO_HW_FAST_SHED_R1F PARAMS: VOS_CMP=0.0 R1_VAL=20.0000k R2_VAL=13.7000k RHYS_VAL=10.000Meg START_PULL_LOW=0.0
+
+* Startup/Brownout/Recovery nom_low (VOS=+0.00mV start_low=1.0)
+V_vsys_nom_low vsys_nom_low 0 PWL(0 0.0 2.0m 3.80 4.0m 3.80 5.0m 2.95 6.5m 2.95 7.5m 3.12 10.0m 3.12)
+V_3v3_nom_low  v3v3_nom_low 0 PWL(0 0.0 1.32m 0.0 1.60m 3.30 4.6m 3.30 5.0m 2.95 6.5m 2.95 7.5m 3.12 10.0m 3.12)
+V_ref_nom_low  vref_nom_low 0 PWL(0 0.0 0.95m 0.0 1.10m 1.25 10.0m 1.25)
+V_dl_nom_low   dlsw_nom_low 0 DC 3.3
+V_dr_nom_low   drsw_nom_low 0 DC 3.3
+X_sh_nom_low vsys_nom_low v3v3_nom_low vref_nom_low dlsw_nom_low drsw_nom_low hws_nom_low hwl_nom_low sdr_nom_low sdl_nom_low opt_nom_low detl_nom_low detr_nom_low 0 HALO_HW_FAST_SHED_R1F PARAMS: VOS_CMP=0.0 R1_VAL=20.0000k R2_VAL=13.7000k RHYS_VAL=10.000Meg START_PULL_LOW=1.0
+
+* Startup/Brownout/Recovery wc060hi_hiz (VOS=-2.20mV start_low=0.0)
+V_vsys_wc060hi_hiz vsys_wc060hi_hiz 0 PWL(0 0.0 2.0m 3.80 4.0m 3.80 5.0m 2.95 6.5m 2.95 7.5m 3.12 10.0m 3.12)
+V_3v3_wc060hi_hiz  v3v3_wc060hi_hiz 0 PWL(0 0.0 1.32m 0.0 1.60m 3.30 4.6m 3.30 5.0m 2.95 6.5m 2.95 7.5m 3.12 10.0m 3.12)
+V_ref_wc060hi_hiz  vref_wc060hi_hiz 0 PWL(0 0.0 0.95m 0.0 1.10m 1.253188 10.0m 1.253188)
+V_dl_wc060hi_hiz   dlsw_wc060hi_hiz 0 DC 3.3
+V_dr_wc060hi_hiz   drsw_wc060hi_hiz 0 DC 3.3
+X_sh_wc060hi_hiz vsys_wc060hi_hiz v3v3_wc060hi_hiz vref_wc060hi_hiz dlsw_wc060hi_hiz drsw_wc060hi_hiz hws_wc060hi_hiz hwl_wc060hi_hiz sdr_wc060hi_hiz sdl_wc060hi_hiz opt_wc060hi_hiz detl_wc060hi_hiz detr_wc060hi_hiz 0 HALO_HW_FAST_SHED_R1F PARAMS: VOS_CMP=-0.0022 R1_VAL=20.0375k R2_VAL=13.6743k RHYS_VAL=9.865Meg START_PULL_LOW=0.0
+
+* Startup/Brownout/Recovery wc060hi_low (VOS=-2.20mV start_low=1.0)
+V_vsys_wc060hi_low vsys_wc060hi_low 0 PWL(0 0.0 2.0m 3.80 4.0m 3.80 5.0m 2.95 6.5m 2.95 7.5m 3.12 10.0m 3.12)
+V_3v3_wc060hi_low  v3v3_wc060hi_low 0 PWL(0 0.0 1.32m 0.0 1.60m 3.30 4.6m 3.30 5.0m 2.95 6.5m 2.95 7.5m 3.12 10.0m 3.12)
+V_ref_wc060hi_low  vref_wc060hi_low 0 PWL(0 0.0 0.95m 0.0 1.10m 1.253188 10.0m 1.253188)
+V_dl_wc060hi_low   dlsw_wc060hi_low 0 DC 3.3
+V_dr_wc060hi_low   drsw_wc060hi_low 0 DC 3.3
+X_sh_wc060hi_low vsys_wc060hi_low v3v3_wc060hi_low vref_wc060hi_low dlsw_wc060hi_low drsw_wc060hi_low hws_wc060hi_low hwl_wc060hi_low sdr_wc060hi_low sdl_wc060hi_low opt_wc060hi_low detl_wc060hi_low detr_wc060hi_low 0 HALO_HW_FAST_SHED_R1F PARAMS: VOS_CMP=-0.0022 R1_VAL=20.0375k R2_VAL=13.6743k RHYS_VAL=9.865Meg START_PULL_LOW=1.0
+
+.tran 5u 10m 0 5u uic
+.control
+run
+set wr_vecnames
+wrdata ../waveforms/f01b_startup_brownout_recovery.dat v(vsys_nom_hiz) v(v3v3_nom_hiz) v(hws_nom_hiz) v(sdr_nom_hiz) v(sdl_nom_hiz) v(vsys_nom_low) v(v3v3_nom_low) v(hws_nom_low) v(sdr_nom_low) v(sdl_nom_low) v(vsys_wc060hi_hiz) v(v3v3_wc060hi_hiz) v(hws_wc060hi_hiz) v(sdr_wc060hi_hiz) v(sdl_wc060hi_hiz) v(vsys_wc060hi_low) v(v3v3_wc060hi_low) v(hws_wc060hi_low) v(sdr_wc060hi_low) v(sdl_wc060hi_low)
+meas tran nom_hiz_sub1v65_sdr_max MAX v(sdr_nom_hiz) from=0m to=1.30m
+meas tran nom_hiz_sub1v65_sdl_max MAX v(sdl_nom_hiz) from=0m to=1.30m
+meas tran nom_hiz_startup_vsys_rel FIND v(vsys_nom_hiz) WHEN v(hws_nom_hiz)=1.5 RISE=1 from=1.30m to=3.50m
+meas tran nom_hiz_norm_hws_avg AVG v(hws_nom_hiz) from=2.5m to=3.8m
+meas tran nom_hiz_brownout_vsys_fall FIND v(vsys_nom_hiz) WHEN v(hws_nom_hiz)=1.5 FALL=1 from=4.0m to=5.5m
+meas tran nom_hiz_brownout_hws_min MIN v(hws_nom_hiz) from=5.2m to=6.4m
+meas tran nom_hiz_brownout_sdr_min MIN v(sdr_nom_hiz) from=5.2m to=6.4m
+meas tran nom_hiz_brownout_sdl_min MIN v(sdl_nom_hiz) from=5.2m to=6.4m
+meas tran nom_hiz_rec3v12_hws_avg AVG v(hws_nom_hiz) from=8.5m to=9.8m
+meas tran nom_hiz_rec3v12_sdr_avg AVG v(sdr_nom_hiz) from=8.5m to=9.8m
+meas tran nom_hiz_rec3v12_sdl_avg AVG v(sdl_nom_hiz) from=8.5m to=9.8m
+meas tran nom_low_sub1v65_sdr_max MAX v(sdr_nom_low) from=0m to=1.30m
+meas tran nom_low_sub1v65_sdl_max MAX v(sdl_nom_low) from=0m to=1.30m
+meas tran nom_low_startup_vsys_rel FIND v(vsys_nom_low) WHEN v(hws_nom_low)=1.5 RISE=1 from=1.30m to=3.50m
+meas tran nom_low_norm_hws_avg AVG v(hws_nom_low) from=2.5m to=3.8m
+meas tran nom_low_brownout_vsys_fall FIND v(vsys_nom_low) WHEN v(hws_nom_low)=1.5 FALL=1 from=4.0m to=5.5m
+meas tran nom_low_brownout_hws_min MIN v(hws_nom_low) from=5.2m to=6.4m
+meas tran nom_low_brownout_sdr_min MIN v(sdr_nom_low) from=5.2m to=6.4m
+meas tran nom_low_brownout_sdl_min MIN v(sdl_nom_low) from=5.2m to=6.4m
+meas tran nom_low_rec3v12_hws_avg AVG v(hws_nom_low) from=8.5m to=9.8m
+meas tran nom_low_rec3v12_sdr_avg AVG v(sdr_nom_low) from=8.5m to=9.8m
+meas tran nom_low_rec3v12_sdl_avg AVG v(sdl_nom_low) from=8.5m to=9.8m
+meas tran wc060hi_hiz_sub1v65_sdr_max MAX v(sdr_wc060hi_hiz) from=0m to=1.30m
+meas tran wc060hi_hiz_sub1v65_sdl_max MAX v(sdl_wc060hi_hiz) from=0m to=1.30m
+meas tran wc060hi_hiz_startup_vsys_rel FIND v(vsys_wc060hi_hiz) WHEN v(hws_wc060hi_hiz)=1.5 RISE=1 from=1.30m to=3.50m
+meas tran wc060hi_hiz_norm_hws_avg AVG v(hws_wc060hi_hiz) from=2.5m to=3.8m
+meas tran wc060hi_hiz_brownout_vsys_fall FIND v(vsys_wc060hi_hiz) WHEN v(hws_wc060hi_hiz)=1.5 FALL=1 from=4.0m to=5.5m
+meas tran wc060hi_hiz_brownout_hws_min MIN v(hws_wc060hi_hiz) from=5.2m to=6.4m
+meas tran wc060hi_hiz_brownout_sdr_min MIN v(sdr_wc060hi_hiz) from=5.2m to=6.4m
+meas tran wc060hi_hiz_brownout_sdl_min MIN v(sdl_wc060hi_hiz) from=5.2m to=6.4m
+meas tran wc060hi_hiz_rec3v12_hws_avg AVG v(hws_wc060hi_hiz) from=8.5m to=9.8m
+meas tran wc060hi_hiz_rec3v12_sdr_avg AVG v(sdr_wc060hi_hiz) from=8.5m to=9.8m
+meas tran wc060hi_hiz_rec3v12_sdl_avg AVG v(sdl_wc060hi_hiz) from=8.5m to=9.8m
+meas tran wc060hi_low_sub1v65_sdr_max MAX v(sdr_wc060hi_low) from=0m to=1.30m
+meas tran wc060hi_low_sub1v65_sdl_max MAX v(sdl_wc060hi_low) from=0m to=1.30m
+meas tran wc060hi_low_startup_vsys_rel FIND v(vsys_wc060hi_low) WHEN v(hws_wc060hi_low)=1.5 RISE=1 from=1.30m to=3.50m
+meas tran wc060hi_low_norm_hws_avg AVG v(hws_wc060hi_low) from=2.5m to=3.8m
+meas tran wc060hi_low_brownout_vsys_fall FIND v(vsys_wc060hi_low) WHEN v(hws_wc060hi_low)=1.5 FALL=1 from=4.0m to=5.5m
+meas tran wc060hi_low_brownout_hws_min MIN v(hws_wc060hi_low) from=5.2m to=6.4m
+meas tran wc060hi_low_brownout_sdr_min MIN v(sdr_wc060hi_low) from=5.2m to=6.4m
+meas tran wc060hi_low_brownout_sdl_min MIN v(sdl_wc060hi_low) from=5.2m to=6.4m
+meas tran wc060hi_low_rec3v12_hws_avg AVG v(hws_wc060hi_low) from=8.5m to=9.8m
+meas tran wc060hi_low_rec3v12_sdr_avg AVG v(sdr_wc060hi_low) from=8.5m to=9.8m
+meas tran wc060hi_low_rec3v12_sdl_avg AVG v(sdl_wc060hi_low) from=8.5m to=9.8m
+quit
+.endc
+.end
