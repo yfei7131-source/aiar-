@@ -1,0 +1,127 @@
+# ZYD HALO｜IC01-R1-F-INFRA Sanitized Command, Exit Code, Permission & Mount Verification Log
+# Generated UTC: 2026-12-06T15:42:25Z
+# Role: INDEPENDENT_INFRA
+# Central Authorized Baseline: a4ff595f6e62352c9c8c6b3e89e215a176f6051d
+# Pinned EDA v3.2.2 Commit:    215e90f86ca5869c6278d7cc8cea434b7d8d9e04
+# Pinned Master Baseline:      67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4
+# Sanitization: Local Windows account/profile paths redacted; zero secrets, keys, or tokens present.
+
+================================================================================
+SECTION 1: M01 READ-ONLY HOST PRECHECK
+================================================================================
+[CMD-01] Windows Identity & Elevation (PowerShell)
+  whoami                        -> <WIN_HOST>\<WIN_USER_LOCAL_NON_ELEVATED>
+  IsInRole(Administrator)       -> False (Medium Mandatory Level, BUILTIN\Administrators = deny only)
+  OS                            -> Microsoft Windows 11 专业版 10.0.26200 (Build 26200, 64 位)
+  Volumes                       -> C: NTFS (195.31 GB, 20.78 GB free), D: NTFS (280.25 GB, 67.85 GB free)
+  Tools                         -> git=git version 2.56.0.windows.4, python=Python 3.14.6, docker=NOT_FOUND, kicad-cli=NOT_FOUND, openssl=NOT_FOUND
+  WSL                           -> Ubuntu-24.04 Running Version 2 (WSL 3.0.5.0, Kernel 6.18.58.1-1)
+  Exit Code                     -> 0
+
+[CMD-02] WSL2 Ubuntu-24.04 Pre-Deployment Read-Only Check (default user zyd)
+  id                            -> uid=1000(zyd) gid=1000(zyd) groups=1000(zyd),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users)
+  sudo -n -l                    -> rc=1 (stderr: sudo: a password is required)
+  uname -a                      -> Linux <WSL_HOST> 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux
+  findmnt /etc /var/lib /srv    -> /  ext4  rw,relatime,discard,errors=remount-ro,data=ordered
+  findmnt /mnt/d                -> /mnt/d  9p  rw,noatime,aname=drvfs;path=D:\;uid=1000;gid=1000;...
+  halo_exec user/group exists   -> False / False
+  /etc/zyd-halo exists          -> False
+  /var/lib/zyd-halo exists      -> False
+  Tools                         -> python3=3.12.3, kicad-cli=9.0.9, pcbnew=9.0.9, cryptography=41.0.7, openssl=3.0.13, git=2.43.0
+  Exit Code                     -> 0
+
+[CMD-03] WSL2 Root Administrative Capability Check
+  wsl -d Ubuntu-24.04 -u root -- id
+  stdout                        -> uid=0(root) gid=0(root) groups=0(root)
+  Exit Code                     -> 0
+  NOTE [INFRA-BLK-02]: Passwordless `wsl -u root` enables genuine Linux-kernel L2/L3 prep inside WSL2,
+  but also proves that all Windows processes under the same Windows user share root control over WSL2.
+
+================================================================================
+SECTION 2: M02 AUTHORIZED NON-KEY WSL2 L2/L3/L4 PREPARATORY DEPLOYMENT
+================================================================================
+[CMD-04] Create dedicated non-sudo, nologin system group & user `halo_exec`
+  groupadd --system halo_exec
+  useradd --system --gid halo_exec --home-dir /nonexistent --shell /usr/sbin/nologin halo_exec
+  Exit Code                     -> 0
+  id halo_exec                  -> uid=999(halo_exec) gid=989(halo_exec) groups=989(halo_exec)
+  getent passwd halo_exec       -> halo_exec:x:999:989::/nonexistent:/usr/sbin/nologin
+
+[CMD-05] Provision native ext4 directories (master_trust_root.json INTENTIONALLY NOT INSTALLED - M03 BLOCKED)
+  install -d -m 0755 -o root -g root /etc/zyd-halo /etc/zyd-halo/trust_root
+  install -d -m 0700 -o halo_exec -g halo_exec /var/lib/zyd-halo /var/tmp/zyd-halo-sandbox /srv/zyd-halo/controlled-test-workspace
+  install -d -m 0755 -o root -g root /srv/zyd-halo /srv/zyd-halo/ro
+  install -d -m 0700 -o root -g root /srv/zyd-halo/src
+  Exit Code                     -> 0
+
+[CMD-06] Extract pinned Git commits to native ext4 backing dirs & kernel RO bind-mount
+  git archive 215e90f86ca5869c6278d7cc8cea434b7d8d9e04 | tar -x -C /srv/zyd-halo/src/executor-v322
+  git archive 67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4 -- contracts engineering/master_r5_r6_r3 | tar -x -C /srv/zyd-halo/src/formal-baseline
+  git archive a4ff595f6e62352c9c8c6b3e89e215a176f6051d -- research/INT-02/CR01-R5-R6-R3/IC01-R1-F STATE.md README.md | tar -x -C /srv/zyd-halo/src/central-governance
+  chown -R root:root /srv/zyd-halo/src/* && chmod -R a-w,a+rX /srv/zyd-halo/src/*
+  mount --bind /srv/zyd-halo/src/<tree> /srv/zyd-halo/ro/<tree> && mount -o remount,ro,bind /srv/zyd-halo/ro/<tree>
+  Exit Code                     -> 0
+
+[ACTUAL STAT & FINDMNT OUTPUT]
+  0:0     0755  nlink=3  dir  /etc/zyd-halo                             (ext4)
+  0:0     0755  nlink=2  dir  /etc/zyd-halo/trust_root                  (ext4)
+  ABSENT                      /etc/zyd-halo/trust_root/master_trust_root.json  (M03 BLOCKED)
+  999:989 0700  nlink=2  dir  /var/lib/zyd-halo                         (ext4; replay_ledger.json untouched/absent)
+  999:989 0700  nlink=2  dir  /var/tmp/zyd-halo-sandbox                 (ext4)
+  999:989 0700  nlink=2  dir  /srv/zyd-halo/controlled-test-workspace   (ext4)
+  0:0     0700  nlink=5  dir  /srv/zyd-halo/src                         (ext4; hidden from halo_exec & zyd)
+  0:0     0555  nlink=4  dir  /srv/zyd-halo/ro/executor-v322            (/dev/sdd[/srv/zyd-halo/src/executor-v322] ext4 ro,relatime,discard,errors=remount-ro,data=ordered)
+  0:0     0555  nlink=4  dir  /srv/zyd-halo/ro/formal-baseline          (/dev/sdd[/srv/zyd-halo/src/formal-baseline] ext4 ro,relatime,discard,errors=remount-ro,data=ordered)
+  0:0     0555  nlink=3  dir  /srv/zyd-halo/ro/central-governance       (/dev/sdd[/srv/zyd-halo/src/central-governance] ext4 ro,relatime,discard,errors=remount-ro,data=ordered)
+
+================================================================================
+SECTION 3: LIVE PERMISSION, INTEGRITY & FAIL-CLOSED VERIFICATION
+================================================================================
+[CMD-07] Privilege & Permission Matrix Live Probes (26/26 PASS)
+  runuser -u halo_exec -- sudo -n -l                                    -> rc=1 (sudo: a password is required)
+  halo_exec write /etc/zyd-halo/trust_root/.infra_probe                 -> DENY EACCES (errno 13) [PASS]
+  halo_exec write /srv/zyd-halo/ro/executor-v322/.infra_probe           -> DENY EROFS  (errno 30) [PASS]
+  root      write /srv/zyd-halo/ro/executor-v322/.infra_probe           -> DENY EROFS  (errno 30) [PASS]
+  halo_exec write /srv/zyd-halo/ro/formal-baseline/contracts/.probe     -> DENY EROFS  (errno 30) [PASS]
+  root      write /srv/zyd-halo/ro/formal-baseline/contracts/.probe     -> DENY EROFS  (errno 30) [PASS]
+  halo_exec write /srv/zyd-halo/ro/formal-baseline/engineering/master_r5_r6_r3/.probe -> DENY EROFS (errno 30) [PASS]
+  root      write /srv/zyd-halo/ro/formal-baseline/engineering/master_r5_r6_r3/.probe -> DENY EROFS (errno 30) [PASS]
+  halo_exec write /srv/zyd-halo/ro/central-governance/.../.probe        -> DENY EROFS  (errno 30) [PASS]
+  root      write /srv/zyd-halo/ro/central-governance/.../.probe        -> DENY EROFS  (errno 30) [PASS]
+  zyd       write /srv/zyd-halo/ro/{executor-v322,formal-baseline/...}  -> DENY EROFS  (errno 30) [PASS]
+  zyd       write/list /var/lib/zyd-halo, /var/tmp/zyd-halo-sandbox, /srv/zyd-halo/controlled-test-workspace, /srv/zyd-halo/src -> DENY EACCES (errno 13) [PASS]
+  halo_exec list  /home/zyd, /srv/zyd-halo/src                          -> DENY EACCES (errno 13) [PASS]
+  halo_exec write /var/tmp/zyd-halo-sandbox/.infra_probe                -> ALLOW (probe created & unlinked) [PASS]
+  halo_exec write /srv/zyd-halo/controlled-test-workspace/.infra_probe  -> ALLOW (probe created & unlinked) [PASS]
+  halo_exec flock /var/lib/zyd-halo/.infra_flock_probe.lock             -> ALLOW fcntl.flock LOCK_EX (probe unlinked; replay_ledger.json untouched/absent) [PASS]
+  halo_exec access(W_OK) /mnt/d (READ-ONLY PROBE, ZERO WRITES)          -> True (WSL2 9p drvfs 0777 exposure recorded under INFRA-BLK-02)
+
+[CMD-08] Pinned Executor Integrity & Zero Runtime Private Key Audit (as halo_exec)
+  sha256sum -c SHA256SUMS.txt (in /srv/zyd-halo/ro/executor-v322/engineering/eda/EDA-03)
+    -> 80/83 exact match (100% of runtime tools, docs, templates, scripts, tests match 215e90f8)
+    -> 3/83 isolated_experiments/*.kicad_sch differ ONLY by CRLF vs LF (git archive outputs LF; matches 100% on CRLF conversion)
+  grep -rnE 'Ed25519PrivateKey|\.sign\(|private_bytes' engineering/eda/{EDA-03/tools,tools,EDA-02/scripts}
+    -> rc=0, 0 matches (ZERO runtime private-key or signing code)
+
+[CMD-09] Live Production-Mode Fail-Closed Tests (as halo_exec, default PRODUCTION mode)
+  API load_pinned_trust_root(isolated_test_mode=False)
+    -> rc=3, error_code=PRODUCTION_TRUST_ROOT_UNDEPLOYED, ctx=None [PASS]
+  API load_pinned_trust_root with HALO_TRUST_ROOT=<spoof>
+    -> rc=1, error_code=TRUST_ROOT_ENV_OVERRIDE_PROHIBITED, ctx=None [PASS]
+  CLI python3 /srv/zyd-halo/ro/executor-v322/engineering/eda/EDA-03/tools/halo_patch_engine_v3.py apply --target <sandbox_dummy> --patch <sandbox_patch> --target-manifest <sandbox_tm> --out <sandbox_out> --report <sandbox_rep>
+    -> cli_rc=3, status=BLOCKED, failure_code=PRODUCTION_TRUST_ROOT_UNDEPLOYED, production_trust_root_verified=false, qa_admission_self_signed=false, target_bytes_unchanged=true, out_pcb_created=false [PASS]
+
+================================================================================
+SECTION 4: M04 FIXED v3.2.2 SCHEMA & VERIFIER AUDIT (as halo_exec)
+================================================================================
+[CMD-10] Live empirical inspection of pinned halo_trust_core.py & halo_patch_engine_v3.py (commit 215e90f8)
+  Exit Code                     -> 0
+  Verdict                       -> FAIL_CLOSED_UNSUPPORTED_BY_FIXED_V322_SCHEMA_AND_VERIFIER
+  GAP-V322-M04-01 (GUARD-1)     -> 0 occurrences of `target_class` / `CONTROLLED_TEST_SNAPSHOT` across engineering/eda/**/*.py;
+                                   production validate_governed_write_target(formal_path, isolated_test_mode=False) returns ok=True.
+  GAP-V322-M04-02 (GUARD-3)     -> APPROVAL_ID_RE = '^MASTER-[A-Z0-9][A-Z0-9_-]{3,63}$';
+                                   'TEST-CAP-IC01-R1F-001' -> REJECTED (INVALID_AUTH_APPROVAL_ID);
+                                   'SNAP1-FORMAL-IC01-R1F-001' -> REJECTED (INVALID_AUTH_APPROVAL_ID).
+  GAP-V322-M04-03 (GUARD-4)     -> PROTECTED_AUX_BASENAMES lacks QA_PLATFORM_CAPABILITY_ADMISSION.json & QA_FORMAL_TARGET_CLEARANCE.json;
+                                   build_post_execution_audit_record() lacks target_class / approval_namespace / admission_stage.
+  OBS-V322-M04-04 (Template)    -> TARGET_MANIFEST_V2_EXAMPLE.json fails validate_target_manifest_strict() with TARGET_MANIFEST_VERSION_MISMATCH.

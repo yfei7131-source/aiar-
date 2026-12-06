@@ -1,0 +1,52 @@
+{
+  "schema": "zyd_halo_ic01_r1f_infra_signoff_v1",
+  "task_id": "IC01-R1-F-INFRA",
+  "execution_role": "INDEPENDENT_INFRA",
+  "branch": "agent/infra-r1f",
+  "base_commit": "a4ff595f6e62352c9c8c6b3e89e215a176f6051d",
+  "generated_utc": "2026-12-06T15:42:25Z",
+  "CODE_STATUS": "PASS",
+  "ISOLATED_TEST_STATUS": "PASS",
+  "DEPLOYMENT_STATUS": "BLOCKED",
+  "QA_ADMISSION_STATUS": "BLOCKED",
+  "FORMAL_ROUTING_AUTHORIZED": false,
+  "status_axes_scope_notes": {
+    "CODE_STATUS_basis": "Inherited from 01_QA R1-E (bbb89bd6) & central ADMISSION_STATE.json stage_1=PASS_LIMITED_FIXED_V322_CODE_ISOLATED_SCOPE. Fixed v3.2.2 (215e90f8) was NOT modified. However, M04 audit proves v3.2.2 does NOT support IC01-R1-F seven-stage schema/verifier extensions (GAP-V322-M04-01..03 -> fail closed).",
+    "ISOLATED_TEST_STATUS_basis": "Inherited from 01_QA R1-E (bbb89bd6, 54/54 isolated tests). Does NOT equal production deployment or QA production admission.",
+    "DEPLOYMENT_STATUS_basis": "BLOCKED. Non-key WSL2 native ext4 L2/L3/L4-prep isolation was deployed and verified inside WSL2 Ubuntu-24.04, but production deployment remains strictly BLOCKED by INFRA-BLK-01 (M03 unverified/absent offline Ed25519 public key & 01_QA fingerprint lock), INFRA-BLK-02 (M01/M02 single-user Windows workstation shared-operator boundary + WSL2 wsl -u root + DrvFs 0777 /mnt/d visibility + ephemeral bind mount persistence), and INFRA-BLK-03 (M04 fixed v3.2.2 fail-closed schema/verifier gaps).",
+    "QA_ADMISSION_STATUS_basis": "BLOCKED. Independent 01_QA out-of-band public key fingerprint verification and Section 5.2 production verification have NOT occurred. INFRA never self-signs QA_PLATFORM_CAPABILITY_ADMISSION.json or QA_FORMAL_TARGET_CLEARANCE.json.",
+    "FORMAL_ROUTING_AUTHORIZED_basis": "false. Formal SNAP-1 is BLOCKED, QA admission is BLOCKED, and formal PCB routing was NOT executed."
+  },
+  "signoff_verdict": "BLOCKED_NON_KEY_PREP_AND_FAIL_CLOSED_AUDIT_DELIVERED",
+  "mission_outcomes": {
+    "M01_real_host_precheck": "COMPLETED_WITH_HOST_BOUNDARY_BLOCKER (INFRA-BLK-02)",
+    "M02_os_and_production_isolation": "NON_KEY_WSL2_PREP_DEPLOYED_AND_VERIFIED (26/26 live probes pass; host-level caveat INFRA-BLK-02 open)",
+    "M03_production_trust_root_handoff": "BLOCKED_AWAITING_OFFLINE_KEY_AND_QA_FINGERPRINT_LOCK (INFRA-BLK-01; fail-closed rc=3 verified)",
+    "M04_controlled_test_snapshot_and_handoff": "FAIL_CLOSED_V322_SCHEMA_GAPS_REPORTED_FOR_CENTRAL_RULING (INFRA-BLK-03; 0 EDA edits; QA handoff delivered)"
+  },
+  "prohibited_actions_compliance": {
+    "did_not_self_sign_qa_admission": true,
+    "did_not_issue_qa_platform_capability_admission": true,
+    "did_not_issue_qa_formal_target_clearance": true,
+    "did_not_modify_eda_production_code": true,
+    "did_not_generate_or_leak_private_keys": true,
+    "did_not_wipe_or_reset_replay_ledger": true,
+    "did_not_start_formal_pcb_routing": true,
+    "did_not_modify_other_users_or_agent_workspaces": true,
+    "did_not_create_pr_or_merge_main": true
+  },
+  "remaining_blockers": [
+    "INFRA-BLK-01",
+    "INFRA-BLK-02",
+    "INFRA-BLK-03"
+  ],
+  "deliverables_in_repo": [
+    "engineering/infra/ic01_r1f/INFRA_HOST_PRECHECK.json",
+    "engineering/infra/ic01_r1f/INFRA_DEPLOYMENT_EVIDENCE.json",
+    "engineering/infra/ic01_r1f/INFRA_PERMISSION_MATRIX.json",
+    "engineering/infra/ic01_r1f/INFRA_QA_HANDOFF.json",
+    "engineering/infra/ic01_r1f/INFRA_SIGNOFF.json",
+    "engineering/infra/ic01_r1f/evidence/M04_V322_SCHEMA_AND_VERIFIER_AUDIT.json",
+    "engineering/infra/ic01_r1f/evidence/SANITIZED_COMMAND_AND_MOUNT_LOG.txt"
+  ]
+}

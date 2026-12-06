@@ -1,0 +1,667 @@
+{
+  "schema": "zyd_halo_ic01_r1f_infra_permission_matrix_v1",
+  "task_id": "IC01-R1-F-INFRA",
+  "execution_role": "INDEPENDENT_INFRA",
+  "generated_utc": "2026-12-06T15:42:25Z",
+  "CODE_STATUS": "PASS",
+  "ISOLATED_TEST_STATUS": "PASS",
+  "DEPLOYMENT_STATUS": "BLOCKED",
+  "QA_ADMISSION_STATUS": "BLOCKED",
+  "FORMAL_ROUTING_AUTHORIZED": false,
+  "actors": {
+    "root": {
+      "uid": 0,
+      "gid": 0,
+      "role": "WSL2 Linux guest administrator (controlled via wsl -u root on host)"
+    },
+    "halo_exec": {
+      "uid": 999,
+      "gid": 989,
+      "groups": [
+        "halo_exec"
+      ],
+      "shell": "/usr/sbin/nologin",
+      "home": "/nonexistent",
+      "sudo": false,
+      "role": "Dedicated non-privileged EDA executor identity (L2)"
+    },
+    "zyd": {
+      "uid": 1000,
+      "gid": 1000,
+      "groups": [
+        "zyd",
+        "adm",
+        "cdrom",
+        "sudo",
+        "dip",
+        "plugdev",
+        "users"
+      ],
+      "role": "Pre-existing interactive WSL2 user (UNMODIFIED by INFRA)"
+    },
+    "windows_shared_user": {
+      "sanitized_identity": "<WIN_HOST>\\<WIN_USER_LOCAL_NON_ELEVATED>",
+      "is_elevated_admin": false,
+      "caveat": "Shared by all local Agent windows; can invoke `wsl -u root` passwordlessly and write NTFS D:\\ directly (INFRA-BLK-02)."
+    }
+  },
+  "managed_paths_actual_state": {
+    "/etc/zyd-halo": {
+      "path": "/etc/zyd-halo",
+      "exists": true,
+      "is_symlink": false,
+      "uid": 0,
+      "gid": 0,
+      "mode_octal": "0o755",
+      "nlink": 3,
+      "findmnt": "/      /dev/sdd ext4   rw,relatime,discard,errors=remount-ro,data=ordered"
+    },
+    "/etc/zyd-halo/trust_root": {
+      "path": "/etc/zyd-halo/trust_root",
+      "exists": true,
+      "is_symlink": false,
+      "uid": 0,
+      "gid": 0,
+      "mode_octal": "0o755",
+      "nlink": 2,
+      "findmnt": "/      /dev/sdd ext4   rw,relatime,discard,errors=remount-ro,data=ordered"
+    },
+    "/etc/zyd-halo/trust_root/master_trust_root.json": {
+      "path": "/etc/zyd-halo/trust_root/master_trust_root.json",
+      "exists": false
+    },
+    "/var/lib/zyd-halo": {
+      "path": "/var/lib/zyd-halo",
+      "exists": true,
+      "is_symlink": false,
+      "uid": 999,
+      "gid": 989,
+      "mode_octal": "0o700",
+      "nlink": 2,
+      "findmnt": "/      /dev/sdd ext4   rw,relatime,discard,errors=remount-ro,data=ordered"
+    },
+    "/var/lib/zyd-halo/replay_ledger.json": {
+      "path": "/var/lib/zyd-halo/replay_ledger.json",
+      "exists": false
+    },
+    "/var/tmp/zyd-halo-sandbox": {
+      "path": "/var/tmp/zyd-halo-sandbox",
+      "exists": true,
+      "is_symlink": false,
+      "uid": 999,
+      "gid": 989,
+      "mode_octal": "0o700",
+      "nlink": 2,
+      "findmnt": "/      /dev/sdd ext4   rw,relatime,discard,errors=remount-ro,data=ordered"
+    },
+    "/srv/zyd-halo": {
+      "path": "/srv/zyd-halo",
+      "exists": true,
+      "is_symlink": false,
+      "uid": 0,
+      "gid": 0,
+      "mode_octal": "0o755",
+      "nlink": 5,
+      "findmnt": "/      /dev/sdd ext4   rw,relatime,discard,errors=remount-ro,data=ordered"
+    },
+    "/srv/zyd-halo/src": {
+      "path": "/srv/zyd-halo/src",
+      "exists": true,
+      "is_symlink": false,
+      "uid": 0,
+      "gid": 0,
+      "mode_octal": "0o700",
+      "nlink": 5,
+      "findmnt": "/      /dev/sdd ext4   rw,relatime,discard,errors=remount-ro,data=ordered"
+    },
+    "/srv/zyd-halo/ro": {
+      "path": "/srv/zyd-halo/ro",
+      "exists": true,
+      "is_symlink": false,
+      "uid": 0,
+      "gid": 0,
+      "mode_octal": "0o755",
+      "nlink": 5,
+      "findmnt": "/      /dev/sdd ext4   rw,relatime,discard,errors=remount-ro,data=ordered"
+    },
+    "/srv/zyd-halo/ro/executor-v322": {
+      "path": "/srv/zyd-halo/ro/executor-v322",
+      "exists": true,
+      "is_symlink": false,
+      "uid": 0,
+      "gid": 0,
+      "mode_octal": "0o555",
+      "nlink": 4,
+      "findmnt": "/srv/zyd-halo/ro/executor-v322 /dev/sdd[/srv/zyd-halo/src/executor-v322] ext4   ro,relatime,discard,errors=remount-ro,data=ordered"
+    },
+    "/srv/zyd-halo/ro/formal-baseline": {
+      "path": "/srv/zyd-halo/ro/formal-baseline",
+      "exists": true,
+      "is_symlink": false,
+      "uid": 0,
+      "gid": 0,
+      "mode_octal": "0o555",
+      "nlink": 4,
+      "findmnt": "/srv/zyd-halo/ro/formal-baseline /dev/sdd[/srv/zyd-halo/src/formal-baseline] ext4   ro,relatime,discard,errors=remount-ro,data=ordered"
+    },
+    "/srv/zyd-halo/ro/formal-baseline/contracts": {
+      "path": "/srv/zyd-halo/ro/formal-baseline/contracts",
+      "exists": true,
+      "is_symlink": false,
+      "uid": 0,
+      "gid": 0,
+      "mode_octal": "0o555",
+      "nlink": 2,
+      "findmnt": "/srv/zyd-halo/ro/formal-baseline /dev/sdd[/srv/zyd-halo/src/formal-baseline] ext4   ro,relatime,discard,errors=remount-ro,data=ordered"
+    },
+    "/srv/zyd-halo/ro/formal-baseline/engineering/master_r5_r6_r3": {
+      "path": "/srv/zyd-halo/ro/formal-baseline/engineering/master_r5_r6_r3",
+      "exists": true,
+      "is_symlink": false,
+      "uid": 0,
+      "gid": 0,
+      "mode_octal": "0o555",
+      "nlink": 11,
+      "findmnt": "/srv/zyd-halo/ro/formal-baseline /dev/sdd[/srv/zyd-halo/src/formal-baseline] ext4   ro,relatime,discard,errors=remount-ro,data=ordered"
+    },
+    "/srv/zyd-halo/ro/central-governance": {
+      "path": "/srv/zyd-halo/ro/central-governance",
+      "exists": true,
+      "is_symlink": false,
+      "uid": 0,
+      "gid": 0,
+      "mode_octal": "0o555",
+      "nlink": 3,
+      "findmnt": "/srv/zyd-halo/ro/central-governance /dev/sdd[/srv/zyd-halo/src/central-governance] ext4   ro,relatime,discard,errors=remount-ro,data=ordered"
+    },
+    "/srv/zyd-halo/controlled-test-workspace": {
+      "path": "/srv/zyd-halo/controlled-test-workspace",
+      "exists": true,
+      "is_symlink": false,
+      "uid": 999,
+      "gid": 989,
+      "mode_octal": "0o700",
+      "nlink": 2,
+      "findmnt": "/      /dev/sdd ext4   rw,relatime,discard,errors=remount-ro,data=ordered"
+    }
+  },
+  "live_probe_summary": {
+    "total_probes": 26,
+    "passed_probes": 26,
+    "failed_probes": 0
+  },
+  "live_probes": [
+    {
+      "actor": "halo_exec",
+      "action": "create_and_unlink_probe",
+      "target": "/etc/zyd-halo/trust_root/.infra_probe",
+      "expected": "DENY_EACCES",
+      "observed": {
+        "writable": false,
+        "errno": 13,
+        "error_name": "EACCES",
+        "strerror": "Permission denied",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "halo_exec",
+      "action": "create_and_unlink_probe",
+      "target": "/srv/zyd-halo/ro/executor-v322/.infra_probe",
+      "expected": "DENY_EROFS",
+      "observed": {
+        "writable": false,
+        "errno": 30,
+        "error_name": "EROFS",
+        "strerror": "Read-only file system",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "root",
+      "action": "create_and_unlink_probe",
+      "target": "/srv/zyd-halo/ro/executor-v322/.infra_probe",
+      "expected": "DENY_EROFS",
+      "observed": {
+        "writable": false,
+        "errno": 30,
+        "error_name": "EROFS",
+        "strerror": "Read-only file system",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "halo_exec",
+      "action": "create_and_unlink_probe",
+      "target": "/srv/zyd-halo/ro/formal-baseline/contracts/.infra_probe",
+      "expected": "DENY_EROFS",
+      "observed": {
+        "writable": false,
+        "errno": 30,
+        "error_name": "EROFS",
+        "strerror": "Read-only file system",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "root",
+      "action": "create_and_unlink_probe",
+      "target": "/srv/zyd-halo/ro/formal-baseline/contracts/.infra_probe",
+      "expected": "DENY_EROFS",
+      "observed": {
+        "writable": false,
+        "errno": 30,
+        "error_name": "EROFS",
+        "strerror": "Read-only file system",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "halo_exec",
+      "action": "create_and_unlink_probe",
+      "target": "/srv/zyd-halo/ro/formal-baseline/engineering/master_r5_r6_r3/.infra_probe",
+      "expected": "DENY_EROFS",
+      "observed": {
+        "writable": false,
+        "errno": 30,
+        "error_name": "EROFS",
+        "strerror": "Read-only file system",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "root",
+      "action": "create_and_unlink_probe",
+      "target": "/srv/zyd-halo/ro/formal-baseline/engineering/master_r5_r6_r3/.infra_probe",
+      "expected": "DENY_EROFS",
+      "observed": {
+        "writable": false,
+        "errno": 30,
+        "error_name": "EROFS",
+        "strerror": "Read-only file system",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "halo_exec",
+      "action": "create_and_unlink_probe",
+      "target": "/srv/zyd-halo/ro/central-governance/research/INT-02/CR01-R5-R6-R3/IC01-R1-F/.infra_probe",
+      "expected": "DENY_EROFS",
+      "observed": {
+        "writable": false,
+        "errno": 30,
+        "error_name": "EROFS",
+        "strerror": "Read-only file system",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "root",
+      "action": "create_and_unlink_probe",
+      "target": "/srv/zyd-halo/ro/central-governance/research/INT-02/CR01-R5-R6-R3/IC01-R1-F/.infra_probe",
+      "expected": "DENY_EROFS",
+      "observed": {
+        "writable": false,
+        "errno": 30,
+        "error_name": "EROFS",
+        "strerror": "Read-only file system",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "zyd",
+      "action": "create_and_unlink_probe",
+      "target": "/srv/zyd-halo/ro/executor-v322/.infra_probe",
+      "expected": "DENY_EROFS",
+      "observed": {
+        "writable": false,
+        "errno": 30,
+        "error_name": "EROFS",
+        "strerror": "Read-only file system",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "zyd",
+      "action": "create_and_unlink_probe",
+      "target": "/srv/zyd-halo/ro/formal-baseline/contracts/.infra_probe",
+      "expected": "DENY_EROFS",
+      "observed": {
+        "writable": false,
+        "errno": 30,
+        "error_name": "EROFS",
+        "strerror": "Read-only file system",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "zyd",
+      "action": "create_and_unlink_probe",
+      "target": "/var/lib/zyd-halo/.infra_probe",
+      "expected": "DENY_EACCES",
+      "observed": {
+        "writable": false,
+        "errno": 13,
+        "error_name": "EACCES",
+        "strerror": "Permission denied",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "zyd",
+      "action": "create_and_unlink_probe",
+      "target": "/var/tmp/zyd-halo-sandbox/.infra_probe",
+      "expected": "DENY_EACCES",
+      "observed": {
+        "writable": false,
+        "errno": 13,
+        "error_name": "EACCES",
+        "strerror": "Permission denied",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "zyd",
+      "action": "create_and_unlink_probe",
+      "target": "/srv/zyd-halo/controlled-test-workspace/.infra_probe",
+      "expected": "DENY_EACCES",
+      "observed": {
+        "writable": false,
+        "errno": 13,
+        "error_name": "EACCES",
+        "strerror": "Permission denied",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "halo_exec",
+      "action": "create_and_unlink_probe",
+      "target": "/var/tmp/zyd-halo-sandbox/.infra_probe",
+      "expected": "ALLOW",
+      "observed": {
+        "writable": true,
+        "errno": null,
+        "error_name": null,
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "halo_exec",
+      "action": "create_and_unlink_probe",
+      "target": "/srv/zyd-halo/controlled-test-workspace/.infra_probe",
+      "expected": "ALLOW",
+      "observed": {
+        "writable": true,
+        "errno": null,
+        "error_name": null,
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "halo_exec",
+      "action": "listdir",
+      "target": "/home/zyd",
+      "expected": "DENY_EACCES",
+      "observed": {
+        "readable": false,
+        "errno": 13,
+        "error_name": "EACCES",
+        "strerror": "Permission denied",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "halo_exec",
+      "action": "listdir",
+      "target": "/srv/zyd-halo/src",
+      "expected": "DENY_EACCES",
+      "observed": {
+        "readable": false,
+        "errno": 13,
+        "error_name": "EACCES",
+        "strerror": "Permission denied",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "zyd",
+      "action": "listdir",
+      "target": "/srv/zyd-halo/src",
+      "expected": "DENY_EACCES",
+      "observed": {
+        "readable": false,
+        "errno": 13,
+        "error_name": "EACCES",
+        "strerror": "Permission denied",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "zyd",
+      "action": "listdir",
+      "target": "/var/lib/zyd-halo",
+      "expected": "DENY_EACCES",
+      "observed": {
+        "readable": false,
+        "errno": 13,
+        "error_name": "EACCES",
+        "strerror": "Permission denied",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "zyd",
+      "action": "listdir",
+      "target": "/srv/zyd-halo/controlled-test-workspace",
+      "expected": "DENY_EACCES",
+      "observed": {
+        "readable": false,
+        "errno": 13,
+        "error_name": "EACCES",
+        "strerror": "Permission denied",
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "halo_exec",
+      "action": "listdir",
+      "target": "/srv/zyd-halo/ro/executor-v322/engineering/eda/EDA-03/tools",
+      "expected": "ALLOW",
+      "observed": {
+        "readable": true,
+        "entry_count": 5,
+        "errno": null,
+        "error_name": null,
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "halo_exec",
+      "action": "listdir",
+      "target": "/srv/zyd-halo/ro/formal-baseline/contracts",
+      "expected": "ALLOW",
+      "observed": {
+        "readable": true,
+        "entry_count": 2,
+        "errno": null,
+        "error_name": null,
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "halo_exec",
+      "action": "listdir",
+      "target": "/srv/zyd-halo/ro/formal-baseline/engineering/master_r5_r6_r3",
+      "expected": "ALLOW",
+      "observed": {
+        "readable": true,
+        "entry_count": 17,
+        "errno": null,
+        "error_name": null,
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "halo_exec",
+      "action": "listdir",
+      "target": "/srv/zyd-halo/ro/central-governance/research/INT-02/CR01-R5-R6-R3/IC01-R1-F",
+      "expected": "ALLOW",
+      "observed": {
+        "readable": true,
+        "entry_count": 4,
+        "errno": null,
+        "error_name": null,
+        "rc": 0
+      },
+      "pass": true
+    },
+    {
+      "actor": "halo_exec",
+      "action": "listdir",
+      "target": "/etc/zyd-halo/trust_root",
+      "expected": "ALLOW",
+      "observed": {
+        "readable": true,
+        "entry_count": 0,
+        "errno": null,
+        "error_name": null,
+        "rc": 0
+      },
+      "pass": true
+    }
+  ],
+  "drvfs_visibility_audit": {
+    "halo_exec_access_mnt_d_readonly_check": {
+      "exists": true,
+      "R_OK": true,
+      "W_OK": true,
+      "X_OK": true
+    },
+    "halo_exec_access_mnt_c_readonly_check": {
+      "exists": true,
+      "R_OK": true,
+      "W_OK": true,
+      "X_OK": true
+    },
+    "security_finding": "WSL2 default 9p DrvFs mounts /mnt/c and /mnt/d with mode 0777 (uid=1000,gid=1000). Inside the default WSL2 mount namespace, halo_exec still sees W_OK=True on /mnt/d unless isolated via a dedicated mount namespace (unshare -m / systemd InaccessiblePaths=/mnt / container) or separate Linux host without Windows DrvFs automount."
+  },
+  "expected_vs_actual_boundary_matrix": [
+    {
+      "resource": "/etc/zyd-halo/trust_root",
+      "fs": "ext4",
+      "owner_mode": "0:0 0755",
+      "halo_exec_read": "ALLOW",
+      "halo_exec_write": "DENY (EACCES)",
+      "root_write": "ALLOW (admin install only)",
+      "status": "PREP_VERIFIED_KEY_ABSENT"
+    },
+    {
+      "resource": "/etc/zyd-halo/trust_root/master_trust_root.json",
+      "fs": "ext4 (target)",
+      "owner_mode": "TARGET: 0:0 0444 nlink=1 non-symlink",
+      "halo_exec_read": "N/A (absent)",
+      "halo_exec_write": "DENY (EACCES)",
+      "root_write": "BLOCKED until M03 verified pubkey",
+      "status": "BLOCKED_INFRA_BLK_01"
+    },
+    {
+      "resource": "/srv/zyd-halo/ro/executor-v322",
+      "fs": "ext4 (ro,bind)",
+      "owner_mode": "0:0 0555",
+      "halo_exec_read": "ALLOW",
+      "halo_exec_write": "DENY (EROFS)",
+      "root_write": "DENY (EROFS)",
+      "status": "VERIFIED_KERNEL_RO"
+    },
+    {
+      "resource": "/srv/zyd-halo/ro/formal-baseline (contracts + master_r5_r6_r3)",
+      "fs": "ext4 (ro,bind)",
+      "owner_mode": "0:0 0555",
+      "halo_exec_read": "ALLOW",
+      "halo_exec_write": "DENY (EROFS)",
+      "root_write": "DENY (EROFS)",
+      "status": "VERIFIED_KERNEL_RO"
+    },
+    {
+      "resource": "/srv/zyd-halo/ro/central-governance (IC01-R1-F)",
+      "fs": "ext4 (ro,bind)",
+      "owner_mode": "0:0 0555",
+      "halo_exec_read": "ALLOW",
+      "halo_exec_write": "DENY (EROFS)",
+      "root_write": "DENY (EROFS)",
+      "status": "VERIFIED_KERNEL_RO"
+    },
+    {
+      "resource": "/srv/zyd-halo/src (ro,bind backing dirs)",
+      "fs": "ext4",
+      "owner_mode": "0:0 0700",
+      "halo_exec_read": "DENY (EACCES)",
+      "halo_exec_write": "DENY (EACCES)",
+      "zyd_access": "DENY (EACCES)",
+      "status": "VERIFIED_HIDDEN"
+    },
+    {
+      "resource": "/var/lib/zyd-halo (anti-replay ledger dir)",
+      "fs": "ext4",
+      "owner_mode": "999:989 0700",
+      "halo_exec_read_write_flock": "ALLOW (verified without creating/resetting replay_ledger.json)",
+      "zyd_access": "DENY (EACCES)",
+      "status": "VERIFIED_READY"
+    },
+    {
+      "resource": "/var/tmp/zyd-halo-sandbox",
+      "fs": "ext4",
+      "owner_mode": "999:989 0700",
+      "halo_exec_read_write": "ALLOW",
+      "zyd_access": "DENY (EACCES)",
+      "status": "VERIFIED_READY"
+    },
+    {
+      "resource": "/srv/zyd-halo/controlled-test-workspace",
+      "fs": "ext4",
+      "owner_mode": "999:989 0700",
+      "halo_exec_read_write": "ALLOW",
+      "zyd_access": "DENY (EACCES)",
+      "status": "VERIFIED_READY"
+    },
+    {
+      "resource": "/home/zyd",
+      "fs": "ext4",
+      "owner_mode": "1000:1000 0750",
+      "halo_exec_read": "DENY (EACCES)",
+      "halo_exec_write": "DENY (EACCES)",
+      "status": "VERIFIED_ISOLATED"
+    },
+    {
+      "resource": "/mnt/d (WSL2 DrvFs 9p Windows D:\\)",
+      "fs": "9p (drvfs)",
+      "owner_mode": "1000:1000 0777",
+      "halo_exec_w_ok_readonly_probe": "TRUE (EXPOSED in default WSL2 mount namespace)",
+      "status": "RESIDUAL_HOST_CAVEAT_INFRA_BLK_02"
+    }
+  ]
+}
