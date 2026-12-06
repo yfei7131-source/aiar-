@@ -207,13 +207,15 @@ def cmd_place(args: argparse.Namespace) -> int:
         dry_run=args.dry_run,
         isolated_test_mode=args.isolated_test_mode,
         isolated_test_trust_root=args.isolated_test_trust_root,
+        platform_admission_path=args.platform_admission,
+        formal_target_clearance_path=args.formal_target_clearance,
     )
     print(json.dumps(rep, indent=2, ensure_ascii=False))
     return int(rep.get("exit_code", 1))
 
 
 def cmd_route_region(args: argparse.Namespace) -> int:
-    """Unified v3.2.0 governed region routing (isolated stage -> v3 patch -> 8-gate atomic commit)."""
+    """Unified v3.2.3 governed region routing (isolated stage -> v3 patch -> 8-gate atomic commit)."""
     region = tuple(float(v) for v in args.region.split(","))
     target_nets = {x.strip() for x in args.nets.split(",") if x.strip()} if args.nets else None
     exclude_nets = {x.strip() for x in args.exclude_nets.split(",") if x.strip()} if args.exclude_nets else None
@@ -222,7 +224,7 @@ def cmd_route_region(args: argparse.Namespace) -> int:
     if args.report:
         ok_r, err_r, det_r = htc.validate_auxiliary_output_path(
             args.report,
-            input_paths=[args.input, args.output, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.replay_ledger],
+            input_paths=[args.input, args.output, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.replay_ledger, args.platform_admission, args.formal_target_clearance],
             isolated_test_mode=args.isolated_test_mode,
             purpose="route_region_report",
         )
@@ -249,12 +251,14 @@ def cmd_route_region(args: argparse.Namespace) -> int:
         dry_run=args.dry_run,
         isolated_test_mode=args.isolated_test_mode,
         isolated_test_trust_root=args.isolated_test_trust_root,
+        platform_admission_path=args.platform_admission,
+        formal_target_clearance_path=args.formal_target_clearance,
     )
     if args.report:
         htc.safe_write_auxiliary_file(
             args.report,
             json.dumps(rep, indent=2, ensure_ascii=False),
-            input_paths=[args.input, args.output, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.replay_ledger],
+            input_paths=[args.input, args.output, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.replay_ledger, args.platform_admission, args.formal_target_clearance],
             isolated_test_mode=args.isolated_test_mode,
             purpose="route_region_report",
         )
@@ -263,7 +267,7 @@ def cmd_route_region(args: argparse.Namespace) -> int:
 
 
 def cmd_edit_sch(args: argparse.Namespace) -> int:
-    """Unified v3.2.0 governed schematic edit with Ed25519 auth, KiCad 9 ERC & PCB parity gate."""
+    """Unified v3.2.3 governed schematic edit with Ed25519 auth, KiCad 9 ERC & PCB parity gate."""
     rep = governed_edit_schematic_v320(
         target_sch=args.sch,
         rename_label=args.rename_label,
@@ -276,6 +280,8 @@ def cmd_edit_sch(args: argparse.Namespace) -> int:
         dry_run=args.dry_run,
         isolated_test_mode=args.isolated_test_mode,
         isolated_test_trust_root=args.isolated_test_trust_root,
+        platform_admission_path=args.platform_admission,
+        formal_target_clearance_path=args.formal_target_clearance,
     )
     print(json.dumps(rep, indent=2, ensure_ascii=False))
     return int(rep.get("exit_code", 1))
@@ -328,6 +334,8 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--target-manifest", "--manifest", dest="target_manifest", type=Path, required=True)
         sp.add_argument("--auth-manifest", "--whitelist", dest="auth_manifest", type=Path, default=None)
         sp.add_argument("--trusted-baseline", dest="trusted_baseline", type=Path, default=None)
+        sp.add_argument("--platform-admission", dest="platform_admission", type=Path, default=None)
+        sp.add_argument("--formal-target-clearance", dest="formal_target_clearance", type=Path, default=None)
         sp.add_argument("--replay-ledger", dest="replay_ledger", type=Path, default=None)
         sp.add_argument("--lib-root", type=Path, default=None)
         sp.add_argument("--isolated-test-mode", action="store_true")
@@ -392,6 +400,8 @@ def build_parser() -> argparse.ArgumentParser:
                 replay_ledger_path=a.replay_ledger,
                 isolated_test_mode=a.isolated_test_mode,
                 isolated_test_trust_root=a.isolated_test_trust_root,
+                platform_admission_path=a.platform_admission,
+                formal_target_clearance_path=a.formal_target_clearance,
             )
         )
     ))

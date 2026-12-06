@@ -52,7 +52,7 @@ import halo_patch_engine_v3 as hp3  # noqa: E402
 import halo_trust_core as htc  # noqa: E402
 import sipi_return_current_audit as sipi  # noqa: E402
 
-ROUTER_VERSION = "3.2.2"
+ROUTER_VERSION = "3.2.3"
 FASTROUTE_CANDIDATES = [
     Path("/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_eda02_candidates_src/fastroute-0.1.16/extracted/fastroute-0.1.16-linux-x64/fastroute"),
     Path(os.environ.get("FASTROUTE_BIN", "")) if os.environ.get("FASTROUTE_BIN") else Path("/nonexistent"),
@@ -375,10 +375,16 @@ def apply_authorized_whitelist_ripup(
     trust_root: htc.TrustRootContext,
     explicit_lib_root: Optional[Path] = None,
     replay_ledger_path: Optional[Path] = None,
+    governed_target_pcb: Optional[Path] = None,
+    governed_output_pcb: Optional[Path] = None,
+    platform_admission_path: Optional[Path] = None,
+    formal_target_clearance_path: Optional[Path] = None,
+    stage_tx_ctx: Optional[Any] = None,
 ) -> Dict[str, Any]:
-    """Applies ONLY Ed25519-verified MASTER rip-ups bound to pinned trust root & live UUIDs (v3.2.0)."""
+    """Applies ONLY Ed25519-verified MASTER rip-ups bound to pinned trust root & live UUIDs (v3.2.3)."""
     b = pcbnew.LoadBoard(str(pcb_path))
-    live_m = hp3.build_target_manifest(pcb_path, b, explicit_lib_root)
+    ref_pcb = governed_target_pcb or pcb_path
+    live_m = hp3.build_target_manifest(ref_pcb, b, explicit_lib_root)
     ext_tm = json.loads(target_manifest_path.read_text(encoding="utf-8"))
     auth_obj = json.loads(auth_manifest_path.read_text(encoding="utf-8"))
     req_t = [o for o in auth_obj.get("authorized_objects", []) if o.get("object_type") == "PCB_TRACK"]
@@ -398,6 +404,10 @@ def apply_authorized_whitelist_ripup(
         trust_root=trust_root,
         replay_ledger_path=replay_ledger_path,
         base_operation="route_region",
+        target_pcb_path=ref_pcb,
+        output_pcb_path=governed_output_pcb,
+        platform_admission_path=platform_admission_path,
+        formal_target_clearance_path=formal_target_clearance_path,
     )
     if not ok:
         raise ValueError(f"External rip-up authorization rejected ({err_code}): {info}")
@@ -406,9 +416,11 @@ def apply_authorized_whitelist_ripup(
     to_del = [item for item in list(b.GetTracks()) if item.m_Uuid.AsString() in uids]
     for item in to_del:
         b.Delete(item)
+    if stage_tx_ctx is not None:
+        htc.verify_active_stage_context(stage_tx_ctx, pcb_path)
     pcbnew.SaveBoard(str(pcb_path), b)
-    pcb_path.with_suffix(".kicad_pro").write_bytes(pro_bytes)
-    pcb_path.with_suffix(".kicad_dru").write_bytes(dru_bytes)
+    htc._atomic_write_bytes_no_follow(pcb_path.with_suffix(".kicad_pro"), pro_bytes)
+    htc._atomic_write_bytes_no_follow(pcb_path.with_suffix(".kicad_dru"), dru_bytes)
     return {
         "approval_id": info["approval_id"],
         "auth_manifest_sha256": info["auth_manifest_sha256"],
@@ -433,6 +445,8 @@ def run_halo_v3_sipi(
     replay_ledger_path: Optional[Path] = None,
     isolated_test_mode: bool = False,
     isolated_test_trust_root: Optional[Path] = None,
+    platform_admission_path: Optional[Path] = None,
+    formal_target_clearance_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     t0 = time.time()
     proc_rules = hp3.load_process_rules_from_manifest(process_manifest, process_tier)
@@ -440,7 +454,7 @@ def run_halo_v3_sipi(
     # V311-TRUST-01 + V320-PATH-01/02: Load pinned trust root & validate workdir/targets BEFORE staging!
     ok_wd, err_wd, det_wd = htc.validate_auxiliary_output_path(
         workdir / f"{board_key}_halo_v3_full_report.json",
-        input_paths=[input_pcb, output_pcb, target_manifest_path, whitelist_path, trusted_baseline_path, replay_ledger_path],
+        input_paths=[input_pcb, output_pcb, target_manifest_path, whitelist_path, trusted_baseline_path, replay_ledger_path, platform_admission_path, formal_target_clearance_path],
         isolated_test_mode=isolated_test_mode,
         purpose="sipi_router_workdir",
     )
@@ -515,12 +529,17 @@ def run_halo_v3_sipi(
         required_operations={"route_region"},
         live_target_hashes=live_hashes,
         replay_ledger_path=replay_ledger_path,
+        target_pcb_path=input_pcb,
+        output_paths=[output_pcb],
+        platform_admission_path=platform_admission_path,
+        formal_target_clearance_path=formal_target_clearance_path,
     )
     if not ok_au:
+        rec_rc = int(au_info.get("recommended_exit_code", htc.EXIT_FAIL)) if isinstance(au_info, dict) else htc.EXIT_FAIL
         return {
             "router_version": ROUTER_VERSION,
             "board": board_key,
-            "atomic_8gate_verification": {"status": "FAIL", "exit_code": htc.EXIT_FAIL, "failure_code": err_au, "detail": au_info},
+            "atomic_8gate_verification": {"status": "BLOCKED" if rec_rc == htc.EXIT_BLOCKED else "FAIL", "exit_code": rec_rc, "failure_code": err_au, "detail": au_info},
             "sipi_and_blocker_audit": {"overall_sipi_status": "NOT_RUN", "plane_and_stackup_audit": {"status": "NOT_RUN"}, "power_integrity_audit": {"thin_power_daisy_chain_violations": []}},
         }
 
@@ -536,6 +555,10 @@ def run_halo_v3_sipi(
             ripup_info = apply_authorized_whitelist_ripup(
                 stage_pcb, whitelist_path, trusted_baseline_path, target_manifest_path,
                 pro_bytes, dru_bytes, trust_ctx, explicit_lib_root, replay_ledger_path,
+                governed_target_pcb=input_pcb, governed_output_pcb=output_pcb,
+                platform_admission_path=platform_admission_path,
+                formal_target_clearance_path=formal_target_clearance_path,
+                stage_tx_ctx=stage_ctx,
             )
 
         b_init = pcbnew.LoadBoard(str(stage_pcb))
@@ -696,6 +719,8 @@ def run_halo_v3_sipi(
         isolated_test_mode=isolated_test_mode,
         isolated_test_trust_root=isolated_test_trust_root,
         base_operation="route_region",
+        platform_admission_path=platform_admission_path,
+        formal_target_clearance_path=formal_target_clearance_path,
     )
 
     # Run SI/PI + Return-Path + Blocker Audit
@@ -737,7 +762,9 @@ def main() -> int:
     ap.add_argument("--target-manifest", "--manifest", dest="target_manifest", type=Path, required=True, help="Mandatory external target hash manifest (P0-01)")
     ap.add_argument("--fastroute-time", type=int, default=60)
     ap.add_argument("--auth-manifest", "--whitelist", dest="auth_manifest", type=Path, default=None, help="MANDATORY Ed25519-signed authorization manifest (`halo_master_authorization_v2`)")
-    ap.add_argument("--trusted-baseline", dest="trusted_baseline", type=Path, default=None, help="MANDATORY Ed25519-signed trusted baseline (`halo_master_trusted_baseline_v2`)")
+    ap.add_argument("--trusted-baseline", dest="trusted_baseline", type=Path, default=None, help="MANDATORY Ed25519-signed trusted baseline (`halo_master_trusted_baseline_v2` v2.1.0)")
+    ap.add_argument("--platform-admission", dest="platform_admission", type=Path, default=None)
+    ap.add_argument("--formal-target-clearance", dest="formal_target_clearance", type=Path, default=None)
     ap.add_argument("--replay-ledger", dest="replay_ledger", type=Path, default=None)
     ap.add_argument("--isolated-test-mode", action="store_true")
     ap.add_argument("--isolated-test-trust-root", dest="isolated_test_trust_root", type=Path, default=None)
@@ -753,12 +780,13 @@ def main() -> int:
         target_manifest_path=args.target_manifest, trusted_baseline_path=args.trusted_baseline,
         replay_ledger_path=args.replay_ledger,
         isolated_test_mode=args.isolated_test_mode, isolated_test_trust_root=args.isolated_test_trust_root,
+        platform_admission_path=args.platform_admission, formal_target_clearance_path=args.formal_target_clearance,
     )
     gv = rep["atomic_8gate_verification"]
     out_j = args.workdir / f"{args.board_key}_halo_v3_full_report.json"
     ok_wd_out, _, _ = htc.validate_auxiliary_output_path(
         out_j,
-        input_paths=[args.input, args.output, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.replay_ledger],
+        input_paths=[args.input, args.output, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.replay_ledger, args.platform_admission, args.formal_target_clearance],
         isolated_test_mode=args.isolated_test_mode,
         purpose="sipi_router_report",
     )
@@ -766,7 +794,7 @@ def main() -> int:
         htc.safe_write_auxiliary_file(
             out_j,
             json.dumps(rep, indent=2, ensure_ascii=False),
-            input_paths=[args.input, args.output, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.replay_ledger],
+            input_paths=[args.input, args.output, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.replay_ledger, args.platform_admission, args.formal_target_clearance],
             isolated_test_mode=args.isolated_test_mode,
             purpose="sipi_router_report",
         )

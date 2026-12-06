@@ -1,0 +1,180 @@
+{
+  "schema": "zyd_halo_ic01_r1g_window_signoff_v1",
+  "task_id": "IC01-R1-G-06",
+  "window": "ZYD-HALO-06-EDA",
+  "branch": "agent/eda-03",
+  "open_pr": "https://github.com/yfei7131-source/aiar-/pull/13",
+  "candidate_engine_version": "3.2.3",
+  "candidate_release_status": "CANDIDATE_ONLY_NOT_PRODUCTION_ADMITTED",
+  "generated_utc": "2026-12-06T18:29:00Z",
+  "input_commits_and_hashes": {
+    "central_task_plan_commit": "416883f0c920d648fd0afc3ff4f391437473041a",
+    "central_task_plan_sha256": "d984b22e535974c68a81aed02eddf01f34a4f46726536f8f066612bb5fc7bd1c",
+    "central_r1f_review_commit": "d22129ca7142799cec3e318adcb7e4975ddd4ba1",
+    "central_r1f_review_sha256": "1f257e61fb5c35febfac329ff5f10aefe81f9e41d71e72ce83b62a2a4821ac5d",
+    "starting_eda_v322_commit": "215e90f86ca5869c6278d7cc8cea434b7d8d9e04",
+    "starting_eda_v322_core_sha256": {
+      "engineering/eda/EDA-03/tools/halo_trust_core.py": "e4256f06b15ac1e115cef7a3a2082c444aecfbd519ea1b588bd5d2ba441e79e4",
+      "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py": "cfc2a524e263387ad287d6c033c54f5bdbead4ec9b2c795529e5a4615ad2d4dc",
+      "engineering/eda/EDA-03/tools/halo_unified_mutations.py": "a8fc637c7ce290ebd57db445c71e64f158c64e1f8d1ce8f7e93d4b113fd99492",
+      "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py": "e8306f9cbb2540d1c8ed8b1cb9b31f17c9d019da30ea2d8f1f2726ec8c700580"
+    },
+    "infra_m04_audit_commit": "7aa00eecc97f924b110226147537ca43a38f3897",
+    "infra_m04_audit_path": "engineering/infra/ic01_r1f/evidence/M04_V322_SCHEMA_AND_VERIFIER_AUDIT.json",
+    "infra_m04_audit_sha256": "febb69b696fcf3a96cece2d011610c0882a9f5c2a21849877012bc3dbcf32015",
+    "r2_isolated_test_fixture_sha256": "9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df",
+    "fixed_input_index_ref": "engineering/eda/EDA-03/IC01_R1G_FIXED_INPUT_INDEX.json"
+  },
+  "remediated_defects": [
+    {
+      "defect_id": "GAP-V322-M04-01",
+      "title": "Cryptographically signed target_class and canonical target/output path hash binding with strict test/formal mutual exclusion",
+      "status": "CLOSED_IN_CANDIDATE_V323",
+      "summary": "Upgraded target manifest to halo_target_manifest_v2 and auth/baseline to v2.1.0 with mandatory signed target_class (CONTROLLED_TEST_SNAPSHOT_NON_FORMAL vs FORMAL_SNAP1) and canonical realpath/FS-case-aware SHA-256 bindings for target PCB and output path/root. Legacy v1/v2.0.0 schemas and missing/unknown target_class fail closed (rc=1, 0-byte drift). Filename/prefix spoofing, symlinks, hardlinks, and clone paths are rejected identically across all 7 CLI entrypoints."
+    },
+    {
+      "defect_id": "GAP-V322-M04-02",
+      "title": "Mandatory TEST-CAP vs SNAP1-FORMAL authorization namespace isolation and continuous cross-class ReplayLedger",
+      "status": "CLOSED_IN_CANDIDATE_V323",
+      "summary": "Enforced signature-protected approval_namespace <-> target_class <-> approval_id regex coupling (rejecting generic MASTER-* prefixes) and upgraded ReplayLedger to halo_replay_ledger_v3 (backward-compatible read of v1/v2 without truncation/wipe) blocking global reuse of nonce, approval_id, and auth_manifest_sha256 across all classes."
+    },
+    {
+      "defect_id": "GAP-V322-M04-03",
+      "title": "Independent protection and verification of Stage 4 QA_PLATFORM_CAPABILITY_ADMISSION and Stage 6 QA_FORMAL_TARGET_CLEARANCE with zero circular dependency",
+      "status": "CLOSED_IN_CANDIDATE_VERIFIER__PRODUCTION_QA_TRUST_CHAIN_BLOCKED_PENDING_CENTRAL_RULING",
+      "summary": "Implemented independent schema/domain/role (01_QA) verification for --platform-admission (formal_routing_authorized==false, pinned version 3.2.3 & trust_root_sha256) and --formal-target-clearance (bound to Stage 4 SHA-256, canonical target path SHA-256, live engineering hashes, and cleanup UUIDs); protected both basenames in PROTECTED_AUX_BASENAMES; preserved zero circular dependency for CONTROLLED_TEST_SNAPSHOT_NON_FORMAL; upgraded audit record to halo_v323_execution_audit_v2. Per governance rule ('不自行创造生产签名权'), production FORMAL_SNAP1 fails closed (EXIT_BLOCKED=3, PRODUCTION_QA_TRUST_CHAIN_UNAPPROVED_BLOCKED) until Central/Owner approve a production 01_QA trust chain."
+    },
+    {
+      "defect_id": "OBS-04",
+      "alias": "OBS-V322-M04-04",
+      "title": "Manifest template schema drift against real strict validators",
+      "status": "CLOSED_IN_CANDIDATE_V323",
+      "summary": "Synchronized TARGET_MANIFEST_V2_EXAMPLE.json, MASTER_AUTH_GRANT_V2_EXAMPLE.json, MASTER_TRUSTED_BASELINE_V2_EXAMPLE.json, and added QA_PLATFORM_CAPABILITY_ADMISSION_V1_EXAMPLE.json & QA_FORMAL_TARGET_CLEARANCE_V1_EXAMPLE.json; all 6 templates pass real strict validators while carrying explicit non-production notices and non-validating placeholder signatures."
+    }
+  ],
+  "central_governance_submissions": {
+    "candidate_protocol_and_compatibility_delta_ref": "engineering/eda/EDA-03/V323_CANDIDATE_PROTOCOL_AND_ENTRYPOINT_DELTA.json",
+    "qa_production_trust_chain_proposal": {
+      "proposal_id": "R1G-EDA-PROP-QA-SIGNER-CHAIN",
+      "status": "SUBMITTED_AND_BLOCKED_PENDING_OWNER_CENTRAL_APPROVAL",
+      "reason": "Existing approved halo_trust_root_v2 permits only 00_MASTER and CENTRAL_SECURITY_ADMIN in production, whereas Stage 4/Stage 6 QA credentials must be signed by independent 01_QA (never self-signed by 00_MASTER or 06_EDA).",
+      "options_for_central_decision": [
+        {
+          "option_id": "OPTION_A_SEPARATE_QA_TRUST_ROOT_RECOMMENDED",
+          "summary": "Provision a separate root:root 0444 /etc/zyd-halo/trust_root/qa_trust_root.json pinning only the out-of-band verified offline 01_QA Ed25519 public key (signer_role == 01_QA), keeping master_trust_root.json strictly scoped to 00_MASTER / CENTRAL_SECURITY_ADMIN."
+        },
+        {
+          "option_id": "OPTION_B_UNIFIED_TRUST_ROOT_V3_ROLE_SCOPED",
+          "summary": "Approve halo_trust_root_v3 in /etc/zyd-halo/trust_root/master_trust_root.json adding role-scoped 01_QA public key entries usable exclusively for ZYD-HALO-V323-QA-PLATFORM-ADMISSION-V1 and ZYD-HALO-V323-QA-FORMAL-CLEARANCE-V1 domains."
+        }
+      ]
+    }
+  },
+  "test_execution_summary": {
+    "policy": "Executed all new v3.2.3 positive/negative security matrices (WSL2 ext4 + DrvFs 9p + Native Windows NTFS) and all affected existing security/transaction regressions; skipped unrelated historical T1..T22 routing benchmark suite per COMMON rule.",
+    "suites_executed": [
+      {
+        "suite": "test_v323_m04_security_matrix.py",
+        "environment": "WSL2 Ubuntu-24.04 + Python 3.12.3 + KiCad 9.0.9 (ext4 + DrvFs 9p)",
+        "command": "PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_v323_m04_security_matrix.py",
+        "passed": "6/6 (SEC-G01..SEC-G06)",
+        "exit_code": 0,
+        "evidence_json": "engineering/eda/EDA-03/evidence/V323_M04_SECURITY_MATRIX_RESULTS.json",
+        "evidence_log": "engineering/eda/EDA-03/evidence/V323_M04_SECURITY_MATRIX_LOG.txt"
+      },
+      {
+        "suite": "test_v323_windows_ntfs_matrix.py",
+        "environment": "Native Windows 11 NTFS + Python 3.14.6",
+        "command": "python engineering/eda/EDA-03/tests/test_v323_windows_ntfs_matrix.py",
+        "passed": "2/2 (SEC-G07A..SEC-G07B)",
+        "exit_code": 0,
+        "evidence_json": "engineering/eda/EDA-03/evidence/V323_WINDOWS_NTFS_MATRIX_RESULTS.json",
+        "evidence_log": "engineering/eda/EDA-03/evidence/V323_WINDOWS_NTFS_MATRIX_LOG.txt"
+      },
+      {
+        "suite": "test_v322_windows_ntfs_security.py",
+        "environment": "Native Windows 11 NTFS + Python 3.14.6",
+        "command": "python engineering/eda/EDA-03/tests/test_v322_windows_ntfs_security.py",
+        "passed": "2/2 (SEC-E05A..SEC-E05B)",
+        "exit_code": 0,
+        "evidence_json": "engineering/eda/EDA-03/evidence/V322_WINDOWS_NTFS_SECURITY_TESTS.json"
+      },
+      {
+        "suite": "test_v322_api_and_fs_security.py",
+        "environment": "WSL2 Ubuntu-24.04 + Python 3.12.3 + KiCad 9.0.9",
+        "command": "PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_v322_api_and_fs_security.py",
+        "passed": "4/4 (SEC-E01..SEC-E04)",
+        "exit_code": 0,
+        "evidence_json": "engineering/eda/EDA-03/evidence/V322_API_AND_FS_SECURITY_TESTS.json"
+      },
+      {
+        "suite": "test_v321_path_api_and_boundary.py",
+        "environment": "WSL2 Ubuntu-24.04 + Python 3.12.3 + KiCad 9.0.9",
+        "command": "PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_v321_path_api_and_boundary.py",
+        "passed": "7/7 (SEC-D01..SEC-D07)",
+        "exit_code": 0,
+        "evidence_json": "engineering/eda/EDA-03/evidence/V321_PATH_API_BOUNDARY_TESTS.json"
+      },
+      {
+        "suite": "test_v320_security_and_entrypoints.py",
+        "environment": "WSL2 Ubuntu-24.04 + Python 3.12.3 + KiCad 9.0.9",
+        "command": "PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_v320_security_and_entrypoints.py",
+        "passed": "19/19 (14 security/entrypoint + 5 atomic transaction/crash-recovery)",
+        "exit_code": 0,
+        "evidence_json": "engineering/eda/EDA-03/evidence/AUTHORIZATION_NEGATIVE_TESTS.json"
+      }
+    ],
+    "total_suites_executed": 6,
+    "total_test_groups_passed": "40/40",
+    "unaffected_historical_suites_not_rerun": [
+      "engineering/eda/EDA-03/tests/test_patch_engine_v3_admission.py (skipped per COMMON rule: routing/DRC/copper algorithms unchanged)"
+    ]
+  },
+  "remaining_blockers": [
+    {
+      "blocker_id": "R1G-EDA-BLK-STAGE1-QA-REVERIFY",
+      "owner": "Central / 01_QA",
+      "status": "BLOCKED",
+      "detail": "Candidate v3.2.3 completion by 06_EDA does NOT equal Stage 1 new-version admission; independent 01_QA audit of v3.2.3 will be scheduled in a subsequent Central round."
+    },
+    {
+      "blocker_id": "R1G-EDA-BLK-QA-TRUST-CHAIN",
+      "owner": "Owner / Central / 00_MASTER / 01_QA / INFRA",
+      "status": "BLOCKED",
+      "detail": "Production 01_QA signing trust-chain extension (Option A separate qa_trust_root.json vs Option B halo_trust_root_v3) requires Owner/Central approval and out-of-band key ceremony; production FORMAL_SNAP1 fails closed (rc=3 PRODUCTION_QA_TRUST_CHAIN_UNAPPROVED_BLOCKED)."
+    },
+    {
+      "blocker_id": "INFRA-BLK-01",
+      "owner": "00_MASTER / 01_QA / INFRA",
+      "status": "BLOCKED",
+      "detail": "Offline production Ed25519 trust root (/etc/zyd-halo/trust_root/master_trust_root.json) remains undeployed pending offline key ceremony and 01_QA out-of-band fingerprint lock; production mode fails closed (rc=3 PRODUCTION_TRUST_ROOT_UNDEPLOYED)."
+    },
+    {
+      "blocker_id": "INFRA-BLK-02",
+      "owner": "Owner / Central / INFRA",
+      "status": "BLOCKED",
+      "detail": "Dedicated host/VM isolation & reboot-persistence architecture (IC01-R1-G-INFRA) pending Central/Owner ruling."
+    }
+  ],
+  "governance_invariants_attested": {
+    "circular_admission_dependency_created": false,
+    "signature_locked_copper_rollback_or_path_gates_weakened": false,
+    "production_private_key_used_or_generated": false,
+    "formal_qa_credentials_self_signed": false,
+    "test_fixtures_disguised_as_production_credentials": false,
+    "formal_pcb_routing_executed": false,
+    "production_deployment_executed": false,
+    "infra_host_control_plane_modified": false
+  },
+  "verdict": {
+    "CANDIDATE_REMEDIATION_VERDICT": "PASS_CANDIDATE_V323_READY_FOR_CENTRAL_AND_QA_REVIEW",
+    "CANDIDATE_CODE_STATUS": "PASS",
+    "ISOLATED_TEST_STATUS": "PASS",
+    "STAGE_1_NEW_VERSION_QA_ADMISSION": "PENDING_SUBSEQUENT_01_QA_AUDIT",
+    "STAGE_2_PRODUCTION_DEPLOYMENT_STATUS": "BLOCKED",
+    "STAGES_3_TO_7_ADMISSION_AND_ROUTING_STATUS": "BLOCKED",
+    "QA_ADMISSION_STATUS": "BLOCKED",
+    "FORMAL_ROUTING_AUTHORIZED": false,
+    "SNAP1_STATUS": "BLOCKED"
+  }
+}

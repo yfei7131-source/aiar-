@@ -96,6 +96,8 @@ def _verify_common_preflight(
     replay_ledger_path: Optional[Path],
     isolated_test_mode: bool,
     isolated_test_trust_root: Optional[Path],
+    platform_admission_path: Optional[Path] = None,
+    formal_target_clearance_path: Optional[Path] = None,
 ) -> Tuple[
     Optional[htc.TrustRootContext],
     Optional[Dict[str, Any]],
@@ -118,10 +120,11 @@ def _verify_common_preflight(
     if trust_ctx is None:
         return None, None, None, None, None, tr_err or "TRUST_ROOT_LOAD_FAILED", tr_rc, tr_det
 
-    ctrl_inputs = [target_manifest_path, auth_manifest_path, trusted_baseline_path, replay_ledger_path]
+    ctrl_inputs = [target_manifest_path, auth_manifest_path, trusted_baseline_path, replay_ledger_path, platform_admission_path, formal_target_clearance_path]
     for gp in guard_paths:
         ok_gt, err_gt, det_gt = htc.validate_governed_write_target(
-            gp, isolated_test_mode=isolated_test_mode, role="governed_target", control_inputs=ctrl_inputs
+            gp, isolated_test_mode=isolated_test_mode, role="governed_target",
+            control_inputs=ctrl_inputs, require_target_class=False,
         )
         if not ok_gt:
             return trust_ctx, None, None, None, None, err_gt or "GOVERNED_TARGET_PATH_REJECTED", htc.EXIT_FAIL, det_gt
@@ -138,9 +141,9 @@ def _verify_common_preflight(
     pro_p = target_pcb.with_suffix(".kicad_pro")
     dru_p = target_pcb.with_suffix(".kicad_dru")
     if not sch_p.exists():
-        return trust_ctx, None, None, None, None, "MISSING_SCHEMATIC_PARITY_BLOCKED", htc.EXIT_BLOCKED, {"path": str(sch_p)}
+        return trust_ctx, None, None, ext_manifest_obj, None, "MISSING_SCHEMATIC_PARITY_BLOCKED", htc.EXIT_BLOCKED, {"path": str(sch_p)}
     if not pro_p.exists() or not dru_p.exists():
-        return trust_ctx, None, None, None, None, "MISSING_PROJECT_OR_DRU_SIDECAR", htc.EXIT_FAIL, {}
+        return trust_ctx, None, None, ext_manifest_obj, None, "MISSING_PROJECT_OR_DRU_SIDECAR", htc.EXIT_FAIL, {}
 
     b_orig = pcbnew.LoadBoard(str(target_pcb))
     live_manifest = hp3.build_target_manifest(target_pcb, b_orig, explicit_lib_root)
@@ -148,7 +151,7 @@ def _verify_common_preflight(
         ext_manifest_obj, live_manifest, source_label="EXTERNAL_TARGET_MANIFEST", require_schema_version=True
     )
     if not ok_ext:
-        return trust_ctx, live_manifest, None, None, b_orig, err_ext or "TARGET_MANIFEST_MISMATCH", htc.EXIT_FAIL, {"mismatches": det_ext}
+        return trust_ctx, live_manifest, None, ext_manifest_obj, b_orig, err_ext or "TARGET_MANIFEST_MISMATCH", htc.EXIT_FAIL, {"mismatches": det_ext}
 
     live_hashes = {
         "pcb_sha256": live_manifest["target_pcb_sha256"],
@@ -168,9 +171,14 @@ def _verify_common_preflight(
         required_operations={required_operation},
         live_target_hashes=live_hashes,
         replay_ledger_path=replay_ledger_path,
+        target_pcb_path=target_pcb,
+        output_paths=output_paths,
+        platform_admission_path=platform_admission_path,
+        formal_target_clearance_path=formal_target_clearance_path,
     )
     if not ok_auth:
-        return trust_ctx, live_manifest, None, ext_manifest_obj, b_orig, err_auth or "UNAUTHORIZED_OPERATION", htc.EXIT_FAIL, auth_info
+        rec_rc = int(auth_info.get("recommended_exit_code", htc.EXIT_FAIL)) if isinstance(auth_info, dict) else htc.EXIT_FAIL
+        return trust_ctx, live_manifest, None, ext_manifest_obj, b_orig, err_auth or "UNAUTHORIZED_OPERATION", rec_rc, auth_info
 
     return trust_ctx, live_manifest, auth_info, ext_manifest_obj, b_orig, None, htc.EXIT_PASS, tm_sig_meta
 
@@ -193,9 +201,11 @@ def governed_place_footprint_v320(
     dry_run: bool = False,
     isolated_test_mode: bool = False,
     isolated_test_trust_root: Optional[Path] = None,
+    platform_admission_path: Optional[Path] = None,
+    formal_target_clearance_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
-    Unified v3.2.0 governed footprint placement.
+    Unified v3.2.3 governed footprint placement.
     `--no-rollback` is permanently removed; every placement requires Ed25519-signed authorization
     explicitly scoping `allowed_refs` & `max_delta_mm`, executes in an isolated copy with mechanical
     + KiCad 9.0.9 DRC + schematic parity + per-net unconnected gates, and commits atomically.
@@ -206,6 +216,15 @@ def governed_place_footprint_v320(
     pre_out_sha = htc.sha256_file(out_pcb)
     trust_ctx: Optional[htc.TrustRootContext] = None
     auth_info: Optional[Dict[str, Any]] = None
+    ext_tm_obj: Optional[Dict[str, Any]] = None
+    cred_paths = {
+        "trust_root": isolated_test_trust_root if isolated_test_mode else htc.PRODUCTION_TRUST_ROOT_PATH,
+        "target_manifest": target_manifest_path,
+        "auth_manifest": auth_manifest_path,
+        "trusted_baseline": trusted_baseline_path,
+        "platform_admission": platform_admission_path,
+        "formal_target_clearance": formal_target_clearance_path,
+    }
 
     def _fail(code: str, rc: int = htc.EXIT_FAIL, rolled_back: bool = False, **extra: Any) -> Dict[str, Any]:
         post_t = htc.sha256_file(target_pcb)
@@ -219,6 +238,9 @@ def governed_place_footprint_v320(
             status="BLOCKED" if rc == htc.EXIT_BLOCKED else "FAIL",
             exit_code=rc,
             failure_code=code,
+            failure_detail=extra if extra else None,
+            credential_paths=cred_paths,
+            claimed_target_class=str((ext_tm_obj or {}).get("target_class") or "") or None,
         )
         return {
             "status": "BLOCKED" if rc == htc.EXIT_BLOCKED else "FAIL",
@@ -235,9 +257,11 @@ def governed_place_footprint_v320(
             **extra,
         }
 
-    trust_ctx, live_m, auth_info, _, b_orig, err, rc, det = _verify_common_preflight(
-        target_pcb, [out_pcb], target_manifest_path, auth_manifest_path, trusted_baseline_path,
+    out_check_list = ([] if (dry_run and output_pcb is None) else [out_pcb])
+    trust_ctx, live_m, auth_info, ext_tm_obj, b_orig, err, rc, det = _verify_common_preflight(
+        target_pcb, out_check_list, target_manifest_path, auth_manifest_path, trusted_baseline_path,
         "place_footprint", explicit_lib_root, replay_ledger_path, isolated_test_mode, isolated_test_trust_root,
+        platform_admission_path=platform_admission_path, formal_target_clearance_path=formal_target_clearance_path,
     )
     if err or trust_ctx is None or live_m is None or auth_info is None or b_orig is None:
         return _fail(err or "PREFLIGHT_FAILED", rc=rc, detail=det)
@@ -360,7 +384,10 @@ def governed_place_footprint_v320(
                 drc_after=[drc_after["errors_total"], drc_after["shorts_total"], drc_after["warnings_total"], drc_after["unconnected_total"]],
             )
 
-        ro_base_pl: List[Optional[Path]] = [target_manifest_path, auth_manifest_path, trusted_baseline_path]
+        ro_base_pl: List[Optional[Path]] = [
+            target_manifest_path, auth_manifest_path, trusted_baseline_path,
+            platform_admission_path, formal_target_clearance_path,
+        ]
         if out_pcb.resolve() != target_pcb.resolve():
             ro_base_pl.append(target_pcb)
         tx = htc.AtomicMultiFileTransaction(
@@ -388,6 +415,13 @@ def governed_place_footprint_v320(
             operation_type="place_footprint",
             target_sha256=live_m["target_pcb_sha256"],
             transaction_id=tx_summary["tx_id"],
+            approval_namespace=auth_info.get("approval_namespace"),
+            target_class=auth_info.get("target_class"),
+            admission_stage=auth_info.get("admission_stage"),
+            target_manifest_sha256=auth_info.get("target_manifest_sha256"),
+            trusted_baseline_sha256=auth_info.get("trusted_baseline_sha256"),
+            platform_capability_admission_sha256=auth_info.get("platform_capability_admission_sha256"),
+            formal_target_clearance_sha256=auth_info.get("formal_target_clearance_sha256"),
         )
 
     post_t = htc.sha256_file(target_pcb)
@@ -401,6 +435,7 @@ def governed_place_footprint_v320(
         status="PASS",
         exit_code=htc.EXIT_PASS,
         transaction_summary=tx_summary,
+        credential_paths=cred_paths,
     )
     return {
         "status": "PASS",
@@ -430,9 +465,11 @@ def governed_edit_schematic_v320(
     dry_run: bool = False,
     isolated_test_mode: bool = False,
     isolated_test_trust_root: Optional[Path] = None,
+    platform_admission_path: Optional[Path] = None,
+    formal_target_clearance_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
-    Unified v3.2.0 governed schematic edit (`edit-sch`).
+    Unified v3.2.3 governed schematic edit (`edit-sch`).
     Requires matching PCB/PRO/DRU sidecars, Ed25519-signed target manifest + authorization (`edit_schematic`,
     exact `allowed_label_renames`), executes in an isolated stage with native KiCad 9.0.9 ERC + PCB schematic
     parity verification, and commits atomically via `AtomicMultiFileTransaction`.
@@ -444,6 +481,15 @@ def governed_edit_schematic_v320(
     pre_out_sha = htc.sha256_file(out_sch)
     trust_ctx: Optional[htc.TrustRootContext] = None
     auth_info: Optional[Dict[str, Any]] = None
+    ext_tm_obj: Optional[Dict[str, Any]] = None
+    cred_paths = {
+        "trust_root": isolated_test_trust_root if isolated_test_mode else htc.PRODUCTION_TRUST_ROOT_PATH,
+        "target_manifest": target_manifest_path,
+        "auth_manifest": auth_manifest_path,
+        "trusted_baseline": trusted_baseline_path,
+        "platform_admission": platform_admission_path,
+        "formal_target_clearance": formal_target_clearance_path,
+    }
 
     def _fail(code: str, rc: int = htc.EXIT_FAIL, rolled_back: bool = False, **extra: Any) -> Dict[str, Any]:
         post_s = htc.sha256_file(target_sch)
@@ -457,6 +503,9 @@ def governed_edit_schematic_v320(
             status="BLOCKED" if rc == htc.EXIT_BLOCKED else "FAIL",
             exit_code=rc,
             failure_code=code,
+            failure_detail=extra if extra else None,
+            credential_paths=cred_paths,
+            claimed_target_class=str((ext_tm_obj or {}).get("target_class") or "") or None,
         )
         return {
             "status": "BLOCKED" if rc == htc.EXIT_BLOCKED else "FAIL",
@@ -476,10 +525,11 @@ def governed_edit_schematic_v320(
     if not target_sch.exists():
         return _fail("TARGET_SCH_NOT_FOUND", path=str(target_sch))
 
-    # If no mutation requested and dry-run is explicitly True -> strictly read-only inspection still verified!
-    trust_ctx, live_m, auth_info, _, _, err, rc, det = _verify_common_preflight(
-        target_pcb, [target_sch, out_sch], target_manifest_path, auth_manifest_path, trusted_baseline_path,
+    sch_out_list = ([] if (dry_run and output_sch is None) else [out_sch])
+    trust_ctx, live_m, auth_info, ext_tm_obj, _, err, rc, det = _verify_common_preflight(
+        target_pcb, sch_out_list, target_manifest_path, auth_manifest_path, trusted_baseline_path,
         "edit_schematic", explicit_lib_root, replay_ledger_path, isolated_test_mode, isolated_test_trust_root,
+        platform_admission_path=platform_admission_path, formal_target_clearance_path=formal_target_clearance_path,
     )
     if err or trust_ctx is None or live_m is None or auth_info is None:
         return _fail(err or "PREFLIGHT_FAILED", rc=rc, detail=det)
@@ -575,7 +625,10 @@ def governed_edit_schematic_v320(
                 parity_before_after=[drc_before["schematic_parity_total"], drc_after["schematic_parity_total"]],
             )
 
-        ro_base_sch: List[Optional[Path]] = [target_manifest_path, auth_manifest_path, trusted_baseline_path]
+        ro_base_sch: List[Optional[Path]] = [
+            target_manifest_path, auth_manifest_path, trusted_baseline_path,
+            platform_admission_path, formal_target_clearance_path,
+        ]
         if out_sch.resolve() != target_sch.resolve():
             ro_base_sch.append(target_sch)
         tx = htc.AtomicMultiFileTransaction(
@@ -599,6 +652,13 @@ def governed_edit_schematic_v320(
             operation_type="edit_schematic",
             target_sha256=live_m["target_sch_sha256"],
             transaction_id=tx_summary["tx_id"],
+            approval_namespace=auth_info.get("approval_namespace"),
+            target_class=auth_info.get("target_class"),
+            admission_stage=auth_info.get("admission_stage"),
+            target_manifest_sha256=auth_info.get("target_manifest_sha256"),
+            trusted_baseline_sha256=auth_info.get("trusted_baseline_sha256"),
+            platform_capability_admission_sha256=auth_info.get("platform_capability_admission_sha256"),
+            formal_target_clearance_sha256=auth_info.get("formal_target_clearance_sha256"),
         )
 
     post_s = htc.sha256_file(target_sch)
@@ -612,6 +672,7 @@ def governed_edit_schematic_v320(
         status="PASS",
         exit_code=htc.EXIT_PASS,
         transaction_summary=tx_summary,
+        credential_paths=cred_paths,
     )
     return {
         "status": "PASS",
@@ -648,28 +709,56 @@ def governed_route_region_v320(
     dry_run: bool = False,
     isolated_test_mode: bool = False,
     isolated_test_trust_root: Optional[Path] = None,
+    platform_admission_path: Optional[Path] = None,
+    formal_target_clearance_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
-    Unified v3.2.0 governed `route-region`.
+    Unified v3.2.3 governed `route-region`.
     Validates Ed25519 trust root, signed target manifest & authorization (`route_region`), runs
     routing EXCLUSIVELY inside an isolated staging directory with an in-process `StageTransactionContext`,
     exports a `v3` patch, and commits ONLY via `halo_patch_engine_v3.apply_patch_v3` (8-gate atomic commit).
     """
     pre_in_sha = htc.sha256_file(input_pcb)
     pre_out_sha = htc.sha256_file(output_pcb) if output_pcb else None
+    cred_paths = {
+        "trust_root": isolated_test_trust_root if isolated_test_mode else htc.PRODUCTION_TRUST_ROOT_PATH,
+        "target_manifest": target_manifest_path,
+        "auth_manifest": auth_manifest_path,
+        "trusted_baseline": trusted_baseline_path,
+        "platform_admission": platform_admission_path,
+        "formal_target_clearance": formal_target_clearance_path,
+    }
     trust_ctx, live_m, auth_info, ext_tm, _, err, rc, det = _verify_common_preflight(
         input_pcb, [output_pcb] if output_pcb else [], target_manifest_path, auth_manifest_path, trusted_baseline_path,
         "route_region", explicit_lib_root, replay_ledger_path, isolated_test_mode, isolated_test_trust_root,
+        platform_admission_path=platform_admission_path, formal_target_clearance_path=formal_target_clearance_path,
     )
     if err or trust_ctx is None or live_m is None or auth_info is None or ext_tm is None:
+        post_in_sha = htc.sha256_file(input_pcb)
+        post_out_sha = htc.sha256_file(output_pcb) if output_pcb else None
+        f_status = "BLOCKED" if rc == htc.EXIT_BLOCKED else "FAIL"
+        audit_fail = htc.build_post_execution_audit_record(
+            operation_type="route_region",
+            trust_root=trust_ctx,
+            auth_info=auth_info,
+            target_files_before={str(input_pcb): pre_in_sha, **( {str(output_pcb): pre_out_sha} if output_pcb else {} )},
+            target_files_after={str(input_pcb): post_in_sha, **( {str(output_pcb): post_out_sha} if output_pcb else {} )},
+            status=f_status,
+            exit_code=rc,
+            failure_code=err or "PREFLIGHT_FAILED",
+            failure_detail=det,
+            credential_paths=cred_paths,
+            claimed_target_class=str((ext_tm or {}).get("target_class") or "") or None,
+        )
         return {
-            "status": "BLOCKED" if rc == htc.EXIT_BLOCKED else "FAIL",
+            "status": f_status,
             "exit_code": rc,
             "engine_version": htc.ENGINE_VERSION,
             "qa_admission_self_signed": False,
             "failure_code": err or "PREFLIGHT_FAILED",
-            "target_bytes_unchanged": (pre_in_sha == htc.sha256_file(input_pcb)),
-            "output_bytes_unchanged": (pre_out_sha == (htc.sha256_file(output_pcb) if output_pcb else None)),
+            "target_bytes_unchanged": (pre_in_sha == post_in_sha),
+            "output_bytes_unchanged": (pre_out_sha == post_out_sha),
+            "audit_record": audit_fail,
             "detail": det,
         }
 
@@ -723,4 +812,6 @@ def governed_route_region_v320(
             isolated_test_mode=isolated_test_mode,
             isolated_test_trust_root=isolated_test_trust_root,
             base_operation="route_region",
+            platform_admission_path=platform_admission_path,
+            formal_target_clearance_path=formal_target_clearance_path,
         )

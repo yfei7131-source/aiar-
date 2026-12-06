@@ -234,6 +234,8 @@ def apply_patch(
     replay_ledger_path: Optional[Path] = None,
     isolated_test_mode: bool = False,
     isolated_test_trust_root: Optional[Path] = None,
+    platform_admission_path: Optional[Path] = None,
+    formal_target_clearance_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
     IC01-R1-C Security Lockdown: Legacy EDA-01 `patch_engine.py` apply entrypoint is strictly delegated to
@@ -267,6 +269,8 @@ def apply_patch(
         replay_ledger_path=replay_ledger_path,
         isolated_test_mode=isolated_test_mode,
         isolated_test_trust_root=isolated_test_trust_root,
+        platform_admission_path=platform_admission_path,
+        formal_target_clearance_path=formal_target_clearance_path,
     )
 
 
@@ -287,6 +291,8 @@ def main() -> int:
     p_app.add_argument("--target-manifest", "--manifest", dest="target_manifest", type=Path, required=True)
     p_app.add_argument("--auth-manifest", "--whitelist", dest="auth_manifest", type=Path, default=None)
     p_app.add_argument("--trusted-baseline", dest="trusted_baseline", type=Path, default=None)
+    p_app.add_argument("--platform-admission", dest="platform_admission", type=Path, default=None)
+    p_app.add_argument("--formal-target-clearance", dest="formal_target_clearance", type=Path, default=None)
     p_app.add_argument("--replay-ledger", dest="replay_ledger", type=Path, default=None)
     p_app.add_argument("--isolated-test-mode", action="store_true")
     p_app.add_argument("--isolated-test-trust-root", dest="isolated_test_trust_root", type=Path, default=None)
@@ -319,6 +325,8 @@ def main() -> int:
         replay_ledger_path=args.replay_ledger,
         isolated_test_mode=args.isolated_test_mode,
         isolated_test_trust_root=args.isolated_test_trust_root,
+        platform_admission_path=args.platform_admission,
+        formal_target_clearance_path=args.formal_target_clearance,
     )
     print(json.dumps(res, indent=2, ensure_ascii=False))
     return int(res.get("exit_code", 1))

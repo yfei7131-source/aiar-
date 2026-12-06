@@ -59,7 +59,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-ENGINE_VERSION = "3.2.2"
+ENGINE_VERSION = "3.2.3"
 
 # Hardcoded, non-overridable OS-protected production trust root (owned by root, mode 0444/0644, non-writable by executor)
 PRODUCTION_TRUST_ROOT_DIR = Path("/etc/zyd-halo/trust_root")
@@ -70,12 +70,30 @@ DEFAULT_PRODUCTION_REPLAY_LEDGER = Path("/var/lib/zyd-halo/replay_ledger.json")
 DOMAIN_TARGET_MANIFEST = "ZYD-HALO-V320-TARGET-MANIFEST-V1"
 DOMAIN_AUTH_GRANT = "ZYD-HALO-V320-AUTH-GRANT-V1"
 DOMAIN_TRUSTED_BASELINE = "ZYD-HALO-V320-TRUSTED-BASELINE-V1"
+DOMAIN_PLATFORM_CAPABILITY_ADMISSION = "ZYD-HALO-V323-QA-PLATFORM-ADMISSION-V1"
+DOMAIN_FORMAL_TARGET_CLEARANCE = "ZYD-HALO-V323-QA-FORMAL-CLEARANCE-V1"
+
+TARGET_CLASS_CONTROLLED_TEST = "CONTROLLED_TEST_SNAPSHOT_NON_FORMAL"
+TARGET_CLASS_FORMAL_SNAP1 = "FORMAL_SNAP1"
+SUPPORTED_TARGET_CLASSES = {TARGET_CLASS_CONTROLLED_TEST, TARGET_CLASS_FORMAL_SNAP1}
+
+NAMESPACE_TEST_CAP = "TEST-CAP"
+NAMESPACE_SNAP1_FORMAL = "SNAP1-FORMAL"
+SUPPORTED_APPROVAL_NAMESPACES = {NAMESPACE_TEST_CAP, NAMESPACE_SNAP1_FORMAL}
+TARGET_CLASS_TO_NAMESPACE = {
+    TARGET_CLASS_CONTROLLED_TEST: NAMESPACE_TEST_CAP,
+    TARGET_CLASS_FORMAL_SNAP1: NAMESPACE_SNAP1_FORMAL,
+}
 
 SUPPORTED_TRUST_ROOT_SCHEMAS = {"halo_trust_root_v2"}
 SUPPORTED_AUTH_GRANT_SCHEMAS = {"halo_master_authorization_v2"}
-SUPPORTED_AUTH_GRANT_VERSIONS = {"2.0.0"}
+SUPPORTED_AUTH_GRANT_VERSIONS = {"2.1.0"}
 SUPPORTED_TRUSTED_BASELINE_V2_SCHEMAS = {"halo_master_trusted_baseline_v2"}
-SUPPORTED_TRUSTED_BASELINE_V2_VERSIONS = {"2.0.0"}
+SUPPORTED_TRUSTED_BASELINE_V2_VERSIONS = {"2.1.0"}
+SUPPORTED_QA_PLATFORM_ADMISSION_SCHEMAS = {"halo_qa_platform_capability_admission_v1"}
+SUPPORTED_QA_PLATFORM_ADMISSION_VERSIONS = {"1.0.0"}
+SUPPORTED_QA_FORMAL_CLEARANCE_SCHEMAS = {"halo_qa_formal_target_clearance_v1"}
+SUPPORTED_QA_FORMAL_CLEARANCE_VERSIONS = {"1.0.0"}
 
 SUPPORTED_MUTATION_OPERATIONS = {
     "apply_patch",
@@ -88,8 +106,11 @@ SUPPORTED_MUTATION_OPERATIONS = {
 }
 
 ALLOWED_SIGNER_ROLES = {"00_MASTER", "CENTRAL_SECURITY_ADMIN"}
+REQUIRED_QA_SIGNER_ROLES = {"01_QA"}
 FORBIDDEN_APPROVAL_TOKENS = ("NONE", "PENDING", "UNAPPROVED", "FORGED", "SELF", "AUTO", "DUMMY", "BYPASS", "SPOOF")
-APPROVAL_ID_RE = re.compile(r"^MASTER-[A-Z0-9][A-Z0-9_-]{3,63}$")
+TEST_CAP_APPROVAL_ID_RE = re.compile(r"^(?:MASTER-)?TEST-CAP-[A-Z0-9][A-Z0-9_-]{2,63}$")
+SNAP1_FORMAL_APPROVAL_ID_RE = re.compile(r"^(?:MASTER-)?SNAP1-FORMAL-[A-Z0-9][A-Z0-9_-]{2,63}$")
+APPROVAL_ID_RE = re.compile(r"^(?:MASTER-)?(?:TEST-CAP|SNAP1-FORMAL)-[A-Z0-9][A-Z0-9_-]{2,63}$")
 NONCE_RE = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
 HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 
@@ -148,10 +169,15 @@ PROTECTED_AUX_BASENAMES = {
     "BASELINE_LOCK.json",
     "SHA256SUMS.txt",
     "QA_ADMISSION.json",
+    "QA_PLATFORM_CAPABILITY_ADMISSION.json",
+    "QA_FORMAL_TARGET_CLEARANCE.json",
     "IC01_R1C_QA_ADMISSION.json",
     "IC01_R1C_EDA_V320_ADMISSION.json",
     "IC01_R1D_QA_ADMISSION.json",
     "IC01_R1D_M03_EDA_V321_SECURITY_AUDIT.json",
+    "SIGNOFF.json",
+    "MANIFEST.json",
+    "DELIVERY_MANIFEST.json",
     "fp-lib-table",
     "sym-lib-table",
     "master_trust_root.json",
@@ -243,6 +269,38 @@ def is_hardlinked_file(p: Path) -> bool:
         return False
 
 
+def _inspect_symlink_and_access(p: Path, stop_at: Optional[Path] = None) -> Tuple[Optional[Path], Optional[Path]]:
+    """
+    Walks `p` and every ancestor up to `stop_at` (or filesystem root) via `os.lstat` (never following symlinks).
+    Returns `(first_symlink_component, first_inaccessible_component)`.
+    """
+    abs_p = Path(os.path.abspath(str(p)))
+    stop_abs: Optional[Path] = Path(os.path.abspath(str(stop_at))) if stop_at is not None else None
+    cur = abs_p
+    checked: Set[str] = set()
+    first_inaccessible: Optional[Path] = None
+    while True:
+        s_cur = str(cur)
+        if s_cur in checked:
+            break
+        checked.add(s_cur)
+        if stop_abs is not None and cur == stop_abs:
+            break
+        try:
+            st = os.lstat(s_cur)
+            if stat.S_ISLNK(st.st_mode):
+                return cur, first_inaccessible
+        except (FileNotFoundError, NotADirectoryError):
+            pass
+        except OSError:
+            if first_inaccessible is None:
+                first_inaccessible = cur
+        if cur.parent == cur:
+            break
+        cur = cur.parent
+    return None, first_inaccessible
+
+
 def has_symlink_component(p: Path, stop_at: Optional[Path] = None) -> Optional[Path]:
     """
     Checks `p` and EVERY ancestor component down to `stop_at` (or filesystem root) using lstat
@@ -288,6 +346,20 @@ def _is_repo_root_dir(d: Path) -> bool:
     return False
 
 
+def _safe_exists(p: Path) -> bool:
+    try:
+        return p.exists()
+    except OSError:
+        return False
+
+
+def _safe_is_dir(p: Path) -> bool:
+    try:
+        return p.is_dir()
+    except OSError:
+        return False
+
+
 def find_enclosing_worktree_root(target_path: Path) -> Optional[Path]:
     """
     Walks BOTH the lexical absolute path AND the symlink-resolved realpath of `target_path`
@@ -300,7 +372,7 @@ def find_enclosing_worktree_root(target_path: Path) -> Optional[Path]:
             candidates.append(p)
     tmp_root = Path(tempfile.gettempdir()).resolve()
     for start in candidates:
-        cur = start if start.is_dir() else start.parent
+        cur = start if _safe_is_dir(start) else start.parent
         visited: Set[str] = set()
         while True:
             s = str(cur)
@@ -472,9 +544,9 @@ def _parts_match_formal_segment(parts: Tuple[str, ...], abs_path: Path, *, case_
             # Protected when inside contracts/ with BASELINE_LOCK or sibling repo layout or direct relative contracts/
             contracts_dir = Path(*parts[: i + 1])
             if (
-                (contracts_dir / "BASELINE_LOCK.json").exists()
-                or (contracts_dir.parent / "engineering").is_dir()
-                or (contracts_dir.parent / ".git").exists()
+                _safe_exists(contracts_dir / "BASELINE_LOCK.json")
+                or _safe_is_dir(contracts_dir.parent / "engineering")
+                or _safe_exists(contracts_dir.parent / ".git")
                 or abs_path.name.upper() == "BASELINE_LOCK.JSON"
                 or i == 0
             ):
@@ -483,8 +555,8 @@ def _parts_match_formal_segment(parts: Tuple[str, ...], abs_path: Path, *, case_
             res_dir = Path(*parts[: i + 1])
             if (
                 (i + 1 < len(norm) and norm[i + 1].upper().startswith("INT-"))
-                or (res_dir.parent / "engineering").is_dir()
-                or (res_dir.parent / ".git").exists()
+                or _safe_is_dir(res_dir.parent / "engineering")
+                or _safe_exists(res_dir.parent / ".git")
                 or i == 0
             ):
                 return True
@@ -810,6 +882,151 @@ def safe_write_auxiliary_file(
     return dest_path
 
 
+def canonical_fs_path_key(target_path: Path) -> Tuple[str, bool]:
+    """
+    Computes canonical filesystem path key using real OS symlink resolution and real FS case semantics.
+    Never relies on filenames or prefixes for authorization; normalizes case on case-insensitive FS
+    (Windows NTFS, WSL2 DrvFs 9p) while preserving exact byte case on POSIX ext4.
+    """
+    real_s = os.path.realpath(os.path.abspath(str(target_path)))
+    ci = is_path_on_case_insensitive_fs(Path(real_s))
+    norm_s = real_s.replace("\\", "/")
+    if len(norm_s) > 1 and not (len(norm_s) == 3 and norm_s[1:3] == ":/"):
+        norm_s = norm_s.rstrip("/")
+    if ci:
+        norm_s = norm_s.casefold()
+    return norm_s, ci
+
+
+def canonical_fs_path_sha256(target_path: Path) -> str:
+    key, _ = canonical_fs_path_key(target_path)
+    return sha256_bytes(key.encode("utf-8"))
+
+
+def _is_broad_system_root(p: Path) -> bool:
+    """Rejects overly broad OS/mount roots so output-root bindings must name a specific workspace."""
+    key, _ = canonical_fs_path_key(p)
+    tmp_key, _ = canonical_fs_path_key(Path(tempfile.gettempdir()))
+    broad = {
+        "/", "/tmp", "/var", "/var/tmp", "/srv", "/srv/zyd-halo",
+        "/etc", "/home", "/root", "/mnt", "/mnt/c", "/mnt/d", tmp_key,
+    }
+    if key in broad:
+        return True
+    if len(key) == 3 and key[1:3] == ":/":
+        return True
+    if key.startswith("/mnt/") and key.count("/") <= 2:
+        return True
+    return False
+
+
+def classify_governed_path_domain(target_path: Path) -> str:
+    """
+    Strictly partitions filesystem locations into mutually exclusive governed domains
+    WITHOUT inspecting filenames or filename prefixes (`GAP-V322-M04-01`):
+      - `CONTROL_PLANE_FORBIDDEN`: `/etc/zyd-halo` or `/var/lib/zyd-halo`
+      - `CONFLICTING_TEMP_WORKTREE_FORBIDDEN`: Git repo/worktree or formal mirror inside tempdir
+      - `FORMAL_RELEASE_DOMAIN`: formal protected paths, Git worktrees/repos, `/srv/zyd-halo/ro/*`, `/srv/zyd-halo/formal*`
+      - `NON_FORMAL_TEST_DOMAIN`: isolated sandboxes & `/srv/zyd-halo/controlled-test-workspace` outside all formal/repo trees
+    """
+    try:
+        lex_abs = Path(os.path.abspath(str(target_path)))
+        real_abs = Path(os.path.realpath(str(target_path)))
+    except OSError:
+        return "CONTROL_PLANE_FORBIDDEN"
+
+    key_real, ci = canonical_fs_path_key(real_abs)
+    for cp_prefix in ("/etc/zyd-halo", "/var/lib/zyd-halo"):
+        if key_real == cp_prefix or key_real.startswith(cp_prefix + "/"):
+            return "CONTROL_PLANE_FORBIDDEN"
+
+    tmp_roots = [Path(tempfile.gettempdir()).resolve()]
+    if os.name == "posix":
+        for extra_t in (Path("/tmp"), Path("/var/tmp"), Path("/srv/zyd-halo/controlled-test-workspace")):
+            if extra_t not in tmp_roots:
+                tmp_roots.append(extra_t)
+    in_temp_or_test_ws = any(
+        _is_relative_to_fs(real_abs, tr, case_insensitive=ci)[0] or _is_relative_to_fs(lex_abs, tr, case_insensitive=ci)[0]
+        for tr in tmp_roots
+    )
+
+    is_formal = is_formal_protected_path(target_path)
+    has_wt = (find_enclosing_worktree_root(lex_abs) is not None) or (find_enclosing_worktree_root(real_abs) is not None)
+    in_srv_formal = (
+        key_real == "/srv/zyd-halo/ro"
+        or key_real.startswith("/srv/zyd-halo/ro/")
+        or key_real == "/srv/zyd-halo/formal"
+        or key_real.startswith("/srv/zyd-halo/formal/")
+        or key_real.startswith("/srv/zyd-halo/formal-")
+    )
+
+    if is_formal or has_wt or in_srv_formal:
+        if in_temp_or_test_ws:
+            return "CONFLICTING_TEMP_WORKTREE_FORBIDDEN"
+        return "FORMAL_RELEASE_DOMAIN"
+
+    return "NON_FORMAL_TEST_DOMAIN"
+
+
+def verify_output_path_against_binding(
+    output_path: Optional[Path],
+    target_binding: Dict[str, Any],
+) -> Tuple[bool, Optional[str], Dict[str, Any]]:
+    """
+    Verifies signed output path binding (`canonical_output_path_sha256` and/or `allowed_output_root_sha256`).
+    Ensures an authorization signed for one path/workspace cannot write to another path.
+    """
+    exact_sha = target_binding.get("canonical_output_path_sha256")
+    root_sha = target_binding.get("allowed_output_root_sha256")
+    has_exact = exact_sha is not None
+    has_root = root_sha is not None
+    if not has_exact and not has_root:
+        return False, "AUTH_MISSING_OUTPUT_PATH_BINDING", {
+            "detail": "target_binding must include signed allowed_output_root_sha256 and/or canonical_output_path_sha256."
+        }
+    if has_exact and not is_valid_sha256(exact_sha):
+        return False, "AUTH_INVALID_OUTPUT_PATH_SHA256", {"canonical_output_path_sha256": exact_sha}
+    if has_root and not is_valid_sha256(root_sha):
+        return False, "AUTH_INVALID_OUTPUT_PATH_SHA256", {"allowed_output_root_sha256": root_sha}
+
+    if output_path is None:
+        return True, None, {"dry_run_no_output_path": True}
+
+    real_out = Path(os.path.realpath(os.path.abspath(str(output_path))))
+    out_sha = canonical_fs_path_sha256(real_out)
+    if has_exact and out_sha.lower() != str(exact_sha).lower():
+        return False, "AUTH_OUTPUT_PATH_BINDING_MISMATCH", {
+            "expected_canonical_output_path_sha256": exact_sha,
+            "actual_canonical_output_path_sha256": out_sha,
+            "output_path": str(output_path),
+        }
+
+    if has_root:
+        ci = is_path_on_case_insensitive_fs(real_out)
+        matched_anc: Optional[Path] = None
+        cur = real_out.parent
+        visited: Set[str] = set()
+        while str(cur) not in visited:
+            visited.add(str(cur))
+            if _is_broad_system_root(cur):
+                break
+            if canonical_fs_path_sha256(cur).lower() == str(root_sha).lower():
+                if _is_relative_to_fs(real_out, cur, case_insensitive=ci)[0]:
+                    matched_anc = cur
+                    break
+            if cur.parent == cur:
+                break
+            cur = cur.parent
+        if matched_anc is None:
+            return False, "AUTH_OUTPUT_PATH_BINDING_MISMATCH", {
+                "expected_allowed_output_root_sha256": root_sha,
+                "actual_output_parent_sha256": canonical_fs_path_sha256(real_out.parent),
+                "output_path": str(output_path),
+            }
+
+    return True, None, {"output_path_sha256": out_sha}
+
+
 def validate_replay_ledger_path(
     ledger_path: Path,
     *,
@@ -825,7 +1042,7 @@ def validate_replay_ledger_path(
     if ledger_path.exists():
         try:
             obj = json.loads(ledger_path.read_text(encoding="utf-8"))
-            if not isinstance(obj, dict) or obj.get("schema") not in ("halo_replay_ledger_v1", "halo_replay_ledger_v2") or not isinstance(obj.get("consumed"), list):
+            if not isinstance(obj, dict) or obj.get("schema") not in ("halo_replay_ledger_v1", "halo_replay_ledger_v2", "halo_replay_ledger_v3") or not isinstance(obj.get("consumed"), list):
                 return False, "REPLAY_LEDGER_NON_LEDGER_FILE_OVERWRITE_FORBIDDEN", {
                     "path": str(ledger_path),
                     "detail": "Refusing to overwrite an existing file that is not a valid halo_replay_ledger JSON.",
@@ -844,22 +1061,41 @@ def validate_governed_write_target(
     isolated_test_mode: bool,
     role: str = "target",
     control_inputs: Sequence[Optional[Path]] = (),
+    expected_target_class: Optional[str] = None,
+    require_target_class: bool = True,
 ) -> Tuple[bool, Optional[str], Dict[str, Any]]:
-    """Validates a governed hardware target/output path (symlinks, hardlinks, control-input collision, sandbox)."""
+    """
+    Validates a governed hardware target/output path (`GAP-V322-M04-01`):
+      - Rejects symlinks, hardlinks, control-input collisions, and sandbox escapes.
+      - Enforces strict mutual exclusion between `CONTROLLED_TEST_SNAPSHOT_NON_FORMAL` and `FORMAL_SNAP1`.
+      - Fails closed in PRODUCTION mode whenever `expected_target_class` is missing or unknown.
+    """
     try:
         lex_abs = Path(os.path.abspath(str(target_path)))
         real_abs = Path(os.path.realpath(str(target_path)))
     except OSError as exc:
         return False, "INVALID_TARGET_PATH", {"path": str(target_path), "role": role, "error": str(exc)}
 
+    inaccessible_comp: Optional[Path] = None
     if isolated_test_mode:
+        if expected_target_class is not None and expected_target_class != TARGET_CLASS_CONTROLLED_TEST:
+            return False, "FORMAL_TARGET_CLASS_FORBIDDEN_IN_ISOLATED_TEST_MODE", {
+                "path": str(target_path), "target_class": expected_target_class, "role": role
+            }
         ok_iso, err_iso, det_iso = validate_isolated_sandbox_path(target_path)
         if not ok_iso:
             return False, err_iso, {**det_iso, "role": role}
     else:
+        if (require_target_class or expected_target_class is not None) and expected_target_class not in SUPPORTED_TARGET_CLASSES:
+            return False, "UNKNOWN_OR_MISSING_TARGET_CLASS", {
+                "path": str(target_path),
+                "expected_target_class": expected_target_class,
+                "supported_target_classes": sorted(SUPPORTED_TARGET_CLASSES),
+                "role": role,
+            }
         tmp_root = Path(tempfile.gettempdir()).resolve()
         stop_at = tmp_root if str(lex_abs).startswith(str(tmp_root)) else None
-        sym = has_symlink_component(lex_abs, stop_at=stop_at)
+        sym, inaccessible_comp = _inspect_symlink_and_access(lex_abs, stop_at=stop_at)
         if sym is not None:
             return False, "SYMLINK_WRITE_TARGET_PROHIBITED", {
                 "path": str(target_path), "symlink_component": str(sym), "role": role
@@ -867,15 +1103,72 @@ def validate_governed_write_target(
         if is_hardlinked_file(lex_abs) or is_hardlinked_file(real_abs):
             return False, "HARDLINK_WRITE_TARGET_PROHIBITED", {"path": str(target_path), "role": role}
 
-    # Ensure output PCB/SCH never collides with control manifests/patches/ledgers
+    # Ensure output PCB/SCH never collides with control manifests/patches/ledgers/QA credentials
     c_paths, c_inos = _expand_protected_inputs(control_inputs)
-    if str(lex_abs) in c_paths or str(real_abs) in c_paths:
+    ci_t = is_path_on_case_insensitive_fs(lex_abs) or is_path_on_case_insensitive_fs(real_abs)
+    if ci_t:
+        c_paths_ci = {p.lower() for p in c_paths}
+        if str(lex_abs).lower() in c_paths_ci or str(real_abs).lower() in c_paths_ci:
+            return False, "OUTPUT_COLLIDES_WITH_CONTROL_INPUT", {"path": str(target_path), "role": role}
+    elif str(lex_abs) in c_paths or str(real_abs) in c_paths:
         return False, "OUTPUT_COLLIDES_WITH_CONTROL_INPUT", {"path": str(target_path), "role": role}
     t_ino = _file_identity(lex_abs)
     if t_ino is not None and t_ino in c_inos:
         return False, "OUTPUT_COLLIDES_WITH_CONTROL_INPUT", {"path": str(target_path), "role": role, "inode_collision": True}
 
-    return True, None, {"resolved": str(real_abs), "role": role}
+    domain = classify_governed_path_domain(target_path)
+    if domain in ("CONTROL_PLANE_FORBIDDEN", "CONFLICTING_TEMP_WORKTREE_FORBIDDEN"):
+        return False, "TARGET_CLASS_PATH_MUTUAL_EXCLUSION_VIOLATION", {
+            "path": str(target_path), "resolved": str(real_abs), "path_domain": domain, "role": role
+        }
+
+    if require_target_class or expected_target_class is not None:
+        if expected_target_class not in SUPPORTED_TARGET_CLASSES:
+            return False, "UNKNOWN_OR_MISSING_TARGET_CLASS", {
+                "path": str(target_path),
+                "expected_target_class": expected_target_class,
+                "supported_target_classes": sorted(SUPPORTED_TARGET_CLASSES),
+                "role": role,
+            }
+        if expected_target_class == TARGET_CLASS_CONTROLLED_TEST and domain != "NON_FORMAL_TEST_DOMAIN":
+            return False, "TARGET_CLASS_PATH_MUTUAL_EXCLUSION_VIOLATION", {
+                "path": str(target_path),
+                "resolved": str(real_abs),
+                "target_class": expected_target_class,
+                "actual_path_domain": domain,
+                "required_path_domain": "NON_FORMAL_TEST_DOMAIN",
+                "role": role,
+            }
+        if expected_target_class == TARGET_CLASS_FORMAL_SNAP1:
+            if domain != "FORMAL_RELEASE_DOMAIN":
+                return False, "TARGET_CLASS_PATH_MUTUAL_EXCLUSION_VIOLATION", {
+                    "path": str(target_path),
+                    "resolved": str(real_abs),
+                    "target_class": expected_target_class,
+                    "actual_path_domain": domain,
+                    "required_path_domain": "FORMAL_RELEASE_DOMAIN",
+                    "role": role,
+                }
+            key_r, _ = canonical_fs_path_key(real_abs)
+            if role in ("output", "governed_output") and (key_r == "/srv/zyd-halo/ro" or key_r.startswith("/srv/zyd-halo/ro/")):
+                return False, "FORMAL_OUTPUT_ON_READONLY_BASELINE_FORBIDDEN", {
+                    "path": str(target_path), "resolved": str(real_abs), "role": role
+                }
+
+    if inaccessible_comp is not None:
+        return False, "TARGET_PATH_PERMISSION_DENIED", {
+            "path": str(target_path),
+            "inaccessible_component": str(inaccessible_comp),
+            "path_domain": domain,
+            "role": role,
+        }
+
+    return True, None, {
+        "resolved": str(real_abs),
+        "role": role,
+        "path_domain": domain,
+        "target_class": expected_target_class,
+    }
 
 
 def _detect_linux_mount_fstype(path: Path) -> Optional[str]:
@@ -1045,7 +1338,8 @@ def load_pinned_trust_root(
         kid = str(ent.get("key_id") or "").strip()
         role = str(ent.get("signer_role") or "").strip()
         prod_ok = bool(ent.get("production_allowed", False))
-        if not kid or role not in ALLOWED_SIGNER_ROLES:
+        allowed_root_roles = ALLOWED_SIGNER_ROLES if not isolated_test_mode else (ALLOWED_SIGNER_ROLES | REQUIRED_QA_SIGNER_ROLES)
+        if not kid or role not in allowed_root_roles:
             return None, "TRUST_ROOT_INVALID_KEY_METADATA", EXIT_FAIL, {"key_id": kid, "signer_role": role}
         if not isolated_test_mode:
             if not prod_ok or kid.upper().startswith("TEST"):
@@ -1195,6 +1489,414 @@ def verify_signed_target_manifest_envelope(
     return True, None, obj, sig_meta
 
 
+def validate_approval_namespace_and_id(
+    approval_id: Any,
+    approval_namespace: Any,
+    target_class: Any,
+) -> Tuple[bool, Optional[str], Dict[str, Any]]:
+    """
+    Enforces strict cryptographic coupling (`GAP-V322-M04-02`):
+      - `CONTROLLED_TEST_SNAPSHOT_NON_FORMAL` <-> `approval_namespace == "TEST-CAP"` <-> `^(?:MASTER-)?TEST-CAP-...`
+      - `FORMAL_SNAP1` <-> `approval_namespace == "SNAP1-FORMAL"` <-> `^(?:MASTER-)?SNAP1-FORMAL-...`
+      - Rejects generic `MASTER-*` prefixes, forbidden approval tokens, and cross-namespace reuse.
+    """
+    if target_class not in SUPPORTED_TARGET_CLASSES:
+        return False, "UNKNOWN_OR_MISSING_TARGET_CLASS", {"target_class": target_class}
+    ns = str(approval_namespace or "").strip()
+    if ns not in SUPPORTED_APPROVAL_NAMESPACES:
+        return False, "MISSING_OR_INVALID_APPROVAL_NAMESPACE", {"approval_namespace": approval_namespace}
+    expected_ns = TARGET_CLASS_TO_NAMESPACE[target_class]
+    if ns != expected_ns:
+        return False, "APPROVAL_NAMESPACE_TARGET_CLASS_MISMATCH", {
+            "target_class": target_class, "expected_namespace": expected_ns, "actual_namespace": ns
+        }
+    aid = str(approval_id or "").strip()
+    if not aid or any(tok in aid.upper() for tok in FORBIDDEN_APPROVAL_TOKENS):
+        return False, "INVALID_AUTH_APPROVAL_ID", {"approval_id": aid}
+    if not APPROVAL_ID_RE.fullmatch(aid):
+        return False, "INVALID_AUTH_APPROVAL_ID", {
+            "approval_id": aid,
+            "detail": "Generic un-namespaced prefixes are forbidden; approval_id must match TEST-CAP-* or SNAP1-FORMAL-*.",
+        }
+    if ns == NAMESPACE_TEST_CAP and not TEST_CAP_APPROVAL_ID_RE.fullmatch(aid):
+        return False, "APPROVAL_NAMESPACE_ID_PREFIX_MISMATCH", {"approval_id": aid, "approval_namespace": ns}
+    if ns == NAMESPACE_SNAP1_FORMAL and not SNAP1_FORMAL_APPROVAL_ID_RE.fullmatch(aid):
+        return False, "APPROVAL_NAMESPACE_ID_PREFIX_MISMATCH", {"approval_id": aid, "approval_namespace": ns}
+    return True, None, {"approval_id": aid, "approval_namespace": ns, "target_class": target_class}
+
+
+def validate_auth_grant_schema_strict(auth: Any, *, allow_template_status: bool = False) -> Tuple[bool, Optional[str], Dict[str, Any]]:
+    """Strict structural & namespace validator for `halo_master_authorization_v2` (v2.1.0)."""
+    if not isinstance(auth, dict):
+        return False, "INVALID_AUTH_MANIFEST_JSON", {}
+    if auth.get("schema") not in SUPPORTED_AUTH_GRANT_SCHEMAS or auth.get("schema_version") not in SUPPORTED_AUTH_GRANT_VERSIONS:
+        return False, "AUTH_MANIFEST_VERSION_MISMATCH", {
+            "schema": auth.get("schema"),
+            "schema_version": auth.get("schema_version"),
+            "required_schema_versions": sorted(SUPPORTED_AUTH_GRANT_VERSIONS),
+        }
+    if str(auth.get("project_id") or "") != "ZYD_HALO":
+        return False, "AUTH_PROJECT_IDENTITY_MISMATCH", {"actual": auth.get("project_id")}
+    tclass = auth.get("target_class")
+    ns = auth.get("approval_namespace")
+    aid = auth.get("approval_id")
+    ok_ns, err_ns, det_ns = validate_approval_namespace_and_id(aid, ns, tclass)
+    if not ok_ns:
+        return False, err_ns, det_ns
+    nonce = str(auth.get("nonce") or "").strip()
+    if not NONCE_RE.fullmatch(nonce):
+        return False, "MISSING_OR_INVALID_AUTH_NONCE", {"nonce": nonce}
+    approved_by = str(auth.get("approved_by") or "")
+    issuer_win = str(auth.get("issuer_window") or "")
+    status = str(auth.get("status") or "")
+    valid_statuses = {"APPROVED", "EXAMPLE_TEMPLATE_NOT_ACTIVE_APPROVAL"} if allow_template_status else {"APPROVED"}
+    if approved_by not in ALLOWED_SIGNER_ROLES or issuer_win not in ALLOWED_SIGNER_ROLES or status not in valid_statuses:
+        return False, "UNTRUSTED_OR_UNAPPROVED_AUTH_MANIFEST", {"approved_by": approved_by, "issuer_window": issuer_win, "status": status}
+    if parse_iso_utc(auth.get("issued_utc")) is None or parse_iso_utc(auth.get("expires_utc")) is None:
+        return False, "MISSING_OR_INVALID_AUTH_EXPIRY", {}
+    tbind = auth.get("target_binding")
+    if not isinstance(tbind, dict):
+        return False, "AUTH_MISSING_TARGET_BINDING", {}
+    if tbind.get("target_class") != tclass:
+        return False, "AUTH_TARGET_BINDING_CLASS_MISMATCH", {"top_target_class": tclass, "binding_target_class": tbind.get("target_class")}
+    for req_sha in ("pcb_sha256", "sch_sha256", "pro_sha256", "dru_sha256", "netlist_sha256", "target_manifest_sha256", "canonical_target_pcb_path_sha256"):
+        if not is_valid_sha256(tbind.get(req_sha)):
+            return False, "AUTH_INVALID_TARGET_BINDING_SHA256", {"field": req_sha, "actual": tbind.get(req_sha)}
+    ok_ob, err_ob, det_ob = verify_output_path_against_binding(None, tbind)
+    if not ok_ob:
+        return False, err_ob, det_ob
+    allowed_ops = auth.get("allowed_operations")
+    if not isinstance(allowed_ops, list) or not allowed_ops or not set(allowed_ops).issubset(SUPPORTED_MUTATION_OPERATIONS):
+        return False, "AUTH_INVALID_ALLOWED_OPERATIONS", {"allowed_operations": allowed_ops}
+    return True, None, {"target_class": tclass, "approval_namespace": ns}
+
+
+def validate_trusted_baseline_schema_strict(tbase: Any, *, allow_template_status: bool = False) -> Tuple[bool, Optional[str], Dict[str, Any]]:
+    """Strict structural & namespace validator for `halo_master_trusted_baseline_v2` (v2.1.0)."""
+    if not isinstance(tbase, dict):
+        return False, "INVALID_TRUSTED_BASELINE_JSON", {}
+    if tbase.get("schema") not in SUPPORTED_TRUSTED_BASELINE_V2_SCHEMAS or tbase.get("schema_version") not in SUPPORTED_TRUSTED_BASELINE_V2_VERSIONS:
+        return False, "UNSUPPORTED_TRUSTED_BASELINE_SCHEMA", {
+            "schema": tbase.get("schema"),
+            "schema_version": tbase.get("schema_version"),
+            "required_schema_versions": sorted(SUPPORTED_TRUSTED_BASELINE_V2_VERSIONS),
+        }
+    if str(tbase.get("owner_window") or "") not in ALLOWED_SIGNER_ROLES:
+        return False, "UNTRUSTED_BASELINE_ISSUER", {"actual": tbase.get("owner_window")}
+    entries = tbase.get("approved_authorizations")
+    if not isinstance(entries, list) or not entries:
+        return False, "TRUSTED_BASELINE_NO_APPROVED_AUTH", {}
+    valid_statuses = {"APPROVED", "EXAMPLE_TEMPLATE_NOT_ACTIVE_APPROVAL"} if allow_template_status else {"APPROVED"}
+    for ent in entries:
+        if not isinstance(ent, dict):
+            return False, "TRUSTED_BASELINE_MALFORMED_ENTRY", {}
+        ok_ns, err_ns, det_ns = validate_approval_namespace_and_id(
+            ent.get("approval_id"), ent.get("approval_namespace"), ent.get("target_class")
+        )
+        if not ok_ns:
+            return False, err_ns, det_ns
+        if str(ent.get("approved_by") or "") not in ALLOWED_SIGNER_ROLES or str(ent.get("status") or "") not in valid_statuses:
+            return False, "TRUSTED_BASELINE_ENTRY_UNAPPROVED", {"status": ent.get("status")}
+        for sf in ("target_pcb_sha256", "target_manifest_sha256", "auth_manifest_sha256"):
+            if not is_valid_sha256(ent.get(sf)):
+                return False, "TRUSTED_BASELINE_INVALID_SHA256", {"field": sf, "actual": ent.get(sf)}
+    return True, None, {"entries": len(entries)}
+
+
+def validate_qa_platform_admission_schema_strict(
+    obj: Any,
+    *,
+    expected_engine_version: str = ENGINE_VERSION,
+    expected_trust_root_sha256: Optional[str] = None,
+    now_utc: Optional[datetime] = None,
+    allow_template_status: bool = False,
+) -> Tuple[bool, Optional[str], Dict[str, Any]]:
+    """Strict schema & invariant validator for Stage 4 `QA_PLATFORM_CAPABILITY_ADMISSION.json` (`GAP-V322-M04-03`)."""
+    if not isinstance(obj, dict):
+        return False, "INVALID_PLATFORM_ADMISSION_JSON", {}
+    if obj.get("schema") not in SUPPORTED_QA_PLATFORM_ADMISSION_SCHEMAS or obj.get("schema_version") not in SUPPORTED_QA_PLATFORM_ADMISSION_VERSIONS:
+        return False, "UNSUPPORTED_PLATFORM_ADMISSION_SCHEMA", {"schema": obj.get("schema"), "schema_version": obj.get("schema_version")}
+    if obj.get("credential_type") != "QA_PLATFORM_CAPABILITY_ADMISSION":
+        return False, "CREDENTIAL_TYPE_MISMATCH", {"expected": "QA_PLATFORM_CAPABILITY_ADMISSION", "actual": obj.get("credential_type")}
+    if obj.get("admission_stage") != "STAGE_4_PLATFORM_CAPABILITY":
+        return False, "INVALID_PLATFORM_ADMISSION_STAGE", {"actual": obj.get("admission_stage")}
+    if obj.get("issuer_role") != "01_QA":
+        return False, "UNTRUSTED_PLATFORM_ADMISSION_ISSUER", {"actual": obj.get("issuer_role")}
+    # Platform capability admission MUST NEVER authorize formal PCB routing!
+    if obj.get("formal_routing_authorized") is not False:
+        return False, "PLATFORM_ADMISSION_MUST_NOT_AUTHORIZE_FORMAL_ROUTING", {
+            "formal_routing_authorized": obj.get("formal_routing_authorized")
+        }
+    valid_st = {"ADMITTED", "EXAMPLE_TEMPLATE_NOT_ACTIVE_CREDENTIAL"} if allow_template_status else {"ADMITTED"}
+    if str(obj.get("status") or "") not in valid_st:
+        return False, "PLATFORM_ADMISSION_NOT_ACTIVE", {"status": obj.get("status")}
+    if str(obj.get("admitted_engine_version") or "") != expected_engine_version:
+        return False, "PLATFORM_ADMISSION_ENGINE_VERSION_MISMATCH", {
+            "expected": expected_engine_version, "actual": obj.get("admitted_engine_version")
+        }
+    tr_sha = obj.get("pinned_trust_root_sha256")
+    if not is_valid_sha256(tr_sha):
+        return False, "PLATFORM_ADMISSION_INVALID_TRUST_ROOT_SHA", {"pinned_trust_root_sha256": tr_sha}
+    if expected_trust_root_sha256 is not None and tr_sha.lower() != expected_trust_root_sha256.lower():
+        return False, "PLATFORM_ADMISSION_TRUST_ROOT_MISMATCH", {
+            "expected": expected_trust_root_sha256, "actual": tr_sha
+        }
+    iss = parse_iso_utc(obj.get("issued_utc"))
+    exp = parse_iso_utc(obj.get("expires_utc"))
+    if iss is None or exp is None:
+        return False, "PLATFORM_ADMISSION_INVALID_EXPIRY", {}
+    if not allow_template_status:
+        now = now_utc or datetime.now(timezone.utc)
+        if now < iss:
+            return False, "PLATFORM_ADMISSION_NOT_YET_VALID", {}
+        if exp <= now:
+            return False, "PLATFORM_ADMISSION_EXPIRED", {}
+    return True, None, {"credential_id": obj.get("credential_id")}
+
+
+def validate_qa_formal_clearance_schema_strict(
+    obj: Any,
+    *,
+    expected_engine_version: str = ENGINE_VERSION,
+    expected_platform_admission_sha256: Optional[str] = None,
+    expected_snapshot_version: Optional[str] = None,
+    expected_target_pcb_path_sha256: Optional[str] = None,
+    live_target_hashes: Optional[Dict[str, Any]] = None,
+    expected_target_manifest_sha256: Optional[str] = None,
+    requested_cleanup_uuids: Optional[Set[str]] = None,
+    now_utc: Optional[datetime] = None,
+    allow_template_status: bool = False,
+) -> Tuple[bool, Optional[str], Dict[str, Any]]:
+    """Strict schema & live hash validator for Stage 6 `QA_FORMAL_TARGET_CLEARANCE.json` (`GAP-V322-M04-03`)."""
+    if not isinstance(obj, dict):
+        return False, "INVALID_FORMAL_CLEARANCE_JSON", {}
+    if obj.get("schema") not in SUPPORTED_QA_FORMAL_CLEARANCE_SCHEMAS or obj.get("schema_version") not in SUPPORTED_QA_FORMAL_CLEARANCE_VERSIONS:
+        return False, "UNSUPPORTED_FORMAL_CLEARANCE_SCHEMA", {"schema": obj.get("schema"), "schema_version": obj.get("schema_version")}
+    if obj.get("credential_type") != "QA_FORMAL_TARGET_CLEARANCE":
+        return False, "CREDENTIAL_TYPE_MISMATCH", {"expected": "QA_FORMAL_TARGET_CLEARANCE", "actual": obj.get("credential_type")}
+    if obj.get("admission_stage") != "STAGE_6_FORMAL_TARGET_CLEARANCE":
+        return False, "INVALID_FORMAL_CLEARANCE_STAGE", {"actual": obj.get("admission_stage")}
+    if obj.get("target_class") != TARGET_CLASS_FORMAL_SNAP1:
+        return False, "FORMAL_CLEARANCE_TARGET_CLASS_MISMATCH", {"actual": obj.get("target_class")}
+    if obj.get("issuer_role") != "01_QA":
+        return False, "UNTRUSTED_FORMAL_CLEARANCE_ISSUER", {"actual": obj.get("issuer_role")}
+    if obj.get("formal_routing_authorized") is not True:
+        return False, "FORMAL_CLEARANCE_ROUTING_NOT_AUTHORIZED", {"formal_routing_authorized": obj.get("formal_routing_authorized")}
+    valid_st = {"CLEARED", "EXAMPLE_TEMPLATE_NOT_ACTIVE_CREDENTIAL"} if allow_template_status else {"CLEARED"}
+    if str(obj.get("status") or "") not in valid_st:
+        return False, "FORMAL_CLEARANCE_NOT_ACTIVE", {"status": obj.get("status")}
+    if str(obj.get("admitted_engine_version") or "") != expected_engine_version:
+        return False, "FORMAL_CLEARANCE_ENGINE_VERSION_MISMATCH", {
+            "expected": expected_engine_version, "actual": obj.get("admitted_engine_version")
+        }
+    pa_sha = obj.get("platform_admission_sha256")
+    if not is_valid_sha256(pa_sha):
+        return False, "FORMAL_CLEARANCE_INVALID_PLATFORM_ADMISSION_SHA", {"platform_admission_sha256": pa_sha}
+    if expected_platform_admission_sha256 is not None and pa_sha.lower() != expected_platform_admission_sha256.lower():
+        return False, "FORMAL_CLEARANCE_PLATFORM_ADMISSION_SHA_MISMATCH", {
+            "expected": expected_platform_admission_sha256, "actual": pa_sha
+        }
+    snap_v = str(obj.get("snapshot_version") or "").strip()
+    if not snap_v:
+        return False, "FORMAL_CLEARANCE_MISSING_SNAPSHOT_VERSION", {}
+    if expected_snapshot_version is not None and snap_v != expected_snapshot_version:
+        return False, "FORMAL_CLEARANCE_SNAPSHOT_VERSION_MISMATCH", {"expected": expected_snapshot_version, "actual": snap_v}
+    c_p_sha = obj.get("canonical_target_pcb_path_sha256")
+    if not is_valid_sha256(c_p_sha):
+        return False, "FORMAL_CLEARANCE_INVALID_TARGET_PATH_SHA", {"canonical_target_pcb_path_sha256": c_p_sha}
+    if expected_target_pcb_path_sha256 is not None and c_p_sha.lower() != expected_target_pcb_path_sha256.lower():
+        return False, "FORMAL_CLEARANCE_TARGET_PATH_MISMATCH", {"expected": expected_target_pcb_path_sha256, "actual": c_p_sha}
+    th = obj.get("target_hashes")
+    if not isinstance(th, dict):
+        return False, "FORMAL_CLEARANCE_MISSING_TARGET_HASHES", {}
+    for req_k in ("pcb_sha256", "sch_sha256", "pro_sha256", "dru_sha256", "netlist_sha256", "target_manifest_sha256"):
+        if not is_valid_sha256(th.get(req_k)):
+            return False, "FORMAL_CLEARANCE_INVALID_TARGET_HASH", {"field": req_k, "actual": th.get(req_k)}
+    if live_target_hashes is not None:
+        for fk, fv in live_target_hashes.items():
+            if fv is None:
+                continue
+            if not is_valid_sha256(th.get(fk)) or str(th[fk]).lower() != str(fv).lower():
+                return False, "FORMAL_CLEARANCE_TARGET_HASH_MISMATCH", {"field": fk, "expected": th.get(fk), "actual": fv}
+    if expected_target_manifest_sha256 is not None:
+        if str(th["target_manifest_sha256"]).lower() != expected_target_manifest_sha256.lower():
+            return False, "FORMAL_CLEARANCE_TARGET_MANIFEST_SHA_MISMATCH", {
+                "expected": expected_target_manifest_sha256, "actual": th.get("target_manifest_sha256")
+            }
+    if requested_cleanup_uuids:
+        cleared_uuids = {str(u) for u in (obj.get("approved_cleanup_uuids") or []) if isinstance(u, str)}
+        missing_u = sorted(requested_cleanup_uuids - cleared_uuids)
+        if missing_u:
+            return False, "FORMAL_CLEARANCE_CLEANUP_UUID_NOT_CLEARED", {"missing_uuids": missing_u}
+    iss = parse_iso_utc(obj.get("issued_utc"))
+    exp = parse_iso_utc(obj.get("expires_utc"))
+    if iss is None or exp is None:
+        return False, "FORMAL_CLEARANCE_INVALID_EXPIRY", {}
+    if not allow_template_status:
+        now = now_utc or datetime.now(timezone.utc)
+        if now < iss:
+            return False, "FORMAL_CLEARANCE_NOT_YET_VALID", {}
+        if exp <= now:
+            return False, "FORMAL_CLEARANCE_EXPIRED", {}
+    return True, None, {"credential_id": obj.get("credential_id")}
+
+
+def verify_qa_admission_credentials(
+    target_class: str,
+    trust_root: TrustRootContext,
+    platform_admission_path: Optional[Path],
+    formal_target_clearance_path: Optional[Path],
+    *,
+    live_target_hashes: Dict[str, Any],
+    canonical_target_pcb_path_sha: str,
+    target_manifest_sha256: Optional[str],
+    snapshot_version: str,
+    requested_cleanup_uuids: Optional[Set[str]] = None,
+    other_control_paths: Sequence[Optional[Path]] = (),
+    now_utc: Optional[datetime] = None,
+    allow_isolated_formal_verifier_test: bool = False,
+) -> Tuple[bool, Optional[str], int, Dict[str, Any]]:
+    """
+    Independently verifies Stage 4 `QA_PLATFORM_CAPABILITY_ADMISSION` and Stage 6 `QA_FORMAL_TARGET_CLEARANCE`
+    without creating circular admission dependencies (`GAP-V322-M04-03`):
+      - `CONTROLLED_TEST_SNAPSHOT_NON_FORMAL`: never requires Stage 4 or Stage 6 credentials; rejects Stage 6 clearance.
+      - `FORMAL_SNAP1`: mandatorily requires BOTH verified Stage 4 and Stage 6 credentials signed by `01_QA`.
+      - In `PRODUCTION` mode, if `trust_root` has no approved `01_QA` key (pending Central/Owner ruling), fails closed `EXIT_BLOCKED (3)`.
+    """
+    other_resolved = {p.resolve() for p in other_control_paths if p is not None and p.exists()}
+    if platform_admission_path is not None and formal_target_clearance_path is not None:
+        if platform_admission_path.exists() and formal_target_clearance_path.exists():
+            if platform_admission_path.resolve() == formal_target_clearance_path.resolve():
+                return False, "SELF_REFERENTIAL_QA_ADMISSION_CREDENTIAL", EXIT_FAIL, {}
+    for p_chk in (platform_admission_path, formal_target_clearance_path):
+        if p_chk is not None and p_chk.exists() and p_chk.resolve() in other_resolved:
+            return False, "SELF_REFERENTIAL_QA_ADMISSION_CREDENTIAL", EXIT_FAIL, {"path": str(p_chk)}
+
+    now = now_utc or datetime.now(timezone.utc)
+
+    if target_class == TARGET_CLASS_CONTROLLED_TEST:
+        if formal_target_clearance_path is not None:
+            return False, "FORMAL_CLEARANCE_FORBIDDEN_ON_TEST_TARGET", EXIT_FAIL, {
+                "target_class": target_class,
+                "detail": "Stage 6 QA_FORMAL_TARGET_CLEARANCE cannot be attached to a non-formal test snapshot.",
+            }
+        if platform_admission_path is None:
+            stage = "STAGE_3_CONTROLLED_TEST_SNAPSHOT" if trust_root.is_production else "STAGE_1_ISOLATED_TEST"
+            return True, None, EXIT_PASS, {
+                "admission_stage": stage,
+                "platform_capability_admission_sha256": None,
+                "formal_target_clearance_sha256": None,
+            }
+        # Optional post-Stage-4 controlled test with explicit platform admission
+        if not platform_admission_path.exists():
+            return False, "PLATFORM_ADMISSION_NOT_FOUND", EXIT_FAIL, {"path": str(platform_admission_path)}
+        if trust_root.is_production and not any(k.signer_role in REQUIRED_QA_SIGNER_ROLES for k in trust_root.keys.values()):
+            return False, "PRODUCTION_QA_TRUST_CHAIN_UNAPPROVED_BLOCKED", EXIT_BLOCKED, {
+                "detail": "Production 01_QA signing trust chain has not yet been approved by Central/Owner; cannot self-create production QA signing authority."
+            }
+        try:
+            pa_raw = platform_admission_path.read_bytes()
+            pa_sha = sha256_bytes(pa_raw)
+            pa_obj = json.loads(pa_raw.decode("utf-8"))
+        except Exception as exc:
+            return False, "INVALID_PLATFORM_ADMISSION_JSON", EXIT_FAIL, {"error": str(exc)}
+        ok_sig, err_sig, sig_meta = verify_signed_envelope(
+            pa_obj, DOMAIN_PLATFORM_CAPABILITY_ADMISSION, trust_root, "QA_PLATFORM_ADMISSION",
+            allowed_roles=REQUIRED_QA_SIGNER_ROLES, now_utc=now,
+        )
+        if not ok_sig:
+            return False, err_sig, EXIT_FAIL, sig_meta
+        ok_pa, err_pa, det_pa = validate_qa_platform_admission_schema_strict(
+            pa_obj, expected_engine_version=ENGINE_VERSION,
+            expected_trust_root_sha256=trust_root.trust_root_sha256, now_utc=now,
+        )
+        if not ok_pa:
+            return False, err_pa, EXIT_FAIL, det_pa
+        return True, None, EXIT_PASS, {
+            "admission_stage": "STAGE_4_POST_PLATFORM_CAPABILITY_TEST",
+            "platform_capability_admission_sha256": pa_sha,
+            "formal_target_clearance_sha256": None,
+        }
+
+    if target_class != TARGET_CLASS_FORMAL_SNAP1:
+        return False, "UNKNOWN_OR_MISSING_TARGET_CLASS", EXIT_FAIL, {"target_class": target_class}
+
+    if not trust_root.is_production and not allow_isolated_formal_verifier_test:
+        return False, "FORMAL_TARGET_CLASS_FORBIDDEN_IN_ISOLATED_TEST_MODE", EXIT_FAIL, {}
+
+    if platform_admission_path is None:
+        return False, "MISSING_PLATFORM_CAPABILITY_ADMISSION", EXIT_FAIL, {
+            "detail": "FORMAL_SNAP1 write requires verified Stage 4 QA_PLATFORM_CAPABILITY_ADMISSION."
+        }
+    if not platform_admission_path.exists():
+        return False, "PLATFORM_ADMISSION_NOT_FOUND", EXIT_FAIL, {"path": str(platform_admission_path)}
+    if formal_target_clearance_path is None:
+        return False, "MISSING_FORMAL_TARGET_CLEARANCE", EXIT_FAIL, {
+            "detail": "Stage 4 QA_PLATFORM_CAPABILITY_ADMISSION NEVER authorizes formal routing; Stage 6 QA_FORMAL_TARGET_CLEARANCE is mandatory."
+        }
+    if not formal_target_clearance_path.exists():
+        return False, "FORMAL_TARGET_CLEARANCE_NOT_FOUND", EXIT_FAIL, {"path": str(formal_target_clearance_path)}
+
+    if trust_root.is_production and not any(k.signer_role in REQUIRED_QA_SIGNER_ROLES for k in trust_root.keys.values()):
+        return False, "PRODUCTION_QA_TRUST_CHAIN_UNAPPROVED_BLOCKED", EXIT_BLOCKED, {
+            "detail": "Production 01_QA signing key/trust-root extension requires Central/Owner approval; v3.2.3 fails closed without creating unauthorized production signing power."
+        }
+
+    try:
+        pa_raw = platform_admission_path.read_bytes()
+        pa_sha = sha256_bytes(pa_raw)
+        pa_obj = json.loads(pa_raw.decode("utf-8"))
+    except Exception as exc:
+        return False, "INVALID_PLATFORM_ADMISSION_JSON", EXIT_FAIL, {"error": str(exc)}
+    try:
+        fc_raw = formal_target_clearance_path.read_bytes()
+        fc_sha = sha256_bytes(fc_raw)
+        fc_obj = json.loads(fc_raw.decode("utf-8"))
+    except Exception as exc:
+        return False, "INVALID_FORMAL_CLEARANCE_JSON", EXIT_FAIL, {"error": str(exc)}
+
+    ok_pa_sig, err_pa_sig, pa_sig_meta = verify_signed_envelope(
+        pa_obj, DOMAIN_PLATFORM_CAPABILITY_ADMISSION, trust_root, "QA_PLATFORM_ADMISSION",
+        allowed_roles=REQUIRED_QA_SIGNER_ROLES, now_utc=now,
+    )
+    if not ok_pa_sig:
+        return False, err_pa_sig, EXIT_FAIL, pa_sig_meta
+    ok_pa, err_pa, det_pa = validate_qa_platform_admission_schema_strict(
+        pa_obj, expected_engine_version=ENGINE_VERSION,
+        expected_trust_root_sha256=trust_root.trust_root_sha256, now_utc=now,
+    )
+    if not ok_pa:
+        return False, err_pa, EXIT_FAIL, det_pa
+
+    ok_fc_sig, err_fc_sig, fc_sig_meta = verify_signed_envelope(
+        fc_obj, DOMAIN_FORMAL_TARGET_CLEARANCE, trust_root, "QA_FORMAL_CLEARANCE",
+        allowed_roles=REQUIRED_QA_SIGNER_ROLES, now_utc=now,
+    )
+    if not ok_fc_sig:
+        return False, err_fc_sig, EXIT_FAIL, fc_sig_meta
+    ok_fc, err_fc, det_fc = validate_qa_formal_clearance_schema_strict(
+        fc_obj,
+        expected_engine_version=ENGINE_VERSION,
+        expected_platform_admission_sha256=pa_sha,
+        expected_snapshot_version=snapshot_version,
+        expected_target_pcb_path_sha256=canonical_target_pcb_path_sha,
+        live_target_hashes=live_target_hashes,
+        expected_target_manifest_sha256=target_manifest_sha256,
+        requested_cleanup_uuids=requested_cleanup_uuids,
+        now_utc=now,
+    )
+    if not ok_fc:
+        return False, err_fc, EXIT_FAIL, det_fc
+
+    return True, None, EXIT_PASS, {
+        "admission_stage": "STAGE_7_FORMAL_SNAP1_MUTATION",
+        "platform_capability_admission_sha256": pa_sha,
+        "formal_target_clearance_sha256": fc_sha,
+        "qa_platform_signature_meta": pa_sig_meta,
+        "qa_formal_clearance_signature_meta": fc_sig_meta,
+    }
+
+
 def verify_signed_authorization_bundle(
     auth_manifest_path: Optional[Path],
     trusted_baseline_path: Optional[Path],
@@ -1206,21 +1908,26 @@ def verify_signed_authorization_bundle(
     patch_path: Optional[Path] = None,
     replay_ledger_path: Optional[Path] = None,
     now_utc: Optional[datetime] = None,
+    target_pcb_path: Optional[Path] = None,
+    output_paths: Sequence[Optional[Path]] = (),
+    platform_admission_path: Optional[Path] = None,
+    formal_target_clearance_path: Optional[Path] = None,
+    requested_cleanup_uuids: Optional[Set[str]] = None,
 ) -> Tuple[bool, Optional[str], Dict[str, Any]]:
     """
-    Unified v3.2.0 cryptographic authorization verifier used by ALL governed mutation entrypoints
+    Unified v3.2.3 cryptographic authorization verifier used by ALL governed mutation entrypoints
     (`apply`, `place`, `edit-sch`, `route-region`, `halo_v3_sipi_router`).
 
     Verifies:
-      1. Distinct non-self-referential files (`--auth-manifest`, `--trusted-baseline`, `--target-manifest`, `--patch`).
-      2. Ed25519 signature of `--trusted-baseline` against pinned `trust_root`.
-      3. Ed25519 signature of `--auth-manifest` against pinned `trust_root`.
-      4. Strict schema/version, `project_id == "ZYD_HALO"`, `approval_id`, `nonce`, `issued_utc <= now < expires_utc`.
-      5. Cryptographic binding of `auth_manifest_sha256` & `target_manifest_sha256` inside `--trusted-baseline`.
-      6. Snapshot version & optional git commit binding.
-      7. Full target engineering hash bindings (PCB, SCH, PRO, DRU, netlist, fp-lib-table, footprints_tree, target_manifest).
-      8. Required operation subset check (`required_operations <= allowed_operations`).
-      9. Anti-replay ledger check (`(approval_id, nonce)` and `auth_manifest_sha256` never previously consumed).
+      1. Distinct non-self-referential files (`--auth-manifest`, `--trusted-baseline`, `--target-manifest`, `--patch`, QA credentials).
+      2. Ed25519 signature of `--trusted-baseline` & `--auth-manifest` against pinned `trust_root` (`00_MASTER`/`CENTRAL_SECURITY_ADMIN`).
+      3. Strict v2.1.0 schema/version (legacy v1 / v2.0.0 fail closed), `project_id == "ZYD_HALO"`, validity window.
+      4. Cryptographically signed `target_class` (`CONTROLLED_TEST_SNAPSHOT_NON_FORMAL` vs `FORMAL_SNAP1`) exact match across
+         `target_manifest`, `auth_manifest`, and `trusted_baseline`, plus canonical target/output path hash & domain bindings.
+      5. Mandatory `approval_namespace` (`TEST-CAP` vs `SNAP1-FORMAL`) <-> `target_class` <-> `approval_id` prefix coupling.
+      6. Independent Stage 4 (`QA_PLATFORM_CAPABILITY_ADMISSION`) & Stage 6 (`QA_FORMAL_TARGET_CLEARANCE`) verification for
+         `FORMAL_SNAP1` with zero circular dependency for `CONTROLLED_TEST_SNAPSHOT_NON_FORMAL`.
+      7. Continuous `ReplayLedger` check (global single-use `nonce`, `approval_id`, and `auth_manifest_sha256` across all classes).
     """
     if auth_manifest_path is None:
         return False, "MISSING_EXTERNAL_AUTH_MANIFEST", {"detail": "All formal mutations require Ed25519-signed --auth-manifest."}
@@ -1274,7 +1981,7 @@ def verify_signed_authorization_bundle(
     if not ok_au_sig:
         return False, err_au_sig, au_sig_meta
 
-    # 3. Validate trusted baseline schema & owner
+    # 3. Validate trusted baseline schema & owner (v2.1.0 mandatory; legacy v2.0.0 fails closed)
     if tbase.get("schema") not in SUPPORTED_TRUSTED_BASELINE_V2_SCHEMAS or tbase.get("schema_version") not in SUPPORTED_TRUSTED_BASELINE_V2_VERSIONS:
         return False, "UNSUPPORTED_TRUSTED_BASELINE_SCHEMA", {"schema": tbase.get("schema"), "schema_version": tbase.get("schema_version")}
     if str(tbase.get("owner_window") or "") not in ALLOWED_SIGNER_ROLES:
@@ -1283,7 +1990,7 @@ def verify_signed_authorization_bundle(
     if not isinstance(tb_entries, list) or not tb_entries:
         return False, "TRUSTED_BASELINE_NO_APPROVED_AUTH", {}
 
-    # 4. Validate auth grant schema, project identity, approval_id, nonce, status, and validity window
+    # 4. Validate auth grant schema (v2.1.0 mandatory; legacy v2.0.0 fails closed), identity, target_class & namespace
     if auth.get("schema") not in SUPPORTED_AUTH_GRANT_SCHEMAS or auth.get("schema_version") not in SUPPORTED_AUTH_GRANT_VERSIONS:
         return False, "AUTH_MANIFEST_VERSION_MISMATCH", {"schema": auth.get("schema"), "schema_version": auth.get("schema_version")}
     if str(auth.get("project_id") or "") != "ZYD_HALO":
@@ -1292,13 +1999,33 @@ def verify_signed_authorization_bundle(
     approved_by = str(auth.get("approved_by") or "")
     issuer_win = str(auth.get("issuer_window") or "")
     status = str(auth.get("status") or "")
-    approval_id = str(auth.get("approval_id") or "")
+    approval_id = str(auth.get("approval_id") or "").strip()
+    approval_namespace = str(auth.get("approval_namespace") or "").strip()
+    auth_target_class = auth.get("target_class")
     nonce = str(auth.get("nonce") or "").strip()
 
     if approved_by not in ALLOWED_SIGNER_ROLES or issuer_win not in ALLOWED_SIGNER_ROLES or status != "APPROVED":
         return False, "UNTRUSTED_OR_UNAPPROVED_AUTH_MANIFEST", {"approved_by": approved_by, "issuer_window": issuer_win, "status": status}
-    if not APPROVAL_ID_RE.fullmatch(approval_id) or any(tok in approval_id.upper() for tok in FORBIDDEN_APPROVAL_TOKENS):
-        return False, "INVALID_AUTH_APPROVAL_ID", {"approval_id": approval_id}
+
+    eff_tm = (
+        target_manifest_obj["target_manifest"]
+        if ("target_manifest" in target_manifest_obj and isinstance(target_manifest_obj["target_manifest"], dict) and "target_pcb_sha256" not in target_manifest_obj)
+        else target_manifest_obj
+    )
+    tm_target_class = eff_tm.get("target_class")
+    if tm_target_class not in SUPPORTED_TARGET_CLASSES or auth_target_class not in SUPPORTED_TARGET_CLASSES:
+        return False, "UNKNOWN_OR_MISSING_TARGET_CLASS", {
+            "target_manifest_class": tm_target_class, "auth_manifest_class": auth_target_class
+        }
+    if tm_target_class != auth_target_class:
+        return False, "TARGET_CLASS_CROSS_ARTIFACT_MISMATCH", {
+            "target_manifest_class": tm_target_class, "auth_manifest_class": auth_target_class
+        }
+
+    ok_ns, err_ns, det_ns = validate_approval_namespace_and_id(approval_id, approval_namespace, auth_target_class)
+    if not ok_ns:
+        return False, err_ns, det_ns
+
     if not NONCE_RE.fullmatch(nonce):
         return False, "MISSING_OR_INVALID_AUTH_NONCE", {"nonce": nonce}
 
@@ -1311,7 +2038,7 @@ def verify_signed_authorization_bundle(
     if exp_dt <= now:
         return False, "AUTH_MANIFEST_EXPIRED", {"expires_utc": auth.get("expires_utc"), "now_utc": now.isoformat()}
 
-    # 5. Verify auth & target manifest cryptographic binding inside signed `--trusted-baseline`
+    # 5. Verify auth, target_class, approval_namespace & target manifest cryptographic binding inside signed `--trusted-baseline`
     tm_sha = sha256_file(target_manifest_path) if target_manifest_path else None
     matched_tb = None
     for ent in tb_entries:
@@ -1331,17 +2058,23 @@ def verify_signed_authorization_bundle(
         return False, "AUTH_NOT_BOUND_IN_TRUSTED_BASELINE", {
             "auth_manifest_sha256": auth_sha, "approval_id": approval_id, "nonce": nonce, "trusted_baseline_sha256": base_sha
         }
+    if matched_tb.get("target_class") != auth_target_class or str(matched_tb.get("approval_namespace") or "") != approval_namespace:
+        return False, "TRUSTED_BASELINE_CLASS_OR_NAMESPACE_MISMATCH", {
+            "expected_target_class": auth_target_class,
+            "baseline_target_class": matched_tb.get("target_class"),
+            "expected_namespace": approval_namespace,
+            "baseline_namespace": matched_tb.get("approval_namespace"),
+        }
 
     # Verify snapshot version alignment across Trusted Baseline <-> Auth Grant <-> Target Manifest
     auth_snap = str(auth.get("snapshot_version") or "")
     tb_snap = str(matched_tb.get("snapshot_version") or tbase.get("snapshot_version") or "")
-    tm_snap = str(target_manifest_obj.get("snapshot_version") or "")
+    tm_snap = str(eff_tm.get("snapshot_version") or "")
     if not auth_snap or not tb_snap or not tm_snap or not (auth_snap == tb_snap == tm_snap):
         return False, "AUTH_SNAPSHOT_VERSION_MISMATCH", {
             "auth_snapshot": auth_snap, "trusted_baseline_snapshot": tb_snap, "target_manifest_snapshot": tm_snap
         }
 
-    # Verify trusted baseline target_manifest_sha256 & target_pcb_sha256
     if tm_sha is not None:
         tb_tm_sha = matched_tb.get("target_manifest_sha256")
         if not is_valid_sha256(tb_tm_sha) or tb_tm_sha.lower() != tm_sha.lower():
@@ -1351,10 +2084,14 @@ def verify_signed_authorization_bundle(
         if not is_valid_sha256(tb_pcb_sha) or tb_pcb_sha.lower() != str(live_target_hashes["pcb_sha256"]).lower():
             return False, "TRUSTED_BASELINE_TARGET_PCB_MISMATCH", {"expected": tb_pcb_sha, "actual": live_target_hashes.get("pcb_sha256")}
 
-    # 6. Verify Auth Grant target engineering bindings (PCB, SCH, PRO, DRU, netlist, libs, target_manifest)
+    # 6. Verify Auth Grant target engineering hashes + target_class + canonical target/output path hash & domain bindings
     tbind = auth.get("target_binding")
     if not isinstance(tbind, dict):
         return False, "AUTH_MISSING_TARGET_BINDING", {}
+    if tbind.get("target_class") != auth_target_class:
+        return False, "AUTH_TARGET_BINDING_CLASS_MISMATCH", {
+            "auth_target_class": auth_target_class, "binding_target_class": tbind.get("target_class")
+        }
     for field_name, live_val in live_target_hashes.items():
         if live_val is None:
             continue
@@ -1365,11 +2102,53 @@ def verify_signed_authorization_bundle(
         if not is_valid_sha256(tbind.get("target_manifest_sha256")) or tbind["target_manifest_sha256"].lower() != tm_sha.lower():
             return False, "AUTH_TARGET_MANIFEST_SHA_MISMATCH", {"expected": tbind.get("target_manifest_sha256"), "actual": tm_sha}
 
-    # Optional git commit binding check if declared in auth
+    tm_pbind = eff_tm.get("target_path_binding")
+    if not isinstance(tm_pbind, dict) or not is_valid_sha256(tm_pbind.get("canonical_target_pcb_path_sha256")):
+        return False, "AUTH_MISSING_TARGET_PATH_BINDING", {}
+    auth_tp_sha = tbind.get("canonical_target_pcb_path_sha256")
+    if not is_valid_sha256(auth_tp_sha) or auth_tp_sha.lower() != str(tm_pbind["canonical_target_pcb_path_sha256"]).lower():
+        return False, "AUTH_TARGET_PATH_HASH_MISMATCH", {
+            "auth_path_sha256": auth_tp_sha, "manifest_path_sha256": tm_pbind.get("canonical_target_pcb_path_sha256")
+        }
+
+    ctrl_all = [patch_path, target_manifest_path, auth_manifest_path, trusted_baseline_path, replay_ledger_path, platform_admission_path, formal_target_clearance_path]
+    live_tp_sha = str(tm_pbind["canonical_target_pcb_path_sha256"]).lower()
+    if target_pcb_path is not None:
+        ok_gt_t, err_gt_t, det_gt_t = validate_governed_write_target(
+            target_pcb_path, isolated_test_mode=not trust_root.is_production,
+            role="target", control_inputs=ctrl_all, expected_target_class=auth_target_class, require_target_class=True,
+        )
+        if not ok_gt_t:
+            return False, err_gt_t or "TARGET_CLASS_PATH_MUTUAL_EXCLUSION_VIOLATION", det_gt_t
+        live_tp_sha = canonical_fs_path_sha256(target_pcb_path)
+        if live_tp_sha.lower() != auth_tp_sha.lower():
+            return False, "TARGET_PATH_HASH_BINDING_MISMATCH", {
+                "expected_canonical_target_pcb_path_sha256": auth_tp_sha,
+                "actual_canonical_target_pcb_path_sha256": live_tp_sha,
+                "target_pcb": str(target_pcb_path),
+            }
+
+    non_null_outs = [op for op in output_paths if op is not None]
+    if not non_null_outs:
+        ok_ob0, err_ob0, det_ob0 = verify_output_path_against_binding(None, tbind)
+        if not ok_ob0:
+            return False, err_ob0, det_ob0
+    else:
+        for op in non_null_outs:
+            ok_gt_o, err_gt_o, det_gt_o = validate_governed_write_target(
+                op, isolated_test_mode=not trust_root.is_production,
+                role="output", control_inputs=ctrl_all, expected_target_class=auth_target_class, require_target_class=True,
+            )
+            if not ok_gt_o:
+                return False, err_gt_o or "TARGET_CLASS_PATH_MUTUAL_EXCLUSION_VIOLATION", det_gt_o
+            ok_ob, err_ob, det_ob = verify_output_path_against_binding(op, tbind)
+            if not ok_ob:
+                return False, err_ob, det_ob
+
     if auth.get("target_git_commit"):
-        if str(target_manifest_obj.get("target_git_commit") or "") != str(auth["target_git_commit"]):
+        if str(eff_tm.get("target_git_commit") or "") != str(auth["target_git_commit"]):
             return False, "AUTH_TARGET_GIT_COMMIT_MISMATCH", {
-                "auth_commit": auth.get("target_git_commit"), "manifest_commit": target_manifest_obj.get("target_git_commit")
+                "auth_commit": auth.get("target_git_commit"), "manifest_commit": eff_tm.get("target_git_commit")
             }
 
     # 7. Verify allowed_operations covers required_operations
@@ -1381,11 +2160,36 @@ def verify_signed_authorization_bundle(
     if missing_ops:
         return False, "AUTH_OPERATION_OUT_OF_SCOPE", {"missing_operations": missing_ops, "allowed_operations": sorted(allowed_ops_set)}
 
-    # 8. Replay protection & replay-ledger path boundary validation (V320-PATH-02)
+    # 8. Independent QA platform capability & formal target clearance check (zero circular dependency!)
+    ok_qa, err_qa, qa_rc, qa_info = verify_qa_admission_credentials(
+        target_class=auth_target_class,
+        trust_root=trust_root,
+        platform_admission_path=platform_admission_path,
+        formal_target_clearance_path=formal_target_clearance_path,
+        live_target_hashes=live_target_hashes,
+        canonical_target_pcb_path_sha=live_tp_sha,
+        target_manifest_sha256=tm_sha,
+        snapshot_version=auth_snap,
+        requested_cleanup_uuids=requested_cleanup_uuids,
+        other_control_paths=[patch_path, target_manifest_path, auth_manifest_path, trusted_baseline_path, replay_ledger_path],
+        now_utc=now,
+    )
+    if not ok_qa:
+        return False, err_qa or "QA_ADMISSION_CREDENTIAL_REJECTED", {
+            **qa_info,
+            "recommended_exit_code": qa_rc,
+            "target_class": auth_target_class,
+            "approval_namespace": approval_namespace,
+            "auth_manifest_sha256": auth_sha,
+            "trusted_baseline_sha256": base_sha,
+            "target_manifest_sha256": tm_sha,
+        }
+
+    # 9. Continuous ReplayLedger check (global single-use nonce, approval_id & auth_manifest_sha256 across all classes)
     eff_ledger_path = replay_ledger_path or DEFAULT_PRODUCTION_REPLAY_LEDGER
     ok_lp, err_lp, det_lp = validate_replay_ledger_path(
         eff_ledger_path,
-        input_paths=[auth_manifest_path, trusted_baseline_path, target_manifest_path],
+        input_paths=[auth_manifest_path, trusted_baseline_path, target_manifest_path, platform_admission_path, formal_target_clearance_path],
         isolated_test_mode=not trust_root.is_production,
     )
     if not ok_lp:
@@ -1394,13 +2198,20 @@ def verify_signed_authorization_bundle(
     ledger = ReplayLedger(eff_ledger_path, isolated_test_mode=not trust_root.is_production)
     if ledger.is_replayed(approval_id, nonce, auth_sha):
         return False, "AUTH_REPLAY_DETECTED", {
-            "approval_id": approval_id, "nonce": nonce, "auth_manifest_sha256": auth_sha, "replay_ledger": str(ledger.path)
+            "approval_id": approval_id,
+            "approval_namespace": approval_namespace,
+            "target_class": auth_target_class,
+            "nonce": nonce,
+            "auth_manifest_sha256": auth_sha,
+            "replay_ledger": str(ledger.path),
         }
 
-    # Mint in-process capability proof token for open_verified_stage_context() (V320-API-03)
     proof_token = f"{uuid.uuid4().hex}{secrets.token_hex(16)}"
     _VERIFIED_AUTH_PROOFS[proof_token] = {
         "approval_id": approval_id,
+        "approval_namespace": approval_namespace,
+        "target_class": auth_target_class,
+        "admission_stage": qa_info["admission_stage"],
         "nonce": nonce,
         "allowed_operations": sorted(allowed_ops_set),
         "trust_root_sha256": trust_root.trust_root_sha256,
@@ -1410,6 +2221,10 @@ def verify_signed_authorization_bundle(
     return True, None, {
         "auth_obj": auth,
         "approval_id": approval_id,
+        "approval_namespace": approval_namespace,
+        "target_class": auth_target_class,
+        "target_class_verified": True,
+        "admission_stage": qa_info["admission_stage"],
         "nonce": nonce,
         "approved_by": approved_by,
         "snapshot_version": auth_snap,
@@ -1417,6 +2232,8 @@ def verify_signed_authorization_bundle(
         "auth_manifest_sha256": auth_sha,
         "trusted_baseline_sha256": base_sha,
         "target_manifest_sha256": tm_sha,
+        "platform_capability_admission_sha256": qa_info.get("platform_capability_admission_sha256"),
+        "formal_target_clearance_sha256": qa_info.get("formal_target_clearance_sha256"),
         "allowed_operations": sorted(allowed_ops_set),
         "auth_signature_meta": au_sig_meta,
         "trusted_baseline_signature_meta": tb_sig_meta,
@@ -1426,7 +2243,7 @@ def verify_signed_authorization_bundle(
 
 
 class ReplayLedger:
-    """Lock-protected persistent anti-replay nonce ledger with path & overwrite boundary enforcement."""
+    """Lock-protected continuous anti-replay ledger (never wiped; enforces cross-namespace/cross-class uniqueness)."""
 
     def __init__(self, path: Path, *, isolated_test_mode: bool = False) -> None:
         self.path = path
@@ -1447,7 +2264,10 @@ class ReplayLedger:
         for ent in self._read_entries():
             if not isinstance(ent, dict):
                 continue
-            if ent.get("nonce") == nonce and ent.get("approval_id") == approval_id:
+            # Global uniqueness across ALL target_classes and approval_namespaces
+            if ent.get("nonce") == nonce:
+                return True
+            if ent.get("approval_id") == approval_id:
                 return True
             if ent.get("auth_manifest_sha256") == auth_sha256:
                 return True
@@ -1461,6 +2281,14 @@ class ReplayLedger:
         operation_type: str,
         target_sha256: str,
         transaction_id: str,
+        *,
+        approval_namespace: Optional[str] = None,
+        target_class: Optional[str] = None,
+        admission_stage: Optional[str] = None,
+        target_manifest_sha256: Optional[str] = None,
+        trusted_baseline_sha256: Optional[str] = None,
+        platform_capability_admission_sha256: Optional[str] = None,
+        formal_target_clearance_sha256: Optional[str] = None,
     ) -> None:
         ok_lp, err_lp, det_lp = validate_replay_ledger_path(
             self.path, isolated_test_mode=self.isolated_test_mode
@@ -1477,21 +2305,29 @@ class ReplayLedger:
             try:
                 entries = self._read_entries()
                 if any(
-                    (e.get("nonce") == nonce and e.get("approval_id") == approval_id)
+                    e.get("nonce") == nonce
+                    or e.get("approval_id") == approval_id
                     or e.get("auth_manifest_sha256") == auth_sha256
                     for e in entries if isinstance(e, dict)
                 ):
                     raise RuntimeError(f"AUTH_REPLAY_DETECTED during atomic consume: {approval_id}/{nonce}")
                 entries.append({
                     "approval_id": approval_id,
+                    "approval_namespace": approval_namespace,
+                    "target_class": target_class,
+                    "admission_stage": admission_stage,
                     "nonce": nonce,
                     "auth_manifest_sha256": auth_sha256,
+                    "target_manifest_sha256": target_manifest_sha256,
+                    "trusted_baseline_sha256": trusted_baseline_sha256,
+                    "platform_capability_admission_sha256": platform_capability_admission_sha256,
+                    "formal_target_clearance_sha256": formal_target_clearance_sha256,
                     "operation_type": operation_type,
                     "target_sha256": target_sha256,
                     "transaction_id": transaction_id,
                     "consumed_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 })
-                payload = json.dumps({"schema": "halo_replay_ledger_v2", "consumed": entries}, indent=2).encode("utf-8")
+                payload = json.dumps({"schema": "halo_replay_ledger_v3", "consumed": entries}, indent=2).encode("utf-8")
                 _atomic_write_bytes_no_follow(self.path, payload)
             finally:
                 if fcntl is not None:
@@ -1983,26 +2819,72 @@ def build_post_execution_audit_record(
     exit_code: int,
     transaction_summary: Optional[Dict[str, Any]] = None,
     failure_code: Optional[str] = None,
+    failure_detail: Optional[Any] = None,
+    credential_paths: Optional[Dict[str, Optional[Path]]] = None,
+    claimed_target_class: Optional[str] = None,
 ) -> Dict[str, Any]:
+    info = auth_info or {}
+    cpaths = credential_paths or {}
+
+    def _csha(info_key: str, path_key: str) -> Optional[str]:
+        if info.get(info_key):
+            return str(info[info_key])
+        p = cpaths.get(path_key)
+        return sha256_file(p) if (p is not None and p.exists() and p.is_file()) else None
+
+    tr_sha = trust_root.trust_root_sha256 if trust_root else _csha("trust_root_sha256", "trust_root")
+    tm_sha = _csha("target_manifest_sha256", "target_manifest")
+    au_sha = _csha("auth_manifest_sha256", "auth_manifest")
+    tb_sha = _csha("trusted_baseline_sha256", "trusted_baseline")
+    pa_sha = _csha("platform_capability_admission_sha256", "platform_admission")
+    fc_sha = _csha("formal_target_clearance_sha256", "formal_target_clearance")
+
+    tclass = info.get("target_class") or claimed_target_class
+    tclass_verified = bool(info.get("target_class_verified", False))
+    app_ns = info.get("approval_namespace")
+    adm_stage = info.get("admission_stage") or ("UNVERIFIED_REJECTED_PREFLIGHT" if status != "PASS" else None)
+
+    rej_reason: Optional[Dict[str, Any]] = None
+    if status != "PASS" or failure_code is not None:
+        rej_reason = {
+            "failure_code": failure_code or status,
+            "detail": failure_detail,
+        }
+
     rec: Dict[str, Any] = {
-        "schema": "halo_v320_execution_audit_v1",
+        "schema": "halo_v323_execution_audit_v2",
         "engine_version": ENGINE_VERSION,
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "operation_type": operation_type,
         "status": status,
         "exit_code": exit_code,
         "failure_code": failure_code,
+        "rejection_reason": rej_reason,
         "execution_mode": trust_root.execution_mode if trust_root else "PRODUCTION",
         "production_trust_root_verified": bool(trust_root and trust_root.is_production),
         "qa_admission_self_signed": False,
-        "trust_root_sha256": trust_root.trust_root_sha256 if trust_root else None,
-        "approval_id": (auth_info or {}).get("approval_id"),
-        "nonce": (auth_info or {}).get("nonce"),
-        "verified_key_id": ((auth_info or {}).get("auth_signature_meta") or {}).get("key_id"),
-        "verified_signer_role": ((auth_info or {}).get("auth_signature_meta") or {}).get("signer_role"),
-        "auth_manifest_sha256": (auth_info or {}).get("auth_manifest_sha256"),
-        "trusted_baseline_sha256": (auth_info or {}).get("trusted_baseline_sha256"),
-        "target_manifest_sha256": (auth_info or {}).get("target_manifest_sha256"),
+        "target_class": tclass,
+        "target_class_verified": tclass_verified,
+        "approval_namespace": app_ns,
+        "admission_stage": adm_stage,
+        "trust_root_sha256": tr_sha,
+        "approval_id": info.get("approval_id"),
+        "nonce": info.get("nonce"),
+        "verified_key_id": (info.get("auth_signature_meta") or {}).get("key_id"),
+        "verified_signer_role": (info.get("auth_signature_meta") or {}).get("signer_role"),
+        "auth_manifest_sha256": au_sha,
+        "trusted_baseline_sha256": tb_sha,
+        "target_manifest_sha256": tm_sha,
+        "platform_capability_admission_sha256": pa_sha,
+        "formal_target_clearance_sha256": fc_sha,
+        "credential_hashes": {
+            "trust_root_sha256": tr_sha,
+            "target_manifest_sha256": tm_sha,
+            "auth_manifest_sha256": au_sha,
+            "trusted_baseline_sha256": tb_sha,
+            "platform_capability_admission_sha256": pa_sha,
+            "formal_target_clearance_sha256": fc_sha,
+        },
         "target_files_before_sha256": target_files_before,
         "target_files_after_sha256": target_files_after,
         "transaction_summary": transaction_summary,

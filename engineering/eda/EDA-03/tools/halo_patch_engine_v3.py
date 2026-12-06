@@ -47,11 +47,11 @@ if str(_THIS_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(_THIS_TOOLS_DIR))
 import halo_trust_core as htc  # noqa: E402
 
-ENGINE_VERSION = "3.2.2"
-SUPPORTED_TARGET_MANIFEST_SCHEMAS = {"halo_target_manifest_v1"}
-SUPPORTED_TARGET_MANIFEST_VERSIONS = {"1.0.0", "3.1.1", "3.2.0", "3.2.1", "3.2.2"}
+ENGINE_VERSION = "3.2.3"
+SUPPORTED_TARGET_MANIFEST_SCHEMAS = {"halo_target_manifest_v2"}
+SUPPORTED_TARGET_MANIFEST_VERSIONS = {"2.0.0", "3.2.3"}
 SUPPORTED_AUTH_MANIFEST_SCHEMAS = {"halo_master_authorization_v2"}
-SUPPORTED_AUTH_MANIFEST_VERSIONS = {"2.0.0"}
+SUPPORTED_AUTH_MANIFEST_VERSIONS = {"2.1.0"}
 SUPPORTED_TRUSTED_BASELINE_SCHEMAS = {"halo_master_trusted_baseline_v2"}
 ALLOWED_RIPUP_OPERATIONS = {"ripup_track", "ripup_via", "ripup_arc"}
 FORBIDDEN_APPROVAL_TOKENS = htc.FORBIDDEN_APPROVAL_TOKENS
@@ -362,6 +362,7 @@ def build_target_manifest(
     explicit_lib_root: Optional[Path] = None,
     process_manifest: Optional[Path] = None,
     snapshot_version: str = "UNBOUND_LOCAL_SNAPSHOT",
+    target_class: Optional[str] = None,
 ) -> Dict[str, Any]:
     pcb_dir = pcb_path.resolve().parent
     sch_p = pcb_path.with_suffix(".kicad_sch")
@@ -375,6 +376,35 @@ def build_target_manifest(
 
     if not sch_p.exists() or not pro_p.exists() or not dru_p.exists():
         raise FileNotFoundError(f"Target sidecars (.kicad_sch/.kicad_pro/.kicad_dru) must exist next to {pcb_path}")
+
+    domain = htc.classify_governed_path_domain(pcb_path)
+    if target_class is None:
+        eff_target_class = (
+            htc.TARGET_CLASS_FORMAL_SNAP1
+            if domain == "FORMAL_RELEASE_DOMAIN"
+            else htc.TARGET_CLASS_CONTROLLED_TEST
+        )
+    else:
+        if target_class not in htc.SUPPORTED_TARGET_CLASSES:
+            raise ValueError(f"Unsupported target_class: {target_class}")
+        if target_class == htc.TARGET_CLASS_CONTROLLED_TEST and domain != "NON_FORMAL_TEST_DOMAIN":
+            raise PermissionError(
+                f"TARGET_CLASS_PATH_MUTUAL_EXCLUSION_VIOLATION: {target_class} cannot target {domain} ({pcb_path})"
+            )
+        if target_class == htc.TARGET_CLASS_FORMAL_SNAP1 and domain != "FORMAL_RELEASE_DOMAIN":
+            raise PermissionError(
+                f"TARGET_CLASS_PATH_MUTUAL_EXCLUSION_VIOLATION: {target_class} cannot target {domain} ({pcb_path})"
+            )
+        eff_target_class = target_class
+
+    _, fs_ci = htc.canonical_fs_path_key(pcb_path)
+    target_path_binding = {
+        "canonical_target_pcb_path_sha256": htc.canonical_fs_path_sha256(pcb_path),
+        "canonical_target_sch_path_sha256": htc.canonical_fs_path_sha256(sch_p),
+        "canonical_target_dir_sha256": htc.canonical_fs_path_sha256(pcb_dir),
+        "fs_case_insensitive": fs_ci,
+        "path_domain": domain,
+    }
 
     pcb_sha = sha256_file(pcb_path)
     sch_sha = sha256_file(sch_p)
@@ -401,8 +431,9 @@ def build_target_manifest(
     }
 
     return {
-        "manifest_schema": "halo_target_manifest_v1",
-        "manifest_version": "1.0.0",
+        "manifest_schema": "halo_target_manifest_v2",
+        "manifest_version": "2.0.0",
+        "target_class": eff_target_class,
         "snapshot_version": snapshot_version,
         "target_pcb_name": pcb_path.name,
         "target_pcb_sha256": pcb_sha,
@@ -421,6 +452,7 @@ def build_target_manifest(
         "qa_canonical_netlist_sha256": qa_netlist_sha,
         "process_manifest_sha256": proc_sha,
         "footprint_count": len(list(b.GetFootprints())),
+        "target_path_binding": target_path_binding,
         "process_stackup_manifest": extract_process_stackup_manifest(b, pro_p, dru_p),
         "qa_admission_target_hashes": qa_bundle_hashes,
     }
@@ -431,39 +463,51 @@ def validate_target_manifest_strict(
     live_manifest: Dict[str, Any],
     source_label: str,
     require_schema_version: bool = True,
+    enforce_path_binding: Optional[bool] = None,
 ) -> Tuple[bool, Optional[str], List[Dict[str, Any]]]:
     """
-    P0-01 / V3-DEF-02 strict validator:
-    Rejects missing, empty, non-dict, version-mismatched, incomplete, invalid-hex-SHA, or live-mismatched target manifests.
+    P0-01 / V3-DEF-02 / GAP-V322-M04-01 strict validator (`v3.2.3`):
+    Rejects missing, empty, legacy-v1, version-mismatched, unknown-target_class, incomplete,
+    invalid-hex-SHA, live-hash-mismatched, or path-binding-mismatched target manifests.
     NEVER skips validation under any condition.
     """
     if not isinstance(manifest_obj, dict) or len(manifest_obj) == 0:
         return False, f"MISSING_OR_EMPTY_{source_label}", [{"source": source_label, "detail": "Manifest must be a non-empty JSON object"}]
 
-    # Unwrap wrapper if user passed a file containing {"target_manifest": {...}}
     eff = manifest_obj
     if "target_manifest" in manifest_obj and isinstance(manifest_obj["target_manifest"], dict) and "target_pcb_sha256" not in manifest_obj:
         eff = manifest_obj["target_manifest"]
         if len(eff) == 0:
             return False, f"MISSING_OR_EMPTY_{source_label}", [{"source": source_label, "detail": "Nested target_manifest is empty"}]
 
-    # 1. Schema, version & snapshot_version validation
+    check_path_binding = require_schema_version if enforce_path_binding is None else enforce_path_binding
+
+    # 1. Schema, version, target_class & snapshot_version validation
     if require_schema_version:
         m_schema = eff.get("manifest_schema")
         m_ver = eff.get("manifest_version")
         if m_schema not in SUPPORTED_TARGET_MANIFEST_SCHEMAS:
             return False, "TARGET_MANIFEST_VERSION_MISMATCH", [
-                {"source": source_label, "field": "manifest_schema", "expected": sorted(SUPPORTED_TARGET_MANIFEST_SCHEMAS), "actual": m_schema}
+                {"source": source_label, "field": "manifest_schema", "expected": sorted(SUPPORTED_TARGET_MANIFEST_SCHEMAS), "actual": m_schema, "reason": "LEGACY_OR_UNSUPPORTED_SCHEMA_REJECTED"}
             ]
         if m_ver not in SUPPORTED_TARGET_MANIFEST_VERSIONS:
             return False, "TARGET_MANIFEST_VERSION_MISMATCH", [
-                {"source": source_label, "field": "manifest_version", "expected": sorted(SUPPORTED_TARGET_MANIFEST_VERSIONS), "actual": m_ver}
+                {"source": source_label, "field": "manifest_version", "expected": sorted(SUPPORTED_TARGET_MANIFEST_VERSIONS), "actual": m_ver, "reason": "LEGACY_OR_UNSUPPORTED_VERSION_REJECTED"}
+            ]
+        t_cls = eff.get("target_class")
+        if t_cls not in htc.SUPPORTED_TARGET_CLASSES:
+            return False, "UNKNOWN_OR_MISSING_TARGET_CLASS", [
+                {"source": source_label, "field": "target_class", "expected": sorted(htc.SUPPORTED_TARGET_CLASSES), "actual": t_cls}
             ]
         snap_v = eff.get("snapshot_version")
         if not isinstance(snap_v, str) or not snap_v.strip():
             return False, "INCOMPLETE_TARGET_MANIFEST", [
                 {"source": source_label, "field": "snapshot_version", "reason": "MISSING_OR_EMPTY"}
             ]
+    elif "target_class" in eff and eff.get("target_class") not in htc.SUPPORTED_TARGET_CLASSES:
+        return False, "UNKNOWN_OR_MISSING_TARGET_CLASS", [
+            {"source": source_label, "field": "target_class", "expected": sorted(htc.SUPPORTED_TARGET_CLASSES), "actual": eff.get("target_class")}
+        ]
 
     # 2. Mandatory core 64-hex SHA-256 fields (PCB, SCH, PRO, DRU, netlist, pad-net map, protected footprint libraries)
     mandatory_sha_fields = [
@@ -476,7 +520,6 @@ def validate_target_manifest_strict(
         "fp_lib_table_sha256",
         "footprint_libs_digest",
     ]
-    # Also require symbol library bindings whenever live project has them OR manifest declares them
     for sym_f in ("sym_lib_table_sha256", "symbol_libs_digest"):
         if live_manifest.get(sym_f) is not None or sym_f in eff:
             mandatory_sha_fields.append(sym_f)
@@ -489,6 +532,19 @@ def validate_target_manifest_strict(
             missing_or_invalid.append({"source": source_label, "field": f, "reason": "MISSING_OR_NULL"})
         elif not is_valid_sha256(eff.get(f)):
             missing_or_invalid.append({"source": source_label, "field": f, "reason": "INVALID_SHA256_FORMAT", "actual": eff.get(f)})
+
+    if require_schema_version:
+        tpb = eff.get("target_path_binding")
+        if not isinstance(tpb, dict) or len(tpb) == 0:
+            missing_or_invalid.append({"source": source_label, "field": "target_path_binding", "reason": "MISSING_OR_EMPTY"})
+        else:
+            for pbf in ("canonical_target_pcb_path_sha256", "canonical_target_sch_path_sha256", "canonical_target_dir_sha256"):
+                if pbf not in tpb or tpb.get(pbf) is None:
+                    missing_or_invalid.append({"source": source_label, "field": f"target_path_binding.{pbf}", "reason": "MISSING_OR_NULL"})
+                elif not is_valid_sha256(tpb.get(pbf)):
+                    missing_or_invalid.append({"source": source_label, "field": f"target_path_binding.{pbf}", "reason": "INVALID_SHA256_FORMAT"})
+            if tpb.get("path_domain") not in ("NON_FORMAL_TEST_DOMAIN", "FORMAL_RELEASE_DOMAIN"):
+                missing_or_invalid.append({"source": source_label, "field": "target_path_binding.path_domain", "reason": "INVALID_OR_MISSING_DOMAIN"})
 
     # 3. Mandatory structural fields: footprint_count & complete process_stackup_manifest
     fp_cnt = eff.get("footprint_count")
@@ -503,7 +559,7 @@ def validate_target_manifest_strict(
             if pk not in psm or psm.get(pk) is None:
                 missing_or_invalid.append({"source": source_label, "field": f"process_stackup_manifest.{pk}", "reason": "MISSING_OR_NULL"})
 
-    # 4. Mandatory `qa_admission_target_hashes` block consistency (must exist & agree internally!)
+    # 4. Mandatory `qa_admission_target_hashes` block consistency
     qah = eff.get("qa_admission_target_hashes")
     if not isinstance(qah, dict) or len(qah) == 0:
         missing_or_invalid.append({"source": source_label, "field": "qa_admission_target_hashes", "reason": "MISSING_OR_EMPTY"})
@@ -556,6 +612,23 @@ def validate_target_manifest_strict(
 
     if mismatches:
         return False, "TARGET_MANIFEST_MISMATCH", mismatches
+
+    # 6. Canonical target path hash & domain mutual-exclusion check against live target
+    if check_path_binding:
+        tpb = eff["target_path_binding"]
+        live_tpb = live_manifest.get("target_path_binding") or {}
+        t_cls = eff["target_class"]
+        expected_dom = "FORMAL_RELEASE_DOMAIN" if t_cls == htc.TARGET_CLASS_FORMAL_SNAP1 else "NON_FORMAL_TEST_DOMAIN"
+        if tpb.get("path_domain") != expected_dom or live_tpb.get("path_domain") != expected_dom:
+            return False, "TARGET_CLASS_PATH_MUTUAL_EXCLUSION_VIOLATION", [
+                {"source": source_label, "target_class": t_cls, "manifest_domain": tpb.get("path_domain"), "live_domain": live_tpb.get("path_domain")}
+            ]
+        for pbf in ("canonical_target_pcb_path_sha256", "canonical_target_sch_path_sha256", "canonical_target_dir_sha256"):
+            if str(tpb[pbf]).lower() != str(live_tpb.get(pbf) or "").lower():
+                return False, "TARGET_PATH_HASH_BINDING_MISMATCH", [
+                    {"source": source_label, "field": f"target_path_binding.{pbf}", "expected": tpb[pbf], "actual": live_tpb.get(pbf)}
+                ]
+
     return True, None, []
 
 
@@ -588,13 +661,17 @@ def verify_signed_patch_authorization(
     trust_root: htc.TrustRootContext,
     replay_ledger_path: Optional[Path] = None,
     base_operation: str = "apply_patch",
+    target_pcb_path: Optional[Path] = None,
+    output_pcb_path: Optional[Path] = None,
+    platform_admission_path: Optional[Path] = None,
+    formal_target_clearance_path: Optional[Path] = None,
 ) -> Tuple[bool, Optional[str], Dict[str, Any]]:
     """
-    V311-TRUST-01 / P0-02 cryptographic authorization verifier (`v3.2.0`):
+    V311-TRUST-01 / P0-02 / IC01-R1-G cryptographic authorization verifier (`v3.2.3`):
       - NEVER trusts patch-internal `approval_id` or unsigned JSON strings.
       - Verifies Ed25519 signatures on `--trusted-baseline` and `--auth-manifest` against
-        pinned `trust_root`, plus unique anti-replay `nonce`, expiration, snapshot version,
-        target engineering hashes, and allowed operations.
+        pinned `trust_root`, signed `target_class` & `approval_namespace`, canonical path hashes,
+        independent QA platform/formal credentials (for `FORMAL_SNAP1`), and continuous `ReplayLedger`.
       - When legacy copper removal is requested, validates `allowed_nets`, live KiCad UUID
         `object_id` + canonical geometry 1-to-1 matching, and removal caps.
     """
@@ -605,6 +682,12 @@ def verify_signed_patch_authorization(
         required_ops.add("ripup_via")
     if req_arcs:
         required_ops.add("ripup_arc")
+
+    req_uuids_hint = {
+        str(x.get("object_id")).strip()
+        for x in (req_tracks + req_vias + req_arcs)
+        if isinstance(x, dict) and x.get("object_id")
+    }
 
     live_hashes = {
         "pcb_sha256": live_manifest["target_pcb_sha256"],
@@ -625,6 +708,11 @@ def verify_signed_patch_authorization(
         live_target_hashes=live_hashes,
         patch_path=patch_path,
         replay_ledger_path=replay_ledger_path,
+        target_pcb_path=target_pcb_path,
+        output_paths=[output_pcb_path] if output_pcb_path is not None else [],
+        platform_admission_path=platform_admission_path,
+        formal_target_clearance_path=formal_target_clearance_path,
+        requested_cleanup_uuids=req_uuids_hint if req_uuids_hint else None,
     )
     if not ok_bundle:
         return False, err_bundle, b_info
@@ -754,8 +842,20 @@ def verify_signed_patch_authorization(
         if "max_removed_arcs" in auth and len(approved_arc_uuids) > int(auth["max_removed_arcs"]):
             return False, "AUTH_REMOVAL_CAP_EXCEEDED", {"type": "arcs", "count": len(approved_arc_uuids), "cap": auth["max_removed_arcs"]}
 
+    if b_info.get("target_class") == htc.TARGET_CLASS_FORMAL_SNAP1 and formal_target_clearance_path is not None:
+        all_req_u = set(approved_track_uuids) | set(approved_via_uuids) | set(approved_arc_uuids)
+        if all_req_u:
+            fc_doc = json.loads(formal_target_clearance_path.read_text(encoding="utf-8"))
+            cleared_u = {str(u) for u in (fc_doc.get("approved_cleanup_uuids") or []) if isinstance(u, str)}
+            if not all_req_u.issubset(cleared_u):
+                return False, "FORMAL_CLEARANCE_CLEANUP_UUID_NOT_CLEARED", {"missing_uuids": sorted(all_req_u - cleared_u)}
+
     return True, None, {
         "approval_id": b_info["approval_id"],
+        "approval_namespace": b_info["approval_namespace"],
+        "target_class": b_info["target_class"],
+        "target_class_verified": True,
+        "admission_stage": b_info["admission_stage"],
         "nonce": b_info["nonce"],
         "approved_by": b_info["approved_by"],
         "snapshot_version": b_info["snapshot_version"],
@@ -763,6 +863,8 @@ def verify_signed_patch_authorization(
         "auth_manifest_sha256": b_info["auth_manifest_sha256"],
         "trusted_baseline_sha256": b_info["trusted_baseline_sha256"],
         "target_manifest_sha256": b_info["target_manifest_sha256"],
+        "platform_capability_admission_sha256": b_info.get("platform_capability_admission_sha256"),
+        "formal_target_clearance_sha256": b_info.get("formal_target_clearance_sha256"),
         "allowed_operations": b_info["allowed_operations"],
         "allowed_nets": sorted(allowed_nets_set) if allowed_nets_set else [],
         "auth_signature_meta": b_info["auth_signature_meta"],
@@ -1584,13 +1686,17 @@ def apply_patch_v3(
     isolated_test_trust_root: Optional[Path] = None,
     base_operation: str = "apply_patch",
     tx_fail_after_index: Optional[int] = None,
+    platform_admission_path: Optional[Path] = None,
+    formal_target_clearance_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
-    Hardened formal patch apply entrypoint (`v3.2.0`).
+    Hardened formal patch apply entrypoint (`v3.2.3`).
     Enforces:
       - OS-protected production Ed25519 trust root (or explicitly separated isolated test trust root).
-      - Ed25519-signed `--target-manifest`, `--auth-manifest`, and `--trusted-baseline` (ZERO unsigned fallback).
-      - Lock-protected anti-replay nonce tracking.
+      - Ed25519-signed `--target-manifest`, `--auth-manifest`, and `--trusted-baseline` with signed `target_class`,
+        `approval_namespace`, and canonical target/output path hash bindings.
+      - Independent `01_QA`-signed `--platform-admission` and `--formal-target-clearance` for `FORMAL_SNAP1`.
+      - Continuous lock-protected anti-replay ledger across all classes.
       - Isolated KiCad 9.0.9 staging, 8-gate zero-regression validation, and write-ahead multi-file atomic commit.
     """
     t_start = time.time()
@@ -1598,6 +1704,16 @@ def apply_patch_v3(
     pre_out_sha = sha256_file(output_pcb) if (output_pcb and output_pcb.exists()) else None
     trust_ctx: Optional[htc.TrustRootContext] = None
     verified_auth_info: Optional[Dict[str, Any]] = None
+    claimed_tclass: Optional[str] = None
+
+    cred_paths = {
+        "trust_root": isolated_test_trust_root if isolated_test_mode else htc.PRODUCTION_TRUST_ROOT_PATH,
+        "target_manifest": target_manifest_path,
+        "auth_manifest": auth_manifest_path,
+        "trusted_baseline": trusted_baseline_path,
+        "platform_admission": platform_admission_path,
+        "formal_target_clearance": formal_target_clearance_path,
+    }
 
     def _fail(code: str, exit_code: int = EXIT_FAIL, rolled_back: bool = False, **extra: Any) -> Dict[str, Any]:
         post_target_sha = sha256_file(target_pcb) if (target_pcb and target_pcb.exists()) else None
@@ -1616,6 +1732,9 @@ def apply_patch_v3(
             status="BLOCKED" if exit_code == EXIT_BLOCKED else "FAIL",
             exit_code=exit_code,
             failure_code=code,
+            failure_detail=extra if extra else None,
+            credential_paths=cred_paths,
+            claimed_target_class=claimed_tclass,
         )
         return {
             "status": "BLOCKED" if exit_code == EXIT_BLOCKED else "FAIL",
@@ -1641,7 +1760,7 @@ def apply_patch_v3(
         if not dry_run and output_pcb is None:
             return _fail("MISSING_OUT_PATH", exit_code=EXIT_CLI_ERR)
 
-        # V311-TRUST-01 + V320-PATH-01 Step 1: Load pinned cryptographic trust root & enforce strict target/output path boundary!
+        # V311-TRUST-01 + V320-PATH-01 Step 1: Load pinned cryptographic trust root & enforce strict pre-manifest path checks!
         guard_targets = [target_pcb] + ([output_pcb] if output_pcb is not None else [])
         trust_ctx, tr_err, tr_rc, tr_det = htc.load_pinned_trust_root(
             isolated_test_mode=isolated_test_mode,
@@ -1651,12 +1770,13 @@ def apply_patch_v3(
         if trust_ctx is None:
             return _fail(tr_err or "TRUST_ROOT_LOAD_FAILED", exit_code=tr_rc, trust_root_detail=tr_det)
 
-        ctrl_inputs = [patch_path, target_manifest_path, auth_manifest_path, trusted_baseline_path, replay_ledger_path]
+        ctrl_inputs = [patch_path, target_manifest_path, auth_manifest_path, trusted_baseline_path, replay_ledger_path, platform_admission_path, formal_target_clearance_path]
         for role_lbl, tp_chk in (("target", target_pcb), ("output", output_pcb)):
             if tp_chk is None:
                 continue
             ok_gt, err_gt, det_gt = htc.validate_governed_write_target(
-                tp_chk, isolated_test_mode=isolated_test_mode, role=role_lbl, control_inputs=ctrl_inputs
+                tp_chk, isolated_test_mode=isolated_test_mode, role=role_lbl,
+                control_inputs=ctrl_inputs, require_target_class=False,
             )
             if not ok_gt:
                 return _fail(err_gt or "GOVERNED_TARGET_PATH_REJECTED", path_detail=det_gt)
@@ -1669,6 +1789,7 @@ def apply_patch_v3(
         )
         if not ok_tm_env or ext_manifest_obj is None:
             return _fail(err_tm_env or "TARGET_MANIFEST_SIGNATURE_INVALID", signature_detail=tm_sig_meta)
+        claimed_tclass = str(ext_manifest_obj.get("target_class") or "") or None
 
         try:
             patch = json.loads(patch_path.read_text(encoding="utf-8"))
@@ -1727,6 +1848,11 @@ def apply_patch_v3(
             )
             if not ok_pm:
                 return _fail(f"PATCH_{err_pm}" if err_pm and not err_pm.startswith("TARGET_PCB_") else (err_pm or "PATCH_TARGET_MANIFEST_MISMATCH"), mismatches=det_pm)
+            if isinstance(patch_tm, dict) and patch_tm.get("target_class") and str(patch_tm["target_class"]) != str(eff_ext_manifest.get("target_class")):
+                return _fail(
+                    "TARGET_CLASS_CROSS_ARTIFACT_MISMATCH",
+                    mismatches=[{"field": "target_class", "external": eff_ext_manifest.get("target_class"), "patch": patch_tm.get("target_class")}],
+                )
             if isinstance(patch_tm, dict) and patch_tm.get("snapshot_version") and str(patch_tm["snapshot_version"]) != str(eff_ext_manifest.get("snapshot_version")):
                 return _fail(
                     "TARGET_MANIFEST_VERSION_MISMATCH",
@@ -1760,7 +1886,7 @@ def apply_patch_v3(
             rem_vias_req = [x for x in rem_vias_req if x.get("net") in nets_filter]
             rem_arcs_req = [x for x in rem_arcs_req if x.get("net") in nets_filter]
 
-        # V311-TRUST-01 Step 3: Unconditionally verify Ed25519-signed `--auth-manifest` + `--trusted-baseline` + anti-replay!
+        # V311-TRUST-01 + IC01-R1-G Step 3: Unconditionally verify Ed25519-signed `--auth-manifest` + `--trusted-baseline` + QA credentials + anti-replay!
         ok_auth, err_auth, det_auth = verify_signed_patch_authorization(
             auth_manifest_path=auth_manifest_path,
             trusted_baseline_path=trusted_baseline_path,
@@ -1775,9 +1901,14 @@ def apply_patch_v3(
             trust_root=trust_ctx,
             replay_ledger_path=replay_ledger_path,
             base_operation=base_operation,
+            target_pcb_path=target_pcb,
+            output_pcb_path=output_pcb,
+            platform_admission_path=platform_admission_path,
+            formal_target_clearance_path=formal_target_clearance_path,
         )
         if not ok_auth:
-            return _fail(err_auth or "UNAUTHORIZED_OPERATION", auth_error_detail=det_auth)
+            rec_rc = int(det_auth.get("recommended_exit_code", EXIT_FAIL)) if isinstance(det_auth, dict) else EXIT_FAIL
+            return _fail(err_auth or "UNAUTHORIZED_OPERATION", exit_code=rec_rc, auth_error_detail=det_auth)
         verified_auth_info = det_auth
 
         # 3. Isolated temporary workspace execution (never mutates target or output in place!)
@@ -2018,6 +2149,7 @@ def apply_patch_v3(
                 output_pcb.parent.mkdir(parents=True, exist_ok=True)
                 ro_baselines: List[Optional[Path]] = [
                     patch_path, target_manifest_path, auth_manifest_path, trusted_baseline_path,
+                    platform_admission_path, formal_target_clearance_path,
                 ]
                 if output_pcb != target_pcb.resolve():
                     ro_baselines.append(target_pcb)
@@ -2051,6 +2183,13 @@ def apply_patch_v3(
                     operation_type=base_operation,
                     target_sha256=live_manifest["target_pcb_sha256"],
                     transaction_id=tx_summary["tx_id"],
+                    approval_namespace=verified_auth_info.get("approval_namespace"),
+                    target_class=verified_auth_info.get("target_class"),
+                    admission_stage=verified_auth_info.get("admission_stage"),
+                    target_manifest_sha256=verified_auth_info.get("target_manifest_sha256"),
+                    trusted_baseline_sha256=verified_auth_info.get("trusted_baseline_sha256"),
+                    platform_capability_admission_sha256=verified_auth_info.get("platform_capability_admission_sha256"),
+                    formal_target_clearance_sha256=verified_auth_info.get("formal_target_clearance_sha256"),
                 )
 
             post_target_sha = sha256_file(target_pcb)
@@ -2064,6 +2203,10 @@ def apply_patch_v3(
                 status="PASS" if passed else "FAIL",
                 exit_code=EXIT_PASS if passed else EXIT_FAIL,
                 transaction_summary=tx_summary,
+                failure_code=None if passed else "GATE_VERIFICATION_FAILED",
+                failure_detail=failed_gates if not passed else None,
+                credential_paths=cred_paths,
+                claimed_target_class=claimed_tclass,
             )
             return {
                 "status": "PASS" if passed else "FAIL",
@@ -2149,10 +2292,11 @@ def build_cli_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=f"ZYD HALO EDA-03 Hardened Atomic KiCad 9 Patch Engine (v{ENGINE_VERSION})")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    pf = sub.add_parser("freeze-manifest", help="Read-only export of 10-field target hash manifest JSON for a baseline PCB")
+    pf = sub.add_parser("freeze-manifest", help="Read-only export of v3.2.3 target hash & path-binding manifest JSON for a baseline PCB")
     pf.add_argument("--target", "--pcb", dest="target", type=Path, required=True)
     pf.add_argument("--out", type=Path, required=True)
     pf.add_argument("--snapshot-version", default="PRE-SNAP", help="Snapshot identifier (e.g. PRE-SNAP, SNAP-1)")
+    pf.add_argument("--target-class", dest="target_class", choices=sorted(htc.SUPPORTED_TARGET_CLASSES), default=None, help="Target class (defaults to domain-verified class)")
     pf.add_argument("--lib-root", type=Path, default=None)
     pf.add_argument("--process-manifest", type=Path, default=None)
 
@@ -2171,7 +2315,9 @@ def build_cli_parser() -> argparse.ArgumentParser:
     pa.add_argument("--patch", type=Path, required=True, help="Input patch JSON (v3 or v2)")
     pa.add_argument("--target-manifest", "--manifest", dest="target_manifest", type=Path, required=True, help="MANDATORY Ed25519-signed external target hash manifest JSON")
     pa.add_argument("--auth-manifest", "--whitelist", dest="auth_manifest", type=Path, default=None, help="MANDATORY Ed25519-signed external authorization grant JSON (`halo_master_authorization_v2`)")
-    pa.add_argument("--trusted-baseline", dest="trusted_baseline", type=Path, default=None, help="MANDATORY Ed25519-signed trusted baseline JSON (`halo_master_trusted_baseline_v2`)")
+    pa.add_argument("--trusted-baseline", dest="trusted_baseline", type=Path, default=None, help="MANDATORY Ed25519-signed trusted baseline JSON (`halo_master_trusted_baseline_v2` v2.1.0)")
+    pa.add_argument("--platform-admission", dest="platform_admission", type=Path, default=None, help="Stage 4 01_QA-signed platform capability admission JSON (`QA_PLATFORM_CAPABILITY_ADMISSION.json`)")
+    pa.add_argument("--formal-target-clearance", dest="formal_target_clearance", type=Path, default=None, help="Stage 6 01_QA-signed formal target clearance JSON (`QA_FORMAL_TARGET_CLEARANCE.json`, mandatory for FORMAL_SNAP1)")
     pa.add_argument("--replay-ledger", dest="replay_ledger", type=Path, default=None, help="Persistent anti-replay nonce ledger JSON path")
     pa.add_argument("--isolated-test-mode", action="store_true", help="Explicit isolated test mode (FORBIDDEN on formal targets; never counts as production admission)")
     pa.add_argument("--isolated-test-trust-root", dest="isolated_test_trust_root", type=Path, default=None, help="Isolated test-only Ed25519 trust root JSON (only valid with --isolated-test-mode)")
@@ -2218,7 +2364,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             }, indent=2, ensure_ascii=False))
             return EXIT_FAIL
         b = pcbnew.LoadBoard(str(args.target))
-        m = build_target_manifest(args.target, b, args.lib_root, args.process_manifest, snapshot_version=args.snapshot_version)
+        try:
+            m = build_target_manifest(
+                args.target, b, args.lib_root, args.process_manifest,
+                snapshot_version=args.snapshot_version, target_class=args.target_class,
+            )
+        except (PermissionError, ValueError) as exc:
+            print(json.dumps({"status": "FAIL", "exit_code": EXIT_FAIL, "engine_version": ENGINE_VERSION, "failure_code": "TARGET_CLASS_PATH_MUTUAL_EXCLUSION_VIOLATION", "detail": str(exc)}, indent=2, ensure_ascii=False))
+            return EXIT_FAIL
         m["signature_status"] = "UNSIGNED_DRAFT_REQUIRES_00_MASTER_ED25519_SIGNATURE"
         try:
             htc.safe_write_auxiliary_file(
@@ -2290,7 +2443,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.report:
         ok_rep, err_rep, det_rep = htc.validate_auxiliary_output_path(
             args.report,
-            input_paths=[args.target, args.patch, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.out, args.replay_ledger],
+            input_paths=[args.target, args.patch, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.out, args.replay_ledger, args.platform_admission, args.formal_target_clearance],
             isolated_test_mode=args.isolated_test_mode,
             purpose="apply_report",
         )
@@ -2309,12 +2462,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         replay_ledger_path=args.replay_ledger,
         isolated_test_mode=args.isolated_test_mode,
         isolated_test_trust_root=args.isolated_test_trust_root,
+        platform_admission_path=args.platform_admission,
+        formal_target_clearance_path=args.formal_target_clearance,
     )
     if args.report:
         htc.safe_write_auxiliary_file(
             args.report,
             json.dumps(rep, indent=2, ensure_ascii=False),
-            input_paths=[args.target, args.patch, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.out, args.replay_ledger],
+            input_paths=[args.target, args.patch, args.target_manifest, args.auth_manifest, args.trusted_baseline, args.out, args.replay_ledger, args.platform_admission, args.formal_target_clearance],
             isolated_test_mode=args.isolated_test_mode,
             purpose="apply_report",
         )
