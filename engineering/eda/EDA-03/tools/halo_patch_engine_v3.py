@@ -47,9 +47,9 @@ if str(_THIS_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(_THIS_TOOLS_DIR))
 import halo_trust_core as htc  # noqa: E402
 
-ENGINE_VERSION = "3.2.4"
+ENGINE_VERSION = "3.2.5"
 SUPPORTED_TARGET_MANIFEST_SCHEMAS = {"halo_target_manifest_v2"}
-SUPPORTED_TARGET_MANIFEST_VERSIONS = {"2.0.0", "3.2.3", "3.2.4"}
+SUPPORTED_TARGET_MANIFEST_VERSIONS = {"2.0.0", "3.2.3", "3.2.4", "3.2.5"}
 SUPPORTED_AUTH_MANIFEST_SCHEMAS = {"halo_master_authorization_v2"}
 SUPPORTED_AUTH_MANIFEST_VERSIONS = {"2.1.0"}
 SUPPORTED_TRUSTED_BASELINE_SCHEMAS = {"halo_master_trusted_baseline_v2"}
@@ -2218,7 +2218,16 @@ def apply_patch_v3(
                 if not tx_summary.get("committed"):
                     rb_ok = bool(tx_summary.get("rollback_verification", {}).get("all_restored_exact_sha256", False))
                     if rb_ok:
-                        rl_obj.abort_reservation_after_verified_rollback(tx.tx_id, rollback_verified=True)
+                        try:
+                            rl_obj.abort_reservation_after_verified_rollback(tx.tx_id, rollback_verified=True)
+                        except htc.ReplayLedgerError as rle_ab:
+                            return _fail(
+                                rle_ab.failure_code,
+                                exit_code=EXIT_BLOCKED,
+                                rolled_back=True,
+                                ledger_detail=rle_ab.detail,
+                                transaction_summary=tx_summary,
+                            )
                     return _fail(
                         "MULTI_FILE_ATOMIC_COMMIT_ROLLED_BACK",
                         rolled_back=True,
@@ -2233,7 +2242,16 @@ def apply_patch_v3(
                         transaction_summary=tx_summary,
                     )
                 # Phase 2 WAL finalize: promote pending_commit -> hash-chained consumed seq=N+1
-                rl_obj.finalize_consumed(tx.tx_id)
+                try:
+                    rl_obj.finalize_consumed(tx.tx_id)
+                except htc.ReplayLedgerError as rle_fin:
+                    return _fail(
+                        rle_fin.failure_code,
+                        exit_code=EXIT_BLOCKED,
+                        rolled_back=False,
+                        ledger_detail=rle_fin.detail,
+                        transaction_summary=tx_summary,
+                    )
 
             post_target_sha = sha256_file(target_pcb)
             post_out_sha = sha256_file(output_pcb) if (output_pcb and output_pcb.exists()) else None

@@ -1,0 +1,94 @@
+{
+  "schema": "halo_eda_v325_candidate_checkpoint_continuity_delta_v1",
+  "task_id": "IC01-R1-I-06",
+  "window": "ZYD-HALO-06-EDA",
+  "base_candidate_version": "3.2.4",
+  "base_candidate_commit": "11ff5973df46d33e61364cec86d9f7558e218fbd",
+  "candidate_version": "3.2.5",
+  "candidate_status": "CANDIDATE_ONLY_NOT_RELEASED_NOT_PRODUCTION_ADMITTED",
+  "sole_remediation_target": "R1H-EDA-CHECKPOINT-01",
+  "central_review_anchor": {
+    "commit": "8f14d2df57714ff449b253a1c3ef94d9b707c3d3",
+    "path": "research/INT-02/CR01-R5-R6-R3/IC01-R1-H/CENTRAL_REVIEW.md",
+    "sha256": "59664c0c845247f3292aff4ba18bb10b2a140b588f4128cd00630253a955a774"
+  },
+  "preserved_v324_invariants_unchanged": [
+    "DEC-09 independent qa_trust_root.json (/etc/zyd-halo/trust_root/qa_trust_root.json, halo_qa_trust_root_v1 1.0.0) & master_trust_root.json role/key disjointness",
+    "Stage 4 (QA_PLATFORM_CAPABILITY_ADMISSION v1.1.0, formal_routing_authorized=false) and Stage 6 (QA_FORMAL_TARGET_CLEARANCE v1.1.0) live executor_code_bundle_sha256, dependency_fingerprint_sha256, dual trust root, and controlled_test_evidence bindings with zero circular dependency",
+    "Signed target_class (CONTROLLED_TEST_SNAPSHOT_NON_FORMAL vs FORMAL_SNAP1), canonical path SHA-256 bindings, TEST-CAP vs SNAP1-FORMAL namespace isolation",
+    "Fail-closed ReplayLedger v4 (halo_replay_ledger_v4 4.0.0) parsing, raw anomaly byte preservation, authorized production bootstrap/migration, Windows production lock block, and WAL crash recovery",
+    "Locked copper protection, KiCad 9.0.9 8-gate checks, verify-only Ed25519 runtime (zero private-key signing code), and read-only formal hardware/INFRA/contract isolation"
+  ],
+  "checkpoint_continuity_changes_v324_to_v325": {
+    "checkpoint_schema": {
+      "schema": "halo_replay_checkpoint_v1",
+      "active_schema_version": "1.1.0",
+      "backward_compatible_v1_read": "Accepts prior schema_version-less v1.0.0 records ONLY if they pass full strict schema, monotonic sequence, consumed_count==lseq, valid ISO-UTC timestamp, hash-chain, same-seq non-equivocation, and historical prefix continuity checks against live ledger consumed[].",
+      "new_v110_bound_fields": [
+        "schema_version ('1.1.0')",
+        "environment ('PRODUCTION' | 'ISOLATED_TEST_ONLY')",
+        "prev_sealed_ledger_sequence_number (None at checkpoint_seq=0, int == previous checkpoint's ledger_sequence_number thereafter)",
+        "prev_sealed_ledger_chain_tip_sha256 ('GENESIS' at checkpoint_seq=0, previous checkpoint's ledger_chain_tip_sha256 thereafter)"
+      ]
+    },
+    "same_sequence_idempotency_and_equivocation_ban": {
+      "rule": "When ledger.sequence_number == latest_checkpoint.ledger_sequence_number, sealing is accepted ONLY if ledger_id, environment, ledger_chain_tip_sha256, ledger_file_sha256, consumed_count, and all prior sealed prefixes match 100% identically.",
+      "idempotent_behavior": "Pure no-op: 0 bytes written to checkpoint_path; returns existing sealed record dict(latest) with identical checkpoint_seq and checkpoint_entry_sha256.",
+      "conflict_behavior": "Fail closed with ReplayLedgerError('REPLAY_CHECKPOINT_SAME_SEQ_HISTORY_CONFLICT', EXIT_FAIL=1); 0 bytes written to checkpoint_path; historical consumed identities remain intact.",
+      "verifier_defense_in_depth": "load_and_verify_external_checkpoint() itself rejects any checkpoint JSONL containing two records with equal ledger_sequence_number and differing tip/file_sha256/consumed_count (including any legacy/tampered file produced by pre-v3.2.5 central counterexample)."
+    },
+    "new_sequence_historical_prefix_continuity": {
+      "rule": "When ledger.sequence_number > latest_checkpoint.ledger_sequence_number, _verify_ledger_prefix_continuity() verifies EVERY previously sealed checkpoint record cp_i in checkpoint_path against ledger.consumed[cp_i.ledger_sequence_number - 1]['entry_sha256'] == cp_i.ledger_chain_tip_sha256 (or 'GENESIS' when cp_i.lseq == 0).",
+      "discontinuity_behavior": "Fail closed with ReplayLedgerError('REPLAY_CHECKPOINT_HISTORY_DISCONTINUITY_DETECTED', EXIT_FAIL=1) in BOTH append_external_checkpoint_record() and ReplayLedger._verify_against_checkpoint() / recover_replay_ledger_crash_state(); 0 bytes written."
+    },
+    "consistency_locking_and_zero_toctou": {
+      "global_lock_hierarchy": "Level 1: ReplayLedger._exclusive_lock() (<ledger>.lock, fcntl.flock LOCK_EX on POSIX) -> Level 2: _exclusive_checkpoint_lock() (<checkpoint>.lock, fcntl.flock LOCK_EX on POSIX). Strictly deadlock-free total order across all readers, writers, crash recovery, and sealers.",
+      "single_read_snapshot": "append_external_checkpoint_record() reads ledger_path ONCE and checkpoint_path ONCE while holding BOTH locks (eliminates v3.2.4 double-read TOCTOU).",
+      "consistent_reads": "ReplayLedger.validate_and_load(), is_replayed(), and preflight_check() acquire Level-1 lock before reading existing ledger + checkpoint pair; internal callers already holding Level-1 lock use _validate_and_load_locked()."
+    },
+    "durable_atomic_persistence_and_fsync_fail_closed": {
+      "mechanism": "Replaced bare open('ab') + swallowed os.fsync in append_external_checkpoint_record() with _atomic_write_bytes_no_follow(..., strict_dir_fsync=True): pinned dir_fd + O_CREAT|O_EXCL|O_NOFOLLOW temp file + mandatory os.fsync(fd) + atomic os.replace + mandatory os.fsync(dir_fd).",
+      "failure_codes": [
+        "REPLAY_CHECKPOINT_PERSISTENCE_FAILED (rc=1, temp unlinked, checkpoint bytes 0-drift on write/fsync error)",
+        "REPLAY_LEDGER_PERSISTENCE_FAILED (rc=1/rc=3 post-commit, temp unlinked, ledger bytes 0-drift on write/fsync error)",
+        "REPLAY_CHECKPOINT_TRUNCATED_OR_PARTIAL_WRITE (rc=1, rejects checkpoint missing trailing LF)",
+        "REPLAY_CHECKPOINT_MISSING_BLOCKED (rc=3, fails closed whenever configured checkpoint_path is absent in BOTH production and isolated modes)"
+      ]
+    },
+    "crash_recovery_checkpoint_coupling": {
+      "rule": "recover_replay_ledger_crash_state() now verifies configured checkpoint integrity, ledger_id/environment, non-rollback, and full historical prefix continuity BEFORE promoting (Case 1) or aborting (Case 2) pending_commits. After Case 2 rollback, restored ledger bytes match pre-crash sealed checkpoint ledger_file_sha256 identically."
+    }
+  },
+  "minimal_01_qa_independent_verification_matrix": [
+    {
+      "check_id": "QA-I01",
+      "target": "Central R1H-EDA-CHECKPOINT-01 exact counterexample (same ledger_id, same seq=2, alternate chain tip)",
+      "expected": "append_external_checkpoint_record raises REPLAY_CHECKPOINT_SAME_SEQ_HISTORY_CONFLICT (rc=1), checkpoint bytes 0-drift, original 2nd grant remains is_replayed=True, alternate ledger rejected across all 7 CLI entrypoints with 0-byte target write; pre-forked JSONL file also rejected by load_and_verify_external_checkpoint."
+    },
+    {
+      "check_id": "QA-I02",
+      "target": "New sequence number (seq=3 > sealed seq=2) with replaced historical consumed entry #1 or #2",
+      "expected": "append_external_checkpoint_record raises REPLAY_CHECKPOINT_HISTORY_DISCONTINUITY_DETECTED (rc=1), checkpoint bytes 0-drift; valid monotonic extension (seq=0->1->2->3) succeeds with prev_sealed_ledger_* links and preserves all prior consumed identities."
+    },
+    {
+      "check_id": "QA-I03",
+      "target": "Idempotent re-seal at same seq with exact identical ledger vs metadata-only file_sha mismatch",
+      "expected": "Exact identical ledger returns existing record as pure no-op (0 bytes appended, identical checkpoint_seq & file SHA-256); same tip with altered raw file bytes fails closed with REPLAY_CHECKPOINT_SAME_SEQ_HISTORY_CONFLICT."
+    },
+    {
+      "check_id": "QA-I04",
+      "target": "Missing / truncated (no LF) / corrupt / tampered checkpoint & fsync failure injection",
+      "expected": "Configured missing checkpoint fails closed (REPLAY_CHECKPOINT_MISSING_BLOCKED rc=3); truncated/corrupt checkpoint fails closed with 0-drift; injected os.fsync OSError raises REPLAY_CHECKPOINT_PERSISTENCE_FAILED / REPLAY_LEDGER_PERSISTENCE_FAILED with 0 temp leftovers and 0-byte checkpoint/ledger corruption."
+    },
+    {
+      "check_id": "QA-I05",
+      "target": "Multi-process concurrent sealing + ledger/checkpoint race + WAL crash recovery coupled with checkpoint",
+      "expected": "4 concurrent workers sealing identical seq serialize cleanly with 0 duplicate lines and 0 corruption; post-commit crash promotes seq=N+1 (blocking next write until sealed, then sealing cleanly); mid-commit crash restores pre-SHA and exact pre-crash sealed ledger_file_sha256; rolled-back/forked crash state rejected fail-closed."
+    },
+    {
+      "check_id": "QA-I06",
+      "target": "Preservation of v3.2.4 DEC-09 dual trust roots, live executor_code_bundle_sha256 binding, templates, and verify-only static audit",
+      "expected": "All 7 templates pass strict validation and fail signature verification; 10/10 runtime modules contain 0 private-key signing primitives; Stage 1 remains PENDING independent 01_QA audit; Stages 2-7 & DEC-11 host remain BLOCKED."
+    }
+  ]
+}

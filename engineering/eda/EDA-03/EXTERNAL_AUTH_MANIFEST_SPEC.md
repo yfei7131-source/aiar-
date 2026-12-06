@@ -1,6 +1,6 @@
-# ZYD HALO EDA-03 — 双信任根、防重放账本、目标清单与双 QA 准入规范 (Candidate `v3.2.4`)
+# ZYD HALO EDA-03 — 双信任根、防重放账本、检查点连续性与双 QA 准入规范 (Candidate `v3.2.5`)
 
-- **适用版本**：`HALO EDA Executor v3.2.4`（候选版本，非生产准入发布；任务 `IC01-R1-H-06`）
+- **适用版本**：`HALO EDA Executor v3.2.5`（候选版本，非生产准入发布；任务 `IC01-R1-I-06`）
 - **闭环范围**：定向闭环 `R1G-EDA-LEDGER-01`（防重放账本 fail-closed、独立外部检查点、受控引导/迁移、并发与崩溃恢复）与 `DEC-09`（独立 `/etc/zyd-halo/trust_root/qa_trust_root.json`、双根公钥实体零复用、真实执行器代码与依赖摘要绑定），完整保留 `v3.2.3` 既有目标分类、路径互斥、命名空间、锁铜、8 门禁与原子回滚。
 
 ---
@@ -13,7 +13,7 @@
 
 | 域标签 (`signature.domain`) | 对应文件 / Schema | 校验信任根 | 允许签名角色 |
 | :--- | :--- | :---: | :---: |
-| `ZYD-HALO-V320-TARGET-MANIFEST-V1` | `--target-manifest` (`halo_target_manifest_v2` `2.0.0`/`3.2.4`) | `master_trust_root.json` | `00_MASTER` / `CENTRAL_SECURITY_ADMIN` |
+| `ZYD-HALO-V320-TARGET-MANIFEST-V1` | `--target-manifest` (`halo_target_manifest_v2` `2.0.0`/`3.2.5`) | `master_trust_root.json` | `00_MASTER` / `CENTRAL_SECURITY_ADMIN` |
 | `ZYD-HALO-V320-AUTH-GRANT-V1` | `--auth-manifest` (`halo_master_authorization_v2` `2.1.0`) | `master_trust_root.json` | `00_MASTER` / `CENTRAL_SECURITY_ADMIN` |
 | `ZYD-HALO-V320-TRUSTED-BASELINE-V1` | `--trusted-baseline` (`halo_master_trusted_baseline_v2` `2.1.0`) | `master_trust_root.json` | `00_MASTER` / `CENTRAL_SECURITY_ADMIN` |
 | `ZYD-HALO-V324-LEDGER-BOOTSTRAP-V1` | 账本生产首次引导授权 (`halo_ledger_bootstrap_authorization_v1`) | `master_trust_root.json` | `00_MASTER` / `CENTRAL_SECURITY_ADMIN` |

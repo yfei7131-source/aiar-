@@ -66,7 +66,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-ENGINE_VERSION = "3.2.4"
+ENGINE_VERSION = "3.2.5"
 
 # Hardcoded, non-overridable OS-protected production trust roots & ledger/checkpoint paths
 PRODUCTION_TRUST_ROOT_DIR = Path("/etc/zyd-halo/trust_root")
@@ -112,6 +112,7 @@ ACTIVE_REPLAY_LEDGER_SCHEMA = "halo_replay_ledger_v4"
 ACTIVE_REPLAY_LEDGER_VERSION = "4.0.0"
 LEGACY_REPLAY_LEDGER_SCHEMAS = {"halo_replay_ledger_v1", "halo_replay_ledger_v2", "halo_replay_ledger_v3"}
 SUPPORTED_REPLAY_CHECKPOINT_SCHEMAS = {"halo_replay_checkpoint_v1"}
+ACTIVE_REPLAY_CHECKPOINT_SCHEMA_VERSION = "1.1.0"
 SUPPORTED_LEDGER_BOOTSTRAP_SCHEMAS = {"halo_ledger_bootstrap_authorization_v1"}
 SUPPORTED_LEDGER_MIGRATION_SCHEMAS = {"halo_ledger_migration_authorization_v1"}
 
@@ -833,11 +834,13 @@ def validate_auxiliary_output_path(
     return True, None, {"resolved": str(real_abs), "purpose": purpose}
 
 
-def _atomic_write_bytes_no_follow(dest_path: Path, data: bytes) -> None:
+def _atomic_write_bytes_no_follow(dest_path: Path, data: bytes, *, strict_dir_fsync: bool = False) -> None:
     """
     Atomically writes `data` to `dest_path` using POSIX `dir_fd` + `O_DIRECTORY | O_NOFOLLOW` +
     `O_CREAT | O_EXCL | O_NOFOLLOW` + `os.replace(..., src_dir_fd, dst_dir_fd)` to prevent
     symlink/hardlink/directory-swap TOCTOU races between validation and write.
+    When `strict_dir_fsync=True`, BOTH file `os.fsync(fd)` and directory `os.fsync(dir_fd)`
+    errors propagate fail-closed (NEVER swallowed).
     """
     dest_abs = Path(os.path.abspath(str(dest_path)))
     parent = dest_abs.parent
@@ -883,10 +886,13 @@ def _atomic_write_bytes_no_follow(dest_path: Path, data: bytes) -> None:
                     pass
                 raise PermissionError(f"DIRECTORY_REPLACED_RACE_DETECTED: {parent}")
             os.replace(tmp_name, dest_abs.name, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
-            try:
+            if strict_dir_fsync:
                 os.fsync(dir_fd)
-            except OSError:
-                pass
+            else:
+                try:
+                    os.fsync(dir_fd)
+                except OSError:
+                    pass
         finally:
             os.close(dir_fd)
     else:
@@ -897,11 +903,30 @@ def _atomic_write_bytes_no_follow(dest_path: Path, data: bytes) -> None:
         tmp_p = parent / tmp_name
         fd = os.open(str(tmp_p), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o644)
         try:
-            os.write(fd, data)
+            view = memoryview(data)
+            written = 0
+            while written < len(view):
+                written += os.write(fd, view[written:])
             os.fsync(fd)
-        finally:
-            os.close(fd)
-        os.replace(tmp_p, dest_abs)
+        except BaseException:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+            try:
+                tmp_p.unlink(missing_ok=True)
+            except OSError:
+                pass
+            raise
+        os.close(fd)
+        try:
+            os.replace(tmp_p, dest_abs)
+        except BaseException:
+            try:
+                tmp_p.unlink(missing_ok=True)
+            except OSError:
+                pass
+            raise
 
 
 def safe_write_auxiliary_file(
@@ -2758,11 +2783,12 @@ def _validate_checkpoint_domain_separation(
     checkpoint_path: Path,
     *,
     isolated_test_mode: bool,
+    require_existing_checkpoint: bool = True,
 ) -> None:
     """
     Ensures the external checkpoint NEVER shares the same file or rollbackable parent directory
-    as the replay ledger (`R1G-EDA-LEDGER-01`). In POSIX production mode, also enforces root-owned
-    non-executor-writable native POSIX custody.
+    as the replay ledger (`R1G-EDA-LEDGER-01` / `R1H-EDA-CHECKPOINT-01`). In POSIX production mode,
+    also enforces root-owned non-executor-writable native POSIX custody.
     """
     l_abs = Path(os.path.abspath(str(ledger_path)))
     c_abs = Path(os.path.abspath(str(checkpoint_path)))
@@ -2776,19 +2802,28 @@ def _validate_checkpoint_domain_separation(
                 "detail": "External replay checkpoint MUST reside in an independent trust domain / directory separate from replay_ledger.json.",
             },
         )
-    if c_abs.is_symlink():
-        raise ReplayLedgerError("REPLAY_CHECKPOINT_SYMLINK_FORBIDDEN", EXIT_FAIL, {"checkpoint_path": str(checkpoint_path)})
+    tmp_root = Path(tempfile.gettempdir()).resolve()
+    stop_at = tmp_root if str(c_abs).startswith(str(tmp_root)) else None
+    sym_c = has_symlink_component(c_abs, stop_at=stop_at)
+    if sym_c is not None or c_abs.is_symlink():
+        raise ReplayLedgerError(
+            "REPLAY_CHECKPOINT_SYMLINK_FORBIDDEN",
+            EXIT_FAIL,
+            {"checkpoint_path": str(checkpoint_path), "symlink": str(sym_c or c_abs)},
+        )
     if is_hardlinked_file(c_abs):
         raise ReplayLedgerError("REPLAY_CHECKPOINT_HARDLINK_FORBIDDEN", EXIT_FAIL, {"checkpoint_path": str(checkpoint_path)})
+    if c_abs.exists() and c_abs.is_dir():
+        raise ReplayLedgerError("REPLAY_CHECKPOINT_IO_ERROR", EXIT_FAIL, {"checkpoint_path": str(checkpoint_path), "reason": "is_directory"})
 
     if not isolated_test_mode:
-        if os.name != "posix":
+        if os.name != "posix" or fcntl is None:
             raise ReplayLedgerError(
                 "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
                 EXIT_BLOCKED,
                 {"os_name": os.name, "detail": "Production replay ledger & external checkpoint require POSIX flock & root custody."},
             )
-        if not c_abs.exists():
+        if require_existing_checkpoint and not c_abs.exists():
             raise ReplayLedgerError(
                 "REPLAY_CHECKPOINT_MISSING_BLOCKED",
                 EXIT_BLOCKED,
@@ -2798,65 +2833,140 @@ def _validate_checkpoint_domain_separation(
                 },
             )
         try:
-            st = c_abs.lstat()
             pst = c_abs.parent.lstat()
+            st = c_abs.lstat() if c_abs.exists() else None
         except OSError as exc:
             raise ReplayLedgerError("REPLAY_CHECKPOINT_IO_ERROR", EXIT_FAIL, {"error": str(exc)})
-        fstype = _detect_linux_mount_fstype(c_abs)
-        if fstype in UNSUPPORTED_TRUST_ROOT_FS_TYPES or str(c_abs.resolve()).startswith("/mnt/"):
+        fstype = _detect_linux_mount_fstype(c_abs if c_abs.exists() else c_abs.parent)
+        if fstype in UNSUPPORTED_TRUST_ROOT_FS_TYPES or str((c_abs if c_abs.exists() else c_abs.parent).resolve()).startswith("/mnt/"):
             raise ReplayLedgerError("REPLAY_CHECKPOINT_UNSUPPORTED_FS", EXIT_BLOCKED, {"fstype": fstype})
-        if st.st_uid != 0 or pst.st_uid != 0:
+        if pst.st_uid != 0 or (st is not None and st.st_uid != 0):
             raise ReplayLedgerError(
                 "REPLAY_CHECKPOINT_NOT_ADMIN_OWNED",
                 EXIT_BLOCKED,
-                {"file_uid": st.st_uid, "dir_uid": pst.st_uid, "required_uid": 0},
+                {"file_uid": st.st_uid if st is not None else None, "dir_uid": pst.st_uid, "required_uid": 0},
             )
-        if (st.st_mode & (stat.S_IWGRP | stat.S_IWOTH)) != 0 or (pst.st_mode & (stat.S_IWGRP | stat.S_IWOTH)) != 0:
+        if (pst.st_mode & (stat.S_IWGRP | stat.S_IWOTH)) != 0 or (st is not None and (st.st_mode & (stat.S_IWGRP | stat.S_IWOTH)) != 0):
             raise ReplayLedgerError(
                 "REPLAY_CHECKPOINT_WRITABLE_PERMISSIONS",
                 EXIT_BLOCKED,
-                {"file_mode": oct(st.st_mode & 0o777), "dir_mode": oct(pst.st_mode & 0o777)},
+                {"file_mode": oct(st.st_mode & 0o777) if st is not None else None, "dir_mode": oct(pst.st_mode & 0o777)},
             )
-        if os.geteuid() != 0 and (os.access(c_abs, os.W_OK) or os.access(c_abs.parent, os.W_OK)):
+        if require_existing_checkpoint and os.geteuid() != 0 and (os.access(c_abs, os.W_OK) or os.access(c_abs.parent, os.W_OK)):
             raise ReplayLedgerError("REPLAY_CHECKPOINT_WRITABLE_BY_EXECUTOR", EXIT_BLOCKED, {"checkpoint_path": str(checkpoint_path)})
 
 
-def load_and_verify_external_checkpoint(checkpoint_path: Path) -> Tuple[Dict[str, Any], str]:
+@contextlib.contextmanager
+def _exclusive_checkpoint_lock(checkpoint_path: Path, *, isolated_test_mode: bool) -> Iterator[None]:
     """
-    Strictly parses and hash-chain-verifies an append-only `halo_replay_checkpoint_v1` JSONL file.
-    Returns `(latest_checkpoint_record, checkpoint_file_sha256)`. Fails closed on ANY anomaly.
+    Level-2 exclusive lock for checkpoint sealing (`R1H-EDA-CHECKPOINT-01`).
+    MUST ALWAYS be acquired AFTER `ReplayLedger._exclusive_lock()` (Level 1) to guarantee
+    strict deadlock-free total lock order across concurrent sealers and ledger writers.
     """
+    if not isolated_test_mode and (os.name != "posix" or fcntl is None):
+        raise ReplayLedgerError(
+            "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
+            EXIT_BLOCKED,
+            {"os_name": os.name, "detail": "Production checkpoint sealing requires POSIX fcntl.flock."},
+        )
+    c_abs = Path(os.path.abspath(str(checkpoint_path)))
+    tmp_root = Path(tempfile.gettempdir()).resolve()
+    stop_at = tmp_root if str(c_abs).startswith(str(tmp_root)) else None
+    sym_c = has_symlink_component(c_abs, stop_at=stop_at)
+    if sym_c is not None:
+        raise ReplayLedgerError("REPLAY_CHECKPOINT_SYMLINK_FORBIDDEN", EXIT_FAIL, {"symlink": str(sym_c)})
     try:
-        raw = checkpoint_path.read_bytes()
+        c_abs.parent.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
-        raise ReplayLedgerError("REPLAY_CHECKPOINT_IO_ERROR", EXIT_FAIL, {"path": str(checkpoint_path), "error": str(exc)})
-    if not raw.strip():
+        raise ReplayLedgerError("REPLAY_CHECKPOINT_IO_ERROR", EXIT_FAIL, {"checkpoint_path": str(checkpoint_path), "error": str(exc)})
+    lock_path = c_abs.with_suffix(c_abs.suffix + ".lock")
+    if lock_path.is_symlink():
+        raise ReplayLedgerError("SYMLINK_WRITE_TARGET_PROHIBITED", EXIT_FAIL, {"lock_path": str(lock_path)})
+    if is_hardlinked_file(lock_path):
+        raise ReplayLedgerError("HARDLINK_WRITE_TARGET_PROHIBITED", EXIT_FAIL, {"lock_path": str(lock_path)})
+    try:
+        lf = lock_path.open("a+b")
+    except OSError as exc:
+        raise ReplayLedgerError("REPLAY_CHECKPOINT_IO_ERROR", EXIT_FAIL, {"lock_path": str(lock_path), "error": str(exc)})
+    with lf:
+        if fcntl is not None:
+            fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+        elif msvcrt is not None:
+            lf.seek(0)
+            if lf.tell() == 0:
+                lf.write(b"0")
+                lf.flush()
+            lf.seek(0)
+            msvcrt.locking(lf.fileno(), msvcrt.LK_LOCK, 1)
+        try:
+            yield
+        finally:
+            if fcntl is not None:
+                fcntl.flock(lf.fileno(), fcntl.LOCK_UN)
+            elif msvcrt is not None:
+                try:
+                    lf.seek(0)
+                    msvcrt.locking(lf.fileno(), msvcrt.LK_UNLCK, 1)
+                except OSError:
+                    pass
+
+
+def _parse_and_verify_checkpoint_bytes(raw: bytes, checkpoint_path: Path) -> Tuple[List[Dict[str, Any]], Dict[str, Any], str]:
+    """
+    Strictly parses and verifies an entire `halo_replay_checkpoint_v1` JSONL stream (`R1H-EDA-CHECKPOINT-01`):
+      - Rejects empty files, truncated/partial writes (missing trailing LF), blank lines, corrupt JSON,
+        unknown schemas, non-monotonic `checkpoint_seq`, regressed `ledger_sequence_number`, mismatched
+        `consumed_count`, invalid timestamps/hashes, broken hash chains, and ANY same-sequence history conflict.
+      - Validates `prev_sealed_ledger_sequence_number` / `prev_sealed_ledger_chain_tip_sha256` linkage when present.
+    Returns `(all_records, latest_record, checkpoint_file_sha256)`.
+    """
+    if not raw or not raw.strip():
         raise ReplayLedgerError("REPLAY_CHECKPOINT_EMPTY_CORRUPT", EXIT_FAIL, {"path": str(checkpoint_path)})
+    if not raw.endswith(b"\n"):
+        raise ReplayLedgerError(
+            "REPLAY_CHECKPOINT_TRUNCATED_OR_PARTIAL_WRITE",
+            EXIT_FAIL,
+            {"path": str(checkpoint_path), "bytes": len(raw), "detail": "Checkpoint file does not terminate with LF; possible mid-write crash/truncation."},
+        )
     file_sha = sha256_bytes(raw)
     try:
-        lines = [ln for ln in raw.decode("utf-8").splitlines() if ln.strip()]
+        decoded = raw.decode("utf-8")
     except UnicodeDecodeError as exc:
         raise ReplayLedgerError("REPLAY_CHECKPOINT_CORRUPT_JSON", EXIT_FAIL, {"path": str(checkpoint_path), "error": str(exc)})
-    if not lines:
+    raw_lines = decoded.splitlines()
+    if not raw_lines:
         raise ReplayLedgerError("REPLAY_CHECKPOINT_EMPTY_CORRUPT", EXIT_FAIL, {"path": str(checkpoint_path)})
 
     prev_sha = "GENESIS"
     expected_ledger_id: Optional[str] = None
+    expected_env: Optional[str] = None
     prev_ledger_seq = -1
+    prev_tip: Optional[str] = None
+    prev_file_sha: Optional[str] = None
+    prev_consumed_count: Optional[int] = None
+    records: List[Dict[str, Any]] = []
     latest: Optional[Dict[str, Any]] = None
-    for idx, ln in enumerate(lines):
+
+    for idx, ln in enumerate(raw_lines):
+        if not ln.strip():
+            raise ReplayLedgerError("REPLAY_CHECKPOINT_CORRUPT_JSON", EXIT_FAIL, {"line_index": idx, "reason": "blank_line_in_jsonl"})
         try:
             rec = json.loads(ln)
         except Exception as exc:
             raise ReplayLedgerError("REPLAY_CHECKPOINT_CORRUPT_JSON", EXIT_FAIL, {"line_index": idx, "error": str(exc)})
         if not isinstance(rec, dict) or rec.get("schema") not in SUPPORTED_REPLAY_CHECKPOINT_SCHEMAS:
             raise ReplayLedgerError("REPLAY_CHECKPOINT_UNKNOWN_SCHEMA", EXIT_FAIL, {"line_index": idx, "schema": rec.get("schema") if isinstance(rec, dict) else None})
+        if "schema_version" in rec and rec["schema_version"] not in {"1.0.0", ACTIVE_REPLAY_CHECKPOINT_SCHEMA_VERSION}:
+            raise ReplayLedgerError("REPLAY_CHECKPOINT_UNSUPPORTED_VERSION", EXIT_FAIL, {"line_index": idx, "schema_version": rec["schema_version"]})
         cseq = rec.get("checkpoint_seq")
         lseq = rec.get("ledger_sequence_number")
+        ccnt = rec.get("consumed_count")
         if isinstance(cseq, bool) or not isinstance(cseq, int) or cseq != idx:
             raise ReplayLedgerError("REPLAY_CHECKPOINT_NON_MONOTONIC_SEQ", EXIT_FAIL, {"expected": idx, "actual": cseq})
         if isinstance(lseq, bool) or not isinstance(lseq, int) or lseq < 0 or lseq < prev_ledger_seq:
             raise ReplayLedgerError("REPLAY_CHECKPOINT_LEDGER_SEQ_REGRESSION", EXIT_FAIL, {"prev": prev_ledger_seq, "actual": lseq})
+        if isinstance(ccnt, bool) or not isinstance(ccnt, int) or ccnt != lseq:
+            raise ReplayLedgerError("REPLAY_CHECKPOINT_CONSUMED_COUNT_MISMATCH", EXIT_FAIL, {"line_index": idx, "ledger_sequence_number": lseq, "consumed_count": ccnt})
         lid = str(rec.get("ledger_id") or "").strip()
         if not lid:
             raise ReplayLedgerError("REPLAY_CHECKPOINT_MISSING_LEDGER_ID", EXIT_FAIL, {"line_index": idx})
@@ -2864,6 +2974,16 @@ def load_and_verify_external_checkpoint(checkpoint_path: Path) -> Tuple[Dict[str
             expected_ledger_id = lid
         elif lid != expected_ledger_id:
             raise ReplayLedgerError("REPLAY_CHECKPOINT_LEDGER_ID_CHANGED", EXIT_FAIL, {"expected": expected_ledger_id, "actual": lid})
+        if "environment" in rec:
+            env_val = rec["environment"]
+            if env_val not in {"PRODUCTION", "ISOLATED_TEST_ONLY"}:
+                raise ReplayLedgerError("REPLAY_CHECKPOINT_ENVIRONMENT_MISMATCH", EXIT_FAIL, {"line_index": idx, "environment": env_val})
+            if expected_env is None:
+                expected_env = env_val
+            elif env_val != expected_env:
+                raise ReplayLedgerError("REPLAY_CHECKPOINT_ENVIRONMENT_MISMATCH", EXIT_FAIL, {"expected": expected_env, "actual": env_val})
+        if parse_iso_utc(rec.get("recorded_utc")) is None:
+            raise ReplayLedgerError("REPLAY_CHECKPOINT_INVALID_TIMESTAMP", EXIT_FAIL, {"line_index": idx, "recorded_utc": rec.get("recorded_utc")})
         if rec.get("prev_checkpoint_sha256") != prev_sha:
             raise ReplayLedgerError("REPLAY_CHECKPOINT_CHAIN_BROKEN", EXIT_FAIL, {"line_index": idx})
         if not is_valid_sha256(rec.get("ledger_file_sha256")) or not is_valid_sha256(rec.get("checkpoint_entry_sha256")):
@@ -2874,15 +2994,136 @@ def load_and_verify_external_checkpoint(checkpoint_path: Path) -> Tuple[Dict[str
                 raise ReplayLedgerError("REPLAY_CHECKPOINT_INVALID_GENESIS_TIP", EXIT_FAIL, {"line_index": idx, "tip": tip})
         elif not is_valid_sha256(tip):
             raise ReplayLedgerError("REPLAY_CHECKPOINT_INVALID_TIP_HASH", EXIT_FAIL, {"line_index": idx, "tip": tip})
+
+        # R1H-EDA-CHECKPOINT-01: Reject ANY same-sequence equivocation / fork inside checkpoint history!
+        if idx > 0 and lseq == prev_ledger_seq:
+            if (
+                str(tip).lower() != str(prev_tip).lower()
+                or str(rec["ledger_file_sha256"]).lower() != str(prev_file_sha).lower()
+                or ccnt != prev_consumed_count
+            ):
+                raise ReplayLedgerError(
+                    "REPLAY_CHECKPOINT_SAME_SEQ_HISTORY_CONFLICT",
+                    EXIT_FAIL,
+                    {
+                        "line_index": idx,
+                        "ledger_sequence_number": lseq,
+                        "prev_tip": prev_tip,
+                        "actual_tip": tip,
+                        "prev_file_sha256": prev_file_sha,
+                        "actual_file_sha256": rec["ledger_file_sha256"],
+                    },
+                )
+
+        # Validate explicit previous-sealed-ledger continuity fields when present (schema_version >= 1.1.0)
+        if "prev_sealed_ledger_sequence_number" in rec or "prev_sealed_ledger_chain_tip_sha256" in rec:
+            p_lseq_f = rec.get("prev_sealed_ledger_sequence_number")
+            p_ltip_f = rec.get("prev_sealed_ledger_chain_tip_sha256")
+            if idx == 0:
+                if p_lseq_f is not None or p_ltip_f != "GENESIS":
+                    raise ReplayLedgerError(
+                        "REPLAY_CHECKPOINT_HISTORY_DISCONTINUITY_DETECTED",
+                        EXIT_FAIL,
+                        {"line_index": idx, "reason": "invalid_genesis_prev_sealed_link"},
+                    )
+            else:
+                if isinstance(p_lseq_f, bool) or p_lseq_f != prev_ledger_seq or str(p_ltip_f).lower() != str(prev_tip).lower():
+                    raise ReplayLedgerError(
+                        "REPLAY_CHECKPOINT_HISTORY_DISCONTINUITY_DETECTED",
+                        EXIT_FAIL,
+                        {
+                            "line_index": idx,
+                            "expected_prev_seq": prev_ledger_seq,
+                            "actual_prev_seq": p_lseq_f,
+                            "expected_prev_tip": prev_tip,
+                            "actual_prev_tip": p_ltip_f,
+                        },
+                    )
+
         calc_sha = _compute_checkpoint_entry_sha256(rec)
         if calc_sha.lower() != str(rec["checkpoint_entry_sha256"]).lower():
             raise ReplayLedgerError("REPLAY_CHECKPOINT_ENTRY_TAMPERED", EXIT_FAIL, {"line_index": idx})
         prev_sha = calc_sha
         prev_ledger_seq = lseq
+        prev_tip = str(tip)
+        prev_file_sha = str(rec["ledger_file_sha256"]).lower()
+        prev_consumed_count = ccnt
+        records.append(rec)
         latest = rec
 
     assert latest is not None
+    return records, latest, file_sha
+
+
+def _load_and_verify_external_checkpoint_full(checkpoint_path: Path) -> Tuple[List[Dict[str, Any]], Dict[str, Any], str]:
+    try:
+        raw = checkpoint_path.read_bytes()
+    except OSError as exc:
+        raise ReplayLedgerError("REPLAY_CHECKPOINT_IO_ERROR", EXIT_FAIL, {"path": str(checkpoint_path), "error": str(exc)})
+    return _parse_and_verify_checkpoint_bytes(raw, checkpoint_path)
+
+
+def load_and_verify_external_checkpoint(checkpoint_path: Path) -> Tuple[Dict[str, Any], str]:
+    """
+    Strictly parses and hash-chain-verifies an append-only `halo_replay_checkpoint_v1` JSONL file.
+    Returns `(latest_checkpoint_record, checkpoint_file_sha256)`. Fails closed on ANY anomaly.
+    """
+    _, latest, file_sha = _load_and_verify_external_checkpoint_full(checkpoint_path)
     return latest, file_sha
+
+
+def _verify_ledger_prefix_continuity(state: Dict[str, Any], records: Sequence[Dict[str, Any]]) -> None:
+    """
+    Cryptographically proves (`R1H-EDA-CHECKPOINT-01`) that the hash-chained `consumed` history of `state`
+    strictly extends EVERY previously sealed checkpoint record in `records` without dropping, replacing,
+    or rewriting any historical consumed entry.
+    """
+    consumed = state["consumed"]
+    ledger_seq = int(state["sequence_number"])
+    for cp in records:
+        if cp["ledger_id"] != state["ledger_id"]:
+            raise ReplayLedgerError(
+                "REPLAY_LEDGER_ID_MISMATCH_CHECKPOINT",
+                EXIT_FAIL,
+                {"ledger_id": state["ledger_id"], "checkpoint_ledger_id": cp["ledger_id"], "checkpoint_seq": cp["checkpoint_seq"]},
+            )
+        if cp.get("environment") is not None and cp["environment"] != state["environment"]:
+            raise ReplayLedgerError(
+                "REPLAY_CHECKPOINT_ENVIRONMENT_MISMATCH",
+                EXIT_FAIL,
+                {"ledger_env": state["environment"], "checkpoint_env": cp["environment"], "checkpoint_seq": cp["checkpoint_seq"]},
+            )
+        cp_seq = int(cp["ledger_sequence_number"])
+        cp_tip = str(cp["ledger_chain_tip_sha256"])
+        if ledger_seq < cp_seq:
+            raise ReplayLedgerError(
+                "REPLAY_LEDGER_ROLLBACK_OR_TRUNCATION_DETECTED",
+                EXIT_FAIL,
+                {"ledger_seq": ledger_seq, "checkpoint_seq": cp_seq},
+            )
+        if cp_seq == 0:
+            if cp_tip != "GENESIS":
+                raise ReplayLedgerError("REPLAY_CHECKPOINT_INVALID_GENESIS_TIP", EXIT_FAIL, {"checkpoint_seq": cp["checkpoint_seq"], "tip": cp_tip})
+        else:
+            if cp_seq > len(consumed):
+                raise ReplayLedgerError(
+                    "REPLAY_LEDGER_ROLLBACK_OR_TRUNCATION_DETECTED",
+                    EXIT_FAIL,
+                    {"ledger_consumed_count": len(consumed), "checkpoint_seq": cp_seq},
+                )
+            act_entry_tip = str(consumed[cp_seq - 1].get("entry_sha256") or "")
+            if act_entry_tip.lower() != cp_tip.lower():
+                raise ReplayLedgerError(
+                    "REPLAY_CHECKPOINT_HISTORY_DISCONTINUITY_DETECTED",
+                    EXIT_FAIL,
+                    {
+                        "checkpoint_seq": cp["checkpoint_seq"],
+                        "sealed_ledger_sequence_number": cp_seq,
+                        "expected_sealed_chain_tip_sha256": cp_tip,
+                        "actual_ledger_prefix_tip_sha256": act_entry_tip,
+                        "detail": "Current ledger history diverges from previously sealed checkpoint prefix; historical entry replacement or fork rejected fail-closed.",
+                    },
+                )
 
 
 def append_external_checkpoint_record(
@@ -2893,59 +3134,157 @@ def append_external_checkpoint_record(
 ) -> Dict[str, Any]:
     """
     Privileged host-admin / independent-domain helper that seals the current validated state of
-    `ledger_path` (`halo_replay_ledger_v4`) onto the append-only external checkpoint JSONL.
-    Enforces domain separation (`checkpoint_path.parent != ledger_path.parent`) and strict monotonicity.
+    `ledger_path` (`halo_replay_ledger_v4`) onto the append-only external checkpoint JSONL
+    (`R1G-EDA-LEDGER-01` / `R1H-EDA-CHECKPOINT-01`, v3.2.5):
+      1. Enforces strict domain separation (`checkpoint_path.parent != ledger_path.parent`), anti-symlink/hardlink,
+         and POSIX production lock + root custody semantics.
+      2. Acquires deadlock-free dual exclusive locks (`Level 1: ledger.lock` -> `Level 2: checkpoint.lock`)
+         and reads `ledger_path` and `checkpoint_path` ONCE each (zero TOCTOU).
+      3. Rejects legacy ledgers, unresolved `pending_commits`, `ledger_id`/environment drift, and sequence rollback.
+      4. Same `ledger_sequence_number`: ONLY allows 100% identical state (`ledger_id`, `environment`,
+         `chain_tip_sha256`, `ledger_file_sha256`, `consumed_count`, and full prior prefix) as a pure
+         idempotent no-op (0 bytes written); ANY mismatch fails closed (`REPLAY_CHECKPOINT_SAME_SEQ_HISTORY_CONFLICT`).
+      5. New `ledger_sequence_number > latest`: cryptographically verifies that `consumed` extends EVERY
+         previously sealed checkpoint prefix; ANY discontinuity fails closed (`REPLAY_CHECKPOINT_HISTORY_DISCONTINUITY_DETECTED`).
+      6. Persists atomically via pinned-dir temp file + mandatory `os.fsync(fd)` + `os.replace` + mandatory
+         `os.fsync(dir_fd)` (NEVER swallows fsync/persistence errors; raises `REPLAY_CHECKPOINT_PERSISTENCE_FAILED`).
     """
-    if _same_fs_path(Path(os.path.abspath(str(ledger_path))), Path(os.path.abspath(str(checkpoint_path)))) or _same_fs_path(
-        Path(os.path.abspath(str(ledger_path))).parent, Path(os.path.abspath(str(checkpoint_path))).parent
-    ):
-        raise ReplayLedgerError("REPLAY_CHECKPOINT_SAME_TRUST_DOMAIN_FORBIDDEN", EXIT_FAIL, {})
-    if checkpoint_path.is_symlink() or is_hardlinked_file(checkpoint_path):
-        raise ReplayLedgerError("REPLAY_CHECKPOINT_SYMLINK_OR_HARDLINK_FORBIDDEN", EXIT_FAIL, {"path": str(checkpoint_path)})
+    _validate_checkpoint_domain_separation(
+        ledger_path,
+        checkpoint_path,
+        isolated_test_mode=isolated_test_mode,
+        require_existing_checkpoint=False,
+    )
+    ok_lp, err_lp, det_lp = validate_replay_ledger_path(
+        ledger_path,
+        input_paths=[checkpoint_path],
+        isolated_test_mode=isolated_test_mode,
+    )
+    if not ok_lp:
+        raise ReplayLedgerError(err_lp or "REPLAY_LEDGER_PATH_INVALID", EXIT_FAIL, det_lp)
 
-    # Parse ledger strictly WITHOUT expecting checkpoint to already reflect the new state
     rl = ReplayLedger(ledger_path, isolated_test_mode=isolated_test_mode, checkpoint_path=None)
-    state = rl.validate_and_load(allow_isolated_missing=False, allow_pending_commits=False, verify_checkpoint=False)
-    assert state is not None
-    if state.get("is_legacy"):
-        raise ReplayLedgerError("REPLAY_LEDGER_UNAUTHORIZED_LEGACY_MIGRATION", EXIT_BLOCKED, {"schema": state.get("schema")})
-    raw_ledger = ledger_path.read_bytes()
-    ledger_sha = sha256_bytes(raw_ledger)
+    with rl._exclusive_lock():
+        with _exclusive_checkpoint_lock(checkpoint_path, isolated_test_mode=isolated_test_mode):
+            # Re-verify paths under both locks (no symlink/hardlink swap race)
+            if ledger_path.is_symlink():
+                raise ReplayLedgerError("SYMLINK_WRITE_TARGET_PROHIBITED", EXIT_FAIL, {"path": str(ledger_path)})
+            if is_hardlinked_file(ledger_path):
+                raise ReplayLedgerError("HARDLINK_WRITE_TARGET_PROHIBITED", EXIT_FAIL, {"path": str(ledger_path)})
+            if checkpoint_path.is_symlink() or is_hardlinked_file(checkpoint_path):
+                raise ReplayLedgerError("REPLAY_CHECKPOINT_SYMLINK_OR_HARDLINK_FORBIDDEN", EXIT_FAIL, {"path": str(checkpoint_path)})
+            if not ledger_path.exists():
+                raise ReplayLedgerError("REPLAY_LEDGER_MISSING_FILE", EXIT_FAIL, {"path": str(ledger_path)})
 
-    prev_sha = "GENESIS"
-    next_cseq = 0
-    if checkpoint_path.exists():
-        latest, _ = load_and_verify_external_checkpoint(checkpoint_path)
-        if latest["ledger_id"] != state["ledger_id"]:
-            raise ReplayLedgerError("REPLAY_LEDGER_ID_MISMATCH_CHECKPOINT", EXIT_FAIL, {})
-        if state["sequence_number"] < latest["ledger_sequence_number"]:
-            raise ReplayLedgerError("REPLAY_LEDGER_ROLLBACK_OR_TRUNCATION_DETECTED", EXIT_FAIL, {})
-        prev_sha = latest["checkpoint_entry_sha256"]
-        next_cseq = latest["checkpoint_seq"] + 1
+            # Single atomic read of ledger under exclusive lock (zero TOCTOU)
+            try:
+                raw_ledger = ledger_path.read_bytes()
+            except OSError as exc:
+                raise ReplayLedgerError("REPLAY_LEDGER_IO_ERROR", EXIT_FAIL, {"path": str(ledger_path), "error": str(exc)})
+            state = rl._parse_and_validate_bytes(raw_ledger)
+            if state.get("is_legacy"):
+                raise ReplayLedgerError("REPLAY_LEDGER_UNAUTHORIZED_LEGACY_MIGRATION", EXIT_BLOCKED, {"schema": state.get("schema")})
+            if state["pending_commits"]:
+                raise ReplayLedgerError(
+                    "REPLAY_LEDGER_UNCERTAIN_CRASH_STATE_BLOCKED",
+                    EXIT_BLOCKED,
+                    {
+                        "path": str(ledger_path),
+                        "pending_tx_ids": [p["tx_id"] for p in state["pending_commits"]],
+                        "detail": "Cannot seal checkpoint while ledger holds unresolved pending_commits; run crash recovery first.",
+                    },
+                )
+            ledger_sha = state["ledger_file_sha256"]
 
-    rec: Dict[str, Any] = {
-        "schema": "halo_replay_checkpoint_v1",
-        "checkpoint_seq": next_cseq,
-        "ledger_id": state["ledger_id"],
-        "ledger_sequence_number": state["sequence_number"],
-        "ledger_chain_tip_sha256": state["chain_tip_sha256"],
-        "ledger_file_sha256": ledger_sha,
-        "consumed_count": len(state["consumed"]),
-        "prev_checkpoint_sha256": prev_sha,
-        "recorded_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-    }
-    rec["checkpoint_entry_sha256"] = _compute_checkpoint_entry_sha256(rec)
-    checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
-    line = (json.dumps(rec, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
-    with checkpoint_path.open("ab") as f:
-        f.write(line)
-        f.flush()
-        try:
-            os.fsync(f.fileno())
-        except OSError:
-            pass
-    _fsync_dir(checkpoint_path.parent)
-    return rec
+            existing_raw = b""
+            prev_sha = "GENESIS"
+            next_cseq = 0
+            prev_lseq: Optional[int] = None
+            prev_ltip = "GENESIS"
+
+            if checkpoint_path.exists():
+                try:
+                    existing_raw = checkpoint_path.read_bytes()
+                except OSError as exc:
+                    raise ReplayLedgerError("REPLAY_CHECKPOINT_IO_ERROR", EXIT_FAIL, {"path": str(checkpoint_path), "error": str(exc)})
+                records, latest, _ = _parse_and_verify_checkpoint_bytes(existing_raw, checkpoint_path)
+                if latest["ledger_id"] != state["ledger_id"]:
+                    raise ReplayLedgerError(
+                        "REPLAY_LEDGER_ID_MISMATCH_CHECKPOINT",
+                        EXIT_FAIL,
+                        {"ledger_id": state["ledger_id"], "checkpoint_ledger_id": latest["ledger_id"]},
+                    )
+                if latest.get("environment") is not None and latest["environment"] != state["environment"]:
+                    raise ReplayLedgerError(
+                        "REPLAY_CHECKPOINT_ENVIRONMENT_MISMATCH",
+                        EXIT_FAIL,
+                        {"ledger_env": state["environment"], "checkpoint_env": latest["environment"]},
+                    )
+                if state["sequence_number"] < latest["ledger_sequence_number"]:
+                    raise ReplayLedgerError(
+                        "REPLAY_LEDGER_ROLLBACK_OR_TRUNCATION_DETECTED",
+                        EXIT_FAIL,
+                        {"ledger_seq": state["sequence_number"], "checkpoint_seq": latest["ledger_sequence_number"]},
+                    )
+
+                if state["sequence_number"] == latest["ledger_sequence_number"]:
+                    # R1H-EDA-CHECKPOINT-01: Same sequence number ONLY allows exact idempotent content match!
+                    same_tip = str(state["chain_tip_sha256"]).lower() == str(latest["ledger_chain_tip_sha256"]).lower()
+                    same_file = str(ledger_sha).lower() == str(latest["ledger_file_sha256"]).lower()
+                    same_cnt = len(state["consumed"]) == int(latest["consumed_count"])
+                    if not (same_tip and same_file and same_cnt):
+                        raise ReplayLedgerError(
+                            "REPLAY_CHECKPOINT_SAME_SEQ_HISTORY_CONFLICT",
+                            EXIT_FAIL,
+                            {
+                                "ledger_id": state["ledger_id"],
+                                "sequence_number": state["sequence_number"],
+                                "sealed_tip_sha256": latest["ledger_chain_tip_sha256"],
+                                "candidate_tip_sha256": state["chain_tip_sha256"],
+                                "sealed_file_sha256": latest["ledger_file_sha256"],
+                                "candidate_file_sha256": ledger_sha,
+                                "detail": "Refused to seal conflicting ledger history at an already-sealed sequence_number.",
+                            },
+                        )
+                    # Also prove historical prefix continuity across all prior checkpoints before returning idempotently
+                    _verify_ledger_prefix_continuity(state, records)
+                    return dict(latest)
+
+                # state["sequence_number"] > latest["ledger_sequence_number"]:
+                # R1H-EDA-CHECKPOINT-01: MUST cryptographically prove continuity with EVERY prior sealed checkpoint!
+                _verify_ledger_prefix_continuity(state, records)
+                prev_sha = latest["checkpoint_entry_sha256"]
+                next_cseq = latest["checkpoint_seq"] + 1
+                prev_lseq = int(latest["ledger_sequence_number"])
+                prev_ltip = str(latest["ledger_chain_tip_sha256"])
+
+            rec: Dict[str, Any] = {
+                "schema": "halo_replay_checkpoint_v1",
+                "schema_version": ACTIVE_REPLAY_CHECKPOINT_SCHEMA_VERSION,
+                "checkpoint_seq": next_cseq,
+                "ledger_id": state["ledger_id"],
+                "environment": state["environment"],
+                "ledger_sequence_number": state["sequence_number"],
+                "ledger_chain_tip_sha256": state["chain_tip_sha256"],
+                "ledger_file_sha256": ledger_sha,
+                "consumed_count": len(state["consumed"]),
+                "prev_sealed_ledger_sequence_number": prev_lseq,
+                "prev_sealed_ledger_chain_tip_sha256": prev_ltip,
+                "prev_checkpoint_sha256": prev_sha,
+                "recorded_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            }
+            rec["checkpoint_entry_sha256"] = _compute_checkpoint_entry_sha256(rec)
+            line = (json.dumps(rec, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
+            new_payload = existing_raw + line
+            try:
+                _atomic_write_bytes_no_follow(checkpoint_path, new_payload, strict_dir_fsync=True)
+            except (OSError, PermissionError) as exc:
+                raise ReplayLedgerError(
+                    "REPLAY_CHECKPOINT_PERSISTENCE_FAILED",
+                    EXIT_FAIL,
+                    {"checkpoint_path": str(checkpoint_path), "error": str(exc)},
+                )
+            return rec
 
 
 class ReplayLedger:
@@ -3222,15 +3561,41 @@ class ReplayLedger:
             {"path": str(self.path), "schema": schema, "raw_sha256": raw_sha},
         )
 
-    def _verify_against_checkpoint(self, state: Optional[Dict[str, Any]]) -> Optional[str]:
+    def _write_ledger_bytes_durable(self, payload: bytes) -> None:
+        try:
+            _atomic_write_bytes_no_follow(self.path, payload, strict_dir_fsync=True)
+        except (OSError, PermissionError) as exc:
+            raise ReplayLedgerError(
+                "REPLAY_LEDGER_PERSISTENCE_FAILED",
+                EXIT_FAIL,
+                {"path": str(self.path), "error": str(exc)},
+            )
+
+    def _verify_against_checkpoint(
+        self,
+        state: Optional[Dict[str, Any]],
+        *,
+        allow_pending_file_hash_delta: bool = False,
+    ) -> Optional[str]:
         if self.checkpoint_path is None:
             return None
-        _validate_checkpoint_domain_separation(self.path, self.checkpoint_path, isolated_test_mode=self.isolated_test_mode)
+        _validate_checkpoint_domain_separation(
+            self.path,
+            self.checkpoint_path,
+            isolated_test_mode=self.isolated_test_mode,
+            require_existing_checkpoint=True,
+        )
         if not self.checkpoint_path.exists():
-            if not self.isolated_test_mode:
-                raise ReplayLedgerError("REPLAY_CHECKPOINT_MISSING_BLOCKED", EXIT_BLOCKED, {"checkpoint_path": str(self.checkpoint_path)})
-            return None
-        latest, cp_sha = load_and_verify_external_checkpoint(self.checkpoint_path)
+            raise ReplayLedgerError(
+                "REPLAY_CHECKPOINT_MISSING_BLOCKED",
+                EXIT_BLOCKED,
+                {
+                    "checkpoint_path": str(self.checkpoint_path),
+                    "isolated_test_mode": self.isolated_test_mode,
+                    "detail": "Configured external replay checkpoint is missing; execution fails closed.",
+                },
+            )
+        records, latest, cp_sha = _load_and_verify_external_checkpoint_full(self.checkpoint_path)
         if state is None:
             raise ReplayLedgerError(
                 "REPLAY_LEDGER_MISSING_AGAINST_CHECKPOINT",
@@ -3243,19 +3608,12 @@ class ReplayLedger:
             )
         if state.get("is_legacy"):
             raise ReplayLedgerError("REPLAY_LEDGER_UNAUTHORIZED_LEGACY_MIGRATION", EXIT_BLOCKED, {"schema": state.get("schema")})
-        if state["ledger_id"] != latest["ledger_id"]:
-            raise ReplayLedgerError(
-                "REPLAY_LEDGER_ID_MISMATCH_CHECKPOINT",
-                EXIT_FAIL,
-                {"ledger_id": state["ledger_id"], "checkpoint_ledger_id": latest["ledger_id"]},
-            )
-        if state["sequence_number"] < latest["ledger_sequence_number"]:
-            raise ReplayLedgerError(
-                "REPLAY_LEDGER_ROLLBACK_OR_TRUNCATION_DETECTED",
-                EXIT_FAIL,
-                {"ledger_seq": state["sequence_number"], "checkpoint_seq": latest["ledger_sequence_number"]},
-            )
+        # R1H-EDA-CHECKPOINT-01: Verify full historical prefix continuity against EVERY sealed checkpoint!
+        _verify_ledger_prefix_continuity(state, records)
+
         if state["sequence_number"] > latest["ledger_sequence_number"]:
+            if allow_pending_file_hash_delta:
+                return cp_sha
             raise ReplayLedgerError(
                 "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED",
                 EXIT_BLOCKED,
@@ -3265,10 +3623,18 @@ class ReplayLedger:
                     "detail": "Ledger advanced past latest sealed external checkpoint; privileged checkpoint seal required before next write.",
                 },
             )
-        if (
-            state["chain_tip_sha256"] != latest["ledger_chain_tip_sha256"]
-            or state["ledger_file_sha256"].lower() != str(latest["ledger_file_sha256"]).lower()
-        ):
+        if state["chain_tip_sha256"] != latest["ledger_chain_tip_sha256"]:
+            raise ReplayLedgerError(
+                "REPLAY_LEDGER_CHECKPOINT_HASH_MISMATCH",
+                EXIT_FAIL,
+                {
+                    "ledger_tip": state["chain_tip_sha256"],
+                    "checkpoint_tip": latest["ledger_chain_tip_sha256"],
+                    "ledger_file_sha256": state["ledger_file_sha256"],
+                    "checkpoint_file_sha256": latest["ledger_file_sha256"],
+                },
+            )
+        if not allow_pending_file_hash_delta and state["ledger_file_sha256"].lower() != str(latest["ledger_file_sha256"]).lower():
             raise ReplayLedgerError(
                 "REPLAY_LEDGER_CHECKPOINT_HASH_MISMATCH",
                 EXIT_FAIL,
@@ -3281,13 +3647,15 @@ class ReplayLedger:
             )
         return cp_sha
 
-    def validate_and_load(
+    def _validate_and_load_locked(
         self,
         *,
         allow_isolated_missing: bool = False,
         allow_pending_commits: bool = False,
         verify_checkpoint: bool = True,
+        allow_pending_file_hash_delta: bool = False,
     ) -> Optional[Dict[str, Any]]:
+        """Internal loader called ONLY when `self._exclusive_lock()` is already held (or file is absent)."""
         self._assert_platform_lock_supported()
         if self.path.is_symlink():
             raise ReplayLedgerError("SYMLINK_WRITE_TARGET_PROHIBITED", EXIT_FAIL, {"path": str(self.path)})
@@ -3306,6 +3674,8 @@ class ReplayLedger:
                         "detail": "Production replay ledger does not exist; explicit authorized bootstrap is required before production writes.",
                     },
                 )
+            if verify_checkpoint and self.checkpoint_path is not None:
+                self._verify_against_checkpoint(None)
             if allow_isolated_missing:
                 return None
             raise ReplayLedgerError("REPLAY_LEDGER_MISSING_FILE", EXIT_FAIL, {"path": str(self.path)})
@@ -3327,9 +3697,40 @@ class ReplayLedger:
                 },
             )
         if verify_checkpoint:
-            cp_sha = self._verify_against_checkpoint(state)
+            cp_sha = self._verify_against_checkpoint(
+                state,
+                allow_pending_file_hash_delta=allow_pending_file_hash_delta,
+            )
             state["checkpoint_file_sha256"] = cp_sha
         return state
+
+    def validate_and_load(
+        self,
+        *,
+        allow_isolated_missing: bool = False,
+        allow_pending_commits: bool = False,
+        verify_checkpoint: bool = True,
+    ) -> Optional[Dict[str, Any]]:
+        self._assert_platform_lock_supported()
+        if self.path.is_symlink():
+            raise ReplayLedgerError("SYMLINK_WRITE_TARGET_PROHIBITED", EXIT_FAIL, {"path": str(self.path)})
+        if is_hardlinked_file(self.path):
+            raise ReplayLedgerError("HARDLINK_WRITE_TARGET_PROHIBITED", EXIT_FAIL, {"path": str(self.path)})
+        if not self.path.exists():
+            return self._validate_and_load_locked(
+                allow_isolated_missing=allow_isolated_missing,
+                allow_pending_commits=allow_pending_commits,
+                verify_checkpoint=verify_checkpoint,
+            )
+        try:
+            with self._exclusive_lock():
+                return self._validate_and_load_locked(
+                    allow_isolated_missing=allow_isolated_missing,
+                    allow_pending_commits=allow_pending_commits,
+                    verify_checkpoint=verify_checkpoint,
+                )
+        except OSError as exc:
+            raise ReplayLedgerError("REPLAY_LEDGER_IO_ERROR", EXIT_FAIL, {"path": str(self.path), "error": str(exc)})
 
     @staticmethod
     def _matches_identity(entries: Sequence[Dict[str, Any]], approval_id: str, nonce: str, auth_sha256: str) -> bool:
@@ -3456,7 +3857,7 @@ class ReplayLedger:
         return ent
 
     def _load_or_init_isolated_locked(self, *, allow_pending_commits: bool = False, verify_checkpoint: bool = True) -> Dict[str, Any]:
-        state = self.validate_and_load(
+        state = self._validate_and_load_locked(
             allow_isolated_missing=self.isolated_test_mode,
             allow_pending_commits=allow_pending_commits,
             verify_checkpoint=verify_checkpoint,
@@ -3551,7 +3952,7 @@ class ReplayLedger:
                 bootstrap_authorization_sha256=state.get("bootstrap_authorization_sha256"),
                 migrated_from=state.get("migrated_from"),
             )
-            _atomic_write_bytes_no_follow(self.path, (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+            self._write_ledger_bytes_durable((json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
             return pend_rec
 
     def abort_reservation_after_verified_rollback(self, transaction_id: str, *, rollback_verified: bool) -> None:
@@ -3569,7 +3970,7 @@ class ReplayLedger:
                 bootstrap_authorization_sha256=state.get("bootstrap_authorization_sha256"),
                 migrated_from=state.get("migrated_from"),
             )
-            _atomic_write_bytes_no_follow(self.path, (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+            self._write_ledger_bytes_durable((json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
 
     def finalize_consumed(self, transaction_id: str) -> Dict[str, Any]:
         """Phase 2 of WAL-coupled atomic commit: promotes `pending_commit` -> hash-chained `consumed` seq=N+1."""
@@ -3609,7 +4010,7 @@ class ReplayLedger:
                 bootstrap_authorization_sha256=state.get("bootstrap_authorization_sha256"),
                 migrated_from=state.get("migrated_from"),
             )
-            _atomic_write_bytes_no_follow(self.path, (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+            self._write_ledger_bytes_durable((json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
             return new_ent
 
     def record_consumed(
@@ -3664,7 +4065,7 @@ class ReplayLedger:
                 bootstrap_authorization_sha256=state.get("bootstrap_authorization_sha256"),
                 migrated_from=state.get("migrated_from"),
             )
-            _atomic_write_bytes_no_follow(self.path, (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+            self._write_ledger_bytes_durable((json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
             return new_ent
 
 
@@ -3733,7 +4134,7 @@ def bootstrap_replay_ledger_authorized(
             bootstrap_authorization_sha256=auth_sha,
         )
         payload = (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
-        _atomic_write_bytes_no_follow(ledger_path, payload)
+        rl._write_ledger_bytes_durable(payload)
     return {
         "status": "BOOTSTRAPPED",
         "ledger_path": str(ledger_path),
@@ -3851,7 +4252,7 @@ def migrate_replay_ledger_authorized(
             migrated_from=migrated_meta,
         )
         payload = (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
-        _atomic_write_bytes_no_follow(target_ledger_path, payload)
+        dst_rl._write_ledger_bytes_durable(payload)
     return {
         "status": "MIGRATED",
         "source_schema": src_state["schema"],
@@ -3880,7 +4281,12 @@ def recover_replay_ledger_crash_state(
         and returns `REPLAY_LEDGER_UNRECOVERABLE_UNCERTAIN_STATE` (conservative fail closed).
     """
     with ledger._exclusive_lock():
-        state = ledger.validate_and_load(allow_isolated_missing=False, allow_pending_commits=True, verify_checkpoint=False)
+        state = ledger._validate_and_load_locked(
+            allow_isolated_missing=False,
+            allow_pending_commits=True,
+            verify_checkpoint=(ledger.checkpoint_path is not None),
+            allow_pending_file_hash_delta=True,
+        )
         assert state is not None
         if state.get("is_legacy"):
             raise ReplayLedgerError("REPLAY_LEDGER_UNAUTHORIZED_LEGACY_MIGRATION", EXIT_BLOCKED, {})
@@ -3961,7 +4367,7 @@ def recover_replay_ledger_crash_state(
             bootstrap_authorization_sha256=state.get("bootstrap_authorization_sha256"),
             migrated_from=state.get("migrated_from"),
         )
-        _atomic_write_bytes_no_follow(ledger.path, (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+        ledger._write_ledger_bytes_durable((json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
         if any_unrecoverable:
             return {
                 "status": "BLOCKED",
@@ -3969,7 +4375,12 @@ def recover_replay_ledger_crash_state(
                 "resolved": resolutions,
                 "remaining_pending_tx_ids": [p["tx_id"] for p in remaining_pending],
             }
-        return {"status": "RECOVERED", "resolved": resolutions, "sequence_number": len(entries)}
+        return {
+            "status": "RECOVERED",
+            "resolved": resolutions,
+            "sequence_number": len(entries),
+            "checkpoint_seal_required": (ledger.checkpoint_path is not None and len(entries) > state["sequence_number"]),
+        }
 
 
 @dataclass

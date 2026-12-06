@@ -440,9 +440,15 @@ def governed_place_footprint_v320(
         tx_summary = tx.commit()
         if not tx_summary.get("committed"):
             if tx_summary.get("rollback_verification", {}).get("all_restored_exact_sha256", False):
-                rl_pl.abort_reservation_after_verified_rollback(tx.tx_id, rollback_verified=True)
+                try:
+                    rl_pl.abort_reservation_after_verified_rollback(tx.tx_id, rollback_verified=True)
+                except htc.ReplayLedgerError as rle_ab:
+                    return _fail(rle_ab.failure_code, rc=htc.EXIT_BLOCKED, rolled_back=True, detail=rle_ab.detail, transaction_summary=tx_summary)
             return _fail("MULTI_FILE_ATOMIC_COMMIT_ROLLED_BACK", rolled_back=True, transaction_summary=tx_summary)
-        rl_pl.finalize_consumed(tx.tx_id)
+        try:
+            rl_pl.finalize_consumed(tx.tx_id)
+        except htc.ReplayLedgerError as rle_fin:
+            return _fail(rle_fin.failure_code, rc=htc.EXIT_BLOCKED, rolled_back=False, detail=rle_fin.detail, transaction_summary=tx_summary)
 
     post_t = htc.sha256_file(target_pcb)
     post_o = htc.sha256_file(out_pcb)
@@ -693,9 +699,15 @@ def governed_edit_schematic_v320(
         tx_summary = tx.commit()
         if not tx_summary.get("committed"):
             if tx_summary.get("rollback_verification", {}).get("all_restored_exact_sha256", False):
-                rl_sch.abort_reservation_after_verified_rollback(tx.tx_id, rollback_verified=True)
+                try:
+                    rl_sch.abort_reservation_after_verified_rollback(tx.tx_id, rollback_verified=True)
+                except htc.ReplayLedgerError as rle_ab:
+                    return _fail(rle_ab.failure_code, rc=htc.EXIT_BLOCKED, rolled_back=True, detail=rle_ab.detail, transaction_summary=tx_summary)
             return _fail("MULTI_FILE_ATOMIC_COMMIT_ROLLED_BACK", rolled_back=True, transaction_summary=tx_summary)
-        rl_sch.finalize_consumed(tx.tx_id)
+        try:
+            rl_sch.finalize_consumed(tx.tx_id)
+        except htc.ReplayLedgerError as rle_fin:
+            return _fail(rle_fin.failure_code, rc=htc.EXIT_BLOCKED, rolled_back=False, detail=rle_fin.detail, transaction_summary=tx_summary)
 
     post_s = htc.sha256_file(target_sch)
     post_o = htc.sha256_file(out_sch)
