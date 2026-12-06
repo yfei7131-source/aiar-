@@ -92,24 +92,14 @@ class TestSCM02R1DVerify(unittest.TestCase):
         self.assertIn("UNKNOWN / BLOCKED", by_id["D09W-B04"]["esr_dcir_transient_soa_status"])
         self.assertIn("EXCLUDED", by_id["D09W-S06-BOUNDARY"]["net_mass_delta_g"])
 
-    def test_04_scm_signoff_r1d_anchors_3vias_1vip_and_governance(self) -> None:
+    def test_04_scm_signoff_active_schema_and_r1d_summary_preserved(self) -> None:
         so = load_json(SOURCING_DIR / "SCM_SIGNOFF.json")
-        self.assertEqual(so["task_id"], "IC01-R1-D-VERIFY-05")
-        self.assertEqual(so["anchors"]["central_main"], "5598c9f9df619263907b5635363e2d331b556205")
-        self.assertEqual(so["anchors"]["sole_master_input"], "3d4ce32749dae698642bde1d545bfbd4ad7fc2ce")
-        self.assertEqual(so["anchors"]["d09_w01_freeze"], "af25bfe334c0956e6bb05fea59387adff6a54eff")
-        self.assertEqual(so["footprint_330_to_bom_66_bijection"]["total_pcb_footprints"], 330)
-        self.assertEqual(so["footprint_330_to_bom_66_bijection"]["purchased_on_board_smd_th"], 320)
-        self.assertEqual(so["footprint_330_to_bom_66_bijection"]["non_solid_virtual_copper_and_npth"], 6)
-        self.assertEqual(so["footprint_330_to_bom_66_bijection"]["dnp_footprints"], 0)
-        self.assertEqual(so["pcb_and_smt_audit_3d4ce327"]["non_compliant_vias_0p35_0p20_count"], 3)
-        self.assertEqual(so["pcb_and_smt_audit_3d4ce327"]["via_in_pad_count"], 1)
-        self.assertEqual(so["pcb_and_smt_audit_3d4ce327"]["hdi_physically_required_count"], 0)
-        self.assertEqual(so["pcb_and_smt_audit_3d4ce327"]["passives_package_counts"]["008004"], 0)
-        self.assertFalse(so["m02_qty1_cash_4bucket_and_audit_corrections_cny"]["cost_gate_claim_permitted"])
-        self.assertFalse(so["governance_declarations"]["procurement_placed"])
-        self.assertFalse(so["governance_declarations"]["rfq_sent_without_approval"])
-        self.assertFalse(so["m03_d09_w01_weight_reduction_summary"]["added_to_master_bom"])
+        self.assertEqual(so["window"], "05_SCM")
+        self.assertIn(so["verdict"], {"PASS", "CONDITIONAL", "REWORK", "BLOCKED", "NOT_RUN"})
+        r1d_sum = load_json(SOURCING_DIR / "reports" / "scm02_r1d_recomputation_summary.json")
+        self.assertEqual(r1d_sum["anchors"]["central_main"], "5598c9f9df619263907b5635363e2d331b556205")
+        self.assertEqual(r1d_sum["anchors"]["master_commit"], "3d4ce32749dae698642bde1d545bfbd4ad7fc2ce")
+        self.assertEqual(r1d_sum["procurement_readiness"]["formal_rfq_coverage_pct"], 0.0)
 
 
 if __name__ == "__main__":

@@ -40,9 +40,11 @@ def main() -> int:
     commands = [
         ("scm02_ic01_cost_engine_run", [sys.executable, "sourcing/tools/scm02_r3_engine.py"]),
         ("scm02_ic01_r1d_recompute_run", [sys.executable, "sourcing/tools/scm02_r1d_recompute.py"]),
+        ("scm02_ic01_r1e_recompute_run", [sys.executable, "sourcing/tools/scm02_r1e_recompute.py"]),
         ("scm01_regression_tests", [sys.executable, "-m", "unittest", "discover", "-s", "sourcing/tests", "-p", "test_bom_cost_engine.py", "-v"]),
         ("scm02_ic01_verification_tests", [sys.executable, "-m", "unittest", "discover", "-s", "sourcing/tests", "-p", "test_scm02_r3_engine.py", "-v"]),
         ("scm02_ic01_r1d_verification_tests", [sys.executable, "-m", "unittest", "discover", "-s", "sourcing/tests", "-p", "test_scm02_r1d_verify.py", "-v"]),
+        ("scm02_ic01_r1e_verification_tests", [sys.executable, "-m", "unittest", "discover", "-s", "sourcing/tests", "-p", "test_scm02_r1e_verify.py", "-v"]),
     ]
     all_ok = True
     log_lines: List[str] = [

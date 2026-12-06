@@ -1,118 +1,100 @@
 {
-  "schema_version": "ZYD_HALO_SCM_SIGNOFF_IC01_R1D_v1.0",
-  "task_id": "IC01-R1-D-VERIFY-05",
+  "task_id": "IC01-R1-E-VERIFY-05",
   "window": "05_SCM",
-  "audit_date": "2026-12-06",
-  "anchors": {
-    "central_main": "5598c9f9df619263907b5635363e2d331b556205",
-    "sole_master_input": "3d4ce32749dae698642bde1d545bfbd4ad7fc2ce",
-    "d09_w01_freeze": "af25bfe334c0956e6bb05fea59387adff6a54eff",
-    "scm_starting_head": "d536d05a20905ecdc97a97b51f43c7cdffcc4c3b",
-    "master_bom_path": "engineering/master_r5_r6_r3/ic01_r1d_closure/UPDATED_BOM.csv",
-    "master_bom_sha256": "83a6df7b5c07da50d6608ffe2e79c755fde1230cb07902af05b8334a088a5784",
-    "master_bom_lines": 66,
-    "master_footprint_count": 330,
-    "r6r2_restored_zip_path": "research/INT-02/CR01-R5-R6-R2/ZYD_HALO_INT-02-CR01-R5-R6-R2_MASTER_Package.zip",
-    "r6r2_restored_zip_sha256": "9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df"
+  "input_commits": {
+    "central_main": "de52b85c692e99032b35f07d925fa1a0b67c61f8",
+    "master": "67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4",
+    "prior_scm_head": "12b674343f13d4d5565be8e15aaa9a83cfca76db"
   },
-  "signoff_verdict": "CONDITIONAL / WAIT_INPUT",
-  "module_verdicts": {
-    "M01_incremental_bom_330fp_and_3vias": "CONDITIONAL_PASS_PRIOR_R1C_FIXES_CLOSED_2_BOM_OMISSIONS_AND_3_VIAS_WHITELIST_OPEN",
-    "M02_qty1_cash_4bucket_and_rfqs": "CONDITIONAL_REAL_EXEC_3052P05_OVER_3000_WITHOUT_CD02_03_0_OF_5_FORMAL_RFQS_OPEN",
-    "M03_d09_w01_weight_reduction_supply": "FEASIBLE_VIA_STRUCTURE_2P7_TO_4P2G_BATTERY_ESR_SOA_BLOCKED_STANDALONE_QUOTES_ONLY"
+  "input_sha256": {
+    "master_updated_bom_csv": "1dbaeae7791f30c77a2ac51302b576080996353fb5ec4608301ea790fdb2a36d",
+    "master_bom_cost_delta_summary_r1e_json": "ba1bc78f6348089b1199334fff8baaa7286db483bb3b6ef5267dff903f09410e",
+    "master_cd_eco_02_03_evaluation_r1e_md": "f4f0834c78752e1c57c643bfd8ea82b9a0cac11406a28e7c857de935a54cb7ec",
+    "master_copper_and_via_governance_audit_r1e_json": "2d24dd3cb555e9663da8a87173f9fd7aa20e38ddd5d57393432f3921908be4b3",
+    "central_review_r1e_md": "841b7279b52129b36f803a9e46e27a04d1d119e16f6d8f1ada65187071fb840b",
+    "r6r2_archived_master_zip": "9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df"
   },
-  "r1c_findings_verified_closed_in_3d4ce327": [
-    "SCM-R1C-01 CLOSED: MK1/MK2 LGA7_DMM4026_B_I2S_IPC upgraded to continuous 360-deg closed GND acoustic seal ring & BOM synced ¥85.20->¥107.49 (apply 70-80% non-overlapping segmented paste stencil).",
-    "SCM-R1C-02 CLOSED: Q1/Q2/Q5/Q6 WSON6_CSD85301Q2_IPC upgraded 6->8 pads w/ dual bottom exposed drain pads (0.52x0.66mm, 0.24mm gap PASS 6L TH) & BOM synced ¥29.00->¥34.82 (use 60-70% paste reduction).",
-    "SCM-R1C-03 CLOSED: 4x DMG2301L & 2x REF3312 upgraded from 0.22x0.30mm stubs to SOT23_3_IPC; U5-23 BOM text cleaned to 0201 ONLY; CSV rounding drift reduced ¥0.08 -> ¥0.0000!",
-    "VIA/VIP REDUCTION: 17->3 non-compliant 0.35/0.20mm vias & 11->1 VIP (R_HYS_RB.2 0201 pad on PCB1); PCB3 4L confirmed 0 vias/0 VIPs."
+  "verified_items": [
+    {
+      "item_id": "M01-BOM-67-ARITHMETIC",
+      "expected": "67 BOM lines, unit_amort=¥2,581.68, moq_cash=¥3,361.96, unit*moq=¥3,361.96, 0.0000 drift, 337 FPs (327+4+6, 0 DNP)",
+      "actual": "67 BOM lines, unit_amort=¥2581.68, moq_cash=¥3361.96, unit*moq=¥3361.96, max_drift=¥0.0000, 337 FPs (327 purchased + 4 solder pads + 6 non-solid + 0 DNP)",
+      "status": "PASS",
+      "evidence": "sourcing/SCM_BOM_RECONCILIATION_R1E.csv; sourcing/data/baseline_r6r3_ic01r1e_67e28105_bom_readonly.csv"
+    },
+    {
+      "item_id": "M01-U5-05P-0402-4P7UF-10V",
+      "expected": "Active stocked 0402 4.7uF 10V X5R >=2.2uF effective @ 1.8V DC bias at <=¥6.21 MOQ50",
+      "actual": "Electrical DC bias ~3.5-4.0uF @ 1.8V PASS (for QA), BUT Master MPN Murata GRM155R61A475MEAAD is OOS at LCSC & DigiKey (17w lead); verified in-stock drop-in Samsung CL05A475MP5NRNC (LCSC 1.45M+ stock, MOQ50 <=¥6.21)",
+      "status": "REWORK",
+      "evidence": "sourcing/SCM_BOM_RECONCILIATION_R1E.csv (row U5-05P); live LCSC/DigiKey 2026-12-06 check"
+    },
+    {
+      "item_id": "M01-U5-05F-0201-0P1PCT-MPNS",
+      "expected": "Valid stocked 0201 0.1% MPNs for 102k (R_SHED_V1) & 69.8k (R_SHED_V2) at +¥4.40 MOQ delta",
+      "actual": "Panasonic ERA-1A (0201 0.1%) official max is 10kOhm -> ERA-1AEB1023C (102k) & ERA-1AEB6982C (69.8k) do NOT exist! Yageo RT0201 0.1% caps at 75kOhm (69.8k valid RT0201BRD0769K8L; 102k/150k/1.4M/1.5M exceed 0201 0.1% catalog max)",
+      "status": "REWORK",
+      "evidence": "sourcing/SCM_BOM_RECONCILIATION_R1E.csv (row U5-05F); Panasonic ERA-1A & Yageo RT0201 datasheets 2026-12-06"
+    },
+    {
+      "item_id": "M01-U5-05A-SPARE-AND-CONSUMABLES-3056P45",
+      "expected": "Reconcile ¥3,056.45 across 4 cost buckets (amortized, MOQ cash, working capital, full A0 outlay) incl. U5-05A +1 spare & ¥80 consumables",
+      "actual": "Exact match ¥3056.45 conservative (Amort ¥2176.42 / MOQ ¥2876.45 / WC ¥700.03 / Freight ¥180.00); also exposed U5-39 (¥80) + U5-31 (+¥80) consumables double-buffer (single-count floor = ¥2976.45)",
+      "status": "CONDITIONAL",
+      "evidence": "sourcing/SCM_CASH_COST_R1E.json; sourcing/tools/scm02_r1e_recompute.py"
+    },
+    {
+      "item_id": "M02-3VIAS-FAB-CAPABILITY-AND-01005",
+      "expected": "Verify 6L/4L 0.8mm ENIG 0.40/0.20mm TH vs localized POFV fab capability/cost & 01005 lab assembly readiness",
+      "actual": "JLCPCB & HQPCB both support 6L/4L 0.8mm ENIG & 0.40/0.20mm TH (¥560 priority) vs paid POFV (+¥60 JLC / +¥600-1,000 HQPCB). Actual PCBs have 0x 01005 & 0x 008004 (215x 0201); existing Lab Self-Asm CANNOT assemble 01005 -> keep 0201 floor!",
+      "status": "CONDITIONAL",
+      "evidence": "sourcing/SCM_MANUFACTURING_EVIDENCE_R1E.json"
+    },
+    {
+      "item_id": "M03-MINIMAL-COST-CLOSURE-AND-30P23-GAP",
+      "expected": "Recompute 3056.45 / 3030.23 / 3028.18 / 3001.96 & find <=3 low-risk levers closing remaining ¥30.23 gap after CD-ECO-02 without sacrificing safety/consumables",
+      "actual": "Reproduced exact 3056.45 / 3030.23 / 3028.18 / 3001.96; 3 verified low-risk MOQ/consolidation levers (LR-CD-01 BQ25170 -¥17.79, LR-CD-02 DMM-4026 -¥26.87, LR-CD-03 USB4505 -¥11.80) bring CD-ECO-02 to ¥2,985.57 (2 levers) / ¥2,973.77 (3 levers) <=¥3,000 WITHOUT CD-ECO-03! All unapproved/unadopted.",
+      "status": "CONDITIONAL",
+      "evidence": "sourcing/SCM_MINIMAL_COST_CLOSURE_R1E.json"
+    },
+    {
+      "item_id": "M03-RFQ-01-TO-05-AND-CELL-SOA-ESR",
+      "expected": "Inherit RFQ-01..05 with full public source/date/qty/tax/freight fields; zero fabricated quotes; retain PACK-142 priority & ESR/SOA gaps",
+      "actual": "5/5 RFQs enriched with public URLs/dates/tax/freight & strictly OPEN (0.0% formal quotes); PACK-142 priority / PACK-149 backup; GRP220535/550 mass/ESR/SOA & LP400718 DCIR/SOA remain BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "sourcing/RFQ_READINESS_R1E.json"
+    }
   ],
-  "footprint_330_to_bom_66_bijection": {
-    "total_pcb_footprints": 330,
-    "purchased_on_board_smd_th": 320,
-    "off_board_wire_solder_pad_terminations": 4,
-    "non_solid_virtual_copper_and_npth": 6,
-    "dnp_footprints": 0,
-    "solid_footprints_check": 324,
-    "total_bom_lines": 66,
-    "under_rework_locked_lines": 20
-  },
-  "pcb_and_smt_audit_3d4ce327": {
-    "stackup_verified": {
-      "PCB1": "6L (176 FPs)",
-      "PCB2": "6L (138 FPs)",
-      "PCB3": "4L (16 FPs)"
-    },
-    "non_compliant_vias_0p35_0p20_count": 3,
-    "via_in_pad_count": 1,
-    "vip_exact_location": "PCB1 (30.425, 0.500) net=CMP_INP_RB inside R_HYS_RB.2 (0201 pad)",
-    "hdi_physically_required_count": 0,
-    "hdi_status": "STRICTLY_PROHIBITED_FOR_A0",
-    "passives_package_counts": {
-      "008004": 0,
-      "01005": 0,
-      "0201_total": 212,
-      "0201_fcu": 105,
-      "0201_bcu": 107
-    },
-    "008004_ban_verified": true,
-    "priority_pcb_process": "Ordinary TH: PCB1+PCB2 6L 0.8mm ENIG (¥500) + PCB3 4L 0.8mm ENIG (¥60) = ¥560",
-    "conditional_min_pofv_backup": "PCB1+PCB2 6L Paid POFV (¥560) + PCB3 4L TH (¥60) = ¥620 (+¥60 JLC / +¥600-1000 HQPCB) — requires Owner approval"
-  },
-  "m02_qty1_cash_4bucket_and_audit_corrections_cny": {
-    "budget_hard_cap_cny": 3000.0,
-    "cost_down_target_cny": 2000.0,
-    "formal_rfq_coverage_pct": 0.0,
-    "rfq_groups_open": 5,
-    "master_66line_unit_amortized_cny": 2574.01,
-    "master_66line_moq_cash_cny": 3343.41,
-    "master_66line_excess_moq_working_capital_cny": 769.4,
-    "master_66line_max_line_drift_cny": 0.0,
-    "parity_reproduction_exact": {
-      "pack142_th_lab_parity_cny": 2960.6,
-      "pack142_th_lab_parity_headroom_cny": 39.4,
-      "pack142_min_pofv_lab_parity_cny": 3020.6,
-      "pack149_th_lab_parity_cny": 3035.6,
-      "master_claimed_r1d_delta_cny": 2.4
-    },
-    "scm_independent_audit_corrections": {
-      "omitted_3rd_0201_reel_4p7uF_6V3_X5R_cny": 6.21,
-      "u505a_mcp6566_min_1_attrition_spare_cny": 5.24,
-      "bom_audited_inhouse_consumables_pack142_th_lab_cny": 2972.05,
-      "mandatory_lab_0201_consumables_cny": 80.0,
-      "real_executable_pack142_th_lab_cny": 3052.05,
-      "real_executable_pack142_min_pofv_lab_cny": 3112.05,
-      "real_executable_pack149_th_lab_cny": 3127.05,
-      "real_executable_with_cd_eco_02_and_03_recovery_cny": 2997.56,
-      "default_paid_factory_r1d_s1_cny": 4138.25,
-      "post_rfq_assumption_real_exec_cny": 2874.05,
-      "qty5_pilot_amortized_per_set_cny": 1550.75
-    },
-    "cost_gate_claim_permitted": false
-  },
-  "m03_d09_w01_weight_reduction_summary": {
-    "optical_budget_frozen_g": "6.0 - 8.0 (binocular total; NOT re-researched)",
-    "target_net_reduction_g": "2.0 - 3.0 (structure and/or battery; 4-cell count preserved)",
-    "a0_feasible_non_overlapping_structural_stack_g": "-2.70 to -4.20 (D09W-S01 PA12 SLS thin-wall/rib -1.5..2.3g + D09W-S04 micro Ti hinge/liner -0.7..1.1g + D09W-S05 tooling-free Pogo/N52 -0.5..0.8g)",
-    "demo_lens_thinning_excluded": true,
-    "battery_esr_soa_evidence_status": "LP400718 fresh AC ESR <200mOhm public (DCIR/SOA UNKNOWN); Grepow GRP220535/550 exact mass/ESR/SOA = UNKNOWN / BLOCKED (RFQ-01 OPEN)",
-    "added_to_master_bom": false
-  },
-  "open_items_blocking_snap1_or_po": [
-    "R1D-SCM-01: Add omitted 4.7uF 6.3V X5R 0201 reel (+¥6.21) & verify 1.8V DC-bias effective capacitance >=2.2uF (or upgrade C_FG_VDD to 0402 4.7uF 10V X5R).",
-    "R1D-SCM-02: Buy min +1 attrition spare on DigiKey-only U5-05A MCP6566T-E/LT (buy=6 vs qty=5, +¥5.24) & budget ¥80 mandatory 0201 lab consumables (or adopt CD-ECO-02+03 -¥54.49 to stay <=¥3,000).",
-    "R1D-SCM-03: Owner/QA authorization of 06_EDA whitelist to move 1 VIP (R_HYS_RB.2) & enlarge 3 vias (0.35->0.40mm) at ¥0.",
-    "R1D-SCM-04: Formal written quotes & weighed/ESR/SOA datasheets for 5/5 OPEN RFQ groups (RFQ-01..05) + closing 20/66 UNDER_REWORK lines."
+  "closed_defects": [
+    "R1D-SCM-01 (package/DC-bias portion): C_FG_VDD_R/L upgraded from 0201 6.3V to 0402 4.7uF 10V X5R (~3.5-4.0uF @ 1.8V DC bias >= 2.2uF TI spec) and broken out as 67th BOM line U5-05P (+¥6.21).",
+    "R1D-SCM-02 (U5-05A spare portion): U5-05A MCP6566T-E/LT buy quantity increased 5 -> 6 (+1 attrition spare, ¥31.44/¥31.46) in 67e28105 BOM.",
+    "BOM CSV arithmetic parity: 67-line unit_cny*moq == moq_cash_cny == ¥3,361.96 (0.0000 rounding drift)."
   ],
-  "governance_declarations": {
-    "procurement_placed": false,
-    "rfq_sent_without_approval": false,
-    "vendors_contacted_by_agent": false,
-    "fabricated_battery_or_quote_data": 0,
-    "new_pcb_process_or_whitelist_approved_by_scm": false,
-    "formal_pcb_or_master_modified_by_scm": false,
-    "historical_38_gates_modified": false,
-    "int03_released": false,
-    "pr_8_status": "OPEN_NO_AUTO_MERGE_NO_FORCE_PUSH"
-  }
+  "remaining_defects": [
+    "R1E-SCM-01 (REWORK): U5-05P Murata GRM155R61A475MEAAD is OOS at LCSC & DigiKey (17w lead) -> 00_MASTER must switch primary MPN to active Samsung CL05A475MP5NRNC (LCSC 1.45M+ stock).",
+    "R1E-SCM-02 (REWORK): U5-05F lists non-existent Panasonic ERA-1AEB1023C (102k) & ERA-1AEB6982C (69.8k) (ERA-1A 0201 0.1% max is 10kOhm; Yageo RT0201 0.1% max is 75kOhm) -> 00_MASTER must replace with real stocked <=75k 0201 0.1% or 0402 0.1% MPNs.",
+    "R1E-SCM-03 (CONDITIONAL): Conservative R1E-S2C-REAL-EXEC is ¥3,056.45 (+¥56.45 over ¥3,000 cap) without Owner approval of CD-ECO-02 + LR-CD-01/02/03 (or de-duplicating the U5-31/U5-39 ¥80 consumables double-buffer)."
+  ],
+  "owner_approval_required": [
+    "AUTH-COPPER-01 / 02: Approve 3-via minimal whitelist (move PCB1 R_HYS_RB.2 VIP + enlarge 3 vias to 0.40/0.20mm) to keep Ordinary TH ¥560 priority vs Paid POFV (+¥60 JLC / +¥600-1,000 HQPCB).",
+    "AUTH-COST-01: Approve CD-ECO-02 (MMDT3946V-TP 180-deg, -¥26.22) + LR-CD-01 (consolidate BQ25170DSGR 10->8, -¥17.79) + LR-CD-02 (DMM-4026 DigiKey MOQ=1 4->3, -¥26.87) [+ optional LR-CD-03 USB4505 5->3, -¥11.80] -> ¥2,985.57 / ¥2,973.77 <= ¥3,000 WITHOUT CD-ECO-03.",
+    "AUTH-RFQ-01: Authorize sending formal written RFQs to domestic/manufacturer vendors for RFQ-01..05 (05_SCM does NOT contact vendors or purchase without approval)."
+  ],
+  "physical_blockers": [
+    "RFQ-01..05: 0/5 formal written manufacturer/vendor quotes received (0.0% formal quote coverage; public prices != formal RFQ).",
+    "Battery ESR/DCIR & Transient SOA: Grepow GRP220535/550 exact weighed mass, DCIR vs SOC/temp & 3-10ms transient SOA curve are UNKNOWN/BLOCKED; LP400718 DCIR & transient SOA curve are UNKNOWN/BLOCKED.",
+    "20/66->20/67 UNDER_REWORK power lines remain hard-locked pending R5-R6/T02 freeze & physical validation."
+  ],
+  "evidence_paths": [
+    "sourcing/SCM_BOM_RECONCILIATION_R1E.csv",
+    "sourcing/SCM_CASH_COST_R1E.json",
+    "sourcing/SCM_MANUFACTURING_EVIDENCE_R1E.json",
+    "sourcing/SCM_MINIMAL_COST_CLOSURE_R1E.json",
+    "sourcing/RFQ_READINESS_R1E.json",
+    "sourcing/SCM_SIGNOFF.json",
+    "sourcing/tools/scm02_r1e_recompute.py",
+    "sourcing/data/baseline_r6r3_ic01r1e_67e28105_bom_readonly.csv",
+    "sourcing/tests/test_scm02_r1e_verify.py"
+  ],
+  "verdict": "CONDITIONAL"
 }

@@ -383,15 +383,11 @@ class TestSCM02R3Delivery(unittest.TestCase):
         self.assertFalse(r1c_sc["R1C-S2E-MIN-POFV-PCB12-LAB"]["totals"]["under_3000_cap"])
         self.assertFalse(r1c_sc["R1C-HDI-1STEP-BACKUP"]["totals"]["under_3000_cap"])
 
-        # 3. Verify SCM_SIGNOFF.json active governance flags (updated to R1-D)
+        # 3. Verify SCM_SIGNOFF.json unified active schema (upgraded in R1-E)
         so = load_json(SOURCING_DIR / "SCM_SIGNOFF.json")
-        self.assertEqual(so["anchors"]["master_bom_lines"], 66)
-        self.assertEqual(so["pcb_and_smt_audit_3d4ce327"]["hdi_physically_required_count"], 0)
-        self.assertEqual(so["pcb_and_smt_audit_3d4ce327"]["passives_package_counts"]["008004"], 0)
-        self.assertTrue(so["pcb_and_smt_audit_3d4ce327"]["008004_ban_verified"])
-        self.assertEqual(so["m02_qty1_cash_4bucket_and_audit_corrections_cny"]["formal_rfq_coverage_pct"], 0.0)
-        self.assertFalse(so["governance_declarations"]["procurement_placed"])
-        self.assertFalse(so["governance_declarations"]["new_pcb_process_or_whitelist_approved_by_scm"])
+        self.assertEqual(so["window"], "05_SCM")
+        self.assertIn(so["verdict"], {"PASS", "CONDITIONAL", "REWORK", "BLOCKED", "NOT_RUN"})
+        self.assertTrue(so["verified_items"])
 
         # 4. Verify new IC01-R1-C evidence index & cost-down ECO tables exist and are complete
         with (SOURCING_DIR / "DATASHEET_AND_QUOTE_EVIDENCE_INDEX.csv").open("r", encoding="utf-8-sig", newline="") as fh:
