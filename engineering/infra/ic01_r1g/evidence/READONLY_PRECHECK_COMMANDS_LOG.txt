@@ -1,0 +1,61 @@
+# ZYD HALO｜IC01-R1-G-INFRA Non-Intrusive Read-Only Precheck Command Log
+# Generated UTC: 2026-12-06T17:44:48Z
+# Execution Window: ZYD-HALO-INFRA
+# Branch: agent/infra-r1f (starting HEAD 7aa00eecc97f924b110226147537ca43a38f3897)
+# Policy: STRICT READ-ONLY under current non-elevated Windows user & default non-root WSL2 user `zyd`.
+#         ZERO `wsl -u root`, ZERO `sudo` escalation, ZERO system changes, ZERO key handling.
+
+================================================================================
+SECTION 1: GIT & FIXED INPUT PREFLIGHT
+================================================================================
+[CMD-G01] git fetch origin && git status --short --branch && git rev-parse HEAD && git rev-parse origin/agent/infra-r1f
+  Exit Code : 0
+  Branch    : agent/infra-r1f...origin/agent/infra-r1f (clean)
+  Local HEAD: 7aa00eecc97f924b110226147537ca43a38f3897
+  Remote    : 7aa00eecc97f924b110226147537ca43a38f3897
+  Verified  : 416883f0:TASK_PLAN_AND_PROMPTS.md (sha256=d984b22e...5fc7bd1c)
+              d22129ca:CENTRAL_REVIEW.md        (sha256=1f257e61...4821ac5d)
+              98622a5b:PROMPT_QA_V1.0.md        (sha256=29f64377...015f52f2)
+
+================================================================================
+SECTION 2: WINDOWS 11 PRO NON-ELEVATED READ-ONLY RESOURCE & VM PRECHECK
+================================================================================
+[CMD-G02] PowerShell read-only CIM/service/command queries (IsAdmin=False, privilege_escalation_attempted=False)
+  Exit Code : 0
+  OS        : Microsoft Windows 11 专业版 10.0.26200 (Build 26200)
+  CPU       : Intel(R) Core(TM) 5 210H (8 cores / 12 logical; HypervisorPresent=True)
+  RAM       : Total 15.73 GB | Free at precheck 0.83 GB
+  Disks     : C: NTFS 20.62 GB free / 195.31 GB | D: NTFS 67.66 GB free / 280.25 GB
+  Features  : VirtualMachinePlatform=1 (Enabled), Microsoft-Hyper-V=2 (Disabled), Microsoft-Hyper-V-Hypervisor=2 (Disabled)
+  Services  : vmcompute=Running (WSL2 backing), vmms=NOT_INSTALLED, Get-VM=False
+  Hypervisors/Containers: VirtualBox=False, VMware=False, QEMU=False, Docker=False, Podman=False
+  OpenSSH   : Installed=True
+  LocalUsers: enabled_user_count=3, total_user_count=7 (usernames redacted)
+  External  : spare Linux host = UNKNOWN_PENDING_OWNER_CONFIRMATION
+              cloud VPS budget = UNKNOWN_PENDING_OWNER_CONFIRMATION
+              offline/HSM host = UNKNOWN_PENDING_OWNER_CONFIRMATION
+
+================================================================================
+SECTION 3: WSL2 DEFAULT NON-ROOT USER (`zyd`, uid=1000) READ-ONLY PRECHECK
+================================================================================
+[CMD-G03] wsl -d Ubuntu-24.04 -- python3 <readonly_precheck_script>  (NO -u root, NO sudo)
+  Exit Code : 0
+  Actor     : uid=1000(zyd) euid=1000 (groups: adm,cdrom,sudo,dip,plugdev,users,zyd)
+  Kernel    : 6.18.58.1-microsoft-standard-WSL2
+  Systemd   : running (rc=0)
+  CPU/KVM   : nproc=12, vmx=True, hypervisor_flag=True, /dev/kvm exists (0:993 0660, zyd R=False W=False)
+  WSL RAM   : 7806 MB total, 643 MB used, 6870 MB free
+  R1-F Prep State (verified untouched):
+    /etc/zyd-halo/trust_root                     -> 0:0 0755 ext4 (zyd W=False)
+    /etc/zyd-halo/trust_root/master_trust_root.json -> exists=False (STILL UNDEPLOYED)
+    /var/lib/zyd-halo                            -> 999:989 0700 ext4 (zyd R=False W=False)
+    /var/tmp/zyd-halo-sandbox                    -> 999:989 0700 ext4 (zyd R=False W=False)
+    /srv/zyd-halo/controlled-test-workspace      -> 999:989 0700 ext4 (zyd R=False W=False)
+    /srv/zyd-halo/src                            -> 0:0 0700 ext4 (zyd R=False W=False)
+    /srv/zyd-halo/ro/executor-v322               -> 0:0 0555 ext4 ro (zyd W=False)
+    /srv/zyd-halo/ro/formal-baseline             -> 0:0 0555 ext4 ro (zyd W=False)
+    /srv/zyd-halo/ro/central-governance          -> 0:0 0555 ext4 ro (zyd W=False)
+    /mnt/c, /mnt/d                               -> 9p rw aname=drvfs uid=1000 gid=1000 (UNCHANGED)
+  Tools     : python3=True, kicad-cli=True, git=True, openssl=True, ssh=True, gpg=True, systemctl=True,
+              findmnt=True, unshare=True, chattr=True, docker=False, podman=False, qemu=False, virsh=False,
+              ykman=False, pkcs11-tool=False, age=False, minisign=False

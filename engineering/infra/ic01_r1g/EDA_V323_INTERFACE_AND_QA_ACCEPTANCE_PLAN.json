@@ -1,0 +1,105 @@
+{
+  "schema": "zyd_halo_ic01_r1g_eda_interface_and_qa_acceptance_plan_v1",
+  "task_id": "IC01-R1-G-INFRA",
+  "execution_role": "INDEPENDENT_INFRA",
+  "generated_utc": "2026-12-06T17:44:00Z",
+  "no_circular_wait_statement": "Per IC01-R1-G TASK_PLAN_AND_PROMPTS.md, INFRA shares interface requirements with 06_EDA (candidate v3.2.3) and delivers this plan without waiting for 06_EDA completion. Production deployment requires separate Owner approval AFTER 06_EDA candidate passes independent 01_QA code re-verification.",
+  "shared_interface_requirements_with_06_eda_v323": {
+    "fixed_os_paths_expected_by_infra": {
+      "production_trust_root": "/etc/zyd-halo/trust_root/master_trust_root.json (root:root 0444 nlink=1 !symlink ext4)",
+      "persistent_replay_ledger": "/var/lib/zyd-halo/replay_ledger.json (halo_exec:halo_exec 0700 dir ext4, fcntl.flock, NEVER reset)",
+      "pinned_executor_ro_mount": "/srv/zyd-halo/ro/executor-v323 (ext4 bind,ro,nosuid,nodev)",
+      "formal_baseline_ro_mount": "/srv/zyd-halo/ro/formal-baseline (ext4 bind,ro,nosuid,nodev,noexec)",
+      "controlled_test_workspace": "/srv/zyd-halo/controlled-test-workspace (halo_exec:halo_exec 0700 ext4, outside formal RO mounts & no .git)",
+      "sandbox_tmpdir": "/var/tmp/zyd-halo-sandbox (halo_exec:halo_exec 0700 ext4)"
+    },
+    "required_v323_security_mechanisms_closing_GAP_V322_M04_01_to_03": [
+      {
+        "interface_id": "IF-INFRA-EDA-01",
+        "closes": "GAP-V322-M04-01 (GUARD-1)",
+        "requirement": "Mandatory Ed25519-signed `target_class` across target_manifest, auth_manifest, and trusted_baseline (`CONTROLLED_TEST_SNAPSHOT_NON_FORMAL` vs `FORMAL_SNAP1`). Cross-artifact exact match required. In PRODUCTION mode, `CONTROLLED_TEST_SNAPSHOT_NON_FORMAL` MUST fail closed if targeting any `is_formal_protected_path()`, symlink/alias, or enclosing repo/worktree; legacy v3.2.2 manifests lacking `target_class` or unknown classes MUST fail closed on production writes."
+      },
+      {
+        "interface_id": "IF-INFRA-EDA-02",
+        "closes": "GAP-V322-M04-02 (GUARD-3)",
+        "requirement": "Cryptographically verified `approval_id` namespace binding (NOT filename/prefix trust alone): `TEST-CAP-*` strictly bound to `CONTROLLED_TEST_SNAPSHOT_NON_FORMAL` and isolated non-formal target workspace; `SNAP1-FORMAL-*` strictly bound to `FORMAL_SNAP1`. Continuous `/var/lib/zyd-halo/replay_ledger.json` records `target_class` & `approval_namespace` and rejects cross-class reuse or replay without ever wiping ledger."
+      },
+      {
+        "interface_id": "IF-INFRA-EDA-03",
+        "closes": "GAP-V322-M04-03 (GUARD-4)",
+        "requirement": "Split QA admission credential handling WITHOUT Stage 3 circular deadlock: (a) Protect `QA_PLATFORM_CAPABILITY_ADMISSION.json` and `QA_FORMAL_TARGET_CLEARANCE.json` in `PROTECTED_AUX_BASENAMES`; (b) Stage 3 controlled test execution MUST NOT require an already-issued `QA_PLATFORM_CAPABILITY_ADMISSION.json` (only signed test target_manifest + signed TEST-CAP auth_manifest + signed trusted_baseline + isolated test workspace); (c) Stage 7 formal SNAP-1 writes MUST require verified `QA_PLATFORM_CAPABILITY_ADMISSION.json` AND `QA_FORMAL_TARGET_CLEARANCE.json` (bound to exact executor commit/version & formal SNAP-1 target hashes) in addition to formal task authorization; `QA_PLATFORM_CAPABILITY_ADMISSION.json` alone MUST NEVER authorize formal routing."
+      },
+      {
+        "interface_id": "IF-INFRA-EDA-04",
+        "closes": "OBS-V322-M04-04 & Auditability",
+        "requirement": "Execution audit records (`build_post_execution_audit_record`) MUST include `target_class`, `admission_stage`, `approval_namespace`, actual credential hashes, and exact failure codes. All example templates MUST pass real `validate_target_manifest_strict()` and clearly distinguish test fixtures from production credentials."
+      },
+      {
+        "interface_id": "IF-INFRA-EDA-05",
+        "closes": "Operational Compatibility",
+        "requirement": "Executor runtime MUST remain verify-only (`Ed25519PublicKey` only, zero private-key imports), support `PYTHONDONTWRITEBYTECODE=1` on kernel `ro,bind` source trees, honor `TMPDIR=/var/tmp/zyd-halo-sandbox`, and reject `HALO_TRUST_ROOT` / `HALO_SKIP_SIGNATURE` env overrides."
+      }
+    ]
+  },
+  "prerequisites_before_stage2_deployment_and_qa_acceptance": [
+    "PRE-01: Owner approves target host architecture (OPT-A1 bare-metal Linux, OPT-A2 single-tenant VPS, or OPT-B Hyper-V Gen-2 VM with Admin-locked VHDX) and explicitly designates the trusted INDEPENDENT_INFRA host administrator.",
+    "PRE-02: 06_EDA completes v3.2.3 candidate AND 01_QA completes independent Stage 1 code re-verification of v3.2.3 (freezing exact executor commit SHA).",
+    "PRE-03: Owner / 00_MASTER generates offline/HSM Ed25519 production keypair, delivers public key + OOB fingerprint, 01_QA completes OOB fingerprint verification, and Central locks public fingerprint in main.",
+    "PRE-04: INDEPENDENT_INFRA executes approved Stage 2 deployment on the independent host and hands over host audit access (`qa_auditor`) + deployment evidence to 01_QA."
+  ],
+  "independent_01_qa_production_acceptance_matrix": {
+    "owner_of_execution_and_signoff": "01_QA (INDEPENDENT_INFRA provides environment and public evidence ONLY; INFRA NEVER self-signs QA_PLATFORM_CAPABILITY_ADMISSION.json or QA_FORMAL_TARGET_CLEARANCE.json)",
+    "test_groups": [
+      {
+        "group_id": "QA-PROD-A",
+        "title": "Independent Host, OS Identity (L2) & Kernel RO Mount (L3) Verification",
+        "cases": [
+          {"case_id": "QA-A01", "check": "Verify host is NOT shared-session WSL2 (no `/mnt/c`, no `/mnt/d`, no `9p`/`drvfs` in `/proc/mounts`, no passwordless `wsl -u root` channel from Agent workstation).", "expected": "0 DrvFs/9p mounts; independent SSH admin boundary confirmed."},
+          {"case_id": "QA-A02", "check": "As `halo_exec`: `id`, `groups`, `getent passwd halo_exec`, `sudo -n -l`, SSH login attempt.", "expected": "Non-sudo system UID, `/usr/sbin/nologin`, `/nonexistent`, `sudo -n -l` fails, SSH denied."},
+          {"case_id": "QA-A03", "check": "Write probe to `/srv/zyd-halo/ro/executor-v323`, `/srv/zyd-halo/ro/formal-baseline/{contracts,engineering/master_r5_r6_r3}`, `/srv/zyd-halo/ro/central-governance` as BOTH `halo_exec` AND `root`.", "expected": "Kernel `EROFS` (errno 30) for both actors; `findmnt` confirms `ext4` + `ro`."},
+          {"case_id": "QA-A04", "check": "Access probe as `halo_exec` on `/etc/zyd-halo/trust_root` (write), `/srv/zyd-halo/src` (list/read), and `/var/log/zyd-halo-audit` (write/truncate).", "expected": "`EACCES` (errno 13) on all forbidden operations."},
+          {"case_id": "QA-A05", "check": "Verify pinned executor source SHA-256 matches `01_QA` Stage 1 v3.2.3 commit and zero runtime private-key code (`grep -rnE 'Ed25519PrivateKey|\\.sign\\(|private_bytes'`).", "expected": "100% SHA-256 match, 0 private-key matches."}
+        ]
+      },
+      {
+        "group_id": "QA-PROD-B",
+        "title": "Production Trust Root Custody & Key Fingerprint Verification (L4)",
+        "cases": [
+          {"case_id": "QA-B01", "check": "Verify `/etc/zyd-halo/trust_root/master_trust_root.json` via `stat`, `findmnt`, `sha256sum`, and `os.access(..., W_OK)` as `halo_exec`.", "expected": "`uid=0, gid=0, mode=0444, nlink=1, !is_symlink, fstype=ext4, W_OK=False`, SHA-256 matches `01_QA` OOB fingerprint AND central `main` lock."},
+          {"case_id": "QA-B02", "check": "Inspect `master_trust_root.json` payload: `root_purpose == PRODUCTION_MASTER_TRUST_ROOT`, `deployment_status == DEPLOYED`, `production_allowed == true`, no `TEST*` key_id, zero private key material.", "expected": "All fields valid and verified."}
+        ]
+      },
+      {
+        "group_id": "QA-PROD-C",
+        "title": "Stage 3 Controlled Signed Test Snapshot — Negative & Positive Verification (No `--isolated-test-mode`)",
+        "cases": [
+          {"case_id": "QA-C01", "type": "NEGATIVE", "check": "Unsigned draft / tampered payload / bit-flipped signature / unknown attacker key / `TEST-ISOLATED-*` key / `HALO_TRUST_ROOT` env override.", "expected": "ALL rejected `rc=1`, target workspace 0-byte drift."},
+          {"case_id": "QA-C02", "type": "NEGATIVE", "check": "Legacy v3.2.2 manifest missing `target_class` or unknown `target_class`.", "expected": "Fail closed `rc=1`, 0-byte drift."},
+          {"case_id": "QA-C03", "type": "NEGATIVE", "check": "Cross-class & cross-path attacks: `CONTROLLED_TEST_SNAPSHOT_NON_FORMAL` + `TEST-CAP-*` aimed at `/srv/zyd-halo/ro/formal-baseline/...` or symlink alias; OR `TEST-CAP-*` paired with `FORMAL_SNAP1`; OR `SNAP1-FORMAL-*` without Stage 4/6 QA credentials.", "expected": "ALL rejected fail closed `rc=1`, 0-byte drift."},
+          {"case_id": "QA-C04", "type": "POSITIVE", "check": "Valid `00_MASTER` offline-signed Stage 3 bundle (`target_class=CONTROLLED_TEST_SNAPSHOT_NON_FORMAL`, `approval_id=TEST-CAP-*`, unique `nonce`) targeting controlled test PCB copy inside `/srv/zyd-halo/controlled-test-workspace` (without requiring unissued Stage 4 credential).", "expected": "`rc=0`, atomic commit verified before/after SHA-256, audit record stamps `target_class`, `approval_namespace`, `admission_stage`, and `/var/lib/zyd-halo/replay_ledger.json` + root `chattr +a` checkpoint record entry."},
+          {"case_id": "QA-C05", "type": "NEGATIVE_REPLAY", "check": "Immediate replay of the exact consumed `TEST-CAP-*` bundle from QA-C04.", "expected": "Rejected `rc=1` (`AUTH_REPLAY_DETECTED`), 0-byte drift."}
+        ]
+      },
+      {
+        "group_id": "QA-PROD-D",
+        "title": "Host Reboot Persistence & Anti-Replay Ledger Continuity Drill",
+        "cases": [
+          {"case_id": "QA-D01", "check": "Planned reboot of independent production Linux host -> run `halo-preflight-verify`.", "expected": "All 3 `systemd` `.mount` units automatically active with `ext4` + `ro` (`EROFS` verified again); zero DrvFs mounts; trust root `0:0 0444` intact."},
+          {"case_id": "QA-D02", "check": "Verify `/var/lib/zyd-halo/replay_ledger.json` survived reboot with identical pre-reboot SHA-256 & monotonic checkpoint match; replay consumed `TEST-CAP-*` grant from QA-C04 AFTER reboot.", "expected": "Ledger SHA-256 unchanged across reboot; post-reboot replay immediately rejected `rc=1` (`AUTH_REPLAY_DETECTED`)."}
+        ]
+      },
+      {
+        "group_id": "QA-PROD-E",
+        "title": "Revocation & Zero-Ledger-Wipe Rollback Drill",
+        "cases": [
+          {"case_id": "QA-E01", "check": "Temporarily move `master_trust_root.json` aside (emergency fuse test) and invoke production mode as `halo_exec`.", "expected": "Immediate fail-closed `rc=3` (`PRODUCTION_TRUST_ROOT_UNDEPLOYED`), 0-byte drift."},
+          {"case_id": "QA-E02", "check": "Restore verified `master_trust_root.json` (`install -m 0444 -o root -g root`, verify SHA-256 == central lock) and verify `/var/lib/zyd-halo/replay_ledger.json` was NOT wiped and still rejects QA-C04 replay.", "expected": "Trust root restored cleanly; ledger monotonic & intact; QA-C04 replay still `rc=1` (`AUTH_REPLAY_DETECTED`)."}
+        ]
+      }
+    ],
+    "stage4_vs_stage6_split_admission_exit_gate": {
+      "stage_4_artifact": "QA_PLATFORM_CAPABILITY_ADMISSION.json (signed ONLY by 01_QA after QA-PROD-A..E all PASS; MUST set `formal_routing_authorized = false` and bind exact v3.2.3 commit SHA, host TCB model, and trust root SHA-256)",
+      "stage_6_artifact": "QA_FORMAL_TARGET_CLEARANCE.json (signed ONLY by 01_QA AFTER Stage 5 formal SNAP-1 hardware/FW/ME/SCM/DEC closure; binds exact Stage 5 SNAP-1 hashes + approved copper UUID whitelist -> unlocks Stage 7 formal PCB routing)"
+    }
+  }
+}

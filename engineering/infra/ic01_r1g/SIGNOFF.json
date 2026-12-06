@@ -1,0 +1,126 @@
+{
+  "schema": "zyd_halo_ic01_r1g_infra_signoff_v1",
+  "task_id": "IC01-R1-G-INFRA",
+  "execution_window": "ZYD-HALO-INFRA",
+  "execution_role": "INDEPENDENT_INFRA",
+  "branch": "agent/infra-r1f",
+  "starting_head": "7aa00eecc97f924b110226147537ca43a38f3897",
+  "generated_utc": "2026-12-06T17:44:48Z",
+  "fixed_inputs": {
+    "repository": "https://github.com/yfei7131-source/aiar-",
+    "r1g_task_plan_commit": "416883f0c920d648fd0afc3ff4f391437473041a",
+    "r1f_central_review_commit": "d22129ca7142799cec3e318adcb7e4975ddd4ba1",
+    "prompt_qa_v1_commit": "98622a5ba2def0882f2a435cea3d8b994c524ea1",
+    "infra_starting_head_commit": "7aa00eecc97f924b110226147537ca43a38f3897",
+    "eda_v322_fixed_commit": "215e90f86ca5869c6278d7cc8cea434b7d8d9e04",
+    "qa_recommendations_commit": "bbb89bd6053854618cdcb22d39d3e9f0dfaeba95",
+    "fixed_files_sha256": {
+      "416883f0:research/INT-02/CR01-R5-R6-R3/IC01-R1-G/TASK_PLAN_AND_PROMPTS.md": "d984b22e535974c68a81aed02eddf01f34a4f46726536f8f066612bb5fc7bd1c",
+      "d22129ca:research/INT-02/CR01-R5-R6-R3/IC01-R1-F/CENTRAL_REVIEW.md": "1f257e61fb5c35febfac329ff5f10aefe81f9e41d71e72ce83b62a2a4821ac5d",
+      "98622a5b:research/PROMPT-QA/PROMPT_QA_V1.0.md": "29f64377778e9baeb8e079366b3e31b0655dbdd12b2bc727ffffb0d0015f52f2",
+      "7aa00eec:engineering/infra/ic01_r1f/INFRA_HOST_PRECHECK.json": "e4c67d46c203a9e20d4b7a83fb798df6b9ebbb08227f88d84ccf2bbfbbfd3c6b",
+      "7aa00eec:engineering/infra/ic01_r1f/INFRA_DEPLOYMENT_EVIDENCE.json": "d4a58ea135704238112a226ad80f7f2886a837ee4d0d821ada4b19f94ce159ad",
+      "7aa00eec:engineering/infra/ic01_r1f/INFRA_PERMISSION_MATRIX.json": "d8fb400d825614576121b6ecd647a1d9ba018e5eb92709b7b4ee5f6c982e00ca",
+      "7aa00eec:engineering/infra/ic01_r1f/INFRA_QA_HANDOFF.json": "19cb960235ca3106223a08aeb3e655c34508f6640a9b892201d49c45bca3e577",
+      "7aa00eec:engineering/infra/ic01_r1f/INFRA_SIGNOFF.json": "62ef1d138bb5320abd08745da51850696d200ee914931ebe48842a5b79ab6301",
+      "7aa00eec:engineering/infra/ic01_r1f/evidence/M04_V322_SCHEMA_AND_VERIFIER_AUDIT.json": "febb69b696fcf3a96cece2d011610c0882a9f5c2a21849877012bc3dbcf32015",
+      "215e90f8:engineering/eda/EDA-03/PRODUCTION_DEPLOYMENT_HANDOFF.md": "2e00efb006f606ca9b329295f1476e740ca0e315311b83ae941000153040e3a2",
+      "bbb89bd6:engineering/qa/R1E_OWNER_DECISION_RECOMMENDATIONS.json": "b31b3e266662d0fac465a617907a5c964f3098a89f33f0d8fa594ae8d90381d6"
+    }
+  },
+  "CODE_STATUS": "PASS",
+  "ISOLATED_TEST_STATUS": "PASS",
+  "DEPLOYMENT_STATUS": "BLOCKED",
+  "QA_ADMISSION_STATUS": "BLOCKED",
+  "FORMAL_ROUTING_AUTHORIZED": false,
+  "status_axes_notes": {
+    "CODE_STATUS": "PASS (inherited R1-E fixed v3.2.2 limited scope; 06_EDA v3.2.3 candidate is in parallel IC01-R1-G-06 and NOT awaited by INFRA).",
+    "ISOLATED_TEST_STATUS": "PASS (inherited 01_QA R1-E 54/54 isolated tests; NOT production admission).",
+    "DEPLOYMENT_STATUS": "BLOCKED (IC01-R1-G-INFRA is strictly architecture research & non-intrusive read-only precheck; zero deployment performed; Stage 2 remains BLOCKED).",
+    "QA_ADMISSION_STATUS": "BLOCKED (Stages 2-7 remain BLOCKED; zero QA credentials issued by INFRA).",
+    "FORMAL_ROUTING_AUTHORIZED": "false (SNAP-1 BLOCKED / NOT FROZEN / NOT FOR FAB)."
+  },
+  "verdict": "DESIGN_AND_READONLY_PRECHECK_DELIVERED__PRODUCTION_DEPLOYMENT_REMAINS_BLOCKED",
+  "scope_coverage_six_focus_areas": {
+    "1_windows_host_vs_wsl_root_isolation": "COVERED — Threat T2 analyzed; hardened WSL2 (OPT-C) and nested WSL2 KVM (OPT-D) explicitly rejected for production; native Linux (OPT-A1/A2) recommended primary, Hyper-V Gen-2 VM with Admin-locked VHDX ACL (OPT-B) conditional fallback.",
+    "2_drvfs_writable_risk": "COVERED — Threat T3 eliminated by forbidding DrvFs/9p/Enhanced-Session/shared folders on production host and asserting 0 DrvFs mounts in preflight guard.",
+    "3_reboot_ro_mount_and_ledger_persistence": "COVERED — Native systemd .mount units (bind,ro,nosuid,nodev[,noexec]) + 7-check fail-closed preflight guard + ext4 /var/lib/zyd-halo/replay_ledger.json + root chattr +a monotonic checkpoint mirror.",
+    "4_independent_admin_and_trusted_host_boundary": "COVERED — Explicit TCB hierarchy stating WSL-internal controls NEVER isolate against an untrusted host admin; 3-account SSH/sudo separation (infra_admin, qa_auditor, halo_exec).",
+    "5_offline_signing_and_oob_pubkey_verification": "COVERED — 5-step air-gapped/HSM keygen -> dual-channel OOB 01_QA fingerprint verification -> central main lock -> INFRA 0:0 0444 single-link ext4 atomic install + rotation/revocation/zero-ledger-wipe rollback.",
+    "6_new_eda_independent_qa_acceptance_plan": "COVERED — Shared INFRA<->06_EDA v3.2.3 interface contract (IF-INFRA-EDA-01..05) + 5-group (QA-PROD-A..E) positive/negative/reboot/rollback verification matrix without Stage 3 circular dependency."
+  },
+  "native_readonly_prechecks_executed": [
+    {
+      "id": "CMD-G01",
+      "command": "git fetch origin && git status --short --branch && git rev-parse HEAD",
+      "rc": 0,
+      "result": "agent/infra-r1f clean at 7aa00eecc97f924b110226147537ca43a38f3897"
+    },
+    {
+      "id": "CMD-G02",
+      "command": "PowerShell non-elevated CIM/service/tool read-only check",
+      "rc": 0,
+      "result": "Win11 Pro, 15.73 GB RAM (0.83 GB free), Hyper-V Disabled (InstallState=2), no VBox/VMware/QEMU/Docker, OpenSSH present"
+    },
+    {
+      "id": "CMD-G03",
+      "command": "wsl -d Ubuntu-24.04 -- python3 <readonly_precheck> (non-root zyd)",
+      "rc": 0,
+      "result": "systemd running, R1-F prep untouched, master_trust_root.json absent, /mnt/c & /mnt/d 9p drvfs unchanged"
+    }
+  ],
+  "defects_and_threats_addressed_in_design": [
+    "INFRA-BLK-02 (T2 wsl -u root, T3 DrvFs 0777, T4 reboot persistence & ledger monotonicity)",
+    "INFRA-BLK-01 (M03 offline Ed25519 custody, OOB 01_QA fingerprint verification, rotation/revocation/rollback)",
+    "INFRA-BLK-03 (INFRA<->06_EDA v3.2.3 interface alignment & non-circular Stage 3/4/6 QA verification matrix)"
+  ],
+  "remaining_blockers": [
+    {
+      "blocker_id": "R1G-INFRA-BLK-01",
+      "title": "Owner Target Host Selection, Resource Confirmation & Independent Host Admin Designation Pending",
+      "status": "WAIT_OWNER_DECISION",
+      "detail": "Spare physical Linux host (OPT-A1), low-cost single-tenant VPS budget (OPT-A2), or Windows elevated Admin exclusivity + Hyper-V enablement/reboot (OPT-B) are UNKNOWN / unapproved."
+    },
+    {
+      "blocker_id": "R1G-INFRA-BLK-02",
+      "title": "Offline Ed25519 Production Keypair, 01_QA OOB Fingerprint Verification & Central Main Lock Pending",
+      "status": "BLOCKED",
+      "detail": "owner_offline_key remains NOT_VERIFIED_READY; master_trust_root.json remains undeployed."
+    },
+    {
+      "blocker_id": "R1G-INFRA-BLK-03",
+      "title": "06_EDA v3.2.3 Candidate Completion & Independent 01_QA Stage 1 Code Re-Verification Pending",
+      "status": "WAIT_DEPENDENCY",
+      "detail": "Production Stage 2 deployment must pin the post-QA verified v3.2.3 commit, not v3.2.2 (215e90f8)."
+    },
+    {
+      "blocker_id": "R1G-INFRA-BLK-04",
+      "title": "Separate Owner Approval for Stage 2 Deployment Execution & Independent 01_QA Production Acceptance Pending",
+      "status": "BLOCKED",
+      "detail": "R1-G authorizes architecture study & read-only precheck ONLY; Stages 2-7 remain BLOCKED."
+    }
+  ],
+  "prohibited_actions_compliance": {
+    "no_actual_deployment_performed": true,
+    "no_privilege_escalation_or_wsl_u_root": true,
+    "no_system_permissions_or_mounts_modified": true,
+    "no_production_pubkey_installed": true,
+    "no_private_key_generated_or_read": true,
+    "no_host_reboot_triggered": true,
+    "no_replay_ledger_wiped_or_touched": true,
+    "no_qa_admission_self_signed": true,
+    "no_formal_pcb_routing_or_snap1_freeze": true,
+    "no_pr_created_or_main_modified": true,
+    "no_r1f_files_modified": true
+  },
+  "deliverables_in_repo": [
+    "engineering/infra/ic01_r1g/INFRA_R1G_READONLY_PRECHECK.json",
+    "engineering/infra/ic01_r1g/THREAT_MODEL_AND_HOST_TRUST_BOUNDARY.md",
+    "engineering/infra/ic01_r1g/HOST_ISOLATION_OPTIONS_COMPARISON.json",
+    "engineering/infra/ic01_r1g/INDEPENDENT_HOST_ISOLATION_ARCHITECTURE.md",
+    "engineering/infra/ic01_r1g/OFFLINE_SIGNING_AND_OOB_KEY_HANDOFF.md",
+    "engineering/infra/ic01_r1g/EDA_V323_INTERFACE_AND_QA_ACCEPTANCE_PLAN.json",
+    "engineering/infra/ic01_r1g/SIGNOFF.json",
+    "engineering/infra/ic01_r1g/evidence/READONLY_PRECHECK_COMMANDS_LOG.txt"
+  ]
+}

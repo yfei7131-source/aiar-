@@ -1,0 +1,193 @@
+{
+  "schema": "zyd_halo_ic01_r1g_host_isolation_options_comparison_v1",
+  "task_id": "IC01-R1-G-INFRA",
+  "execution_role": "INDEPENDENT_INFRA",
+  "generated_utc": "2026-12-06T17:43:00Z",
+  "non_deployment_notice": "ARCHITECTURE_STUDY_AND_READONLY_PRECHECK_ONLY — No host provisioned, no privilege escalated, no hypervisor enabled, no production key installed.",
+  "workstation_empirical_constraints_from_ro_precheck": {
+    "os": "Windows 11 Pro (Build 26200, non-elevated Medium IL)",
+    "cpu": "Intel Core 5 210H (8C/12T, HypervisorPresent=true)",
+    "physical_ram_total_gb": 15.73,
+    "physical_ram_free_gb_at_precheck": 0.83,
+    "disk_free_gb": {
+      "C": 20.62,
+      "D": 67.66
+    },
+    "hyper_v_feature_state": "DISABLED (InstallState=2; vmms NOT_INSTALLED; enabling requires elevated Windows Admin + host reboot)",
+    "virtualbox_vmware_qemu_docker_podman_installed": false,
+    "openssh_client_available": true,
+    "wsl2_dev_kvm_present": true,
+    "wsl2_systemd_running": true,
+    "external_spare_linux_host_available": "UNKNOWN_PENDING_OWNER_CONFIRMATION",
+    "cloud_vps_account_or_budget_available": "UNKNOWN_PENDING_OWNER_CONFIRMATION",
+    "owner_windows_elevated_admin_exclusivity": "UNKNOWN_PENDING_OWNER_CONFIRMATION",
+    "offline_airgapped_signing_host_or_hsm_available": "UNKNOWN_PENDING_OWNER_CONFIRMATION"
+  },
+  "options_evaluated": [
+    {
+      "option_id": "OPT-A1",
+      "name": "Independently Managed Bare-Metal Native Linux Host (Spare x86_64 PC / Mini-PC, Ubuntu 24.04 LTS Native ext4)",
+      "category": "NATIVE_LINUX_BARE_METAL",
+      "recommendation_rank": 1,
+      "verdict": "RECOMMENDED_PRIMARY_IF_SPARE_HARDWARE_AVAILABLE",
+      "resource_availability_status": "UNKNOWN_PENDING_OWNER_CONFIRMATION",
+      "estimated_cash_cost_rmb": {
+        "one_time": "¥0 if existing spare x86_64 PC/laptop is repurposed; ¥400-¥800 if purchasing used N100/i3 mini-PC (NOT authorized to purchase without Owner DEC)",
+        "recurring_monthly": "¥0 (electricity negligible)"
+      },
+      "threat_mitigation": {
+        "T1_halo_exec_containment": "FULL (native Linux kernel UID/GID + ro,bind,nosuid,nodev + optional chattr +i)",
+        "T2_windows_wsl_u_root_escape": "ELIMINATED (no Windows host, no WSL2)",
+        "T3_drvfs_0777_exposure": "ELIMINATED (zero 9p/DrvFs/shared folders)",
+        "T4_reboot_persistence_and_ledger": "FULL (native systemd .mount units + ext4 /var/lib/zyd-halo + root chattr +a checkpoint log + preflight guard)",
+        "T5_host_admin_tcb_boundary": "MINIMAL_TCB (only Owner/INFRA physical & SSH root access; zero cloud hypervisor vendor in TCB)"
+      },
+      "workstation_impact": "ZERO (does not consume Windows 15.73 GB RAM or require Windows workstation reboot)",
+      "kicad9_and_toolchain_fit": "NATIVE (Ubuntu 24.04 x86_64 + KiCad 9.0.9 PPA + Python 3.12 + cryptography 41+ + ext4)",
+      "pros": [
+        "Smallest possible Host TCB (physical separation from Windows Agent workstation AND no third-party cloud hypervisor).",
+        "Zero impact on workstation RAM (currently only 0.83 GB free) and zero workstation reboot required.",
+        "Complete elimination of wsl -u root and DrvFs 0777."
+      ],
+      "cons_and_prerequisites": [
+        "Requires Owner to confirm availability of a spare x86_64 machine (currently UNKNOWN).",
+        "Requires Owner/INFRA to install Ubuntu 24.04 LTS Server, configure dedicated SSH-key-only infra_admin + qa_auditor accounts, and keep root credentials strictly isolated from online Agent sessions."
+      ]
+    },
+    {
+      "option_id": "OPT-A2",
+      "name": "Independently Managed Single-Tenant Native Linux Cloud VPS (2 vCPU / 4 GB RAM / 40 GB SSD, Ubuntu 24.04 LTS Native ext4)",
+      "category": "NATIVE_LINUX_VPS",
+      "recommendation_rank": 2,
+      "verdict": "RECOMMENDED_MINIMUM_FRICTION_LOW_COST_IF_NO_SPARE_HARDWARE",
+      "resource_availability_status": "UNKNOWN_PENDING_OWNER_CONFIRMATION (requires Owner cloud account & budget approval; note ¥3000 hardware budget constraint is separate)",
+      "estimated_cash_cost_rmb": {
+        "one_time": "¥0",
+        "recurring_monthly": "~¥30-¥80 / month (2 vCPU / 4 GB RAM / 40 GB SSD Ubuntu 24.04 x86_64); can be billed monthly only during Stage 2-7 admission window"
+      },
+      "threat_mitigation": {
+        "T1_halo_exec_containment": "FULL (native Linux kernel UID/GID + ro,bind,nosuid,nodev + chattr +i)",
+        "T2_windows_wsl_u_root_escape": "ELIMINATED (physically remote Linux VM; reachable only via SSH with independent key)",
+        "T3_drvfs_0777_exposure": "ELIMINATED (pure native ext4; zero Windows mount)",
+        "T4_reboot_persistence_and_ledger": "FULL (native systemd .mount units + ext4 volume + root chattr +a checkpoint log + snapshot/backup option)",
+        "T5_host_admin_tcb_boundary": "CONDITIONAL_CLOUD_TCB (cloud IaaS provider hypervisor/console is inside Host TCB; Owner must enforce MFA on cloud console and keep offline Ed25519 signing keys strictly off-VPS)"
+      },
+      "workstation_impact": "ZERO (Windows & WSL2 already have OpenSSH client installed; zero local RAM/disk/reboot impact)",
+      "kicad9_and_toolchain_fit": "NATIVE (x86_64 Ubuntu 24.04 + KiCad 9.0.9 headless CLI + Python 3.12)",
+      "pros": [
+        "Immediately deployable without buying physical hardware or rebooting the Windows workstation.",
+        "Zero pressure on the workstation's 15.73 GB RAM (0.83 GB currently free).",
+        "Completely eliminates wsl -u root and DrvFs while giving 01_QA an independent read-only SSH audit endpoint."
+      ],
+      "cons_and_prerequisites": [
+        "Requires Owner cloud account & small recurring budget approval (UNKNOWN; must not be charged without Owner approval).",
+        "Cloud provider control plane sits in Host TCB (must be explicitly documented and accepted; mitigated for signature forgery by L4 offline Owner private keys)."
+      ]
+    },
+    {
+      "option_id": "OPT-B",
+      "name": "Independent Local Hyper-V Generation-2 Ubuntu 24.04 LTS VM on Existing Windows 11 Pro (NO Shared Folders / VHDX ACL Locked to Administrators + SYSTEM)",
+      "category": "INDEPENDENT_LOCAL_VM",
+      "recommendation_rank": 3,
+      "verdict": "CONDITIONAL_ZERO_CASH_FALLBACK_WITH_RAM_AND_ADMIN_CONSTRAINTS",
+      "resource_availability_status": "PARTIAL_LOCAL_CAPABILITY (Windows 11 Pro license supports Hyper-V and D: has 67.66 GB free, BUT Microsoft-Hyper-V is currently Disabled InstallState=2, free RAM is 0.83 GB / 15.73 GB total, and Owner exclusive Windows Admin control is UNKNOWN)",
+      "estimated_cash_cost_rmb": {
+        "one_time": "¥0 (Hyper-V included in Windows 11 Pro)",
+        "recurring_monthly": "¥0"
+      },
+      "threat_mitigation": {
+        "T1_halo_exec_containment": "FULL (native Linux ext4 inside VM)",
+        "T2_windows_wsl_u_root_escape": "MITIGATED_AGAINST_NON_ELEVATED_AGENTS (non-elevated Windows Agent sessions cannot manage Hyper-V vmms or access Admin-ACL-locked VHDX and do not possess VM SSH root key; HOWEVER, elevated Windows Administrator controls Hyper-V host and VHDX)",
+        "T3_drvfs_0777_exposure": "ELIMINATED (disable Hyper-V Enhanced Session drive sharing, Guest Services file copy, and SMB shares; VM sees only its own virtual ext4 VHDX)",
+        "T4_reboot_persistence_and_ledger": "FULL (systemd .mount inside VM + ext4 VHDX; VM auto-start or explicit Owner start + preflight guard)",
+        "T5_host_admin_tcb_boundary": "CONDITIONAL_WINDOWS_HOST_ADMIN_TCB (valid ONLY if elevated Windows Administrator is exclusively the trusted Owner/INFRA operator and NEVER runs online Agent windows elevated)"
+      },
+      "workstation_impact": "MODERATE_TO_HIGH (requires elevated Admin to enable Microsoft-Hyper-V + planned Windows reboot; requires capping WSL2 RAM via .wslconfig e.g. 4 GB so headless Ubuntu VM can use 2-3 GB out of 15.73 GB total RAM; uses ~25-30 GB on D:)",
+      "kicad9_and_toolchain_fit": "NATIVE (x86_64 Ubuntu 24.04 Server headless + KiCad 9.0.9 CLI + Python 3.12)",
+      "pros": [
+        "¥0 cash cost using already-licensed Windows 11 Pro.",
+        "Eliminates wsl -u root and DrvFs /mnt/d without external cloud dependencies.",
+        "Non-elevated Windows Agent windows (IsAdmin=False) cannot control Hyper-V or tamper with a VHDX whose NTFS ACL denies non-admin access."
+      ],
+      "cons_and_prerequisites": [
+        "Microsoft-Hyper-V is currently DISABLED (InstallState=2); enabling requires elevated Windows Administrator + host reboot (strictly outside R1-G).",
+        "Tight RAM envelope on this workstation (15.73 GB total, 0.83 GB free at precheck) requires deliberate memory budgeting (.wslconfig cap or pausing heavy apps during VM execution).",
+        "Windows host elevated Administrator remains inside the TCB; VHDX NTFS ACL hardening (`icacls` SYSTEM + Administrators only) is mandatory."
+      ]
+    },
+    {
+      "option_id": "OPT-C",
+      "name": "Hardened Existing WSL2 Ubuntu-24.04 (systemd .mount + unshare -m masking /mnt + [automount] tweaks)",
+      "category": "HARDENED_WSL2",
+      "recommendation_rank": 4,
+      "verdict": "REJECTED_FOR_PRODUCTION_ADMISSION__DEV_SANDBOX_ONLY",
+      "resource_availability_status": "PRESENT_ON_WORKSTATION",
+      "estimated_cash_cost_rmb": {
+        "one_time": "¥0",
+        "recurring_monthly": "¥0"
+      },
+      "threat_mitigation": {
+        "T1_halo_exec_containment": "PARTIAL (works inside Linux guest only)",
+        "T2_windows_wsl_u_root_escape": "FAILED (same non-elevated Windows user can unconditionally run `wsl -d Ubuntu-24.04 -u root` without password and dismantle all Linux controls)",
+        "T3_drvfs_0777_exposure": "PARTIAL (private mount namespace mitigates accidental halo_exec access, but disabling global automount breaks peer Agent workflows and does not stop T2)",
+        "T4_reboot_persistence_and_ledger": "PARTIAL (systemd .mount persists across WSL boot, but T2 root access can still wipe ledger)",
+        "T5_host_admin_tcb_boundary": "BROKEN (every local non-elevated Agent window shares WSL2 root control)"
+      },
+      "workstation_impact": "LOW",
+      "kicad9_and_toolchain_fit": "NATIVE",
+      "pros": [
+        "Zero setup cost; already installed with R1-F prep."
+      ],
+      "cons_and_prerequisites": [
+        "Fundamentally fails M01/M02/DEC-02 independent operator isolation because same-session `wsl -u root` cannot be blocked inside WSL2.",
+        "Must NOT be certified as Stage 2/4 production isolation without an explicit Owner risk waiver (not recommended)."
+      ]
+    },
+    {
+      "option_id": "OPT-D",
+      "name": "Nested KVM/QEMU VM Inside Existing WSL2 OR Local Docker/Podman Container on Same Windows Session",
+      "category": "NESTED_WSL2_VM_OR_LOCAL_CONTAINER",
+      "recommendation_rank": 5,
+      "verdict": "REJECTED",
+      "resource_availability_status": "NOT_INSTALLED (Docker/Podman/QEMU absent on Windows and WSL2; /dev/kvm present in WSL2 but inaccessible to zyd and inside WSL2 TCB)",
+      "estimated_cash_cost_rmb": {
+        "one_time": "¥0",
+        "recurring_monthly": "¥0"
+      },
+      "threat_mitigation": {
+        "T1_halo_exec_containment": "PARTIAL",
+        "T2_windows_wsl_u_root_escape": "FAILED (nested VM or container running under WSL2 is still owned by `wsl -u root` from the shared Windows session)",
+        "T3_drvfs_0777_exposure": "PARTIAL",
+        "T4_reboot_persistence_and_ledger": "PARTIAL",
+        "T5_host_admin_tcb_boundary": "BROKEN"
+      },
+      "workstation_impact": "HIGH (RAM pressure + extra virtualization stack with zero T2 security gain)",
+      "kicad9_and_toolchain_fit": "POSSIBLE_BUT_POINTLESS",
+      "pros": [],
+      "cons_and_prerequisites": [
+        "Creates an illusion of VM isolation while leaving T2 (`wsl -u root`) completely open.",
+        "Docker, Podman, QEMU, VirtualBox, and VMware are all absent on this workstation."
+      ]
+    }
+  ],
+  "minimum_cost_practical_recommendation": {
+    "decision_tree_for_owner": [
+      {
+        "if_condition": "Owner has any spare x86_64 PC/laptop/mini-PC capable of Ubuntu 24.04 LTS (2+ cores, 4+ GB RAM, 32+ GB disk)",
+        "recommended_option": "OPT-A1 (Bare-Metal Native Ubuntu 24.04 LTS)",
+        "rationale": "¥0 cash cost, strongest possible TCB (no Windows host, no WSL2, no DrvFs, no cloud hypervisor), zero impact on current 15.73 GB workstation."
+      },
+      {
+        "if_condition": "No spare physical PC, AND Owner approves ¥30-¥80/month temporary single-tenant cloud Linux VPS during Stage 2-7 window",
+        "recommended_option": "OPT-A2 (Dedicated Single-Tenant Ubuntu 24.04 x86_64 VPS)",
+        "rationale": "Lowest operational friction, immediate SSH readiness, zero workstation RAM pressure (0.83 GB free right now), zero workstation reboot, complete elimination of wsl -u root and DrvFs."
+      },
+      {
+        "if_condition": "Strictly ¥0 cash budget, no spare PC, AND Owner is the sole trusted elevated Windows 11 Pro Administrator willing to enable Hyper-V + reboot + cap WSL2 RAM",
+        "recommended_option": "OPT-B (Independent Local Hyper-V Gen-2 Ubuntu 24.04 VM with VHDX ACL locked to SYSTEM + Administrators and zero shared folders)",
+        "rationale": "True ¥0 cash path that blocks non-elevated Windows Agents from wsl -u root and eliminates DrvFs; requires strict VHDX NTFS ACL hardening and RAM budgeting (WSL2 <= 4 GB, VM = 2-3 GB)."
+      }
+    ],
+    "explicit_non_recommendation": "Do NOT use OPT-C (Hardened WSL2) or OPT-D (Nested WSL2 KVM/Container) as Stage 2-7 production host."
+  }
+}
