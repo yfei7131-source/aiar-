@@ -1,0 +1,138 @@
+{
+  "schema": "zyd_halo_ic01_r1g_defect_matrix_v1",
+  "task_id": "IC01-R1-G-01",
+  "window": "01_QA",
+  "executed_date": "2026-12-07",
+  "pinned_inputs": {
+    "central_task_plan_commit": "416883f0c920d648fd0afc3ff4f391437473041a",
+    "central_r1f_review_commit": "d22129ca7142799cec3e318adcb7e4975ddd4ba1",
+    "master_commit": "32aa4c89694ee1cde41ece02cd264523a6ecfe06",
+    "fw_commit": "329b4a60ae3851d9345cb4744887153e38ed91ac"
+  },
+  "summary_counts": {
+    "PASS": 1,
+    "REWORK": 5,
+    "BLOCKED": 2,
+    "total_items": 8
+  },
+  "defects": [
+    {
+      "defect_id": "R1F-HW-CMRR-01",
+      "track": "Track 1 — Comparator Guaranteed Tolerance & CMRR Counterexample",
+      "owner": "00_MASTER",
+      "severity": "P0_BLOCKING",
+      "verdict": "REWORK",
+      "datasheet_reference": "TI TLV9022 SNOSDA3H (Rev H, Nov 2025) §5.9 Electrical Characteristics & TI REF3312 SBOS392",
+      "finding": "TI TLV9022 SNOSDA3H guarantees V_OS (+-1.5 mV @ 25C, +-2.0 mV @ -40..+125C) ONLY at V_CM = (V-) = 0 V (table header: VS = 1.8 V and 5 V, VCM = (V-)). Actual PCB1 U19 operates at VS = VSYS = 3.05..3.12 V and V_CM = VREF = 1.25 V (delta_VCM = +1.25 V). TI publishes NO guaranteed (MIN) P-channel sub-range CMRR limit — only full-rail guaranteed CMRR: 60 dB min (1.000 mV/V) at VS = 5 V and 50 dB min (3.162 mV/V) at VS = 1.8 V. MASTER's exclusion of CMRR relies on typical input-stage crossover behavior rather than a guaranteed datasheet limit. Therefore the 3.100784 V counterexample is NOT excluded by guaranteed specs and CANNOT PASS.",
+      "secondary_findings": [
+        "SPICE behavioral-model gain artifact: halo_ic01_r1f_portable.lib uses tanh(5000 * dV) driving open-drain conductance V(n_dly)/43.75 Ohm against 10 kOhm pull-up, causing HW_SHED_N to sag to 1.5 V when V(IN+) is still +0.54 mV above V(IN-). This artificially inflates V_fall by +2.08..+2.21 mV (shrinking hysteresis 6.17 -> 4.15 mV). With realistic ~100 dB gain (tanh(5e5)), guar_0_60c_lo V_fall drops from 3.053121 V to 3.051113 V (+1.11 mV margin), and stress_cmrr_lo (60 dB CMRR) drops to 3.047966 V (< 3.05 V FAIL on BOTH bounds: 3.047966..3.100598 V!).",
+        "REF3312 guaranteed line regulation (50 ppm/V max * 1.9 V = +-0.119 mV) + 3V3 +3% (3.40 V) pushes 60 dB CMRR even in MASTER's tanh(5000) model to FAIL on BOTH ends: V_fall = 3.049667 V (<3.05 V) & V_rise = 3.101076 V (>3.10 V).",
+        "Cold-startup sequencing boundary (qa_startup_boundary reflag): if real REF3312 startup (1.5 ms into output cap) lags TPS62A01 3V3 turn-on while VSYS <= 2.95 V, HW_SHED_N briefly glitches HIGH to 2.762 V (SDMODE_R=1.021 V, SDMODE_L=2.089 V)."
+      ],
+      "verified_positive_aspects": [
+        "3.12 V reliable release & zero latch-up VERIFIED PASS across ALL corners including 50 dB CMRR (V_rise <= 3.1086 V < 3.12 V; HW_SHED_N = 2.762..2.922 V).",
+        "Exact ngspice-42 reproduction of MASTER F01 (guar_0_60c: 3.053121..3.097700 V; stress_cmrr: 3.050050..3.100784 V) and F01b (4/4 sub-1.65V <12 uV)."
+      ],
+      "native_evidence": {
+        "master_f01_repro": {
+          "guar_0_60c_lo_vfall_V": 3.053121,
+          "guar_0_60c_hi_vrise_V": 3.0977,
+          "stress_cmrr_lo_vfall_V": 3.05005,
+          "stress_cmrr_hi_vrise_V": 3.100784
+        },
+        "qa_guaranteed_corners_ngspice42": {
+          "cmrr60_plus_reflr_lo_vfall_V": 3.049667,
+          "cmrr60_plus_reflr_hi_vrise_V": 3.101076,
+          "cmrr54_interp_3v08_lo_vfall_V": 3.046612,
+          "cmrr54_interp_3v08_hi_vrise_V": 3.104145,
+          "cmrr50_1v8_bound_lo_vfall_V": 3.043028,
+          "cmrr50_1v8_bound_hi_vrise_V": 3.107745,
+          "high_gain_5e5_stress_cmrr60_lo_vfall_V": 3.047966,
+          "high_gain_5e5_stress_cmrr60_hi_vrise_V": 3.100598,
+          "startup_reflag_glitch_hws_max_V": 2.762368
+        }
+      },
+      "minimal_remediation_options": [
+        "Option 1 (Hardware — Guaranteed Full-Rail Closure): Replace U19 with a stocked <=0.80 mm comparator/voltage-supervisor whose datasheet GUARANTEES total threshold/V_OS+CMRR <= +-2.5 mV at VS=3.05..3.12V & VCM=1.25V (or dedicated <=0.5% precision UVLO supervisor IC with integrated reference & hysteresis), OR tighten VREF to <=0.05% 10ppm + R1/R2 0.05% + verify realistic 100dB SPICE model & REF startup sequencing.",
+        "Option 2 (Governance — Owner Criteria Ruling ONLY): If Owner explicitly accepts widening guaranteed V_rise ceiling above 3.10 V (e.g., <=3.110 V while retaining 3.12 V release) AND lowering V_fall floor below 3.05 V (e.g., >=3.040 V) via formal D08-B/DEC ruling, re-verify; 01_QA does NOT alter acceptance criteria unilaterally."
+      ]
+    },
+    {
+      "defect_id": "DEC-01-COPPER-WHITELIST-TECH-VERIFY",
+      "track": "Track 2 — 3-Via + 9-Stub Copper Whitelist Independent Verification",
+      "owner": "00_MASTER (verified by 01_QA)",
+      "severity": "P0_GOVERNANCE_PREP",
+      "verdict": "PASS",
+      "finding": "All 12 whitelisted objects (3 legacy 0.35/0.20 mm vias + 9 directly coupled dead micro-stubs) independently verified 12/12 for UUID, board, net, coordinates, unlocked=False, canonical object_sha256, and pad topology. Isolated KiCad 9.0.9 DRC (--severity-all --all-track-errors --schematic-parity) proves 0 errors, 0 shorts, 0 dangling tracks/vias, 0 parity conflicts, 0 non-whitelisted object drift, PCB1 warnings 106->104 (unconn 442->442), PCB2 warnings 85->81 (unconn 315->313). Negative counterexample (3-via-only delete) proved 2+5 dangling track warnings & +1/+2 unconnected items, confirming atomic 12-object unit is mandatory.",
+      "formal_copper_untouched": true,
+      "evidence": "engineering/qa/ic01_r1g/R1G_COPPER_WHITELIST_APPROVAL_MATRIX.json"
+    },
+    {
+      "defect_id": "DEC-06-FORMAL-COPPER-CLEANUP-EXECUTION",
+      "track": "Track 2 — Formal Copper Deletion Gate",
+      "owner": "OWNER_AND_00_MASTER",
+      "severity": "P0_OWNER_APPROVAL_REQUIRED",
+      "verdict": "BLOCKED",
+      "finding": "Formal PCB1/PCB2/PCB3 remain untouched (95 tracks, 3 vias). Execution of the verified 12-object atomic whitelist on formal PCBs remains BLOCKED pending Owner secondary approval (DEC-06). Prohibited dog-bone (30.425, 0.950) remains permanently rejected; historical XTAL_P e9140517 deletion is recorded only with NO retroactive authorization.",
+      "evidence": "engineering/qa/ic01_r1g/R1G_COPPER_WHITELIST_APPROVAL_MATRIX.json"
+    },
+    {
+      "defect_id": "R1G-FW-OCV-01",
+      "track": "Track 3 — BQ27427 OCVTAKEN Freshness Verification",
+      "owner": "02_FW",
+      "severity": "P0_HIGH",
+      "verdict": "REWORK",
+      "datasheet_reference": "TI BQ27427 Technical Reference Manual SLUUCD5B (Flags() bit 7 OCVTAKEN & Relaxation Mode)",
+      "finding": "esp32s3_hal_adapter.c:228-231 skips SOFT_RESET (0x0042) and returns HALO_OK whenever Flags().OCVTAKEN == 1 and CFGUPMODE == 0. Because BQ25170 chargers inject current UPSTREAM of BQ27427 (charge-blind: gauge sees 0 mA and never exits RELAXATION), a pre-charge OCVTAKEN == 1 flag stays STALE at 1 throughout and after VBUS charging! Two proven C11 failure modes:",
+      "counterexamples_reproduced": [
+        "CE-FW-01 (<=15% charge delta, 50% -> 62% at 3875 mV): soft_reset_count = 0/0, ocv_resync_pending = 0, production battery_mgr.c FALSELY promotes stale 50% pre-charge SOC to HALO_SOC_PROV_MEASURED ('measured') with -12% uncorrected error!",
+        "CE-FW-02 (>15% charge delta, 40% -> 95% at 4140 mV): soft_reset_count = 0/0 across 20 ticks, ocv_resync_pending = 1 permanently, permanently deadlocked in STALE with runaway ocv_resync_error_count = 20!"
+      ],
+      "minimal_remediation_scope": "Never trust pre-existing OCVTAKEN == 1 after a VBUS charge-blind session without proving freshness (either track post-unplug SOFT_RESET transition 1->0->1 / mandatory post-charge SOFT_RESET once relaxed >=60s & <=5mA, or require explicit OCVTAKEN clear-then-set confirmation)."
+    },
+    {
+      "defect_id": "R1G-FW-OCV-02",
+      "track": "Track 3 — BQ27427 SOFT_RESET (0x0042) Async Re-Sync, Timeout, Retry & SEALED Guard",
+      "owner": "02_FW",
+      "severity": "P0_HIGH",
+      "verdict": "REWORK",
+      "datasheet_reference": "TI BQ27427 Technical Reference Manual SLUUCD5B (Control() 0x0042 SOFT_RESET UNSEALED access & async settling)",
+      "finding": "esp32s3_hal_adapter.c:237-247 issues SOFT_RESET (0x0042) and immediately reads Flags() back-to-back (0 us delay) expecting OCVTAKEN == 1 synchronously — masked in FW unit tests ONLY because hal_mock.c:38 instantaneously sets OCVTAKEN=1 inside mock_i2c_write(). On a real TI BQ27427, SOFT_RESET clears OCVTAKEN and takes ~0.5..2.0 s asynchronously (and requires UNSEALED access). Because battery_mgr.c has no async state machine, every 100 ms poll re-issues 0x0042 before the previous measurement can finish, creating an infinite 100 ms reset storm with zero timeout and zero retry cap!",
+      "counterexamples_reproduced": [
+        "CE-FW-03 (realistic 1000 ms async settle): across 30 ticks (3.0 s), FW writes SOFT_RESET 30/30 times, completed_resets = 0/0, ocv_resync_error_count = 30, soc_provenance degrades to INVALID!",
+        "CE-FW-04 (SEALED / unresponsive gauge where OCVTAKEN stays 0): across 20 ticks, FW fires 20/20 unbounded SOFT_RESET writes with zero retry cap, zero backoff, and zero timeout!"
+      ],
+      "minimal_remediation_scope": "Replace one-shot synchronous request_ocv_resync() with a non-blocking async state machine (IDLE -> WAIT_RELAX -> ISSUE_SOFT_RESET -> POLL_OCVTAKEN_ASYNC with >=2-3 s timeout, bounded retry cap e.g. 3 attempts with backoff, and UNSEALED/CONTROL_STATUS check), and update hal_mock.c to emulate realistic async delay."
+    },
+    {
+      "defect_id": "R1G-FW-PERSIST-01",
+      "track": "Track 3 — M02 Cross-Reset & Real Power-Loss Persistence Gaps",
+      "owner": "02_FW",
+      "severity": "P1_HIGH",
+      "verdict": "REWORK",
+      "finding": "Three concrete persistence flaws proven on unmodified R1-F firmware:",
+      "counterexamples_reproduced": [
+        "CE-FW-05 (CRITICAL — Real-Time IRQ Emergency Shutdown NEVER Persisted): halo_fw_app_on_rt_safety_irq() (fw_app.c:343-363) and halo_fw_app_on_hw_shed_n_irq() (fw_app.c:369-383) enter emergency_shutdown_initiated=true WITHOUT calling halo_fw_app_persist_emergency_state(). On subsequent 100 ms task_poll_battery_and_thermal() ticks, was_emerg is ALREADY true so `if (now_emerg && !was_emerg)` (fw_app.c:214) is FALSE — ZERO RTC write and ZERO NV Flash write EVER occurs! After WDT reset, lockout is completely lost (persisted=0, restored=0, post_boot_state=NORMAL).",
+        "CE-FW-06 (Low-V <3050 mV Crash Masked by Prior REC_CLEARED in NV): After a prior recovery wrote REC_CLEARED to NV Flash, a later 1-cell emergency crash at vsys=3020 mV (<3050 mV NV safe gate) skips NV write; after VDD=0V power loss wipes RTC, restore_persistent_emergency_state_on_boot() restores stale NV REC_CLEARED, fails to set persist_power_loss_unrecorded (unrecorded_flag=0!), and boots into NORMAL when cells rebound slightly.",
+        "Target Hardware Binding Gap: esp32s3_hal_adapter.c and esp32s3_target_entry.c have ZERO #ifdef ESP_PLATFORM RTC_NOINIT / esp_reset_reason() / NVS dual-slot driver implementation (persist callbacks exist ONLY in host hal_mock.c RAM struct!)."
+      ],
+      "minimal_remediation_scope": "1) Persist immediately (or set a dirty flag flushed by task_poll) whenever on_rt_safety_irq / on_hw_shed_n_irq enters emergency shutdown; 2) Handle HALO_RESET_POWER_LOSS + stale REC_CLEARED conservatively (e.g., always flag unverified power-loss & run strict pre-Wi-Fi cold-boot check regardless of prior REC_CLEARED); 3) Add guarded #ifdef ESP_PLATFORM RTC_NOINIT + NVS/partition persistence adapter bindings in esp32s3_hal_adapter.c (while keeping physical EVT verification honestly BLOCKED)."
+    },
+    {
+      "defect_id": "R1G-FW-DOC-01",
+      "track": "Track 3 — TI TRM Citation & HARDWARE_INTERFACE.json Sync",
+      "owner": "02_FW",
+      "severity": "P2_MEDIUM",
+      "verdict": "REWORK",
+      "finding": "1) FW source comments, FW_R1F_IMPLEMENTATION_DELTA.json, and FW_SIGNOFF.json cite 'TI BQ27427 SLUUCF6 TRM', whereas TI's official BQ27427 Technical Reference Manual is SLUUCD5B (https://www.ti.com/lit/ug/sluucd5b/sluucd5b.pdf). 2) FW (329b4a60) remains pinned to R1-E MASTER 67e28105 HARDWARE_INTERFACE.json v1.5.0 (6467a3b3...) and still references U19 MCP6566T in battery_mgr.c:190, lagging fixed R1-F MASTER 32aa4c89 HARDWARE_INTERFACE.json v1.6.0 (6a28cdaf...); GPIO/I2C pin numbering is unchanged and compatible, but contract hash & U19 metadata require sync once R1F-HW-CMRR-01 closes."
+    },
+    {
+      "defect_id": "PHYSICAL-AND-GOVERNANCE-BLOCKERS",
+      "track": "Cross-Cutting Governance & Physical EVT Preservation",
+      "owner": "OWNER_AND_ALL_WINDOWS",
+      "severity": "P0_BLOCKED_PHYSICAL",
+      "verdict": "BLOCKED",
+      "finding": "All historical governance baselines and physical blockers remain strictly preserved and UNMODIFIED: 38 formal gates (6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED), F03 worst 3.007363 V (+7.36 mV margin), 1c 100 mW PASS vs 120 mW FAIL (2.671 V / 2.659 V), original M09 = 2.330011 V FAIL, T02 OPEN, D08-B UNAPPROVED, D01-D09 / D09-W01 / DEC-01..04, 06_EDA production deployment & offline trust root BLOCKED, ESP-IDF SDK / physical EVT board (t1..t5 real timing & USB-C) BLOCKED / NOT_RUN, SNAP-1 BLOCKED, NOT FROZEN / NOT FOR FAB."
+    }
+  ]
+}
