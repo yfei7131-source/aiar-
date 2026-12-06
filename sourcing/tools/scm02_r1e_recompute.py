@@ -137,7 +137,7 @@ def _four_buckets(res: Dict[str, Any]) -> Dict[str, float]:
     }
 
 
-def run_r1e_all() -> Dict[str, Any]:
+def run_r1e_all(write_signoff: bool = False) -> Dict[str, Any]:
     raw_bytes = R1E_BOM_PATH.read_bytes()
     bom_sha = hashlib.sha256(raw_bytes).hexdigest()
     assert bom_sha == R1E_BOM_SHA_EXPECTED, f"R1-E BOM SHA mismatch: {bom_sha}"
@@ -738,7 +738,8 @@ def run_r1e_all() -> Dict[str, Any]:
         "verdict": "CONDITIONAL",
     }
     assert signoff["verdict"] in ALLOWED_STATUSES
-    _write_json(SOURCING_DIR / "SCM_SIGNOFF.json", signoff)
+    if write_signoff:
+        _write_json(SOURCING_DIR / "SCM_SIGNOFF.json", signoff)
 
     return {
         "cash": cash_json,

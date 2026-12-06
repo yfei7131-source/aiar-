@@ -1,0 +1,347 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1F_COMPONENT_EVIDENCE_v1.0",
+  "task_id": "IC01-R1-F-05",
+  "audit_date": "2026-12-06",
+  "fx_and_vat_basis": {
+    "usd_to_cny": 7.25,
+    "china_vat_multiplier": 1.13,
+    "price_type_declaration": "PUBLIC_CATALOG_DISTRIBUTOR_PRICES_NOT_FORMAL_RFQ",
+    "governance_note": "Engineering & supply candidate evidence shared with 00_MASTER & 04_ME ONLY. 05_SCM does NOT modify formal BOM/schematic/PCB; once 00_MASTER locks its exact R1-F ECO MPNs, 05_SCM will re-quote only the exact locked delta."
+  },
+  "u19_high_precision_comparator_candidates": {
+    "baseline_replaced_mpn": "Microchip MCP6566T-E/LT (SC70-5, open-drain, V_OS max +/-10 mV over temp -> TOO WIDE for V_fall>3.05V & V_rise<=3.10V window!)",
+    "target_design_window_dec03": "V_fall > 3.05 V, V_rise <= 3.10 V, reliable release at 3.12 V across full guaranteed datasheet tolerances (V_OS, V_REF, R_div, temp); open-drain output required for wired-OR HW_SHED_N.",
+    "recommended_primary": {
+      "rank": 1,
+      "route": "EXTERNAL_REF_DROP_IN_SC70_5",
+      "manufacturer": "Texas Instruments",
+      "mpn": "TLV9021IDCKR",
+      "package": "SC70-5 / SOT-353 (TI DCK)",
+      "pinout_compatibility_vs_mcp6566": "PIN-FOR-PIN COMPATIBLE (Pin 1=OUT, Pin 2=GND/V-, Pin 3=IN+, Pin 4=IN-, Pin 5=VDD/V+ — 00_MASTER must verify exact schematic symbol mapping in KiCad).",
+      "output_topology": "Open-Drain (supports wired-OR HW_SHED_N pull-up)",
+      "guaranteed_specs": {
+        "supply_voltage_v": "1.65 V to 5.5 V",
+        "vos_typ_25c_mv": 0.3,
+        "vos_max_25c_mv": 1.5,
+        "vos_max_full_temp_mv": 2.0,
+        "propagation_delay_typ_ns": 100,
+        "operating_temp_c": "-40 to +125",
+        "improvement_vs_mcp6566": "5x tighter guaranteed worst-case offset (+/-2.0 mV vs +/-10.0 mV max)."
+      },
+      "mechanical_dimensions_mm": {
+        "body_lxw_mm": "2.00 x 1.25 nom (2.15 x 2.40 max incl. leads)",
+        "max_height_mm": 1.1,
+        "me04_height_alert": "CRITICAL FOR 04_ME: TI DCK (SC70-5) JEDEC max seated height is 1.10 mm (0.90-1.00 mm nom), which exceeds PCB1 F.Cu 1.05 mm cap by +0.05 mm! Confirm Z2 clearance with 04_ME or place U19 on B.Cu (<=1.50 mm cap)."
+      },
+      "supply_and_pricing_live_2026_12_06": {
+        "lifecycle": "ACTIVE",
+        "digikey_stock": "IN_STOCK (thousands available globally; Cut Tape Min Qty=1)",
+        "digikey_1plus_usd_ex_vat": 1.48,
+        "mouser_1plus_usd_ex_vat": 0.99,
+        "recommended_channel_for_a0": "DIGIKEY_US (consolidate onto existing A0 DigiKey cart to avoid extra ¥180 Mouser overseas freight)",
+        "moq_cut_tape": 1,
+        "recommended_a0_buy_qty": 2,
+        "recommended_a0_spare_policy": "1 design + 1 full spare (100% spare margin); optional 3 pcs = 200% spare margin",
+        "unit_cny_tax_incl_digikey": 12.12,
+        "buy2_cash_cny_tax_incl_digikey": 24.25,
+        "buy3_cash_cny_tax_incl_digikey": 36.37,
+        "net_delta_vs_u5_05a_minus1_buy2_cny": 19.01,
+        "net_delta_vs_u5_05a_minus1_buy3_cny": 31.13,
+        "source_urls": [
+          "https://www.ti.com/product/TLV9021",
+          "https://www.digikey.com/",
+          "https://www.mouser.com/"
+        ]
+      }
+    },
+    "alternatives": [
+      {
+        "rank": 2,
+        "route": "INTEGRATED_REF_THIN_TSOT23_6_PASSES_1P05MM_FCU",
+        "manufacturer": "Texas Instruments",
+        "mpn": "TPS3700DDCR",
+        "package": "TSOT-23-6 (TI DDC, 2.90 x 1.60 mm body)",
+        "output_topology": "Open-Drain (dual window comparator; can configure under-voltage UV channel for HW_SHED_N)",
+        "guaranteed_specs": {
+          "supply_voltage_v": "1.8 V to 18 V",
+          "internal_vref_v": 0.4,
+          "threshold_accuracy_typ_25c_pct": 0.25,
+          "threshold_accuracy_max_full_temp_pct": 1.0,
+          "propagation_delay_typ_us": 18.0,
+          "propagation_delay_max_us": 29.0,
+          "operating_temp_c": "-40 to +125"
+        },
+        "mechanical_dimensions_mm": {
+          "max_height_mm": 1.0,
+          "me04_height_alert": "PASSES PCB1 F.Cu <=1.05 mm cap (1.00 mm max height!). Requires new 6-pin footprint & schematic change vs SC70-5."
+        },
+        "supply_and_pricing_live_2026_12_06": {
+          "lifecycle": "ACTIVE",
+          "digikey_stock": 42620,
+          "digikey_1plus_usd_ex_vat": 2.52,
+          "moq_cut_tape": 1,
+          "recommended_a0_buy_qty": 2,
+          "buy2_cash_cny_tax_incl_digikey": 41.29,
+          "net_delta_vs_u5_05a_minus1_buy2_cny": 36.05,
+          "engineering_caveat_for_master": "Slower propagation delay (18 us typ / 29 us max vs 100 ns TLV9021); 00_MASTER must verify against fast-shed transient budget in SPICE.",
+          "source_urls": [
+            "https://www.ti.com/product/TPS3700",
+            "https://www.digikey.com/"
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "route": "INTEGRATED_REF_ULTRA_THIN_DSBGA",
+        "manufacturer": "Texas Instruments",
+        "mpn": "TLV4021R1YKAR",
+        "package": "4-DSBGA (0.73 x 0.73 mm, 0.40 mm ball pitch)",
+        "output_topology": "Open-Drain",
+        "guaranteed_specs": {
+          "supply_voltage_v": "1.5 V to 5.5 V",
+          "internal_vref_v": 1.226,
+          "threshold_accuracy_max_25c_pct": 0.5,
+          "threshold_accuracy_max_full_temp_pct": 1.0,
+          "propagation_delay_typ_ns": 450,
+          "operating_temp_c": "-40 to +125"
+        },
+        "mechanical_dimensions_mm": {
+          "max_height_mm": 0.35,
+          "me04_height_alert": "Ultra-thin 0.35 mm max height passes all ME zones. WARNING: 0.40 mm pitch 4-DSBGA is HIGH RISK for A0 Lab Self-Assembly hotplate (requires factory SMT/X-ray); SOT-23 variant (1.45 mm) is too tall for F.Cu."
+        },
+        "supply_and_pricing_live_2026_12_06": {
+          "lifecycle": "ACTIVE",
+          "digikey_stock": 20592,
+          "digikey_1plus_usd_ex_vat": 1.52,
+          "moq_cut_tape": 1,
+          "recommended_a0_buy_qty": 3,
+          "buy3_cash_cny_tax_incl_digikey": 37.36,
+          "net_delta_vs_u5_05a_minus1_buy3_cny": 32.12,
+          "source_urls": [
+            "https://www.ti.com/product/TLV4021",
+            "https://www.digikey.com/"
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "route": "BACKUP_EXTERNAL_REF_SOT23_5",
+        "manufacturer": "Texas Instruments",
+        "mpn": "LMV7275MF/NOPB",
+        "package": "SOT-23-5 (1.45 mm max height -> B.Cu ONLY)",
+        "output_topology": "Open-Drain",
+        "guaranteed_specs": {
+          "vos_max_25c_mv": 4.0,
+          "propagation_delay_typ_ns": 880,
+          "propagation_delay_max_us": 2.1,
+          "operating_temp_c": "-40 to +85"
+        },
+        "mechanical_dimensions_mm": {
+          "max_height_mm": 1.45,
+          "me04_height_alert": "Exceeds F.Cu 1.05 mm cap; B.Cu (<=1.50 mm) ONLY. Inferior Vos (+/-4 mV vs +/-2 mV TLV9021) and higher cost ($2.02)."
+        },
+        "supply_and_pricing_live_2026_12_06": {
+          "lifecycle": "ACTIVE",
+          "digikey_1plus_usd_ex_vat": 2.02,
+          "moq_cut_tape": 1,
+          "source_urls": [
+            "https://www.ti.com/product/LMV7275"
+          ]
+        }
+      }
+    ],
+    "explicitly_rejected_candidates": [
+      {
+        "mpn": "TI TLV1811DBVR",
+        "reason": "REJECTED FOR WIRED-OR HW_SHED_N: Push-Pull output (NOT open-drain); open-drain sibling is TLV1821."
+      },
+      {
+        "mpn": "Microchip MCP6566T-E/LT (kept for U15/U18/U31/U34 only)",
+        "reason": "REJECTED FOR U19 PRECISION THRESHOLD: +/-10 mV max Vos over temp breaks DEC-03 V_fall>3.05V / V_rise<=3.10V window."
+      }
+    ]
+  },
+  "precision_0p1pct_resistor_candidates": {
+    "critical_supply_findings_for_master": [
+      "INVALID MPN ALERT (R1E-SCM-02): Master R1-E BOM U5-05F lists Panasonic ERA-1AEB1023C (102k) and ERA-1AEB6982C (69.8k) — Panasonic ERA-1A (0201 0.1%) officially tops out at 10 kOhm; these MPNs DO NOT EXIST!",
+      "CATALOG CEILING ALERT: Yageo RT0201 (0201 0.1% thin-film) officially tops out at 75 kOhm. Values >=102 kOhm (102k, 150k, 1.40M, 1.50M in U5-05F) CANNOT be purchased as 0201 0.1% and MUST either scale <=75 kOhm in 0201 OR upgrade footprint to 0402 0.1%!",
+      "LIVE OOS CATCH (2026-12-06): On DigiKey, 0402 69.8 kOhm 0.1% Yageo RT0402BRD0769K8L, Panasonic ERA-2AEB6982X, and Susumu RG1005P-6982-B-T5 are ALL currently Out of Stock! Use verified in-stock Vishay Dale TNPW040269K8BEED (67k+ stock) or TE CPF0402B69K8E1 (5.7k+ stock)!"
+    ],
+    "option_a_0402_stocked_102k_and_69p8k_exact_values": {
+      "recommended_for_master_if_0402_layout_fits": true,
+      "parts": [
+        {
+          "designator_role": "R_SHED_V1 (102 kOhm +/-0.1%)",
+          "manufacturer": "Yageo",
+          "mpn": "RT0402BRD07102KL",
+          "package": "0402 (1005 Metric)",
+          "resistance_ohm": 102000,
+          "tolerance_pct": 0.1,
+          "tcr_ppm_c": 25,
+          "power_w": 0.0625,
+          "max_working_voltage_v": 50,
+          "operating_temp_c": "-55 to +155",
+          "max_height_mm": 0.35,
+          "digikey_stock_2026_12_06": "10,900+ IN_STOCK",
+          "moq_cut_tape": 1,
+          "recommended_a0_buy_qty": 5,
+          "digikey_1plus_usd_ex_vat": 0.14,
+          "buy5_cash_cny_tax_incl": 5.73,
+          "source_urls": [
+            "https://www.digikey.com/"
+          ]
+        },
+        {
+          "designator_role": "R_SHED_V2 (69.8 kOhm +/-0.1%) — PRIMARY IN-STOCK",
+          "manufacturer": "Vishay Dale",
+          "mpn": "TNPW040269K8BEED",
+          "package": "0402 (1005 Metric, AEC-Q200 sulfur-resistant thin film)",
+          "resistance_ohm": 69800,
+          "tolerance_pct": 0.1,
+          "tcr_ppm_c": 25,
+          "power_w": 0.1,
+          "max_working_voltage_v": 50,
+          "operating_temp_c": "-55 to +155",
+          "max_height_mm": 0.4,
+          "digikey_stock_2026_12_06": "67,000+ IN_STOCK",
+          "moq_cut_tape": 1,
+          "recommended_a0_buy_qty": 5,
+          "digikey_1plus_usd_ex_vat": 0.28,
+          "buy5_cash_cny_tax_incl": 11.47,
+          "source_urls": [
+            "https://www.digikey.com/"
+          ]
+        },
+        {
+          "designator_role": "R_SHED_V2 (69.8 kOhm +/-0.1%) — SECOND SOURCE IN-STOCK",
+          "manufacturer": "TE Connectivity",
+          "mpn": "CPF0402B69K8E1",
+          "package": "0402 (1005 Metric)",
+          "resistance_ohm": 69800,
+          "tolerance_pct": 0.1,
+          "tcr_ppm_c": 25,
+          "power_w": 0.063,
+          "max_working_voltage_v": 25,
+          "operating_temp_c": "-55 to +155",
+          "max_height_mm": 0.35,
+          "digikey_stock_2026_12_06": "5,700+ IN_STOCK",
+          "moq_cut_tape": 1,
+          "recommended_a0_buy_qty": 5,
+          "digikey_1plus_usd_ex_vat": 0.33,
+          "buy5_cash_cny_tax_incl": 13.52,
+          "source_urls": [
+            "https://www.digikey.com/"
+          ]
+        }
+      ],
+      "oos_0402_69k8_mpns_avoided": [
+        "Yageo RT0402BRD0769K8L (DigiKey OOS as of 2026-12-06)",
+        "Panasonic ERA-2AEB6982X (DigiKey OOS as of 2026-12-06)",
+        "Susumu RG1005P-6982-B-T5 (DigiKey OOS as of 2026-12-06)"
+      ],
+      "combined_buy5_each_cash_cny_tax_incl": 17.2,
+      "net_delta_vs_r1e_u5_05f_4p40_placeholder_cny": 12.8
+    },
+    "option_b_0201_scaled_down_pair_le_75kohm": {
+      "recommended_if_zero_footprint_change_mandatory": true,
+      "note": "Keeps 0201 footprint (0.26 mm max height) by scaling divider <=75 kOhm (quiescent current ~36 uA @ 3.1V vs ~18 uA at 102k+69.8k — 00_MASTER must verify Iq & hysteresis feedback scaling).",
+      "verified_stocked_0201_candidates": [
+        {
+          "mpn": "Yageo RT0201BRD0749K9L",
+          "resistance_ohm": 49900,
+          "tolerance_pct": 0.1,
+          "tcr_ppm_c": 25,
+          "max_height_mm": 0.26,
+          "operating_temp_c": "-55 to +155",
+          "digikey_stock_2026_12_06": "IN_STOCK (Cut Tape ~0.33 USD 1+ / ~0.28 USD 10+)"
+        },
+        {
+          "mpn": "Yageo RT0201BRD0751K1L",
+          "resistance_ohm": 51100,
+          "tolerance_pct": 0.1,
+          "tcr_ppm_c": 25,
+          "max_height_mm": 0.26,
+          "operating_temp_c": "-55 to +155",
+          "digikey_stock_2026_12_06": "ACTIVE / AVAILABLE (confirm exact live CT stock before lock; pair with stocked 33.2k/34.8k RT0201 value)"
+        }
+      ],
+      "legacy_u5_05f_audit_alert": "00_MASTER should also audit the remaining 16x U5-05F resistors (8x 150k, 4x 1.50M, 4x 1.40M) which still list non-existent ERA-1A 0201 0.1% >10k MPNs."
+    }
+  },
+  "cap_0402_4p7uf_10v_x5r_candidates": {
+    "target_bom_line": "U5-05P (C_FG_VDD_R, C_FG_VDD_L — 2x BQ27427 VDD decoupling, TI SLUSEB5B min >= 2.2 uF effective @ 1.8V DC bias)",
+    "master_r1e_oos_mpn": "Murata GRM155R61A475MEAAD (OOS at LCSC & DigiKey; 17-week factory lead time; ALSO datasheet max thickness is 0.65 mm [0.50+/-0.15mm], NOT 0.55 mm as written in R1-E BOM!)",
+    "recommended_primary": {
+      "rank": 1,
+      "manufacturer": "Samsung Electro-Mechanics",
+      "mpn": "CL05A475MP5NRNC",
+      "package": "0402 (1005 Metric)",
+      "capacitance_uf_nominal": 4.7,
+      "tolerance_pct": 20,
+      "rated_voltage_v": 10.0,
+      "dielectric": "X5R (+/-15% over -55 to +85 C)",
+      "operating_temp_c": "-55 to +85",
+      "effective_capacitance_at_1p8v_dc_bias_uf": "3.3 to 4.0 uF typical (70-85% retention at 1.8V DC; stays >= 2.2 uF TI BQ27427 minimum even after -20% tol & temp derating — 00_MASTER/01_QA to verify worst-case corner with Samsung CL05A475MP5NRNC SPICE/DC-bias curve)",
+      "mechanical_dimensions_mm": {
+        "length_mm": "1.00 +/- 0.15",
+        "width_mm": "0.50 +/- 0.15",
+        "thickness_nominal_mm": 0.5,
+        "thickness_tolerance_mm": 0.15,
+        "max_height_mm": 0.65,
+        "me04_height_alert": "CRITICAL CORRECTION FOR 04_ME & 00_MASTER: Datasheet MAX thickness is 0.65 mm (0.50 +/- 0.15 mm), NOT 0.55 mm! Still passes B.Cu <=1.50 mm cap with 0.85 mm margin, but 04_ME must update Z-clearance/FPC 0.01 mm stack check."
+      },
+      "supply_and_pricing_live_2026_12_06": {
+        "lifecycle": "ACTIVE (JLCPCB Basic Part)",
+        "lcsc_stock": "1,000,000+ IN_STOCK",
+        "moq": 50,
+        "lcsc_unit_usd_ex_vat_conservative": 0.012,
+        "moq50_cash_cny_tax_incl": 4.92,
+        "delta_vs_r1e_u5_05p_6p21_cny": -1.29,
+        "source_urls": [
+          "https://www.lcsc.com/",
+          "https://www.samsungsem.com/"
+        ]
+      }
+    },
+    "second_source": {
+      "rank": 2,
+      "manufacturer": "Taiyo Yuden",
+      "mpn": "LMK105BJ475MV-F",
+      "package": "0402 (1005 Metric)",
+      "capacitance_uf_nominal": 4.7,
+      "tolerance_pct": 20,
+      "rated_voltage_v": 10.0,
+      "dielectric": "X5R (-55 to +85 C)",
+      "max_height_mm": 0.65,
+      "supply_and_pricing_live_2026_12_06": {
+        "lifecycle": "ACTIVE (verify exact LMK105BJ475MV-F / successor LMK105BJ475MVHF stock on DigiKey/Mouser)",
+        "digikey_1plus_usd_ex_vat_band": "0.15 - 0.22",
+        "moq_cut_tape": 1,
+        "source_urls": [
+          "https://www.digikey.com/"
+        ]
+      }
+    }
+  },
+  "estimated_r1f_m01_eco_cash_deltas_cny": {
+    "note": "Model sensitivity pending 00_MASTER formal R1-F ECO commit; 05_SCM does NOT modify formal BOM.",
+    "path_a_tlv9021_buy2_plus_0402_0p1pct_buy5x2_plus_cl05a": {
+      "u19_comparator_net_delta_cny": 19.01,
+      "precision_resistors_net_delta_cny": 12.8,
+      "u5_05p_samsung_cl05a_delta_cny": -1.29,
+      "total_eco_net_delta_cny": 30.52
+    },
+    "path_b_tps3700_buy2_plus_0402_0p1pct_buy5x2_plus_cl05a": {
+      "u19_comparator_net_delta_cny": 36.05,
+      "precision_resistors_net_delta_cny": 12.8,
+      "u5_05p_samsung_cl05a_delta_cny": -1.29,
+      "total_eco_net_delta_cny": 47.56
+    },
+    "path_c_tlv4021_dsbga_buy3_plus_0402_0p1pct_buy5x2_plus_cl05a": {
+      "u19_comparator_net_delta_cny": 32.12,
+      "precision_resistors_net_delta_cny": 12.8,
+      "u5_05p_samsung_cl05a_delta_cny": -1.29,
+      "total_eco_net_delta_cny": 43.63
+    }
+  }
+}

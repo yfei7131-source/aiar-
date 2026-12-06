@@ -120,24 +120,29 @@ class TestSCM02R1EVerify(unittest.TestCase):
                 self.assertTrue(str(g.get(field, "")).strip(), f"Missing {field} in {g['rfq_id']}")
 
     def test_04_unified_scm_signoff_strict_schema_and_statuses(self) -> None:
-        so = load_json(SOURCING_DIR / "SCM_SIGNOFF.json")
+        so_r1e = self.out["signoff"]
+        so_active = load_json(SOURCING_DIR / "SCM_SIGNOFF.json")
         req_keys = {
             "task_id", "window", "input_commits", "input_sha256", "verified_items",
             "closed_defects", "remaining_defects", "owner_approval_required",
             "physical_blockers", "evidence_paths", "verdict",
         }
-        self.assertEqual(set(so.keys()), req_keys)
-        self.assertEqual(so["task_id"], "IC01-R1-E-VERIFY-05")
-        self.assertEqual(so["window"], "05_SCM")
-        self.assertEqual(so["input_commits"]["central_main"], CENTRAL_MAIN)
-        self.assertEqual(so["input_commits"]["master"], MASTER_COMMIT)
-        self.assertEqual(so["input_commits"]["prior_scm_head"], PRIOR_SCM_HEAD)
-        self.assertEqual(so["input_sha256"]["master_updated_bom_csv"], R1E_BOM_SHA_EXPECTED)
-        self.assertIn(so["verdict"], ALLOWED_STATUSES)
-        self.assertGreaterEqual(len(so["verified_items"]), 7)
-        for item in so["verified_items"]:
+        self.assertEqual(set(so_r1e.keys()), req_keys)
+        self.assertEqual(so_r1e["task_id"], "IC01-R1-E-VERIFY-05")
+        self.assertEqual(so_r1e["window"], "05_SCM")
+        self.assertEqual(so_r1e["input_commits"]["central_main"], CENTRAL_MAIN)
+        self.assertEqual(so_r1e["input_commits"]["master"], MASTER_COMMIT)
+        self.assertEqual(so_r1e["input_commits"]["prior_scm_head"], PRIOR_SCM_HEAD)
+        self.assertEqual(so_r1e["input_sha256"]["master_updated_bom_csv"], R1E_BOM_SHA_EXPECTED)
+        self.assertIn(so_r1e["verdict"], ALLOWED_STATUSES)
+        self.assertGreaterEqual(len(so_r1e["verified_items"]), 7)
+        for item in so_r1e["verified_items"]:
             self.assertEqual(set(item.keys()), {"item_id", "expected", "actual", "status", "evidence"})
             self.assertIn(item["status"], ALLOWED_STATUSES)
+        # Active SCM_SIGNOFF.json on disk must also conform strictly to the unified schema
+        self.assertEqual(set(so_active.keys()), req_keys)
+        self.assertEqual(so_active["window"], "05_SCM")
+        self.assertIn(so_active["verdict"], ALLOWED_STATUSES)
 
 
 if __name__ == "__main__":
