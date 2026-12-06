@@ -186,3 +186,9 @@ CR01-R5-R4-LOCAL哈希由本次结果ZIP计算；CR01-R5-R4哈希沿用已校验
 
 ## 2026-12-06 IC01-R1-F 负责人决策及定向整改授权（最新）
 DEC-01..04已获用户批准方向/实施/RFQ范围，详见 research/INT-02/CR01-R5-R6-R3/IC01-R1-F/OWNER_DECISIONS.json。DEC-01精确铜清理白名单仍须再次批准；DEC-03具体D08-B包络未冻结；DEC-04仅询价不采购，CD-ECO-02候选/拒绝直接采用03。DEC-02七阶段准入及六护栏批准，独立INFRA部署尚未执行，生产/QA准入BLOCKED。00/02/05及独立INFRA获授权待本地执行；01/04按依赖触发，03/06暂停。固定七窗口HEAD无漂移，14 PR OPEN。19专项14 PASS/3 REWORK/2 BLOCKED与新增缺陷、38正式门禁6/29/1/1/1、AR40%/A0 75%/2/11保持。SNAP-1 BLOCKED / NOT FROZEN / NOT FOR FAB。见 research/INT-02/CR01-R5-R6-R3/IC01-R1-F/TASK_PLAN.md、AGENT_INDEX.json、ADMISSION_STATE.json。
+
+## 2026-12-07 IC01-R1-F 中央联合验收（最新）
+- 四窗口4/4，349文件，CRC4/4、主清单341/341、SHA256SUMS345/345；GPT独立测试61/61（FW25、SCM36）、F03波形复算12/12、关键远端Blob14/14。16分支、14 PR OPEN。中央REWORK，候选保留。SNAP-1 BLOCKED，FINAL未生成，NOT FROZEN / NOT FOR FAB。详见 research/INT-02/CR01-R5-R6-R3/IC01-R1-F/CENTRAL_REVIEW.md。
+- 新MASTER 32aa4c89694ee1cde41ece02cd264523a6ecfe06，FW329b4a60、SCMd43bdfb9、INFRA7aa00eec。U19 TLV9022DSGR主要容差模型3.05312–3.09770V，但CMRR压力Vrise3.10078V需定向闭环；M09 FAIL/T02 OPEN不变。三板338封装/95段/3孔/817未连接/195警告。12对象铜清理白名单仅隔离验证，未授权正式清理。
+- FW核心测试独立25/25，完整烧录镜像及实体仍阻塞；ME +0.008g模型待04签认；SCM新MASTER ECO临时估算3036.94元（未独立同版复算），RFQ0/5发送、0/5报价。INFRA预备部署报告26/26，但公钥、宿主隔离及v3.2.2三项实现缺口使生产/QA准入仍BLOCKED。
+- AR40%、A0 75%、2/11=18.2%、历史82/100及38门禁6/29/1/1/1不变。未原生复跑KiCad/ngspice/FreeCAD/目标编译、宿主部署或实体测试。原始ZIP本地SHA256已登记，二进制未上传main。下一轮尚未下发；仅建议独立增量核查及负责人审批。PROMPT-QA V1.0已冻结，见 research/PROMPT-QA/PROMPT_QA_V1.0.md。
