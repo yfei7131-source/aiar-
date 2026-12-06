@@ -104,7 +104,7 @@ typedef struct {
     bool hw_fast_shed_assist_present;          /* false in 8e0a2cee -> ECO proposed for 0.5ms 2-cell shed */
     bool u2_int_routed_to_mcu;                 /* false in 8e0a2cee -> U2.11 INT# unconnected to U1 */
     bool tusb320l_gnd_pin10_verified;          /* true in R1-D 3d4ce327 PCB3.net */
-    bool contract_netlist_pin_parity_verified; /* true in R1-D 3d4ce327 HARDWARE_INTERFACE v1.4.0 */
+    bool contract_netlist_pin_parity_verified; /* true in fixed R1-F 32aa4c89 HARDWARE_INTERFACE v1.6.0 */
 
     /* IC01-R1-D Hardware Fast-Shed, U2_INT_N, Dual BQ27427 Series Sense & SKU Lock */
     int16_t u2_int_n_gpio;                     /* U1.39 / GPIO34: TCA6408A active-LOW IRQ (10k PU to 3V3) */

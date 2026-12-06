@@ -1,0 +1,150 @@
+{
+  "task_id": "IC01-R1-H-02",
+  "window": "02_FW",
+  "input_commits": {
+    "central_main": "03a4e3caa259d3bcbe5e8e7e74e8db7bc4b287b2",
+    "master": "32aa4c89694ee1cde41ece02cd264523a6ecfe06",
+    "qa_r1g": "3d1cf2ff1334ef8740366ea6d895a715c7082e5d",
+    "fw_starting_head": "329b4a60ae3851d9345cb4744887153e38ed91ac"
+  },
+  "input_sha256": {
+    "central_state_md": "266e3c36573ebe8c0fa915d8a48c66526e8824f93f08400bad7ab02ab60266d2",
+    "central_r1h_task_plan_and_prompts_md": "439694b735842a41a661a8fbc93c0ddc5b56d557cb14c72e0515993ea6f13a68",
+    "master_hardware_interface_v160_json": "6a28cdaf757fe0385388d130cf2cba0cf82e1026c5ee0af5a013431c07a964cf",
+    "qa_r1g_counterexamples_c_unmodified": "f4e717a7db7d2037a1f1d371048086b07c39abe190ce1732b855e5bafb83a187",
+    "qa_r1g_defect_matrix_json": "b89e760b5f81058719600e82a87dca22f5a3543738258af6a7b6e09ed68efd52"
+  },
+  "HOST_TEST_STATUS": "PASS",
+  "TARGET_BUILD_STATUS": "CONDITIONAL",
+  "PHYSICAL_STATUS": "BLOCKED",
+  "defect_verdicts": {
+    "CE-FW-01": "PASS",
+    "CE-FW-02": "PASS",
+    "CE-FW-03": "PASS",
+    "CE-FW-04": "PASS",
+    "CE-FW-05": "PASS",
+    "CE-FW-06": "PASS",
+    "R1G-FW-DOC-01": "PASS"
+  },
+  "verified_items": [
+    {
+      "item_id": "CE-FW-01-OCVTAKEN-FRESHNESS",
+      "expected": "Reproduce on baseline 329b4a60; after fix, stale pre-charge OCVTAKEN=1 never promotes stale SOC to MEASURED.",
+      "actual": "Baseline 329b4a60 reproduced=1 (sr=0/0, prov=measured, soc=50%); post-fix unmodified QA oracle reproduced=0 (sr=1/1, prov=stale, soc=62% ADC1 OCV) and R1H-T01 settles cleanly to fresh 62% MEASURED.",
+      "status": "PASS",
+      "evidence": "firmware/docs/ic01_r1h/baseline_329b4a60_qa_counterexample_repro.log; firmware/docs/ic01_r1h/post_fix_qa_counterexample_run.log; firmware/docs/ic01_r1h/r1h_remediation_run.log"
+    },
+    {
+      "item_id": "CE-FW-02-LARGE-CHARGE-CONVERGENCE",
+      "expected": "Reproduce permanent STALE deadlock on baseline 329b4a60; after fix, large charge (>15% dSOC) triggers async SOFT_RESET and converges to MEASURED.",
+      "actual": "Baseline 329b4a60 reproduced=1 (sr=0/0, err_cnt=20, deadlocked STALE); post-fix unmodified QA oracle reproduced=0 (sr=1/1, pending=0, prov=measured, err_cnt=0) and R1H-T01 verifies fresh 95% MEASURED.",
+      "status": "PASS",
+      "evidence": "firmware/docs/ic01_r1h/post_fix_qa_counterexample_run.log; firmware/docs/ic01_r1h/r1h_remediation_run.log"
+    },
+    {
+      "item_id": "CE-FW-03-NONBLOCKING-ASYNC-STATE-MACHINE",
+      "expected": "Reproduce 30/30 100 ms SOFT_RESET storm on baseline 329b4a60; after fix, non-blocking per-bank async state machine issues 1 write per bank and converges cleanly.",
+      "actual": "Baseline 329b4a60 reproduced=1 (sr_writes=30/30, completed=0/0); post-fix unmodified QA oracle reproduced=0 (sr_writes=1/1, completed=1/1, prov=measured, err_cnt=0); R1H-T02 verifies asymmetric 600 ms/1800 ms dual-bank delays and load-surge cancel.",
+      "status": "PASS",
+      "evidence": "firmware/docs/ic01_r1h/post_fix_qa_counterexample_run.log; firmware/docs/ic01_r1h/r1h_remediation_run.log"
+    },
+    {
+      "item_id": "CE-FW-04-SEALED-AND-BOUNDED-RETRY-BACKOFF",
+      "expected": "Reproduce unbounded 20/20 retry loop on baseline 329b4a60; after fix, check CONTROL_STATUS.SS (SEALED, 0 writes, no hardcoded unseal keys) and enforce bounded timeout/retries/backoff -> FAILED_FALLBACK.",
+      "actual": "Baseline 329b4a60 reproduced=1 (sr_writes=20/20); post-fix unmodified QA oracle reproduced=0 (sr_writes=1/1, err_cnt=0); R1H-T01/T03 prove SEALED=0 writes, silent gauge strictly capped at 3/3 writes over 60 s (3 s timeout + 5 s/15 s backoff -> FAILED_FALLBACK), and natural 0->1 re-learning recovery.",
+      "status": "PASS",
+      "evidence": "firmware/docs/ic01_r1h/post_fix_qa_counterexample_run.log; firmware/docs/ic01_r1h/r1h_remediation_run.log"
+    },
+    {
+      "item_id": "CE-FW-05-IRQ-SAFE-LATCH-AND-TASK-NV-FLUSH",
+      "expected": "Reproduce lost IRQ emergency persistence on baseline 329b4a60; after fix, ISR enters safe state + latches RTC (<1 us, ZERO Flash write in ISR) closing pre-task reset window, and task flushes dual-slot NV Flash.",
+      "actual": "Baseline 329b4a60 reproduced=1 (persisted=0, restored=0, state=NORMAL); post-fix unmodified QA oracle reproduced=0 (persisted=1, restored=1, state=EMERGENCY_SHUTDOWN); R1H-T04 proves 0 NV writes in ISR, pre-task WDT reset restored from RTC with <=100 mW clamp, and task NV flush survives complete VDD=0V power loss.",
+      "status": "PASS",
+      "evidence": "firmware/docs/ic01_r1h/post_fix_qa_counterexample_run.log; firmware/docs/ic01_r1h/r1h_remediation_run.log"
+    },
+    {
+      "item_id": "CE-FW-06-CONSERVATIVE-POWER-LOSS-RECOVERY",
+      "expected": "Reproduce masked low-V crash behind prior NV REC_CLEARED on baseline 329b4a60; after fix, flag unrecorded power-loss & enter conservative RECOVERY_HOLD on power-loss/unknown reset, plus add genuine #ifdef ESP_PLATFORM RTC/NVS adapter.",
+      "actual": "Baseline 329b4a60 reproduced=1 (unrecorded_flag=0, state=NORMAL); post-fix unmodified QA oracle reproduced=0 (unrecorded_flag=1, state=RECOVERY_HOLD); R1H-T05 verifies power-loss + prior REC_CLEARED, HALO_RESET_UNKNOWN, corruption/write-fail, and honest host bind_persist_hal() == HALO_ERR_UNSUPPORTED.",
+      "status": "PASS",
+      "evidence": "firmware/docs/ic01_r1h/post_fix_qa_counterexample_run.log; firmware/docs/ic01_r1h/r1h_remediation_run.log"
+    },
+    {
+      "item_id": "R1G-FW-DOC-01-TRM-AND-CONTRACT-METADATA",
+      "expected": "Fix SLUUCF6 -> SLUUCD5B and align U19 metadata to fixed R1-F HARDWARE_INTERFACE v1.6.0 (32aa4c89) without touching contracts/ or DEVICE_PROTOCOL.json.",
+      "actual": "0 remaining SLUUCF6 references in firmware/include and firmware/src; U19 comments updated to TI TLV9022DSGR + REF3312AIDBZR per fixed R1-F v1.6.0 (6a28cdaf...); contracts/ and interfaces/device_protocol/ bit-for-bit untouched.",
+      "status": "PASS",
+      "evidence": "firmware/docs/ic01_r1h/FW_R1H_REMEDIATION_DELTA.json; firmware/evidence/local_verification_report.json"
+    },
+    {
+      "item_id": "M03-HOST-REGRESSION-AND-FRESH-XTENSA-BUILD",
+      "expected": "Pass 6/6 R1-H + 6/6 R1-F + 19/19 core + 47/47 err + 18/18 vec + SW-01/02 E2E; recompile fresh Xtensa LX7 ELF/MAP/archive without reusing old R1-F ELF; keep full ESP-IDF image honestly BLOCKED.",
+      "actual": "All host suites PASS (exit_code=0, 0 warnings); fresh xtensa-esp32s3-elf-gcc 16.2.0 ELF (SHA-256 649c4e61..., text=7875 B, linking all 8 new R1-H symbols) = PASS; full ESP-IDF v5.x flashable .bin image & hardware RTC/NVS build = BLOCKED (idf.py absent locally).",
+      "status": "CONDITIONAL",
+      "evidence": "firmware/evidence/esp32s3_target_build_log.txt; firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.elf; firmware/docs/ic01_r1h/FW_R1H_VERIFICATION_RESULTS.json"
+    },
+    {
+      "item_id": "M04-PHYSICAL-EVT-AND-SILICON-BOUNDARIES",
+      "expected": "Keep real t0..t5, RF PA stop, load drop, USB-C, physical RTC/NVS power-loss, BQ27427 silicon settling & cell SOA honestly BLOCKED / NOT_RUN without EVT board.",
+      "actual": "No physical EVT board exists (NOT FROZEN / NOT FOR FAB / SNAP-1 BLOCKED): real t1/t2/t3 ISR & USB-C = BLOCKED; t4/t5, physical RTC/NVS power-loss, BQ27427 silicon settle, and cell SOA = NOT_RUN.",
+      "status": "BLOCKED",
+      "evidence": "firmware/docs/ic01_r1h/FW_R1H_VERIFICATION_RESULTS.json"
+    }
+  ],
+  "closed_defects": [
+    "CE-FW-01 (CLOSED: charge-blind session + per-bank OCV freshness; baseline 1 -> post-fix 0)",
+    "CE-FW-02 (CLOSED: large-charge async SOFT_RESET convergence; baseline 1 -> post-fix 0)",
+    "CE-FW-03 (CLOSED: non-blocking per-bank async state machine eliminates 100 ms reset storm; baseline 1 -> post-fix 0)",
+    "CE-FW-04 (CLOSED: CONTROL_STATUS.SS SEALED zero-write guard + bounded 3-retry/timeout/backoff -> FAILED_FALLBACK; baseline 1 -> post-fix 0)",
+    "CE-FW-05 (CLOSED: ISR-safe <1 us RTC latch + zero Flash in ISR + task dual-slot NV flush + <=100 mW latched cap; baseline 1 -> post-fix 0)",
+    "CE-FW-06 (CLOSED: conservative RECOVERY_HOLD + persist_power_loss_unrecorded on power-loss/unknown reset despite prior NV REC_CLEARED + #ifdef ESP_PLATFORM RTC/NVS binding; baseline 1 -> post-fix 0)",
+    "R1G-FW-DOC-01 (CLOSED: TI SLUUCD5B TRM citation + fixed R1-F v1.6.0 U19 metadata synchronized)"
+  ],
+  "remaining_defects": [
+    {
+      "id": "UPSTREAM-R1F-HW-CMRR-01",
+      "severity": "P0_BLOCKING",
+      "owner": "00_MASTER + 01_QA",
+      "status": "REWORK",
+      "summary": "Parallel 00_MASTER H-00 precision comparator/CMRR remediation and subsequent 01_QA independent verification remain open; 02_FW remained strictly on fixed R1-F v1.6.0 contract without modifying hardware contracts."
+    }
+  ],
+  "owner_approval_required": [
+    "D08-B unified candidate power/timing/voltage envelope (400/320/220/100 mW & <=3.5 ms model assumption remain UNAPPROVED)",
+    "Original M09 (2.330011 V FAIL) historical record and T02 physical cell SOA/ESR bench acceptance strategy",
+    "Parallel 00_MASTER H-00 / 06_EDA H-06 independent 01_QA signoff and Owner SNAP-1 / fabrication freeze authorization (NOT FROZEN / NOT FOR FAB)"
+  ],
+  "physical_blockers": [
+    "BLK-R1H-PHY-01: No physical EVT ESP32-S3FH4R2 PCB1/2/3 board — real ISR t1/t2/t3 & USB-C = BLOCKED; t4 RF stop, t5 load/rail settle, physical RTC/NVS VDD=0V power-loss, BQ27427 silicon settle timing, and cell SOA = NOT_RUN",
+    "BLK-R1H-IDF-01: Full ESP-IDF v5.x SDK (FreeRTOS/NimBLE/esp_wifi/NVS/bootloader/esptool) absent locally — complete flashable merged .bin image with target RTC/NVS linkage = BLOCKED (fresh Xtensa LX7 core ELF/archive/MAP from R1-H production sources = PASS)"
+  ],
+  "evidence_paths": [
+    "firmware/docs/ic01_r1h/FW_R1H_REMEDIATION_DELTA.json",
+    "firmware/docs/ic01_r1h/FW_R1H_VERIFICATION_RESULTS.json",
+    "firmware/docs/ic01_r1h/FW_SIGNOFF.json",
+    "firmware/docs/ic01_r1h/baseline_329b4a60_qa_counterexample_repro.log",
+    "firmware/docs/ic01_r1h/post_fix_qa_counterexample_run.log",
+    "firmware/docs/ic01_r1h/r1h_remediation_run.log",
+    "firmware/tests/test_ic01_r1h_remediation.c",
+    "firmware/tests/test_ic01_r1e_regression.c",
+    "firmware/tools/build_and_test.py",
+    "firmware/include/halo/hal/hal_types.h",
+    "firmware/include/halo/bsp/bsp_board_config.h",
+    "firmware/include/halo/drivers/esp32s3_r1d_hal.h",
+    "firmware/include/halo/core/battery_mgr.h",
+    "firmware/include/halo/core/fw_app.h",
+    "firmware/include/halo/drivers/mock/hal_mock.h",
+    "firmware/src/bsp/bsp_profiles.c",
+    "firmware/src/drivers/esp32s3_stub/esp32s3_hal_adapter.c",
+    "firmware/src/core/battery_mgr.c",
+    "firmware/src/core/fw_app.c",
+    "firmware/src/drivers/mock/hal_mock.c",
+    "firmware/src/app/esp32s3_target_entry.c",
+    "firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.elf",
+    "firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.map",
+    "firmware/evidence/esp32s3_target/libzyd_halo_fw_core_esp32s3.a",
+    "firmware/evidence/esp32s3_target_build_log.txt",
+    "firmware/evidence/local_verification_report.json"
+  ],
+  "verdict": "CONDITIONAL"
+}

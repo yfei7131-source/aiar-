@@ -96,13 +96,24 @@ typedef enum {
     HALO_SOC_PROV_INVALID = 3     /* I2C error, abnormal voltage (<2.5V/>4.45V), or ITPOR/no-BAT_DET */
 } halo_soc_provenance_t;
 
-/* IC01-R1-F M02 Reset Cause & Persistence Record Flags (FW02-R1E-GAP-02). */
+/* IC01-R1-H Non-Blocking Per-Bank BQ27427 Async OCV Re-Sync State (CE-FW-01..04). */
+typedef enum {
+    HALO_OCV_SYNC_IDLE = 0,            /* No re-sync pending (fresh discharge state) */
+    HALO_OCV_SYNC_WAIT_RELAX = 1,      /* Awaiting >=60s quiet dwell (|I|<=5mA, |dV|<=4mV) */
+    HALO_OCV_SYNC_POLLING = 2,         /* SOFT_RESET (0x0042) sent once; polling Flags() async */
+    HALO_OCV_SYNC_BACKOFF = 3,         /* Timed out or I2C transient; waiting bounded backoff */
+    HALO_OCV_SYNC_DONE = 4,            /* Verified fresh OCV measurement for current session */
+    HALO_OCV_SYNC_FAILED_FALLBACK = 5  /* Bounded retries exhausted or SEALED; STALE/ADC1 fallback */
+} halo_ocv_sync_state_t;
+
+/* IC01-R1-F / R1-H M02 Reset Cause & Persistence Record Flags (FW02-R1E-GAP-02 / CE-FW-05..06). */
 typedef enum {
     HALO_RESET_NORMAL = 0,
     HALO_RESET_SW = 1,
     HALO_RESET_WDT = 2,
     HALO_RESET_BROWNOUT = 3,
-    HALO_RESET_POWER_LOSS = 4
+    HALO_RESET_POWER_LOSS = 4,
+    HALO_RESET_UNKNOWN = 5
 } halo_reset_reason_t;
 
 #define HALO_PERSIST_MAGIC              (0x48414C31u) /* "HAL1" */
@@ -111,6 +122,7 @@ typedef enum {
 #define HALO_PERSIST_FLAG_WDT_PANIC     (1u << 1)
 #define HALO_PERSIST_FLAG_LOW_CELL_SD   (1u << 2)
 #define HALO_PERSIST_FLAG_REC_CLEARED   (1u << 3)
+#define HALO_PERSIST_FLAG_IRQ_LATCHED   (1u << 4)
 
 typedef struct {
     uint32_t magic;

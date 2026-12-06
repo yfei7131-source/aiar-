@@ -1,4 +1,5 @@
 #include "halo/drivers/mock/hal_mock.h"
+#include "halo/core/battery_mgr.h"
 #include "halo/core/sha256_hmac.h"
 #include <stdio.h>
 #include <string.h>
@@ -32,10 +33,15 @@ static halo_status_t mock_i2c_write(void *ctx, uint8_t bus_id, uint8_t addr, uin
         if (m->bq27427_fail_bus[bus_id]) return HALO_ERR_IO;
         if (reg == 0x00u && data && len >= 2u) {
             uint16_t subcmd = (uint16_t)((uint16_t)data[0] | ((uint16_t)data[1] << 8));
-            if (subcmd == 0x0042u) { /* BQ27427 SOFT_RESET */
+            m->bq27427_last_cntl_subcmd[bus_id] = subcmd;
+            if (subcmd == 0x0042u) { /* Realistic TI BQ27427 SLUUCD5B async SOFT_RESET */
                 m->bq27427_soft_reset_count[bus_id]++;
-                m->bq27427_flags[bus_id] &= (uint16_t)(~((1u << 4) | (1u << 5))); /* Clear CFGUPMODE/ITPOR */
-                m->bq27427_flags[bus_id] |= (uint16_t)(1u << 7);                  /* Set OCVTAKEN */
+                if (!m->bq27427_sealed[bus_id]) {
+                    /* Clears OCVTAKEN immediately; completes asynchronously after settle_delay_ms! */
+                    m->bq27427_flags[bus_id] &= (uint16_t)(~(1u << 7));
+                    m->bq27427_reset_pending[bus_id] = true;
+                    m->bq27427_reset_start_ms[bus_id] = m->now_ms;
+                }
             }
         }
     }
@@ -65,8 +71,31 @@ static halo_status_t mock_i2c_read(void *ctx, uint8_t bus_id, uint8_t addr, uint
             if (reg == 0x00u) data_out[0] = m->i2c_bmi270_chip_id;
             else if (reg == 0x21u) data_out[0] = m->i2c_bmi270_internal_status;
         } else if (m->bq27427_emul_enabled && addr == 0x55u && bus_id < 2u && len >= 2u) {
+            if (m->bq27427_reset_pending[bus_id] && !m->bq27427_sealed[bus_id] &&
+                m->now_ms >= m->bq27427_reset_start_ms[bus_id] &&
+                (m->now_ms - m->bq27427_reset_start_ms[bus_id]) >= m->bq27427_settle_delay_ms[bus_id]) {
+                m->bq27427_reset_pending[bus_id] = false;
+                m->bq27427_completed_resets[bus_id]++;
+                m->bq27427_flags[bus_id] &= (uint16_t)(~((1u << 4) | (1u << 5))); /* Clear CFGUPMODE/ITPOR */
+                m->bq27427_flags[bus_id] |= (uint16_t)(1u << 7);                  /* Set fresh OCVTAKEN */
+                if (m->bq27427_use_post_reset_soc[bus_id]) {
+                    m->bq27427_soc_pct[bus_id] = m->bq27427_post_reset_soc_pct[bus_id];
+                } else {
+                    m->bq27427_soc_pct[bus_id] = halo_bat_adc_ocv_mv_to_soc(m->bq27427_volt_mv[bus_id]);
+                }
+                /* Propagate re-simulated bank BQ27427 SOC to the bank's live cell telemetry (physically faithful!) */
+                if (bus_id == 0u) {
+                    m->cells[HALO_CELL_RIGHT_BASE].soc_pct = m->bq27427_soc_pct[0];
+                    m->cells[HALO_CELL_RIGHT_DETACHABLE].soc_pct = m->bq27427_soc_pct[0];
+                } else {
+                    m->cells[HALO_CELL_LEFT_BASE].soc_pct = m->bq27427_soc_pct[1];
+                    m->cells[HALO_CELL_LEFT_DETACHABLE].soc_pct = m->bq27427_soc_pct[1];
+                }
+            }
             uint16_t v = 0u;
-            if (reg == 0x02u) v = m->bq27427_temp_0p1k[bus_id];
+            if (reg == 0x00u && m->bq27427_last_cntl_subcmd[bus_id] == 0x0000u) {
+                v = m->bq27427_ctrl_status[bus_id] | (m->bq27427_sealed[bus_id] ? (uint16_t)(1u << 13) : 0u);
+            } else if (reg == 0x02u) v = m->bq27427_temp_0p1k[bus_id];
             else if (reg == 0x04u) v = m->bq27427_volt_mv[bus_id];
             else if (reg == 0x06u) v = m->bq27427_flags[bus_id];
             else if (reg == 0x10u) v = (uint16_t)m->bq27427_curr_ma[bus_id];
@@ -266,6 +295,7 @@ static halo_status_t mock_persist_write_rtc(void *ctx, const halo_persist_emerg_
     if (m->mock_rtc_write_fail) return HALO_ERR_IO;
     m->mock_rtc_rec = *rec;
     m->mock_rtc_present = true;
+    m->mock_rtc_write_count++;
     return HALO_OK;
 }
 
@@ -283,6 +313,7 @@ static halo_status_t mock_persist_write_nv(void *ctx, uint8_t slot_idx, const ha
     if (m->mock_nv_write_fail) return HALO_ERR_IO;
     m->mock_nv_slot[slot_idx] = *rec;
     m->mock_nv_present[slot_idx] = true;
+    m->mock_nv_write_count++;
     return HALO_OK;
 }
 
@@ -297,6 +328,11 @@ void halo_mock_hw_init(halo_mock_hw_t *m) {
     m->usbc.physical_transport_verified = false;
     m->i2c_bmi270_chip_id = 0x24u;
     m->i2c_bmi270_internal_status = 0x01u;
+    /* Realistic TI BQ27427 SLUUCD5B async SOFT_RESET default settle time (1000 ms, never 0 us!) */
+    m->bq27427_settle_delay_ms[0] = 1000u;
+    m->bq27427_settle_delay_ms[1] = 1000u;
+    m->bq27427_ctrl_status[0] = (uint16_t)(1u << 7); /* INITCOMP=1, SS=0 (UNSEALED) */
+    m->bq27427_ctrl_status[1] = (uint16_t)(1u << 7);
     snprintf(m->ota_active_slot, sizeof(m->ota_active_slot), "ota_0");
 
     m->ntc_c_x10[HALO_ADC_NTC_SKIN_L] = 355;

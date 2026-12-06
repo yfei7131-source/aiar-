@@ -1,0 +1,122 @@
+{
+  "schema": "zyd_halo_fw_r1h_remediation_delta_v1",
+  "task_id": "IC01-R1-H-02",
+  "window": "02_FW",
+  "branch": "agent/fw-02",
+  "pr_url": "https://github.com/yfei7131-source/aiar-/pull/12",
+  "governance_status": "NOT_FROZEN_NOT_FOR_FAB",
+  "input_commits": {
+    "central_main": "03a4e3caa259d3bcbe5e8e7e74e8db7bc4b287b2",
+    "master": "32aa4c89694ee1cde41ece02cd264523a6ecfe06",
+    "qa_r1g": "3d1cf2ff1334ef8740366ea6d895a715c7082e5d",
+    "fw_starting_head": "329b4a60ae3851d9345cb4744887153e38ed91ac"
+  },
+  "contract_and_protocol_immutability": {
+    "hardware_interface_version_pinned": "1.6.0-ic01-r1f",
+    "hardware_interface_sha256": "6a28cdaf757fe0385388d130cf2cba0cf82e1026c5ee0af5a013431c07a964cf",
+    "hardware_interface_modified_by_fw": false,
+    "device_protocol_version": "1.1.0",
+    "device_protocol_modified_by_fw": false,
+    "d08b_candidate_envelope_approved": false,
+    "single_cell_emergency_cap_mw": 100,
+    "rejected_120mw_counterexample_preserved": true,
+    "waited_on_parallel_h00_master_eco": false
+  },
+  "remediated_defects": [
+    {
+      "defect_id": "CE-FW-01",
+      "qa_group": "R1G-FW-OCV-01",
+      "status": "CLOSED_IN_PRODUCTION_FIRMWARE",
+      "baseline_repro_329b4a60": "reproduced=1 sr0=0 sr1=0 pending=0 prov=measured soc_pct=50 adc_ocv_soc=62",
+      "post_fix_qa_oracle": "reproduced=0 sr0=1 sr1=1 pending=1 prov=stale soc_pct=62 adc_ocv_soc=62",
+      "fix_summary": "Added charge_blind_session_id and per-bank halo_bq27427_bank_sync_t freshness state in battery_mgr.c; removed stale OCVTAKEN==1 shortcut in esp32s3_hal_adapter.c. Pre-charge OCVTAKEN==1 is NEVER trusted after a VBUS charge-blind session; firmware issues SOFT_RESET (0x0042) once relaxed and requires proven 1->0->1 (ocv_cleared_seen) or natural post-discharge 0->1 edge before restoring MEASURED."
+    },
+    {
+      "defect_id": "CE-FW-02",
+      "qa_group": "R1G-FW-OCV-01",
+      "status": "CLOSED_IN_PRODUCTION_FIRMWARE",
+      "baseline_repro_329b4a60": "reproduced=1 sr0=0 sr1=0 pending=1 prov=stale err_cnt=20",
+      "post_fix_qa_oracle": "reproduced=0 sr0=1 sr1=1 pending=0 prov=measured err_cnt=0",
+      "fix_summary": "Because stale pre-charge OCVTAKEN==1 no longer skips SOFT_RESET (0x0042), large charge deltas (>15% dSOC, e.g. 40%->95%) trigger bounded async SOFT_RESET once relaxed, re-simulate SOC cleanly on both banks, match relaxed ADC1 OCV, and converge to MEASURED with zero STALE deadlock and zero runaway error counter."
+    },
+    {
+      "defect_id": "CE-FW-03",
+      "qa_group": "R1G-FW-OCV-02",
+      "status": "CLOSED_IN_PRODUCTION_FIRMWARE",
+      "baseline_repro_329b4a60": "reproduced=1 sr_writes=30/30 completed=0/0 pending=1 prov=invalid err_cnt=30",
+      "post_fix_qa_oracle": "reproduced=0 sr_writes=1/1 completed=1/1 pending=0 prov=measured err_cnt=0",
+      "fix_summary": "Replaced synchronous 0-us request_ocv_resync() with a non-blocking per-bank async state machine (IDLE -> WAIT_RELAX -> POLLING -> BACKOFF -> DONE / FAILED_FALLBACK) using separated read_flags/read_control_status/issue_soft_reset primitives. Each bank tracks completion independently (verified with 600 ms Right vs 1800 ms Left asymmetric delays) and cancels cleanly back to WAIT_RELAX on active load surge (>5 mA/bank). hal_mock.c updated to emulate realistic 1000 ms async SOFT_RESET settling."
+    },
+    {
+      "defect_id": "CE-FW-04",
+      "qa_group": "R1G-FW-OCV-02",
+      "status": "CLOSED_IN_PRODUCTION_FIRMWARE",
+      "baseline_repro_329b4a60": "reproduced=1 sr_writes=20/20 err_cnt=20",
+      "post_fix_qa_oracle": "reproduced=0 sr_writes=1/1 err_cnt=0",
+      "fix_summary": "Added TI SLUUCD5B CONTROL_STATUS (0x0000) SS (bit 13 SEALED) pre-check before issuing SOFT_RESET (0x0042): SEALED gauges receive 0 writes and transition immediately to FAILED_FALLBACK (STALE + conservative ADC1 OCV) without unsealing or storing production keys. Silent/unresponsive gauges are bounded by candidate 3000 ms async timeout, max 3 retries, and 5000 ms / 15000 ms exponential backoff before entering terminal FAILED_FALLBACK (with passive natural 0->1 OCV re-learning recovery)."
+    },
+    {
+      "defect_id": "CE-FW-05",
+      "qa_group": "R1G-FW-PERSIST-01",
+      "status": "CLOSED_IN_PRODUCTION_FIRMWARE",
+      "baseline_repro_329b4a60": "reproduced=1 emerg_was=1 persisted=0 restored=0 post_boot_state=0",
+      "post_fix_qa_oracle": "reproduced=0 emerg_was=1 persisted=1 restored=1 post_boot_state=3",
+      "fix_summary": "Added strict ISR-vs-Task separation in fw_app.c (in_isr_context guard): halo_fw_app_on_rt_safety_irq() and halo_fw_app_on_hw_shed_n_irq() immediately enforce safe state (<=100 mW), perform ISR-safe <1 us RTC SRAM latch (halo_fw_app_latch_rtc_emergency_isr(), ZERO Flash write in ISR!) closing the pre-task WDT/BOD reset window, and arm persist_nv_flush_pending=true flushed in task context via halo_fw_app_flush_pending_persistence() to dual-slot A/B NV Flash. Also fixed battery_mgr.c recompute_rt_cell_tier() to keep effective_power_cap_mw <= 100 mW while EMERGENCY_SHUTDOWN remains latched."
+    },
+    {
+      "defect_id": "CE-FW-06",
+      "qa_group": "R1G-FW-PERSIST-01",
+      "status": "CLOSED_IN_PRODUCTION_FIRMWARE",
+      "baseline_repro_329b4a60": "reproduced=1 nv_skipped=1 restored_nv=1 unrecorded_flag=0 emerg_restored=0 state=0",
+      "post_fix_qa_oracle": "reproduced=0 nv_skipped=1 restored_nv=1 unrecorded_flag=1 emerg_restored=0 state=2",
+      "fix_summary": "Fixed restore_persistent_emergency_state_on_boot() in fw_app.c: whenever RTC is blank/invalid on HALO_RESET_POWER_LOSS, HALO_RESET_UNKNOWN, HALO_RESET_BROWNOUT, or HALO_RESET_WDT and NV lacks an explicit EMERG_ACTIVE record (including when NV holds an older historical REC_CLEARED!), firmware ALWAYS flags persist_power_loss_unrecorded=true and boots conservatively into HALO_SHED_STATE_RECOVERY_HOLD (Wi-Fi throttled, <=220 mW or <=100 mW if live ADC1 probe sees 1-cell) requiring stable >=500 ms dwell & >=3 healthy cells >=3450 mV (or VBUS) before releasing to NORMAL. Added genuine #ifdef ESP_PLATFORM RTC_NOINIT_ATTR + esp_reset_reason() + dual-slot NVS adapter in esp32s3_hal_adapter.c (returns HALO_ERR_UNSUPPORTED without ESP-IDF SDK; never spoofs hardware persistence)."
+    },
+    {
+      "defect_id": "R1G-FW-DOC-01",
+      "qa_group": "R1G-FW-DOC-01",
+      "status": "CLOSED_IN_PRODUCTION_FIRMWARE",
+      "fix_summary": "Replaced all stale SLUUCF6 citations across firmware/include and firmware/src with official TI BQ27427 Technical Reference Manual SLUUCD5B (https://www.ti.com/lit/ug/sluucd5b/sluucd5b.pdf). Synchronized U19 & contract metadata comments with fixed R1-F HARDWARE_INTERFACE v1.6.0-ic01-r1f (00_MASTER @ 32aa4c89, SHA-256 6a28cdaf..., U19 TI TLV9022DSGR + REF3312AIDBZR; upstream R1F-HW-CMRR-01 tracked in parallel 00_MASTER window). Verified 0 remaining SLUUCF6 matches in firmware/include and firmware/src."
+    }
+  ],
+  "ti_bq27427_sluucd5b_verification_and_candidate_timing": {
+    "trm_document": "TI BQ27427 Technical Reference Manual SLUUCD5B (https://www.ti.com/lit/ug/sluucd5b/sluucd5b.pdf)",
+    "registers_and_permissions": {
+      "Control_0x00_CONTROL_STATUS_0x0000": "Reads 16-bit status word; bit 13 SS (1=SEALED, 0=UNSEALED), bit 7 INITCOMP.",
+      "Control_0x00_SOFT_RESET_0x0042": "Requires UNSEALED access; triggers async OCV/SOC re-simulation without clearing RAM config (unlike RESET 0x0041). Firmware refuses to send 0x0042 when SS==1 and NEVER stores or sends unseal keys.",
+      "Flags_0x06_OCVTAKEN_bit7": "Cleared upon relaxation entry / SOFT_RESET and set to 1 after valid OCV measurement completes. Stale pre-charge OCVTAKEN==1 is never treated as fresh."
+    },
+    "candidate_engineering_parameters_not_guaranteed_hardware_limits": {
+      "relax_dwell_ms": 60000,
+      "quit_current_max_ma_per_71mah_bank": 5,
+      "voltage_stability_max_dv_mv": 4,
+      "async_soft_reset_timeout_ms": 3000,
+      "async_timeout_rationale": "Candidate 3.0 s covers typical 0.5..2.0 s BQ27427 SOFT_RESET + OCV re-simulation with 1.5x margin; requires EVT silicon validation.",
+      "max_retries": 3,
+      "backoff_schedule_ms": [5000, 15000],
+      "max_total_bounded_window_ms": 29000
+    }
+  },
+  "honest_physical_persistence_boundaries": {
+    "rtc_retention_ram": "ISR-safe <1 us write; survives SW/WDT/BOD resets (including IRQ-to-task window); ALWAYS LOST on complete VDD=0V power loss.",
+    "dual_slot_nv_flash": "Task-context only (NEVER written in ISR); strictly gated on vsys_mv >= 3050 mV or VBUS present to avoid brownout Flash corruption; survives complete power loss when committed.",
+    "unrecorded_power_loss_reality": "Software CANNOT guarantee non-volatile persistence across an instantaneous <3050 mV brownout followed by complete VDD=0V power loss; firmware honestly flags persist_power_loss_unrecorded=true and relies on conservative RECOVERY_HOLD + mandatory pre-Wi-Fi cold-boot ADC1 probe.",
+    "esp_idf_sdk_binding_status": "Genuine #ifdef ESP_PLATFORM RTC_NOINIT_ATTR + esp_reset_reason() + dual-slot NVS code added in esp32s3_hal_adapter.c; host/bare-metal build without ESP-IDF SDK returns HALO_ERR_UNSUPPORTED (full flashable image & physical power-loss test remain BLOCKED)."
+  },
+  "modified_files": [
+    "firmware/include/halo/hal/hal_types.h",
+    "firmware/include/halo/bsp/bsp_board_config.h",
+    "firmware/include/halo/drivers/esp32s3_r1d_hal.h",
+    "firmware/include/halo/core/battery_mgr.h",
+    "firmware/include/halo/core/fw_app.h",
+    "firmware/include/halo/drivers/mock/hal_mock.h",
+    "firmware/src/bsp/bsp_profiles.c",
+    "firmware/src/drivers/esp32s3_stub/esp32s3_hal_adapter.c",
+    "firmware/src/core/battery_mgr.c",
+    "firmware/src/core/fw_app.c",
+    "firmware/src/drivers/mock/hal_mock.c",
+    "firmware/src/app/esp32s3_target_entry.c",
+    "firmware/tests/test_ic01_r1e_regression.c",
+    "firmware/tests/test_ic01_r1h_remediation.c",
+    "firmware/tools/build_and_test.py"
+  ]
+}

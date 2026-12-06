@@ -1,16 +1,16 @@
 /*
- * ZYD HALO ESP32-S3FH4R2 Target Cross-Compilation Harness (IC01-R1-D)
+ * ZYD HALO ESP32-S3FH4R2 Target Cross-Compilation Harness (IC01-R1-H)
  *
  * Compiled with real official Espressif xtensa-esp32s3-elf-gcc 16.2.0 to verify:
  * - C11 strict portability (-Wall -Wextra -Werror -Wpedantic -Os -mlongcalls)
- * - Real IC01-R1-D BSP (U1.39/GPIO34 U2_INT_N, U1.40/GPIO35 HW_SHED_N, dual BQ27427 series sense)
- * - Real ESP32-S3FH4R2 Quad-PSRAM SKU lock & R1-D driver implementations (BQ27427, TCA6408A, fast-shed)
- * - Hardware-first fast-shed & safe-recovery state machine
+ * - Fixed R1-F HARDWARE_INTERFACE v1.6.0-ic01-r1f pin parity & ESP32-S3FH4R2 Quad-PSRAM SKU lock
+ * - R1-H TI BQ27427 SLUUCD5B non-blocking async OCV re-sync primitives (CONTROL_STATUS SS, Flags, SOFT_RESET)
+ * - R1-H CE-FW-05/06 two-tier ISR RTC latch + task NV flush + honest target persist HAL binding
  * - Exact Xtensa LX7 static Flash/RAM (.text/.rodata/.data/.bss) footprint & linker map
  *
  * HONESTY BOUNDARY:
- * - Does NOT claim ESP-IDF FreeRTOS/Wi-Fi/BLE flashable app-image linkage (no local ESP-IDF SDK)
- *   or physical EVT board real-time power-drop measurement (PHYSICAL_BLOCKED).
+ * - Does NOT claim ESP-IDF FreeRTOS/Wi-Fi/BLE/NVS flashable app-image linkage (no local ESP-IDF SDK)
+ *   or physical EVT board real-time t0..t5 / RTC-NVS power-loss measurement (BLOCKED / NOT_RUN).
  */
 
 #include "halo/bsp/bsp_board_config.h"
@@ -24,6 +24,7 @@ static halo_battery_mgr_t g_r1d_bat;
 static halo_power_mgr_t g_r1d_pwr;
 static halo_hal_t g_r1d_hal;
 static halo_esp32s3_r1d_driver_t g_r1d_drv;
+static halo_fw_app_t g_r1h_app;
 
 static halo_status_t stub_i2c_read(void *ctx, uint8_t bus_id, uint8_t addr, uint8_t reg, uint8_t *buf, size_t len) {
     (void)ctx; (void)bus_id; (void)addr; (void)reg;
@@ -51,21 +52,31 @@ int main(void) {
         return 2;
     }
 
-    /* Exercise dual BQ27427 series-sense reads + R1-F SLUUCF6 OCV re-sync + TCA6408A inputs */
+    /* Exercise dual BQ27427 series-sense reads + R1-H SLUUCD5B async OCV primitives + TCA6408A inputs */
     halo_bq27427_bank_sample_t r_bank, l_bank;
     halo_tca6408a_inputs_t u2_in;
+    uint16_t flags_r = 0u, ctrl_r = 0u;
     bool ocv_ok = false;
     (void)halo_esp32s3_bq27427_read_bank(&g_r1d_drv, false, &r_bank);
     (void)halo_esp32s3_bq27427_read_bank(&g_r1d_drv, true, &l_bank);
+    (void)halo_esp32s3_bq27427_read_flags(&g_r1d_drv, false, &flags_r);
+    (void)halo_esp32s3_bq27427_read_control_status(&g_r1d_drv, false, &ctrl_r);
+    (void)halo_esp32s3_bq27427_issue_soft_reset(&g_r1d_drv, false);
     (void)halo_esp32s3_bq27427_request_ocv_resync(&g_r1d_drv, false, &ocv_ok);
     (void)halo_bat_sync_dual_bq27427(&g_r1d_bat, &g_r1d_hal, &g_r1d_cfg, 70000u);
     (void)halo_esp32s3_tca6408a_read_inputs(&g_r1d_drv, &u2_in);
 
-    /* Exercise R1-F M02 CRC32 persistence record check */
+    /* Exercise R1-H M02 CRC32 persistence + ISR RTC latch + task NV flush + honest target bind check */
+    halo_hal_persist_t target_persist;
+    halo_status_t st_persist_bind = halo_esp32s3_bind_persist_hal(&target_persist);
+    g_r1h_app.hal = &g_r1d_hal;
+    (void)halo_fw_app_latch_rtc_emergency_isr(&g_r1h_app, HALO_RT_TRIG_HW_SHED_N_IRQ);
+    (void)halo_fw_app_flush_pending_persistence(&g_r1h_app);
+
     halo_persist_emerg_record_t prec = {0};
     prec.magic = HALO_PERSIST_MAGIC;
     prec.version = HALO_PERSIST_VERSION;
-    prec.flags = HALO_PERSIST_FLAG_EMERG_ACTIVE;
+    prec.flags = HALO_PERSIST_FLAG_EMERG_ACTIVE | HALO_PERSIST_FLAG_IRQ_LATCHED;
     prec.seq = 1u;
     prec.crc32 = halo_persist_crc32(&prec);
     bool prec_ok = halo_persist_record_valid(&prec);
@@ -86,5 +97,6 @@ int main(void) {
     halo_status_t st_bind = halo_esp32s3_hal_bind_guarded(&g_r1d_cfg, &g_r1d_hal);
 
     return (prec_ok && st_opt_blocked == HALO_ERR_SAFETY_LOCKOUT && !early_rec &&
-            st_bind == HALO_ERR_HW_UNFROZEN && g_r1d_drv.wifi_abort_calls == 1u) ? 0 : 3;
+            st_bind == HALO_ERR_HW_UNFROZEN && st_persist_bind == HALO_ERR_UNSUPPORTED &&
+            g_r1d_drv.wifi_abort_calls == 1u) ? 0 : 3;
 }

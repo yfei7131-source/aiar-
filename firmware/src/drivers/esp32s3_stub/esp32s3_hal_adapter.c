@@ -1,16 +1,17 @@
 /*
- * ZYD HALO ESP32-S3FH4R2 Hardware Driver & HAL Adapter (IC01-R1-D)
+ * ZYD HALO ESP32-S3FH4R2 Hardware Driver & HAL Adapter (IC01-R1-H)
  *
- * Bound to HARDWARE_INTERFACE v1.4.0-ic01-r1d (00_MASTER @ 3d4ce32749dae698642bde1d545bfbd4ad7fc2ce):
+ * Bound to fixed R1-F HARDWARE_INTERFACE v1.6.0-ic01-r1f (00_MASTER @ 32aa4c89694ee1cde41ece02cd264523a6ecfe06):
  * - Enforces ESP32-S3FH4R2 (4MB Quad Flash + 2MB Quad PSRAM) SKU lock at compile-time & runtime
  *   (Octal-PSRAM SKUs consume GPIO33..37 and are strictly prohibited!).
- * - Eliminates unnecessary guarded stubs for R1-D drivers:
- *   1. Real dual-bus BQ27427YZFR series-sense driver (U6 I2C0 0x55 & U21 I2C1 0x55)
- *   2. Real TCA6408ARSVR I2C0 0x20 expander driver with hardware-first VSYS_OPT_EN_MCU lockout
- *   3. Real R1-D fast-shed executor (Wi-Fi TX/AP abort + audio stop + U2.P4 optical latch sync)
- *   4. Real ESP-IDF v5.x Level-3 IRAM ISR bindings under #ifdef ESP_PLATFORM for
- *      U1.40/GPIO35 (HW_SHED_N), U1.39/GPIO34 (U2_INT_N), GPIO11/12 (DET_R/L), GPIO13 (WET_INT).
- * - Preserves legacy guarded helpers and honest PHYSICAL_BLOCKED boundary until EVT hardware exists.
+ * - Real driver implementations:
+ *   1. Dual-bus BQ27427YZFR series-sense & non-blocking async OCV driver per TI SLUUCD5B TRM
+ *      (U6 I2C0 0x55 & U21 I2C1 0x55; CONTROL_STATUS 0x0000 SS check, Flags 0x06, SOFT_RESET 0x0042)
+ *   2. TCA6408ARSVR I2C0 0x20 expander driver with hardware-first VSYS_OPT_EN_MCU lockout
+ *   3. Fast-shed executor (Wi-Fi TX/AP abort + audio stop + U2.P4 optical latch sync)
+ *   4. ESP-IDF v5.x Level-3 IRAM ISR bindings & real RTC_NOINIT + dual-slot NVS persistence adapter
+ *      under #ifdef ESP_PLATFORM (returns HALO_ERR_UNSUPPORTED when ESP-IDF SDK is absent).
+ * - Preserves legacy guarded helpers and honest BLOCKED/NOT_RUN physical boundaries until EVT exists.
  */
 
 #include "halo/drivers/esp32s3_r1d_hal.h"
@@ -22,10 +23,14 @@
 
 #ifdef ESP_PLATFORM
 #include "driver/gpio.h"
+#include "esp_attr.h"
+#include "esp_system.h"
 #include "esp_timer.h"
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "nvs.h"
+#include "nvs_flash.h"
 #endif
 
 /* Bosch BMI270 registers */
@@ -205,46 +210,164 @@ halo_status_t halo_esp32s3_bq27427_read_bank(halo_esp32s3_r1d_driver_t *drv,
     return HALO_OK;
 }
 
-/* TI BQ27427 SLUUCF6 TRM Verified Post-Charge OCV Re-Sync:
- * 1. Read Flags() (0x06-0x07). Refuse if ITPOR==1 (RAM reset) or BAT_DET==0 (no battery).
- * 2. If OCVTAKEN (bit 7) is already 1 and CFGUPMODE==0, natural relaxation OCV succeeded -> return OK.
- * 3. Otherwise issue Control() (0x00) <- SOFT_RESET (0x0042) (preserves RAM config unlike RESET 0x0041!)
- *    to trigger Impedance Track SOC re-simulation, then re-read Flags() to verify CFGUPMODE==0 & OCVTAKEN. */
+/* TI BQ27427 SLUUCD5B TRM Non-Blocking Primitives (IC01-R1-H CE-FW-01..04):
+ * - Separates command issue from async OCVTAKEN completion polling (no 0 us synchronous assumption).
+ * - Checks CONTROL_STATUS (0x0000) SS bit 13 before issuing SOFT_RESET (0x0042); NEVER unseals or
+ *   hardcodes production keys, and NEVER skips re-sync on stale pre-charge OCVTAKEN==1. */
+halo_status_t halo_esp32s3_bq27427_read_flags(halo_esp32s3_r1d_driver_t *drv,
+                                              bool is_left_bank,
+                                              uint16_t *flags_out) {
+    if (!drv || !drv->bound || !flags_out) return HALO_ERR_INVALID_ARG;
+    *flags_out = 0u;
+    halo_i2c_device_t dev = is_left_bank ? HALO_I2C_DEV_BQ27427_LEFT : HALO_I2C_DEV_BQ27427_RIGHT;
+    uint8_t b_f[2] = {0};
+    halo_status_t st = halo_i2c_router_read_reg(&drv->router, dev, HALO_BQ27427_REG_FLAGS, b_f, 2u);
+    if (st != HALO_OK) return st;
+    *flags_out = decode_u16_le(b_f);
+    return HALO_OK;
+}
+
+halo_status_t halo_esp32s3_bq27427_read_control_status(halo_esp32s3_r1d_driver_t *drv,
+                                                       bool is_left_bank,
+                                                       uint16_t *ctrl_status_out) {
+    if (!drv || !drv->bound || !ctrl_status_out) return HALO_ERR_INVALID_ARG;
+    *ctrl_status_out = 0u;
+    halo_i2c_device_t dev = is_left_bank ? HALO_I2C_DEV_BQ27427_LEFT : HALO_I2C_DEV_BQ27427_RIGHT;
+    uint8_t subcmd_le[2] = {
+        (uint8_t)(HALO_BQ27427_SUBCMD_CTRL_STATUS & 0xFFu),
+        (uint8_t)((HALO_BQ27427_SUBCMD_CTRL_STATUS >> 8) & 0xFFu)
+    };
+    halo_status_t st = halo_i2c_router_write_reg(&drv->router, dev, HALO_BQ27427_REG_CNTL, subcmd_le, 2u);
+    if (st != HALO_OK) return st;
+    uint8_t b_cs[2] = {0};
+    st = halo_i2c_router_read_reg(&drv->router, dev, HALO_BQ27427_REG_CNTL, b_cs, 2u);
+    if (st != HALO_OK) return st;
+    *ctrl_status_out = decode_u16_le(b_cs);
+    return HALO_OK;
+}
+
+halo_status_t halo_esp32s3_bq27427_issue_soft_reset(halo_esp32s3_r1d_driver_t *drv,
+                                                    bool is_left_bank) {
+    if (!drv || !drv->bound) return HALO_ERR_INVALID_ARG;
+    uint16_t flags = 0u;
+    halo_status_t st = halo_esp32s3_bq27427_read_flags(drv, is_left_bank, &flags);
+    if (st != HALO_OK) return st;
+    if ((flags & HALO_BQ27427_FLAG_ITPOR) != 0u || (flags & HALO_BQ27427_FLAG_BAT_DET) == 0u) {
+        return HALO_ERR_NOT_READY;
+    }
+    uint16_t ctrl_status = 0u;
+    st = halo_esp32s3_bq27427_read_control_status(drv, is_left_bank, &ctrl_status);
+    if (st != HALO_OK) return st;
+    if ((ctrl_status & HALO_BQ27427_CTRL_SS) != 0u) {
+        /* Gauge is SEALED per TI SLUUCD5B: SOFT_RESET (0x0042) requires UNSEALED access.
+         * Refuse without unsealing or storing production keys. */
+        return HALO_ERR_AUTH;
+    }
+    halo_i2c_device_t dev = is_left_bank ? HALO_I2C_DEV_BQ27427_LEFT : HALO_I2C_DEV_BQ27427_RIGHT;
+    uint8_t subcmd_le[2] = {
+        (uint8_t)(HALO_BQ27427_SUBCMD_SOFT_RESET & 0xFFu),
+        (uint8_t)((HALO_BQ27427_SUBCMD_SOFT_RESET >> 8) & 0xFFu)
+    };
+    return halo_i2c_router_write_reg(&drv->router, dev, HALO_BQ27427_REG_CNTL, subcmd_le, 2u);
+}
+
+/* Legacy one-shot wrapper retained for link compatibility: NEVER skips stale OCVTAKEN==1
+ * and NEVER pretends synchronous completion; issues SOFT_RESET if UNSEALED and reports
+ * HALO_ERR_BUSY while async OCVTAKEN settlement is pending. */
 halo_status_t halo_esp32s3_bq27427_request_ocv_resync(halo_esp32s3_r1d_driver_t *drv,
                                                       bool is_left_bank,
                                                       bool *ocv_taken_out) {
     if (!drv || !drv->bound || !ocv_taken_out) return HALO_ERR_INVALID_ARG;
     *ocv_taken_out = false;
-
-    halo_i2c_device_t dev = is_left_bank ? HALO_I2C_DEV_BQ27427_LEFT : HALO_I2C_DEV_BQ27427_RIGHT;
-    uint8_t b_f[2] = {0};
-    halo_status_t st = halo_i2c_router_read_reg(&drv->router, dev, HALO_BQ27427_REG_FLAGS, b_f, 2u);
+    halo_status_t st = halo_esp32s3_bq27427_issue_soft_reset(drv, is_left_bank);
     if (st != HALO_OK) return st;
-
-    uint16_t flags = decode_u16_le(b_f);
-    if ((flags & HALO_BQ27427_FLAG_ITPOR) != 0u || (flags & HALO_BQ27427_FLAG_BAT_DET) == 0u) {
-        return HALO_ERR_NOT_READY;
-    }
-    if ((flags & HALO_BQ27427_FLAG_OCVTAKEN) != 0u && (flags & HALO_BQ27427_FLAG_CFGUPMODE) == 0u) {
-        *ocv_taken_out = true;
-        return HALO_OK;
-    }
-
-    uint8_t subcmd_le[2] = {
-        (uint8_t)(HALO_BQ27427_SUBCMD_SOFT_RESET & 0xFFu),
-        (uint8_t)((HALO_BQ27427_SUBCMD_SOFT_RESET >> 8) & 0xFFu)
-    };
-    st = halo_i2c_router_write_reg(&drv->router, dev, HALO_BQ27427_REG_CNTL, subcmd_le, 2u);
+    uint16_t flags = 0u;
+    st = halo_esp32s3_bq27427_read_flags(drv, is_left_bank, &flags);
     if (st != HALO_OK) return st;
-
-    st = halo_i2c_router_read_reg(&drv->router, dev, HALO_BQ27427_REG_FLAGS, b_f, 2u);
-    if (st != HALO_OK) return st;
-    flags = decode_u16_le(b_f);
-    if ((flags & HALO_BQ27427_FLAG_CFGUPMODE) != 0u || (flags & HALO_BQ27427_FLAG_ITPOR) != 0u) {
-        return HALO_ERR_NOT_READY;
-    }
     *ocv_taken_out = (flags & HALO_BQ27427_FLAG_OCVTAKEN) != 0u;
-    return (*ocv_taken_out) ? HALO_OK : HALO_ERR_NOT_READY;
+    return HALO_ERR_BUSY;
+}
+
+#ifdef ESP_PLATFORM
+/* Genuine ESP32-S3 Target Persistence HAL (CE-FW-05/06):
+ * - Tier 1: RTC_NOINIT_ATTR SRAM struct (<1 us ISR-safe; survives SW/WDT/BOD reset, LOST on VDD=0V power loss).
+ * - Tier 2: Dual-slot A/B NVS namespace ("halo_emerg": "slot_a" & "slot_b") committed ONLY in task context. */
+RTC_NOINIT_ATTR static halo_persist_emerg_record_t g_esp32s3_rtc_emerg_rec;
+RTC_NOINIT_ATTR static uint32_t g_esp32s3_rtc_valid_marker;
+#define HALO_ESP32S3_RTC_MARKER (0x5A594452u) /* "ZYDR" */
+
+static halo_reset_reason_t esp_persist_get_reset_reason(void *ctx) {
+    (void)ctx;
+    switch (esp_reset_reason()) {
+        case ESP_RST_POWERON:  return HALO_RESET_POWER_LOSS;
+        case ESP_RST_SW:       return HALO_RESET_SW;
+        case ESP_RST_INT_WDT:
+        case ESP_RST_TASK_WDT:
+        case ESP_RST_WDT:      return HALO_RESET_WDT;
+        case ESP_RST_BROWNOUT: return HALO_RESET_BROWNOUT;
+        case ESP_RST_DEEPSLEEP:return HALO_RESET_NORMAL;
+        default:               return HALO_RESET_UNKNOWN;
+    }
+}
+
+static halo_status_t IRAM_ATTR esp_persist_write_rtc(void *ctx, const halo_persist_emerg_record_t *rec) {
+    (void)ctx;
+    if (!rec) return HALO_ERR_INVALID_ARG;
+    g_esp32s3_rtc_emerg_rec = *rec;
+    g_esp32s3_rtc_valid_marker = HALO_ESP32S3_RTC_MARKER;
+    return HALO_OK;
+}
+
+static halo_status_t esp_persist_read_rtc(void *ctx, halo_persist_emerg_record_t *out) {
+    (void)ctx;
+    if (!out) return HALO_ERR_INVALID_ARG;
+    if (g_esp32s3_rtc_valid_marker != HALO_ESP32S3_RTC_MARKER) {
+        return HALO_ERR_NOT_READY;
+    }
+    *out = g_esp32s3_rtc_emerg_rec;
+    return HALO_OK;
+}
+
+static halo_status_t esp_persist_write_nv_slot(void *ctx, uint8_t slot_idx, const halo_persist_emerg_record_t *rec) {
+    (void)ctx;
+    if (!rec || slot_idx > 1u) return HALO_ERR_INVALID_ARG;
+    nvs_handle_t h;
+    if (nvs_open("halo_emerg", NVS_READWRITE, &h) != ESP_OK) return HALO_ERR_IO;
+    const char *key = (slot_idx == 0u) ? "slot_a" : "slot_b";
+    esp_err_t err = nvs_set_blob(h, key, rec, sizeof(*rec));
+    if (err == ESP_OK) err = nvs_commit(h);
+    nvs_close(h);
+    return (err == ESP_OK) ? HALO_OK : HALO_ERR_IO;
+}
+
+static halo_status_t esp_persist_read_nv_slot(void *ctx, uint8_t slot_idx, halo_persist_emerg_record_t *out) {
+    (void)ctx;
+    if (!out || slot_idx > 1u) return HALO_ERR_INVALID_ARG;
+    nvs_handle_t h;
+    if (nvs_open("halo_emerg", NVS_READONLY, &h) != ESP_OK) return HALO_ERR_NOT_READY;
+    const char *key = (slot_idx == 0u) ? "slot_a" : "slot_b";
+    size_t sz = sizeof(*out);
+    esp_err_t err = nvs_get_blob(h, key, out, &sz);
+    nvs_close(h);
+    return (err == ESP_OK && sz == sizeof(*out)) ? HALO_OK : HALO_ERR_NOT_READY;
+}
+#endif
+
+halo_status_t halo_esp32s3_bind_persist_hal(halo_hal_persist_t *out_persist) {
+    if (!out_persist) return HALO_ERR_INVALID_ARG;
+    memset(out_persist, 0, sizeof(*out_persist));
+#ifdef ESP_PLATFORM
+    out_persist->ctx = NULL;
+    out_persist->get_reset_reason = esp_persist_get_reset_reason;
+    out_persist->write_rtc = esp_persist_write_rtc;
+    out_persist->read_rtc = esp_persist_read_rtc;
+    out_persist->write_nv_slot = esp_persist_write_nv_slot;
+    out_persist->read_nv_slot = esp_persist_read_nv_slot;
+    return HALO_OK;
+#else
+    /* Honest boundary: without ESP-IDF SDK (ESP_PLATFORM), do NOT spoof target RTC/NVS with RAM mock. */
+    return HALO_ERR_UNSUPPORTED;
+#endif
 }
 
 halo_status_t halo_esp32s3_tca6408a_read_inputs(halo_esp32s3_r1d_driver_t *drv,

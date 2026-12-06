@@ -2,14 +2,21 @@
 #include "halo/drivers/esp32s3_r1d_hal.h"
 #include <string.h>
 
-/* TI BQ27427 SLUUCF6 TRM & 71 mAh Bank Physics Constants (NOT blind 30s/20mA!) */
-#define HALO_BQ27427_OCV_RELAX_MS       (60000u) /* >= 60 s TI BQ27427 OCV Wait Time */
-#define HALO_BQ27427_QUIT_CURR_BANK_MA  (5)      /* <= 5 mA per 71 mAh bank (~C/14 Quit Current) */
-#define HALO_BQ27427_DV_STABLE_MV       (4u)     /* <= 4 mV voltage drift across relaxation window */
-#define HALO_CELL_VOLT_MIN_VALID_MV     (2500u)  /* Below 2.50 V = abnormal/short ADC fault */
-#define HALO_CELL_VOLT_MAX_VALID_MV     (4450u)  /* Above 4.45 V = abnormal/open-rail fault */
-#define HALO_DUAL_FG_DESYNC_MAX_PCT     (20u)    /* > 20% Right vs Left bank divergence = desync */
-#define HALO_OCV_VS_FG_MAX_ERR_PCT      (15u)    /* > 15% FG vs relaxed ADC1 OCV -> requires re-sync */
+/* TI BQ27427 SLUUCD5B TRM & 71 mAh Bank Physics Constants (IC01-R1-H CE-FW-01..04).
+ * NOTE: Async timeout (3000 ms), retry cap (3), and backoff (5 s / 15 s) are engineering
+ * candidates based on typical 0.5..2.0 s BQ27427 SOFT_RESET + OCV settle time; physical EVT
+ * validation on real BQ27427YZFR silicon remains required. */
+#define HALO_BQ27427_OCV_RELAX_MS          (60000u) /* >= 60 s TI BQ27427 OCV Wait Time */
+#define HALO_BQ27427_QUIT_CURR_BANK_MA     (5)      /* <= 5 mA per 71 mAh bank (~C/14 Quit Current) */
+#define HALO_BQ27427_DV_STABLE_MV          (4u)     /* <= 4 mV voltage drift across relaxation window */
+#define HALO_BQ27427_RESYNC_TIMEOUT_MS     (3000u)  /* Candidate 3.0 s async completion timeout */
+#define HALO_BQ27427_RESYNC_MAX_RETRIES    (3u)     /* Strict bounded retry cap (zero reset storms) */
+#define HALO_BQ27427_RESYNC_BACKOFF_1_MS   (5000u)  /* Candidate 5.0 s backoff after 1st timeout/err */
+#define HALO_BQ27427_RESYNC_BACKOFF_2_MS   (15000u) /* Candidate 15.0 s backoff after 2nd timeout/err */
+#define HALO_CELL_VOLT_MIN_VALID_MV        (2500u)  /* Below 2.50 V = abnormal/short ADC fault */
+#define HALO_CELL_VOLT_MAX_VALID_MV        (4450u)  /* Above 4.45 V = abnormal/open-rail fault */
+#define HALO_DUAL_FG_DESYNC_MAX_PCT        (20u)    /* > 20% Right vs Left bank divergence = desync */
+#define HALO_OCV_VS_FG_MAX_ERR_PCT         (15u)    /* > 15% FG vs relaxed ADC1 OCV -> untrusted */
 
 uint8_t halo_bat_adc_ocv_mv_to_soc(uint16_t ocv_mv) {
     static const uint16_t k_mv[11] = {
@@ -179,15 +186,26 @@ static void recompute_rt_cell_tier(halo_battery_mgr_t *bm, const halo_board_conf
         bm->rt_trigger_mask |= HALO_RT_TRIG_CELL_LOSS;
     }
 
-    /* Hardware-protection-first clamp: while HW_SHED_N active or in recovery hold, cap <= 220 mW. */
-    if ((bm->hw_shed_n_asserted || bm->shed_state == HALO_SHED_STATE_RECOVERY_HOLD) &&
+    /* Hardware-protection-first clamps:
+     * - While EMERGENCY_SHUTDOWN is latched, NEVER raise cap above <= 100 mW until safe recovery clears it!
+     * - While HW_SHED_N active or in RECOVERY_HOLD, NEVER raise cap above <= 220 mW! */
+    if (bm->shed_state == HALO_SHED_STATE_EMERGENCY_SHUTDOWN) {
+        uint16_t emerg_cap = cfg->tier1_emergency_cap_mw > 0u ? cfg->tier1_emergency_cap_mw : 100u;
+        if (bm->effective_power_cap_mw > emerg_cap) {
+            bm->effective_power_cap_mw = emerg_cap;
+        }
+        bm->emergency_shutdown_required = true;
+        bm->safe_state_latched = true;
+    } else if ((bm->hw_shed_n_asserted || bm->shed_state == HALO_SHED_STATE_RECOVERY_HOLD) &&
         bm->effective_power_cap_mw > (cfg->tier2_degraded_cap_mw > 0u ? cfg->tier2_degraded_cap_mw : 220u)) {
         bm->effective_power_cap_mw = cfg->tier2_degraded_cap_mw > 0u ? cfg->tier2_degraded_cap_mw : 220u;
     }
 }
 
-/* R1-D Deterministic O(1) HW_SHED_N (U1.40 / GPIO35) Edge ISR Entry.
- * Active-LOW open-drain interrupt from PCB1 U19 (MCP6566T V_trip=3.083V). */
+/* Deterministic O(1) HW_SHED_N (U1.40 / GPIO35) Edge ISR Entry.
+ * Active-LOW open-drain interrupt from PCB1 U19 (TI TLV9022DSGR + REF3312AIDBZR per fixed R1-F
+ * HARDWARE_INTERFACE v1.6.0-ic01-r1f @ 32aa4c89; upstream R1F-HW-CMRR-01 under parallel MASTER ECO)
+ * OR wired-OR Q_SHED_DET (DET_L_REM / DET_R_REM). */
 void halo_bat_on_hw_shed_n_irq(halo_battery_mgr_t *bm, const halo_board_config_t *cfg,
                                bool hw_shed_n_low, uint64_t now_ms) {
     if (!bm || !cfg) return;
@@ -478,17 +496,35 @@ halo_status_t halo_bat_poll(halo_battery_mgr_t *bm, const halo_hal_t *hal, const
     uint64_t now_ms = (hal->time.now_ms) ? hal->time.now_ms(hal->time.ctx) : 0u;
     if (cfg->bq27427_series_sense_routed) {
         if (bm->usbc_power_present) {
-            /* BQ25170 chargers inject current UPSTREAM of BQ27427 -> FG is blind to charge current! */
+            /* BQ25170 chargers inject current UPSTREAM of BQ27427 -> FG is blind to charge current!
+             * Start a new charge-blind session on rising VBUS edge and invalidate both banks' OCV freshness. */
+            if (!bm->prev_usbc_power_present) {
+                bm->charge_blind_session_id++;
+            }
             bm->ocv_resync_pending = true;
+            bm->ocv_resync_in_progress = false;
+            bm->ocv_resync_fault_latched = false;
             bm->right_bank_synced = false;
             bm->left_bank_synced = false;
             bm->vbus_unplug_ms = now_ms;
             bm->relax_anchor_mv = avg_valid_v;
+            for (int b = 0; b < 2; ++b) {
+                memset(&bm->bank_sync[b], 0, sizeof(bm->bank_sync[b]));
+                bm->bank_sync[b].state = HALO_OCV_SYNC_WAIT_RELAX;
+                bm->bank_sync[b].session_id = bm->charge_blind_session_id;
+            }
         } else if (bm->prev_usbc_power_present && !bm->usbc_power_present) {
-            /* VBUS unplugged (complete or interrupted charge) -> start >=60s TI OCV relaxation window */
+            /* VBUS unplugged (complete or interrupted charge) -> begin >=60s TI OCV relaxation window */
             bm->ocv_resync_pending = true;
+            bm->ocv_resync_in_progress = false;
+            bm->ocv_resync_fault_latched = false;
             bm->vbus_unplug_ms = now_ms;
             bm->relax_anchor_mv = avg_valid_v;
+            for (int b = 0; b < 2; ++b) {
+                memset(&bm->bank_sync[b], 0, sizeof(bm->bank_sync[b]));
+                bm->bank_sync[b].state = HALO_OCV_SYNC_WAIT_RELAX;
+                bm->bank_sync[b].session_id = bm->charge_blind_session_id;
+            }
         }
     }
     bm->prev_usbc_power_present = bm->usbc_power_present;
@@ -621,18 +657,208 @@ halo_status_t halo_bat_poll(halo_battery_mgr_t *bm, const halo_hal_t *hal, const
     return HALO_OK;
 }
 
-/* TI BQ27427 SLUUCF6 TRM Verified Post-Charge Relaxed OCV Re-Sync Engine (IC01-R1-F M01).
- * Enforces:
- *  - >= 60,000 ms (60 s) TI OCV Wait Time after VBUS detach
- *  - Per-bank |I_bank| <= 5 mA (cell-scaled Quit Current for 71 mAh bank)
- *  - Valid LiPo voltage (2800..4400 mV) and voltage stability |dV| <= 4 mV across relaxation
- *  - Real BQ27427 Flags() check (BAT_DET==1, ITPOR==0, OCVTAKEN==1 naturally or via SOFT_RESET 0x0042)
- *  - Dual fuel gauge (Right I2C0 0x55 & Left I2C1 0x55) agreement (<= 20% delta) & I2C failure fallback */
+static void schedule_bank_retry_or_fallback(halo_battery_mgr_t *bm, halo_bq27427_bank_sync_t *bs,
+                                            uint64_t now_ms) {
+    bm->ocv_resync_error_count++;
+    if (bs->attempts < HALO_BQ27427_RESYNC_MAX_RETRIES) {
+        uint64_t backoff = (bs->attempts <= 1u) ? (uint64_t)HALO_BQ27427_RESYNC_BACKOFF_1_MS
+                                                : (uint64_t)HALO_BQ27427_RESYNC_BACKOFF_2_MS;
+        bs->next_retry_ms = now_ms + backoff;
+        bs->state = HALO_OCV_SYNC_BACKOFF;
+    } else {
+        bs->state = HALO_OCV_SYNC_FAILED_FALLBACK;
+        bm->ocv_resync_fault_latched = true;
+    }
+}
+
+static void step_single_bq27427_bank_async(halo_battery_mgr_t *bm, halo_esp32s3_r1d_driver_t *drv,
+                                           int bank_idx, uint8_t adc_ocv_soc, uint64_t now_ms) {
+    bool is_left = (bank_idx == 1);
+    halo_bq27427_bank_sync_t *bs = &bm->bank_sync[bank_idx];
+
+    if (bs->state == HALO_OCV_SYNC_IDLE) {
+        bs->state = HALO_OCV_SYNC_WAIT_RELAX;
+        bs->session_id = bm->charge_blind_session_id;
+    }
+    if (bs->state == HALO_OCV_SYNC_DONE) {
+        return;
+    }
+
+    /* Terminal fallback: ZERO SOFT_RESET commands issued; passively watch for natural OCV 0->1 re-learning! */
+    if (bs->state == HALO_OCV_SYNC_FAILED_FALLBACK) {
+        uint16_t flags = 0u;
+        if (halo_esp32s3_bq27427_read_flags(drv, is_left, &flags) == HALO_OK) {
+            bs->last_flags = flags;
+            bool healthy = ((flags & HALO_BQ27427_FLAG_BAT_DET) != 0u) &&
+                           ((flags & HALO_BQ27427_FLAG_ITPOR) == 0u) &&
+                           ((flags & HALO_BQ27427_FLAG_CFGUPMODE) == 0u);
+            if ((flags & HALO_BQ27427_FLAG_OCVTAKEN) == 0u) {
+                bs->ocv_cleared_seen = true;
+            } else if (healthy && bs->ocv_cleared_seen) {
+                halo_bq27427_bank_sample_t samp = {0};
+                if (halo_esp32s3_bq27427_read_bank(drv, is_left, &samp) == HALO_OK && samp.valid) {
+                    uint8_t d = (samp.soc_pct > adc_ocv_soc) ? (uint8_t)(samp.soc_pct - adc_ocv_soc)
+                                                             : (uint8_t)(adc_ocv_soc - samp.soc_pct);
+                    if (d <= HALO_OCV_VS_FG_MAX_ERR_PCT) {
+                        bs->last_soc_pct = samp.soc_pct;
+                        if (is_left) bm->left_bank_soc_pct = samp.soc_pct;
+                        else bm->right_bank_soc_pct = samp.soc_pct;
+                        bs->fresh_ocv_observed = true;
+                        bs->state = HALO_OCV_SYNC_DONE;
+                    }
+                }
+            }
+        }
+        return;
+    }
+
+    if (bs->state == HALO_OCV_SYNC_BACKOFF) {
+        if (now_ms < bs->next_retry_ms) {
+            return;
+        }
+        bs->state = HALO_OCV_SYNC_WAIT_RELAX;
+    }
+
+    if (bs->state == HALO_OCV_SYNC_WAIT_RELAX) {
+        if (now_ms < bm->vbus_unplug_ms || (now_ms - bm->vbus_unplug_ms) < (uint64_t)HALO_BQ27427_OCV_RELAX_MS) {
+            return;
+        }
+        uint16_t flags = 0u;
+        halo_status_t st = halo_esp32s3_bq27427_read_flags(drv, is_left, &flags);
+        if (st != HALO_OK) {
+            bs->attempts++;
+            schedule_bank_retry_or_fallback(bm, bs, now_ms);
+            return;
+        }
+        bs->last_flags = flags;
+        if ((flags & HALO_BQ27427_FLAG_OCVTAKEN) == 0u) {
+            bs->ocv_cleared_seen = true;
+        }
+        if ((flags & HALO_BQ27427_FLAG_ITPOR) != 0u || (flags & HALO_BQ27427_FLAG_BAT_DET) == 0u) {
+            bs->attempts++;
+            schedule_bank_retry_or_fallback(bm, bs, now_ms);
+            return;
+        }
+        /* Natural 0->1 OCVTAKEN transition already observed during post-charge relaxation:
+         * verify fresh bank sample matches ADC1 OCV before skipping SOFT_RESET! */
+        if (bs->ocv_cleared_seen &&
+            (flags & HALO_BQ27427_FLAG_OCVTAKEN) != 0u &&
+            (flags & HALO_BQ27427_FLAG_CFGUPMODE) == 0u) {
+            halo_bq27427_bank_sample_t samp = {0};
+            if (halo_esp32s3_bq27427_read_bank(drv, is_left, &samp) == HALO_OK && samp.valid) {
+                uint8_t d = (samp.soc_pct > adc_ocv_soc) ? (uint8_t)(samp.soc_pct - adc_ocv_soc)
+                                                         : (uint8_t)(adc_ocv_soc - samp.soc_pct);
+                if (d <= HALO_OCV_VS_FG_MAX_ERR_PCT) {
+                    bs->last_soc_pct = samp.soc_pct;
+                    if (is_left) bm->left_bank_soc_pct = samp.soc_pct;
+                    else bm->right_bank_soc_pct = samp.soc_pct;
+                    bs->fresh_ocv_observed = true;
+                    bs->state = HALO_OCV_SYNC_DONE;
+                    return;
+                }
+            }
+        }
+
+        /* CE-FW-01/02 FIX: NEVER trust stale pre-charge OCVTAKEN==1 without proving freshness!
+         * Check CONTROL_STATUS.SS (SEALED) before issuing SOFT_RESET (0x0042) once. */
+        uint16_t ctrl_st = 0u;
+        st = halo_esp32s3_bq27427_read_control_status(drv, is_left, &ctrl_st);
+        if (st != HALO_OK) {
+            bs->attempts++;
+            schedule_bank_retry_or_fallback(bm, bs, now_ms);
+            return;
+        }
+        bs->last_ctrl_status = ctrl_st;
+        if ((ctrl_st & HALO_BQ27427_CTRL_SS) != 0u) {
+            /* SEALED gauge per TI SLUUCD5B: do NOT spam 0x0042, do NOT hardcode unseal keys! */
+            bs->sealed_detected = true;
+            bs->state = HALO_OCV_SYNC_FAILED_FALLBACK;
+            bm->ocv_resync_fault_latched = true;
+            bm->ocv_resync_error_count++;
+            return;
+        }
+
+        bs->pre_cmd_ocv_taken = ((flags & HALO_BQ27427_FLAG_OCVTAKEN) != 0u);
+        bs->ocv_cleared_seen = false;
+        bs->attempts++;
+        st = halo_esp32s3_bq27427_issue_soft_reset(drv, is_left);
+        if (st == HALO_ERR_AUTH) {
+            bs->sealed_detected = true;
+            bs->state = HALO_OCV_SYNC_FAILED_FALLBACK;
+            bm->ocv_resync_fault_latched = true;
+            bm->ocv_resync_error_count++;
+            return;
+        }
+        if (st != HALO_OK) {
+            schedule_bank_retry_or_fallback(bm, bs, now_ms);
+            return;
+        }
+        bs->cmd_sent_ms = now_ms;
+        bs->state = HALO_OCV_SYNC_POLLING;
+
+        /* Observe immediate OCVTAKEN clear (1->0) without expecting synchronous completion */
+        uint16_t post_flags = 0u;
+        if (halo_esp32s3_bq27427_read_flags(drv, is_left, &post_flags) == HALO_OK) {
+            bs->last_flags = post_flags;
+            if ((post_flags & HALO_BQ27427_FLAG_OCVTAKEN) == 0u) {
+                bs->ocv_cleared_seen = true;
+            }
+        }
+        return;
+    }
+
+    if (bs->state == HALO_OCV_SYNC_POLLING) {
+        uint16_t flags = 0u;
+        halo_status_t st = halo_esp32s3_bq27427_read_flags(drv, is_left, &flags);
+        if (st != HALO_OK) {
+            schedule_bank_retry_or_fallback(bm, bs, now_ms);
+            return;
+        }
+        bs->last_flags = flags;
+        if ((flags & HALO_BQ27427_FLAG_OCVTAKEN) == 0u) {
+            bs->ocv_cleared_seen = true;
+        }
+        bool healthy = ((flags & HALO_BQ27427_FLAG_BAT_DET) != 0u) &&
+                       ((flags & HALO_BQ27427_FLAG_ITPOR) == 0u) &&
+                       ((flags & HALO_BQ27427_FLAG_CFGUPMODE) == 0u);
+        bool ocv_now = ((flags & HALO_BQ27427_FLAG_OCVTAKEN) != 0u);
+        /* Require proven 1->0->1 edge if OCVTAKEN was already 1 pre-command (prevents spoofed completion!) */
+        bool fresh_edge = ocv_now && (!bs->pre_cmd_ocv_taken || bs->ocv_cleared_seen);
+
+        if (healthy && fresh_edge) {
+            halo_bq27427_bank_sample_t samp = {0};
+            if (halo_esp32s3_bq27427_read_bank(drv, is_left, &samp) == HALO_OK &&
+                samp.valid && !samp.itpor_set && samp.bat_det && samp.ocv_taken) {
+                bs->last_soc_pct = samp.soc_pct;
+                if (is_left) bm->left_bank_soc_pct = samp.soc_pct;
+                else bm->right_bank_soc_pct = samp.soc_pct;
+                bs->fresh_ocv_observed = true;
+                bs->state = HALO_OCV_SYNC_DONE;
+                return;
+            }
+            schedule_bank_retry_or_fallback(bm, bs, now_ms);
+            return;
+        }
+
+        if (now_ms >= bs->cmd_sent_ms && (now_ms - bs->cmd_sent_ms) >= (uint64_t)HALO_BQ27427_RESYNC_TIMEOUT_MS) {
+            schedule_bank_retry_or_fallback(bm, bs, now_ms);
+        }
+    }
+}
+
+/* TI BQ27427 SLUUCD5B TRM Non-Blocking Per-Bank Async Post-Charge OCV Re-Sync Engine (IC01-R1-H).
+ * Remediates CE-FW-01, CE-FW-02, CE-FW-03, and CE-FW-04:
+ *  - Tracks explicit charge_blind_session_id & per-bank freshness (stale OCVTAKEN==1 NEVER trusted!)
+ *  - Separates SOFT_RESET (0x0042) command issue from async OCVTAKEN polling (zero 100 ms reset storms!)
+ *  - Checks CONTROL_STATUS (0x0000) SS bit 13 (SEALED) before write; never hardcodes unseal keys
+ *  - Enforces candidate 3000 ms timeout, max 3 retries, 5 s / 15 s backoff, and terminal STALE/ADC1 fallback
+ *  - Supports independent dual-bank completion delays, load interruption cancel/restart, & natural 0->1 re-learning */
 halo_status_t halo_bat_sync_dual_bq27427(halo_battery_mgr_t *bm, const halo_hal_t *hal,
                                          const halo_board_config_t *cfg, uint64_t now_ms) {
     if (!bm || !hal || !cfg) return HALO_ERR_INVALID_ARG;
     if (!cfg->bq27427_series_sense_routed || !bm->ocv_resync_pending) return HALO_OK;
     if (bm->usbc_power_present || bm->i2c_conflict_0x55 || bm->abnormal_cell_voltage) {
+        bm->ocv_resync_in_progress = false;
         return HALO_ERR_NOT_READY;
     }
 
@@ -645,9 +871,15 @@ halo_status_t halo_bat_sync_dual_bq27427(halo_battery_mgr_t *bm, const halo_hal_
     int32_t abs_l = (bm->left_bank_ma < 0) ? -bm->left_bank_ma : bm->left_bank_ma;
     if ((r_present && abs_r > HALO_BQ27427_QUIT_CURR_BANK_MA) ||
         (l_present && abs_l > HALO_BQ27427_QUIT_CURR_BANK_MA)) {
-        /* Active discharge load disturbs OCV -> restart 60s relaxation timer honestly */
+        /* Active discharge load disturbs OCV -> restart 60 s relaxation timer & cancel active poll cleanly */
         bm->vbus_unplug_ms = now_ms;
         bm->relax_anchor_mv = bm->vsys_mv;
+        bm->ocv_resync_in_progress = false;
+        for (int b = 0; b < 2; ++b) {
+            if (bm->bank_sync[b].state == HALO_OCV_SYNC_POLLING) {
+                bm->bank_sync[b].state = HALO_OCV_SYNC_WAIT_RELAX;
+            }
+        }
         return HALO_ERR_BUSY;
     }
 
@@ -658,6 +890,7 @@ halo_status_t halo_bat_sync_dual_bq27427(halo_battery_mgr_t *bm, const halo_hal_
             uint16_t v = bm->cells[i].voltage_mv;
             if (v < 2800u || v > 4400u) {
                 bm->abnormal_cell_voltage = true;
+                bm->ocv_resync_in_progress = false;
                 bm->soc_provenance = HALO_SOC_PROV_INVALID;
                 bm->aggregate_soc_state = HALO_MEAS_UNAVAILABLE;
                 return HALO_ERR_IO;
@@ -673,97 +906,115 @@ halo_status_t halo_bat_sync_dual_bq27427(halo_battery_mgr_t *bm, const halo_hal_
     if (bm->relax_anchor_mv == 0u || dv > HALO_BQ27427_DV_STABLE_MV) {
         bm->relax_anchor_mv = avg_v;
         bm->vbus_unplug_ms = now_ms;
+        bm->ocv_resync_in_progress = false;
+        for (int b = 0; b < 2; ++b) {
+            if (bm->bank_sync[b].state == HALO_OCV_SYNC_POLLING) {
+                bm->bank_sync[b].state = HALO_OCV_SYNC_WAIT_RELAX;
+            }
+        }
         return HALO_ERR_BUSY;
     }
 
-    /* Enforce >= 60,000 ms TI BQ27427 OCV Wait Time */
-    if (now_ms < bm->vbus_unplug_ms || (now_ms - bm->vbus_unplug_ms) < (uint64_t)HALO_BQ27427_OCV_RELAX_MS) {
+    /* Enforce >= 60,000 ms TI BQ27427 OCV Wait Time (when waiting to start) */
+    bool any_active_poll_or_fallback =
+        (r_present && (bm->bank_sync[0].state == HALO_OCV_SYNC_POLLING ||
+                       bm->bank_sync[0].state == HALO_OCV_SYNC_BACKOFF ||
+                       bm->bank_sync[0].state == HALO_OCV_SYNC_FAILED_FALLBACK)) ||
+        (l_present && (bm->bank_sync[1].state == HALO_OCV_SYNC_POLLING ||
+                       bm->bank_sync[1].state == HALO_OCV_SYNC_BACKOFF ||
+                       bm->bank_sync[1].state == HALO_OCV_SYNC_FAILED_FALLBACK));
+    if (!any_active_poll_or_fallback &&
+        (now_ms < bm->vbus_unplug_ms || (now_ms - bm->vbus_unplug_ms) < (uint64_t)HALO_BQ27427_OCV_RELAX_MS)) {
         return HALO_ERR_NOT_READY;
     }
 
     if (!hal->i2c.read_reg || !hal->i2c.write_reg) {
         bm->ocv_resync_error_count++;
+        bm->ocv_resync_fault_latched = true;
         return HALO_ERR_UNSUPPORTED;
     }
 
-    bm->ocv_resync_in_progress = true;
     halo_esp32s3_r1d_driver_t drv;
     halo_status_t st = halo_esp32s3_r1d_driver_init(&drv, cfg, &hal->i2c);
     if (st != HALO_OK) {
-        bm->ocv_resync_in_progress = false;
         bm->ocv_resync_error_count++;
         return st;
     }
 
-    halo_bq27427_bank_sample_t rb = {0}, lb = {0};
-    bool r_ok = !r_present, l_ok = !l_present;
     uint8_t adc_ocv_soc = halo_bat_adc_ocv_mv_to_soc(avg_v);
 
     if (r_present) {
-        bool ocv_t = false;
-        halo_status_t sr = halo_esp32s3_bq27427_request_ocv_resync(&drv, false, &ocv_t);
-        if (sr == HALO_OK && ocv_t && halo_esp32s3_bq27427_read_bank(&drv, false, &rb) == HALO_OK &&
-            rb.valid && !rb.itpor_set && rb.bat_det && rb.ocv_taken) {
-            r_ok = true;
-            bm->right_bank_soc_pct = rb.soc_pct;
-        }
-        bm->right_bank_synced = r_ok;
+        step_single_bq27427_bank_async(bm, &drv, 0, adc_ocv_soc, now_ms);
     }
     if (l_present) {
-        bool ocv_t = false;
-        halo_status_t sl = halo_esp32s3_bq27427_request_ocv_resync(&drv, true, &ocv_t);
-        if (sl == HALO_OK && ocv_t && halo_esp32s3_bq27427_read_bank(&drv, true, &lb) == HALO_OK &&
-            lb.valid && !lb.itpor_set && lb.bat_det && lb.ocv_taken) {
-            l_ok = true;
-            bm->left_bank_soc_pct = lb.soc_pct;
+        step_single_bq27427_bank_async(bm, &drv, 1, adc_ocv_soc, now_ms);
+    }
+
+    bool r_done = !r_present || (bm->bank_sync[0].state == HALO_OCV_SYNC_DONE);
+    bool l_done = !l_present || (bm->bank_sync[1].state == HALO_OCV_SYNC_DONE);
+    bool r_fail = r_present && (bm->bank_sync[0].state == HALO_OCV_SYNC_FAILED_FALLBACK);
+    bool l_fail = l_present && (bm->bank_sync[1].state == HALO_OCV_SYNC_FAILED_FALLBACK);
+
+    bm->right_bank_synced = r_done;
+    bm->left_bank_synced = l_done;
+    bm->ocv_resync_in_progress =
+        (r_present && bm->bank_sync[0].state == HALO_OCV_SYNC_POLLING) ||
+        (l_present && bm->bank_sync[1].state == HALO_OCV_SYNC_POLLING);
+
+    if (r_done && l_done) {
+        /* Verify dual fuel gauge agreement (<= 20% delta) */
+        if (r_present && l_present) {
+            uint8_t diff = (bm->right_bank_soc_pct > bm->left_bank_soc_pct)
+                               ? (uint8_t)(bm->right_bank_soc_pct - bm->left_bank_soc_pct)
+                               : (uint8_t)(bm->left_bank_soc_pct - bm->right_bank_soc_pct);
+            if (diff > HALO_DUAL_FG_DESYNC_MAX_PCT) {
+                bm->dual_fg_desync = true;
+                bm->ocv_resync_error_count++;
+                bm->ocv_resync_fault_latched = true;
+                bm->bank_sync[0].state = HALO_OCV_SYNC_FAILED_FALLBACK;
+                bm->bank_sync[1].state = HALO_OCV_SYNC_FAILED_FALLBACK;
+                bm->aggregate_soc_pct = adc_ocv_soc;
+                bm->soc_provenance = HALO_SOC_PROV_STALE;
+                bm->aggregate_soc_state = HALO_MEAS_ESTIMATED;
+                return HALO_ERR_NOT_READY;
+            }
         }
-        bm->left_bank_synced = l_ok;
-    }
 
-    bm->ocv_resync_in_progress = false;
-
-    if (!r_ok || !l_ok) {
-        bm->ocv_resync_error_count++;
-        bm->dual_fg_desync = (r_ok != l_ok);
-        bm->soc_provenance = (!r_ok && !l_ok) ? HALO_SOC_PROV_INVALID : HALO_SOC_PROV_STALE;
-        bm->aggregate_soc_state = (!r_ok && !l_ok) ? HALO_MEAS_UNAVAILABLE : HALO_MEAS_ESTIMATED;
-        return HALO_ERR_IO;
-    }
-
-    /* Verify dual fuel gauge agreement (<= 20% delta) */
-    if (r_present && l_present) {
-        uint8_t diff = (bm->right_bank_soc_pct > bm->left_bank_soc_pct)
-                           ? (uint8_t)(bm->right_bank_soc_pct - bm->left_bank_soc_pct)
-                           : (uint8_t)(bm->left_bank_soc_pct - bm->right_bank_soc_pct);
-        if (diff > HALO_DUAL_FG_DESYNC_MAX_PCT) {
-            bm->dual_fg_desync = true;
+        uint8_t fg_avg = (r_present && l_present)
+                             ? (uint8_t)(((uint32_t)bm->right_bank_soc_pct + bm->left_bank_soc_pct + 1u) / 2u)
+                             : (r_present ? bm->right_bank_soc_pct : bm->left_bank_soc_pct);
+        uint8_t ocv_err = (fg_avg > adc_ocv_soc) ? (uint8_t)(fg_avg - adc_ocv_soc) : (uint8_t)(adc_ocv_soc - fg_avg);
+        if (ocv_err > HALO_OCV_VS_FG_MAX_ERR_PCT) {
+            /* Fresh gauge reading still disagrees excessively with relaxed ADC1 OCV -> bounded fallback! */
             bm->ocv_resync_error_count++;
+            bm->ocv_resync_fault_latched = true;
+            if (r_present) bm->bank_sync[0].state = HALO_OCV_SYNC_FAILED_FALLBACK;
+            if (l_present) bm->bank_sync[1].state = HALO_OCV_SYNC_FAILED_FALLBACK;
+            bm->aggregate_soc_pct = adc_ocv_soc;
             bm->soc_provenance = HALO_SOC_PROV_STALE;
             bm->aggregate_soc_state = HALO_MEAS_ESTIMATED;
             return HALO_ERR_NOT_READY;
         }
+
+        bm->dual_fg_desync = false;
+        bm->ocv_resync_pending = false;
+        bm->ocv_resync_in_progress = false;
+        bm->ocv_resync_fault_latched = false;
+        bm->ocv_resync_count++;
+        bm->aggregate_soc_pct = fg_avg;
+        bm->aggregate_soc_state = HALO_MEAS_MEASURED;
+        bm->soc_provenance = HALO_SOC_PROV_MEASURED;
+        bm->bank_sync[0].state = HALO_OCV_SYNC_IDLE;
+        bm->bank_sync[1].state = HALO_OCV_SYNC_IDLE;
+        return HALO_OK;
     }
 
-    uint8_t fg_avg = (r_present && l_present)
-                         ? (uint8_t)(((uint32_t)bm->right_bank_soc_pct + bm->left_bank_soc_pct + 1u) / 2u)
-                         : (r_present ? bm->right_bank_soc_pct : bm->left_bank_soc_pct);
-    uint8_t ocv_err = (fg_avg > adc_ocv_soc) ? (uint8_t)(fg_avg - adc_ocv_soc) : (uint8_t)(adc_ocv_soc - fg_avg);
-    if (ocv_err > HALO_OCV_VS_FG_MAX_ERR_PCT) {
-        /* Gauge disagrees excessively with relaxed ADC1 OCV -> keep STALE & report conservative ADC1 OCV */
-        bm->ocv_resync_error_count++;
-        bm->aggregate_soc_pct = adc_ocv_soc;
-        bm->soc_provenance = HALO_SOC_PROV_STALE;
-        bm->aggregate_soc_state = HALO_MEAS_ESTIMATED;
-        return HALO_ERR_NOT_READY;
-    }
-
-    bm->dual_fg_desync = false;
-    bm->ocv_resync_pending = false;
-    bm->ocv_resync_count++;
-    bm->aggregate_soc_pct = fg_avg;
-    bm->aggregate_soc_state = HALO_MEAS_MEASURED;
-    bm->soc_provenance = HALO_SOC_PROV_MEASURED;
-    return HALO_OK;
+    /* Still in progress, backing off, or in bounded fallback: remain STALE with ADC1 OCV estimate */
+    bm->dual_fg_desync = (r_present && l_present && (r_fail != l_fail) && (r_done || l_done));
+    bm->aggregate_soc_pct = adc_ocv_soc;
+    bm->aggregate_soc_state = HALO_MEAS_ESTIMATED;
+    bm->soc_provenance = HALO_SOC_PROV_STALE;
+    return (r_fail || l_fail) ? HALO_ERR_IO : HALO_ERR_BUSY;
 }
 
 void halo_bat_refresh_fault_codes(halo_battery_mgr_t *bm, uint8_t skin_ntc_valid_mask, int thermal_state) {
@@ -832,6 +1083,18 @@ const char *halo_bat_soc_provenance_name(halo_soc_provenance_t prov) {
         case HALO_SOC_PROV_STALE: return "stale";
         case HALO_SOC_PROV_INVALID:
         default: return "invalid";
+    }
+}
+
+const char *halo_bat_ocv_sync_state_name(halo_ocv_sync_state_t st) {
+    switch (st) {
+        case HALO_OCV_SYNC_IDLE: return "IDLE";
+        case HALO_OCV_SYNC_WAIT_RELAX: return "WAIT_RELAX";
+        case HALO_OCV_SYNC_POLLING: return "POLLING";
+        case HALO_OCV_SYNC_BACKOFF: return "BACKOFF";
+        case HALO_OCV_SYNC_DONE: return "DONE";
+        case HALO_OCV_SYNC_FAILED_FALLBACK:
+        default: return "FAILED_FALLBACK";
     }
 }
 

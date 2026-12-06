@@ -285,11 +285,12 @@ def _verify_ic01_r1_deliverables() -> Dict[str, Any]:
 def main() -> int:
     tc = _detect_toolchain()
     report: Dict[str, Any] = {
-        "round": "INT-02-CR01-R5-R6-R3-IC01-R1-F",
-        "task_id": "IC01-R1-F-02",
-        "central_main_baseline": "a4ff595f6e62352c9c8c6b3e89e215a176f6051d",
-        "sole_master_input_commit": "67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4",
-        "starting_fw_commit": "625c31e2bc84839c9a1e777ff46e6f6d15ea9ab3",
+        "round": "INT-02-CR01-R5-R6-R3-IC01-R1-H",
+        "task_id": "IC01-R1-H-02",
+        "central_main_baseline": "03a4e3caa259d3bcbe5e8e7e74e8db7bc4b287b2",
+        "sole_master_input_commit": "32aa4c89694ee1cde41ece02cd264523a6ecfe06",
+        "qa_counterexample_commit": "3d1cf2ff1334ef8740366ea6d895a715c7082e5d",
+        "starting_fw_commit": "329b4a60ae3851d9345cb4744887153e38ed91ac",
         "window": "02_FW",
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "host_os": f"{platform.system()} {platform.release()}",
@@ -382,6 +383,50 @@ def main() -> int:
         print("IC01-R1-F ACCEPTANCE TESTS FAILED:\n", out_r1f, err_r1f, file=sys.stderr)
         return rc_r1f
 
+    # 2c. Run IC01-R1-H Six-Counterexample Remediation Acceptance Tests (CE-FW-01..06 & R1G-FW-DOC-01, 6/6)
+    if tc["mode"] == "native":
+        r1h_cmd_str = "gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude tests/test_ic01_r1h_remediation.c build/libzyd_halo_fw_core.a -o build/test_ic01_r1h_remediation && ./build/test_ic01_r1h_remediation"
+        rc_r1h_b, out_r1h_b, err_r1h_b = _run(
+            ["gcc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-Wpedantic", "-O2", "-Iinclude",
+             "tests/test_ic01_r1h_remediation.c", "build/libzyd_halo_fw_core.a", "-o", "build/test_ic01_r1h_remediation"],
+            cwd=FW_DIR,
+        )
+        if rc_r1h_b == 0:
+            rc_r1h, out_r1h, err_r1h = _run([str(FW_DIR / "build" / "test_ic01_r1h_remediation")])
+        else:
+            rc_r1h, out_r1h, err_r1h = rc_r1h_b, out_r1h_b, err_r1h_b
+    else:
+        wsl_fw = _win_to_wsl_path(FW_DIR)
+        r1h_cmd_str = (
+            f"wsl -d {tc.get('distro') or 'default'} -- bash -lc "
+            f"\"cd '{wsl_fw}' && gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude "
+            f"tests/test_ic01_r1h_remediation.c build/libzyd_halo_fw_core.a -o build/test_ic01_r1h_remediation && ./build/test_ic01_r1h_remediation\""
+        )
+        rc_r1h, out_r1h, err_r1h = _run(
+            _wsl_prefix(tc) + [
+                "bash", "-lc",
+                f"cd '{wsl_fw}' && gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude "
+                f"tests/test_ic01_r1h_remediation.c build/libzyd_halo_fw_core.a -o build/test_ic01_r1h_remediation && ./build/test_ic01_r1h_remediation",
+            ]
+        )
+    r1h_log_dir = FW_DIR / "docs" / "ic01_r1h"
+    r1h_log_dir.mkdir(parents=True, exist_ok=True)
+    (r1h_log_dir / "r1h_remediation_run.log").write_text(
+        f"{tc.get('version', 'gcc')}\n{out_r1h.strip()}\n",
+        encoding="utf-8",
+    )
+    report["steps"]["ic01_r1h_counterexample_remediation_tests"] = {
+        "status": "PASS" if rc_r1h == 0 else "FAIL",
+        "command": r1h_cmd_str,
+        "exit_code": rc_r1h,
+        "stdout": out_r1h.strip(),
+        "stderr": err_r1h.strip(),
+        "log_file": "firmware/docs/ic01_r1h/r1h_remediation_run.log",
+    }
+    if rc_r1h != 0:
+        print("IC01-R1-H REMEDIATION TESTS FAILED:\n", out_r1h, err_r1h, file=sys.stderr)
+        return rc_r1h
+
     # 3. C11-to-Spec error-code parity audit (all 47 codes: code, name, retryable)
     parity = _verify_c11_spec_error_code_parity()
     report["steps"]["c11_spec_error_code_parity"] = parity
@@ -472,29 +517,34 @@ def main() -> int:
             "USB-C physical CDC/DFU transport is NOT verified (usbc_physical_transport_verified=false).",
         ],
     }
-    report["steps"]["ic01_r1f_production_remediation_signoff_gate"] = {
+    report["steps"]["ic01_r1h_counterexample_remediation_signoff_gate"] = {
         "status": "CONDITIONAL",
         "required_upstream_window": "00_MASTER + 01_QA + OWNER",
-        "audited_00_master_commit": "67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4",
-        "signoff_file": "firmware/docs/ic01_r1f/FW_SIGNOFF.json",
-        "closed_r1e_defects": [
-            "FW02-R1E-GAP-01 (CLOSED in production battery_mgr.c + esp32s3_hal_adapter.c: VBUS charge-blind SOC guard, measured/estimated/stale/invalid provenance mapped to unchanged protocol v1.1.0, TI BQ27427 SLUUCF6-verified >=60 s / <=5 mA / <=4 mV / Flags() / SOFT_RESET 0x0042 OCV re-sync)",
-            "FW02-R1E-GAP-02 (CLOSED in production fw_app.c + hal_interfaces.h: two-tier RTC retention + rail-gated >=3050 mV dual-slot A/B NV Flash with IEEE CRC-32, corruption fallback/fail-safe lockout, honest power-loss cold-boot probe, and safe recovery)",
+        "audited_00_master_commit": "32aa4c89694ee1cde41ece02cd264523a6ecfe06",
+        "signoff_file": "firmware/docs/ic01_r1h/FW_SIGNOFF.json",
+        "closed_r1g_defects": [
+            "CE-FW-01 (CLOSED: charge_blind_session_id + per-bank OCV freshness; stale pre-charge OCVTAKEN=1 never promoted to MEASURED)",
+            "CE-FW-02 (CLOSED: mandatory post-charge async SOFT_RESET resolves large dSOC delta cleanly with zero STALE deadlock)",
+            "CE-FW-03 (CLOSED: non-blocking per-bank async state machine eliminates 100 ms SOFT_RESET storm; independent dual-side settle)",
+            "CE-FW-04 (CLOSED: CONTROL_STATUS.SS SEALED guard + bounded 3000 ms timeout / max 3 retries / 5 s & 15 s backoff -> FAILED_FALLBACK)",
+            "CE-FW-05 (CLOSED: ISR-safe <1 us RTC latch + zero Flash in ISR + task-level dual-slot NV flush closes pre-task reset window)",
+            "CE-FW-06 (CLOSED: conservative RECOVERY_HOLD + persist_power_loss_unrecorded on power-loss/unknown reset regardless of prior NV REC_CLEARED)",
+            "R1G-FW-DOC-01 (CLOSED: TI BQ27427 SLUUCD5B TRM citation + fixed R1-F v1.6.0 U19 TLV9022DSGR metadata synced)",
         ],
         "remaining_blockers": [
-            "BLK-R1F-PHY-01: No physical EVT board -> real ISR timing (t1/t2/t3) = BLOCKED; RF PA stop (t4) & load/rail settle (t5) = NOT_RUN",
-            "BLK-R1F-IDF-01: Full ESP-IDF v5.x SDK/bootloader/esptool absent locally -> full flashable .bin image = BLOCKED (fresh Xtensa LX7 core ELF/archive/MAP = PASS)",
-            "UPSTREAM-U19-VOS-ECO: Pending 00_MASTER precision U19 ECO + 01_QA independent audit + Owner D08-B envelope ruling",
+            "BLK-R1H-PHY-01: No physical EVT board -> real t0..t5 timing, RF stop, load drop, USB-C, physical RTC/NVS power loss & cell SOA = BLOCKED / NOT_RUN",
+            "BLK-R1H-IDF-01: Full ESP-IDF v5.x SDK/bootloader/esptool absent locally -> full flashable .bin image & hardware RTC/NVS build = BLOCKED (fresh Xtensa LX7 core ELF/archive/MAP = PASS)",
+            "UPSTREAM-R1F-HW-CMRR-01: Parallel 00_MASTER U19 ECO + 01_QA independent verification + Owner D08-B approval pending",
         ],
     }
 
     report["verification_tiers"] = {
         "STATIC_ANALYSIS": "PASS (C11 -Wall -Wextra -Werror -Wpedantic across host gcc 13.3.0 & target xtensa-esp32s3-elf-gcc 16.2.0)",
-        "HOST_TEST": "PASS (6/6 R1-F remediation acceptance + 19/19 C11 core & FI + 47/47 error codes + 18/18 C11 & Python vectors + SW-01/SW-02 E2E)",
+        "HOST_TEST": "PASS (6/6 R1-H remediation + 0/6 QA counterexamples reproduced + 6/6 R1-F + 19/19 C11 core & FI + 47/47 err + 18/18 vec + SW-01/02 E2E)",
         "TARGET_BUILD": f"CONDITIONAL (fresh xtensa-esp32s3-elf-gcc 16.2.0 ELF + archive + map = {mcu_build['status']}; full ESP-IDF flashable .bin = BLOCKED)",
-        "PHYSICAL": "BLOCKED (no physical EVT board; t1/t2/t3 real ISR = BLOCKED; t4/t5 = NOT_RUN; USB-C physical = BLOCKED)",
+        "PHYSICAL": "BLOCKED (no physical EVT board; t1/t2/t3 real ISR = BLOCKED; t4/t5 & physical power-loss/SOA = NOT_RUN; USB-C physical = BLOCKED)",
     }
-    report["ic01_r1f_02_verdicts"] = {
+    report["ic01_r1h_02_verdicts"] = {
         "HOST_TEST_STATUS": "PASS",
         "TARGET_BUILD_STATUS": "CONDITIONAL",
         "PHYSICAL_STATUS": "BLOCKED",
@@ -510,7 +560,7 @@ def main() -> int:
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     out_file = EVIDENCE_DIR / "local_verification_report.json"
     out_file.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"IC01-R1-F-02 HOST (6/6 R1-F, 19/19 core, 47/47 err, 18/18 vec, SW-01/02) PASS; TARGET_BUILD_ELF={mcu_build['status']}; FULL_IDF=BLOCKED; PHYSICAL=BLOCKED. Report: {out_file}")
+    print(f"IC01-R1-H-02 HOST (6/6 R1-H, 6/6 R1-F, 19/19 core, 47/47 err, 18/18 vec, SW-01/02) PASS; TARGET_BUILD_ELF={mcu_build['status']}; FULL_IDF=BLOCKED; PHYSICAL=BLOCKED. Report: {out_file}")
     return 0
 
 

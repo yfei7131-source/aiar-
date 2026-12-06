@@ -18,6 +18,23 @@ typedef enum {
 } halo_discharge_priority_t;
 
 typedef struct {
+    halo_ocv_sync_state_t state;
+    uint32_t session_id;
+    bool pre_cmd_ocv_taken;
+    bool ocv_cleared_seen;
+    bool fresh_ocv_observed;
+    bool sealed_detected;
+    bool prev_flags_valid;
+    uint16_t prev_flags;
+    uint16_t last_flags;
+    uint16_t last_ctrl_status;
+    uint8_t attempts;
+    uint8_t last_soc_pct;
+    uint64_t cmd_sent_ms;
+    uint64_t next_retry_ms;
+} halo_bq27427_bank_sync_t;
+
+typedef struct {
     /* Hardware safety primary invariant (D04): ALWAYS true. */
     bool hw_protection_primary;
     halo_pack_profile_t pack_profile;
@@ -70,19 +87,22 @@ typedef struct {
     uint32_t hw_shed_irq_count;
     uint32_t u2_int_irq_count;
 
-    /* IC01-R1-F M01 Charge-Blind BQ27427 Provenance & Relaxed OCV Re-Sync (FW02-R1E-GAP-01) */
+    /* IC01-R1-F / R1-H M01 Charge-Blind BQ27427 Provenance & Non-Blocking Async OCV Re-Sync */
     halo_soc_provenance_t soc_provenance;
     bool prev_usbc_power_present;
     bool ocv_resync_pending;
     bool ocv_resync_in_progress;
+    bool ocv_resync_fault_latched;
     bool dual_fg_desync;
     bool abnormal_cell_voltage;
+    uint32_t charge_blind_session_id;
     uint64_t vbus_unplug_ms;
     uint16_t relax_anchor_mv;
     uint8_t right_bank_soc_pct;
     uint8_t left_bank_soc_pct;
     bool right_bank_synced;
     bool left_bank_synced;
+    halo_bq27427_bank_sync_t bank_sync[2]; /* [0]=Right U6 I2C0, [1]=Left U21 I2C1 */
     uint32_t ocv_resync_count;
     uint32_t ocv_resync_error_count;
 
@@ -110,6 +130,7 @@ const char *halo_bat_priority_name(halo_discharge_priority_t p);
 const char *halo_bat_tier_name(halo_cell_tier_t tier);
 const char *halo_bat_shed_state_name(halo_shed_state_t st);
 const char *halo_bat_soc_provenance_name(halo_soc_provenance_t prov);
+const char *halo_bat_ocv_sync_state_name(halo_ocv_sync_state_t st);
 const char *halo_bat_slot_name(halo_cell_slot_t slot);
 const char *halo_bat_meas_state_name(halo_meas_state_t st);
 const char *halo_bat_charger_state_name(halo_charger_state_t st);

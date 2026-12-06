@@ -165,7 +165,7 @@ static int test_r1f_t03_hw_irq_wifi_abort_and_safe_recovery(void) {
     return 0;
 }
 
-/* R1F-T04: M01 (FW02-R1E-GAP-01) CLOSED — Charge blindness, provenance, TI SLUUCF6 >=60s/<=5mA OCV re-sync */
+/* R1F-T04: M01 (FW02-R1E-GAP-01 / CE-FW-01..03) — Charge blindness, provenance, TI SLUUCD5B async OCV re-sync */
 static int test_r1f_t04_m01_charge_blind_provenance_and_ti_ocv_resync(void) {
     halo_board_config_t cfg;
     halo_mock_hw_t hw;
@@ -215,16 +215,21 @@ static int test_r1f_t04_m01_charge_blind_provenance_and_ti_ocv_resync(void) {
     R1F_EXPECT(app.bat.ocv_resync_pending == true && app.bat.soc_provenance == HALO_SOC_PROV_STALE);
 
     /* 6) Relax at <= 5 mA/bank (-2 mA/cell = -4 mA/bank) for >= 60 s with stable voltage (|dV| <= 4 mV):
-     *    Issues SOFT_RESET (0x0042) to BOTH Right (I2C0) & Left (I2C1), confirms OCVTAKEN=1 -> MEASURED! */
+     *    Issues SOFT_RESET (0x0042) ONCE to BOTH Right (I2C0) & Left (I2C1), waits async 1000 ms settle -> MEASURED! */
     set_all_cells_relaxed(&hw, 4148u, -2, 96u, 95u);
     halo_mock_hw_advance_ms(&hw, 61000u);
+    halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.ocv_resync_pending == true && app.bat.ocv_resync_in_progress == true);
+    R1F_EXPECT(hw.bq27427_soft_reset_count[0] == 1u && hw.bq27427_soft_reset_count[1] == 1u);
+    R1F_EXPECT(app.bat.soc_provenance == HALO_SOC_PROV_STALE);
+    halo_mock_hw_advance_ms(&hw, 1100u);
     halo_fw_app_step(&app);
     R1F_EXPECT(app.bat.ocv_resync_pending == false);
     R1F_EXPECT(app.bat.ocv_resync_count == 1u);
     R1F_EXPECT(hw.bq27427_soft_reset_count[0] == 1u && hw.bq27427_soft_reset_count[1] == 1u);
     R1F_EXPECT(app.bat.soc_provenance == HALO_SOC_PROV_MEASURED);
     R1F_EXPECT(strcmp(halo_bat_soc_source_name(&app.bat), "measured") == 0);
-    R1F_EXPECT(app.bat.aggregate_soc_pct >= 95u && app.bat.aggregate_soc_pct <= 96u);
+    R1F_EXPECT(app.bat.aggregate_soc_pct >= 95u && app.bat.aggregate_soc_pct <= 97u);
     return 0;
 }
 
@@ -271,20 +276,22 @@ static int test_r1f_t05_m01_i2c_fail_abnormal_volt_dual_desync_and_recovery(void
     R1F_EXPECT(app.bat.ocv_resync_error_count >= 1u);
     R1F_EXPECT(app.bat.soc_provenance == HALO_SOC_PROV_STALE);
 
-    /* 4) Both I2C buses fail -> INVALID / "unknown" */
+    /* 4) Both I2C buses fail -> stays STALE with ADC1 OCV fallback (NEVER MEASURED!) & increments error count */
     hw.bq27427_fail_bus[0] = true;
+    uint32_t err_before = app.bat.ocv_resync_error_count;
     halo_mock_hw_advance_ms(&hw, 100u); halo_fw_app_step(&app);
-    R1F_EXPECT(app.bat.soc_provenance == HALO_SOC_PROV_INVALID);
-    R1F_EXPECT(strcmp(halo_bat_soc_source_name(&app.bat), "unknown") == 0);
+    R1F_EXPECT(app.bat.ocv_resync_error_count > err_before);
+    R1F_EXPECT(app.bat.soc_provenance == HALO_SOC_PROV_STALE);
+    R1F_EXPECT(strcmp(halo_bat_soc_source_name(&app.bat), "measured") != 0);
 
-    /* 5) Recover both I2C buses with natural OCVTAKEN=1 -> clean recovery WITHOUT unnecessary SOFT_RESET! */
+    /* 5) Recover both I2C buses -> after bounded backoff (5 s) + async settle (1 s), BOTH banks complete fresh OCV! */
     hw.bq27427_fail_bus[0] = false;
     hw.bq27427_fail_bus[1] = false;
-    uint32_t sr_before = hw.bq27427_soft_reset_count[0] + hw.bq27427_soft_reset_count[1];
-    halo_mock_hw_advance_ms(&hw, 100u); halo_fw_app_step(&app);
+    halo_mock_hw_advance_ms(&hw, 5200u); halo_fw_app_step(&app); /* exit backoff */
+    halo_mock_hw_advance_ms(&hw, 100u);  halo_fw_app_step(&app); /* issue fresh SOFT_RESET */
+    halo_mock_hw_advance_ms(&hw, 1100u); halo_fw_app_step(&app); /* async settle completes */
     R1F_EXPECT(app.bat.ocv_resync_pending == false);
     R1F_EXPECT(app.bat.soc_provenance == HALO_SOC_PROV_MEASURED);
-    R1F_EXPECT((hw.bq27427_soft_reset_count[0] + hw.bq27427_soft_reset_count[1]) == sr_before);
     return 0;
 }
 
