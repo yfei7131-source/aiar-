@@ -624,7 +624,8 @@ def add_ipc_part_list(
             spot = find_free_spot(board, fp, pref_lays, x_bounds, y_bounds, pref_xy, keepouts, tracks_by_layer, vias, margin_fp=0.02, check_copper=False, strict_courtyard_rail=False)
         if spot is None:
             bh_f = 7.80 if x_bounds[1] > 35.0 else 7.40
-            spot = find_free_spot(board, fp, pref_lays, x_bounds, (0.30, bh_f - 0.30), pref_xy, keepouts, tracks_by_layer, vias, margin_fp=0.01, check_copper=False, strict_courtyard_rail=False)
+            y_pad = 0.36 if fp_name in ("SOT563_NST3946DXV6_IPC", "PASSIVE_0402_1005M_IPC") else 0.30
+            spot = find_free_spot(board, fp, pref_lays, x_bounds, (y_pad, bh_f - y_pad), pref_xy, keepouts, tracks_by_layer, vias, margin_fp=0.01, check_copper=False, strict_courtyard_rail=False)
         if spot is None:
             board.Delete(fp)
             raise RuntimeError(f"No free IPC footprint space on {board_name} for {ref} ({fp_name}) within {x_bounds} x {y_bounds}")
@@ -1367,8 +1368,8 @@ def main() -> int:
         ("ECO-R1C-03", "TP_EN_RST", "TP_EN_RST", "TESTPAD_SMD_0P60MM", ["B.Cu", "F.Cu"], (7.2, 6.8), {"1": "EN_RST"}),
         ("ECO-R1C-03", "TP_U0TX", "TP_U0TX", "TESTPAD_SMD_0P60MM", ["B.Cu", "F.Cu"], (8.2, 6.8), {"1": "U0TXD"}),
         ("ECO-R1C-03", "TP_U0RX", "TP_U0RX", "TESTPAD_SMD_0P60MM", ["B.Cu", "F.Cu"], (9.2, 6.8), {"1": "U0RXD"}),
-        # HW-PIN-05 FIX: U6 BQ27427 mandatory peripherals (C_FG_VDD_R upgraded to 4.7uF 6.3V X5R >= 2.2uF effective per TI SLUSEB5B; C_FG_BAT_R on VSYS_SRC_R!)
-        ("HW-PIN-05", "C_FG_VDD_R", "4.7uF_6V3_X5R", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (22.5, 1.0), {"1": "FG_VDD_R", "2": "GND"}),
+        # HW-PIN-05 + R1D-SCM-01 FIX: U6 BQ27427 mandatory peripherals (C_FG_VDD_R upgraded to 0402 4.7uF 10V X5R GRM155R61A475MEAAD -> 3.2-3.7uF eff @ 1.8V >= 2.2uF TI SLUSEB5B!)
+        ("R1D-SCM-01", "C_FG_VDD_R", "4.7uF_10V_X5R_0402", "PASSIVE_0402_1005M_IPC", ["B.Cu", "F.Cu"], (22.5, 1.2), {"1": "FG_VDD_R", "2": "GND"}),
         ("HW-PIN-05", "C_FG_BAT_R", "1uF", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (23.3, 1.0), {"1": "VSYS_SRC_R", "2": "GND"}),
         ("ECO-R1C-04", "R_FG_BIN_R", "10k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (20.8, 1.0), {"1": "FG_BIN_R", "2": "GND"}),
         ("ECO-R1C-04", "R_FG_GPOUT_R", "10k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (20.0, 6.8), {"1": "3V3", "2": "FG_GPOUT_R"}),
@@ -1393,27 +1394,35 @@ def main() -> int:
         ("ECO-R1C-05", "R_BP_RR", "330R", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (26.0, 4.6), {"1": "VBAT_SW_RR", "2": "BQ_BAT_RR"}),
         ("ECO-R1C-05", "C_BP_RR", "100nF", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (26.8, 4.6), {"1": "BQ_BAT_RR", "2": "BAT_RR_N"}),
         ("ECO-R1C-05", "R_VM_RR", "2.2k", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (27.6, 4.6), {"1": "BQ_VM_RR", "2": "GND"}),
-        # ECO-R1C-06: U11 MAX98357A Right-channel SD_MODE resistor
-        ("ECO-R1C-06", "R_SDMODE_R", "270k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (32.0, 1.0), {"1": "VSYS", "2": "SDMODE_R"}),
-        # FW02-R1C-D03 (ECO-FW02-RT-02/03): Autonomous <50us Hardware Fast-Detection & Load-Shed Engine (ZERO new active MPNs!)
-        ("FW02-R1C-D03", "Q_SHED_R", "NST3946DXV6T1G", "SOT563_NST3946DXV6_IPC", ["B.Cu", "F.Cu"], (33.0, 4.2),
+        # R1D-HW-SHED-01 FIX: U11 MAX98357A Right-channel SD_MODE pulled to regulated 3V3 via 220k (0.94..1.03V Right-ch, 0.00V fail-safe mute on 3V3 loss!)
+        ("R1D-HW-SHED-01", "R_SDMODE_R", "220k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (32.0, 1.0), {"1": "3V3", "2": "SDMODE_R"}),
+        # R1D-HW-SHED-01 FIX: Symmetrical Global <5us Hardware Load-Shed Engine (U19 retuned 102k/69.8k 0.1% + 22M -> Vfall~3.067V>3.05V, Vrise~3.082V<=3.10V; DET_L_REM + DET_R_REM OR-ed into global HW_SHED_N via Q_SHED_DET!)
+        ("R1D-HW-SHED-01", "Q_SHED_R", "NST3946DXV6T1G", "SOT563_NST3946DXV6_IPC", ["B.Cu", "F.Cu"], (33.0, 4.2),
          {"1": "3V3", "2": "N_SHED_PB", "3": "SDMODE_R", "4": "GND", "5": "N_SHED_NB", "6": "N_SHED_DRV"}),
-        ("FW02-R1C-D03", "D_SHED_DET", "RB521CM-30T2R", "SOD923_VMN2M_ROHM_IPC", ["B.Cu", "F.Cu"], (31.8, 6.6),
-         {"1": "N_SHED_DRV", "2": "DET_L_REM"}),
-        ("FW02-R1C-D03", "D_SHED_OPT", "RB521CM-30T2R", "SOD923_VMN2M_ROHM_IPC", ["B.Cu", "F.Cu"], (31.8, 1.0),
+        ("R1D-HW-SHED-01", "Q_SHED_DET", "NST3946DXV6T1G", "SOT563_NST3946DXV6_IPC", ["B.Cu", "F.Cu"], (3.2, 5.8),
+         {"1": "GND", "2": "GND", "3": "HW_SHED_N", "4": "GND", "5": "N_DET_OR_B", "6": "GND"}),
+        ("R1D-HW-SHED-01", "D_SHED_DETL", "RB521CM-30T2R", "SOD923_VMN2M_ROHM_IPC", ["B.Cu", "F.Cu"], (31.8, 6.6),
+         {"1": "N_DET_OR", "2": "DET_L_REM"}),
+        ("R1D-HW-SHED-01", "D_SHED_DETR", "RB521CM-30T2R", "SOD923_VMN2M_ROHM_IPC", ["B.Cu", "F.Cu"], (30.5, 6.6),
+         {"1": "N_DET_OR", "2": "DET_R_REM"}),
+        ("R1D-HW-SHED-01", "D_SHED_OPT", "RB521CM-30T2R", "SOD923_VMN2M_ROHM_IPC", ["B.Cu", "F.Cu"], (31.8, 1.0),
          {"1": "HW_SHED_N", "2": "VSYS_OPT_EN"}),
-        ("FW02-R1C-D03", "R_SHED_V1", "220k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (34.5, 6.6), {"1": "VSYS", "2": "VSYS_SNS"}),
-        ("FW02-R1C-D03", "R_SHED_V2", "150k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (35.3, 6.6), {"1": "VSYS_SNS", "2": "GND"}),
-        ("FW02-R1C-D03", "R_SHED_HYS", "4.7M_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (36.1, 6.6), {"1": "VSYS_SNS", "2": "HW_SHED_N"}),
-        ("FW02-R1C-D03", "R_SHED_PU", "100k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (36.9, 6.6), {"1": "3V3", "2": "HW_SHED_N"}),
-        ("FW02-R1C-D03", "R_SHED_PB", "47k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (32.5, 6.6), {"1": "HW_SHED_N", "2": "N_SHED_PB"}),
-        ("FW02-R1C-D03", "R_SHED_NB", "10k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (33.5, 6.8), {"1": "N_SHED_DRV", "2": "N_SHED_NB"}),
-        ("FW02-R1C-D03", "R_SHED_NPD", "100k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (34.2, 6.8), {"1": "N_SHED_NB", "2": "GND"}),
-        ("FW02-R1C-D03", "R_OPT_SER", "10k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (17.0, 1.0), {"1": "VSYS_OPT_EN_MCU", "2": "VSYS_OPT_EN"}),
+        ("R1D-HW-SHED-01", "R_DETL_PU", "10k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (14.8, 6.8), {"1": "3V3", "2": "DET_L_REM"}),
+        ("R1D-HW-SHED-01", "R_DETR_PU", "10k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (15.6, 6.8), {"1": "3V3", "2": "DET_R_REM"}),
+        ("R1D-HW-SHED-01", "R_DET_OR_B", "47k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (3.0, 6.8), {"1": "N_DET_OR", "2": "N_DET_OR_B"}),
+        ("R1D-HW-SHED-01", "R_DET_OR_PD", "220k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (3.8, 6.8), {"1": "N_DET_OR_B", "2": "GND"}),
+        ("R1D-HW-SHED-01", "R_SHED_V1", "102k_0p1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (34.5, 6.6), {"1": "VSYS", "2": "VSYS_SNS"}),
+        ("R1D-HW-SHED-01", "R_SHED_V2", "69.8k_0p1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (35.3, 6.6), {"1": "VSYS_SNS", "2": "GND"}),
+        ("R1D-HW-SHED-01", "R_SHED_HYS", "22M_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (36.1, 6.6), {"1": "VSYS_SNS", "2": "HW_SHED_N"}),
+        ("R1D-HW-SHED-01", "R_SHED_PU", "10k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (36.9, 6.6), {"1": "3V3", "2": "HW_SHED_N"}),
+        ("R1D-HW-SHED-01", "R_SHED_PB", "47k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (32.5, 6.6), {"1": "HW_SHED_N", "2": "N_SHED_PB"}),
+        ("R1D-HW-SHED-01", "R_SHED_NB", "10k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (33.5, 6.8), {"1": "N_SHED_DRV", "2": "N_SHED_NB"}),
+        ("R1D-HW-SHED-01", "R_SHED_NPD", "100k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (34.2, 6.8), {"1": "N_SHED_NB", "2": "GND"}),
+        ("R1D-HW-SHED-01", "R_OPT_SER", "10k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (17.0, 1.0), {"1": "VSYS_OPT_EN_MCU", "2": "VSYS_OPT_EN"}),
     ])
-    pcb1_big_new = [s for s in pcb1_new_parts if s[3] == "SOT563_NST3946DXV6_IPC"]
-    pcb1_rest_new = [s for s in pcb1_new_parts if s[3] != "SOT563_NST3946DXV6_IPC"]
-    add_ipc_part_list(b1, "PCB1", pcb1_big_new, (5.40, 41.60), (0.38, 7.42), pcb1_keepouts, eco_log)
+    pcb1_big_new = [s for s in pcb1_new_parts if s[3] in ("SOT563_NST3946DXV6_IPC", "PASSIVE_0402_1005M_IPC")]
+    pcb1_rest_new = [s for s in pcb1_new_parts if s[3] not in ("SOT563_NST3946DXV6_IPC", "PASSIVE_0402_1005M_IPC")]
+    add_ipc_part_list(b1, "PCB1", pcb1_big_new, (0.40, 41.60), (0.38, 7.42), pcb1_keepouts, eco_log)
 
     # Place displaced legacy small parts AFTER SOT-563s, BEFORE new 0201s
     for _, dref, orig_xy in disp_small:
@@ -1433,7 +1442,7 @@ def main() -> int:
     print("PCB1 placement complete!", flush=True)
 
     pcbnew.SaveBoard(str(p1_path), b1)
-    generate_synced_schematic(b1, "PCB1", "ZYD HALO PCB1 Right Main Board (IC01-R1-D Converged Pre-SNAP-1 Candidate)", OUT_KPRJ / "PCB1_Right_Main_r6r3_eco_staging.kicad_sch", shared_lib_syms)
+    generate_synced_schematic(b1, "PCB1", "ZYD HALO PCB1 Right Main Board (IC01-R1-E Converged Pre-SNAP-1 Candidate)", OUT_KPRJ / "PCB1_Right_Main_r6r3_eco_staging.kicad_sch", shared_lib_syms)
 
     # =========================================================================
     # PCB2 ECOs (IC01-R1-C Converged — Real Datasheet Pinouts + IPC Footprints + RWK-04 + Polarity Fix + 0 ERC Warns!)
@@ -1617,8 +1626,8 @@ def main() -> int:
         ("ECO-R1-05", "C_ADCLR", "100nF", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (11.5, 6.1), {"1": "ADC_VBAT_LR", "2": "GND"}),
         ("ECO-R1-05", "TH_SKIN_L", "NCP15XH103F03RC", "PASSIVE_0402_1005M_IPC", ["B.Cu", "F.Cu"], (13.8, 3.7), {"1": "ADC_SKIN_L", "2": "GND"}),
         ("ECO-R1-05", "R_SKIN_L", "10k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (13.8, 4.8), {"1": "3V3", "2": "ADC_SKIN_L"}),
-        # HW-PIN-05 FIX: U21 BQ27427 mandatory peripherals (C_FG_VDD_L upgraded to 4.7uF 6.3V X5R >= 2.2uF effective; C_FG_BAT_L on VSYS_SRC_L!)
-        ("HW-PIN-05", "C_FG_VDD_L", "4.7uF_6V3_X5R", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (6.0, 6.3), {"1": "FG_VDD_L", "2": "GND"}),
+        # HW-PIN-05 + R1D-SCM-01 FIX: U21 BQ27427 mandatory peripherals (C_FG_VDD_L upgraded to 0402 4.7uF 10V X5R GRM155R61A475MEAAD -> 3.2-3.7uF eff @ 1.8V >= 2.2uF TI SLUSEB5B!)
+        ("R1D-SCM-01", "C_FG_VDD_L", "4.7uF_10V_X5R_0402", "PASSIVE_0402_1005M_IPC", ["B.Cu", "F.Cu"], (6.0, 6.2), {"1": "FG_VDD_L", "2": "GND"}),
         ("HW-PIN-05", "C_FG_BAT_L", "1uF", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (7.0, 6.3), {"1": "VSYS_SRC_L", "2": "GND"}),
         ("ECO-R1C-04", "R_FG_BIN_L", "10k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (7.2, 5.4), {"1": "FG_BIN_L", "2": "GND"}),
         ("ECO-R1C-04", "R_FG_GPOUT_L", "10k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (7.2, 6.2), {"1": "3V3", "2": "FG_GPOUT_L"}),
@@ -1634,17 +1643,18 @@ def main() -> int:
         ("ECO-R1C-05", "R_BP_LR", "330R", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (12.1, 4.3), {"1": "VBAT_SW_LR", "2": "BQ_BAT_LR"}),
         ("ECO-R1C-05", "C_BP_LR", "100nF", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (12.1, 5.0), {"1": "BQ_BAT_LR", "2": "BAT_LR_N"}),
         ("ECO-R1C-05", "R_VM_LR", "2.2k", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (13.0, 5.0), {"1": "BQ_VM_LR", "2": "GND"}),
-        # ECO-R1C-06: U20 MAX98357A Left-channel SD_MODE resistor
-        ("ECO-R1C-06", "R_SDMODE_L", "100k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (2.5, 6.2), {"1": "VSYS", "2": "SDMODE_L"}),
-        # FW02-R1C-D03: PCB2 Autonomous <10us Audio Fast-Mute Slave (driven by HW_SHED_N over J_FPC_L1.18 -> clamps SDMODE_L <0.05V!)
-        ("FW02-R1C-D03", "Q_SHED_L", "NST3946DXV6T1G", "SOT563_NST3946DXV6_IPC", ["B.Cu", "F.Cu"], (10.8, 5.8),
+        # R1D-HW-SHED-01 FIX: U20 MAX98357A Left-channel SD_MODE pulled to regulated 3V3 via 47k (2.04..2.24V Left-ch, 0.00V fail-safe mute on Brow-FPC/3V3 loss!)
+        ("R1D-HW-SHED-01", "R_SDMODE_L", "47k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (2.5, 6.2), {"1": "3V3", "2": "SDMODE_L"}),
+        # R1D-HW-SHED-01 FIX: PCB2 Autonomous Fail-Safe Audio Fast-Mute Slave (local 150k R_SHED_PDL -> HW_SHED_N open-FPC defaults to MUTE!)
+        ("R1D-HW-SHED-01", "Q_SHED_L", "NST3946DXV6T1G", "SOT563_NST3946DXV6_IPC", ["B.Cu", "F.Cu"], (10.8, 5.8),
          {"1": "3V3", "2": "N_SHED_PBL", "3": "SDMODE_L", "4": "GND", "5": "N_SHED_NBL", "6": "N_SHED_DRVL"}),
-        ("FW02-R1C-D03", "R_SHED_PBL", "47k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (10.2, 6.5), {"1": "HW_SHED_N", "2": "N_SHED_PBL"}),
-        ("FW02-R1C-D03", "R_SHED_NBL", "10k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (11.2, 6.5), {"1": "N_SHED_DRVL", "2": "N_SHED_NBL"}),
-        ("FW02-R1C-D03", "R_SHED_NPDL", "100k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (12.0, 6.5), {"1": "N_SHED_NBL", "2": "GND"}),
+        ("R1D-HW-SHED-01", "R_SHED_PDL", "150k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (9.6, 6.5), {"1": "HW_SHED_N", "2": "GND"}),
+        ("R1D-HW-SHED-01", "R_SHED_PBL", "47k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (10.2, 6.5), {"1": "HW_SHED_N", "2": "N_SHED_PBL"}),
+        ("R1D-HW-SHED-01", "R_SHED_NBL", "10k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (11.2, 6.5), {"1": "N_SHED_DRVL", "2": "N_SHED_NBL"}),
+        ("R1D-HW-SHED-01", "R_SHED_NPDL", "100k_1pct", "PASSIVE_0201_0603M_IPC", ["B.Cu", "F.Cu"], (12.0, 6.5), {"1": "N_SHED_NBL", "2": "GND"}),
     ])
-    pcb2_big_new = [s for s in pcb2_new_parts if s[3] == "SOT563_NST3946DXV6_IPC"]
-    pcb2_rest_new = [s for s in pcb2_new_parts if s[3] != "SOT563_NST3946DXV6_IPC"]
+    pcb2_big_new = [s for s in pcb2_new_parts if s[3] in ("SOT563_NST3946DXV6_IPC", "PASSIVE_0402_1005M_IPC")]
+    pcb2_rest_new = [s for s in pcb2_new_parts if s[3] not in ("SOT563_NST3946DXV6_IPC", "PASSIVE_0402_1005M_IPC")]
 
     # Place displaced legacy big parts FIRST, then new SOT-563s (Q_OFF_LB/LR + Q_SHED_L), then displaced small 0201s, then new 0201s!
     for _, dref, dlay, orig_xy in disp_b2_big:
@@ -1680,7 +1690,7 @@ def main() -> int:
     add_ipc_part_list(b2, "PCB2", pcb2_rest_new, (0.42, 29.58), (0.38, 7.02), pcb2_keepouts, eco_log)
     print("PCB2 placement complete!", flush=True)
     pcbnew.SaveBoard(str(p2_path), b2)
-    generate_synced_schematic(b2, "PCB2", "ZYD HALO PCB2 Left Sub Board (IC01-R1-D Converged Pre-SNAP-1 Candidate)", OUT_KPRJ / "PCB2_Left_Sub_30mm_r6r3_eco_staging.kicad_sch", shared_lib_syms)
+    generate_synced_schematic(b2, "PCB2", "ZYD HALO PCB2 Left Sub Board (IC01-R1-E Converged Pre-SNAP-1 Candidate)", OUT_KPRJ / "PCB2_Left_Sub_30mm_r6r3_eco_staging.kicad_sch", shared_lib_syms)
 
     # =========================================================================
     # PCB3 ECOs (IC01-R1-C: 4L 0.80mm ENIG TH candidate, GCT USB4505-03-0-A w/ 4x TH stakes + 9.24mm R=0.40mm U-slot,
@@ -1771,7 +1781,7 @@ def main() -> int:
     add_ipc_part_list(b3, "PCB3", pcb3_new_parts, (0.40, 16.65), (0.35, 7.05), pcb3_keepouts, eco_log)
     print("PCB3 placement complete!", flush=True)
     pcbnew.SaveBoard(str(p3_path), b3)
-    generate_synced_schematic(b3, "PCB3", "ZYD HALO PCB3 Right Tail USB-C Board (IC01-R1-D 4L Candidate)", OUT_KPRJ / "PCB3_Right_Tail_USBC_r6r3_eco_staging.kicad_sch", shared_lib_syms)
+    generate_synced_schematic(b3, "PCB3", "ZYD HALO PCB3 Right Tail USB-C Board (IC01-R1-E 4L Candidate)", OUT_KPRJ / "PCB3_Right_Tail_USBC_r6r3_eco_staging.kicad_sch", shared_lib_syms)
 
     write_shared_symbol_library(shared_lib_syms)
 
@@ -1780,8 +1790,8 @@ def main() -> int:
     # =========================================================================
     kver = subprocess.check_output(["kicad-cli", "--version"]).decode().strip()
     ver_report = {
-        "stage": "IC01_R1_D_CONVERGED_PRE_SNAP1_CANDIDATE",
-        "snap1_status": "BLOCKED / WAIT_INPUT (Awaiting 01/02/04/05 independent R1-D verification + 06 EDA v3.2 QA admission + Owner D08-B/process/whitelist ruling)",
+        "stage": "IC01_R1_E_CONVERGED_PRE_SNAP1_CANDIDATE",
+        "snap1_status": "BLOCKED / WAIT_INPUT (Awaiting 01/02/04/05 independent R1-E verification + 06 EDA v3.2.x QA admission + Owner D08-B/process/whitelist ruling)",
         "governance_status": "NOT FROZEN / NOT FOR FAB",
         "kicad_cli_version": kver,
         "pcbnew_version": pcbnew.Version(),
@@ -1849,6 +1859,7 @@ def main() -> int:
             "netlist_exit_code": p_net.returncode,
         }
         zf_p.unlink(missing_ok=True)
+        zf_p.with_suffix(".kicad_pro").unlink(missing_ok=True)
         print(
             f"[{bn} {b_v.GetCopperLayerCount()}L] FPs={ver_report['boards'][bn]['footprint_count']} "
             f"tracks={ver_report['boards'][bn]['track_count']} vias={ver_report['boards'][bn]['via_count']} "
@@ -1882,7 +1893,7 @@ def main() -> int:
         and b["drc"]["violations_by_type"].get("warning:via_dangling", 0) == 0
         for b in ver_report["boards"].values()
     )
-    print(f"IC01-R1-C Candidate Clean Check (0 DRC err, 0 shorts, 0 dangling, 0 parity, 0 ERC err, 3x .net): {all_clean}")
+    print(f"IC01-R1-E Candidate Clean Check (0 DRC err, 0 shorts, 0 dangling, 0 parity, 0 ERC err, 3x .net): {all_clean}")
     return 0 if all_clean else 1
 
 

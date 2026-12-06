@@ -1,19 +1,20 @@
 {
-  "schema_version": "1.4.0-ic01-r1d",
+  "schema_version": "1.5.0-ic01-r1e",
   "contract_path": "contracts/HARDWARE_INTERFACE.json",
   "owner_window": "00_MASTER",
   "updated_at": "2026-12-06",
   "auto_generated_from_live_kicad_pcb": true,
   "cad_doc_drift_count": 0,
-  "governance_status": "NOT FROZEN / NOT FOR FAB / SNAP-1 BLOCKED (IC01-R1-D-00 Candidate Awaiting Independent 01/02/04/05 Re-Verification + 06_EDA v3.2 QA Admission + Owner Rulings)",
+  "governance_status": "NOT FROZEN / NOT FOR FAB / SNAP-1 BLOCKED (IC01-R1-E-00 Candidate Awaiting Independent Incremental Verification + 06_EDA v3.2.2 QA Admission + Owner Rulings)",
   "baseline_lock_ref": "contracts/BASELINE_LOCK.json",
   "pinned_inputs_consumed": {
-    "central_management_main": "766991b12b18b8e2159a32af91771153b0055c11",
-    "00_MASTER_input_head": "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d",
-    "01_QA": "9a023b40296d11aea2bec5cca1f818e052622cfb",
-    "02_FW": "f6c03fb2c6eddce65eba578de4e1580f0f588762",
-    "04_ME": "03612870b6f33c5854a4080fc176f814b948004c",
-    "05_SCM": "d536d05a20905ecdc97a97b51f43c7cdffcc4c3b"
+    "central_management_main": "5ba2975f2ce7a23ca57baec05c5874e94a4ec3fd",
+    "d09_w01_freeze": "af25bfe334c0956e6bb05fea59387adff6a54eff",
+    "00_MASTER_input_head": "3d4ce32749dae698642bde1d545bfbd4ad7fc2ce",
+    "01_QA": "47e51214bded746686ca99fea149daf475e7f7f5",
+    "02_FW": "be8de138d86fc62aa43400a5e6577eb732a304ea",
+    "04_ME": "b5f29ffe54a774deec3fb2c6440d69839c28be5a",
+    "05_SCM": "12b674347bb82a82680f8132c08660a781c04789"
   },
   "mcu_sku_lock": {
     "part_number": "ESP32-S3FH4R2",
@@ -26,36 +27,54 @@
     ],
     "critical_irq_pins": {
       "U1.39_GPIO34": "U2_INT_N (TCA6408A active-low IRQ, 10k pull-up to 3V3)",
-      "U1.40_GPIO35": "HW_SHED_N (Autonomous <50us HW fast-shed open-drain IRQ; triggers <=3.0-3.5ms FW Wi-Fi TX abort)"
+      "U1.40_GPIO35": "HW_SHED_N (Global <6us open-drain active-low IRQ driven by U19 UVLO OR Q_SHED_DET from DET_L_REM/DET_R_REM; triggers <=3.5ms FW Wi-Fi TX abort)"
     }
   },
-  "hardware_fast_shed_engine_fw02_r1c_d03": {
+  "hardware_fast_shed_engine_r1e_closed": {
+    "defect_remediated": "R1D-HW-SHED-01",
     "new_active_ic_mpns": 0,
-    "comparator": "PCB1:U19 MCP6566T-E/LT (VSYS divider 220k/150k + 4.7M hysteresis vs VREF_1V25 -> V_trip=3.083V)",
-    "audio_mute_drivers": [
-      "PCB1:Q_SHED_R (NST3946DXV6T1G -> clamps SDMODE_R to 0.0063V)",
-      "PCB2:Q_SHED_L (NST3946DXV6T1G via J_FPC_R1.20<->J_FPC_L1.18 HW_SHED_N -> clamps SDMODE_L)"
+    "comparator": "PCB1:U19 MCP6566T-E/LT (R_SHED_V1=102k 0.1%, R_SHED_V2=69.8k 0.1%, R_SHED_HYS=22M, R_SHED_PU=10k->3V3, VREF=1.250V -> nom V_fall=3.0717V, V_rise=3.0834V, hyst=11.70mV)",
+    "symmetrical_detach_wired_or": "R_DETL_PU(10k->3V3) + R_DETR_PU(10k->3V3) -> D_SHED_DETL/D_SHED_DETR -> N_DET_OR -> R_DET_OR_B(47k)/R_DET_OR_PD(220k) -> Q_SHED_DET (NST3946DXV6T1G NPN pulling global HW_SHED_N LOW in <6us on EITHER L or R temple removal)",
+    "failsafe_audio_and_optics_drivers": [
+      "PCB1:Q_SHED_R (NST3946DXV6T1G -> clamps SDMODE_R biased from 3V3 via R_SDMODE_R=220k to 0.0064V)",
+      "PCB2:Q_SHED_L (NST3946DXV6T1G via J_FPC_R1.20<->J_FPC_L1.18 HW_SHED_N + local fail-safe R_SHED_PDL=150k->GND -> clamps SDMODE_L biased from 3V3 via R_SDMODE_L=47k to 0.0076V)",
+      "PCB1:D_SHED_OPT (RB521CM-30T2R clamping VSYS_OPT_EN via R_OPT_SER=10k to 0.225-0.249V)"
     ],
-    "instant_detach_and_opt_shed": [
-      "PCB1:D_SHED_DET (RB521CM-30T2R from DET_L_REM)",
-      "PCB1:D_SHED_OPT (RB521CM-30T2R clamping VSYS_OPT_EN via R_OPT_SER=10k)"
-    ],
-    "ngspice42_verified_latency_envelope_model_only": {
-      "p142_4c_candidate": "<=400mW (450mW=2.900V FAIL counterexample preserved)",
-      "p142_3c_n1_candidate": "<=320mW (3.107V PASS @ 5ms)",
-      "p142_2c_candidate": "<=220mW (3.066V PASS @ 3ms FW ISR abort; 2.974V dip / 3.124V rec @ 5ms; 2.350V FAIL @ 12ms; 0.108V FAIL SW-only)",
-      "p142_1c_steady_shutdown": "<=100mW steady flush/sleep (3.142V PASS; live detach from 400mW=1.179V FAIL counterexample)",
-      "approval_status": "UNAPPROVED_MODEL_CANDIDATES_PENDING_OWNER_D08B_AND_PHYSICAL_CELL_SOA"
+    "ngspice42_distributed_model_envelope_unapproved": {
+      "p142_4c_candidate": "<=400mW (E03 +30%ESR: 3.1198V PASS, zero false U19 trip; 450mW=2.900V FAIL counterexample preserved)",
+      "p142_3c_n1_candidate": "<=320mW (E03: 3.1060V untripped / 3.1118V DET_L shed PASS)",
+      "p142_2c_candidate": "<=220mW (E03 L&R symmetric: 3.0ms=3.0794V, 3.5ms=3.0659V, 3.5ms+30%ESR=3.0528V PASS; 5ms=2.974V / 12ms=2.350V / SW-only=0.108V FAIL counterexamples preserved)",
+      "p142_1c_steady_shutdown": "<=100mW (R1D-PWR-1C-01 unified: E03 100mW=3.1256V nom / 3.1160V +30%ESR PASS; 120mW=2.6709V nom / 2.6595V +30%ESR FAIL preserved; live 400mW->1c=1.179V FAIL preserved)",
+      "approval_status": "UNAPPROVED_MODEL_CANDIDATES_PENDING_OWNER_D08B_AND_PHYSICAL_EVT_T02_CELL_SOA",
+      "pwl_is_real_fw_evidence": false
     }
   },
-  "dual_bq27427_series_sense_hw_pin_05": {
+  "dual_bq27427_series_sense_and_charge_blind_interface": {
     "PCB1_U6_C3_BAT": "VSYS_SRC_R",
     "PCB1_U6_C2_SRX": "VSYS",
     "PCB1_U6_series_verified": true,
+    "PCB1_C_FG_VDD_R": {
+      "value": "4.7uF_10V_X5R_0402",
+      "footprint": "HALO_R6R3_REAL:PASSIVE_0402_1005M_IPC",
+      "pins": {
+        "1": "FG_VDD_R",
+        "2": "GND"
+      }
+    },
     "PCB2_U21_C3_BAT": "VSYS_SRC_L",
     "PCB2_U21_C2_SRX": "VSYS",
-    "PCB2_U21_series_verified": true
+    "PCB2_U21_series_verified": true,
+    "PCB2_C_FG_VDD_L": {
+      "value": "4.7uF_10V_X5R_0402",
+      "footprint": "HALO_R6R3_REAL:PASSIVE_0402_1005M_IPC",
+      "pins": {
+        "1": "FG_VDD_L",
+        "2": "GND"
+      }
+    },
+    "charge_path_blindness_fw_contract_note": "BQ25170 chargers (U7/U8/U22/U23) inject charge current directly into cell nodes (VBAT_SW_*) UPSTREAM of BQ27427 C3(BAT)->C2(SRX). Therefore U6/U21 accurately integrate DISCHARGE coulomb count through their internal 7 mOhm shunt, but are blind to USB-C charging current. 02_FW MUST use 4-channel ADC1 per-cell voltage + VBUS_5V presence + post-charge relaxed OCV re-sync to update SOC after charging."
   },
+  "tusb320l_official_pinout_ti_sllseq8d_p3": "1=CC1, 2=CC2, 3=PORT(GND), 4=VBUS_DET(909k), 5=ADDR(NC=GPIO), 6=INT_N/OUT3, 7=SDA/OUT1, 8=SCL/OUT2, 9=ID, 10=GND, 11=EN_N(GND), 12=VDD(VSYS)",
   "cross_board_connectors_live": {
     "J_FPC_R1": {
       "1": "VSYS",
@@ -217,13 +236,27 @@
           "2": "GND"
         }
       },
+      "C_FG_VDD_R": {
+        "value": "4.7uF_10V_X5R_0402",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0402_1005M_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          34.605,
+          4.705
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "FG_VDD_R",
+          "2": "GND"
+        }
+      },
       "D_BEN_RB": {
         "value": "RB521CM-30T2R",
         "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
         "layer": "B.Cu",
         "xy_mm": [
-          4.19,
-          5.21
+          1.99,
+          4.73
         ],
         "rot_deg": 0.0,
         "pins": {
@@ -236,8 +269,8 @@
         "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
         "layer": "B.Cu",
         "xy_mm": [
-          2.21,
-          6.625
+          33.61,
+          4.225
         ],
         "rot_deg": 90.0,
         "pins": {
@@ -278,8 +311,8 @@
         "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
         "layer": "B.Cu",
         "xy_mm": [
-          4.59,
-          7.01
+          4.19,
+          4.97
         ],
         "rot_deg": 0.0,
         "pins": {
@@ -292,7 +325,7 @@
         "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
         "layer": "B.Cu",
         "xy_mm": [
-          3.21,
+          1.41,
           6.625
         ],
         "rot_deg": 90.0,
@@ -301,18 +334,32 @@
           "2": "N_DPD_RR"
         }
       },
-      "D_SHED_DET": {
+      "D_SHED_DETL": {
         "value": "RB521CM-30T2R",
         "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
         "layer": "B.Cu",
         "xy_mm": [
-          1.21,
+          32.81,
           6.625
         ],
         "rot_deg": 90.0,
         "pins": {
-          "1": "N_SHED_DRV",
+          "1": "N_DET_OR",
           "2": "DET_L_REM"
+        }
+      },
+      "D_SHED_DETR": {
+        "value": "RB521CM-30T2R",
+        "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          28.79,
+          6.05
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "N_DET_OR",
+          "2": "DET_R_REM"
         }
       },
       "D_SHED_OPT": {
@@ -320,10 +367,10 @@
         "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
         "layer": "B.Cu",
         "xy_mm": [
-          1.21,
-          5.065
+          28.79,
+          1.61
         ],
-        "rot_deg": 90.0,
+        "rot_deg": 0.0,
         "pins": {
           "1": "HW_SHED_N",
           "2": "VSYS_OPT_EN"
@@ -364,8 +411,8 @@
         "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
         "layer": "B.Cu",
         "xy_mm": [
-          2.21,
-          5.065
+          5.01,
+          6.625
         ],
         "rot_deg": 90.0,
         "pins": {
@@ -685,6 +732,24 @@
           "3": "DRAIN_RR"
         }
       },
+      "Q_SHED_DET": {
+        "value": "NST3946DXV6T1G",
+        "footprint": "HALO_R6R3_REAL:SOT563_NST3946DXV6_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          3.01,
+          6.245
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "GND",
+          "2": "GND",
+          "3": "HW_SHED_N",
+          "4": "GND",
+          "5": "N_DET_OR_B",
+          "6": "GND"
+        }
+      },
       "Q_SHED_R": {
         "value": "NST3946DXV6T1G",
         "footprint": "HALO_R6R3_REAL:SOT563_NST3946DXV6_IPC",
@@ -701,6 +766,188 @@
           "4": "GND",
           "5": "N_SHED_NB",
           "6": "N_SHED_DRV"
+        }
+      },
+      "R_DETL_PU": {
+        "value": "10k_1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          17.47,
+          2.41
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "3V3",
+          "2": "DET_L_REM"
+        }
+      },
+      "R_DETR_PU": {
+        "value": "10k_1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          19.57,
+          4.11
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "3V3",
+          "2": "DET_R_REM"
+        }
+      },
+      "R_DET_OR_B": {
+        "value": "47k_1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          4.125,
+          4.54
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "N_DET_OR",
+          "2": "N_DET_OR_B"
+        }
+      },
+      "R_DET_OR_PD": {
+        "value": "220k_1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          6.27,
+          6.31
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "N_DET_OR_B",
+          "2": "GND"
+        }
+      },
+      "R_OPT_SER": {
+        "value": "10k_1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          17.47,
+          0.91
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "VSYS_OPT_EN_MCU",
+          "2": "VSYS_OPT_EN"
+        }
+      },
+      "R_SDMODE_R": {
+        "value": "220k_1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          32.265,
+          7.14
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "3V3",
+          "2": "SDMODE_R"
+        }
+      },
+      "R_SHED_HYS": {
+        "value": "22M_1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          39.825,
+          7.24
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VSYS_SNS",
+          "2": "HW_SHED_N"
+        }
+      },
+      "R_SHED_NB": {
+        "value": "10k_1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          39.685,
+          0.54
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "N_SHED_DRV",
+          "2": "N_SHED_NB"
+        }
+      },
+      "R_SHED_NPD": {
+        "value": "100k_1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          40.805,
+          0.54
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "N_SHED_NB",
+          "2": "GND"
+        }
+      },
+      "R_SHED_PB": {
+        "value": "47k_1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          38.565,
+          0.54
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "HW_SHED_N",
+          "2": "N_SHED_PB"
+        }
+      },
+      "R_SHED_PU": {
+        "value": "10k_1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          40.945,
+          7.24
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "3V3",
+          "2": "HW_SHED_N"
+        }
+      },
+      "R_SHED_V1": {
+        "value": "102k_0p1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          34.085,
+          7.14
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VSYS",
+          "2": "VSYS_SNS"
+        }
+      },
+      "R_SHED_V2": {
+        "value": "69.8k_0p1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          38.705,
+          7.24
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "VSYS_SNS",
+          "2": "GND"
         }
       },
       "TH_SKIN_R": {
@@ -1156,6 +1403,20 @@
       }
     },
     "PCB2": {
+      "C_FG_VDD_L": {
+        "value": "4.7uF_10V_X5R_0402",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0402_1005M_IPC",
+        "layer": "B.Cu",
+        "xy_mm": [
+          6.085,
+          6.285
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "FG_VDD_L",
+          "2": "GND"
+        }
+      },
       "D1": {
         "value": "USBLC6-2SC6",
         "footprint": "HALO_R6R3_REAL:SOT23_6_USBLC6_IPC",
@@ -1179,8 +1440,8 @@
         "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
         "layer": "B.Cu",
         "xy_mm": [
-          7.41,
-          1.13
+          11.21,
+          3.77
         ],
         "rot_deg": 0.0,
         "pins": {
@@ -1193,7 +1454,7 @@
         "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
         "layer": "B.Cu",
         "xy_mm": [
-          4.21,
+          5.81,
           1.13
         ],
         "rot_deg": 0.0,
@@ -1235,7 +1496,7 @@
         "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
         "layer": "B.Cu",
         "xy_mm": [
-          17.01,
+          18.01,
           3.65
         ],
         "rot_deg": 0.0,
@@ -1249,7 +1510,7 @@
         "footprint": "HALO_R6R3_REAL:SOD923_VMN2M_ROHM_IPC",
         "layer": "B.Cu",
         "xy_mm": [
-          5.81,
+          7.41,
           1.13
         ],
         "rot_deg": 0.0,
@@ -1577,6 +1838,76 @@
           "4": "GND",
           "5": "N_SHED_NBL",
           "6": "N_SHED_DRVL"
+        }
+      },
+      "R_SDMODE_L": {
+        "value": "47k_1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          3.305,
+          6.84
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "3V3",
+          "2": "SDMODE_L"
+        }
+      },
+      "R_SHED_NBL": {
+        "value": "10k_1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          27.805,
+          6.84
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "N_SHED_DRVL",
+          "2": "N_SHED_NBL"
+        }
+      },
+      "R_SHED_NPDL": {
+        "value": "100k_1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          28.085,
+          0.54
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "N_SHED_NBL",
+          "2": "GND"
+        }
+      },
+      "R_SHED_PBL": {
+        "value": "47k_1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          21.97,
+          5.51
+        ],
+        "rot_deg": 90.0,
+        "pins": {
+          "1": "HW_SHED_N",
+          "2": "N_SHED_PBL"
+        }
+      },
+      "R_SHED_PDL": {
+        "value": "150k_1pct",
+        "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+        "layer": "F.Cu",
+        "xy_mm": [
+          5.125,
+          6.84
+        ],
+        "rot_deg": 0.0,
+        "pins": {
+          "1": "HW_SHED_N",
+          "2": "GND"
         }
       },
       "TH_SKIN_L": {
