@@ -171,3 +171,7 @@ CR01-R5-R4-LOCAL哈希由本次结果ZIP计算；CR01-R5-R4哈希沿用已校验
 - QA报告19项：11 CLOSED（部分限POSIX/主API等范围）、6 REWORK/OPEN、2 BLOCKED；新增R1D-HW-SHED-01、V321-API-01、V321-FS-01，生产可信根未部署。INC-02 3.0ms 2.9182V、3.5ms 2.8873V均失败；100mW单电芯模型通过、120mW失败；M09 FAIL/T02 OPEN不变，阈值未批准。796未连接保留，锁铜及过孔授权待负责人。
 - FW核心ELF候选，完整ESP-IDF烧录镜像/实板阻塞。ME质量账本独立求和同版39.4447g→37.2230g W0-SLA，净减2.2217g；互斥W1-TR90 36.1054g，净减3.3393g。A1 PACK142 6/7/8g光学的W0含裕39.595/40.675/41.755g；W1 38.388/39.468/40.548g；CAD模型非称重，可靠性未实测。SCM普通通孔自装修正3052.05元（估算），候选ECO后2997.56元未批准，RFQ0/5；不叠加ME与SCM候选减重。
 - 下一步建议00/06定向修复（未下发），仅受影响项；需负责人批准锁铜/工艺及部署授权，随后01独立复验与必要FW/ME/SCM增量签认。详见 research/INT-02/CR01-R5-R6-R3/IC01-R1-D-VERIFY/CENTRAL_REVIEW.md、AGENT_INDEX.json、ARCHIVE_INDEX.json、NEXT_TASK_PLAN.md。原始ZIP仅登记本地哈希，二进制未上传；不合并PR、不投板、不采购、不放行INT-03。
+
+
+## 2026-12-06 IC01-R1-E 阶段性中央验收（最新）
+- 00有效交付1/2，06误上传旧R1-D ZIP；远端新06 v3.2.2已查实，待正确ZIP。00 67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4 / 06 215e90f86ca5869c6278d7cc8cea434b7d8d9e04，14 PR OPEN。中央PARTIAL / WAIT_INPUT；比较器极限容差反例及XTAL_P线段删除解释待QA；EDA部署/准入BLOCKED。812未连接，337封装/95线段/3孔，成本3056.45元，AR40%、A0 75%、2/11、82/100及38门禁不变。SNAP-1 BLOCKED / NOT FROZEN / NOT FOR FAB。详见 research/INT-02/CR01-R5-R6-R3/IC01-R1-E/CENTRAL_REVIEW.md、AGENT_INDEX.json、ARCHIVE_INDEX.json、NEXT_TASK_PLAN.md。原始ZIP未上传main。
