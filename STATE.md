@@ -163,3 +163,11 @@ CR01-R5-R4-LOCAL哈希由本次结果ZIP计算；CR01-R5-R4哈希沿用已校验
 - ZIP CRC2/2、327/327主清单、329/329 SHA256SUMS、关键远端Blob 11/11，pre_snap内部56/56。实际三板330封装/96走线/3孔、796未连接、188警告、原生报告0规则错误/0 ERC。零悬空不等于零未连接；铜线授权、TUSB320文档错误待QA。电源T07波形3ms 3.066V/5ms 2.974V/12ms 2.350V；100/120mW及3.5ms边界未闭环，M09 FAIL/T02 OPEN。EDA v3.2.1交付48/48，GPT独立底层路径及context检查13/13；生产可信根/OS隔离及独立准入仍待。
 - PACK142 A0净39.624g/含裕42.794g，普通TH自装2960.60元条件估算、RFQ0/5。D09-W01光学6–8g、结构/电池减2–3g已冻结为设计任务，未实现减重。AR40%、A0 75%、2/11=18.2%、历史82/100、38门禁6/29/1/1/1维持。未原生复跑KiCad/ngspice/FreeCAD/目标编译，未物理测试。
 - 本轮仅中央管理文本同步，原始ZIP未上传main；下一步01/02/04/05定向独立签认规划，未下发；00/06停止继续写入、03暂停，不启动R2/R4，不放行INT-03。NOT FROZEN / NOT FOR FAB。
+
+
+## 2026-12-06 IC01-R1-D-VERIFY 中央验收（最新）
+- 四窗口4/4交付，中央REWORK；SNAP-1 BLOCKED、FINAL未生成，NOT FROZEN / NOT FOR FAB。七窗口HEAD已核实，14 PR OPEN。AR40%、A0 75%、正式阶段2/11=18.2%、历史评分82/100及38门禁6/29/1/1/1不变。
+- GPT本轮实际CRC4/4、主清单390/390、SHA256SUMS394/394、关键远端Git Blob原字节14/14；本地主机FW19/19、QA交付一致性3/3、SCM28/28；readelf确认Xtensa ELF32，未独立交叉编译或原生复跑KiCad/ngspice/FreeCAD/实体测试。
+- QA报告19项：11 CLOSED（部分限POSIX/主API等范围）、6 REWORK/OPEN、2 BLOCKED；新增R1D-HW-SHED-01、V321-API-01、V321-FS-01，生产可信根未部署。INC-02 3.0ms 2.9182V、3.5ms 2.8873V均失败；100mW单电芯模型通过、120mW失败；M09 FAIL/T02 OPEN不变，阈值未批准。796未连接保留，锁铜及过孔授权待负责人。
+- FW核心ELF候选，完整ESP-IDF烧录镜像/实板阻塞。ME质量账本独立求和同版39.4447g→37.2230g W0-SLA，净减2.2217g；互斥W1-TR90 36.1054g，净减3.3393g。A1 PACK142 6/7/8g光学的W0含裕39.595/40.675/41.755g；W1 38.388/39.468/40.548g；CAD模型非称重，可靠性未实测。SCM普通通孔自装修正3052.05元（估算），候选ECO后2997.56元未批准，RFQ0/5；不叠加ME与SCM候选减重。
+- 下一步建议00/06定向修复（未下发），仅受影响项；需负责人批准锁铜/工艺及部署授权，随后01独立复验与必要FW/ME/SCM增量签认。详见 research/INT-02/CR01-R5-R6-R3/IC01-R1-D-VERIFY/CENTRAL_REVIEW.md、AGENT_INDEX.json、ARCHIVE_INDEX.json、NEXT_TASK_PLAN.md。原始ZIP仅登记本地哈希，二进制未上传；不合并PR、不投板、不采购、不放行INT-03。
