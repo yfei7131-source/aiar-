@@ -206,3 +206,10 @@ DEC-01..04已获用户批准方向/实施/RFQ范围，详见 research/INT-02/CR0
 - 固定输入及授权对象完整UUID/hash见 research/INT-02/CR01-R5-R6-R3/IC01-R1-H/TASK_PLAN_AND_PROMPTS.md（固定管理提交 03a4e3caa259d3bcbe5e8e7e74e8db7bc4b287b2）。00基线32aa4c89694ee1cde41ece02cd264523a6ecfe06；02基线329b4a60ae3851d9345cb4744887153e38ed91ac；06基线9e3c45cac33f0661b2951a46cb6cab52d669a067。01/04/05按依赖等待，03暂停，INFRA BLOCKED；16分支14 PR OPEN。
 - 00先独立原子清理，其他铜层变动仅隔离待审批候选；02六固件反例定向修复、真实目标绑定及固定契约，06账本fail-closed/连续性/独立QA信任根候选整改。三窗口互不等待。PROMPT-QA V1.0文本预审95/100，PQ07/10 UNVERIFIED，PREFLIGHT_REQUIRED；只有实际本地前置条件通过才执行相关授权工作。未实际启动或确认Antigravity执行，不虚构本地准入；本次仅同步管理文件。
 - AR40%、A0 75%、正式2/11=18.2%、历史82/100、38门禁6/29/1/1/1、M09 FAIL/T02 OPEN保持。当前正式铜层仍338封装/95段/3孔/817未连；批准不等同实际清理。SNAP-1 BLOCKED，FINAL未生成，NOT FROZEN / NOT FOR FAB；禁止PR合并、采购、投板、生产部署及正式自动布线。
+
+
+## 2026-12-07 IC01-R1-H 中央联合验收（最新）
+- 3/3 ZIP、390文件、CRC3/3、主清单384/384、SHA256SUMS387/387；中央GCC31/31、原始QA六反例0/6、协议18/18，旧新PCB顶层差分仅12授权对象删除、PCB3不变，关键远端Blob24/24。EDA底层异常账本拒绝有效，但新增R1H-EDA-CHECKPOINT-01同序号异链封存反例。未独立运行KiCad/ngspice/FreeCAD/目标交叉编译/完整EDA原生矩阵或真实物理、生产部署。详见 research/INT-02/CR01-R5-R6-R3/IC01-R1-H/CENTRAL_REVIEW.md。
+- MASTER cd3015648d24e9dcad156cdf813907c7d0162c7d，独立铜层清理bbb4ee3d46d0f6fe2199a4b716148a5e0646220f：中央PASS_SCOPED，待01签认；338封装/86线段/0过孔（中央实际读取）、815未连接/189警告（原生报告）。H00B隔离候选50dB压力3.057427–3.097074V、启动0.03242V、F03最差3.02158V/5.738us，新增运行期REF失效覆盖项待QA；H00B未授权正式采用。U5-05F Option C及APG避让候选未批准，合计ECO现金增量69.08元，2999.29候选加算3068.37元未过预算，待SCM复算。
+- FW 0ca5e6a92f374685f47fc159b5b1de563b187904 CONDITIONAL，六反例主机级有效修复，完整ESP-IDF及真实RTC/NVS与时序未验；EDA 11ff5973df46d33e61364cec86d9f7558e218fbd REWORK，v3.2.4窗口49/49，中央检查点反例需修，QA根设计保留、Stage1未准入，Stage2–7 BLOCKED。INFRA DEC-11宿主未选。
+- 16分支14 PR OPEN。AR40%、A0 75%、正式2/11=18.2%、历史82/100、38门禁6/29/1/1/1保持；M09 FAIL/T02 OPEN；SNAP-1 BLOCKED、FINAL未生成。中央REWORK / SCOPED_RESULTS_RETAINED / OWNER_DECISIONS_PENDING。下一轮尚未下发；原始ZIP哈希已登记，未上传二进制或合并PR，不采购、不冻结、不投板。PROMPT-QA V1.0保持冻结。
