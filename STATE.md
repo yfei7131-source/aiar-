@@ -199,3 +199,10 @@ DEC-01..04已获用户批准方向/实施/RFQ范围，详见 research/INT-02/CR0
 - 新候选QA3d1cf2ff、ME79fe8d93、SCM77eab584、EDA9e3c45ca、INFRAdd1b0107；MASTER32aa4c89/FW329b4a60/SW6b7d4934不变。电源CMRR及启动毛刺REWORK；铜12对象QA技术通过、正式删除待二次审批；FW新增六反例REWORK；ME U19最坏公差-0.055mm软接触，模型质量+0.0077g；SCM同版3039.64元、数量优化3005.68元、替代候选2999.29元未冻结、RFQ0/5发送和报价。
 - EDA v3.2.3候选40/40为窗口报告，中央底层探针发现账本损坏/未知schema fail-open（R1G-EDA-LEDGER-01），独立Stage1未准入；独立QA信任根方向待批准。INFRA方案交付，宿主选型、管理员、离线密钥/公钥、生产部署待核实。SNAP-1 BLOCKED、FINAL未生成。AR40%、A0 75%、2/11=18.2%、历史82/100及38门禁6/29/1/1/1不变。
 - 中央REWORK / OWNER_DECISIONS_PENDING。下一轮尚未下发，建议00/02/06定向整改，01/04/05按依赖触发；INFRA待批准及前置条件。原始ZIP SHA256已记录，二进制未上传main；不合并PR、不采购、不冻结、不投板。PROMPT-QA V1.0保持冻结。
+
+
+## 2026-12-07 IC01-R1-H 负责人授权及任务下发规划（最新）
+- 负责人明确批准DEC-06-R1（固定12对象原子清理，禁止其他铜层改动）、DEC-09（独立QA信任根设计/候选实现，不授权生产密钥生成、安装、部署）、DEC-10（00/02/06定向并行），DEC-11宿主暂不选择，INFRA继续BLOCKED。未选择事项待审批；D08-B、CD-ECO-02及最终SCM采纳未批。
+- 固定输入及授权对象完整UUID/hash见 research/INT-02/CR01-R5-R6-R3/IC01-R1-H/TASK_PLAN_AND_PROMPTS.md（固定管理提交 03a4e3caa259d3bcbe5e8e7e74e8db7bc4b287b2）。00基线32aa4c89694ee1cde41ece02cd264523a6ecfe06；02基线329b4a60ae3851d9345cb4744887153e38ed91ac；06基线9e3c45cac33f0661b2951a46cb6cab52d669a067。01/04/05按依赖等待，03暂停，INFRA BLOCKED；16分支14 PR OPEN。
+- 00先独立原子清理，其他铜层变动仅隔离待审批候选；02六固件反例定向修复、真实目标绑定及固定契约，06账本fail-closed/连续性/独立QA信任根候选整改。三窗口互不等待。PROMPT-QA V1.0文本预审95/100，PQ07/10 UNVERIFIED，PREFLIGHT_REQUIRED；只有实际本地前置条件通过才执行相关授权工作。未实际启动或确认Antigravity执行，不虚构本地准入；本次仅同步管理文件。
+- AR40%、A0 75%、正式2/11=18.2%、历史82/100、38门禁6/29/1/1/1、M09 FAIL/T02 OPEN保持。当前正式铜层仍338封装/95段/3孔/817未连；批准不等同实际清理。SNAP-1 BLOCKED，FINAL未生成，NOT FROZEN / NOT FOR FAB；禁止PR合并、采购、投板、生产部署及正式自动布线。
