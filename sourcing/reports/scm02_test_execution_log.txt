@@ -1,4 +1,4 @@
-ZYD HALO SCM-02 IC01 VERIFICATION LOG (2026-12-06T15:37:19Z)
+ZYD HALO SCM-02 IC01 VERIFICATION LOG (2026-12-06T17:50:00Z)
 Host OS: Windows 11
 Python: 3.14.6
 Git: git version 2.56.0.windows.4
@@ -83,6 +83,10 @@ SIGNOFF VERDICT: CONDITIONAL
 $ C:\Users\Admin（无密码）\AppData\Local\Python\pythoncore-3.14-64\python.exe sourcing/tools/scm02_r1f_recompute.py
 IC01-R1-F-05 RECOMPUTE OK: pre_eco_lr=¥2999.99 (LR delta -56.46), path_a_post_eco=¥3030.51 (+¥30.52), RFQs=5/5 WAIT_SEND, verdict=CONDITIONAL
 
+=== STEP: scm02_ic01_r1g_recompute_run (exit=0) ===
+$ C:\Users\Admin（无密码）\AppData\Local\Python\pythoncore-3.14-64\python.exe sourcing/tools/scm02_r1g_recompute.py
+IC01-R1-G-05 RECOMPUTE OK: 69L nominal=¥3398.91 | audited_32aa_lr=¥3039.64 (vs Central ¥3036.94 diff +2.70) | dec08_safe=¥3005.68 | dec08_yageo_alt=¥2999.29 (<=3000=True) | RFQs=5/5 WAIT_SEND | verdict=CONDITIONAL
+
 === STEP: scm01_regression_tests (exit=0) ===
 $ C:\Users\Admin（无密码）\AppData\Local\Python\pythoncore-3.14-64\python.exe -m unittest discover -s sourcing/tests -p test_bom_cost_engine.py -v
 test_01_reference_baseline_exact_reproduction (test_bom_cost_engine.TestBomCostEngine.test_01_reference_baseline_exact_reproduction) ... ok
@@ -98,7 +102,7 @@ test_10_pack149_and_qty5_amortization (test_bom_cost_engine.TestBomCostEngine.te
 test_11_cross_window_deliverables_schema_when_present (test_bom_cost_engine.TestBomCostEngine.test_11_cross_window_deliverables_schema_when_present) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 0.087s
+Ran 11 tests in 0.091s
 
 OK
 
@@ -119,7 +123,7 @@ test_12_ic01_r1b_ab28e60c_signoff_process_matrix_and_battery_packs (test_scm02_r
 test_13_ic01_r1c_8e0a2cee_66line_bom_vias_and_cash_audit (test_scm02_r3_engine.TestSCM02R3Delivery.test_13_ic01_r1c_8e0a2cee_66line_bom_vias_and_cash_audit) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 0.232s
+Ran 13 tests in 0.249s
 
 OK
 
@@ -131,7 +135,7 @@ test_03_m03_d09_w01_weight_reduction_honesty_and_unknown_markers (test_scm02_r1d
 test_04_scm_signoff_active_schema_and_r1d_summary_preserved (test_scm02_r1d_verify.TestSCM02R1DVerify.test_04_scm_signoff_active_schema_and_r1d_summary_preserved) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.025s
+Ran 4 tests in 0.026s
 
 OK
 
@@ -143,7 +147,7 @@ test_03_m03_minimal_cost_closure_and_rfq_readiness (test_scm02_r1e_verify.TestSC
 test_04_unified_scm_signoff_strict_schema_and_statuses (test_scm02_r1e_verify.TestSCM02R1EVerify.test_04_unified_scm_signoff_strict_schema_and_statuses) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.045s
+Ran 4 tests in 0.048s
 
 OK
 
@@ -155,7 +159,19 @@ test_03_m03_formal_rfq_wait_send_honesty_and_dispatch_pack (test_scm02_r1f_verif
 test_04_unified_r1f_scm_signoff_strict_schema_and_hashes (test_scm02_r1f_verify.TestSCM02R1FVerify.test_04_unified_r1f_scm_signoff_strict_schema_and_hashes) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.056s
+Ran 4 tests in 0.047s
+
+OK
+
+=== STEP: scm02_ic01_r1g_verification_tests (exit=0) ===
+$ C:\Users\Admin（无密码）\AppData\Local\Python\pythoncore-3.14-64\python.exe -m unittest discover -s sourcing/tests -p test_scm02_r1g_verify.py -v
+test_01_item1_tlv9022_peripherals_and_16x_legacy_u5_05f_evidence (test_scm02_r1g_verify.TestSCM02R1GVerify.test_01_item1_tlv9022_peripherals_and_16x_legacy_u5_05f_evidence) ... ok
+test_02_items2_and_3_69line_bom_338fp_cash_and_dec08_under_3000 (test_scm02_r1g_verify.TestSCM02R1GVerify.test_02_items2_and_3_69line_bom_338fp_cash_and_dec08_under_3000) ... ok
+test_03_item4_rfq_wait_send_honesty_and_redacted_pack (test_scm02_r1g_verify.TestSCM02R1GVerify.test_03_item4_rfq_wait_send_honesty_and_redacted_pack) ... ok
+test_04_unified_r1g_scm_signoff_strict_schema_and_hashes (test_scm02_r1g_verify.TestSCM02R1GVerify.test_04_unified_r1g_scm_signoff_strict_schema_and_hashes) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.094s
 
 OK
 

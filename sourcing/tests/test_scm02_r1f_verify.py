@@ -141,7 +141,8 @@ class TestSCM02R1FVerify(unittest.TestCase):
         self.assertEqual(re.findall(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", txt), [])
 
     def test_04_unified_r1f_scm_signoff_strict_schema_and_hashes(self) -> None:
-        so = load_json(SOURCING_DIR / "SCM_SIGNOFF.json")
+        so = self.out["signoff"]
+        so_active = load_json(SOURCING_DIR / "SCM_SIGNOFF.json")
         req_keys = {
             "task_id", "window", "input_commits", "input_sha256", "verified_items",
             "closed_defects", "remaining_defects", "owner_approval_required",
@@ -162,6 +163,10 @@ class TestSCM02R1FVerify(unittest.TestCase):
             self.assertIn(item["status"], ALLOWED_STATUSES)
         for ep in so["evidence_paths"]:
             self.assertTrue((REPO_DIR / ep).is_file(), f"Missing evidence path: {ep}")
+        # Active SCM_SIGNOFF.json on disk must also conform strictly to the unified schema
+        self.assertEqual(set(so_active.keys()), req_keys)
+        self.assertEqual(so_active["window"], "05_SCM")
+        self.assertIn(so_active["verdict"], ALLOWED_STATUSES)
 
 
 if __name__ == "__main__":

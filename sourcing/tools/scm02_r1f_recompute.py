@@ -680,7 +680,7 @@ def build_m03_rfq_register_and_pack() -> Dict[str, Any]:
     return register
 
 
-def run_r1f_all() -> Dict[str, Any]:
+def run_r1f_all(write_signoff: bool = False) -> Dict[str, Any]:
     raw_bytes = R1E_BOM_PATH.read_bytes()
     bom_sha = hashlib.sha256(raw_bytes).hexdigest()
     assert bom_sha == R1E_BOM_SHA_EXPECTED, f"R1-E BOM SHA mismatch: {bom_sha}"
@@ -1029,7 +1029,8 @@ def run_r1f_all() -> Dict[str, Any]:
     for item in signoff["verified_items"]:
         assert item["status"] in ALLOWED_STATUSES
 
-    _write_json(SOURCING_DIR / "SCM_SIGNOFF.json", signoff)
+    if write_signoff:
+        _write_json(SOURCING_DIR / "SCM_SIGNOFF.json", signoff)
 
     return {
         "m01": m01,
