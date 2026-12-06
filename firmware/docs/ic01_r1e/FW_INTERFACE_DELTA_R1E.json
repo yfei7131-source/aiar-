@@ -1,0 +1,118 @@
+{
+  "schema": "zyd_halo.fw_interface_delta_r1e.v1",
+  "task_id": "IC01-R1-E-VERIFY-02",
+  "window": "02_FW",
+  "governance_status": "NOT_FROZEN_NOT_FOR_FAB",
+  "production_firmware_modified": false,
+  "bound_inputs": {
+    "central_main_baseline": "de52b85c692e99032b35f07d925fa1a0b67c61f8",
+    "master_commit": "67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4",
+    "fw_production_baseline_head": "be8de138d86fc62aa43400a5e6577eb732a304ea",
+    "hardware_interface_version": "1.5.0-ic01-r1e",
+    "hardware_interface_sha256": "6467a3b3f5a590af213c8a3204c8ff6261723a84592aa3831ee065f9d0b5f9fa",
+    "joint_signoff_request_r1e_sha256": "ff93e484de976e94278fdc60c5ea0cbb3a28483a7fb187ba07f2d83f8c1e7987",
+    "power_results_r1e_sha256": "c1e1cf3cba1122d79ddf57bd97b53bbd0d1a48d5a16e324cf3fc844aae2321bb"
+  },
+  "ic_pinout_delta_v140_to_v150": {
+    "changed_ic_pins_count": 0,
+    "verified_unchanged_ics": ["PCB1:U1", "PCB1:U2", "PCB1:U3", "PCB1:U6", "PCB1:U11", "PCB1:U19", "PCB2:U20", "PCB2:U21", "PCB3:U35"],
+    "xtensa_target_recompile_required": false,
+    "inherited_xtensa_artifacts_from_be8de138": {
+      "elf_path": "firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.elf",
+      "elf_sha256": "fc78170457fb11228fd585895a76010c72750919e11c0076c3146a31645d50f0",
+      "map_path": "firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.map",
+      "map_sha256": "b1213cb06878f3ef889f6c6d0859c91d25fc7684a43f98747c4a9c23f23aec59",
+      "archive_path": "firmware/evidence/esp32s3_target/libzyd_halo_fw_core_esp32s3.a",
+      "archive_sha256": "1de7ab8e3e013538862d1600e0ecbb2c0dd87c3540dd5b92a8caec0da46d036d",
+      "build_log_path": "firmware/evidence/esp32s3_target_build_log.txt",
+      "build_log_sha256": "0ae004c420fc8d8576721d8719919926b9b34c9a5dc530e938009b31e0b9f4a5",
+      "justification": "Zero IC pin changes between v1.4.0 and v1.5.0 and zero edits to formal firmware production source (be8de138); existing Xtensa LX7 ELF/MAP/archive remain 100% valid and are inherited without redundant regeneration."
+    }
+  },
+  "contract_to_firmware_to_fsm_mapping": [
+    {
+      "signal_or_feature": "DET_L_REM & DET_R_REM (Symmetric Global Wired-OR Fast-Shed)",
+      "contract_v150_spec": "PCB1:U1.17/GPIO12 (DET_L_REM, R_DETL_PU 10k->3V3 -> D_SHED_DETL) & PCB1:U1.16/GPIO11 (DET_R_REM, R_DETR_PU 10k->3V3 -> D_SHED_DETR) -> N_DET_OR -> Q_SHED_DET NPN pulling global HW_SHED_N LOW (0.0501V) in 5.70 us on EITHER left or right removal (closes R1D-HW-SHED-01 / FW02-R1D-F01).",
+      "firmware_source_symbols": [
+        "firmware/src/bsp/bsp_profiles.c: halo_bsp_get_candidate_ic01_r1d_config() (gpio_map[DET_R_REM]=11, gpio_map[DET_L_REM]=12)",
+        "firmware/src/core/battery_mgr.c: halo_bat_on_rt_gpio_irq()",
+        "firmware/src/core/fw_app.c: halo_fw_app_on_rt_safety_irq()"
+      ],
+      "fsm_state_transition": "4-cell -> 3-cell or 2-cell (TIER_3CELL_DEGRADED / TIER_2CELL_DEGRADED); symmetric global HW_SHED_N simultaneously enters HALO_SHED_STATE_HW_ACTIVE (<=220 mW) until detachable cells are re-seated.",
+      "alignment_status": "PASS",
+      "note": "In R1-E hardware, Q_SHED_DET statically holds HW_SHED_N LOW whenever DET_L_REM or DET_R_REM is removed; firmware HW_ACTIVE lockout never fights hardware protection."
+    },
+    {
+      "signal_or_feature": "HW_SHED_N (U1.40 / GPIO35 Active-LOW Open-Drain Global IRQ)",
+      "contract_v150_spec": "Pulled up to 3V3 via R_SHED_PU=10k (ZERO overvoltage); driven LOW by U19 MCP6566T (R_SHED_V1=102k 0.1%, R_SHED_V2=69.8k 0.1%, R_SHED_HYS=22M, nom V_fall=3.0717V, V_rise=3.0834V, hyst=11.7mV) OR Q_SHED_DET (<6 us). Note: extreme U19 +/-10mV Vos corners (max10_lo 3.047V / max10_hi 3.1077V) fail QA candidate >3.05/<=3.10V window.",
+      "firmware_source_symbols": [
+        "firmware/src/bsp/bsp_profiles.c: hw_shed_n_gpio=35, halo_bsp_validate_r1d_sku_and_pins()",
+        "firmware/src/drivers/esp32s3_stub/esp32s3_hal_adapter.c: halo_r1d_hw_shed_n_isr(), halo_esp32s3_r1d_execute_fast_shed()",
+        "firmware/src/core/battery_mgr.c: halo_bat_on_hw_shed_n_irq(), halo_bat_evaluate_safe_recovery()",
+        "firmware/src/core/fw_app.c: halo_fw_app_on_hw_shed_n_irq()"
+      ],
+      "fsm_state_transition": "HW_SHED_N LOW -> HALO_SHED_STATE_HW_ACTIVE (Wi-Fi AP stop + TX cap + audio mute + VSYS_OPT_EN_MCU=0, 1401 lockout); HW_SHED_N HIGH -> HALO_SHED_STATE_RECOVERY_HOLD (>=500 ms dwell & >=3450 mV & >=3 healthy cells) -> HALO_SHED_STATE_NORMAL.",
+      "alignment_status": "CONDITIONAL",
+      "note": "Firmware GPIO35 IRQ mapping & no-bypass state machine align with v1.5.0; U19 extreme Vos +/-10mV tolerance corners remain open with 01_QA/00_MASTER."
+    },
+    {
+      "signal_or_feature": "SDMODE_R (PCB1:U11.4) & SDMODE_L (PCB2:U20.4) Fail-Safe Audio Mute",
+      "contract_v150_spec": "SDMODE_R biased from 3V3 via R_SDMODE_R=220k (clamped by Q_SHED_R to 0.0064V in 5.88 us); SDMODE_L biased from 3V3 via R_SDMODE_L=47k (clamped by Q_SHED_L to 0.0076V in 5.91 us) + local PCB2 fail-safe R_SHED_PDL=150k->GND auto-muting SDMODE_L to 0.0003V/0.0077V if Brow FPC or HW_SHED_N pin opens (S5a/S5b).",
+      "firmware_source_symbols": [
+        "firmware/src/core/power_mgr.c: halo_pwr_enforce_rt_safety() (audio_muted_for_shed=true, hal->audio.stop_playback)",
+        "firmware/src/drivers/esp32s3_stub/esp32s3_hal_adapter.c: halo_esp32s3_r1d_execute_fast_shed() (stops I2S DMA playback)"
+      ],
+      "fsm_state_transition": "Active playback -> audio_muted_for_shed=true in HW_ACTIVE/RECOVERY_HOLD/TIER_2CELL/TIER_1CELL; prevents I2S audio glitches when hardware mute releases.",
+      "alignment_status": "PASS"
+    },
+    {
+      "signal_or_feature": "VSYS_OPT_EN (PCB1:U2.P4 -> R_OPT_SER 10k -> D_SHED_OPT Clamp)",
+      "contract_v150_spec": "D_SHED_OPT autonomously clamps VSYS_OPT_EN to 0.225-0.249V (<0.40V OFF) in 5.77 us when HW_SHED_N is LOW; U2.P4 (VSYS_OPT_EN_MCU) syncs MCU latch via I2C0 0x20 AFTER Wi-Fi abort so I2C0 never delays Wi-Fi TX cutoff.",
+      "firmware_source_symbols": [
+        "firmware/src/drivers/esp32s3_stub/esp32s3_hal_adapter.c: halo_esp32s3_tca6408a_set_opt_en() (blocks enable with HALO_ERR_SAFETY_LOCKOUT if hw_shed_active)",
+        "firmware/src/core/power_mgr.c: halo_pwr_poll_thermal() (requires !hw_shed_n_asserted && shed_state==NORMAL)"
+      ],
+      "fsm_state_transition": "Optical rail enabled -> immediately cleared to OFF on HW_SHED_N / tier<=3 / thermal shutdown; re-enable blocked until safe recovery completes.",
+      "alignment_status": "PASS"
+    },
+    {
+      "signal_or_feature": "Four-Battery Degraded Envelope & Unified <=100 mW Single-Cell Shutdown",
+      "contract_v150_spec": "UNAPPROVED CANDIDATES (D08-B NOT FROZEN): 4-cell PACK-142 <=400 mW (450 mW=2.900V FAIL), PACK-149 <=545 mW (2c hot-swap FAIL); 3-cell N-1 <=320 mW; 2-cell <=220 mW (E03 3.5 ms +30% ESR = 3.0528V PASS model-only); 1-cell emergency shutdown UNIFIED to <=100 mW (E03 100 mW = 3.1256V nom / 3.1160V +30% ESR PASS; 120 mW = 2.6709V nom / 2.6595V +30% ESR FAIL counterexample preserved!).",
+      "firmware_source_symbols": [
+        "firmware/src/bsp/bsp_profiles.c: halo_bsp_get_candidate_ic01_r1d_config() (tier4=400, tier3=320, tier2=220, tier1=100, power_criteria_frozen=false)",
+        "firmware/src/core/battery_mgr.c: recompute_rt_cell_tier()",
+        "firmware/src/core/power_mgr.c: halo_pwr_enforce_rt_safety(), halo_pwr_request_mode()"
+      ],
+      "fsm_state_transition": "TIER_4CELL (400/545mW) -> TIER_3CELL (320mW) -> TIER_2CELL (220mW) -> TIER_1CELL (100mW + HALO_SHED_STATE_EMERGENCY_SHUTDOWN) -> TIER_0CELL (0mW). 120 mW is strictly prohibited as a passing criterion.",
+      "alignment_status": "PASS",
+      "note": "100 mW single-cell emergency shutdown is unified across MASTER v1.5.0 and FW R1-D BSP (verified in test_r1e_t02); remains UNAPPROVED candidate until Owner D08-B ruling."
+    },
+    {
+      "signal_or_feature": "Dual BQ27427 (U6 I2C0 0x55 & U21 I2C1 0x55) Charge-Path Blindness & Post-Charge OCV Re-Sync",
+      "contract_v150_spec": "U6/U21 wired in true series (C3=VSYS_SRC_R/L -> 7mOhm -> C2=VSYS, C_FG_VDD=4.7uF 10V 0402) for DISCHARGE Coulomb counting ONLY; upstream BQ25170 chargers bypass BQ27427 shunt, making U6/U21 BLIND to USB-C charge current. Contract mandates 4-ch ADC1 cell voltage + VBUS_5V presence + post-charge relaxed OCV re-sync.",
+      "firmware_source_symbols": [
+        "firmware/src/drivers/esp32s3_stub/esp32s3_hal_adapter.c: halo_esp32s3_bq27427_read_bank() (reads Voltage/AvgCurrent/SOC/Temp on I2C0/I2C1 0x55)",
+        "firmware/src/core/battery_mgr.c: halo_bat_poll() (GAP: currently marks stale FG SOC as HALO_MEAS_MEASURED during VBUS charging; lacks post-charge relaxed OCV re-sync!)"
+      ],
+      "fsm_state_transition": "Discharge sensing works on I2C0/I2C1; however VBUS charge-blind SOC estimation & relaxed OCV re-sync are NOT yet implemented in production battery_mgr.c (logged as FW02-R1E-GAP-01; verified by test fixture in R1E-T05 without modifying production code).",
+      "alignment_status": "REWORK",
+      "minimal_production_remediation_proposal": "In next permitted FW implementation round: (1) in battery_mgr.c halo_bat_poll(), whenever bm->usbc_power_present==true and cfg->bq27427_series_sense_routed==true, force aggregate_soc_state=HALO_MEAS_ESTIMATED derived from 4-ch ADC1 OCV LUT instead of charge-blind BQ27427 SOC; (2) after VBUS detach + >=30 s relaxation with |I_bank|<=20 mA, anchor SOC via ADC1 OCV LUT and issue BQ27427 SOFT_RESET/OCV re-sync subcommand (0x0042) over I2C0/I2C1."
+    }
+  ],
+  "minimal_fw_remediation_proposals_no_prod_edit_in_r1e": [
+    {
+      "id": "FW02-R1E-GAP-01",
+      "severity": "HIGH",
+      "target_files": ["firmware/src/core/battery_mgr.c", "firmware/src/drivers/esp32s3_stub/esp32s3_hal_adapter.c"],
+      "description": "Implement BQ27427 charge-blind SOC guard during VBUS_5V charging (force HALO_MEAS_ESTIMATED from 4-ch ADC1) and post-charge relaxed OCV re-sync (30 s dwell, |I|<=20 mA, BQ27427 0x0042 SOFT_RESET/OCV re-sync).",
+      "confirmed_by": "test_r1e_t05_bq27427_charge_blind_and_ocv_resync in firmware/docs/ic01_r1e/r1e_regression_run.log"
+    },
+    {
+      "id": "FW02-R1E-GAP-02",
+      "severity": "MEDIUM",
+      "target_files": ["firmware/src/core/fw_app.c", "firmware/src/drivers/esp32s3_stub/esp32s3_hal_adapter.c"],
+      "description": "Add non-volatile RTC_NOINIT / NVS single-cell emergency shutdown marker checked before Wi-Fi/BLE init on warm/cold reset to harden against 1-cell brownout-reboot loops (cold-boot tier clamp already verified in R1E-T04).",
+      "confirmed_by": "test_r1e_t04_emergency_shutdown_and_reboot_protection"
+    }
+  ]
+}

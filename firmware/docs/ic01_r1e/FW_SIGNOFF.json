@@ -1,0 +1,128 @@
+{
+  "task_id": "IC01-R1-E-VERIFY-02",
+  "window": "02_FW",
+  "input_commits": {
+    "central_main": "de52b85c692e99032b35f07d925fa1a0b67c61f8",
+    "master": "67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4",
+    "fw_starting_head": "be8de138d86fc62aa43400a5e6577eb732a304ea"
+  },
+  "input_sha256": {
+    "central_state_md": "da7d475e12dd7abb30ff305840ae0e7950891721429dd973eee87aad746e1b42",
+    "central_review_r1e_md": "841b7279b52129b36f803a9e46e27a04d1d119e16f6d8f1ada65187071fb840b",
+    "central_next_task_plan_md": "1a323207ef38ec8d28a0c0177eaa4548ac585125933e19a1dd4e41ce55f4f284",
+    "master_hardware_interface_v150_json": "6467a3b3f5a590af213c8a3204c8ff6261723a84592aa3831ee065f9d0b5f9fa",
+    "master_joint_signoff_request_r1e_json": "ff93e484de976e94278fdc60c5ea0cbb3a28483a7fb187ba07f2d83f8c1e7987",
+    "master_power_results_r1e_json": "c1e1cf3cba1122d79ddf57bd97b53bbd0d1a48d5a16e324cf3fc844aae2321bb",
+    "master_6state_truth_table_r1e_json": "5c0694d2754182e816461cde8a559ac3bbf6a882fb5b31d9e246060f5ed16ef1",
+    "master_pcb1_net": "059f4e511516a6eeb4d1850955ea23cf6844e9944a06d0dd0187c71cbe410ce1",
+    "master_pcb2_net": "a7a5be53c2591b44d2aedb96c8166d2899e0991a39ed96ea438edc503e8c3d4f",
+    "master_pcb3_net": "69f45c2cdc605b66e04f59ce2cf602e589e123c7bb5fcca14afd69d2ec4268ea"
+  },
+  "MODEL_CONTRACT_STATUS": "CONDITIONAL",
+  "HOST_TEST_STATUS": "PASS",
+  "TARGET_BUILD_STATUS": "CONDITIONAL",
+  "PHYSICAL_STATUS": "BLOCKED",
+  "verified_items": [
+    {
+      "item_id": "M01-01-SYMMETRIC-DET-HW-SHED",
+      "expected": "DET_L_REM (GPIO12) & DET_R_REM (GPIO11) symmetrically pull global HW_SHED_N (U1.40/GPIO35) LOW and mute SDMODE_R/SDMODE_L/VSYS_OPT_EN in <10 us, matching FW GPIO35/11/12 handlers.",
+      "actual": "PCB1.net & v1.5.0 add D_SHED_DETL/D_SHED_DETR -> Q_SHED_DET pulling global HW_SHED_N=0.0501V (5.70 us), SDMODE_R=0.0064V (5.88 us), SDMODE_L=0.0076V (5.91 us), VSYS_OPT_EN=0.2494V (5.77 us) symmetrically; zero IC pin delta vs v1.4.0.",
+      "status": "PASS",
+      "evidence": "firmware/docs/ic01_r1e/FW_INTERFACE_DELTA_R1E.json"
+    },
+    {
+      "item_id": "M01-02-UNIFIED-100MW-SINGLE-CELL",
+      "expected": "100 mW single-cell emergency shutdown candidate unified; 120 mW strictly rejected and preserved as FAIL counterexample.",
+      "actual": "E03 proves 100 mW PASS (3.1256V nom / 3.1160V +30% ESR) and 120 mW FAIL (2.6709V / 2.6595V); FW R1-D BSP enforces tier1_emergency_cap_mw=100 (verified in R1E-T02, never 120 mW). D08-B remains unapproved.",
+      "status": "PASS",
+      "evidence": "firmware/docs/ic01_r1e/FW_INTERFACE_DELTA_R1E.json; firmware/docs/ic01_r1e/r1e_regression_run.log"
+    },
+    {
+      "item_id": "M01-03-BQ27427-CHARGE-BLIND-OCV-RESYNC",
+      "expected": "Dual BQ27427 (U6 I2C0 0x55, U21 I2C1 0x55) discharge-only series sense + charge-blind ADC1 SOC estimation + post-charge relaxed OCV re-sync.",
+      "actual": "Dual I2C0/I2C1 series read works in production esp32s3_hal_adapter.c, but unmodified production battery_mgr.c (be8de138) still reports stale FG SOC as 'measured' during VBUS charging without OCV re-sync (confirmed in R1E-T05; minimal patch proposed as FW02-R1E-GAP-01 without modifying production code).",
+      "status": "REWORK",
+      "evidence": "firmware/docs/ic01_r1e/FW_INTERFACE_DELTA_R1E.json; firmware/docs/ic01_r1e/r1e_regression_run.log"
+    },
+    {
+      "item_id": "M02-01-TARGETED-R1E-REGRESSION",
+      "expected": "Independent R1-E C11 regression covers L/R/simultaneous detach, S5a/S5b FPC open, 4c/3c/2c/1c transitions, HW IRQ/Wi-Fi abort/recovery, emergency shutdown/reboot guard, and BQ27427 OCV re-sync.",
+      "actual": "5/5 targeted R1-E regression tests PASS with gcc 13.3.0 -Wall -Wextra -Werror -Wpedantic (exit_code=0), preserving unmodified production code, protocol v1.1.0, and inherited 19/19 core tests + 47/47 error codes + 18/18 vectors.",
+      "status": "PASS",
+      "evidence": "firmware/docs/ic01_r1e/FW_FAST_SHED_REGRESSION_R1E.json; firmware/docs/ic01_r1e/r1e_regression_run.log"
+    },
+    {
+      "item_id": "M02-02-XTENSA-TARGET-INHERITANCE",
+      "expected": "Inherit existing valid Xtensa ELF & MAP when no target IC pin delta or production code change exists; keep full flashable ESP-IDF image status honest.",
+      "actual": "Zero IC pin delta between v1.4.0 and v1.5.0 and zero production source edits -> inherited valid be8de138 Xtensa LX7 ELF (fc781704...), MAP (b1213cb0...), archive (1de7ab8e...) = PASS; full flashable ESP-IDF .bin image remains BLOCKED (no local ESP-IDF SDK).",
+      "status": "CONDITIONAL",
+      "evidence": "firmware/evidence/esp32s3_target_build_log.txt; firmware/docs/ic01_r1e/FW_INTERFACE_DELTA_R1E.json"
+    },
+    {
+      "item_id": "M03-01-REAL-SHED-TIMING-T0-TO-T5",
+      "expected": "Define t0..t5 strictly, map (t5-t0) to E03 3.5 ms model assumption, never substitute ISR/API time for load drop, keep t4/t5 NOT_RUN and real ISR timing BLOCKED without hardware.",
+      "actual": "t0..t5 timing boundaries and 4-channel oscilloscope EVT bench protocol documented; t1/t2/t3 real ISR timing = BLOCKED, t4 (RF PA stop) & t5 (load/rail settle) = NOT_RUN.",
+      "status": "BLOCKED",
+      "evidence": "firmware/docs/ic01_r1e/FW_PHYSICAL_TEST_BLOCKERS_R1E.json"
+    },
+    {
+      "item_id": "M03-02-T4-T5-PHYSICAL-MEASUREMENT",
+      "expected": "Measure actual RF PA cessation (t4) and system load reaching <=220 mW / <=100 mW safe envelope (t5) on physical EVT board.",
+      "actual": "No physical EVT board exists; t4 and t5 have not been executed.",
+      "status": "NOT_RUN",
+      "evidence": "firmware/docs/ic01_r1e/FW_PHYSICAL_TEST_BLOCKERS_R1E.json"
+    }
+  ],
+  "closed_defects": [
+    "FW02-R1D-F01 / R1D-HW-SHED-01 (closed in 67e28105: symmetric DET_L/DET_R wired-OR Q_SHED_DET -> global HW_SHED_N <6 us + PCB2 R_SHED_PDL 150k fail-safe)",
+    "FW02-R1D-F02 / R1D-PWR-1C-01 (closed at model level in 67e28105: direct E03 3.5 ms +30% ESR = 3.0528 V & unified 100 mW PASS vs 120 mW FAIL counterexample)",
+    "HW-DOC-01 (TUSB320L official TI SLLSEQ8D p.3 pinout synchronized in HARDWARE_INTERFACE v1.5.0)"
+  ],
+  "remaining_defects": [
+    {
+      "id": "FW02-R1E-GAP-01",
+      "severity": "HIGH",
+      "owner": "02_FW (next permitted production FW round)",
+      "status": "REWORK",
+      "summary": "Unmodified production battery_mgr.c lacks VBUS charge-blind SOC guard (reports stale BQ27427 SOC as 'measured') and post-charge relaxed OCV re-sync (30 s dwell, |I|<=20 mA, BQ27427 0x0042)."
+    },
+    {
+      "id": "FW02-R1E-GAP-02",
+      "severity": "MEDIUM",
+      "owner": "02_FW (next permitted production FW round)",
+      "status": "REWORK",
+      "summary": "Production fw_app.c lacks non-volatile RTC_NOINIT/NVS emergency-shutdown reboot-loop persistence across resets (cold-boot 1-cell clamp passes in R1E-T04)."
+    },
+    {
+      "id": "UPSTREAM-U19-VOS-CORNERS",
+      "severity": "MEDIUM",
+      "owner": "00_MASTER + 01_QA",
+      "status": "REWORK",
+      "summary": "Inherited from CENTRAL_REVIEW.md: U19 extreme +/-10 mV Vos corners (max10_lo V_fall=3.047V, max10_hi V_rise=3.1077V) fall outside QA candidate >3.05/<=3.10V window; XTAL_P copper audit contradiction pending QA."
+    }
+  ],
+  "owner_approval_required": [
+    "D08-B unified candidate power tiers (400/320/220/100 mW & <=3.5 ms model assumption remain UNAPPROVED)",
+    "QA U19 comparator candidate window (>3.05 V / <=3.10 V) vs +/-10 mV extreme Vos corners",
+    "Authorization of next 02_FW production implementation round to close FW02-R1E-GAP-01 (OCV re-sync) & FW02-R1E-GAP-02 (RTC/NVS reboot guard)",
+    "Original M09 (2.330011 V FAIL) and T02 physical cell SOA/ESR bench acceptance strategy"
+  ],
+  "physical_blockers": [
+    "BLK-R1E-PHY-01: No physical EVT ESP32-S3FH4R2 PCB1/2/3 board — real ISR timing (t1/t2/t3) = BLOCKED; actual RF stop (t4) & rail load stabilization (t5) = NOT_RUN",
+    "BLK-R1E-IDF-01: Full ESP-IDF v5.x SDK/bootloader/esptool unavailable locally — complete flashable .bin firmware image = BLOCKED (Xtensa core ELF/MAP inherited from be8de138 = PASS)"
+  ],
+  "evidence_paths": [
+    "firmware/docs/ic01_r1e/FW_INTERFACE_DELTA_R1E.json",
+    "firmware/docs/ic01_r1e/FW_FAST_SHED_REGRESSION_R1E.json",
+    "firmware/docs/ic01_r1e/FW_PHYSICAL_TEST_BLOCKERS_R1E.json",
+    "firmware/docs/ic01_r1e/FW_SIGNOFF.json",
+    "firmware/docs/ic01_r1e/r1e_regression_run.log",
+    "firmware/tests/test_ic01_r1e_regression.c",
+    "firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.elf",
+    "firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.map",
+    "firmware/evidence/esp32s3_target/libzyd_halo_fw_core_esp32s3.a",
+    "firmware/evidence/esp32s3_target_build_log.txt",
+    "firmware/evidence/local_verification_report.json"
+  ],
+  "verdict": "CONDITIONAL"
+}

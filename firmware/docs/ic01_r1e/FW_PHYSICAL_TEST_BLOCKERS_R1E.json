@@ -1,0 +1,98 @@
+{
+  "schema": "zyd_halo.fw_physical_test_blockers_r1e.v1",
+  "task_id": "IC01-R1-E-VERIFY-02",
+  "window": "02_FW",
+  "governance_status": "NOT_FROZEN_NOT_FOR_FAB",
+  "physical_board_available": false,
+  "timing_nodes_t0_to_t5": [
+    {
+      "node": "t0",
+      "name": "HW_SHED_N Effective Falling Edge",
+      "definition": "Time when PCB1:U1.40 (GPIO35, HW_SHED_N) crosses ESP32-S3 VIL threshold (0.25 * 3.3V = 0.825 V) driven LOW by Q_SHED_DET (5.70 us after DET_L/R_REM open in E02 model) or U19 MCP6566T UVLO comparator.",
+      "model_reference": "E02 ngspice-42: 5.70 us from DET_L/R_REM detach to HW_SHED_N low (0.0501 V); SDMODE_R=5.88 us, SDMODE_L=5.91 us, VSYS_OPT_EN=5.77 us.",
+      "physical_status": "NOT_RUN"
+    },
+    {
+      "node": "t1",
+      "name": "GPIO Interrupt Hardware Response",
+      "definition": "Time from t0 until CPU core enters first instruction of Level-3 IRAM_ATTR ISR halo_r1d_hw_shed_n_isr().",
+      "static_wcet_us": { "nominal": "2-8 us", "worst_case_spi_flash_cache_off": "200-1500 us" },
+      "physical_status": "BLOCKED",
+      "blocker_reason": "Real ISR latency requires physical ESP32-S3FH4R2 silicon running full ESP-IDF FreeRTOS with GPIO toggle capture."
+    },
+    {
+      "node": "t2",
+      "name": "ISR Completion",
+      "definition": "Time when halo_r1d_hw_shed_n_isr() latches hw_shed_n_low_latched, posts xTaskNotifyFromISR() to highest-priority safety task, and executes portYIELD_FROM_ISR().",
+      "static_wcet_us": { "nominal": "5-15 us after t1", "worst_case": "30-60 us after t1" },
+      "physical_status": "BLOCKED",
+      "non_substitution_rule": "t2 (ISR completion) ONLY proves interrupt handoff; it CANNOT substitute for t4 (RF PA stop) or t5 (actual rail load drop)."
+    },
+    {
+      "node": "t3",
+      "name": "Wi-Fi Stop / TX-Power-Cap Request Issued",
+      "definition": "Time when highest-priority safety task executes halo_esp32s3_r1d_execute_fast_shed(), calling esp_wifi_set_max_tx_power(8) & esp_wifi_stop() (ordered strictly BEFORE I2C0 U2.P4 sync).",
+      "static_wcet_us": { "nominal": "40-150 us after t2", "worst_case_irq_nesting": "300-600 us after t2" },
+      "host_logic_status": "PASS",
+      "physical_status": "BLOCKED",
+      "non_substitution_rule": "t3 (software API call/return) CANNOT substitute for t4 (physical RF PA cessation) or t5 (actual rail load drop)."
+    },
+    {
+      "node": "t4",
+      "name": "Actual RF Transmission Cessation",
+      "definition": "Time when ESP32-S3 2.4 GHz Wi-Fi 4 RF PA completes/aborts any in-flight 802.11n MPDU/ACK burst and RF power envelope + PA supply current physically drop to idle.",
+      "analytical_risk_us": { "short_frame_nominal": "1500-2500 us", "ampdu_or_coex_worst_case": "3500-8000 us" },
+      "physical_status": "NOT_RUN",
+      "blocker_reason": "Requires physical EVT ESP32-S3FH4R2 PCB1 + live 802.11n RF load + oscilloscope current probe / RF detector."
+    },
+    {
+      "node": "t5",
+      "name": "System Load Reaches Candidate Safe Envelope & Rail Stabilizes",
+      "definition": "Time when total system power drawn from VSYS/3V3 physically settles <=220 mW (2-cell candidate) or <=100 mW (1-cell emergency) and 3V3 rail rebounds past nadir >=3.00 V without brownout reset.",
+      "physical_status": "NOT_RUN",
+      "blocker_reason": "Requires physical EVT board + aged/high-ESR real battery cells (T02 bench)."
+    }
+  ],
+  "t5_minus_t0_vs_3p5ms_model_correspondence": {
+    "e03_model_assumption": "MASTER E03 distributed ngspice-42 assumes PWL load step completes at 3.0 ms (V3V3_min=3.0794 V nom) or 3.5 ms (V3V3_min=3.0659 V nom / 3.0528 V +30% ESR symmetrically for DET_L and DET_R), while 5.0 ms dips to 2.9744 V (<3.00 V) and 12.0 ms fails at 2.3502 V.",
+    "exact_physical_requirement": "Physical end-to-end duration (t5 - t0) — NOT (t2 - t0) and NOT (t3 - t0) — MUST be <= 3.5 ms (target <= 3.0 ms with margin) across all wireless/Flash/ISR worst-case conditions for E03's >=3.00 V model result to hold on real hardware.",
+    "residual_wireless_risk": "Unconstrained 802.11n AMPDU aggregation or BLE/Wi-Fi coexistence can push physical (t4 - t0) to 3.5-8.0 ms; EVT Wi-Fi driver MUST bound TXOP/disable long AMPDU during battery mode and verify (t5 - t0) on oscilloscope."
+  },
+  "physical_board_measurement_plan": {
+    "equipment": "4-channel >=200 MHz oscilloscope + 10 MHz current probe (or 50 mOhm inline 3V3 shunt + differential probe) + 2.4 GHz RF envelope detector + programmable battery emulator (3.20 V with +30% ESR series resistors) + real LP400718/GRP220535 cells.",
+    "probe_channels": {
+      "CH1": "PCB1:U1.40 (HW_SHED_N) — falling-edge trigger at 1.65 V (defines t0)",
+      "CH2": "Spare test GPIO toggled at t1 (ISR entry), t2 (ISR exit), and t3 (Wi-Fi stop API call)",
+      "CH3": "3V3 rail at U1 VDD3P3_CPU decoupling cap (measures V3V3_min nadir and t5 rail stabilization)",
+      "CH4": "Total 3V3/VSYS load current + RF envelope detector (measures exact t4 RF cessation and t5 <=220 mW load drop)"
+    },
+    "trigger_conditions": [
+      "Left detachable hot-unplug (DET_L_REM) from 4-cell 400 mW -> 2-cell (LB+RB) at 3.20 V +30% ESR",
+      "Right detachable hot-unplug (DET_R_REM) from 4-cell 400 mW -> 2-cell (RB+LB) at 3.20 V +30% ESR",
+      "Simultaneous L+R unplug under peak Wi-Fi 4 UDP/TCP TX + 1 kHz stereo I2S audio + A1 optical dummy load (35 mW)",
+      "Concurrent NVS/Flash activity + BLE telemetry + Wi-Fi TX stress (verify Flash-write prohibition holds)",
+      "Single-cell 100 mW emergency shutdown flush & reboot-loop test + post-charge BQ27427 OCV re-sync bench test"
+    ],
+    "pass_criteria_unapproved_candidates": [
+      "(t5 - t0) <= 3.5 ms (target <= 3.0 ms) across >=100 consecutive unplug cycles",
+      "Hardware clamps SDMODE_R/L < 0.16 V and VSYS_OPT_EN < 0.40 V within < 50 us of t0",
+      "3V3 rail minimum >= 3.00 V with zero ESP32-S3 brownout detector (BOD) reset",
+      "1-cell emergency steady shutdown <= 100 mW holds 3V3 >= 3.00 V until deep-sleep/power-off",
+      "Zero premature Wi-Fi/audio/optical re-enable while HW_SHED_N LOW or during 500 ms RECOVERY_HOLD"
+    ]
+  },
+  "explicit_blockers": [
+    {
+      "blocker_id": "BLK-R1E-PHY-01",
+      "category": "PHYSICAL_HARDWARE",
+      "status": "BLOCKED",
+      "summary": "No physical EVT ESP32-S3FH4R2 PCB1/PCB2/PCB3 board exists; real ISR timing (t1/t2/t3) is BLOCKED and actual RF cessation / load stabilization (t4/t5) are NOT_RUN."
+    },
+    {
+      "blocker_id": "BLK-R1E-IDF-01",
+      "category": "FULL_FLASHABLE_IMAGE",
+      "status": "BLOCKED",
+      "summary": "Full ESP-IDF v5.x SDK (FreeRTOS, esp_wifi, NimBLE, bootloader, partition table, esptool) is not installed locally; inherited Xtensa LX7 core ELF/archive/MAP covers C11 firmware core (PASS), while complete flashable .bin app image remains BLOCKED."
+    }
+  ]
+}

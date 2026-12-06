@@ -1,0 +1,64 @@
+{
+  "schema": "zyd_halo.fw_fast_shed_regression_r1e.v1",
+  "task_id": "IC01-R1-E-VERIFY-02",
+  "window": "02_FW",
+  "executed_at_utc": "2026-12-06T13:50:06Z",
+  "production_source_unmodified": true,
+  "protocol_v1_1_0_unmodified": true,
+  "host_compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "compile_flags": "-std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude",
+  "test_source": "firmware/tests/test_ic01_r1e_regression.c",
+  "test_source_sha256": "ce0c410eb4373c1e585ae9569ddaed430d667e653f2a4499bc1729965a9a7477",
+  "execution_log": "firmware/docs/ic01_r1e/r1e_regression_run.log",
+  "execution_log_sha256": "93b48b6ed1db449a896ae1ac93f3fbf52c428a4cf07212c8896465ebfa62b427",
+  "exit_code": 0,
+  "r1e_targeted_suite_summary": {
+    "total_tests": 5,
+    "passed": 5,
+    "failed": 0,
+    "status": "PASS"
+  },
+  "r1e_test_cases": [
+    {
+      "test_id": "R1E-T01",
+      "function": "test_r1e_t01_symmetric_detach_simultaneous_and_fpc_faults",
+      "scope": "DET_L_REM (S2), DET_R_REM (S3), simultaneous L+R detach (2-cell), Brow FPC full open (S5a), and HW_SHED_N-pin-only open (S5b I2C1/ADC fail-safe)",
+      "status": "PASS"
+    },
+    {
+      "test_id": "R1E-T02",
+      "function": "test_r1e_t02_four_to_one_cell_transitions_and_100mw_ceiling",
+      "scope": "4c (400 mW PACK-142, rejects 480 mW) -> 3c (320 mW) -> 2c (220 mW) -> 1c (100 mW strictly != 120 mW + emergency shutdown) -> 0c (0 mW lockout)",
+      "status": "PASS"
+    },
+    {
+      "test_id": "R1E-T03",
+      "function": "test_r1e_t03_hw_irq_wifi_abort_and_safe_recovery",
+      "scope": "HW_SHED_N (GPIO35) IRQ -> Wi-Fi abort & audio/optical cutoff -> no-bypass 1401 lockout -> S6 release RECOVERY_HOLD (<500 ms blocked) -> NORMAL recovery",
+      "status": "PASS"
+    },
+    {
+      "test_id": "R1E-T04",
+      "function": "test_r1e_t04_emergency_shutdown_and_reboot_protection",
+      "scope": "1-cell 3.18V cold-reboot immediate <=100 mW lockout before Wi-Fi init, shutdown latch persistence on battery, and safe recovery on USB-C VBUS attach",
+      "status": "PASS",
+      "residual_gap_logged": "FW02-R1E-GAP-02 (RTC_NOINIT/NVS non-volatile reboot-loop counter proposed for next production round)"
+    },
+    {
+      "test_id": "R1E-T05",
+      "function": "test_r1e_t05_bq27427_charge_blind_and_ocv_resync",
+      "scope": "Dual I2C0/I2C1 0x55 BQ27427 series reads + USB-C charge-blindness gap confirmation on unmodified be8de138 + R1-E relaxed OCV re-sync contract fixture (4150 mV -> 96% SOC)",
+      "status": "PASS",
+      "residual_gap_logged": "FW02-R1E-GAP-01 (production battery_mgr.c still reports stale FG SOC as 'measured' during VBUS charging; minimal patch proposed)"
+    }
+  ],
+  "inherited_historical_evidence_from_be8de138": {
+    "report_path": "firmware/evidence/local_verification_report.json",
+    "core_host_tests": "19/19 PASS",
+    "spec_error_code_parity": "47/47 PASS",
+    "shared_protocol_vectors_c11_and_python": "18/18 PASS",
+    "cross_window_sw01_sw02_e2e": "PASS (APP v0.2.1 & protocol v1.1.0 unchanged)",
+    "inherited_xtensa_elf_status": "PASS (xtensa-esp32s3-elf-gcc 16.2.0, exit_code=0, archive 81,913 B, core ELF 5,363 B; no IC pin delta in v1.5.0)"
+  },
+  "honesty_boundary": "Host regression verifies deterministic C11 software state transitions and fault handling ONLY. It NEVER proves physical t4/t5 RF cessation or power-rail settling on real ESP32-S3FH4R2 hardware."
+}
