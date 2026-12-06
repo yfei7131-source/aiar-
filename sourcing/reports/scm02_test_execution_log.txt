@@ -1,4 +1,4 @@
-ZYD HALO SCM-02 IC01 VERIFICATION LOG (2026-12-06T17:50:00Z)
+ZYD HALO SCM-02 IC01 VERIFICATION LOG (2026-12-06T22:39:16Z)
 Host OS: Windows 11
 Python: 3.14.6
 Git: git version 2.56.0.windows.4
@@ -87,6 +87,10 @@ IC01-R1-F-05 RECOMPUTE OK: pre_eco_lr=¥2999.99 (LR delta -56.46), path_a_post_e
 $ C:\Users\Admin（无密码）\AppData\Local\Python\pythoncore-3.14-64\python.exe sourcing/tools/scm02_r1g_recompute.py
 IC01-R1-G-05 RECOMPUTE OK: 69L nominal=¥3398.91 | audited_32aa_lr=¥3039.64 (vs Central ¥3036.94 diff +2.70) | dec08_safe=¥3005.68 | dec08_yageo_alt=¥2999.29 (<=3000=True) | RFQs=5/5 WAIT_SEND | verdict=CONDITIONAL
 
+=== STEP: scm02_ic01_r1i_recompute_run (exit=0) ===
+$ C:\Users\Admin（无密码）\AppData\Local\Python\pythoncore-3.14-64\python.exe sourcing/tools/scm02_r1i_recompute.py
+IC01-R1-I-05 RECOMPUTE OK: V1_H00A=¥3039.64 | V2_H00B=¥3086.21 (+¥46.57; AXI=¥3163.91; DEC08=¥3051.84; RFQ+AXI=¥2951.54) | V3_OPTC=¥3108.72 (+¥22.51; DEC08=¥3063.64; RFQ+AXI=¥2963.34) | RFQs=5/5 WAIT_SEND | verdict=CONDITIONAL
+
 === STEP: scm01_regression_tests (exit=0) ===
 $ C:\Users\Admin（无密码）\AppData\Local\Python\pythoncore-3.14-64\python.exe -m unittest discover -s sourcing/tests -p test_bom_cost_engine.py -v
 test_01_reference_baseline_exact_reproduction (test_bom_cost_engine.TestBomCostEngine.test_01_reference_baseline_exact_reproduction) ... ok
@@ -102,7 +106,7 @@ test_10_pack149_and_qty5_amortization (test_bom_cost_engine.TestBomCostEngine.te
 test_11_cross_window_deliverables_schema_when_present (test_bom_cost_engine.TestBomCostEngine.test_11_cross_window_deliverables_schema_when_present) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 0.091s
+Ran 11 tests in 0.180s
 
 OK
 
@@ -123,7 +127,7 @@ test_12_ic01_r1b_ab28e60c_signoff_process_matrix_and_battery_packs (test_scm02_r
 test_13_ic01_r1c_8e0a2cee_66line_bom_vias_and_cash_audit (test_scm02_r3_engine.TestSCM02R3Delivery.test_13_ic01_r1c_8e0a2cee_66line_bom_vias_and_cash_audit) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 0.249s
+Ran 13 tests in 0.452s
 
 OK
 
@@ -135,7 +139,7 @@ test_03_m03_d09_w01_weight_reduction_honesty_and_unknown_markers (test_scm02_r1d
 test_04_scm_signoff_active_schema_and_r1d_summary_preserved (test_scm02_r1d_verify.TestSCM02R1DVerify.test_04_scm_signoff_active_schema_and_r1d_summary_preserved) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.026s
+Ran 4 tests in 0.047s
 
 OK
 
@@ -147,7 +151,7 @@ test_03_m03_minimal_cost_closure_and_rfq_readiness (test_scm02_r1e_verify.TestSC
 test_04_unified_scm_signoff_strict_schema_and_statuses (test_scm02_r1e_verify.TestSCM02R1EVerify.test_04_unified_scm_signoff_strict_schema_and_statuses) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.048s
+Ran 4 tests in 0.081s
 
 OK
 
@@ -159,7 +163,7 @@ test_03_m03_formal_rfq_wait_send_honesty_and_dispatch_pack (test_scm02_r1f_verif
 test_04_unified_r1f_scm_signoff_strict_schema_and_hashes (test_scm02_r1f_verify.TestSCM02R1FVerify.test_04_unified_r1f_scm_signoff_strict_schema_and_hashes) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.047s
+Ran 4 tests in 0.086s
 
 OK
 
@@ -171,7 +175,19 @@ test_03_item4_rfq_wait_send_honesty_and_redacted_pack (test_scm02_r1g_verify.Tes
 test_04_unified_r1g_scm_signoff_strict_schema_and_hashes (test_scm02_r1g_verify.TestSCM02R1GVerify.test_04_unified_r1g_scm_signoff_strict_schema_and_hashes) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.094s
+Ran 4 tests in 0.172s
+
+OK
+
+=== STEP: scm02_ic01_r1i_verification_tests (exit=0) ===
+$ C:\Users\Admin（无密码）\AppData\Local\Python\pythoncore-3.14-64\python.exe -m unittest discover -s sourcing/tests -p test_scm02_r1i_verify.py -v
+test_01_items1_and_4_3version_cost_separation_and_46p57_22p51_deltas (test_scm02_r1i_verify.TestSCM02R1IVerify.test_01_items1_and_4_3version_cost_separation_and_46p57_22p51_deltas) ... ok
+test_02_items2_and_3_ref35250_dsbga_and_option_c_supply_evidence (test_scm02_r1i_verify.TestSCM02R1IVerify.test_02_items2_and_3_ref35250_dsbga_and_option_c_supply_evidence) ... ok
+test_03_item5_rfq_wait_send_honesty_and_redacted_pack (test_scm02_r1i_verify.TestSCM02R1IVerify.test_03_item5_rfq_wait_send_honesty_and_redacted_pack) ... ok
+test_04_unified_r1i_scm_signoff_strict_schema_and_hashes (test_scm02_r1i_verify.TestSCM02R1IVerify.test_04_unified_r1i_scm_signoff_strict_schema_and_hashes) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.141s
 
 OK
 

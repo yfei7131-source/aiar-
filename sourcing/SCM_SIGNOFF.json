@@ -1,101 +1,102 @@
 {
-  "task_id": "IC01-R1-G-05",
+  "task_id": "IC01-R1-I-05",
   "window": "05_SCM",
   "input_commits": {
-    "central_r1g_main": "416883f0c920d648fd0afc3ff4f391437473041a",
-    "central_r1f_review": "d22129ca7142799cec3e318adcb7e4975ddd4ba1",
-    "master": "32aa4c89694ee1cde41ece02cd264523a6ecfe06",
-    "prior_scm_head": "d43bdfb9eb03d4ea22689597ebfb226196ce73a4"
+    "central_r1i_main": "a3cd3c00b1f10217879705b7ecb4e20b319eb08a",
+    "central_r1h_review": "8f14d2df57714ff449b253a1c3ef94d9b707c3d3",
+    "master": "cd3015648d24e9dcad156cdf813907c7d0162c7d",
+    "h00a_copper_commit": "bbb4ee3d46d0f6fe2199a4b716148a5e0646220f",
+    "prior_scm_head": "77eab5842f4807211f9f505b57e771554f22ac5c"
   },
   "input_sha256": {
-    "central_task_plan_and_prompts_md": "d984b22e535974c68a81aed02eddf01f34a4f46726536f8f066612bb5fc7bd1c",
-    "central_review_r1f_md": "1f257e61fb5c35febfac329ff5f10aefe81f9e41d71e72ce83b62a2a4821ac5d",
-    "master_32aa4c89_updated_bom_csv": "d2123419594908f53322e69ee1e93220b75679a53184fc3b2e20c4eac32d0aaa",
-    "master_32aa4c89_r1f_hardware_eco_matrix_json": "656df6dce61df4f04567a0c27889eae5b24e76a29317483562c047e239c3ac2b",
-    "master_32aa4c89_r1f_joint_handoff_json": "d56de912bd799df2f54aaf2e602caed3e5fe286faae3ebb78ff8cc5d253e9890",
-    "prior_scm_r1f_cash_cost_json": "624a739a16b5664734d36e2c2b2f5bb89a70a83cc104279ccca1c0fa0f04d663"
+    "central_r1i_task_plan_and_prompts_md": "01942c6de1776346913de31f7f757a181c2e59aa4be55a98d401bbaf4e9f2e4b",
+    "central_r1h_review_md": "59664c0c845247f3292aff4ba18bb10b2a140b588f4128cd00630253a955a774",
+    "master_h00a_bom_csv_identical_to_32aa": "d2123419594908f53322e69ee1e93220b75679a53184fc3b2e20c4eac32d0aaa",
+    "master_h00b_hardware_eco_and_interface_diff_json": "e8adbc769b45acbd6b72d6ea006148215668fdc4cb4e7dd76f41feb08aa9f225",
+    "master_h00b_u505f_divider_closure_study_json": "c4b63667f8441f4e4e89eba59e45c37866ddd70c83e8f9b0d09a07ea398b7386",
+    "master_r1h_signoff_json": "62dcaa1ba22ccc321b97897edd46b89ecdd925aefe430ec64639211b063f4324",
+    "prior_scm_r1g_cash_cost_json": "9221fa8092a2772e3a1aa7f7b8e110c4aa3a1896a5d4103f1a6e690ef1f71104"
   },
   "verified_items": [
     {
-      "item_id": "R1G-PREFLIGHT-READONLY",
-      "expected": "Verify git fetch, fixed commits, clean branch HEAD d43bdfb9, native tools & outbound RFQ channel permissions",
-      "actual": "PASS: git fetch exit=0, HEAD=origin/agent/scm-02=d43bdfb9, origin/agent/master-r5-r6-r3=32aa4c89, origin/main=416883f0, Python 3.14.6 / git 2.56.0 / gh 2.103.3; list_plugin_accounts=0 connected accounts (no outbound RFQ channel).",
+      "item_id": "R1I-PREFLIGHT-READONLY",
+      "expected": "Verify git fetch, fixed commits (a3cd3c00, 8f14d2df, cd301564, bbb4ee3d, 77eab584), clean HEAD, native tools & outbound RFQ channel",
+      "actual": "PASS: git fetch exit=0, HEAD=origin/agent/scm-02=77eab584, origin/agent/master-r5-r6-r3=cd301564, H00-A BOM byte-identical to 32aa4c89 (d2123419...); Python 3.14.6 / git 2.56.0 / gh 2.103.3; list_plugin_accounts=0 connected accounts.",
       "status": "PASS",
-      "evidence": "sourcing/reports/scm02_verification_run.json; sourcing/SCM_R1G_RFQ_REGISTER.json"
+      "evidence": "sourcing/reports/scm02_verification_run.json; sourcing/SCM_R1I_RFQ_REGISTER.json"
     },
     {
-      "item_id": "R1G-ITEM1-TLV9022-AND-NEW-PERIPHERALS",
-      "expected": "Live dated supply, MOQ, spare, max thickness & guaranteed spec check for TLV9022DSGR, 20k/13.7k 0402 0.1%, 100nF 0201, Samsung 4.7uF 0402",
-      "actual": "2026-12-07 live verified: TLV9022DSGR (DigiKey 1,903 / Mouser 2,563 @ $1.88 CT; LCSC non-stocked; buy=2=¥30.80 exact; 0.80mm MAX; CMRR 60/50dB min -> 01_QA owns R1F-HW-CMRR-01); Susumu RG1005P-203-B-T5 (133k @ $0.11 10+) & RG1005P-1372-B-T5 (8k @ $0.144 10+ -> real 10+10=¥20.81 vs Master ¥18.00 = +¥2.81 underpricing catch!); Yageo RT0402 alts stocked @ $0.12 (0.35mm MAX); CL03A104KP3NNNC C49062 (0.33mm MAX, +¥0.00 inside MOQ100); Samsung CL05A475MP5NRNC C23733 (1.458M+ @ $0.0095 MOQ50=¥3.89 vs ¥4.00, 0.65mm MAX).",
+      "item_id": "R1I-ITEM1-AND-4-3VERSION-COST-AND-DELTAS",
+      "expected": "Compute H00-A, H00-B, and H00-B+Option C strictly separately; verify +¥46.57 & +¥22.51 deltas; reject cross-version ¥3,068.37 as formal cost; retain ¥240 consumables intact",
+      "actual": "Exact engine verification (¥240 consumables intact, CD-ECO-02 unadopted, CD-ECO-03 rejected, ¥2,999.29 unadopted): V1 H00-A = ¥3039.64; V2 H00-B (buy=2 Lab) = ¥3086.21 (exact delta +46.57, or ¥3163.91 w/ Factory AXI SMT); V3 H00-B+Option C = ¥3108.72 (exact Option C delta +22.51, combined +69.08, or ¥3186.42 w/ Factory AXI SMT). Cross-version ¥3,068.37 explicitly rejected as formal baseline.",
       "status": "CONDITIONAL",
-      "evidence": "sourcing/SCM_R1G_COMPONENT_EVIDENCE.json"
+      "evidence": "sourcing/SCM_R1I_VERSIONED_CASH_COST.json; sourcing/SCM_R1I_VERSIONED_BOM_DIFF.csv"
     },
     {
-      "item_id": "R1G-ITEM1-16X-LEGACY-U5-05F",
-      "expected": "Verify real purchasable supply options for the 16 legacy R6-R1 dividers (8x150k, 4x1.40M, 4x1.50M) flagged CANDIDATE_PENDING_SCM_VERIFY",
-      "actual": "REWORK: 0201 0.1% IMPOSSIBLE (ERA-1A<=10k, RT0201<=75k); Susumu RG1005 0402 0.1%<=360k; Yageo RT0402 150k stocked (LCSC 24k @ $0.0322) BUT 1.40M/1.50M 0402 0.1% lack CT stock! Stocked zero-PCB-change Option A: 0201 1% Yageo RC0201FR-07150KL / 1M4L / 1M5L (DigiKey 66k+); Option B: scale <=360k/<=75k 0.1%. Awaits 00_MASTER/01_QA decision.",
-      "status": "REWORK",
-      "evidence": "sourcing/SCM_R1G_COMPONENT_EVIDENCE.json; sourcing/SCM_R1G_BOM_RECONCILIATION.csv"
-    },
-    {
-      "item_id": "R1G-ITEM2-SAME-VERSION-69L-CASH-RECOMPUTE",
-      "expected": "Recompute 69-line 32aa4c89 BOM (338 FPs), MOQ, spares, VAT, freight & ¥240 consumables intact without double-billing; reconcile Central provisional ¥3,036.94",
-      "actual": "69 lines / 338 FPs verified (nominal ¥3,398.91, 0.0000 drift, 40.243g). True live-audited same-version A0 cash w/ DEC-04 LR-CD-01..03 = ¥3039.64 (+¥2.70 vs Central provisional ¥3,036.94: +¥2.81 Susumu 13.7k live price -¥0.11 LCSC C23733 live price; ¥3,036.94 NOT frozen; ¥240 consumables intact; 0.0% fabricated RFQ; U5-06D REF3312 live $2.23 drift disclosed).",
+      "item_id": "R1I-ITEM2-REF35250YBHR-DSBGA-MFG-AUDIT",
+      "expected": "Verify TI REF35250YBHR 4-DSBGA package, height, ordinary TH compatibility, stencil/yield/assembly cost & stock; keep REF3425IDBVR backup only",
+      "actual": "2026-12-07 live verified: DigiKey 5,700+ ($2.62 CT; buy=2=¥42.93 / buy=3=¥64.39), Mouser stocked, LCSC unstable -> DigiKey cart (¥0 extra freight). YBH0004 0.87x1.09x0.40mm MAX, 0.40mm pitch, 0.21mm NSMD pads: Ordinary TH bare-PCB PASS (all 4 perimeter balls, ZERO VIP/HDI). ASSEMBLY RISK: 0.08mm stencil Area Ratio=0.656 (<0.66 IPC-7525) & hidden joints make Lab Hotplate HIGH RISK -> recommend JLCPCB Selective Core F.Cu SMT w/ automatic AXI X-ray (+¥77.70). REF3425IDBVR (SOT-23-6 1.45mm, DigiKey $3.41-$3.73) kept BACKUP ONLY.",
       "status": "CONDITIONAL",
-      "evidence": "sourcing/SCM_R1G_CASH_COST.json; sourcing/SCM_R1G_BOM_RECONCILIATION.csv"
+      "evidence": "sourcing/SCM_R1I_SUPPLY_AND_MFG_EVIDENCE.json (item2_u38_ref35250ybhr_dsbga_audit)"
     },
     {
-      "item_id": "R1G-ITEM3-DEC08-UNDER-3000-OPTIMIZATION",
-      "expected": "Deliver evidence-backed <=¥3,000 hard-cap optimization & honest ¥2,000 gap without adopting CD-ECO-02/03 or cutting ¥80 consumables; keep QTY=5 independent",
-      "actual": "6 live-verified zero-MPN-change MOQ=1 levers (DEC08-LR-04..09, keeping 33-400% spares on ALL lines) cut ¥3039.64 by -33.96 -> ¥3005.68 (gap only +¥5.68!). Using Master BOM-listed Alt #1 Yageo RT0402 3+3 (200% spares) reaches ¥2999.29 <= ¥3,000.00 immediately with ZERO CD-ECO-02, ZERO CD-ECO-03, ZERO ¥80 cut, ZERO fabricated RFQs! QTY=1 vs ¥2,000 gap = ¥999.29..¥1039.64 (QTY=5 pilot = ¥1574.49/set strictly separated).",
+      "item_id": "R1I-ITEM3-16X-0402-AND-4X-3M-SUPPLY",
+      "expected": "Verify 16x 0402 0.1% (20k/200k/187k), 4x 3.0M 0201 & H00-B 11.5k/49.9k/1uF MPNs, stock, guarantees, MOQ, alts, non-equivalence of 1%, and +123.5uA budget impact",
+      "actual": "2026-12-07 live verified: Yageo RT0402BRD0720KL (320k+ $0.12), RT0402BRD07200KL (DigiKey/Mouser IN_STOCK), RT0402BRD07187KL (DigiKey/Mouser IN_STOCK), 0.35mm MAX, +-0.1% +-25ppm/C; 4x 3.0M RC0201FR-073ML (Mouser 50.8k / DigiKey active; consolidate on DigiKey cart to avoid +¥180 Mouser freight); H00-B 11.5k/49.9k Susumu ($0.16-$0.17) & Yageo ($0.10-$0.12) stocked; C_U38_OUT GRM033R60J105MEA2D stocked (¥2.00). 1% strictly banned (-116.82mA fail). +123.5uA (0.47mW) = ¥0.00 direct BOM delta (shelf drain 2.96mAh/day flagged for QA/FW).",
       "status": "PASS",
-      "evidence": "sourcing/SCM_R1G_CASH_COST.json (dec08_evidence_backed_optimization_to_3000_cny)"
+      "evidence": "sourcing/SCM_R1I_SUPPLY_AND_MFG_EVIDENCE.json (item3_h00b_and_option_c_resistors_and_passives_audit)"
     },
     {
-      "item_id": "R1G-ITEM4-RFQ-01-TO-05-WAIT-SEND",
-      "expected": "Execute RFQ-01..05 only via authorized identity & verified contacts; otherwise keep WAIT_SEND with real sent/replied/quoted counts & zero fabrication",
-      "actual": "Re-verified 2026-12-07: 0 connected outbound plugin accounts & 0 verified supplier email contacts -> ALL 5 RFQs honestly remain WAIT_SEND (sent=0, replied=0, formal_quotes=0, 0.0% coverage, 0 POs/payments). Updated 32aa4c89 redacted dispatch pack ready for Owner send.",
+      "item_id": "R1I-ITEM5-UNDER-3000-PATHS-AND-QTY5",
+      "expected": "Propose evidence-backed <=¥3,000 optimization via quantity/channel/RFQ prioritizing zero-MPN cuts; track ¥2,000 gap; separate QTY=1 & QTY=5",
+      "actual": "Zero-MPN MOQ right-sizing alone achieves: V1 ¥3,005.68 (Yageo alt ¥2,999.29 unadopted); V2 H00-B ¥3051.84 (still >¥3,000 without RFQs!); V3 H00-B+Option C ¥3063.64 (still >¥3,000 without RFQs!). Dispatching RFQ-01..05 (-¥178 domestic target) closes <=¥3,000 across ALL 3 versions EVEN WITH Factory AXI SMT (V2 ¥2951.54, V3 ¥2963.34; ZERO CD-ECO-02/03, ZERO ¥80 cut!). QTY=5 isolated: V1 ¥1,574.49 / V2 ¥1601.35 / V3 ¥1615.39 per set.",
+      "status": "CONDITIONAL",
+      "evidence": "sourcing/SCM_R1I_VERSIONED_CASH_COST.json (version_comparison_and_under_3000_closure_paths)"
+    },
+    {
+      "item_id": "R1I-ITEM5-RFQ-01-TO-05-WAIT-SEND",
+      "expected": "Send RFQ-01..05 ONLY via authorized channel & verified contacts; otherwise keep WAIT_SEND with real counts & zero fabrication",
+      "actual": "Re-verified 2026-12-07: list_plugin_accounts=0 & zero verified supplier emails -> ALL 5 RFQs honestly remain WAIT_SEND (sent=0, replied=0, formal_quotes=0, 0.0% coverage, 0 POs/payments). Updated dispatch pack includes H00-A 0-via TH & H00-B U38 DSBGA AXI pre-EQ addendum.",
       "status": "BLOCKED",
-      "evidence": "sourcing/SCM_R1G_RFQ_REGISTER.json; sourcing/rfq_packages/IC01_R1G_RFQ_01_TO_05_DISPATCH_PACK.md"
+      "evidence": "sourcing/SCM_R1I_RFQ_REGISTER.json; sourcing/rfq_packages/IC01_R1I_RFQ_01_TO_05_DISPATCH_PACK.md"
     },
     {
-      "item_id": "R1G-GOVERNANCE-AND-LOCK-INTEGRITY",
-      "expected": "Zero formal BOM/PCB/ME edits, zero purchasing/payment, CD-ECO-02 candidate, CD-ECO-03 rejected, 22 UNDER_REWORK power lines hard-locked",
-      "actual": "All guardrails verified: 0 files modified outside sourcing/, 0 POs/payments, CD-ECO-02 unadopted, CD-ECO-03 rejected, ¥80 consumables intact, 22/69 UNDER_REWORK lines hard-locked (strict_po_export raises ProcurementGovernanceError).",
+      "item_id": "R1I-GOVERNANCE-AND-LOCK-INTEGRITY",
+      "expected": "Zero formal BOM/PCB/ME edits, zero purchasing/payment, ¥240 consumables intact, CD-ECO-02 candidate, CD-ECO-03 rejected, 24 UNDER_REWORK H00-B lines hard-locked",
+      "actual": "All guardrails verified: 0 files modified outside sourcing/, 0 POs/payments, ¥80 consumables NOT deducted, CD-ECO-02 unadopted, CD-ECO-03 rejected, ¥2,999.29 unadopted, 24/71 H00-B UNDER_REWORK lines hard-locked.",
       "status": "PASS",
-      "evidence": "sourcing/SCM_R1G_CASH_COST.json; sourcing/tests/test_scm02_r1g_verify.py"
+      "evidence": "sourcing/SCM_R1I_VERSIONED_CASH_COST.json; sourcing/tests/test_scm02_r1i_verify.py"
     }
   ],
   "closed_defects": [
-    "R1E-SCM-01 (CLOSED IN 32aa4c89): OOS Murata GRM155R61A475MEAAD replaced by live-verified Samsung CL05A475MP5NRNC (LCSC C23733, 1.458M+ stock @ $0.0095 MOQ50 = ¥3.89 tax-incl, H_max = 0.65 mm).",
-    "R1E-SCM-02 (U19 PORTION CLOSED IN 32aa4c89): Non-existent ERA-1AEB1023C/6982C replaced by live-verified stocked 0402 0.1% U5-05Q (Susumu RG1005P-203-B-T5 & RG1005P-1372-B-T5; Yageo RT0402 & Vishay TNPW alts stocked).",
-    "R1G-COST-RECON-01: Replaced Central provisional ¥3,036.94 with full same-version 69-line live-audited engine recomputation (¥3,039.64) and delivered evidence-backed <=¥3,000 optimization paths (¥3,005.68 zero-MPN-change / ¥2,999.29 using Master BOM-listed Yageo alt) without CD-ECO-02/03 or ¥80 consumables cuts."
+    "R1I-COST-SEP-01: Eliminated cross-version cost conflation (rejected ¥3,068.37 / ¥3,045.86 provisional estimates as formal cost) by computing H00-A, H00-B, and H00-B+Option C strictly on same-version live catalogs.",
+    "R1I-DSBGA-AUDIT-01: Completed quantitative manufacturing, stencil area-ratio (0.656), ordinary TH perimeter-fanout, AXI X-ray SMT (+¥77.70) vs Lab hotplate yield, and live DigiKey/Mouser supply audit for U38 TI REF35250YBHR.",
+    "R1I-OPTC-SUPPLY-01: Live-verified multi-source stock, guaranteed specs, MOQs, spares, and +123.5 uA battery-budget impact for all 16x 0402 0.1% (20k/200k/187k) and 4x 3.0M 0201 Option C resistors (with 1% strictly prohibited)."
   ],
   "remaining_defects": [
-    "R1G-SCM-01 (REWORK): U5-05F 16x legacy R6-R1 ideal-diode branch dividers (8x150k, 4x1.40M, 4x1.50M) remain unorderable in 0201 0.1% and non-stocked in 0402 0.1% at 1.4M/1.5M -> 00_MASTER & 01_QA must decide stocked 0201 1% RC0201FR (zero PCB change) vs scaled <=360k/<=75k 0.1%.",
-    "R1G-SCM-02 (BLOCKED — WAIT_SEND): RFQ-01..05 remain WAIT_SEND (0/5 sent, 0/5 replied, 0/5 formal quotes) due to missing authorized outbound email/vendor channel and verified supplier contacts.",
-    "R1G-SCM-03 (CONDITIONAL — LIVE PRICE DRIFT WATCH): U5-06D TI REF3312AIDBZR live DigiKey 1+ CT is $2.23 vs historical catalog $0.95 (LCSC backorder risk: +¥23.68..+¥41.94); tracked under U5-42 ¥150 contingency reserve."
+    "R1I-SCM-01 (BLOCKED — WAIT_SEND): RFQ-01..05 remain WAIT_SEND (0/5 sent, 0/5 replied, 0/5 formal quotes) due to missing authorized outbound channel & verified vendor contacts; formal RFQ savings are REQUIRED to close H00-B and H00-B+Option C <= ¥3,000 safely.",
+    "R1I-SCM-02 (CONDITIONAL — DSBGA LAB YIELD): U38 TI REF35250YBHR (0.40 mm 4-DSBGA) has stencil Area Ratio 0.656 (<0.66) and hidden solder joints -> Lab Self-Asm hotplate is HIGH RISK; Factory Selective F.Cu AXI SMT (+¥77.70) or buy=3 spare (+¥21.46) requires Owner decision.",
+    "R1I-SCM-03 (REWORK — FORMAL H00-A U5-05F OPEN): On formal H00-A (until Option C is formally approved & laid out), U5-05F 16x legacy 150k/1.40M/1.50M dividers remain unorderable; U5-06D REF3312AIDBZR live $2.23 price-drift watch remains open."
   ],
   "owner_approval_required": [
-    "OWNER-RFQ-DISPATCH: Provide authorized outbound email/vendor channel & verified supplier contacts (or dispatch sourcing/rfq_packages/IC01_R1G_RFQ_01_TO_05_DISPATCH_PACK.md directly) to obtain binding quotes & cell DCIR/SOA datasheets for RFQ-01..05.",
-    "OWNER-DEC08-OPTIMIZATION: Approve DEC08-LR-04..09 quantity right-sizing (¥3,005.68 zero-MPN-change) AND choose final closure path: OPT-PATH-1 (BOM-listed Yageo RT0402 alt 3+3 -> ¥2,999.29 <= ¥3,000 immediately), OPT-PATH-2 (domestic RFQ savings), or OPT-PATH-3 (pending CD-ECO-02 -¥26.22 -> ¥2,979.46). CD-ECO-03 remains PROHIBITED.",
-    "OWNER-PROCUREMENT-LOCK: Formal PO placement, payment, and SNAP-1 fabrication remain strictly prohibited (fabrication_authorized=false, purchase_authorized=false) pending 01_QA R1F-HW-CMRR-01, 04_ME sign-off, 38 formal gates, and formal RFQs."
+    "OWNER-RFQ-DISPATCH: Provide authorized outbound email/vendor channel & verified supplier contacts (or dispatch sourcing/rfq_packages/IC01_R1I_RFQ_01_TO_05_DISPATCH_PACK.md) — CRITICAL to bring H00-B / H00-B+Option C <= ¥3,000 (even with Factory AXI SMT!).",
+    "OWNER-H00B-AND-OPTC-ECO: Separate secondary approvals required for (1) H00-B U38 REF35250YBHR (+¥46.57) vs REF3425IDBVR backup (+¥59.51) & Factory AXI SMT (+¥77.70) vs Lab Self-Asm; (2) Option C 16x 0402 0.1% (+¥22.51 parity / +¥11.80 right-sized) layout ECO; (3) DEC08-LR-04..09 quantity optimization & pending CD-ECO-02 (CD-ECO-03 remains PROHIBITED).",
+    "OWNER-PROCUREMENT-LOCK: Formal PO placement, payment, and SNAP-1 fabrication remain strictly prohibited (fabrication_authorized=false, purchase_authorized=false)."
   ],
   "physical_blockers": [
-    "RFQ-01..05: 0/5 sent, 0/5 replied, 0/5 formal written manufacturer/vendor quotes received (0.0% formal quote coverage).",
-    "Battery Real DCIR & Transient SOA: Grepow GRP220535/550 weighed mass, DCIR vs SOC/temp & 3-10ms transient SOA curves remain BLOCKED/UNKNOWN; LP400718 DCIR & 3-10ms transient SOA curves remain BLOCKED/UNKNOWN.",
-    "22/69 UNDER_REWORK power lines (incl. U5-05R TLV9022DSGR, U5-05Q, U5-05F) remain hard-locked pending 01_QA R1F-HW-CMRR-01, 04_ME tolerance sign-off, and physical validation."
+    "RFQ-01..05: 0/5 sent, 0/5 replied, 0/5 formal written quotes received (0.0% formal quote coverage).",
+    "Battery Real DCIR & Transient SOA: Grepow GRP220535/550 & LP400718 signed DCIR vs SOC/temp & 3-10ms transient SOA curves remain BLOCKED/UNKNOWN.",
+    "24/71 H00-B UNDER_REWORK power lines remain hard-locked pending 01_QA independent R1F-HW-CMRR-01 / R1H-HW-REF-DYNAMIC-01, 04_ME sign-off, and physical validation."
   ],
   "evidence_paths": [
-    "sourcing/SCM_R1G_COMPONENT_EVIDENCE.json",
-    "sourcing/SCM_R1G_BOM_RECONCILIATION.csv",
-    "sourcing/SCM_R1G_CASH_COST.json",
-    "sourcing/SCM_R1G_RFQ_REGISTER.json",
-    "sourcing/rfq_packages/IC01_R1G_RFQ_01_TO_05_DISPATCH_PACK.md",
+    "sourcing/SCM_R1I_VERSIONED_CASH_COST.json",
+    "sourcing/SCM_R1I_SUPPLY_AND_MFG_EVIDENCE.json",
+    "sourcing/SCM_R1I_VERSIONED_BOM_DIFF.csv",
+    "sourcing/SCM_R1I_RFQ_REGISTER.json",
+    "sourcing/rfq_packages/IC01_R1I_RFQ_01_TO_05_DISPATCH_PACK.md",
     "sourcing/SCM_SIGNOFF.json",
-    "sourcing/data/baseline_r6r3_ic01r1g_32aa4c89_bom_readonly.csv",
-    "sourcing/tools/scm02_r1g_recompute.py",
-    "sourcing/tests/test_scm02_r1g_verify.py"
+    "sourcing/tools/scm02_r1i_recompute.py",
+    "sourcing/tests/test_scm02_r1i_verify.py"
   ],
   "verdict": "CONDITIONAL"
 }
