@@ -1,0 +1,231 @@
+{
+  "schema": "zyd_halo_ic01_r1e_independent_defect_matrix_v1",
+  "task_id": "IC01-R1-E-VERIFY-01",
+  "generated_utc": "2026-12-06T14:06:38Z",
+  "inherited_from": "engineering/qa/IC01_R1D_UNIFIED_DEFECT_MATRIX.json (19 tracked items)",
+  "pinned_inputs": {
+    "central_main": "de52b85c692e99032b35f07d925fa1a0b67c61f8",
+    "master_r1e": "67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4",
+    "master_r1d_baseline": "3d4ce32749dae698642bde1d545bfbd4ad7fc2ce",
+    "eda_v322": "215e90f86ca5869c6278d7cc8cea434b7d8d9e04"
+  },
+  "summary_counts": {
+    "total_inherited_tracked": 19,
+    "closed_prior_r1d": 11,
+    "newly_closed_in_r1e": 3,
+    "total_closed": 14,
+    "remaining_rework": 3,
+    "remaining_blocked": 2
+  },
+  "defects": [
+    {
+      "defect_id": "R1D-HW-SHED-01",
+      "track": "MASTER_HW_POWER",
+      "severity": "HIGH",
+      "status": "REWORK",
+      "closure_scope": "PARTIAL — Functional topology (symmetric L+R DET wired-OR to global HW_SHED_N <5.91us, PCB2 fail-safe R_SHED_PDL=150k, MAX98357A R/L SD_MODE bias, distributed E03 model, +85C BJT check) CLOSED in live KiCad + ngspice-42; U19 MCP6566 guaranteed tolerance window REMAINS OPEN.",
+      "actual_evidence": "Native ngspice-42 E01 repro confirms max10_lo=3.0470V (<3.05V) and max10_hi=3.1077V (>3.10V). Mathematical proof: MCP6566 DS20002143 V_OS=+-10mV (20mV span) * 2.4613 divider = 49.23mV + 11.4..15.8mV hyst = 61..65mV > 50mV candidate window. QA stacked guaranteed corners: 25C = 3.0374..3.1182V; 0..60C = 3.0301..3.1256V -> s6_recovery(3.12V) FAILS TO RELEASE and latches HW_SHED_N at 0.0115V (rec_gt_end=0.0115V).",
+      "remaining_risk": "At guaranteed MCP6566 worst-case silicon + 0..60C drift, U19 cannot guarantee (3.05V, 3.10V], risks non-release latch at VSYS=3.12V, and leaves only 19.6mV margin below 3c +30%ESR VBUS=3.1294V.",
+      "next_single_owner": "00_MASTER",
+      "evidence_path": "engineering/qa/evidence/ic01_r1e/IC01_R1E_NATIVE_RAW_RESULTS.json"
+    },
+    {
+      "defect_id": "HW-DOC-01",
+      "track": "MASTER_HW_DOC",
+      "severity": "MEDIUM",
+      "status": "REWORK",
+      "closure_scope": "PRIOR 5 R1-D LINES CLOSED — All 5 R1-D doc errors (TUSB320 pinout, DRU quote, T07 SDMODE_R table, R1D L39 120mW) verified fixed in 67e28105. REOPENED/REWORK due to 3 NEW R1-E factual contradictions.",
+      "actual_evidence": "1) COPPER_AND_VIA_GOVERNANCE_AUDIT_R1E.json:L92-93 & .md:L358 falsely state zero_unauthorized_locked_copper_or_via_deletion=true and claim deleted XTAL_P segment was an authorized changed ECO net, contradicting L17/L36-39 (tracks_removed_on_unchanged_fp_nets=1, XTAL_P); 2) COPPER_AND_VIA_GOVERNANCE_AUDIT_R1E.json:L120/L199 claims PCB1 R_HYS_RB.2 dog-bone uses F.Cu stub to free site (30.425, 0.950), contradicting live PCB1 (R_HYS_RB is on B.Cu; (30.425, 0.950) causes 3 hard DRC errors vs B.Cu R_S1.1); 3) POWER_M09_T02_NATIVE_RESULTS_R1E.json:L23 describes E03 0..3ms as a 0.85..1.04V cold-start ramp, whereas E03 lacks uic and starts DC-OP pre-charged at 3.12..3.18V (plus L162 misquotes PWR_BUS_WIDTH net list).",
+      "remaining_risk": "Owner decision packages (DEC-01/DEC-03) would cite an invalid dog-bone coordinate/layer, misstate unchanged-net deletion authorization, and mischaracterize E03 pre-event window as cold-start.",
+      "next_single_owner": "00_MASTER",
+      "evidence_path": "engineering/qa/evidence/ic01_r1e/IC01_R1E_PCB_COPPER_DIFF_3D4C_TO_67E2.json"
+    },
+    {
+      "defect_id": "R1D-GOV-COPPER-01",
+      "track": "MASTER_PCB_GOV",
+      "severity": "BLOCKER",
+      "status": "REWORK",
+      "closure_scope": "PARTIAL — All 3 surviving legacy vias preserved 100% untouched by UUID (0f940fa3, 913d34af, 371cd670), 0 DRC errors, 196 warnings, 812 unconnected, DRU intact. REWORK + OWNER BLOCKED due to unauthorized unchanged-net XTAL_P deletion (e9140517) and invalid MASTER dog-bone coordinate (30.425, 0.950) F.Cu.",
+      "actual_evidence": "KiCad 9.0.9 UUID diff proves XTAL_P e9140517 (F.Cu, locked=False, dead stub off C_X1.1, unconnected 2->2) deleted on unchanged net without authorization. Isolated KiCad 9.0.9 dog-bone test proves literal (30.425, 0.950) F.Cu stub fails with 3 DRC errors (clearance 0.059mm & 2x hole_clearance 0.159mm vs B.Cu R_S1.1) + unconnected 437->438 + 2 dangling; alternate B.Cu site (29.95, 1.05) gets 0 errors (1 dangling); clean UUID removal of orphaned VIP + 2 dead stubs yields 0 errors, 0 dangling, 437 unconnected, warnings 107->105. PCB2 2 vias enlarge cleanly (0 errors, warnings 85->81) but are 2 isolated stub islands >2.2mm from pads.",
+      "remaining_risk": "Approving MASTER's unverified (30.425, 0.950) F.Cu coordinate would inject 3 DRC errors and break B.Cu connectivity; 3 legacy vias & 4 PCB2 power track_width warnings still lack Owner DEC-01 sign-off.",
+      "next_single_owner": "CENTRAL_OWNER",
+      "evidence_path": "engineering/qa/evidence/ic01_r1e/IC01_R1E_PCB_COPPER_DIFF_3D4C_TO_67E2.json"
+    },
+    {
+      "defect_id": "R1D-PWR-GOV-01",
+      "track": "MASTER_POWER_GOV",
+      "severity": "BLOCKER",
+      "status": "BLOCKED",
+      "closure_scope": "GOVERNANCE PRESERVED — 38 historical gates (6/29/1/1/1), M09=2.330011V FAIL, T02=OPEN, all R1-D failure counterexamples, PWL!=FW disclosure preserved; D08-B thresholds remain UNAPPROVED candidates.",
+      "actual_evidence": "Verified in POWER_M09_T02_NATIVE_RESULTS_R1E.json & native ngspice-42 E03 repro: E03 still relies on PWL timed load drops (not real ESP32-S3 Wi-Fi TX ISR timing); no physical cell pulse-SOA datasheet or EVT bench exists.",
+      "remaining_risk": "Model-only SPICE cannot close T02 physical brownout/SOA or prove real <=3.5 ms Wi-Fi TX RF PA cessation.",
+      "next_single_owner": "CENTRAL_OWNER",
+      "evidence_path": "engineering/qa/evidence/ic01_r1e/IC01_R1E_NATIVE_RAW_RESULTS.json"
+    },
+    {
+      "defect_id": "V321-DEPLOY-01",
+      "track": "EDA_DEPLOYMENT",
+      "severity": "BLOCKER",
+      "status": "BLOCKED",
+      "closure_scope": "DEPLOY HANDOFF & HOST DIAGNOSIS COMPLETE, BUT PRODUCTION UNDEPLOYED — Default production CLI verified fail-closed rc=3 (PRODUCTION_TRUST_ROOT_UNDEPLOYED) on both WSL2 and Windows.",
+      "actual_evidence": "QA independent probe confirms /etc/zyd-halo/trust_root/master_trust_root.json does not exist (rc=3); L2 OS UID (halo_exec without sudo), L3 native POSIX RO formal mounts, and L4 offline 00_MASTER Ed25519 trust root are undeployed.",
+      "remaining_risk": "Without L2–L4 OS isolation and deployed trust root, Python Boundary 1 alone cannot prevent same-UID bypass; PRODUCTION_DEPLOYMENT and QA_ADMISSION must remain BLOCKED.",
+      "next_single_owner": "INDEPENDENT_INFRA",
+      "evidence_path": "engineering/qa/evidence/ic01_r1e/IC01_R1E_NATIVE_RAW_RESULTS.json"
+    },
+    {
+      "defect_id": "V321-API-01",
+      "track": "EDA_SECURITY",
+      "severity": "HIGH",
+      "status": "PASS",
+      "closure_scope": "CLOSED IN R1-E (EDA v3.2.2 @ 215e90f8) — add_board_aware_inner_planes_and_stitch permanently disabled; prune_violating_new_copper & prune_dangling_new_copper require active revocable StageTransactionContext.",
+      "actual_evidence": "Native WSL2 KiCad 9.0.9 SEC-E01/E02 PASS + QA independent probes confirm add_planes, run_hybrid, forged/missing/revoked/out-of-stage ctx all raise PermissionError with 0-byte SHA-256 drift; legitimate verified-stage prune succeeds and revokes immediately on exit.",
+      "remaining_risk": "Python Boundary 1 closed; still subject to L2–L4 OS isolation (V321-DEPLOY-01).",
+      "next_single_owner": "NONE_CLOSED",
+      "evidence_path": "engineering/qa/evidence/ic01_r1e/IC01_R1E_NATIVE_RAW_RESULTS.json"
+    },
+    {
+      "defect_id": "V321-FS-01",
+      "track": "EDA_SECURITY",
+      "severity": "MEDIUM",
+      "status": "PASS",
+      "closure_scope": "CLOSED IN R1-E (EDA v3.2.2 @ 215e90f8) — Verified independently across ALL THREE real filesystems: WSL2 Ext4, WSL2 DrvFs (9p/aname=drvfs), and Native Windows NTFS (os.name=='nt'), with zero cross-FS substitution.",
+      "actual_evidence": "Ext4 SEC-E03 PASS (ci=False, case-insensitive protected basenames blocked, legit POSIX paths allowed); DrvFs SEC-E04 + QA probes PASS (ci=True, all 5 QA-D-03 mixed-case formal paths + ext4 symlink->DrvFs + nonexistent CONTRACTS/ blocked, 0-byte drift, legit write rc=0); Native Windows NTFS SEC-E05A/B + QA probes PASS (drive-flip, ..\\CONTRACTS, 7 mixed-case protected basenames blocked, 0-byte drift, legit write OK); Windows test on WSL2 returns rc=3 BLOCKED.",
+      "remaining_risk": "None at L1 code/isolated-test level (production trust root still requires native POSIX ext4 under V321-DEPLOY-01).",
+      "next_single_owner": "NONE_CLOSED",
+      "evidence_path": "engineering/qa/evidence/ic01_r1e/IC01_R1E_NATIVE_RAW_RESULTS.json"
+    },
+    {
+      "defect_id": "R1D-PWR-1C-01",
+      "track": "MASTER_POWER",
+      "severity": "HIGH",
+      "status": "PASS",
+      "closure_scope": "CLOSED AT CONTRACT & MODEL LEVEL IN R1-E (MASTER @ 67e28105) — Fixed R1-D L39 and unified all contracts/reports to <=100mW candidate; physical 1-cell EVT shutdown remains under T02/R1D-PWR-GOV-01.",
+      "actual_evidence": "Native ngspice-42 E03 repro: 1-cell 100mW = 3.1256V nom / 3.1160V +30%ESR (PASS >=3.00V); 120mW = 2.6709V nom / 2.6595V +30%ESR (FAIL counterexample preserved); R1D L39, R1E JSON, and HARDWARE_INTERFACE.json all unified to <=100mW.",
+      "remaining_risk": "Candidate tier <=100mW awaits formal Owner DEC-03 ruling and EVT 1-cell bench (tracked in R1D-PWR-GOV-01).",
+      "next_single_owner": "NONE_CLOSED",
+      "evidence_path": "engineering/qa/evidence/ic01_r1e/IC01_R1E_NATIVE_RAW_RESULTS.json"
+    },
+    {
+      "defect_id": "HW-PIN-01",
+      "track": "MASTER_HW",
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "closure_scope": "CLOSED IN R1-D (3d4ce327), unchanged in 67e28105 (TLV9041IDCKR DCK pinout).",
+      "actual_evidence": "KiCad 9.0.9 schematic parity=0, ERC=0, U14/U17/U30/U33 unchanged from 3d4ce327.",
+      "remaining_risk": "None.",
+      "next_single_owner": "NONE_CLOSED",
+      "evidence_path": "engineering/qa/IC01_R1D_M01_HARDWARE_AUDIT.json"
+    },
+    {
+      "defect_id": "HW-PIN-02",
+      "track": "MASTER_HW",
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "closure_scope": "CLOSED IN R1-D (3d4ce327), unchanged in 67e28105 (CSD85301Q2 WSON-6+EPAD).",
+      "actual_evidence": "KiCad 9.0.9 schematic parity=0, ERC=0, Q1/Q2/Q5/Q6 unchanged from 3d4ce327.",
+      "remaining_risk": "None.",
+      "next_single_owner": "NONE_CLOSED",
+      "evidence_path": "engineering/qa/IC01_R1D_M01_HARDWARE_AUDIT.json"
+    },
+    {
+      "defect_id": "HW-PIN-03",
+      "track": "MASTER_HW",
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "closure_scope": "CLOSED IN R1-D (3d4ce327), unchanged in 67e28105 (BQ25170DSGR).",
+      "actual_evidence": "KiCad 9.0.9 schematic parity=0, ERC=0, U7/U8/U22/U23 unchanged from 3d4ce327.",
+      "remaining_risk": "None.",
+      "next_single_owner": "NONE_CLOSED",
+      "evidence_path": "engineering/qa/IC01_R1D_M01_HARDWARE_AUDIT.json"
+    },
+    {
+      "defect_id": "HW-PIN-04",
+      "track": "MASTER_HW",
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "closure_scope": "CLOSED IN R1-D (PCB3 U35 wiring) & R1-E (TUSB320L doc pinout fixed).",
+      "actual_evidence": "PCB3 U35 unchanged (1=CC1,2=CC2,3=GND,4=VBUS_DET,10=GND,11=GND,12=VSYS); R1-D/R1-E pinout docs corrected to TI SLLSEQ8D p.3.",
+      "remaining_risk": "None.",
+      "next_single_owner": "NONE_CLOSED",
+      "evidence_path": "engineering/qa/evidence/ic01_r1e/IC01_R1E_PCB_COPPER_DIFF_3D4C_TO_67E2.json"
+    },
+    {
+      "defect_id": "HW-PIN-05",
+      "track": "MASTER_HW",
+      "severity": "HIGH",
+      "status": "PASS",
+      "closure_scope": "CLOSED IN R1-D (BQ27427 series 7mOhm) + R1-E C_FG_VDD upgraded to 0402 4.7uF 10V X5R; FW charge-blind OCV re-sync documented in HARDWARE_INTERFACE.json.",
+      "actual_evidence": "Live PCB1/PCB2 C_FG_VDD_R & C_FG_VDD_L verified PASSIVE_0402_1005M_IPC 4.7uF_10V_X5R_0402; E03 7mOhm drop <0.76mV.",
+      "remaining_risk": "02_FW must acknowledge OCV re-sync & verify SOC calibration at EVT.",
+      "next_single_owner": "02_FW",
+      "evidence_path": "engineering/qa/evidence/ic01_r1e/IC01_R1E_PCB_COPPER_DIFF_3D4C_TO_67E2.json"
+    },
+    {
+      "defect_id": "HW-DRU-01",
+      "track": "MASTER_HW",
+      "severity": "HIGH",
+      "status": "PASS",
+      "closure_scope": "CLOSED IN R1-D & VERIFIED IDENTICAL IN R1-E (all 3 .kicad_dru SHA-256 identical to 3d4ce327).",
+      "actual_evidence": "dru_identical_to_3d4c=True for PCB1/PCB2/PCB3; KiCad 9.0.9 enforces 4 PCB2 power track_width warnings & 6 via target warnings.",
+      "remaining_risk": "Minor doc quote mismatch on PWR_BUS_WIDTH net list in COPPER_AUDIT L162 tracked in HW-DOC-01.",
+      "next_single_owner": "NONE_CLOSED",
+      "evidence_path": "engineering/qa/evidence/ic01_r1e/IC01_R1E_PCB_COPPER_DIFF_3D4C_TO_67E2.json"
+    },
+    {
+      "defect_id": "V311-TRUST-01",
+      "track": "EDA_SECURITY",
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "closure_scope": "CLOSED IN R1-D, regression-free in v3.2.2 (215e90f8).",
+      "actual_evidence": "Verified via 0 runtime private keys, production fail-closed rc=3, and affected v3.2.1/v3.2.2 suites.",
+      "remaining_risk": "Production trust root deployment tracked in V321-DEPLOY-01.",
+      "next_single_owner": "NONE_CLOSED",
+      "evidence_path": "engineering/qa/evidence/ic01_r1e/IC01_R1E_NATIVE_RAW_RESULTS.json"
+    },
+    {
+      "defect_id": "V311-CLI-02",
+      "track": "EDA_SECURITY",
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "closure_scope": "CLOSED IN R1-D, further hardened in v3.2.2 (215e90f8).",
+      "actual_evidence": "Affected v3.2.1 7/7 + v3.2.2 4/4 + QA probes confirm zero legacy CLI bypass.",
+      "remaining_risk": "None at L1.",
+      "next_single_owner": "NONE_CLOSED",
+      "evidence_path": "engineering/qa/evidence/ic01_r1e/IC01_R1E_NATIVE_RAW_RESULTS.json"
+    },
+    {
+      "defect_id": "V320-PATH-01",
+      "track": "EDA_SECURITY",
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "closure_scope": "CLOSED ON ALL 3 FILESYSTEMS (Ext4 in R1-D; DrvFs & Windows NTFS completed via V321-FS-01 in v3.2.2).",
+      "actual_evidence": "v3.2.1 7/7 + SEC-E03/E04/E05A + QA tri-FS probes all PASS with 0-byte drift.",
+      "remaining_risk": "None at L1.",
+      "next_single_owner": "NONE_CLOSED",
+      "evidence_path": "engineering/qa/evidence/ic01_r1e/IC01_R1E_NATIVE_RAW_RESULTS.json"
+    },
+    {
+      "defect_id": "V320-PATH-02",
+      "track": "EDA_SECURITY",
+      "severity": "HIGH",
+      "status": "PASS",
+      "closure_scope": "CLOSED ON ALL 3 FILESYSTEMS (case-insensitive protected basenames closed via V321-FS-01 in v3.2.2).",
+      "actual_evidence": "SEC-E03/E04/E05B + QA probes confirm all case variants of protected basenames blocked across Ext4, DrvFs, Windows NTFS.",
+      "remaining_risk": "None at L1.",
+      "next_single_owner": "NONE_CLOSED",
+      "evidence_path": "engineering/qa/evidence/ic01_r1e/IC01_R1E_NATIVE_RAW_RESULTS.json"
+    },
+    {
+      "defect_id": "V320-API-03",
+      "track": "EDA_SECURITY",
+      "severity": "MEDIUM",
+      "status": "PASS",
+      "closure_scope": "CLOSED ACROSS ALL PYTHON APIS (primary APIs in R1-D; legacy halo_v2_hybrid_router helpers closed via V321-API-01 in v3.2.2).",
+      "actual_evidence": "v3.2.1 7/7 + SEC-E01/E02 + QA forged/revoked StageTransactionContext probes all PASS.",
+      "remaining_risk": "None at L1.",
+      "next_single_owner": "NONE_CLOSED",
+      "evidence_path": "engineering/qa/evidence/ic01_r1e/IC01_R1E_NATIVE_RAW_RESULTS.json"
+    }
+  ]
+}

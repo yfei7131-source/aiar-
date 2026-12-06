@@ -1,0 +1,54 @@
+{
+  "schema": "zyd_halo_ic01_r1e_owner_decision_recommendations_v1",
+  "task_id": "IC01-R1-E-VERIFY-01",
+  "generated_utc": "2026-12-06T14:06:38Z",
+  "authority_disclaimer": "RECOMMENDATIONS_ONLY — 01_QA does NOT approve DEC-01..DEC-04, D08-B, T02, SNAP-1, or staged admission order. All 38 formal gates remain untouched (6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED).",
+  "owner_decisions_r1e": [
+    {
+      "decision_id": "DEC-01",
+      "topic": "3 Surviving Legacy Vias (0f940fa3 VIP, 913d34af, 371cd670), XTAL_P Deleted Stub, & Ordinary TH vs POFV",
+      "qa_recommendation": "APPROVE Ordinary TH (¥560, 0 VIPs, 0 HDI), BUT REJECT MASTER's unverified PCB1 dog-bone coordinate (30.425, 0.950) F.Cu! Instead issue an explicit UUID-bound pre-routing cleanup whitelist authorizing removal of the 3 orphaned legacy vias + their dead micro-stubs (PCB1 0f940fa3 + 62629f53 + 9e819391; PCB2 913d34af + 2 stubs; PCB2 371cd670 + 5 stubs) AND require 00_MASTER to retroactively log XTAL_P e9140517 deletion honestly as an unchanged-net orphaned stub (fixing HW-DOC-01).",
+      "qa_evidence_basis": "Isolated KiCad 9.0.9 proves MASTER's (30.425, 0.950) F.Cu proposal creates 3 HARD DRC ERRORS vs B.Cu R_S1.1 (0.059mm clearance, 0.159mm hole clearance) and disconnects B.Cu R_HYS_RB.2 (unconnected 437->438). Removing PCB1 VIP + 2 dead F.Cu stubs produces 0 DRC errors, 0 dangling, 437 unconnected (0 loss), warnings 107->105. Both PCB2 vias are isolated legacy stub islands >2.2mm from any pad. If Owner prefers preserving a PCB1 dog-bone via instead of removal, require a DRC-verified B.Cu site such as (29.95, 1.05) (0 errors)."
+    },
+    {
+      "decision_id": "DEC-02",
+      "topic": "06_EDA v3.2.2 Independent INFRA Deployment & Platform Production Capability Admission",
+      "qa_recommendation": "APPROVE advancing EDA v3.2.2 (215e90f8) to Independent INFRA deployment window (L2 halo_exec non-sudo UID, L3 native POSIX RO mounts, L4 root:0444 /etc/zyd-halo/trust_root/master_trust_root.json & /var/lib/zyd-halo/) using 00_MASTER offline Ed25519 keypair + 01_QA out-of-band fingerprint lock. Keep DEPLOYMENT_STATUS and QA_ADMISSION_STATUS strictly BLOCKED until INFRA completes deployment and 01_QA executes Section 5.2 production verification.",
+      "qa_evidence_basis": "01_QA independently verified CODE=PASS and ISOLATED_TEST=PASS across real Ext4, real DrvFs, and real Windows NTFS (12/12 canonical source SHA-256 match, 0 runtime private keys, 0-byte drift). No code blockers remain in v3.2.2; only L2-L4 deployment blocks production admission."
+    },
+    {
+      "decision_id": "DEC-03",
+      "topic": "D08-B Candidate Power Envelope (400/320/220/100mW, 3.00V, <6us HW, 3.5ms FW) & U19 Comparator Guaranteed Tolerance",
+      "qa_recommendation": "DO NOT approve unconditional full-tolerance closure on U19 MCP6566 as currently tuned. Choose ONE of two explicit engineering paths before freezing SNAP-1 power envelope: (Option 3A — Recommended for hardware robustness) Replace U19 MCP6566 (+-10mV max V_OS) with a tighter pin-compatible comparator (<=+-3..5mV max V_OS, open-drain or push-pull+diode) so 0..60C guaranteed worst-case stays strictly inside (3.05V, 3.10V] with clean release at 3.12V; OR (Option 3B — Conditional Interim A0 Acceptance) Explicitly accept widened U19 guaranteed tolerance band (3.030V fall .. 3.126V rise) + update recovery spec from 3.12V to >=3.14V and accept 19.6mV margin on 3c +30%ESR, while keeping M09 FAIL, T02 OPEN, real FW <=3.5ms ISR, and physical cell SOA strictly deferred to EVT physical bench.",
+      "qa_evidence_basis": "Native ngspice-42 proves MCP6566 +-10mV V_OS alone spans 49.23mV + 11.4mV hyst > 50mV window; 0..60C guaranteed stack-up spans 3.0301..3.1256V and permanently latches s6_recovery(3.12V) at 0.0115V. Also require 00_MASTER to correct POWER_M09_T02_NATIVE_RESULTS_R1E.json:L23 (E03 has no uic; 0..3ms is pre-event steady state, not 0.85..1.04V cold-start ramp)."
+    },
+    {
+      "decision_id": "DEC-04",
+      "topic": "BOM Cost Variance & RFQ Release (05_SCM domain — QA non-duplication note)",
+      "qa_recommendation": "Defer BOM pricing/fab process/CD-ECO-02/03 trade-offs to 05_SCM and 04_ME incremental sign-offs; preserve G14/G15 cost gates OPEN until formal vendor RFQs complete.",
+      "qa_evidence_basis": "Per IC01-R1-E-VERIFY-01 scope boundary, fab process & pricing belong to 05_SCM and are not duplicated by 01_QA."
+    }
+  ],
+  "proposed_staged_admission_sequence_assessment": {
+    "proposed_sequence": [
+      "1. 代码独立复验 (Code Independent Re-Verification)",
+      "2. 独立INFRA部署 (Independent INFRA Deployment L2/L3/L4)",
+      "3. 受控签名测试快照 (Controlled Signed Test Snapshot)",
+      "4. 平台生产能力准入 (Platform Production Capability Admission)",
+      "5. 正式SNAP-1 (Formal SNAP-1 Release)",
+      "6. 目标授权绑定复核 (Target Authorization Binding Audit)",
+      "7. 正式布线 (Authorized Formal PCB Routing)"
+    ],
+    "governance_status": "PENDING_OWNER_APPROVAL_RECOMMENDATION_ONLY (CANNOT replace or waive any of the 38 formal gates)",
+    "feasibility_verdict": "CONDITIONAL (FEASIBLE_WITH_6_MANDATORY_GOVERNANCE_GUARDS)",
+    "key_benefit": "Breaks the circular deadlock between 06_EDA production admission and 00_MASTER formal SNAP-1 freeze without weakening cryptographic or OS security boundaries.",
+    "mandatory_governance_adjustments": [
+      "GUARD-1 (Non-Substitutable Snapshot Class): Stage 3 controlled test snapshot MUST carry an explicit signed field (e.g. target_class='CONTROLLED_TEST_SNAPSHOT_NON_FORMAL') and MUST reside outside formal engineering/master_r5_r6_r3/ & contracts/ mounts; it can NEVER be relabeled or promoted to Stage 5 formal SNAP-1.",
+      "GUARD-2 (Formal RO Mount Unbroken): Throughout Stages 2-4, formal MASTER and contracts trees remain kernel-mounted read-only (`ro,bind`) to `halo_exec`; Stage 3 tests execute ONLY against an isolated dedicated writable test volume.",
+      "GUARD-3 (Anti-Replay Ledger Continuity): `/var/lib/zyd-halo/replay_ledger.json` MUST NOT be wiped or reset between Stage 4 and Stage 6 (preventing replay of test or prior grants); distinct approval_id prefixes (`TEST-CAP-*` vs `SNAP1-FORMAL-*`) enforce audit separation.",
+      "GUARD-4 (Split Admission Artifacts): Split QA admission cleanly into Stage 4 `QA_PLATFORM_CAPABILITY_ADMISSION.json` (certifying L1-L4 executor + INFRA readiness ONLY, formal_routing_authorized=false) and Stage 6 `QA_FORMAL_TARGET_CLEARANCE.json` (binding exact Stage 5 SNAP-1 hashes + DEC-01 UUID whitelist -> unlocks Stage 7).",
+      "GUARD-5 (Stage 5 Independence): Stage 5 formal SNAP-1 still requires closure of all hardware/doc/governance blockers (R1D-HW-SHED-01 U19 resolution, HW-DOC-01 3 fixes, DEC-01 via whitelist, DEC-03 power ruling, 02/04/05 sign-offs) and preserves 38 formal gates.",
+      "GUARD-6 (Current Block Preserved): While Stage 2 (Independent INFRA deployment) has not executed, BOTH `DEPLOYMENT_STATUS` and `QA_ADMISSION_STATUS` MUST remain strictly `BLOCKED`."
+    ]
+  }
+}
