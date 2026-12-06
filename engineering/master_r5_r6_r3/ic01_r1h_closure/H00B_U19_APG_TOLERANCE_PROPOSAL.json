@@ -1,0 +1,60 @@
+{
+  "schema": "zyd_halo_ic01_r1h_h00b_u19_apg_tolerance_proposal_v1",
+  "defect_id": "R1G-ME-TOL-01A",
+  "governance": "PROPOSAL_ONLY_ZERO_WRITES_TO_04_ME_FORMAL_FILES_NO_RSS_SUBSTITUTION",
+  "baseline_problem_from_04_ME_79fe8d93": {
+    "chain_id": "R1G-TOL-01A_U19_TO_APG_R_BCU_DATUM",
+    "u19_location": "PCB1 F.Cu (35.70, 5.78), TI TLV9022DSGR WSON-8, H_max = 0.800 mm",
+    "nominal_apg_r_gap_above_fcu_mm": 1.07,
+    "nominal_rigid_shell_gap_above_fcu_mm": 1.2,
+    "bcu_datum_linear_wc_stack_penalty_mm": {
+      "reflow_solder_wc_mm": 0.06,
+      "pcb1_6l_fr4_thickness_tol_mm": 0.08,
+      "pcb1_local_bow_ipc600_mm": 0.05,
+      "mech05_sls_cavity_tol_mm": 0.1,
+      "apg_pet_psa_lamination_bow_mm": 0.035,
+      "total_linear_wc_penalty_mm": 0.325
+    },
+    "baseline_bcu_linear_wc_clearance_to_apg_r_mm": -0.055,
+    "baseline_bcu_linear_wc_clearance_to_rigid_shell_mm": 0.11,
+    "rss_note_non_waiver": "04_ME RSS is +0.128 mm, NOT used here to waive linear WC (-0.055 mm)."
+  },
+  "quantitative_linear_wc_options": [
+    {
+      "option": "Option_1_Extend_Existing_04ME_MK1_APG_R_Cutout_3mm_South_RECOMMENDED",
+      "description": "Extend the existing 04_ME MK1 local cutout in Thermal_APG_Spreader_R (0.10mm PET-insulated graphite sheet) by 3.0 mm south over U19 (PCB1 F.Cu 35.70, 5.78).",
+      "pcb_or_copper_change_required": false,
+      "enclosure_tooling_change_required": false,
+      "die_cut_artwork_change_only": true,
+      "governing_surface_above_u19": "Rigid A0_Temple_R_Outer_Body inner wall (1.200 mm nom gap; 0.290 mm linear WC stack without APG lamination)",
+      "linear_wc_min_clearance_bcu_datum_mm": 0.11,
+      "linear_wc_verdict": "PASS (+0.110 mm >= 0.050 mm rigid clearance floor, ZERO RSS substitution!)",
+      "electrical_insulation_impact": "IMPROVED: Removes conductive graphite core above U19 completely, replacing soft contact with >=0.110 mm WC air gap to insulating PA12/PC outer shell (zero PET puncture/short risk).",
+      "thermal_impact": "NEGLIGIBLE: U19 is 25.5 mm aft of U1 (ESP32-S3 hotspot) and 20.65 mm aft of TH_SKIN_R, dissipating <1.5 mW (EPAD coupled to 6L internal GND plane). Cutout removes <6.5 mm^2 (<2.5%) of far-tail APG area with zero impact on U1 heat spreading.",
+      "mass_delta_g": -0.002,
+      "assembly_impact": "ZERO extra parts, ZERO datum change, ZERO extra assembly steps; simple flat die-cut shape update.",
+      "recommended": true
+    },
+    {
+      "option": "Option_2_Switch_PCB1_Seating_to_FCu_Datum_Ribs",
+      "description": "Seat PCB1 against F.Cu-side datum bosses in A0_Temple_R_Outer_Body, removing +-0.080 mm FR-4 thickness tolerance from the F.Cu-to-APG_R tolerance chain.",
+      "pcb_or_copper_change_required": false,
+      "enclosure_tooling_change_required": true,
+      "linear_wc_min_clearance_bcu_datum_mm": null,
+      "linear_wc_min_clearance_fcu_datum_mm": 0.025,
+      "linear_wc_verdict": "PASS_MARGINAL (+0.025 mm WC, shifts +-0.080 mm FR-4 tolerance onto B.Cu Z3 TAIL_FPC corridor!)",
+      "secondary_risk": "CRITICAL TRADE-OFF: Shifting +-0.080 mm FR-4 tolerance to B.Cu reduces R_SHED_V2 Z3 TAIL_FPC WC clearance from +0.080 mm down to 0.000 mm (zero margin!) and requires shell rib CAD rework.",
+      "mass_delta_g": 0.015,
+      "recommended": false
+    },
+    {
+      "option": "Option_3_Ultra_Thin_U19_Package_Under_0p65mm",
+      "description": "Replace U19 TLV9022DSGR (0.80 mm MAX) with a <=0.60 mm MAX dual/single open-drain comparator.",
+      "pcb_or_copper_change_required": true,
+      "linear_wc_min_clearance_bcu_datum_mm": 0.145,
+      "linear_wc_verdict": "BLOCKED_ON_STOCK_AND_SPECS (no stocked <=0.60mm WCSP/X2SON comparator combines V_OS<=2mV, open-drain 6V fault-tolerant inputs, dual channel for Ch2 blanker, and 100ns tPD without BGA routing rework).",
+      "recommended": false
+    }
+  ],
+  "recommended_joint_action": "Request Owner + 04_ME approval to adopt Option 1 (3.0 mm south die-cut extension of existing MK1 APG_R cutout) in next 04_ME CAD revision: achieves +0.110 mm FULL linear B.Cu-datum WC PASS with ZERO PCB/copper change, ZERO shell tooling change, improved dielectric safety, and -0.002 g mass."
+}
