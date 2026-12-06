@@ -192,3 +192,10 @@ DEC-01..04已获用户批准方向/实施/RFQ范围，详见 research/INT-02/CR0
 - 新MASTER 32aa4c89694ee1cde41ece02cd264523a6ecfe06，FW329b4a60、SCMd43bdfb9、INFRA7aa00eec。U19 TLV9022DSGR主要容差模型3.05312–3.09770V，但CMRR压力Vrise3.10078V需定向闭环；M09 FAIL/T02 OPEN不变。三板338封装/95段/3孔/817未连接/195警告。12对象铜清理白名单仅隔离验证，未授权正式清理。
 - FW核心测试独立25/25，完整烧录镜像及实体仍阻塞；ME +0.008g模型待04签认；SCM新MASTER ECO临时估算3036.94元（未独立同版复算），RFQ0/5发送、0/5报价。INFRA预备部署报告26/26，但公钥、宿主隔离及v3.2.2三项实现缺口使生产/QA准入仍BLOCKED。
 - AR40%、A0 75%、2/11=18.2%、历史82/100及38门禁6/29/1/1/1不变。未原生复跑KiCad/ngspice/FreeCAD/目标编译、宿主部署或实体测试。原始ZIP本地SHA256已登记，二进制未上传main。下一轮尚未下发；仅建议独立增量核查及负责人审批。PROMPT-QA V1.0已冻结，见 research/PROMPT-QA/PROMPT_QA_V1.0.md。
+
+
+## 2026-12-07 IC01-R1-G 中央联合验收（最新）
+- 5/5 ZIP、179文件，CRC5/5、主清单169/169、SHA256SUMS174/174，中央QA交付5/5、SCM40/40、FW六反例独立复现6/6；ME42项质量裕量复算，远端关键Blob34/34。16分支、14 PR OPEN。未独立运行KiCad/ngspice/FreeCAD/完整EDA原生矩阵或实体测试；供应商实时价格未独立核查。详见 research/INT-02/CR01-R5-R6-R3/IC01-R1-G/CENTRAL_REVIEW.md。
+- 新候选QA3d1cf2ff、ME79fe8d93、SCM77eab584、EDA9e3c45ca、INFRAdd1b0107；MASTER32aa4c89/FW329b4a60/SW6b7d4934不变。电源CMRR及启动毛刺REWORK；铜12对象QA技术通过、正式删除待二次审批；FW新增六反例REWORK；ME U19最坏公差-0.055mm软接触，模型质量+0.0077g；SCM同版3039.64元、数量优化3005.68元、替代候选2999.29元未冻结、RFQ0/5发送和报价。
+- EDA v3.2.3候选40/40为窗口报告，中央底层探针发现账本损坏/未知schema fail-open（R1G-EDA-LEDGER-01），独立Stage1未准入；独立QA信任根方向待批准。INFRA方案交付，宿主选型、管理员、离线密钥/公钥、生产部署待核实。SNAP-1 BLOCKED、FINAL未生成。AR40%、A0 75%、2/11=18.2%、历史82/100及38门禁6/29/1/1/1不变。
+- 中央REWORK / OWNER_DECISIONS_PENDING。下一轮尚未下发，建议00/02/06定向整改，01/04/05按依赖触发；INFRA待批准及前置条件。原始ZIP SHA256已记录，二进制未上传main；不合并PR、不采购、不冻结、不投板。PROMPT-QA V1.0保持冻结。
