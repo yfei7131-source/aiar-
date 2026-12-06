@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "IC01-R1-I-01",
+  "window": "01_QA",
+  "role": "Independent Engineering Quality Verification (QA)",
+  "branch": "agent/qa-02",
+  "pr_url": "https://github.com/yfei7131-source/aiar-/pull/11",
+  "starting_head": "3d1cf2ff1334ef8740366ea6d895a715c7082e5d",
+  "overall_r1i_verdict": "REWORK",
+  "overall_summary": "Track A (DEC-06-R1 formal 12-object copper cleanup) = PASS_SCOPED (FINAL SIGN-OFF GRANTED); Track B (H00-B isolated power + R1H-HW-REF-DYNAMIC-01) = REWORK (NOT READY FOR FORMAL ECO APPROVAL: 7/7 dynamic VREF loss/dip/droop/async/residual-RC counterexamples reproduced in ngspice-42); Track C (Option C U5-05F electrical review only) = REWORK (NOT PCB PASS: fails -15 mV reverse blocking at -116.81 mA / -105.90 mA under actual MCP6566 V_OS=-10 mV, identical to legacy 0.1%); Track D (02_FW @ 0ca5e6a9) = PASS_SCOPED on host C11 (0/6 unmodified R1-G counterexamples reproduced, 6/6 R1-H + 6/6 R1-E + 10/10 QA edge cases PASS, protocol v1.1.0 unchanged), with ESP-IDF full target build and physical EVT strictly BLOCKED.",
+  "track_verdicts": {
+    "track_a_dec06_r1_copper_final_signoff": "PASS_SCOPED",
+    "track_b_h00b_power_and_ref_dynamic_01": "REWORK",
+    "track_c_option_c_u505f_electrical_review_only": "REWORK",
+    "track_d_fw_0ca5e6a9_host_c11_remediation": "PASS_SCOPED",
+    "track_d_esp_idf_target_build_and_physical_evt": "BLOCKED",
+    "external_06_eda_and_04me_05scm": "DEFERRED_NOT_WAITED"
+  },
+  "explicit_decisions": {
+    "dec06_r1_formal_copper_cleanup_final_signoff_granted": true,
+    "isolated_h00b_ready_for_formal_eco_approval": false,
+    "option_c_pcb_pass_granted": false,
+    "fw_r1g_6_counterexamples_closed_on_host_c11": true,
+    "fw_full_esp_idf_flashable_image_verified": false,
+    "snap1_ready_to_unblock": false
+  },
+  "pinned_inputs": {
+    "central_r1i_commit": "a3cd3c00b1f10217879705b7ecb4e20b319eb08a",
+    "master_pre_cleanup_r1f_commit": "32aa4c89694ee1cde41ece02cd264523a6ecfe06",
+    "master_formal_copper_h00a_commit": "bbb4ee3d46d0f6fe2199a4b716148a5e0646220f",
+    "master_final_r1h_commit": "cd3015648d24e9dcad156cdf813907c7d0162c7d",
+    "fw_r1h_commit": "0ca5e6a92f374685f47fc159b5b1de563b187904",
+    "fw_r1g_protocol_ref_commit": "329b4a60ae3851d9345cb4744887153e38ed91ac",
+    "hashes": {
+      "central_r1i_task_plan_sha256": "01942c6de1776346913de31f7f757a181c2e59aa4be55a98d401bbaf4e9f2e4b",
+      "central_r1h_review_sha256": "59664c0c845247f3292aff4ba18bb10b2a140b588f4128cd00630253a955a774",
+      "r1g_qa_whitelist_sha256": "f0d289a70074f0f4c9cbf7b481d6d1ed9f1ab07eac2dbc15ba32d3645c9e6516",
+      "r1g_qa_unmodified_ce_c_sha256": "f4e717a7db7d2037a1f1d371048086b07c39abe190ce1732b855e5bafb83a187",
+      "hardware_interface_v1_6_0_r1f_32aa_sha256": "6a28cdaf757fe0385388d130cf2cba0cf82e1026c5ee0af5a013431c07a964cf",
+      "hardware_interface_v1_6_1_h00a_bbb4_sha256": "2c095ef0ad3b3f7f612d3e10443c3db53d80beaae9665b50848a6dd5af23d983",
+      "hardware_interface_v1_6_1_h00a_cd30_sha256": "2c095ef0ad3b3f7f612d3e10443c3db53d80beaae9665b50848a6dd5af23d983",
+      "device_protocol_v1_1_0_r1g_329b_sha256": "d4f598a367a5061315ee472fc82a32e59412d0d9030061ca34967a9407655f0a",
+      "device_protocol_v1_1_0_r1h_0ca5_sha256": "d4f598a367a5061315ee472fc82a32e59412d0d9030061ca34967a9407655f0a",
+      "fw_0ca5_signoff_sha256": "76f76a6f0086e3a1af2b40ca1b897dffb748f2125594fb11a6cac929dfac64fd",
+      "fw_0ca5_core_elf_sha256": "649c4e619dd8a3529e5d72ef306a5f2cbb3d6189509de2dffd9b5816dfbff68e",
+      "h00b_tolerance_ledger_sha256": "c800c30201a4852ced53234b81d1f153029b95b4061417601bfe5c9b70b5ad7d",
+      "h00b_u505f_study_sha256": "c4b63667f8441f4e4e89eba59e45c37866ddd70c83e8f9b0d09a07ea398b7386"
+    }
+  },
+  "remaining_blockers": [
+    "R1H-HW-REF-DYNAMIC-01 (CRITICAL REWORK): H00-B U19 Ch2 symmetric 100k*100nF RC + 0.6875*3V3 blanker allows up to 2.0959 ms dangerous release (and permanent release on 2.15 V partial droop, plus 3.65 V false trip & 2 ms power-cycle residual glitch).",
+    "R1F-HW-CMRR-01 (CONDITIONAL/EVT): TLV9022 SNOSDA3H lacks a 3.08 V factory CMRR guarantee (50 dB @ 1.8 V / 60 dB @ 5 V); bench verification across 0..60 C required after R1H-HW-REF-DYNAMIC-01 fix.",
+    "OPTC-U505F (REWORK / UNLAID-OUT): Fails -15 mV steady reverse blocking (-116.81 mA @ 4.2 V, -105.90 mA @ 3.2 V) under actual MCP6566 V_OS=-10 mV; unlaid-out on PCB (04_ME/05_SCM/KiCad DRC pending).",
+    "FW-ESP-IDF-TARGET-BUILD (BLOCKED): ESP-IDF v5.x SDK absent; #ifdef ESP_PLATFORM RTC_NOINIT + NVS + GPIO ISR uncompiled/unlinked (core ELF 649c4e61... is bare-metal only).",
+    "PHYSICAL-EVT-VALIDATION (BLOCKED): Real pogo break t0..t5 (5.738 us dominated by 5.345 us assumed 10 us ramp), M09/T02/D08-B, BQ27427YZFR silicon OCV/SEALED, and ESP32-S3 VDD=0V RTC/NVS brownout survival.",
+    "UNCONNECTED-PCB-ROUTING & FORMAL GATES (BLOCKED): 815 unconnected items remain on formal PCBs; 38 formal gates (6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED) remain intact; SNAP-1 BLOCKED / NOT FROZEN / NOT FOR FAB."
+  ],
+  "preserved_governance": {
+    "formal_gates_total": 38,
+    "formal_gates_breakdown": {
+      "PASS": 6,
+      "OPEN": 29,
+      "CONDITIONAL": 1,
+      "FAIL": 1,
+      "BLOCKED": 1
+    },
+    "formal_gates_modified_by_qa": false,
+    "snap1_status": "BLOCKED",
+    "manufacturing_release_status": "NOT FROZEN / NOT FOR FAB",
+    "ar_threshold_pct": 40,
+    "a0_baseline_pct": 75,
+    "formal_closure_ratio": "2/11 (18.2%)",
+    "historical_score_reference": "82/100",
+    "preserved_decisions_and_defects": [
+      "D01..D09",
+      "D09-W01",
+      "DEC-01..DEC-16",
+      "D08-B UNAPPROVED (120 mW single-cell relaxation prohibited)",
+      "CD-ECO-02",
+      "T02 OPEN",
+      "M09_ORIGINAL_R6R3_2.330011V_FAIL (preserved; distinct from H04 1c 180mW 0.327858V FAIL)",
+      "100mW_PASS_120mW_FAIL_SINGLE_CELL_ENVELOPE",
+      "XTAL_P_e9140517_HISTORICAL_UNAUTHORIZED_FACT (non-retroactive)",
+      "DOG_BONE_30p425_0p950_PROHIBITED"
+    ]
+  },
+  "deliverable_files": [
+    "engineering/qa/ic01_r1i/SIGNOFF.json",
+    "engineering/qa/ic01_r1i/R1I_DEFECT_MATRIX.json",
+    "engineering/qa/ic01_r1i/R1I_DEC06_R1_COPPER_FINAL_SIGNOFF.json",
+    "engineering/qa/ic01_r1i/R1I_VERIFICATION_EVIDENCE.json",
+    "engineering/qa/ic01_r1i/R1I_NATIVE_TEST_LOG.txt",
+    "engineering/qa/ic01_r1i/qa_r1i_fw_edge_cases.c",
+    "engineering/qa/ic01_r1i/test_ic01_r1i_deliverables.py"
+  ]
+}

@@ -1,0 +1,105 @@
+================================================================================
+ZYD HALO IC01-R1-I-01 — 01_QA INDEPENDENT NATIVE VERIFICATION LOG
+================================================================================
+Window: 01_QA (agent/qa-02, start HEAD 3d1cf2ff1334ef8740366ea6d895a715c7082e5d)
+Pinned Central R1-I : a3cd3c00b1f10217879705b7ecb4e20b319eb08a
+Pinned MASTER Pre   : 32aa4c89694ee1cde41ece02cd264523a6ecfe06
+Pinned MASTER H00-A : bbb4ee3d46d0f6fe2199a4b716148a5e0646220f
+Pinned MASTER Final : cd3015648d24e9dcad156cdf813907c7d0162c7d
+Pinned FW R1-H      : 0ca5e6a92f374685f47fc159b5b1de563b187904
+
+--- [TRACK A] DEC-06-R1 FORMAL COPPER CLEANUP (PASS_SCOPED / FINAL SIGN-OFF) ---
+kicad-cli version   : 9.0.9
+Dual-anchor bbb4==cd30 all formal KiCad files : True
+PCB3 byte-identical (pre -> post)             : True (86c5c84f3a42c59dab76a3557afff309b4793eb9af85261aef14b4e9c2281ab1)
+H00-B isolated strictly separate from formal  : True
+Exact 12/12 whitelist deleted, 0 other edits  : True
+Totals post-cleanup                           : {'footprints': 338, 'tracks': 86, 'vias': 0}
+KiCad 9.0.9 totals (PCB1+PCB2+PCB3)           : 0 DRC errors, 189 warnings (104+81+4), 815 unconnected (442+313+60), 0 shorts, 0 dangling, 0 ERC errors/warnings, 0 parity conflicts
+Normalized 3-board netlists (32aa vs cd30)    : PCB1=True, PCB2=True, PCB3=True
+Historical invariants                         : dog-bone (30.425, 0.950) PROHIBITED; XTAL_P e9140517 historical unauthorized fact preserved (no retroactive authorization).
+
+--- [TRACK B] H00-B POWER & R1H-HW-REF-DYNAMIC-01 (REWORK / NOT READY FOR ECO) ---
+Simulator           : ** ngspice-42 : Circuit level simulation program
+MASTER H02 repro    : 60dB=[3.064124, 3.090411], 50dB=[3.057427, 3.097074]
+MASTER H03 repro    : lag1.5ms HWS_max=0.03242 V, cyc50=[3.094203, 3.097126]
+MASTER H04 repro    : DET_L V3V3_min=3.02158 V, t_shed=5.738 us, 1c_100/120mW=[3.117016, 2.661416], H04_1c_180mW=0.327858 V (distinct from historical M09 2.330011 V FAIL)
+QA Full REF35 (+/-0.1634%) + R1/R2 (+/-0.2375%):
+  60 dB (5V spec)   : 3.061921 .. 3.092653 V (PASS)
+  54 dB (3.08V est) : 3.059127 .. 3.095594 V (PASS)
+  50 dB (1.8V floor): 3.055166 .. 3.099317 V (PASS; 0.683 mV below 3.10 V)
+QA R1H-HW-REF-DYNAMIC-01 (7/7 DYNAMIC COUNTEREXAMPLES REPRODUCED!):
+  D1 (2.95V brownout, VREF->0V)        : HW_SHED_N=2.76348 V for 2.0959 ms [FAIL]
+  D2 (Async VSYS=3.00V/3V3=3.30V->0V)  : HW_SHED_N=3.09131 V for 0.9749 ms [FAIL]
+  D3 (500us VREF dip & recovery)       : HW_SHED_N=2.76348 V for 0.5087 ms (Ch2 never trips) [FAIL]
+  D4 (Partial droop 2.50->2.15V)       : HW_SHED_N=2.76348 V PERMANENT (Ch1 UVLO collapses to 2.65 V) [FAIL]
+  D5 (Healthy VREF->0V then brownout)  : HW_SHED_N=2.71687 V for 1.6677 ms [FAIL]
+  D6 (3V3 overshoot 3.65V, healthy)    : HW_SHED_N false-trips LOW to 0.03573 V [FAIL]
+  D7 (2ms fast power-cycle residual RC): Repower glitch HW_SHED_N=2.59207 V [FAIL]
+QA Response Time Decomposition : 10us PWL ramp spends 5.345 us to cross SW_DET; sharp 100ns step HWS=0.8V at 0.476 us, SDMODE_R=0.656 us, SDMODE_L=0.679 us, OPT_EN=0.56 us.
+
+--- [TRACK C] OPTION C U5-05F ELECTRICAL REVIEW ONLY (REWORK / NOT PCB PASS) ---
+MASTER H05 repro (VOS=0 mV)   : OptA_1p=-116.8186 mA (FAIL), OptC_VOS0=0.057 mA (PASS), fast_pk=-1.676 mA
+QA Full Tolerance WITH ACTUAL MCP6566T-E/LT V_OS = -10 mV:
+  OptC @ 4.2V VOS=0mV    : Iq_4br=142.52 uA, I_rev(-15mV)=+0.0570 mA, I_rev(-100mV)=+0.0223 mA (PASS)
+  OptC @ 4.2V VOS=-10mV  : I_rev(-15mV)=-116.8075 mA (FAIL!), I_rev(-100mV)=+0.0223 mA
+  OptC @ 3.2V VOS=-10mV  : I_rev(-15mV)=-105.9003 mA (FAIL!)
+  Legacy @ 4.2V VOS=-10mV: I_rev(-15mV)=-116.8185 mA (FAIL! — identical mechanism)
+
+--- [TRACK D] 02_FW INDEPENDENT VERIFICATION (PASS_SCOPED HOST / BLOCKED ESP-IDF & EVT) ---
+1. Unmodified R1-G 6-Counterexample Oracle (SHA-256 f4e717a7db7d2037a1f1d371048086b07c39abe190ce1732b855e5bafb83a187):
+CE-FW-01_STALE_OCVTAKEN_FALSE_MEASURED: reproduced=0 sr0=1 sr1=1 pending=1 prov=stale soc_pct=62 adc_ocv_soc=62
+CE-FW-02_STALE_OCVTAKEN_DEADLOCK: reproduced=0 sr0=1 sr1=1 pending=0 prov=measured err_cnt=0
+CE-FW-03_ASYNC_SOFT_RESET_STORM: reproduced=0 sr_writes=1/1 completed=1/1 pending=0 prov=measured err_cnt=0
+CE-FW-04_SEALED_UNBOUNDED_RETRY: reproduced=0 sr_writes=1/1 err_cnt=0
+CE-FW-05_RT_IRQ_EMERGENCY_NEVER_PERSISTED: reproduced=0 emerg_was=1 persisted=1 restored=1 post_boot_state=3
+CE-FW-06_LOWV_POWERLOSS_MASKED_BY_PRIOR_CLEAR: reproduced=0 nv_skipped=1 restored_nv=1 unrecorded_flag=1 emerg_restored=0 state=2
+QA_R1G_TRACK3_COUNTEREXAMPLES_REPRODUCED: 0/6
+
+2. 02_FW test_ic01_r1h_remediation.c (gcc -std=c11 -Wall -Wextra -Werror -Wpedantic):
+[PASS] test_r1h_t01_ce01_ce02_freshness_sessions_and_natural_relearn
+[PASS] test_r1h_t02_ce03_async_dual_delay_and_load_cancel
+[PASS] test_r1h_t03_ce04_sealed_and_bounded_retry_backoff
+[PASS] test_r1h_t04_ce05_irq_rtc_latch_zero_flash_in_isr_and_task_nv
+[PASS] test_r1h_t05_ce06_conservative_power_loss_and_ambiguous_reset
+[PASS] test_r1h_t06_protocol_v110_100mw_and_unfrozen_invariants
+ALL IC01-R1-H COUNTEREXAMPLE REMEDIATION ACCEPTANCE TESTS PASSED (6/6)
+
+3. 02_FW test_ic01_r1e_regression.c (gcc -std=c11 -Wall -Wextra -Werror -Wpedantic):
+[PASS] test_r1f_t01_symmetric_detach_simultaneous_and_fpc_faults
+[PASS] test_r1f_t02_four_to_one_cell_transitions_and_100mw_ceiling
+[PASS] test_r1f_t03_hw_irq_wifi_abort_and_safe_recovery
+[PASS] test_r1f_t04_m01_charge_blind_provenance_and_ti_ocv_resync
+[PASS] test_r1f_t05_m01_i2c_fail_abnormal_volt_dual_desync_and_recovery
+[PASS] test_r1f_t06_m02_cross_reset_power_loss_corruption_and_recovery
+ALL IC01-R1-F PRODUCTION REMEDIATION ACCEPTANCE TESTS PASSED (6/6)
+
+4. QA Track D 10-Case Adversarial & Edge-Case Harness (qa_r1i_fw_edge_cases.c):
+=== ZYD HALO IC01-R1-I-01 QA Track D Adversarial & Edge-Case Harness ===
+  [QA-FW-01] soft_reset_writes=(3,3) states=(FAILED_FALLBACK,FAILED_FALLBACK) prov=stale fault_latched=1
+[QA_PASS] QA-FW-01_spoofed_stuck_ocvtaken
+  [QA-FW-02] recovered prov=measured soc=60 soft_reset_writes=(1,1) err_cnt=2
+[QA_PASS] QA-FW-02_midpoll_i2c_nack_and_recovery
+  [QA-FW-03] prov=measured soc=80 resets=(1,1)
+[QA_PASS] QA-FW-03_asymmetric_dual_bank_settle
+  [QA-FW-04] sealed_resets=(0,0) natural_prov=measured soc=70
+[QA_PASS] QA-FW-04_sealed_zero_write_and_natural_recovery
+  [QA-FW-05] rt_irq@100ms_boundary: rtc_delta=1 nv_delta=0 i2c_delta=0 sched_tick_ran_in_isr=1 nv_pending=1
+[QA_PASS] QA-FW-05_irq_reset_window_and_sched_boundary
+  [QA-FW-06] on_u2_int_n_irq: nv_delta=1 (INFO: deferred task handler; must NOT be called from raw IRAM ISR)
+[QA_PASS] QA-FW-06_u2_int_n_irq_audit
+  [QA-FW-07A] low_v+power_loss cold_boot: unrecorded=1 shed=RECOVERY_HOLD cap=220 wifi_throttled=1
+  [QA-FW-07B] deferred_nv_after_rail_recovery: nv_writes=2 committed_nv=1 degraded=0
+[QA_PASS] QA-FW-07_low_v_power_loss_and_deferred_nv
+  [QA-FW-08] 4/4 uncertain resets -> RECOVERY_HOLD; NORMAL -> NORMAL
+[QA_PASS] QA-FW-08_reset_reason_matrix
+  [QA-FW-09] single_slot_mask=0x02 dual_corrupt=1 mask=0x03 shed=EMERGENCY_SHUTDOWN cap=100
+[QA_PASS] QA-FW-09_dual_slot_nv_corruption
+  [QA-FW-10] host halo_esp32s3_bind_persist_hal() = -7 (expected HALO_ERR_UNSUPPORTED=-7)
+[QA_PASS] QA-FW-10_host_sdk_boundary_honesty
+SUMMARY: run=10 pass=10 fail=0
+
+5. Contracts & SDK Boundary:
+  HARDWARE_INTERFACE v1.6.0 (32aa) vs v1.6.1 (cd30) changed keys: ['governance_status', 'live_pcb_inventory_r1f', 'live_pcb_inventory_r1h_h00a', 'schema_version']; GPIO/I2C/fast-shed unchanged=True
+  DEVICE_PROTOCOL v1.1.0 byte-identical (329b == 0ca5)          : True (d4f598a367a5061315ee472fc82a32e59412d0d9030061ca34967a9407655f0a)
+  ESP-IDF SDK (idf.py) present                                  : False (bare xtensa-esp-elf-gcc 16.2.0 only; core ELF 649c4e619dd8a3529e5d72ef306a5f2cbb3d6189509de2dffd9b5816dfbff68e is NOT a full flashable ESP-IDF image -> BLOCKED)
