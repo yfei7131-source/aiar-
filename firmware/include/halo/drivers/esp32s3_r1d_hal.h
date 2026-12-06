@@ -9,11 +9,29 @@
 extern "C" {
 #endif
 
-/* TI BQ27427YZFR (SLUSEB5B) Standard Command Registers */
+/* TI BQ27427YZFR (SLUSEB5B / SLUUCF6 TRM) Standard Commands & Control Subcommands */
+#define HALO_BQ27427_REG_CNTL           (0x00u)
 #define HALO_BQ27427_REG_TEMP_0P1K      (0x02u)
 #define HALO_BQ27427_REG_VOLT_MV        (0x04u)
+#define HALO_BQ27427_REG_FLAGS          (0x06u)
 #define HALO_BQ27427_REG_AVG_CURR_MA    (0x10u)
 #define HALO_BQ27427_REG_SOC_PCT        (0x1Cu)
+
+/* BQ27427 Control() Subcommands (SLUUCF6):
+ * - SOFT_RESET (0x0042): exits CFGUPMODE / clears ITPOR / re-simulates SOC without wiping RAM config.
+ * - RESET (0x0041): full POR wiping RAM back to ROM defaults (NOT for routine field OCV resync!). */
+#define HALO_BQ27427_SUBCMD_BAT_INSERT  (0x000Cu)
+#define HALO_BQ27427_SUBCMD_SET_CFGUPD  (0x0013u)
+#define HALO_BQ27427_SUBCMD_RESET       (0x0041u)
+#define HALO_BQ27427_SUBCMD_SOFT_RESET  (0x0042u)
+
+/* BQ27427 Flags() (0x06-0x07) Bit Masks (SLUUCF6) */
+#define HALO_BQ27427_FLAG_DSG           (1u << 0) /* Discharging detected */
+#define HALO_BQ27427_FLAG_BAT_DET       (1u << 3) /* Battery detected */
+#define HALO_BQ27427_FLAG_CFGUPMODE     (1u << 4) /* In CONFIG UPDATE mode */
+#define HALO_BQ27427_FLAG_ITPOR         (1u << 5) /* Power-on reset / RAM uninitialized */
+#define HALO_BQ27427_FLAG_OCVTAKEN      (1u << 7) /* Relaxed OCV measurement completed */
+#define HALO_BQ27427_FLAG_CHG           (1u << 8) /* Charging detected */
 
 /* TI TCA6408ARSVR (SCPS217) Registers & Bit Masks (PCB1 U2 @ I2C0 0x20) */
 #define HALO_TCA6408A_REG_INPUT         (0x00u)
@@ -33,8 +51,12 @@ extern "C" {
 typedef struct {
     uint16_t voltage_mv;
     int16_t avg_current_ma;
+    uint16_t flags;
     uint8_t soc_pct;
     int16_t temp_c_x10;
+    bool ocv_taken;
+    bool itpor_set;
+    bool bat_det;
     bool series_sense_enabled;
     bool valid;
 } halo_bq27427_bank_sample_t;
@@ -72,6 +94,9 @@ halo_status_t halo_esp32s3_r1d_driver_init(halo_esp32s3_r1d_driver_t *drv,
 halo_status_t halo_esp32s3_bq27427_read_bank(halo_esp32s3_r1d_driver_t *drv,
                                              bool is_left_bank,
                                              halo_bq27427_bank_sample_t *out);
+halo_status_t halo_esp32s3_bq27427_request_ocv_resync(halo_esp32s3_r1d_driver_t *drv,
+                                                      bool is_left_bank,
+                                                      bool *ocv_taken_out);
 halo_status_t halo_esp32s3_tca6408a_read_inputs(halo_esp32s3_r1d_driver_t *drv,
                                                 halo_tca6408a_inputs_t *out);
 halo_status_t halo_esp32s3_tca6408a_set_opt_en(halo_esp32s3_r1d_driver_t *drv,

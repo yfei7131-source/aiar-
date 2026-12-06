@@ -27,8 +27,18 @@ static halo_status_t mock_gpio_write(void *ctx, halo_gpio_signal_t sig, bool lev
 
 static halo_status_t mock_i2c_write(void *ctx, uint8_t bus_id, uint8_t addr, uint8_t reg, const uint8_t *data, size_t len) {
     halo_mock_hw_t *m = (halo_mock_hw_t *)ctx;
-    (void)data; (void)len;
     if (m->i2c_fail_next) { m->i2c_fail_next = false; return HALO_ERR_IO; }
+    if (m->bq27427_emul_enabled && addr == 0x55u && bus_id < 2u) {
+        if (m->bq27427_fail_bus[bus_id]) return HALO_ERR_IO;
+        if (reg == 0x00u && data && len >= 2u) {
+            uint16_t subcmd = (uint16_t)((uint16_t)data[0] | ((uint16_t)data[1] << 8));
+            if (subcmd == 0x0042u) { /* BQ27427 SOFT_RESET */
+                m->bq27427_soft_reset_count[bus_id]++;
+                m->bq27427_flags[bus_id] &= (uint16_t)(~((1u << 4) | (1u << 5))); /* Clear CFGUPMODE/ITPOR */
+                m->bq27427_flags[bus_id] |= (uint16_t)(1u << 7);                  /* Set OCVTAKEN */
+            }
+        }
+    }
     m->i2c_last_bus_id = bus_id;
     m->i2c_last_addr = addr;
     m->i2c_last_reg = reg;
@@ -42,6 +52,9 @@ static halo_status_t mock_i2c_write(void *ctx, uint8_t bus_id, uint8_t addr, uin
 static halo_status_t mock_i2c_read(void *ctx, uint8_t bus_id, uint8_t addr, uint8_t reg, uint8_t *data_out, size_t len) {
     halo_mock_hw_t *m = (halo_mock_hw_t *)ctx;
     if (m->i2c_fail_next) { m->i2c_fail_next = false; return HALO_ERR_IO; }
+    if (m->bq27427_emul_enabled && addr == 0x55u && bus_id < 2u && m->bq27427_fail_bus[bus_id]) {
+        return HALO_ERR_IO;
+    }
     m->i2c_last_bus_id = bus_id;
     m->i2c_last_addr = addr;
     m->i2c_last_reg = reg;
@@ -51,6 +64,15 @@ static halo_status_t mock_i2c_read(void *ctx, uint8_t bus_id, uint8_t addr, uint
         if (addr == 0x68u || addr == 0x69u) {
             if (reg == 0x00u) data_out[0] = m->i2c_bmi270_chip_id;
             else if (reg == 0x21u) data_out[0] = m->i2c_bmi270_internal_status;
+        } else if (m->bq27427_emul_enabled && addr == 0x55u && bus_id < 2u && len >= 2u) {
+            uint16_t v = 0u;
+            if (reg == 0x02u) v = m->bq27427_temp_0p1k[bus_id];
+            else if (reg == 0x04u) v = m->bq27427_volt_mv[bus_id];
+            else if (reg == 0x06u) v = m->bq27427_flags[bus_id];
+            else if (reg == 0x10u) v = (uint16_t)m->bq27427_curr_ma[bus_id];
+            else if (reg == 0x1Cu) v = m->bq27427_soc_pct[bus_id];
+            data_out[0] = (uint8_t)(v & 0xFFu);
+            data_out[1] = (uint8_t)((v >> 8) & 0xFFu);
         }
     }
     return HALO_OK;
@@ -226,6 +248,44 @@ static halo_status_t mock_ota_confirm(void *ctx, char *slot_out, size_t cap) {
     return HALO_OK;
 }
 
+static halo_reset_reason_t mock_persist_reset_reason(void *ctx) {
+    return ((halo_mock_hw_t *)ctx)->mock_reset_reason;
+}
+
+static halo_status_t mock_persist_read_rtc(void *ctx, halo_persist_emerg_record_t *out) {
+    halo_mock_hw_t *m = (halo_mock_hw_t *)ctx;
+    if (!out) return HALO_ERR_INVALID_ARG;
+    if (!m->mock_rtc_present) return HALO_ERR_NOT_READY;
+    *out = m->mock_rtc_rec;
+    return HALO_OK;
+}
+
+static halo_status_t mock_persist_write_rtc(void *ctx, const halo_persist_emerg_record_t *rec) {
+    halo_mock_hw_t *m = (halo_mock_hw_t *)ctx;
+    if (!rec) return HALO_ERR_INVALID_ARG;
+    if (m->mock_rtc_write_fail) return HALO_ERR_IO;
+    m->mock_rtc_rec = *rec;
+    m->mock_rtc_present = true;
+    return HALO_OK;
+}
+
+static halo_status_t mock_persist_read_nv(void *ctx, uint8_t slot_idx, halo_persist_emerg_record_t *out) {
+    halo_mock_hw_t *m = (halo_mock_hw_t *)ctx;
+    if (!out || slot_idx >= 2u) return HALO_ERR_INVALID_ARG;
+    if (!m->mock_nv_present[slot_idx]) return HALO_ERR_NOT_READY;
+    *out = m->mock_nv_slot[slot_idx];
+    return HALO_OK;
+}
+
+static halo_status_t mock_persist_write_nv(void *ctx, uint8_t slot_idx, const halo_persist_emerg_record_t *rec) {
+    halo_mock_hw_t *m = (halo_mock_hw_t *)ctx;
+    if (!rec || slot_idx >= 2u) return HALO_ERR_INVALID_ARG;
+    if (m->mock_nv_write_fail) return HALO_ERR_IO;
+    m->mock_nv_slot[slot_idx] = *rec;
+    m->mock_nv_present[slot_idx] = true;
+    return HALO_OK;
+}
+
 void halo_mock_hw_init(halo_mock_hw_t *m) {
     if (!m) return;
     memset(m, 0, sizeof(*m));
@@ -299,6 +359,29 @@ void halo_mock_hw_init(halo_mock_hw_t *m) {
     m->hal.usbc.ota_commit = mock_ota_commit;
     m->hal.usbc.ota_abort = mock_ota_abort;
     m->hal.usbc.ota_confirm_boot = mock_ota_confirm;
+
+    m->hal.persist.ctx = m;
+    m->hal.persist.get_reset_reason = mock_persist_reset_reason;
+    m->hal.persist.read_rtc = mock_persist_read_rtc;
+    m->hal.persist.write_rtc = mock_persist_write_rtc;
+    m->hal.persist.read_nv_slot = mock_persist_read_nv;
+    m->hal.persist.write_nv_slot = mock_persist_write_nv;
+}
+
+/* Simulates MCU reset boundary:
+ * - SW / WDT / BROWNOUT resets retain RTC RAM + NV Flash;
+ * - POWER_LOSS (VDD=0V) WIPES RTC RAM completely, preserving ONLY NV Flash! */
+void halo_mock_hw_simulate_reset(halo_mock_hw_t *m, halo_reset_reason_t reason) {
+    if (!m) return;
+    m->mock_reset_reason = reason;
+    m->wifi_active = false;
+    m->opt_rail_enabled = false;
+    m->mic_active = false;
+    if (reason == HALO_RESET_POWER_LOSS) {
+        m->mock_rtc_present = false;
+        memset(&m->mock_rtc_rec, 0, sizeof(m->mock_rtc_rec));
+    }
+    m->now_ms += 250u;
 }
 
 void halo_mock_hw_advance_ms(halo_mock_hw_t *m, uint32_t delta_ms) {

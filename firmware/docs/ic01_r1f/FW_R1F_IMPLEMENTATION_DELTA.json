@@ -1,0 +1,195 @@
+{
+  "schema": "zyd_halo_fw_r1f_implementation_delta_v1",
+  "task_id": "IC01-R1-F-02",
+  "window": "02_FW",
+  "branch": "agent/fw-02",
+  "pr_url": "https://github.com/yfei7131-source/aiar-/pull/12",
+  "governance_status": "NOT_FROZEN_NOT_FOR_FAB",
+  "input_commits": {
+    "central_main": "a4ff595f6e62352c9c8c6b3e89e215a176f6051d",
+    "master": "67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4",
+    "fw_starting_head": "625c31e2bc84839c9a1e777ff46e6f6d15ea9ab3"
+  },
+  "contract_and_protocol_immutability": {
+    "hardware_interface_version": "1.5.0-ic01-r1e",
+    "hardware_interface_modified": false,
+    "hardware_interface_sha256": "6467a3b3f5a590af213c8a3204c8ff6261723a84592aa3831ee065f9d0b5f9fa",
+    "device_protocol_version": "1.1.0",
+    "device_protocol_modified": false,
+    "gpio_and_pinout_modified": false,
+    "single_cell_emergency_cap_mw": 100,
+    "rejected_120mw_counterexample_preserved": true,
+    "d08b_candidate_envelope_approved": false,
+    "four_cell_tier_envelope_mw": {
+      "4_cell_normal_cap_mw": 400,
+      "3_cell_degraded_cap_mw": 320,
+      "2_cell_degraded_cap_mw": 220,
+      "1_cell_emergency_shutdown_cap_mw": 100
+    }
+  },
+  "m01_charge_blind_and_ocv_resync": {
+    "remediated_defect_id": "FW02-R1E-GAP-01",
+    "status": "CLOSED_IN_PRODUCTION_FIRMWARE",
+    "root_cause_in_625c31e2": "In HARDWARE_INTERFACE v1.5.0-ic01-r1e, the 4x BQ25170 linear chargers inject charge current directly into the cells UPSTREAM of the dual BQ27427 series sense resistors (U6 Right I2C0 0x55, U21 Left I2C1 0x55), making both gauges blind to VBUS charging. Prior production battery_mgr.c still reported stale pre-charge fuel-gauge SOC as 'measured' during and after VBUS charging with no post-charge relaxed OCV re-sync.",
+    "ti_bq27427_datasheet_and_trm_verification": {
+      "references": [
+        "TI BQ27427 Technical Reference Manual (SLUUCF6)",
+        "TI BQ27427 Datasheet (SLUSEB5)"
+      ],
+      "r1e_naive_suggestion_rejected": {
+        "suggested_values": "30 s dwell, |I| <= 20 mA, unconditional SOFT_RESET (0x0042)",
+        "why_rejected": [
+          "30 s is shorter than TI BQ27427 OCV Wait Time (~60 s) required for LiPo surface polarization relaxation and stable dV/dt.",
+          "|I| <= 20 mA equals ~0.28 C on a 71 mAh temple bank (40 mAh base + 31 mAh detachable), inducing 5-15 mV IR/polarization voltage error and preventing true Relaxation mode.",
+          "Unconditionally issuing 0x0042 ignores Flags() (0x06-0x07) health bits (BAT_DET, ITPOR, CFGUPMODE) and issues redundant resets when OCVTAKEN (bit 7) is already set."
+        ]
+      },
+      "verified_production_parameters": {
+        "relax_dwell_ms": 60000,
+        "quit_current_max_ma_per_71mah_bank": 5,
+        "quit_current_c_rate_equiv": "~C/14 per 71 mAh bank",
+        "voltage_stability_max_dv_mv": 4,
+        "valid_cell_voltage_range_mv": [2500, 4450],
+        "ocv_resync_voltage_window_mv": [2800, 4400],
+        "dual_fg_desync_max_delta_pct": 20,
+        "fg_vs_adc1_ocv_max_delta_pct": 15,
+        "control_register": "0x00-0x01",
+        "flags_register": "0x06-0x07",
+        "flags_bits_checked": {
+          "DSG": "bit 0 (0x0001)",
+          "BAT_DET": "bit 3 (0x0008) - must be 1",
+          "CFGUPMODE": "bit 4 (0x0010) - must be 0",
+          "ITPOR": "bit 5 (0x0020) - must be 0 (RAM config intact)",
+          "OCVTAKEN": "bit 7 (0x0080) - checked before & after resync",
+          "CHG": "bit 8 (0x0100)"
+        },
+        "command_selected": "SOFT_RESET (0x0042) ONLY when BAT_DET==1, ITPOR==0, CFGUPMODE==0, and OCVTAKEN==0; RESET (0x0041) explicitly avoided because it clears RAM Data Memory config and sets ITPOR=1."
+      }
+    },
+    "provenance_semantics_and_protocol_v1_1_0_mapping": {
+      "internal_enum": "halo_soc_provenance_t",
+      "states": [
+        {
+          "internal_state": "HALO_SOC_PROV_MEASURED",
+          "name": "measured",
+          "protocol_v1_1_0_soc_source": "measured",
+          "conditions": "Discharge state (no VBUS), no ocv_resync_pending, no dual-FG desync, no I2C/ADC fault, all present cells valid & measured."
+        },
+        {
+          "internal_state": "HALO_SOC_PROV_ESTIMATED",
+          "name": "estimated",
+          "protocol_v1_1_0_soc_source": "estimated",
+          "conditions": "VBUS charging active (charge-blind ADC1 OCV LUT estimate) OR partial non-measured discharge telemetry."
+        },
+        {
+          "internal_state": "HALO_SOC_PROV_STALE",
+          "name": "stale",
+          "protocol_v1_1_0_soc_source": "estimated (when ADC1 voltage fallback valid) / unknown (when unavailable)",
+          "conditions": "Post-charge waiting for >=60 s / <=5 mA / <=4 mV relaxed OCV re-sync, OR dual BQ27427 desync (>20% delta or asymmetric failure), OR FG vs ADC1 OCV mismatch (>15%). NEVER emits 'measured'."
+        },
+        {
+          "internal_state": "HALO_SOC_PROV_INVALID",
+          "name": "invalid",
+          "protocol_v1_1_0_soc_source": "unknown",
+          "conditions": "Abnormal cell voltage (<2500 mV or >4450 mV), dual-FG 0x55 I2C conflict, both fuel gauges failing I2C, or no valid voltage/SOC channels. NEVER emits 'measured'."
+        }
+      ]
+    },
+    "fault_and_edge_case_coverage": [
+      "VBUS charging active -> charge-blind ADC1 OCV LUT estimation ('estimated'), never 'measured'",
+      "Interrupted VBUS charge / mid-relaxation VBUS reconnect -> dwell timer resets to 0, ocv_resync_pending preserved",
+      "Active discharge load > 5 mA/bank during relaxation -> dwell timer resets, resync returns HALO_ERR_BUSY",
+      "Voltage drift > 4 mV during relaxation -> anchor refreshes and timer resets, resync returns HALO_ERR_BUSY",
+      "I2C read/write failure (single bank -> STALE + dual_fg_desync; both banks -> INVALID)",
+      "ITPOR=1 or BAT_DET=0 in BQ27427 Flags() -> rejected as untrusted gauge, never promotes to MEASURED",
+      "Abnormal cell voltage (<2500 mV or >4450 mV) -> INVALID provenance & refuses OCV resync",
+      "Dual fuel gauge desynchronization (|Right - Left| > 20%) -> STALE provenance, recovers to MEASURED only after convergence & clean dual resync"
+    ]
+  },
+  "m02_cross_reset_emergency_persistence": {
+    "remediated_defect_id": "FW02-R1E-GAP-02",
+    "status": "CLOSED_IN_PRODUCTION_FIRMWARE",
+    "root_cause_in_625c31e2": "Production fw_app.c held emergency shutdown lockout strictly in volatile DRAM; a software reset, WDT panic, or brownout reset cleared the latch prior to sensor stabilization.",
+    "two_tier_storage_architecture_and_physical_honesty": {
+      "tier_1_rtc_retention": {
+        "medium": "ESP32-S3 RTC slow retention memory (RTC_NOINIT_ATTR / hal_persist_t write_rtc/read_rtc)",
+        "survives": ["HALO_RESET_NORMAL", "HALO_RESET_SW", "HALO_RESET_WDT", "HALO_RESET_BROWNOUT"],
+        "does_not_survive": ["HALO_RESET_POWER_LOSS (complete VDD = 0 V loss)"],
+        "write_cost": "< 1 us, zero Flash current draw; always written on emergency transition",
+        "honesty_statement": "Firmware explicitly does NOT claim RTC retention survives complete power loss; HALO_RESET_POWER_LOSS wipes RTC memory."
+      },
+      "tier_2_dual_slot_nv_flash": {
+        "medium": "Dual-slot A/B non-volatile Flash/NVS (hal_persist_t write_nv_slot/read_nv_slot, alternating slot = seq & 1)",
+        "integrity_protection": "Magic 0x5A594445 ('ZYDE'), version=1, monotonic sequence counter, IEEE 802.3 CRC-32 (0xEDB88320)",
+        "survives": ["HALO_RESET_NORMAL", "HALO_RESET_SW", "HALO_RESET_WDT", "HALO_RESET_BROWNOUT", "HALO_RESET_POWER_LOSS (when rail-gated write succeeded)"],
+        "rail_voltage_write_gate_mv": 3050,
+        "brownout_flash_protection": "Flash write is strictly gated to (vbus_present || !active || vsys_mv >= 3050 mV). If a sudden brownout drops the rail below 3050 mV before Flash commit, Flash write is intentionally skipped (persist_nv_write_degraded=true) to prevent brownout Flash corruption; upon subsequent complete power loss, boot sets persist_power_loss_unrecorded=true and relies on the mandatory pre-Wi-Fi cold-boot ADC1 live probe to clamp <=100 mW safely."
+      }
+    },
+    "fault_and_edge_case_coverage": [
+      "Normal reboot (SW reset) during emergency shutdown -> restored from RTC/NV with incremented reset_boot_count, <=100 mW clamp before Wi-Fi",
+      "Abnormal reset (WDT / BOD) -> restored from RTC/NV, lockout preserved",
+      "Complete power loss (RTC wiped, NV valid) -> restored from highest-seq valid A/B NV slot, persist_restored_from_nv=true",
+      "Complete power loss after brownout-skipped Flash write (RTC blank & NV blank) -> persist_power_loss_unrecorded=true, mandatory pre-Wi-Fi cold-boot ADC1 probe clamps 1-cell rail <=100 mW",
+      "NV/RTC write failure -> persist_write_error_count incremented, persist_nv_write_degraded=true, safe runtime lockout maintained without crashing",
+      "Single-slot NV CRC corruption -> automatic atomic fallback to intact alternate NV slot",
+      "Dual-slot NV + RTC corruption -> persist_corrupt_detected=true -> fail-safe EMERGENCY_SHUTDOWN lockout <=100 mW",
+      "Persistent low voltage / 1-cell rail on reboot -> lockout stays latched across repeated boots",
+      "Safe recovery (VBUS present OR >=3 healthy cells with VSYS >=3450 mV for >=500 ms dwell & no wet/HW fault) -> clears lockout and commits HALO_PERSIST_FLAG_REC_CLEARED to RTC & NV"
+    ]
+  },
+  "modified_production_files": [
+    {
+      "path": "firmware/include/halo/hal/hal_types.h",
+      "role": "Added halo_soc_provenance_t, halo_reset_reason_t, halo_persist_emerg_record_t, and HALO_PERSIST_* constants"
+    },
+    {
+      "path": "firmware/include/halo/hal/hal_interfaces.h",
+      "role": "Added halo_hal_persist_t (RTC retention + dual-slot NV Flash + reset-reason HAL callbacks) into halo_hal_t"
+    },
+    {
+      "path": "firmware/include/halo/drivers/esp32s3_r1d_hal.h",
+      "role": "Added TI BQ27427 Control(0x00), Flags(0x06) bitmasks, SOFT_RESET(0x0042), bank flags fields, and halo_esp32s3_bq27427_request_ocv_resync()"
+    },
+    {
+      "path": "firmware/include/halo/core/battery_mgr.h",
+      "role": "Added M01 provenance/OCV re-sync state fields and public APIs (halo_bat_adc_ocv_mv_to_soc, halo_bat_sync_dual_bq27427, halo_bat_soc_provenance_name)"
+    },
+    {
+      "path": "firmware/include/halo/core/fw_app.h",
+      "role": "Added M02 persistence diagnostics fields and public APIs (halo_persist_crc32, halo_persist_record_valid, halo_fw_app_persist_emergency_state)"
+    },
+    {
+      "path": "firmware/src/drivers/esp32s3_stub/esp32s3_hal_adapter.c",
+      "role": "Implemented Flags() readback (BAT_DET/CFGUPMODE/ITPOR/OCVTAKEN) and TI SLUUCF6-compliant SOFT_RESET(0x0042) OCV re-sync driver"
+    },
+    {
+      "path": "firmware/src/core/battery_mgr.c",
+      "role": "Implemented M01 charge-blind ADC1 OCV guard, 4-state provenance mapping, abnormal voltage & dual-FG desync guards, and TI >=60 s / <=5 mA / <=4 mV OCV re-sync engine"
+    },
+    {
+      "path": "firmware/src/core/fw_app.c",
+      "role": "Implemented M02 IEEE CRC-32, two-tier RTC + rail-gated (>=3050 mV) dual-slot NV Flash commit/restore, corruption fail-safe lockout, honest power-loss handling, and safe recovery clear"
+    },
+    {
+      "path": "firmware/src/app/esp32s3_target_entry.c",
+      "role": "Linked and exercised new M01 (halo_esp32s3_bq27427_request_ocv_resync, halo_bat_sync_dual_bq27427) and M02 (halo_persist_crc32, halo_persist_record_valid) symbols in the fresh Xtensa LX7 target ELF"
+    },
+    {
+      "path": "firmware/include/halo/drivers/mock/hal_mock.h",
+      "role": "Added mock BQ27427 register/Flags/SOFT_RESET emulation and two-tier RTC/NV persistence + reset simulator"
+    },
+    {
+      "path": "firmware/src/drivers/mock/hal_mock.c",
+      "role": "Implemented mock BQ27427 I2C register engine and realistic RTC (volatile on power loss) vs dual-slot NV Flash persistence simulator"
+    },
+    {
+      "path": "firmware/tests/test_ic01_r1e_regression.c",
+      "role": "Upgraded from R1-E defect-reproduction tests into 6/6 IC01-R1-F production remediation acceptance tests (R1F-T01..T06)"
+    },
+    {
+      "path": "firmware/tools/build_and_test.py",
+      "role": "Synchronized unified verification runner to IC01-R1-F-02, integrating R1F-T01..T06 acceptance run and fresh Xtensa LX7 compilation"
+    }
+  ]
+}

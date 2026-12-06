@@ -1,5 +1,34 @@
 #include "halo/core/battery_mgr.h"
+#include "halo/drivers/esp32s3_r1d_hal.h"
 #include <string.h>
+
+/* TI BQ27427 SLUUCF6 TRM & 71 mAh Bank Physics Constants (NOT blind 30s/20mA!) */
+#define HALO_BQ27427_OCV_RELAX_MS       (60000u) /* >= 60 s TI BQ27427 OCV Wait Time */
+#define HALO_BQ27427_QUIT_CURR_BANK_MA  (5)      /* <= 5 mA per 71 mAh bank (~C/14 Quit Current) */
+#define HALO_BQ27427_DV_STABLE_MV       (4u)     /* <= 4 mV voltage drift across relaxation window */
+#define HALO_CELL_VOLT_MIN_VALID_MV     (2500u)  /* Below 2.50 V = abnormal/short ADC fault */
+#define HALO_CELL_VOLT_MAX_VALID_MV     (4450u)  /* Above 4.45 V = abnormal/open-rail fault */
+#define HALO_DUAL_FG_DESYNC_MAX_PCT     (20u)    /* > 20% Right vs Left bank divergence = desync */
+#define HALO_OCV_VS_FG_MAX_ERR_PCT      (15u)    /* > 15% FG vs relaxed ADC1 OCV -> requires re-sync */
+
+uint8_t halo_bat_adc_ocv_mv_to_soc(uint16_t ocv_mv) {
+    static const uint16_t k_mv[11] = {
+        3200u, 3450u, 3620u, 3700u, 3750u, 3800u, 3860u, 3930u, 4010u, 4100u, 4180u
+    };
+    static const uint8_t k_soc[11] = {
+        0u, 10u, 20u, 30u, 40u, 50u, 60u, 70u, 80u, 90u, 100u
+    };
+    if (ocv_mv <= k_mv[0]) return 0u;
+    if (ocv_mv >= k_mv[10]) return 100u;
+    for (size_t i = 0; i < 10u; ++i) {
+        if (ocv_mv >= k_mv[i] && ocv_mv <= k_mv[i + 1u]) {
+            uint32_t num = (uint32_t)(ocv_mv - k_mv[i]) * (uint32_t)(k_soc[i + 1u] - k_soc[i]);
+            uint32_t den = (uint32_t)(k_mv[i + 1u] - k_mv[i]);
+            return (uint8_t)(k_soc[i] + (num + (den / 2u)) / den);
+        }
+    }
+    return 100u;
+}
 
 static void push_fault_code(halo_battery_mgr_t *bm, uint16_t code) {
     for (size_t i = 0; i < bm->active_fault_count; ++i) {
@@ -40,6 +69,20 @@ void halo_bat_init(halo_battery_mgr_t *bm, const halo_board_config_t *cfg) {
     bm->hw_shed_released_ms = 0u;
     bm->hw_shed_irq_count = 0u;
     bm->u2_int_irq_count = 0u;
+    bm->soc_provenance = HALO_SOC_PROV_INVALID;
+    bm->prev_usbc_power_present = false;
+    bm->ocv_resync_pending = false;
+    bm->ocv_resync_in_progress = false;
+    bm->dual_fg_desync = false;
+    bm->abnormal_cell_voltage = false;
+    bm->vbus_unplug_ms = 0u;
+    bm->relax_anchor_mv = 0u;
+    bm->right_bank_soc_pct = 0u;
+    bm->left_bank_soc_pct = 0u;
+    bm->right_bank_synced = true;
+    bm->left_bank_synced = true;
+    bm->ocv_resync_count = 0u;
+    bm->ocv_resync_error_count = 0u;
     for (int i = 0; i < HALO_CELL_COUNT; ++i) {
         bm->prev_present[i] = true;
     }
@@ -387,16 +430,108 @@ halo_status_t halo_bat_poll(halo_battery_mgr_t *bm, const halo_hal_t *hal, const
     }
 
     bm->vsys_mv = max_v;
-    if (usable_soc_count > 0u) {
+
+    /* IC01-R1-F M01 (FW02-R1E-GAP-01):
+     * 1. Detect abnormal cell voltage (<2500 mV or >4450 mV) on any present cell.
+     * 2. Compute per-bank SOC & ADC1 voltage averages for charge-blind estimation and dual-FG desync check.
+     * 3. Never mark charge-blind / post-charge unrelaxed / desynced / abnormal SOC as MEASURED! */
+    bm->abnormal_cell_voltage = false;
+    uint32_t valid_v_sum = 0u, valid_v_cnt = 0u;
+    uint32_t r_soc_sum = 0u, r_soc_cnt = 0u, l_soc_sum = 0u, l_soc_cnt = 0u;
+    for (int i = 0; i < HALO_CELL_COUNT; ++i) {
+        const halo_cell_sample_t *c = &bm->cells[i];
+        if (!c->present) continue;
+        bool v_valid = (c->meas_state != HALO_MEAS_UNAVAILABLE) && ((c->valid_mask & HALO_CELL_VALID_VOLTAGE) != 0u);
+        bool s_valid = (c->meas_state != HALO_MEAS_UNAVAILABLE) && ((c->valid_mask & HALO_CELL_VALID_SOC) != 0u);
+        if (v_valid) {
+            if (c->voltage_mv < HALO_CELL_VOLT_MIN_VALID_MV || c->voltage_mv > HALO_CELL_VOLT_MAX_VALID_MV) {
+                bm->abnormal_cell_voltage = true;
+            } else {
+                valid_v_sum += c->voltage_mv;
+                valid_v_cnt++;
+            }
+        }
+        if (s_valid) {
+            if (i == HALO_CELL_RIGHT_BASE || i == HALO_CELL_RIGHT_DETACHABLE) {
+                r_soc_sum += c->soc_pct;
+                r_soc_cnt++;
+            } else {
+                l_soc_sum += c->soc_pct;
+                l_soc_cnt++;
+            }
+        }
+    }
+    uint16_t avg_valid_v = (valid_v_cnt > 0u) ? (uint16_t)((valid_v_sum + (valid_v_cnt / 2u)) / valid_v_cnt) : 0u;
+    bm->right_bank_soc_pct = (r_soc_cnt > 0u) ? (uint8_t)((r_soc_sum + (r_soc_cnt / 2u)) / r_soc_cnt) : 0u;
+    bm->left_bank_soc_pct = (l_soc_cnt > 0u) ? (uint8_t)((l_soc_sum + (l_soc_cnt / 2u)) / l_soc_cnt) : 0u;
+
+    bm->dual_fg_desync = false;
+    if (cfg->bq27427_series_sense_routed && r_soc_cnt > 0u && l_soc_cnt > 0u) {
+        uint8_t diff = (bm->right_bank_soc_pct > bm->left_bank_soc_pct)
+                           ? (uint8_t)(bm->right_bank_soc_pct - bm->left_bank_soc_pct)
+                           : (uint8_t)(bm->left_bank_soc_pct - bm->right_bank_soc_pct);
+        if (diff > HALO_DUAL_FG_DESYNC_MAX_PCT) {
+            bm->dual_fg_desync = true;
+        }
+    }
+
+    uint64_t now_ms = (hal->time.now_ms) ? hal->time.now_ms(hal->time.ctx) : 0u;
+    if (cfg->bq27427_series_sense_routed) {
+        if (bm->usbc_power_present) {
+            /* BQ25170 chargers inject current UPSTREAM of BQ27427 -> FG is blind to charge current! */
+            bm->ocv_resync_pending = true;
+            bm->right_bank_synced = false;
+            bm->left_bank_synced = false;
+            bm->vbus_unplug_ms = now_ms;
+            bm->relax_anchor_mv = avg_valid_v;
+        } else if (bm->prev_usbc_power_present && !bm->usbc_power_present) {
+            /* VBUS unplugged (complete or interrupted charge) -> start >=60s TI OCV relaxation window */
+            bm->ocv_resync_pending = true;
+            bm->vbus_unplug_ms = now_ms;
+            bm->relax_anchor_mv = avg_valid_v;
+        }
+    }
+    bm->prev_usbc_power_present = bm->usbc_power_present;
+
+    if (bm->abnormal_cell_voltage || bm->i2c_conflict_0x55) {
+        bm->aggregate_soc_pct = 0u;
+        bm->aggregate_soc_state = HALO_MEAS_UNAVAILABLE;
+        bm->soc_provenance = HALO_SOC_PROV_INVALID;
+    } else if (cfg->bq27427_series_sense_routed && bm->usbc_power_present) {
+        /* Charge-blind VBUS charging: estimate SOC from 4-ch ADC1 voltage OCV LUT (NEVER MEASURED!) */
+        if (valid_v_cnt > 0u) {
+            bm->aggregate_soc_pct = halo_bat_adc_ocv_mv_to_soc(avg_valid_v);
+            bm->aggregate_soc_state = HALO_MEAS_ESTIMATED;
+            bm->soc_provenance = HALO_SOC_PROV_ESTIMATED;
+        } else {
+            bm->aggregate_soc_pct = 0u;
+            bm->aggregate_soc_state = HALO_MEAS_UNAVAILABLE;
+            bm->soc_provenance = HALO_SOC_PROV_INVALID;
+        }
+    } else if (cfg->bq27427_series_sense_routed && (bm->ocv_resync_pending || bm->dual_fg_desync)) {
+        /* Post-charge awaiting >=60s/<=5mA OCV re-sync OR dual-FG desync -> STALE (never MEASURED!) */
+        if (valid_v_cnt > 0u) {
+            bm->aggregate_soc_pct = halo_bat_adc_ocv_mv_to_soc(avg_valid_v);
+            bm->aggregate_soc_state = HALO_MEAS_ESTIMATED;
+            bm->soc_provenance = HALO_SOC_PROV_STALE;
+        } else {
+            bm->aggregate_soc_pct = 0u;
+            bm->aggregate_soc_state = HALO_MEAS_UNAVAILABLE;
+            bm->soc_provenance = HALO_SOC_PROV_INVALID;
+        }
+    } else if (usable_soc_count > 0u) {
         bm->aggregate_soc_pct = (uint8_t)((soc_sum + (usable_soc_count / 2u)) / usable_soc_count);
         if (present_count > 0u && measured_soc_count == present_count && bm->unknown_channel_mask == 0u) {
             bm->aggregate_soc_state = HALO_MEAS_MEASURED;
+            bm->soc_provenance = HALO_SOC_PROV_MEASURED;
         } else {
             bm->aggregate_soc_state = HALO_MEAS_ESTIMATED;
+            bm->soc_provenance = HALO_SOC_PROV_ESTIMATED;
         }
     } else {
         bm->aggregate_soc_pct = 0u;
         bm->aggregate_soc_state = HALO_MEAS_UNAVAILABLE;
+        bm->soc_provenance = HALO_SOC_PROV_INVALID;
     }
 
     bm->max_cell_temp_c_x10 = any_temp_valid ? max_t : 250;
@@ -409,7 +544,7 @@ halo_status_t halo_bat_poll(halo_battery_mgr_t *bm, const halo_hal_t *hal, const
         bool side_wet = ((i == HALO_CELL_LEFT_BASE || i == HALO_CELL_LEFT_DETACHABLE) && bm->wet_cutoff_left) ||
                         ((i == HALO_CELL_RIGHT_BASE || i == HALO_CELL_RIGHT_DETACHABLE) && bm->wet_cutoff_right);
         bool v_valid = (c->meas_state != HALO_MEAS_UNAVAILABLE) && ((c->valid_mask & HALO_CELL_VALID_VOLTAGE) != 0u);
-        bool v_ok = (!v_valid) || (c->voltage_mv > 3000u);
+        bool v_ok = (!v_valid) || (c->voltage_mv > 3000u && c->voltage_mv <= HALO_CELL_VOLT_MAX_VALID_MV);
         if (c->present && c->hw_prot_flags == HALO_HW_PROT_NONE && !side_wet && v_ok) {
             healthy_cells++;
         }
@@ -486,6 +621,151 @@ halo_status_t halo_bat_poll(halo_battery_mgr_t *bm, const halo_hal_t *hal, const
     return HALO_OK;
 }
 
+/* TI BQ27427 SLUUCF6 TRM Verified Post-Charge Relaxed OCV Re-Sync Engine (IC01-R1-F M01).
+ * Enforces:
+ *  - >= 60,000 ms (60 s) TI OCV Wait Time after VBUS detach
+ *  - Per-bank |I_bank| <= 5 mA (cell-scaled Quit Current for 71 mAh bank)
+ *  - Valid LiPo voltage (2800..4400 mV) and voltage stability |dV| <= 4 mV across relaxation
+ *  - Real BQ27427 Flags() check (BAT_DET==1, ITPOR==0, OCVTAKEN==1 naturally or via SOFT_RESET 0x0042)
+ *  - Dual fuel gauge (Right I2C0 0x55 & Left I2C1 0x55) agreement (<= 20% delta) & I2C failure fallback */
+halo_status_t halo_bat_sync_dual_bq27427(halo_battery_mgr_t *bm, const halo_hal_t *hal,
+                                         const halo_board_config_t *cfg, uint64_t now_ms) {
+    if (!bm || !hal || !cfg) return HALO_ERR_INVALID_ARG;
+    if (!cfg->bq27427_series_sense_routed || !bm->ocv_resync_pending) return HALO_OK;
+    if (bm->usbc_power_present || bm->i2c_conflict_0x55 || bm->abnormal_cell_voltage) {
+        return HALO_ERR_NOT_READY;
+    }
+
+    bool r_present = bm->cells[HALO_CELL_RIGHT_BASE].present || bm->cells[HALO_CELL_RIGHT_DETACHABLE].present;
+    bool l_present = bm->cells[HALO_CELL_LEFT_BASE].present || bm->cells[HALO_CELL_LEFT_DETACHABLE].present;
+    if (!r_present && !l_present) return HALO_ERR_NOT_READY;
+
+    /* Check cell-scaled Quit Current (<= 5 mA per 71 mAh bank) */
+    int32_t abs_r = (bm->right_bank_ma < 0) ? -bm->right_bank_ma : bm->right_bank_ma;
+    int32_t abs_l = (bm->left_bank_ma < 0) ? -bm->left_bank_ma : bm->left_bank_ma;
+    if ((r_present && abs_r > HALO_BQ27427_QUIT_CURR_BANK_MA) ||
+        (l_present && abs_l > HALO_BQ27427_QUIT_CURR_BANK_MA)) {
+        /* Active discharge load disturbs OCV -> restart 60s relaxation timer honestly */
+        bm->vbus_unplug_ms = now_ms;
+        bm->relax_anchor_mv = bm->vsys_mv;
+        return HALO_ERR_BUSY;
+    }
+
+    /* Check voltage range & stability (|dV| <= 4 mV) */
+    uint32_t v_sum = 0u, v_cnt = 0u;
+    for (int i = 0; i < HALO_CELL_COUNT; ++i) {
+        if (bm->cells[i].present && ((bm->cells[i].valid_mask & HALO_CELL_VALID_VOLTAGE) != 0u)) {
+            uint16_t v = bm->cells[i].voltage_mv;
+            if (v < 2800u || v > 4400u) {
+                bm->abnormal_cell_voltage = true;
+                bm->soc_provenance = HALO_SOC_PROV_INVALID;
+                bm->aggregate_soc_state = HALO_MEAS_UNAVAILABLE;
+                return HALO_ERR_IO;
+            }
+            v_sum += v;
+            v_cnt++;
+        }
+    }
+    if (v_cnt == 0u) return HALO_ERR_NOT_READY;
+    uint16_t avg_v = (uint16_t)((v_sum + (v_cnt / 2u)) / v_cnt);
+    uint16_t dv = (avg_v > bm->relax_anchor_mv) ? (uint16_t)(avg_v - bm->relax_anchor_mv)
+                                                : (uint16_t)(bm->relax_anchor_mv - avg_v);
+    if (bm->relax_anchor_mv == 0u || dv > HALO_BQ27427_DV_STABLE_MV) {
+        bm->relax_anchor_mv = avg_v;
+        bm->vbus_unplug_ms = now_ms;
+        return HALO_ERR_BUSY;
+    }
+
+    /* Enforce >= 60,000 ms TI BQ27427 OCV Wait Time */
+    if (now_ms < bm->vbus_unplug_ms || (now_ms - bm->vbus_unplug_ms) < (uint64_t)HALO_BQ27427_OCV_RELAX_MS) {
+        return HALO_ERR_NOT_READY;
+    }
+
+    if (!hal->i2c.read_reg || !hal->i2c.write_reg) {
+        bm->ocv_resync_error_count++;
+        return HALO_ERR_UNSUPPORTED;
+    }
+
+    bm->ocv_resync_in_progress = true;
+    halo_esp32s3_r1d_driver_t drv;
+    halo_status_t st = halo_esp32s3_r1d_driver_init(&drv, cfg, &hal->i2c);
+    if (st != HALO_OK) {
+        bm->ocv_resync_in_progress = false;
+        bm->ocv_resync_error_count++;
+        return st;
+    }
+
+    halo_bq27427_bank_sample_t rb = {0}, lb = {0};
+    bool r_ok = !r_present, l_ok = !l_present;
+    uint8_t adc_ocv_soc = halo_bat_adc_ocv_mv_to_soc(avg_v);
+
+    if (r_present) {
+        bool ocv_t = false;
+        halo_status_t sr = halo_esp32s3_bq27427_request_ocv_resync(&drv, false, &ocv_t);
+        if (sr == HALO_OK && ocv_t && halo_esp32s3_bq27427_read_bank(&drv, false, &rb) == HALO_OK &&
+            rb.valid && !rb.itpor_set && rb.bat_det && rb.ocv_taken) {
+            r_ok = true;
+            bm->right_bank_soc_pct = rb.soc_pct;
+        }
+        bm->right_bank_synced = r_ok;
+    }
+    if (l_present) {
+        bool ocv_t = false;
+        halo_status_t sl = halo_esp32s3_bq27427_request_ocv_resync(&drv, true, &ocv_t);
+        if (sl == HALO_OK && ocv_t && halo_esp32s3_bq27427_read_bank(&drv, true, &lb) == HALO_OK &&
+            lb.valid && !lb.itpor_set && lb.bat_det && lb.ocv_taken) {
+            l_ok = true;
+            bm->left_bank_soc_pct = lb.soc_pct;
+        }
+        bm->left_bank_synced = l_ok;
+    }
+
+    bm->ocv_resync_in_progress = false;
+
+    if (!r_ok || !l_ok) {
+        bm->ocv_resync_error_count++;
+        bm->dual_fg_desync = (r_ok != l_ok);
+        bm->soc_provenance = (!r_ok && !l_ok) ? HALO_SOC_PROV_INVALID : HALO_SOC_PROV_STALE;
+        bm->aggregate_soc_state = (!r_ok && !l_ok) ? HALO_MEAS_UNAVAILABLE : HALO_MEAS_ESTIMATED;
+        return HALO_ERR_IO;
+    }
+
+    /* Verify dual fuel gauge agreement (<= 20% delta) */
+    if (r_present && l_present) {
+        uint8_t diff = (bm->right_bank_soc_pct > bm->left_bank_soc_pct)
+                           ? (uint8_t)(bm->right_bank_soc_pct - bm->left_bank_soc_pct)
+                           : (uint8_t)(bm->left_bank_soc_pct - bm->right_bank_soc_pct);
+        if (diff > HALO_DUAL_FG_DESYNC_MAX_PCT) {
+            bm->dual_fg_desync = true;
+            bm->ocv_resync_error_count++;
+            bm->soc_provenance = HALO_SOC_PROV_STALE;
+            bm->aggregate_soc_state = HALO_MEAS_ESTIMATED;
+            return HALO_ERR_NOT_READY;
+        }
+    }
+
+    uint8_t fg_avg = (r_present && l_present)
+                         ? (uint8_t)(((uint32_t)bm->right_bank_soc_pct + bm->left_bank_soc_pct + 1u) / 2u)
+                         : (r_present ? bm->right_bank_soc_pct : bm->left_bank_soc_pct);
+    uint8_t ocv_err = (fg_avg > adc_ocv_soc) ? (uint8_t)(fg_avg - adc_ocv_soc) : (uint8_t)(adc_ocv_soc - fg_avg);
+    if (ocv_err > HALO_OCV_VS_FG_MAX_ERR_PCT) {
+        /* Gauge disagrees excessively with relaxed ADC1 OCV -> keep STALE & report conservative ADC1 OCV */
+        bm->ocv_resync_error_count++;
+        bm->aggregate_soc_pct = adc_ocv_soc;
+        bm->soc_provenance = HALO_SOC_PROV_STALE;
+        bm->aggregate_soc_state = HALO_MEAS_ESTIMATED;
+        return HALO_ERR_NOT_READY;
+    }
+
+    bm->dual_fg_desync = false;
+    bm->ocv_resync_pending = false;
+    bm->ocv_resync_count++;
+    bm->aggregate_soc_pct = fg_avg;
+    bm->aggregate_soc_state = HALO_MEAS_MEASURED;
+    bm->soc_provenance = HALO_SOC_PROV_MEASURED;
+    return HALO_OK;
+}
+
 void halo_bat_refresh_fault_codes(halo_battery_mgr_t *bm, uint8_t skin_ntc_valid_mask, int thermal_state) {
     if (!bm) return;
     bm->active_fault_count = 0u;
@@ -545,6 +825,16 @@ const char *halo_bat_shed_state_name(halo_shed_state_t st) {
     }
 }
 
+const char *halo_bat_soc_provenance_name(halo_soc_provenance_t prov) {
+    switch (prov) {
+        case HALO_SOC_PROV_MEASURED: return "measured";
+        case HALO_SOC_PROV_ESTIMATED: return "estimated";
+        case HALO_SOC_PROV_STALE: return "stale";
+        case HALO_SOC_PROV_INVALID:
+        default: return "invalid";
+    }
+}
+
 const char *halo_bat_slot_name(halo_cell_slot_t slot) {
     switch (slot) {
         case HALO_CELL_RIGHT_BASE: return "right_base";
@@ -589,6 +879,12 @@ const char *halo_bat_telemetry_capability_name(const halo_battery_mgr_t *bm) {
 
 const char *halo_bat_soc_source_name(const halo_battery_mgr_t *bm) {
     if (!bm) return "unknown";
+    /* Preserve DEVICE_PROTOCOL.json v1.1.0 enum ("measured" | "estimated" | "unknown")
+     * while enforcing R1-F M01 provenance honesty (STALE/ESTIMATED -> "estimated", INVALID -> "unknown"). */
+    if (bm->soc_provenance == HALO_SOC_PROV_INVALID) return "unknown";
+    if (bm->soc_provenance == HALO_SOC_PROV_STALE) {
+        return (bm->aggregate_soc_state == HALO_MEAS_UNAVAILABLE) ? "unknown" : "estimated";
+    }
     switch (bm->aggregate_soc_state) {
         case HALO_MEAS_MEASURED: return "measured";
         case HALO_MEAS_ESTIMATED: return "estimated";

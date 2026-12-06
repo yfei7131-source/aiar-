@@ -1,0 +1,164 @@
+{
+  "schema": "zyd_halo_fw_r1f_regression_results_v1",
+  "task_id": "IC01-R1-F-02",
+  "window": "02_FW",
+  "timestamp_utc": "2026-12-06T15:30:55Z",
+  "input_commits": {
+    "central_main": "a4ff595f6e62352c9c8c6b3e89e215a176f6051d",
+    "master": "67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4",
+    "fw_starting_head": "625c31e2bc84839c9a1e777ff46e6f6d15ea9ab3"
+  },
+  "HOST_TEST_STATUS": "PASS",
+  "TARGET_BUILD_STATUS": "CONDITIONAL",
+  "PHYSICAL_STATUS": "BLOCKED",
+  "host_compiler": {
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "flags": "-std=c11 -Wall -Wextra -Werror -Wpedantic -O2",
+    "warnings_count": 0,
+    "exit_code": 0
+  },
+  "r1f_production_remediation_acceptance_suite": {
+    "source_file": "firmware/tests/test_ic01_r1e_regression.c",
+    "execution_log": "firmware/docs/ic01_r1f/r1f_acceptance_run.log",
+    "passed": 6,
+    "total": 6,
+    "status": "PASS",
+    "cases": [
+      {
+        "test_id": "R1F-T01",
+        "function": "test_r1f_t01_symmetric_detach_simultaneous_and_fpc_faults",
+        "status": "PASS",
+        "coverage": "Symmetric DET_L_REM / DET_R_REM single detach, simultaneous L+R detach (2-cell 220 mW), and S5a/S5b FPC open fault protection."
+      },
+      {
+        "test_id": "R1F-T02",
+        "function": "test_r1f_t02_four_to_one_cell_transitions_and_100mw_ceiling",
+        "status": "PASS",
+        "coverage": "4c (400 mW) -> 3c (320 mW) -> 2c (220 mW) -> 1c (<=100 mW emergency shutdown, 120 mW rejected) -> 0c (0 mW lockout)."
+      },
+      {
+        "test_id": "R1F-T03",
+        "function": "test_r1f_t03_hw_irq_wifi_abort_and_safe_recovery",
+        "status": "PASS",
+        "coverage": "HW_SHED_N (GPIO35) active-LOW IRQ, Wi-Fi TX abort request, recovery hold lockout during <500 ms dwell or low VSYS, and safe recovery."
+      },
+      {
+        "test_id": "R1F-T04",
+        "function": "test_r1f_t04_m01_charge_blind_provenance_and_ti_ocv_resync",
+        "status": "PASS",
+        "coverage": "M01 production remediation: VBUS charge-blind ADC1 OCV estimation (never 'measured'), interrupted VBUS reconnect dwell reset, active load >5 mA/bank rejection, 30 s premature dwell rejection, TI >=60 s / <=5 mA / <=4 mV relaxed SOFT_RESET(0x0042) OCV re-sync restoring 'measured', natural OCVTAKEN=1 skip path, and protocol v1.1.0 soc_source parity."
+      },
+      {
+        "test_id": "R1F-T05",
+        "function": "test_r1f_t05_m01_i2c_fail_abnormal_volt_dual_desync_and_recovery",
+        "status": "PASS",
+        "coverage": "M01 fault paths: single-bank & dual-bank I2C read/write failure, ITPOR=1 rejection, abnormal cell voltage (<2500 mV / >4450 mV -> INVALID), dual fuel gauge >20% desync (-> STALE), FG-vs-ADC1 >15% disagreement, and verified clean recovery to MEASURED."
+      },
+      {
+        "test_id": "R1F-T06",
+        "function": "test_r1f_t06_m02_cross_reset_power_loss_corruption_and_recovery",
+        "status": "PASS",
+        "coverage": "M02 production remediation: SW/WDT/BOD reset persistence via RTC & NV, complete power loss (RTC wiped -> dual-slot NV restore), brownout-skipped Flash write (<3050 mV) + honest unrecorded power-loss cold-boot ADC1 probe (<=100 mW), storage write failure handling, single-slot NV CRC corruption fallback, dual-slot + RTC CRC corruption fail-safe lockout, persistent low-voltage lockout, and safe recovery clear."
+      }
+    ]
+  },
+  "historical_regression_suites": {
+    "c11_core_and_fault_injection": {
+      "passed": 19,
+      "total": 19,
+      "status": "PASS"
+    },
+    "c11_spec_error_code_parity_v1_1_0": {
+      "passed": 47,
+      "total": 47,
+      "status": "PASS",
+      "mismatches": 0
+    },
+    "c11_shared_protocol_vectors": {
+      "passed": 18,
+      "total": 18,
+      "status": "PASS"
+    },
+    "python_protocol_and_media_suite": {
+      "passed": 18,
+      "total": 18,
+      "wifi_media_e2e": "PASS",
+      "status": "PASS"
+    },
+    "cross_window_sw01_e2e_v1_0_0_compat": {
+      "status": "PASS"
+    },
+    "cross_window_sw02_ic01_live_e2e_v1_0_0_and_v1_1_0": {
+      "status": "PASS"
+    },
+    "protocol_v1_1_0_immutability_check": {
+      "status": "PASS",
+      "mismatches": 0
+    }
+  },
+  "fresh_esp32s3_target_compilation": {
+    "recompiled_fresh_from_r1f_sources": true,
+    "reused_old_be8de138_elf": false,
+    "toolchain_version": "xtensa-esp-elf-gcc (crosstool-NG esp-16.2.0_20261109) 16.2.0",
+    "size_tool_version": "GNU size (crosstool-NG esp-16.2.0_20261109) 2.47.20260726",
+    "flags": "-std=c11 -Wall -Wextra -Werror -Wpedantic -Os -mlongcalls -ffunction-sections -fdata-sections",
+    "exit_code": 0,
+    "core_elf_compile_status": "PASS",
+    "full_esp_idf_flashable_image_status": "BLOCKED",
+    "target_build_overall_status": "CONDITIONAL",
+    "build_log": "firmware/evidence/esp32s3_target_build_log.txt",
+    "memory_footprint": {
+      "archive_all_12_modules_total": {
+        "text_bytes": 45913,
+        "data_bytes": 0,
+        "bss_bytes": 38912,
+        "dec_total_bytes": 84825,
+        "hex_total": "14b59",
+        "key_modified_object_text_bytes": {
+          "battery_mgr.o": 5110,
+          "fw_app.o": 3391,
+          "esp32s3_hal_adapter.o": 1172
+        }
+      },
+      "linked_core_elf_gc_sections": {
+        "text_bytes": 5931,
+        "data_bytes": 16,
+        "bss_bytes": 824,
+        "dec_total_bytes": 6771,
+        "hex_total": "1a73",
+        "prior_be8de138_text_bytes": 2935
+      }
+    },
+    "linked_r1f_production_symbols_verified_via_nm": [
+      "004005b0 T halo_bat_adc_ocv_mv_to_soc",
+      "00400780 T halo_bat_sync_dual_bq27427",
+      "00400c74 T halo_persist_crc32",
+      "00400c84 T halo_persist_record_valid",
+      "00400e3c T halo_esp32s3_bq27427_request_ocv_resync"
+    ],
+    "artifacts": {
+      "firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.elf": {
+        "size_bytes": 15804,
+        "sha256": "50776cb276924a442a31df69cae958625272edb5996a21e308d5afec0d58a855",
+        "prior_be8de138_sha256": "fc781704d2f999d3b66f9cb19e5c21f5c6333f0d542764f10e6f565ba501a37d"
+      },
+      "firmware/evidence/esp32s3_target/libzyd_halo_fw_core_esp32s3.a": {
+        "size_bytes": 218286,
+        "sha256": "0e099a0c986021cfab6e026ba67bf3be5d78931d16583615d4060d587ccd8f28"
+      },
+      "firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.map": {
+        "size_bytes": 310381,
+        "sha256": "ef787c18069dbe106b8ca98058b78243adbbd297e6d11618f9be91b72d74f1df"
+      }
+    },
+    "esp_idf_blocking_reason": "Full ESP-IDF v5.x SDK (FreeRTOS/NimBLE/esp_wifi/bootloader/esptool) is absent in this host/WSL environment; flashable merged .bin firmware image remains honestly BLOCKED."
+  },
+  "physical_timing_t0_to_t5_retention": {
+    "t0_event": "Physical battery/temple detach or VSYS rail drop below U19 trip threshold",
+    "t1_t2_t3_real_isr_status": "BLOCKED",
+    "t4_rf_pa_stop_status": "NOT_RUN",
+    "t5_load_and_rail_settle_status": "NOT_RUN",
+    "e03_model_budget_note": "E03 3.5 ms model assumption maps to full physical (t5 - t0), NEVER to host mock timing or ISR/API return time; physical EVT board is absent.",
+    "usbc_physical_transport_status": "BLOCKED"
+  }
+}

@@ -176,7 +176,7 @@ halo_status_t halo_esp32s3_bq27427_read_bank(halo_esp32s3_r1d_driver_t *drv,
     memset(out, 0, sizeof(*out));
 
     halo_i2c_device_t dev = is_left_bank ? HALO_I2C_DEV_BQ27427_LEFT : HALO_I2C_DEV_BQ27427_RIGHT;
-    uint8_t b_v[2] = {0}, b_i[2] = {0}, b_soc[2] = {0}, b_t[2] = {0};
+    uint8_t b_v[2] = {0}, b_i[2] = {0}, b_soc[2] = {0}, b_t[2] = {0}, b_f[2] = {0};
 
     halo_status_t st = halo_i2c_router_read_reg(&drv->router, dev, HALO_BQ27427_REG_VOLT_MV, b_v, 2u);
     if (st != HALO_OK) return st;
@@ -186,6 +186,8 @@ halo_status_t halo_esp32s3_bq27427_read_bank(halo_esp32s3_r1d_driver_t *drv,
     if (st != HALO_OK) return st;
     st = halo_i2c_router_read_reg(&drv->router, dev, HALO_BQ27427_REG_TEMP_0P1K, b_t, 2u);
     if (st != HALO_OK) return st;
+    st = halo_i2c_router_read_reg(&drv->router, dev, HALO_BQ27427_REG_FLAGS, b_f, 2u);
+    if (st != HALO_OK) return st;
 
     out->voltage_mv = decode_u16_le(b_v);
     out->avg_current_ma = (int16_t)decode_u16_le(b_i);
@@ -194,9 +196,55 @@ halo_status_t halo_esp32s3_bq27427_read_bank(halo_esp32s3_r1d_driver_t *drv,
     /* BQ27427 Temperature() is in 0.1 K -> convert to 0.1 C (subtract 2731) */
     int32_t temp_0p1k = (int32_t)decode_u16_le(b_t);
     out->temp_c_x10 = (int16_t)(temp_0p1k - 2731);
+    out->flags = decode_u16_le(b_f);
+    out->ocv_taken = (out->flags & HALO_BQ27427_FLAG_OCVTAKEN) != 0u;
+    out->itpor_set = (out->flags & HALO_BQ27427_FLAG_ITPOR) != 0u;
+    out->bat_det = (out->flags & HALO_BQ27427_FLAG_BAT_DET) != 0u;
     out->series_sense_enabled = drv->cfg->bq27427_series_sense_routed;
     out->valid = true;
     return HALO_OK;
+}
+
+/* TI BQ27427 SLUUCF6 TRM Verified Post-Charge OCV Re-Sync:
+ * 1. Read Flags() (0x06-0x07). Refuse if ITPOR==1 (RAM reset) or BAT_DET==0 (no battery).
+ * 2. If OCVTAKEN (bit 7) is already 1 and CFGUPMODE==0, natural relaxation OCV succeeded -> return OK.
+ * 3. Otherwise issue Control() (0x00) <- SOFT_RESET (0x0042) (preserves RAM config unlike RESET 0x0041!)
+ *    to trigger Impedance Track SOC re-simulation, then re-read Flags() to verify CFGUPMODE==0 & OCVTAKEN. */
+halo_status_t halo_esp32s3_bq27427_request_ocv_resync(halo_esp32s3_r1d_driver_t *drv,
+                                                      bool is_left_bank,
+                                                      bool *ocv_taken_out) {
+    if (!drv || !drv->bound || !ocv_taken_out) return HALO_ERR_INVALID_ARG;
+    *ocv_taken_out = false;
+
+    halo_i2c_device_t dev = is_left_bank ? HALO_I2C_DEV_BQ27427_LEFT : HALO_I2C_DEV_BQ27427_RIGHT;
+    uint8_t b_f[2] = {0};
+    halo_status_t st = halo_i2c_router_read_reg(&drv->router, dev, HALO_BQ27427_REG_FLAGS, b_f, 2u);
+    if (st != HALO_OK) return st;
+
+    uint16_t flags = decode_u16_le(b_f);
+    if ((flags & HALO_BQ27427_FLAG_ITPOR) != 0u || (flags & HALO_BQ27427_FLAG_BAT_DET) == 0u) {
+        return HALO_ERR_NOT_READY;
+    }
+    if ((flags & HALO_BQ27427_FLAG_OCVTAKEN) != 0u && (flags & HALO_BQ27427_FLAG_CFGUPMODE) == 0u) {
+        *ocv_taken_out = true;
+        return HALO_OK;
+    }
+
+    uint8_t subcmd_le[2] = {
+        (uint8_t)(HALO_BQ27427_SUBCMD_SOFT_RESET & 0xFFu),
+        (uint8_t)((HALO_BQ27427_SUBCMD_SOFT_RESET >> 8) & 0xFFu)
+    };
+    st = halo_i2c_router_write_reg(&drv->router, dev, HALO_BQ27427_REG_CNTL, subcmd_le, 2u);
+    if (st != HALO_OK) return st;
+
+    st = halo_i2c_router_read_reg(&drv->router, dev, HALO_BQ27427_REG_FLAGS, b_f, 2u);
+    if (st != HALO_OK) return st;
+    flags = decode_u16_le(b_f);
+    if ((flags & HALO_BQ27427_FLAG_CFGUPMODE) != 0u || (flags & HALO_BQ27427_FLAG_ITPOR) != 0u) {
+        return HALO_ERR_NOT_READY;
+    }
+    *ocv_taken_out = (flags & HALO_BQ27427_FLAG_OCVTAKEN) != 0u;
+    return (*ocv_taken_out) ? HALO_OK : HALO_ERR_NOT_READY;
 }
 
 halo_status_t halo_esp32s3_tca6408a_read_inputs(halo_esp32s3_r1d_driver_t *drv,

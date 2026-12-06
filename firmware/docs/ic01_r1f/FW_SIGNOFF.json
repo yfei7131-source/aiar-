@@ -1,0 +1,120 @@
+{
+  "task_id": "IC01-R1-F-02",
+  "window": "02_FW",
+  "input_commits": {
+    "central_main": "a4ff595f6e62352c9c8c6b3e89e215a176f6051d",
+    "master": "67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4",
+    "fw_starting_head": "625c31e2bc84839c9a1e777ff46e6f6d15ea9ab3"
+  },
+  "input_sha256": {
+    "central_state_md": "6052a169a04da48208dcdb268183f29ca83b73c927f68b942327b4ba4d8ddd7f",
+    "central_r1f_admission_state_json": "d58e5867f1dff080a242f731779aa869e9a8e7f16a0583b8870014d669924c8b",
+    "central_r1f_agent_index_json": "c7079d65bc8100ab4721533cdba5ff51dd57b779184c76a9416b70c9021777d3",
+    "central_r1f_owner_decisions_json": "20f0940cfd3e2849edd97a792df1438fbdce548751d142151b8b66d22a252f2c",
+    "central_r1f_task_plan_md": "77eecfe74b3b063a59176f2f5c7e65d2dd25ecb5a8cdb309827263ebeb5ae1d4",
+    "master_hardware_interface_v150_json": "6467a3b3f5a590af213c8a3204c8ff6261723a84592aa3831ee065f9d0b5f9fa",
+    "prior_fw_r1e_signoff_json": "4dacc4fc9eb8abcfd5c1a60291c6572a31b5921c922bfd07c627fd7679224717"
+  },
+  "HOST_TEST_STATUS": "PASS",
+  "TARGET_BUILD_STATUS": "CONDITIONAL",
+  "PHYSICAL_STATUS": "BLOCKED",
+  "verified_items": [
+    {
+      "item_id": "M01-01-CHARGE-BLIND-AND-PROVENANCE",
+      "expected": "Production battery_mgr.c distinguishes VBUS charging from BQ27427 discharge sensing, enforces explicit measured/estimated/stale/invalid provenance, never emits 'measured' for stale/charge-blind SOC, and preserves unchanged DEVICE_PROTOCOL.json v1.1.0 compatibility.",
+      "actual": "Implemented in firmware/src/core/battery_mgr.c and firmware/include/halo/hal/hal_types.h; verified in R1F-T04 and R1F-T05 (6/6 PASS) plus 47/47 error codes, 18/18 protocol vectors, and SW-01/SW-02 E2E with zero changes to DEVICE_PROTOCOL.json v1.1.0.",
+      "status": "PASS",
+      "evidence": "firmware/docs/ic01_r1f/FW_R1F_IMPLEMENTATION_DELTA.json; firmware/docs/ic01_r1f/r1f_acceptance_run.log"
+    },
+    {
+      "item_id": "M01-02-TI-BQ27427-OCV-RESYNC-AND-FAULTS",
+      "expected": "Post-charge relaxed OCV re-sync verified against TI BQ27427 SLUUCF6/SLUSEB5 (not blindly copying 30 s / 20 mA / unconditional 0x0042), covering I2C failure, interrupted charging, abnormal voltage, dual fuel gauge desync, and recovery.",
+      "actual": "Rejected naive 30 s / 20 mA suggestion; implemented >=60 s dwell, <=5 mA/bank (~C/14) quit current, <=4 mV stability, Flags() (0x06-0x07) BAT_DET/ITPOR/CFGUPMODE/OCVTAKEN checks, and conditional SOFT_RESET (0x0042) in esp32s3_hal_adapter.c + battery_mgr.c; all normal and fault/recovery paths verified in R1F-T04 & R1F-T05.",
+      "status": "PASS",
+      "evidence": "firmware/docs/ic01_r1f/FW_R1F_IMPLEMENTATION_DELTA.json; firmware/docs/ic01_r1f/FW_R1F_REGRESSION_RESULTS.json"
+    },
+    {
+      "item_id": "M02-01-TWO-TIER-CROSS-RESET-PERSISTENCE",
+      "expected": "Production fw_app.c + persist HAL implement cross-reset emergency lockout with honest volatile RTC vs non-volatile dual-slot Flash boundaries, covering normal/WDT/BOD reset, complete power loss, write failure, CRC corruption, persistent low voltage, and safe recovery while keeping <=100 mW emergency ceiling.",
+      "actual": "Implemented IEEE CRC-32 two-tier RTC retention (volatile on full power loss) + rail-gated (>=3050 mV) dual-slot A/B NV Flash persistence + honest pre-Wi-Fi cold-boot ADC1 probe on unrecorded power loss in firmware/src/core/fw_app.c; all 9 sub-scenarios verified in R1F-T06 and <=100 mW ceiling verified in R1F-T02.",
+      "status": "PASS",
+      "evidence": "firmware/docs/ic01_r1f/FW_R1F_IMPLEMENTATION_DELTA.json; firmware/docs/ic01_r1f/r1f_acceptance_run.log"
+    },
+    {
+      "item_id": "M03-01-HOST-ACCEPTANCE-AND-REGRESSION",
+      "expected": "Upgraded production remediation acceptance tests and affected historical regression suites pass under strict C11 (-Wall -Wextra -Werror -Wpedantic) without touching HARDWARE_INTERFACE.json or DEVICE_PROTOCOL.json.",
+      "actual": "6/6 R1-F acceptance tests, 19/19 C11 core & FI tests, 47/47 error codes, 18/18 C11 & Python vectors, and SW-01/SW-02 E2E all PASS (exit_code=0, 0 warnings); contracts/ and interfaces/device_protocol/ verified bit-for-bit untouched.",
+      "status": "PASS",
+      "evidence": "firmware/docs/ic01_r1f/FW_R1F_REGRESSION_RESULTS.json; firmware/evidence/local_verification_report.json"
+    },
+    {
+      "item_id": "M03-02-FRESH-ESP32S3-TARGET-BUILD",
+      "expected": "Recompile ALL modified R1-F production sources fresh with xtensa-esp32s3-elf-gcc (never reusing old be8de138 ELF) and keep missing full ESP-IDF flashable image honestly BLOCKED.",
+      "actual": "Freshly compiled all 12 core modules + R1-F entry with xtensa-esp32s3-elf-gcc 16.2.0 (exit_code=0, 0 warnings; new ELF SHA-256 50776cb2..., text=5931 bytes, linking halo_bat_sync_dual_bq27427, halo_esp32s3_bq27427_request_ocv_resync, halo_persist_crc32) = PASS; full ESP-IDF v5.x flashable .bin image = BLOCKED (SDK absent locally).",
+      "status": "CONDITIONAL",
+      "evidence": "firmware/evidence/esp32s3_target_build_log.txt; firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.elf"
+    },
+    {
+      "item_id": "M03-03-PHYSICAL-TIMING-T0-TO-T5-AND-USBC",
+      "expected": "Retain honest physical timing boundaries (t0..t5); real ISR timing BLOCKED and physical RF stop (t4) / load settle (t5) NOT_RUN without EVT board.",
+      "actual": "No physical EVT ESP32-S3FH4R2 board exists (NOT FROZEN / NOT FOR FAB / SNAP-1 BLOCKED): real ISR latency (t1/t2/t3) & USB-C physical transport = BLOCKED; physical RF PA stop (t4) & rail load settle (t5) = NOT_RUN.",
+      "status": "BLOCKED",
+      "evidence": "firmware/docs/ic01_r1f/FW_R1F_REGRESSION_RESULTS.json; firmware/docs/ic01_r1e/FW_PHYSICAL_TEST_BLOCKERS_R1E.json"
+    },
+    {
+      "item_id": "M03-04-T4-T5-PHYSICAL-MEASUREMENT",
+      "expected": "Oscilloscope measurement of actual RF PA cessation (t4) and system load settling into <=220 mW / <=100 mW safe envelope (t5) on physical EVT board.",
+      "actual": "Physical EVT hardware does not exist yet; t4 and t5 have not been executed.",
+      "status": "NOT_RUN",
+      "evidence": "firmware/docs/ic01_r1f/FW_R1F_REGRESSION_RESULTS.json"
+    }
+  ],
+  "closed_defects": [
+    "FW02-R1E-GAP-01 (CLOSED in IC01-R1-F-02 production firmware: battery_mgr.c + esp32s3_hal_adapter.c implement VBUS charge-blind ADC1 OCV estimation, explicit measured/estimated/stale/invalid provenance mapped onto unchanged protocol v1.1.0, and TI BQ27427 SLUUCF6-verified >=60 s / <=5 mA/bank / <=4 mV / Flags() / conditional SOFT_RESET 0x0042 OCV re-sync; verified in R1F-T04 & R1F-T05 and freshly compiled in Xtensa ELF 50776cb2...)",
+    "FW02-R1E-GAP-02 (CLOSED in IC01-R1-F-02 production firmware: fw_app.c + hal_interfaces.h implement IEEE CRC-32 two-tier RTC retention + rail-gated >=3050 mV dual-slot A/B NV Flash persistence, corruption fallback/fail-safe lockout, honest unrecorded power-loss pre-Wi-Fi ADC1 cold-boot probe, and safe recovery clear; verified in R1F-T06 and freshly compiled in Xtensa ELF 50776cb2...)"
+  ],
+  "remaining_defects": [
+    {
+      "id": "UPSTREAM-U19-VOS-ECO",
+      "severity": "MEDIUM",
+      "owner": "00_MASTER + 01_QA",
+      "status": "REWORK",
+      "summary": "Upstream hardware ECO per DEC-03 (precision U19 comparator + resistor/reference tolerance optimization so guaranteed Vfall>3.05V, Vrise<=3.10V, 3.12V release) and 01_QA independent audit remain in progress in parallel windows; 02_FW did not touch hardware contracts."
+    }
+  ],
+  "owner_approval_required": [
+    "D08-B unified candidate power/timing envelope (400/320/220/100 mW & <=3.5 ms model assumption remain UNAPPROVED)",
+    "Original M09 (2.330011 V FAIL) historical record and T02 physical cell SOA/ESR bench acceptance strategy",
+    "00_MASTER precision U19 ECO & 01_QA independent verification clearance before SNAP-1 / fabrication freeze",
+    "DEC-01..04 remaining downstream approvals per OWNER_DECISIONS.json (SNAP-1 remains BLOCKED / NOT FROZEN / NOT FOR FAB)"
+  ],
+  "physical_blockers": [
+    "BLK-R1F-PHY-01: No physical EVT ESP32-S3FH4R2 PCB1/2/3 board — real ISR timing (t1/t2/t3) & USB-C physical transport = BLOCKED; actual RF PA stop (t4) & rail load settle (t5) = NOT_RUN",
+    "BLK-R1F-IDF-01: Full ESP-IDF v5.x SDK (FreeRTOS/NimBLE/esp_wifi/bootloader/esptool) unavailable locally — complete flashable merged .bin image = BLOCKED (fresh Xtensa LX7 core ELF/archive/MAP from R1-F production sources = PASS)"
+  ],
+  "evidence_paths": [
+    "firmware/docs/ic01_r1f/FW_R1F_IMPLEMENTATION_DELTA.json",
+    "firmware/docs/ic01_r1f/FW_R1F_REGRESSION_RESULTS.json",
+    "firmware/docs/ic01_r1f/FW_SIGNOFF.json",
+    "firmware/docs/ic01_r1f/r1f_acceptance_run.log",
+    "firmware/include/halo/hal/hal_types.h",
+    "firmware/include/halo/hal/hal_interfaces.h",
+    "firmware/include/halo/drivers/esp32s3_r1d_hal.h",
+    "firmware/include/halo/core/battery_mgr.h",
+    "firmware/include/halo/core/fw_app.h",
+    "firmware/include/halo/drivers/mock/hal_mock.h",
+    "firmware/src/core/battery_mgr.c",
+    "firmware/src/core/fw_app.c",
+    "firmware/src/drivers/esp32s3_stub/esp32s3_hal_adapter.c",
+    "firmware/src/drivers/mock/hal_mock.c",
+    "firmware/src/app/esp32s3_target_entry.c",
+    "firmware/tests/test_ic01_r1e_regression.c",
+    "firmware/tools/build_and_test.py",
+    "firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.elf",
+    "firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.map",
+    "firmware/evidence/esp32s3_target/libzyd_halo_fw_core_esp32s3.a",
+    "firmware/evidence/esp32s3_target_build_log.txt",
+    "firmware/evidence/local_verification_report.json"
+  ],
+  "verdict": "CONDITIONAL"
+}

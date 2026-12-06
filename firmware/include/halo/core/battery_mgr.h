@@ -70,12 +70,31 @@ typedef struct {
     uint32_t hw_shed_irq_count;
     uint32_t u2_int_irq_count;
 
+    /* IC01-R1-F M01 Charge-Blind BQ27427 Provenance & Relaxed OCV Re-Sync (FW02-R1E-GAP-01) */
+    halo_soc_provenance_t soc_provenance;
+    bool prev_usbc_power_present;
+    bool ocv_resync_pending;
+    bool ocv_resync_in_progress;
+    bool dual_fg_desync;
+    bool abnormal_cell_voltage;
+    uint64_t vbus_unplug_ms;
+    uint16_t relax_anchor_mv;
+    uint8_t right_bank_soc_pct;
+    uint8_t left_bank_soc_pct;
+    bool right_bank_synced;
+    bool left_bank_synced;
+    uint32_t ocv_resync_count;
+    uint32_t ocv_resync_error_count;
+
     uint16_t active_fault_codes[HALO_MAX_ACTIVE_FAULT_CODES];
     size_t active_fault_count;
 } halo_battery_mgr_t;
 
 void halo_bat_init(halo_battery_mgr_t *bm, const halo_board_config_t *cfg);
 halo_status_t halo_bat_poll(halo_battery_mgr_t *bm, const halo_hal_t *hal, const halo_board_config_t *cfg);
+uint8_t halo_bat_adc_ocv_mv_to_soc(uint16_t ocv_mv);
+halo_status_t halo_bat_sync_dual_bq27427(halo_battery_mgr_t *bm, const halo_hal_t *hal,
+                                         const halo_board_config_t *cfg, uint64_t now_ms);
 void halo_bat_set_hw_bus_faults(halo_battery_mgr_t *bm, bool conflict_0x55, bool bmi270_level_fault);
 void halo_bat_on_rt_gpio_irq(halo_battery_mgr_t *bm, const halo_board_config_t *cfg,
                              bool det_r_present, bool det_l_present, bool wet_int_active);
@@ -90,6 +109,7 @@ void halo_bat_refresh_fault_codes(halo_battery_mgr_t *bm, uint8_t skin_ntc_valid
 const char *halo_bat_priority_name(halo_discharge_priority_t p);
 const char *halo_bat_tier_name(halo_cell_tier_t tier);
 const char *halo_bat_shed_state_name(halo_shed_state_t st);
+const char *halo_bat_soc_provenance_name(halo_soc_provenance_t prov);
 const char *halo_bat_slot_name(halo_cell_slot_t slot);
 const char *halo_bat_meas_state_name(halo_meas_state_t st);
 const char *halo_bat_charger_state_name(halo_charger_state_t st);

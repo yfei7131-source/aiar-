@@ -82,6 +82,49 @@ typedef enum {
     HALO_MEAS_UNAVAILABLE = 2
 } halo_meas_state_t;
 
+/* IC01-R1-F M01 Explicit SOC Source Provenance (FW02-R1E-GAP-01).
+ * Maps cleanly onto DEVICE_PROTOCOL.json v1.1.0 soc_source ("measured"/"estimated"/"unknown")
+ * without breaking APP v0.2.1 compatibility:
+ *   MEASURED  -> "measured"
+ *   ESTIMATED -> "estimated"
+ *   STALE     -> "estimated" (or "unknown" if ADC1 unavailable; NEVER "measured"!)
+ *   INVALID   -> "unknown" */
+typedef enum {
+    HALO_SOC_PROV_MEASURED = 0,   /* Real relaxed/discharge BQ27427 measurement (OCVTAKEN=1, synced) */
+    HALO_SOC_PROV_ESTIMATED = 1,  /* 4-ch ADC1 OCV estimate (e.g. during charge-blind VBUS charging) */
+    HALO_SOC_PROV_STALE = 2,      /* Post-charge awaiting >=60s/<=5mA OCV re-sync, or dual-FG desync */
+    HALO_SOC_PROV_INVALID = 3     /* I2C error, abnormal voltage (<2.5V/>4.45V), or ITPOR/no-BAT_DET */
+} halo_soc_provenance_t;
+
+/* IC01-R1-F M02 Reset Cause & Persistence Record Flags (FW02-R1E-GAP-02). */
+typedef enum {
+    HALO_RESET_NORMAL = 0,
+    HALO_RESET_SW = 1,
+    HALO_RESET_WDT = 2,
+    HALO_RESET_BROWNOUT = 3,
+    HALO_RESET_POWER_LOSS = 4
+} halo_reset_reason_t;
+
+#define HALO_PERSIST_MAGIC              (0x48414C31u) /* "HAL1" */
+#define HALO_PERSIST_VERSION            (1u)
+#define HALO_PERSIST_FLAG_EMERG_ACTIVE  (1u << 0)
+#define HALO_PERSIST_FLAG_WDT_PANIC     (1u << 1)
+#define HALO_PERSIST_FLAG_LOW_CELL_SD   (1u << 2)
+#define HALO_PERSIST_FLAG_REC_CLEARED   (1u << 3)
+
+typedef struct {
+    uint32_t magic;
+    uint16_t version;
+    uint16_t flags;
+    uint32_t seq;
+    uint32_t reset_boot_count;
+    uint16_t last_vsys_mv;
+    uint8_t last_healthy_cells;
+    uint8_t last_reset_reason;
+    uint32_t trigger_mask;
+    uint32_t crc32;
+} halo_persist_emerg_record_t;
+
 typedef enum {
     HALO_CHG_UNKNOWN = 0,
     HALO_CHG_IDLE = 1,

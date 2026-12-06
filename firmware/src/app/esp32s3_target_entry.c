@@ -51,12 +51,24 @@ int main(void) {
         return 2;
     }
 
-    /* Exercise dual BQ27427 series-sense reads (Right I2C0 0x55 & Left I2C1 0x55) + TCA6408A inputs */
+    /* Exercise dual BQ27427 series-sense reads + R1-F SLUUCF6 OCV re-sync + TCA6408A inputs */
     halo_bq27427_bank_sample_t r_bank, l_bank;
     halo_tca6408a_inputs_t u2_in;
+    bool ocv_ok = false;
     (void)halo_esp32s3_bq27427_read_bank(&g_r1d_drv, false, &r_bank);
     (void)halo_esp32s3_bq27427_read_bank(&g_r1d_drv, true, &l_bank);
+    (void)halo_esp32s3_bq27427_request_ocv_resync(&g_r1d_drv, false, &ocv_ok);
+    (void)halo_bat_sync_dual_bq27427(&g_r1d_bat, &g_r1d_hal, &g_r1d_cfg, 70000u);
     (void)halo_esp32s3_tca6408a_read_inputs(&g_r1d_drv, &u2_in);
+
+    /* Exercise R1-F M02 CRC32 persistence record check */
+    halo_persist_emerg_record_t prec = {0};
+    prec.magic = HALO_PERSIST_MAGIC;
+    prec.version = HALO_PERSIST_VERSION;
+    prec.flags = HALO_PERSIST_FLAG_EMERG_ACTIVE;
+    prec.seq = 1u;
+    prec.crc32 = halo_persist_crc32(&prec);
+    bool prec_ok = halo_persist_record_valid(&prec);
 
     /* Exercise R1-D HW_SHED_N (GPIO35) active-LOW hardware-first shed + recovery hold */
     halo_bat_on_hw_shed_n_irq(&g_r1d_bat, &g_r1d_cfg, true, 1000u);
@@ -73,6 +85,6 @@ int main(void) {
     /* Guarded flash bind MUST still refuse while pins_frozen == false */
     halo_status_t st_bind = halo_esp32s3_hal_bind_guarded(&g_r1d_cfg, &g_r1d_hal);
 
-    return (st_opt_blocked == HALO_ERR_SAFETY_LOCKOUT && !early_rec &&
+    return (prec_ok && st_opt_blocked == HALO_ERR_SAFETY_LOCKOUT && !early_rec &&
             st_bind == HALO_ERR_HW_UNFROZEN && g_r1d_drv.wifi_abort_calls == 1u) ? 0 : 3;
 }

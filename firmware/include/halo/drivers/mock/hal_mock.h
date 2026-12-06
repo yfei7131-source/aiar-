@@ -52,10 +52,30 @@ typedef struct {
     char ota_expected_sha256[65];
     uint32_t ota_written_bytes;
 
+    /* IC01-R1-F M01 Mock Dual BQ27427 Register Emulation (bus 0=Right U6, bus 1=Left U21) */
+    bool bq27427_emul_enabled;
+    bool bq27427_fail_bus[2];
+    uint16_t bq27427_volt_mv[2];
+    int16_t bq27427_curr_ma[2];
+    uint16_t bq27427_flags[2];
+    uint8_t bq27427_soc_pct[2];
+    uint16_t bq27427_temp_0p1k[2];
+    uint32_t bq27427_soft_reset_count[2];
+
+    /* IC01-R1-F M02 Two-Tier Persistence Mock (RTC volatile on power loss vs Dual-Slot A/B NV Flash) */
+    halo_reset_reason_t mock_reset_reason;
+    bool mock_rtc_present;
+    halo_persist_emerg_record_t mock_rtc_rec;
+    bool mock_nv_present[2];
+    halo_persist_emerg_record_t mock_nv_slot[2];
+    bool mock_rtc_write_fail;
+    bool mock_nv_write_fail;
+
     halo_hal_t hal;
 } halo_mock_hw_t;
 
 void halo_mock_hw_init(halo_mock_hw_t *m);
+void halo_mock_hw_simulate_reset(halo_mock_hw_t *m, halo_reset_reason_t reason);
 void halo_mock_hw_advance_ms(halo_mock_hw_t *m, uint32_t delta_ms);
 
 /* Fault injection & simulation hooks */

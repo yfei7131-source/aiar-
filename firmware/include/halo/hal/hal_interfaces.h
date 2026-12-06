@@ -141,6 +141,19 @@ typedef struct {
     halo_status_t (*ota_confirm_boot)(void *ctx, char *active_slot_out, size_t cap);
 } halo_hal_usbc_t;
 
+/* ---- 10. Two-Tier Emergency Persistence HAL (IC01-R1-F M02 / FW02-R1E-GAP-02) ----
+ * Strictly separates:
+ *  - RTC retention (fast <1 us, zero Flash current; survives SW/WDT/BOD reset, LOST on complete power loss!)
+ *  - Non-volatile dual-slot A/B Flash/NVS (survives complete power loss; written ONLY when VSYS >= 3050 mV or VBUS present!) */
+typedef struct {
+    void *ctx;
+    halo_reset_reason_t (*get_reset_reason)(void *ctx);
+    halo_status_t (*read_rtc)(void *ctx, halo_persist_emerg_record_t *out);
+    halo_status_t (*write_rtc)(void *ctx, const halo_persist_emerg_record_t *rec);
+    halo_status_t (*read_nv_slot)(void *ctx, uint8_t slot_idx, halo_persist_emerg_record_t *out);
+    halo_status_t (*write_nv_slot)(void *ctx, uint8_t slot_idx, const halo_persist_emerg_record_t *rec);
+} halo_hal_persist_t;
+
 /* ---- Aggregate HAL Bundle ---- */
 typedef struct {
     halo_hal_time_t time;
@@ -152,6 +165,7 @@ typedef struct {
     halo_hal_camera_t camera;
     halo_hal_wireless_t wireless;
     halo_hal_usbc_t usbc;
+    halo_hal_persist_t persist;
 } halo_hal_t;
 
 #ifdef __cplusplus

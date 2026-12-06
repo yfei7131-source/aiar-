@@ -196,7 +196,7 @@ def _run_esp32s3_target_build(tc: Dict[str, Any]) -> Dict[str, Any]:
         "esp_idf_full_app_image_status": "BLOCKED",
         "esp_idf_blocking_reasons": [
             "Full ESP-IDF v5.x SDK (FreeRTOS/NimBLE/esp_wifi/bootloader/esptool) is not installed locally; therefore a flashable merged binary + flash parameter table cannot be generated on this host.",
-            "Hardware remains NOT FROZEN / SNAP-1 BLOCKED (awaiting 01_QA independent R1-D audit & Owner D08-B ruling).",
+            "Hardware remains NOT FROZEN / NOT FOR FAB / SNAP-1 BLOCKED (awaiting 00_MASTER U19 ECO, 01_QA independent audit, and Owner D08-B ruling).",
         ],
         "build_config_file": "firmware/sdkconfig.defaults.esp32s3fh4r2_r1d",
     }
@@ -285,12 +285,12 @@ def _verify_ic01_r1_deliverables() -> Dict[str, Any]:
 def main() -> int:
     tc = _detect_toolchain()
     report: Dict[str, Any] = {
-        "round": "INT-02-CR01-R5-R6-R3-IC01-R1-D",
-        "task_id": "IC01-R1-D-VERIFY-02",
-        "central_main_baseline": "5598c9f9df619263907b5635363e2d331b556205",
-        "sole_master_input_commit": "3d4ce32749dae698642bde1d545bfbd4ad7fc2ce",
-        "starting_fw_commit": "f6c03fb2c6eddce65eba578de4e1580f0f588762",
-        "window": "02_FW (FW-02)",
+        "round": "INT-02-CR01-R5-R6-R3-IC01-R1-F",
+        "task_id": "IC01-R1-F-02",
+        "central_main_baseline": "a4ff595f6e62352c9c8c6b3e89e215a176f6051d",
+        "sole_master_input_commit": "67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4",
+        "starting_fw_commit": "625c31e2bc84839c9a1e777ff46e6f6d15ea9ab3",
+        "window": "02_FW",
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "host_os": f"{platform.system()} {platform.release()}",
         "python_version": platform.python_version(),
@@ -337,6 +337,50 @@ def main() -> int:
     if rc != 0:
         print("C11 HOST TESTS FAILED:\n", out, err, file=sys.stderr)
         return rc
+
+    # 2b. Run IC01-R1-F Production Remediation Acceptance Tests (M01 + M02 + R1-E/R1-F paths, 6/6)
+    if tc["mode"] == "native":
+        r1f_cmd_str = "gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude tests/test_ic01_r1e_regression.c build/libzyd_halo_fw_core.a -o build/test_ic01_r1f_acceptance && ./build/test_ic01_r1f_acceptance"
+        rc_r1f_b, out_r1f_b, err_r1f_b = _run(
+            ["gcc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-Wpedantic", "-O2", "-Iinclude",
+             "tests/test_ic01_r1e_regression.c", "build/libzyd_halo_fw_core.a", "-o", "build/test_ic01_r1f_acceptance"],
+            cwd=FW_DIR,
+        )
+        if rc_r1f_b == 0:
+            rc_r1f, out_r1f, err_r1f = _run([str(FW_DIR / "build" / "test_ic01_r1f_acceptance")])
+        else:
+            rc_r1f, out_r1f, err_r1f = rc_r1f_b, out_r1f_b, err_r1f_b
+    else:
+        wsl_fw = _win_to_wsl_path(FW_DIR)
+        r1f_cmd_str = (
+            f"wsl -d {tc.get('distro') or 'default'} -- bash -lc "
+            f"\"cd '{wsl_fw}' && gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude "
+            f"tests/test_ic01_r1e_regression.c build/libzyd_halo_fw_core.a -o build/test_ic01_r1f_acceptance && ./build/test_ic01_r1f_acceptance\""
+        )
+        rc_r1f, out_r1f, err_r1f = _run(
+            _wsl_prefix(tc) + [
+                "bash", "-lc",
+                f"cd '{wsl_fw}' && gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude "
+                f"tests/test_ic01_r1e_regression.c build/libzyd_halo_fw_core.a -o build/test_ic01_r1f_acceptance && ./build/test_ic01_r1f_acceptance",
+            ]
+        )
+    r1f_log_dir = FW_DIR / "docs" / "ic01_r1f"
+    r1f_log_dir.mkdir(parents=True, exist_ok=True)
+    (r1f_log_dir / "r1f_acceptance_run.log").write_text(
+        f"{tc.get('version', 'gcc')}\n{out_r1f.strip()}\n",
+        encoding="utf-8",
+    )
+    report["steps"]["ic01_r1f_production_remediation_acceptance_tests"] = {
+        "status": "PASS" if rc_r1f == 0 else "FAIL",
+        "command": r1f_cmd_str,
+        "exit_code": rc_r1f,
+        "stdout": out_r1f.strip(),
+        "stderr": err_r1f.strip(),
+        "log_file": "firmware/docs/ic01_r1f/r1f_acceptance_run.log",
+    }
+    if rc_r1f != 0:
+        print("IC01-R1-F ACCEPTANCE TESTS FAILED:\n", out_r1f, err_r1f, file=sys.stderr)
+        return rc_r1f
 
     # 3. C11-to-Spec error-code parity audit (all 47 codes: code, name, retryable)
     parity = _verify_c11_spec_error_code_parity()
@@ -418,55 +462,55 @@ def main() -> int:
         return 1
 
     report["steps"]["real_hardware_board_realtime_timing_and_usbc_test"] = {
-        "status": "PHYSICAL_BLOCKED",
+        "status": "BLOCKED",
+        "t1_t2_t3_real_isr_status": "BLOCKED",
+        "t4_rf_pa_stop_status": "NOT_RUN",
+        "t5_load_rail_settle_status": "NOT_RUN",
         "blocking_reasons": [
-            "No physical EVT ESP32-S3FH4R2 board exists (NOT FROZEN / NOT FOR FAB). STATIC_ANALYSIS, HOST_TEST, TARGET_BUILD, and ngspice PWL assumptions CANNOT substitute for physical power-drop timing measurement.",
-            "3.0 ms candidate target with R1-D <50 us hardware fast-shed is MODEL-ONLY; 3.5 ms has NO direct ngspice boundary proof.",
+            "No physical EVT ESP32-S3FH4R2 board exists (NOT FROZEN / NOT FOR FAB / SNAP-1 BLOCKED). STATIC_ANALYSIS, HOST_TEST, TARGET_BUILD, and ngspice PWL assumptions CANNOT substitute for physical t0..t5 timing measurement.",
+            "t1/t2/t3 real ISR latency = BLOCKED; t4 (actual RF PA TX stop) and t5 (system load reaching <=220 mW / <=100 mW safe rail envelope) = NOT_RUN.",
             "USB-C physical CDC/DFU transport is NOT verified (usbc_physical_transport_verified=false).",
         ],
     }
-    report["steps"]["ic01_r1d_hardware_interface_signoff_gate"] = {
-        "status": "CONDITIONAL_PASS_WAIT_QA_AND_PHYSICAL",
-        "required_upstream_window": "00_MASTER + 01_QA",
-        "audited_00_master_commit": "3d4ce32749dae698642bde1d545bfbd4ad7fc2ce",
-        "signoff_file": "firmware/docs/ic01_r1d/FW_IC01_R1D_SIGNOFF.json",
-        "closed_r1c_blockers": [
-            "FW02-R1C-D01 (PCB3:U35 TUSB320L Pin 6/10 closed in PCB3.net; HW-DOC-01 prose drift remains with 00/01)",
-            "FW02-R1C-D02 (HARDWARE_INTERFACE v1.4.0 auto-extracted, 0 U1 drift vs PCB1.net; ESP32-S3FH4R2 SKU locked)",
-            "FW02-R1C-D03 (R1-D <50 us HW fast-shed + U1.40/GPIO35 HW_SHED_N + U1.39/GPIO34 U2_INT_N implemented)",
-            "HW-PIN-05 (Dual BQ27427 U6/U21 true series sense C3=VSYS_SRC -> 7mOhm -> C2=VSYS, 4.7uF VDD)",
+    report["steps"]["ic01_r1f_production_remediation_signoff_gate"] = {
+        "status": "CONDITIONAL",
+        "required_upstream_window": "00_MASTER + 01_QA + OWNER",
+        "audited_00_master_commit": "67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4",
+        "signoff_file": "firmware/docs/ic01_r1f/FW_SIGNOFF.json",
+        "closed_r1e_defects": [
+            "FW02-R1E-GAP-01 (CLOSED in production battery_mgr.c + esp32s3_hal_adapter.c: VBUS charge-blind SOC guard, measured/estimated/stale/invalid provenance mapped to unchanged protocol v1.1.0, TI BQ27427 SLUUCF6-verified >=60 s / <=5 mA / <=4 mV / Flags() / SOFT_RESET 0x0042 OCV re-sync)",
+            "FW02-R1E-GAP-02 (CLOSED in production fw_app.c + hal_interfaces.h: two-tier RTC retention + rail-gated >=3050 mV dual-slot A/B NV Flash with IEEE CRC-32, corruption fallback/fail-safe lockout, honest power-loss cold-boot probe, and safe recovery)",
         ],
-        "remaining_r1d_findings": [
-            "FW02-R1D-F01 (HIGH: D_SHED_DET connects only DET_L_REM to local Q_SHED_R, not DET_R_REM or HW_SHED_N/Q_SHED_L/D_SHED_OPT)",
-            "FW02-R1D-F02 (MEDIUM: 3.5 ms has no direct ngspice boundary point; 100/120 mW unified conservatively to <=100 mW in FW; PACK-149 2-cell 2ms=2.735V FAIL preserved)",
-            "FW02-R1D-F03 (MEDIUM: HW-DOC-01 TUSB320L wording mismatch in MASTER audit docs; Octal-PSRAM SKUs strictly prohibited)",
+        "remaining_blockers": [
+            "BLK-R1F-PHY-01: No physical EVT board -> real ISR timing (t1/t2/t3) = BLOCKED; RF PA stop (t4) & load/rail settle (t5) = NOT_RUN",
+            "BLK-R1F-IDF-01: Full ESP-IDF v5.x SDK/bootloader/esptool absent locally -> full flashable .bin image = BLOCKED (fresh Xtensa LX7 core ELF/archive/MAP = PASS)",
+            "UPSTREAM-U19-VOS-ECO: Pending 00_MASTER precision U19 ECO + 01_QA independent audit + Owner D08-B envelope ruling",
         ],
     }
 
     report["verification_tiers"] = {
-        "STATIC_ANALYSIS": "PASS (C11 -Wall -Wextra -Werror -Wpedantic + ESP32-S3FH4R2 SKU/pin validation + WCET breakdown)",
-        "HOST_TEST": "PASS (19/19 C11 unit & FI tests, 47/47 error codes, 18/18 C11 & Python vectors, SW-01/SW-02 E2E)",
-        "TARGET_BUILD": f"{mcu_build['status']} (real xtensa-esp32s3-elf-gcc 16.2.0 ELF + archive + map; full ESP-IDF flashable image=BLOCKED)",
-        "PHYSICAL_BLOCKED": "BLOCKED (no physical EVT board for 3 ms Wi-Fi TX / rail settling measurement or USB-C physical test)",
+        "STATIC_ANALYSIS": "PASS (C11 -Wall -Wextra -Werror -Wpedantic across host gcc 13.3.0 & target xtensa-esp32s3-elf-gcc 16.2.0)",
+        "HOST_TEST": "PASS (6/6 R1-F remediation acceptance + 19/19 C11 core & FI + 47/47 error codes + 18/18 C11 & Python vectors + SW-01/SW-02 E2E)",
+        "TARGET_BUILD": f"CONDITIONAL (fresh xtensa-esp32s3-elf-gcc 16.2.0 ELF + archive + map = {mcu_build['status']}; full ESP-IDF flashable .bin = BLOCKED)",
+        "PHYSICAL": "BLOCKED (no physical EVT board; t1/t2/t3 real ISR = BLOCKED; t4/t5 = NOT_RUN; USB-C physical = BLOCKED)",
     }
-    report["ic01_r1d_verify_02_verdicts"] = {
-        "static_analysis": "PASS",
-        "host_test_19_of_19_and_e2e": "PASS",
-        "target_build_esp32s3_core_elf": mcu_build["status"],
-        "target_build_full_esp_idf_flashable_image": "BLOCKED",
-        "physical_realtime_power_drop_test": "PHYSICAL_BLOCKED",
-        "hardware_interface_r1d_fw_signoff": "CONDITIONAL_PASS_WAIT_QA_AND_PHYSICAL",
-        "protocol_v1_1_0_and_app_v0_2_1_compat": "PASS_NO_CHANGE",
+    report["ic01_r1f_02_verdicts"] = {
+        "HOST_TEST_STATUS": "PASS",
+        "TARGET_BUILD_STATUS": "CONDITIONAL",
+        "PHYSICAL_STATUS": "BLOCKED",
+        "t4_t5_physical_measurement": "NOT_RUN",
+        "protocol_v1_1_0_compatibility": "PASS",
+        "overall_signoff_verdict": "CONDITIONAL",
     }
     report["protocol_v1_1_0_change_required"] = False
     report["overall_host_simulation_status"] = "PASS"
-    report["overall_hardware_bringup_status"] = "PHYSICAL_BLOCKED"
-    report["overall_window_exit_status"] = "WAIT_INPUT"
+    report["overall_hardware_bringup_status"] = "BLOCKED"
+    report["overall_window_exit_status"] = "CONDITIONAL"
 
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     out_file = EVIDENCE_DIR / "local_verification_report.json"
     out_file.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"IC01-R1-D-VERIFY-02 HOST (19/19, 47/47, 18/18, SW-01/02) PASS; TARGET_BUILD_ELF={mcu_build['status']}; FULL_IDF=BLOCKED; PHYSICAL=PHYSICAL_BLOCKED. Report: {out_file}")
+    print(f"IC01-R1-F-02 HOST (6/6 R1-F, 19/19 core, 47/47 err, 18/18 vec, SW-01/02) PASS; TARGET_BUILD_ELF={mcu_build['status']}; FULL_IDF=BLOCKED; PHYSICAL=BLOCKED. Report: {out_file}")
     return 0
 
 

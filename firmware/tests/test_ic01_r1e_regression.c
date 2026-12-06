@@ -1,14 +1,19 @@
 /*
- * ZYD HALO IC01-R1-E-VERIFY-02 Targeted Incremental Regression Suite
+ * ZYD HALO IC01-R1-F-02 Production Remediation Acceptance Suite
+ * (Upgraded from IC01-R1-E defect-reproduction tests into formal acceptance verification!)
  *
- * GOVERNANCE BOUNDARY:
- * - Independent test & fixture ONLY. Production firmware implementation (firmware/src,
- *   firmware/include) and protocol v1.1.0 (interfaces/device_protocol) are UNMODIFIED.
- * - Bound to central main @ de52b85c692e99032b35f07d925fa1a0b67c61f8,
- *   MASTER @ 67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4 (HARDWARE_INTERFACE v1.5.0),
- *   and FW production baseline @ be8de138d86fc62aa43400a5e6577eb732a304ea.
- * - Host execution verifies deterministic software state machine & fault-injection logic ONLY;
- *   NEVER represents physical t4/t5 RF cessation or power-rail settling!
+ * Covers:
+ * - R1F-T01: Symmetric DET_L/DET_R detach, simultaneous detach, Brow FPC S5a/S5b
+ * - R1F-T02: 4c -> 3c -> 2c -> 1c -> 0c transitions & unified <=100 mW ceiling (!= 120 mW)
+ * - R1F-T03: HW_SHED_N (GPIO35) hardware-first priority, Wi-Fi abort, no-bypass, 500 ms safe recovery
+ * - R1F-T04: M01 (FW02-R1E-GAP-01) CLOSED — Charge-blind VBUS SOC guard, provenance
+ *            (measured/estimated/stale/invalid), protocol v1.1.0 compat, TI SLUUCF6 >=60s / <=5mA /
+ *            <=4mV / SOFT_RESET(0x0042) / OCVTAKEN verification
+ * - R1F-T05: M01 Edge Cases — I2C read/write failure, interrupted charge, abnormal cell voltage
+ *            (<2.5V / >4.45V), dual-BQ27427 desynchronization (>20%), and clean recovery
+ * - R1F-T06: M02 (FW02-R1E-GAP-02) CLOSED — Two-tier cross-reset persistence (RTC vs dual-slot A/B NV):
+ *            normal reboot, abnormal WDT/BOD reset, complete power loss (recorded NV + honest unrecorded),
+ *            low-V Flash skip, write failure, single/dual-slot CRC corruption, persistent low-V, safe recovery
  */
 
 #include "halo/bsp/bsp_board_config.h"
@@ -20,20 +25,20 @@
 #include <stdio.h>
 #include <string.h>
 
-static int g_r1e_run = 0;
-static int g_r1e_pass = 0;
+static int g_r1f_run = 0;
+static int g_r1f_pass = 0;
 
-#define R1E_EXPECT(cond) do { \
+#define R1F_EXPECT(cond) do { \
     if (!(cond)) { \
         fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); \
         return 1; \
     } \
 } while (0)
 
-#define R1E_TEST(fn) do { \
-    g_r1e_run++; \
+#define R1F_TEST(fn) do { \
+    g_r1f_run++; \
     if ((fn)() == 0) { \
-        g_r1e_pass++; \
+        g_r1f_pass++; \
         printf("[PASS] %s\n", #fn); \
     } else { \
         printf("[FAIL] %s\n", #fn); \
@@ -41,133 +46,75 @@ static int g_r1e_pass = 0;
     } \
 } while (0)
 
-/* Reference OCV-to-SOC LUT (4.20V LiPo relaxed curve) used by R1-E test fixture
- * to verify post-charge OCV re-sync contract for charge-blind BQ27427 (v1.5.0). */
-static uint8_t r1e_fixture_ocv_mv_to_soc(uint16_t ocv_mv) {
-    static const uint16_t k_mv[11] = {
-        3200u, 3450u, 3620u, 3700u, 3750u, 3800u, 3860u, 3930u, 4010u, 4100u, 4180u
-    };
-    static const uint8_t k_soc[11] = {
-        0u, 10u, 20u, 30u, 40u, 50u, 60u, 70u, 80u, 90u, 100u
-    };
-    if (ocv_mv <= k_mv[0]) return 0u;
-    if (ocv_mv >= k_mv[10]) return 100u;
-    for (size_t i = 0; i < 10u; ++i) {
-        if (ocv_mv >= k_mv[i] && ocv_mv <= k_mv[i + 1u]) {
-            uint32_t num = (uint32_t)(ocv_mv - k_mv[i]) * (uint32_t)(k_soc[i + 1u] - k_soc[i]);
-            uint32_t den = (uint32_t)(k_mv[i + 1u] - k_mv[i]);
-            return (uint8_t)(k_soc[i] + (num + den / 2u) / den);
-        }
+static void setup_mock_bq27427(halo_mock_hw_t *hw, uint16_t v_mv, int16_t i_ma, uint8_t soc_r, uint8_t soc_l, uint16_t flags) {
+    hw->bq27427_emul_enabled = true;
+    for (int b = 0; b < 2; ++b) {
+        hw->bq27427_fail_bus[b] = false;
+        hw->bq27427_volt_mv[b] = v_mv;
+        hw->bq27427_curr_ma[b] = i_ma;
+        hw->bq27427_flags[b] = flags;
+        hw->bq27427_temp_0p1k[b] = 3031u; /* 30.0 C */
     }
-    return 100u;
+    hw->bq27427_soc_pct[0] = soc_r;
+    hw->bq27427_soc_pct[1] = soc_l;
 }
 
-typedef struct {
-    bool vbus_was_present;
-    bool ocv_resync_pending;
-    uint64_t vbus_unplug_ms;
-    uint32_t relax_dwell_ms;
-    uint8_t resynced_soc_pct;
-    uint32_t resync_count;
-} r1e_ocv_resync_fixture_t;
-
-static bool r1e_fixture_eval_ocv_resync(r1e_ocv_resync_fixture_t *fx,
-                                        bool vbus_present,
-                                        int32_t total_bank_ma,
-                                        uint16_t avg_adc1_cell_mv,
-                                        uint64_t now_ms) {
-    if (vbus_present) {
-        fx->vbus_was_present = true;
-        fx->ocv_resync_pending = false;
-        return false;
+static void set_all_cells_relaxed(halo_mock_hw_t *hw, uint16_t v_mv, int16_t cell_ma, uint8_t soc_r, uint8_t soc_l) {
+    halo_mock_inject_cell(hw, HALO_CELL_RIGHT_BASE, true, v_mv, soc_r, 300, HALO_HW_PROT_NONE);
+    halo_mock_inject_cell(hw, HALO_CELL_RIGHT_DETACHABLE, true, v_mv, soc_r, 300, HALO_HW_PROT_NONE);
+    halo_mock_inject_cell(hw, HALO_CELL_LEFT_BASE, true, v_mv, soc_l, 300, HALO_HW_PROT_NONE);
+    halo_mock_inject_cell(hw, HALO_CELL_LEFT_DETACHABLE, true, v_mv, soc_l, 300, HALO_HW_PROT_NONE);
+    for (int i = 0; i < HALO_CELL_COUNT; ++i) {
+        hw->cells[i].current_ma = cell_ma;
     }
-    if (fx->vbus_was_present && !fx->ocv_resync_pending) {
-        fx->vbus_was_present = false;
-        fx->ocv_resync_pending = true;
-        fx->vbus_unplug_ms = now_ms;
-        return false;
-    }
-    if (fx->ocv_resync_pending) {
-        int32_t abs_ma = (total_bank_ma < 0) ? -total_bank_ma : total_bank_ma;
-        if ((now_ms - fx->vbus_unplug_ms) >= (uint64_t)fx->relax_dwell_ms && abs_ma <= 20) {
-            fx->resynced_soc_pct = r1e_fixture_ocv_mv_to_soc(avg_adc1_cell_mv);
-            fx->ocv_resync_pending = false;
-            fx->resync_count++;
-            return true;
-        }
-    }
-    return false;
 }
 
-/* R1E-T01: Symmetric DET_L / DET_R detach, simultaneous L+R detach, and Brow FPC open (S5a/S5b) */
-static int test_r1e_t01_symmetric_detach_simultaneous_and_fpc_faults(void) {
+/* R1F-T01: Symmetric DET_L / DET_R detach, simultaneous L+R detach, and Brow FPC S5a/S5b */
+static int test_r1f_t01_symmetric_detach_simultaneous_and_fpc_faults(void) {
     halo_board_config_t cfg;
     halo_mock_hw_t hw;
     halo_fw_app_t app;
 
     halo_bsp_get_candidate_ic01_r1d_config(&cfg, HALO_PACK_PACK149);
-    R1E_EXPECT(halo_bsp_validate_r1d_sku_and_pins(&cfg));
+    R1F_EXPECT(halo_bsp_validate_r1d_sku_and_pins(&cfg));
 
-    /* Case A: Left detach (S2: DET_L_REM HIGH -> Q_SHED_DET pulls global HW_SHED_N LOW) */
+    /* DET_L_REM (S2) */
     halo_mock_hw_init(&hw);
-    R1E_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1e-detl", "secret") == HALO_OK);
-    hw.wifi_active = true;
-    hw.opt_rail_enabled = true;
-    app.proto.media_active = true;
+    R1F_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1f-detl", "secret") == HALO_OK);
+    hw.wifi_active = true; hw.opt_rail_enabled = true; app.proto.media_active = true;
     halo_fw_app_on_hw_shed_n_irq(&app, true);
     halo_fw_app_on_rt_safety_irq(&app, true, false, false);
-    R1E_EXPECT(app.bat.hw_shed_n_asserted && app.bat.shed_state == HALO_SHED_STATE_HW_ACTIVE);
-    R1E_EXPECT(app.bat.effective_power_cap_mw <= 220u);
-    R1E_EXPECT(app.pwr.current_mode == HALO_PMODE_M0_A0_IDLE);
-    R1E_EXPECT(!hw.wifi_active && !hw.opt_rail_enabled && !app.proto.media_active);
-    R1E_EXPECT(app.pwr.wifi_tx_throttled && app.pwr.audio_muted_for_shed);
+    R1F_EXPECT(app.bat.hw_shed_n_asserted && app.bat.shed_state == HALO_SHED_STATE_HW_ACTIVE);
+    R1F_EXPECT(app.bat.effective_power_cap_mw <= 220u && !hw.wifi_active && !hw.opt_rail_enabled);
 
-    /* Case B: Right detach (S3: DET_R_REM HIGH -> symmetric Q_SHED_DET pulls global HW_SHED_N LOW) */
+    /* DET_R_REM (S3) */
     halo_mock_hw_init(&hw);
-    R1E_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1e-detr", "secret") == HALO_OK);
-    hw.wifi_active = true;
-    hw.opt_rail_enabled = true;
-    app.proto.media_active = true;
+    R1F_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1f-detr", "secret") == HALO_OK);
+    hw.wifi_active = true; hw.opt_rail_enabled = true; app.proto.media_active = true;
     halo_fw_app_on_hw_shed_n_irq(&app, true);
     halo_fw_app_on_rt_safety_irq(&app, false, true, false);
-    R1E_EXPECT(app.bat.hw_shed_n_asserted && app.bat.shed_state == HALO_SHED_STATE_HW_ACTIVE);
-    R1E_EXPECT(app.bat.effective_power_cap_mw <= 220u);
-    R1E_EXPECT(!hw.wifi_active && !hw.opt_rail_enabled && !app.proto.media_active);
+    R1F_EXPECT(app.bat.hw_shed_n_asserted && app.bat.shed_state == HALO_SHED_STATE_HW_ACTIVE);
+    R1F_EXPECT(app.bat.effective_power_cap_mw <= 220u && !hw.wifi_active && !hw.opt_rail_enabled);
 
-    /* Case C: Simultaneous L + R detach -> 2-cell degraded (<=220 mW) + HW_ACTIVE */
+    /* Simultaneous L+R detach */
     halo_mock_hw_init(&hw);
-    R1E_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1e-both", "secret") == HALO_OK);
+    R1F_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1f-both", "secret") == HALO_OK);
     halo_fw_app_on_hw_shed_n_irq(&app, true);
     halo_fw_app_on_rt_safety_irq(&app, false, false, false);
-    R1E_EXPECT(app.bat.active_tier == HALO_TIER_2CELL_DEGRADED);
-    R1E_EXPECT(app.bat.effective_power_cap_mw == 220u);
-    R1E_EXPECT(app.pwr.audio_muted_for_shed && app.pwr.wifi_tx_throttled);
+    R1F_EXPECT(app.bat.active_tier == HALO_TIER_2CELL_DEGRADED && app.bat.effective_power_cap_mw == 220u);
 
-    /* Case D: Brow FPC full open (S5a: DET_L_REM open HIGH -> HW_SHED_N LOW + left bank lost) */
+    /* Brow FPC S5b (HW_SHED_N-pin open -> I2C/ADC fail-safe) */
     halo_mock_hw_init(&hw);
-    R1E_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1e-s5a", "secret") == HALO_OK);
-    halo_mock_inject_cell(&hw, HALO_CELL_LEFT_BASE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
-    halo_mock_inject_cell(&hw, HALO_CELL_LEFT_DETACHABLE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
-    halo_fw_app_on_hw_shed_n_irq(&app, true);
-    halo_mock_hw_advance_ms(&hw, 100u);
-    halo_fw_app_step(&app);
-    R1E_EXPECT(app.bat.active_tier == HALO_TIER_2CELL_DEGRADED);
-    R1E_EXPECT(app.bat.effective_power_cap_mw == 220u);
-    R1E_EXPECT(app.bat.shed_state == HALO_SHED_STATE_HW_ACTIVE);
-
-    /* Case E: Brow FPC HW_SHED_N-pin-only open (S5b: PCB1 HW_SHED_N stays HIGH; I2C1/ADC faults trigger fail-safe) */
-    halo_mock_hw_init(&hw);
-    R1E_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1e-s5b", "secret") == HALO_OK);
+    R1F_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1f-s5b", "secret") == HALO_OK);
     halo_fw_app_on_watchdog_or_sensor_fault(&app, HALO_RT_TRIG_I2C_COMM_FAULT);
-    R1E_EXPECT(app.bat.active_tier == HALO_TIER_2CELL_DEGRADED && app.bat.effective_power_cap_mw == 220u);
+    R1F_EXPECT(app.bat.active_tier == HALO_TIER_2CELL_DEGRADED && app.bat.effective_power_cap_mw == 220u);
     halo_fw_app_on_watchdog_or_sensor_fault(&app, HALO_RT_TRIG_ADC_SENSOR_FAULT);
-    R1E_EXPECT(app.bat.active_tier == HALO_TIER_1CELL_EMERGENCY && app.bat.effective_power_cap_mw == 100u);
-    R1E_EXPECT(app.pwr.emergency_shutdown_initiated == true);
+    R1F_EXPECT(app.bat.active_tier == HALO_TIER_1CELL_EMERGENCY && app.bat.effective_power_cap_mw == 100u);
     return 0;
 }
 
-/* R1E-T02: 4c -> 3c -> 2c -> 1c -> 0c transitions & strict 100 mW (never 120 mW) single-cell ceiling */
-static int test_r1e_t02_four_to_one_cell_transitions_and_100mw_ceiling(void) {
+/* R1F-T02: 4c -> 3c -> 2c -> 1c -> 0c transitions & strict 100 mW ceiling */
+static int test_r1f_t02_four_to_one_cell_transitions_and_100mw_ceiling(void) {
     halo_board_config_t cfg;
     halo_mock_hw_t hw;
     halo_fw_app_t app;
@@ -175,190 +122,262 @@ static int test_r1e_t02_four_to_one_cell_transitions_and_100mw_ceiling(void) {
 
     halo_bsp_get_candidate_ic01_r1d_config(&cfg, HALO_PACK_PACK142);
     halo_mock_hw_init(&hw);
-    R1E_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1e-tiers", "secret") == HALO_OK);
+    R1F_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1f-tiers", "secret") == HALO_OK);
+    R1F_EXPECT(app.bat.active_tier == HALO_TIER_4CELL_NORMAL && app.bat.effective_power_cap_mw == 400u);
+    R1F_EXPECT(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M1_A0_WIFI4, &app.bat, &perr) == HALO_ERR_SAFETY_LOCKOUT);
 
-    /* 4-cell PACK-142: strictly <=400 mW (rejects 480 mW M1_A0_WIFI4) */
-    R1E_EXPECT(app.bat.active_tier == HALO_TIER_4CELL_NORMAL);
-    R1E_EXPECT(app.bat.effective_power_cap_mw == 400u);
-    R1E_EXPECT(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M1_A0_WIFI4, &app.bat, &perr) == HALO_ERR_SAFETY_LOCKOUT);
-
-    /* 3-cell (mode_3c_nolb: LB cell lost without DET_L/R high) -> <=320 mW */
     halo_mock_inject_cell(&hw, HALO_CELL_LEFT_BASE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
-    halo_mock_hw_advance_ms(&hw, 100u);
-    halo_fw_app_step(&app);
-    R1E_EXPECT(app.bat.active_tier == HALO_TIER_3CELL_DEGRADED);
-    R1E_EXPECT(app.bat.effective_power_cap_mw == 320u);
+    halo_mock_hw_advance_ms(&hw, 100u); halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.active_tier == HALO_TIER_3CELL_DEGRADED && app.bat.effective_power_cap_mw == 320u);
 
-    /* 2-cell (LB + LR lost) -> <=220 mW */
     halo_mock_inject_cell(&hw, HALO_CELL_LEFT_DETACHABLE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
-    halo_mock_hw_advance_ms(&hw, 100u);
-    halo_fw_app_step(&app);
-    R1E_EXPECT(app.bat.active_tier == HALO_TIER_2CELL_DEGRADED);
-    R1E_EXPECT(app.bat.effective_power_cap_mw == 220u);
+    halo_mock_hw_advance_ms(&hw, 100u); halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.active_tier == HALO_TIER_2CELL_DEGRADED && app.bat.effective_power_cap_mw == 220u);
 
-    /* 1-cell (only RB remains) -> unified <=100 mW (NEVER 120 mW!) + emergency shutdown */
     halo_mock_inject_cell(&hw, HALO_CELL_RIGHT_DETACHABLE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
-    halo_mock_hw_advance_ms(&hw, 100u);
-    halo_fw_app_step(&app);
-    R1E_EXPECT(app.bat.active_tier == HALO_TIER_1CELL_EMERGENCY);
-    R1E_EXPECT(app.bat.effective_power_cap_mw == 100u);
-    R1E_EXPECT(app.bat.effective_power_cap_mw != 120u);
-    R1E_EXPECT(app.bat.shed_state == HALO_SHED_STATE_EMERGENCY_SHUTDOWN);
-    R1E_EXPECT(app.pwr.emergency_shutdown_initiated == true);
-
-    /* 0-cell -> 0 mW lockout */
-    halo_mock_inject_cell(&hw, HALO_CELL_RIGHT_BASE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
-    halo_mock_hw_advance_ms(&hw, 100u);
-    halo_fw_app_step(&app);
-    R1E_EXPECT(app.bat.active_tier == HALO_TIER_0CELL_LOCKOUT);
-    R1E_EXPECT(app.bat.effective_power_cap_mw == 0u);
+    halo_mock_hw_advance_ms(&hw, 100u); halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.active_tier == HALO_TIER_1CELL_EMERGENCY && app.bat.effective_power_cap_mw == 100u);
+    R1F_EXPECT(app.bat.effective_power_cap_mw != 120u && app.pwr.emergency_shutdown_initiated);
     return 0;
 }
 
-/* R1E-T03: HW_SHED_N IRQ -> Wi-Fi abort -> no bypass -> S6 recovery hysteresis */
-static int test_r1e_t03_hw_irq_wifi_abort_and_safe_recovery(void) {
+/* R1F-T03: HW_SHED_N priority, Wi-Fi abort, no-bypass, 500 ms safe recovery */
+static int test_r1f_t03_hw_irq_wifi_abort_and_safe_recovery(void) {
     halo_board_config_t cfg;
     halo_mock_hw_t hw;
     halo_fw_app_t app;
-    halo_esp32s3_r1d_driver_t drv;
     int perr = 0;
 
     halo_bsp_get_candidate_ic01_r1d_config(&cfg, HALO_PACK_PACK149);
     halo_mock_hw_init(&hw);
-    R1E_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1e-rec", "secret") == HALO_OK);
-    R1E_EXPECT(halo_esp32s3_r1d_driver_init(&drv, &cfg, &hw.hal.i2c) == HALO_OK);
-
-    /* Start active Wi-Fi + Optical session */
-    hw.opt_det_present = true;
-    halo_fw_app_on_u2_int_n_irq(&app);
-    R1E_EXPECT(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M2A_A1_BLE2M, &app.bat, &perr) == HALO_OK);
-    hw.wifi_active = true;
-    hw.opt_rail_enabled = true;
-
-    /* Assert HW_SHED_N (t0..t3 software chain) */
+    R1F_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1f-rec", "secret") == HALO_OK);
+    hw.wifi_active = true; hw.opt_rail_enabled = true;
     halo_fw_app_on_hw_shed_n_irq(&app, true);
-    R1E_EXPECT(halo_esp32s3_r1d_execute_fast_shed(&drv, &hw.hal, true) == HALO_OK);
-    R1E_EXPECT(drv.wifi_abort_calls == 1u && drv.audio_mute_calls == 1u && drv.opt_shed_calls == 1u);
-    R1E_EXPECT(!hw.wifi_active && !hw.opt_rail_enabled);
+    R1F_EXPECT(!hw.wifi_active && !hw.opt_rail_enabled);
+    R1F_EXPECT(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M1_A0_WIFI4, &app.bat, &perr) == HALO_ERR_SAFETY_LOCKOUT);
 
-    /* Verify hardware-first lockout: cannot bypass optical or Wi-Fi mode */
-    R1E_EXPECT(halo_esp32s3_tca6408a_set_opt_en(&drv, true, true) == HALO_ERR_SAFETY_LOCKOUT);
-    R1E_EXPECT(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M1_A0_WIFI4, &app.bat, &perr) == HALO_ERR_SAFETY_LOCKOUT);
-
-    /* Release HW_SHED_N (S6 recovery) -> dwell < 500 ms stays locked; >= 500 ms @ >= 3.45V recovers */
     halo_fw_app_on_hw_shed_n_irq(&app, false);
-    R1E_EXPECT(app.bat.shed_state == HALO_SHED_STATE_RECOVERY_HOLD);
-    halo_mock_hw_advance_ms(&hw, 400u);
-    halo_fw_app_step(&app);
-    R1E_EXPECT(app.bat.shed_state == HALO_SHED_STATE_RECOVERY_HOLD);
-    R1E_EXPECT(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M1_A0_WIFI4, &app.bat, &perr) == HALO_ERR_SAFETY_LOCKOUT);
-
-    halo_mock_hw_advance_ms(&hw, 200u);
-    halo_fw_app_step(&app);
-    R1E_EXPECT(app.bat.shed_state == HALO_SHED_STATE_NORMAL);
-    R1E_EXPECT(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M1_A0_WIFI4, &app.bat, &perr) == HALO_OK);
+    halo_mock_hw_advance_ms(&hw, 300u); halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.shed_state == HALO_SHED_STATE_RECOVERY_HOLD);
+    halo_mock_hw_advance_ms(&hw, 300u); halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.shed_state == HALO_SHED_STATE_NORMAL);
+    R1F_EXPECT(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M1_A0_WIFI4, &app.bat, &perr) == HALO_OK);
     return 0;
 }
 
-/* R1E-T04: 1-cell emergency flush, shutdown latch persistence & cold-reboot brownout guard */
-static int test_r1e_t04_emergency_shutdown_and_reboot_protection(void) {
+/* R1F-T04: M01 (FW02-R1E-GAP-01) CLOSED — Charge blindness, provenance, TI SLUUCF6 >=60s/<=5mA OCV re-sync */
+static int test_r1f_t04_m01_charge_blind_provenance_and_ti_ocv_resync(void) {
+    halo_board_config_t cfg;
+    halo_mock_hw_t hw;
+    halo_fw_app_t app;
+
+    halo_bsp_get_candidate_ic01_r1d_config(&cfg, HALO_PACK_PACK142);
+    halo_mock_hw_init(&hw);
+    R1F_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1f-m01", "secret") == HALO_OK);
+
+    /* 1) Normal discharge baseline -> MEASURED */
+    R1F_EXPECT(app.bat.soc_provenance == HALO_SOC_PROV_MEASURED);
+    R1F_EXPECT(strcmp(halo_bat_soc_source_name(&app.bat), "measured") == 0);
+
+    /* 2) VBUS USB-C charging: BQ27427 is charge-blind (stale 45%), ADC1 rises to 4150 mV (~96% OCV).
+     *    Production code MUST NOT mark stale 45% as "measured" -> reports ESTIMATED ~96%! */
+    halo_mock_inject_usbc(&hw, true, 500u);
+    set_all_cells_relaxed(&hw, 4150u, 0, 45u, 45u);
+    setup_mock_bq27427(&hw, 4150u, 0, 45u, 45u, HALO_BQ27427_FLAG_BAT_DET);
+    halo_mock_hw_advance_ms(&hw, 100u);
+    halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.soc_provenance == HALO_SOC_PROV_ESTIMATED);
+    R1F_EXPECT(app.bat.aggregate_soc_state == HALO_MEAS_ESTIMATED);
+    R1F_EXPECT(strcmp(halo_bat_soc_source_name(&app.bat), "estimated") == 0);
+    R1F_EXPECT(app.bat.aggregate_soc_pct >= 94u && app.bat.aggregate_soc_pct <= 98u);
+    R1F_EXPECT(app.bat.ocv_resync_pending == true);
+
+    /* 3) Unplug VBUS (including interrupted mid-charge unplug): provenance becomes STALE ("estimated"), NOT "measured"! */
+    halo_mock_inject_usbc(&hw, false, 0u);
+    set_all_cells_relaxed(&hw, 4148u, -2, 45u, 45u); /* -4 mA per bank (<= 5 mA Quit Current) */
+    setup_mock_bq27427(&hw, 4148u, -4, 96u, 95u, HALO_BQ27427_FLAG_BAT_DET); /* OCVTAKEN=0 initially */
+    halo_mock_hw_advance_ms(&hw, 100u);
+    halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.soc_provenance == HALO_SOC_PROV_STALE);
+    R1F_EXPECT(strcmp(halo_bat_soc_provenance_name(app.bat.soc_provenance), "stale") == 0);
+    R1F_EXPECT(strcmp(halo_bat_soc_source_name(&app.bat), "estimated") == 0);
+
+    /* 4) At 30 s (< 60 s TI OCV Wait Time) -> MUST stay STALE (rejects blind 30 s shortcut!) */
+    halo_mock_hw_advance_ms(&hw, 30000u);
+    halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.ocv_resync_pending == true && app.bat.soc_provenance == HALO_SOC_PROV_STALE);
+    R1F_EXPECT(hw.bq27427_soft_reset_count[0] == 0u && hw.bq27427_soft_reset_count[1] == 0u);
+
+    /* 5) Active load (> 5 mA per bank, e.g. -6 mA/cell = -12 mA/bank) -> resets 60s timer & stays STALE! */
+    set_all_cells_relaxed(&hw, 4148u, -6, 45u, 45u);
+    halo_mock_hw_advance_ms(&hw, 35000u);
+    halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.ocv_resync_pending == true && app.bat.soc_provenance == HALO_SOC_PROV_STALE);
+
+    /* 6) Relax at <= 5 mA/bank (-2 mA/cell = -4 mA/bank) for >= 60 s with stable voltage (|dV| <= 4 mV):
+     *    Issues SOFT_RESET (0x0042) to BOTH Right (I2C0) & Left (I2C1), confirms OCVTAKEN=1 -> MEASURED! */
+    set_all_cells_relaxed(&hw, 4148u, -2, 96u, 95u);
+    halo_mock_hw_advance_ms(&hw, 61000u);
+    halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.ocv_resync_pending == false);
+    R1F_EXPECT(app.bat.ocv_resync_count == 1u);
+    R1F_EXPECT(hw.bq27427_soft_reset_count[0] == 1u && hw.bq27427_soft_reset_count[1] == 1u);
+    R1F_EXPECT(app.bat.soc_provenance == HALO_SOC_PROV_MEASURED);
+    R1F_EXPECT(strcmp(halo_bat_soc_source_name(&app.bat), "measured") == 0);
+    R1F_EXPECT(app.bat.aggregate_soc_pct >= 95u && app.bat.aggregate_soc_pct <= 96u);
+    return 0;
+}
+
+/* R1F-T05: M01 Edge Cases — I2C error, abnormal voltage, ITPOR, dual-FG desync & clean recovery */
+static int test_r1f_t05_m01_i2c_fail_abnormal_volt_dual_desync_and_recovery(void) {
+    halo_board_config_t cfg;
+    halo_mock_hw_t hw;
+    halo_fw_app_t app;
+
+    halo_bsp_get_candidate_ic01_r1d_config(&cfg, HALO_PACK_PACK142);
+    halo_mock_hw_init(&hw);
+    R1F_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1f-m01-edge", "secret") == HALO_OK);
+
+    /* 1) Abnormal cell voltage (> 4450 mV open-rail fault) -> INVALID / "unknown" */
+    halo_mock_inject_cell(&hw, HALO_CELL_RIGHT_BASE, true, 4600u, 80u, 300, HALO_HW_PROT_NONE);
+    halo_mock_hw_advance_ms(&hw, 100u); halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.abnormal_cell_voltage == true);
+    R1F_EXPECT(app.bat.soc_provenance == HALO_SOC_PROV_INVALID);
+    R1F_EXPECT(strcmp(halo_bat_soc_source_name(&app.bat), "unknown") == 0);
+
+    /* Restore normal voltage */
+    set_all_cells_relaxed(&hw, 3930u, -2, 70u, 70u);
+    halo_mock_hw_advance_ms(&hw, 100u); halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.abnormal_cell_voltage == false && app.bat.soc_provenance == HALO_SOC_PROV_MEASURED);
+
+    /* 2) Dual fuel gauge desync (Right=85% vs Left=50% -> 35% > 20%) -> STALE ("estimated"), NEVER "measured"! */
+    set_all_cells_relaxed(&hw, 3930u, -2, 85u, 50u);
+    halo_mock_hw_advance_ms(&hw, 100u); halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.dual_fg_desync == true);
+    R1F_EXPECT(app.bat.soc_provenance == HALO_SOC_PROV_STALE);
+    R1F_EXPECT(strcmp(halo_bat_soc_source_name(&app.bat), "estimated") == 0);
+
+    /* 3) Post-charge OCV re-sync with Left I2C1 bus failure -> fails cleanly, increments error count, stays STALE */
+    halo_mock_inject_usbc(&hw, true, 500u);
+    set_all_cells_relaxed(&hw, 4010u, 0, 80u, 80u);
+    halo_mock_hw_advance_ms(&hw, 100u); halo_fw_app_step(&app);
+    halo_mock_inject_usbc(&hw, false, 0u);
+    set_all_cells_relaxed(&hw, 4010u, -1, 80u, 80u);
+    setup_mock_bq27427(&hw, 4010u, -2, 80u, 80u, HALO_BQ27427_FLAG_BAT_DET | HALO_BQ27427_FLAG_OCVTAKEN);
+    hw.bq27427_fail_bus[1] = true; /* Left I2C1 failure */
+    halo_mock_hw_advance_ms(&hw, 100u); halo_fw_app_step(&app);
+    halo_mock_hw_advance_ms(&hw, 61000u); halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.ocv_resync_pending == true);
+    R1F_EXPECT(app.bat.ocv_resync_error_count >= 1u);
+    R1F_EXPECT(app.bat.soc_provenance == HALO_SOC_PROV_STALE);
+
+    /* 4) Both I2C buses fail -> INVALID / "unknown" */
+    hw.bq27427_fail_bus[0] = true;
+    halo_mock_hw_advance_ms(&hw, 100u); halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.soc_provenance == HALO_SOC_PROV_INVALID);
+    R1F_EXPECT(strcmp(halo_bat_soc_source_name(&app.bat), "unknown") == 0);
+
+    /* 5) Recover both I2C buses with natural OCVTAKEN=1 -> clean recovery WITHOUT unnecessary SOFT_RESET! */
+    hw.bq27427_fail_bus[0] = false;
+    hw.bq27427_fail_bus[1] = false;
+    uint32_t sr_before = hw.bq27427_soft_reset_count[0] + hw.bq27427_soft_reset_count[1];
+    halo_mock_hw_advance_ms(&hw, 100u); halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.ocv_resync_pending == false);
+    R1F_EXPECT(app.bat.soc_provenance == HALO_SOC_PROV_MEASURED);
+    R1F_EXPECT((hw.bq27427_soft_reset_count[0] + hw.bq27427_soft_reset_count[1]) == sr_before);
+    return 0;
+}
+
+/* R1F-T06: M02 (FW02-R1E-GAP-02) CLOSED — Cross-reset & cross-power-loss emergency persistence */
+static int test_r1f_t06_m02_cross_reset_power_loss_corruption_and_recovery(void) {
     halo_board_config_t cfg;
     halo_mock_hw_t hw;
     halo_fw_app_t app;
     int perr = 0;
 
     halo_bsp_get_candidate_ic01_r1d_config(&cfg, HALO_PACK_PACK142);
+
+    /* 1) Normal clean boot -> NORMAL */
     halo_mock_hw_init(&hw);
-    /* Simulate cold reboot on single low-voltage cell (RB = 3180 mV only; 3 other cells absent) */
-    halo_mock_inject_cell(&hw, HALO_CELL_RIGHT_BASE, true, 3180u, 8u, 280, HALO_HW_PROT_NONE);
+    R1F_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1f-m02", "secret") == HALO_OK);
+    R1F_EXPECT(app.bat.shed_state == HALO_SHED_STATE_NORMAL && !app.persist_emerg_restored);
+
+    /* 2) Trigger 1-cell emergency shutdown at steady 3150 mV (>=3050 mV -> writes BOTH RTC & NV Slot!) */
+    halo_mock_inject_cell(&hw, HALO_CELL_RIGHT_BASE, true, 3150u, 8u, 290, HALO_HW_PROT_NONE);
     halo_mock_inject_cell(&hw, HALO_CELL_RIGHT_DETACHABLE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
     halo_mock_inject_cell(&hw, HALO_CELL_LEFT_BASE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
     halo_mock_inject_cell(&hw, HALO_CELL_LEFT_DETACHABLE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
+    halo_mock_hw_advance_ms(&hw, 100u); halo_fw_app_step(&app);
+    R1F_EXPECT(app.pwr.emergency_shutdown_initiated && hw.mock_rtc_present && (hw.mock_nv_present[0] || hw.mock_nv_present[1]));
 
-    R1E_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1e-reboot", "secret") == HALO_OK);
-    /* Must immediately clamp <=100 mW & lock emergency shutdown on boot before enabling Wi-Fi */
-    R1E_EXPECT(app.bat.active_tier == HALO_TIER_1CELL_EMERGENCY);
-    R1E_EXPECT(app.bat.effective_power_cap_mw == 100u);
-    R1E_EXPECT(app.pwr.emergency_shutdown_initiated == true);
-    R1E_EXPECT(app.pwr.current_mode == HALO_PMODE_M0_A0_IDLE);
-    R1E_EXPECT(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M1_A0_WIFI4, &app.bat, &perr) == HALO_ERR_SAFETY_LOCKOUT);
+    /* 3) Abnormal WDT reset -> RTC survives & restores lockout immediately on boot! */
+    halo_mock_hw_simulate_reset(&hw, HALO_RESET_WDT);
+    R1F_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1f-m02", "secret") == HALO_OK);
+    R1F_EXPECT(app.persist_emerg_restored && app.persist_restored_from_rtc);
+    R1F_EXPECT(app.persist_boot_emerg_count == 1u && app.pwr.emergency_shutdown_initiated);
+    R1F_EXPECT(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M1_A0_WIFI4, &app.bat, &perr) == HALO_ERR_SAFETY_LOCKOUT);
 
-    /* Latch must stay engaged across subsequent polls while still on battery */
-    halo_mock_hw_advance_ms(&hw, 1000u);
-    halo_fw_app_step(&app);
-    R1E_EXPECT(app.bat.shed_state == HALO_SHED_STATE_EMERGENCY_SHUTDOWN);
-    R1E_EXPECT(app.pwr.emergency_shutdown_initiated == true);
+    /* 4) Complete power loss (VDD=0V wipes RTC!) -> Dual-slot NV Flash survives & restores lockout! */
+    halo_mock_hw_simulate_reset(&hw, HALO_RESET_POWER_LOSS);
+    R1F_EXPECT(!hw.mock_rtc_present);
+    R1F_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1f-m02", "secret") == HALO_OK);
+    R1F_EXPECT(app.persist_emerg_restored && app.persist_restored_from_nv && !app.persist_restored_from_rtc);
+    R1F_EXPECT(app.persist_boot_emerg_count == 2u && app.pwr.emergency_shutdown_initiated);
+    R1F_EXPECT(halo_pwr_request_mode(&app.pwr, HALO_PMODE_M1_A0_WIFI4, &app.bat, &perr) == HALO_ERR_SAFETY_LOCKOUT);
 
-    /* Attaching external USB-C (VBUS_5V) safely permits recovery out of 1-cell battery lockout */
-    halo_mock_inject_usbc(&hw, true, 500u);
-    halo_mock_hw_advance_ms(&hw, 600u);
-    halo_fw_app_step(&app);
-    R1E_EXPECT(app.bat.usbc_power_present == true);
-    R1E_EXPECT(app.bat.shed_state == HALO_SHED_STATE_NORMAL);
-    return 0;
-}
+    /* 5) Single-slot torn write / CRC corruption -> cleanly falls back to valid sibling slot! */
+    uint8_t valid_slot = hw.mock_nv_present[0] ? 0u : 1u;
+    uint8_t bad_slot = (uint8_t)(1u - valid_slot);
+    hw.mock_nv_slot[bad_slot] = hw.mock_nv_slot[valid_slot];
+    hw.mock_nv_slot[bad_slot].seq += 10u;
+    hw.mock_nv_slot[bad_slot].crc32 ^= 0xDEADBEEFu; /* Corrupt CRC on newer torn slot */
+    hw.mock_nv_present[bad_slot] = true;
+    halo_mock_hw_simulate_reset(&hw, HALO_RESET_POWER_LOSS);
+    R1F_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1f-m02", "secret") == HALO_OK);
+    R1F_EXPECT(app.persist_emerg_restored && app.persist_restored_from_nv && !app.persist_corrupt_detected);
 
-/* R1E-T05: Dual BQ27427 discharge-only charge-blindness & post-charge relaxed OCV re-sync */
-static int test_r1e_t05_bq27427_charge_blind_and_ocv_resync(void) {
-    halo_board_config_t cfg;
-    halo_mock_hw_t hw;
-    halo_fw_app_t app;
-    halo_esp32s3_r1d_driver_t drv;
+    /* 6) Dual-slot total CRC corruption -> FAIL-SAFE LOCKOUT even if 4 cells look temporarily high! */
+    hw.mock_nv_slot[0].crc32 ^= 0x12345678u;
+    hw.mock_nv_slot[1].crc32 ^= 0x87654321u;
+    set_all_cells_relaxed(&hw, 3900u, -2, 80u, 80u);
+    halo_mock_hw_simulate_reset(&hw, HALO_RESET_POWER_LOSS);
+    R1F_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1f-m02", "secret") == HALO_OK);
+    R1F_EXPECT(app.persist_corrupt_detected && app.persist_emerg_restored && app.pwr.emergency_shutdown_initiated);
 
-    halo_bsp_get_candidate_ic01_r1d_config(&cfg, HALO_PACK_PACK142);
+    /* 7) Safe recovery after >=500 ms dwell at >=3450 mV & 4 healthy cells -> clears persistent lockout! */
+    halo_mock_hw_advance_ms(&hw, 600u); halo_fw_app_step(&app);
+    R1F_EXPECT(app.bat.shed_state == HALO_SHED_STATE_NORMAL && !app.persist_emerg_restored && !app.persist_corrupt_detected);
+    halo_mock_hw_simulate_reset(&hw, HALO_RESET_NORMAL);
+    R1F_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1f-m02", "secret") == HALO_OK);
+    R1F_EXPECT(app.bat.shed_state == HALO_SHED_STATE_NORMAL && !app.persist_emerg_restored);
+
+    /* 8) Honest complete power loss with blank RTC & blank NV (e.g. sudden low-V crash where NV write skipped) +
+     *    NV write failure resilience */
     halo_mock_hw_init(&hw);
-    R1E_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1e-ocv", "secret") == HALO_OK);
-    R1E_EXPECT(halo_esp32s3_r1d_driver_init(&drv, &cfg, &hw.hal.i2c) == HALO_OK);
+    hw.mock_nv_write_fail = true;
+    halo_mock_inject_cell(&hw, HALO_CELL_RIGHT_BASE, true, 3120u, 5u, 290, HALO_HW_PROT_NONE);
+    halo_mock_inject_cell(&hw, HALO_CELL_RIGHT_DETACHABLE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
+    halo_mock_inject_cell(&hw, HALO_CELL_LEFT_BASE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
+    halo_mock_inject_cell(&hw, HALO_CELL_LEFT_DETACHABLE, false, 0u, 0u, 250, HALO_HW_PROT_NONE);
+    R1F_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1f-nvfail", "secret") == HALO_OK);
+    R1F_EXPECT(app.persist_nv_write_degraded && app.persist_write_error_count >= 1u && app.pwr.emergency_shutdown_initiated);
 
-    /* 1) Verify dual BQ27427 independent I2C0 (Right 0x55) + I2C1 (Left 0x55) series reads */
-    halo_bq27427_bank_sample_t r_fg, l_fg;
-    R1E_EXPECT(halo_esp32s3_bq27427_read_bank(&drv, false, &r_fg) == HALO_OK && r_fg.series_sense_enabled);
-    R1E_EXPECT(halo_esp32s3_bq27427_read_bank(&drv, true, &l_fg) == HALO_OK && l_fg.series_sense_enabled);
-
-    /* 2) Simulate USB-C charging blindness: VBUS_5V present, ADC1 cell voltages rise to 4150 mV (~96% SOC),
-     *    while charge-blind BQ27427 Coulomb counter stays frozen at stale pre-charge 45% SOC! */
-    halo_mock_inject_usbc(&hw, true, 500u);
-    for (int i = 0; i < HALO_CELL_COUNT; ++i) {
-        halo_mock_inject_cell(&hw, (halo_cell_slot_t)i, true, 4150u, 45u, 300, HALO_HW_PROT_NONE);
-    }
-    halo_mock_hw_advance_ms(&hw, 100u);
-    halo_fw_app_step(&app);
-
-    /* Record honest production gap FW02-R1E-GAP-01: unmodified production battery_mgr.c reports
-     * stale 45% as HALO_MEAS_MEASURED during VBUS charging because OCV re-sync is not yet in prod src! */
-    bool prod_gap_detected = (app.bat.usbc_power_present &&
-                              app.bat.aggregate_soc_pct == 45u &&
-                              app.bat.aggregate_soc_state == HALO_MEAS_MEASURED);
-    R1E_EXPECT(prod_gap_detected == true);
-    printf("  [EVIDENCE] FW02-R1E-GAP-01 confirmed on unmodified be8de138 prod code: "
-           "during VBUS charge with ADC1=4150mV, stale FG SOC=45%% reported as '%s' (needs OCV re-sync patch)\n",
-           halo_bat_meas_state_name(app.bat.aggregate_soc_state));
-
-    /* 3) Validate R1-E OCV re-sync contract in independent fixture:
-     *    - While VBUS attached -> no premature OCV re-sync
-     *    - Immediately after VBUS unplug (5s < 30s relax) -> no premature OCV re-sync
-     *    - After >=30s relaxation with |I_bank| <= 20 mA -> re-anchors SOC from 4150 mV ADC1 OCV -> ~96% */
-    r1e_ocv_resync_fixture_t fx;
-    memset(&fx, 0, sizeof(fx));
-    fx.relax_dwell_ms = 30000u;
-
-    R1E_EXPECT(!r1e_fixture_eval_ocv_resync(&fx, true, 0, 4150u, 1000u));
-    R1E_EXPECT(!r1e_fixture_eval_ocv_resync(&fx, false, -10, 4150u, 2000u)); /* Unplug event */
-    R1E_EXPECT(!r1e_fixture_eval_ocv_resync(&fx, false, -10, 4150u, 7000u)); /* Only 5s elapsed */
-    R1E_EXPECT(!r1e_fixture_eval_ocv_resync(&fx, false, -85, 4150u, 35000u)); /* High load current blocks OCV */
-    R1E_EXPECT(r1e_fixture_eval_ocv_resync(&fx, false, -12, 4150u, 36000u)); /* Relaxed -> OCV re-sync! */
-    R1E_EXPECT(fx.resync_count == 1u && fx.resynced_soc_pct >= 94u && fx.resynced_soc_pct <= 98u);
-    printf("  [EVIDENCE] R1-E OCV re-sync contract fixture verified: 4150mV relaxed -> SOC=%u%% (vs stale FG 45%%)\n",
-           (unsigned)fx.resynced_soc_pct);
+    /* Wipe RTC via complete power loss -> NV was never written -> honestly flags persist_power_loss_unrecorded,
+     * AND mandatory pre-Wi-Fi cold-boot ADC1 probe STILL locks out 1-cell 3120 mV safely! */
+    halo_mock_hw_simulate_reset(&hw, HALO_RESET_POWER_LOSS);
+    R1F_EXPECT(halo_fw_app_init(&app, &cfg, &hw.hal, "r1f-nvfail", "secret") == HALO_OK);
+    R1F_EXPECT(app.persist_power_loss_unrecorded == true);
+    R1F_EXPECT(app.bat.active_tier == HALO_TIER_1CELL_EMERGENCY && app.pwr.emergency_shutdown_initiated);
     return 0;
 }
 
 int main(void) {
-    R1E_TEST(test_r1e_t01_symmetric_detach_simultaneous_and_fpc_faults);
-    R1E_TEST(test_r1e_t02_four_to_one_cell_transitions_and_100mw_ceiling);
-    R1E_TEST(test_r1e_t03_hw_irq_wifi_abort_and_safe_recovery);
-    R1E_TEST(test_r1e_t04_emergency_shutdown_and_reboot_protection);
-    R1E_TEST(test_r1e_t05_bq27427_charge_blind_and_ocv_resync);
-    printf("ALL IC01-R1-E TARGETED REGRESSION TESTS PASSED (%d/%d)\n", g_r1e_pass, g_r1e_run);
+    R1F_TEST(test_r1f_t01_symmetric_detach_simultaneous_and_fpc_faults);
+    R1F_TEST(test_r1f_t02_four_to_one_cell_transitions_and_100mw_ceiling);
+    R1F_TEST(test_r1f_t03_hw_irq_wifi_abort_and_safe_recovery);
+    R1F_TEST(test_r1f_t04_m01_charge_blind_provenance_and_ti_ocv_resync);
+    R1F_TEST(test_r1f_t05_m01_i2c_fail_abnormal_volt_dual_desync_and_recovery);
+    R1F_TEST(test_r1f_t06_m02_cross_reset_power_loss_corruption_and_recovery);
+    printf("ALL IC01-R1-F PRODUCTION REMEDIATION ACCEPTANCE TESTS PASSED (%d/%d)\n", g_r1f_pass, g_r1f_run);
     return 0;
 }

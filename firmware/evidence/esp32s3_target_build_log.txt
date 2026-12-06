@@ -18,6 +18,14 @@ xtensa-esp32s3-elf-gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -Os -mlongcalls
 xtensa-esp32s3-elf-gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -Os -mlongcalls -ffunction-sections -fdata-sections -Iinclude -c src/drivers/esp32s3_stub/esp32s3_hal_adapter.c -o build_esp32s3/src/drivers/esp32s3_stub/esp32s3_hal_adapter.o
 xtensa-esp32s3-elf-ar rcs build_esp32s3/libzyd_halo_fw_core_esp32s3.a build_esp32s3/src/bsp/bsp_profiles.o build_esp32s3/src/core/sha256_hmac.o build_esp32s3/src/core/event_queue.o build_esp32s3/src/core/scheduler.o build_esp32s3/src/core/battery_mgr.o build_esp32s3/src/core/power_mgr.o build_esp32s3/src/core/state_machine.o build_esp32s3/src/core/dfu_mgr.o build_esp32s3/src/core/protocol_engine.o build_esp32s3/src/core/fw_app.o build_esp32s3/src/drivers/i2c/i2c_router.o build_esp32s3/src/drivers/esp32s3_stub/esp32s3_hal_adapter.o
 xtensa-esp32s3-elf-gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -Os -mlongcalls -ffunction-sections -fdata-sections -Iinclude -Wl,--gc-sections -Wl,-Map=build_esp32s3/zyd_halo_fw_esp32s3_core.map src/app/esp32s3_target_entry.c build_esp32s3/libzyd_halo_fw_core_esp32s3.a -o build_esp32s3/zyd_halo_fw_esp32s3_core.elf
+/home/zyd/esp-toolchain/xtensa-esp-elf/xtensa-esp-elf/bin/ld: /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-closer.o): note: the message above does not take linker garbage collection into account
+/home/zyd/esp-toolchain/xtensa-esp-elf/xtensa-esp-elf/bin/ld: /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-fstatr.o): note: the message above does not take linker garbage collection into account
+/home/zyd/esp-toolchain/xtensa-esp-elf/xtensa-esp-elf/bin/ld: /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-signalr.o): note: the message above does not take linker garbage collection into account
+/home/zyd/esp-toolchain/xtensa-esp-elf/xtensa-esp-elf/bin/ld: /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-signalr.o): note: the message above does not take linker garbage collection into account
+/home/zyd/esp-toolchain/xtensa-esp-elf/xtensa-esp-elf/bin/ld: /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-lseekr.o): note: the message above does not take linker garbage collection into account
+/home/zyd/esp-toolchain/xtensa-esp-elf/xtensa-esp-elf/bin/ld: /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-readr.o): note: the message above does not take linker garbage collection into account
+/home/zyd/esp-toolchain/xtensa-esp-elf/xtensa-esp-elf/bin/ld: /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-writer.o): note: the message above does not take linker garbage collection into account
+/home/zyd/esp-toolchain/xtensa-esp-elf/xtensa-esp-elf/bin/ld: /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-snprintf.o): note: the message above does not take linker garbage collection into account
 xtensa-esp32s3-elf-readelf -h build_esp32s3/zyd_halo_fw_esp32s3_core.elf
 ELF Header:
   Magic:   7f 45 4c 46 01 01 01 00 00 00 00 00 00 00 00 00 
@@ -29,9 +37,9 @@ ELF Header:
   Type:                              EXEC (Executable file)
   Machine:                           Tensilica Xtensa Processor
   Version:                           0x1
-  Entry point address:               0x40017d
+  Entry point address:               0x400199
   Start of program headers:          52 (bytes into file)
-  Start of section headers:          12204 (bytes into file)
+  Start of section headers:          15244 (bytes into file)
   Flags:                             0x300
   Size of this header:               52 (bytes)
   Size of program headers:           32 (bytes)
@@ -45,34 +53,42 @@ xtensa-esp32s3-elf-size -t build_esp32s3/libzyd_halo_fw_core_esp32s3.a
    1782	      0	      0	   1782	    6f6	sha256_hmac.o (ex build_esp32s3/libzyd_halo_fw_core_esp32s3.a)
     310	      0	      0	    310	    136	event_queue.o (ex build_esp32s3/libzyd_halo_fw_core_esp32s3.a)
     401	      0	      0	    401	    191	scheduler.o (ex build_esp32s3/libzyd_halo_fw_core_esp32s3.a)
-   3637	      0	      0	   3637	    e35	battery_mgr.o (ex build_esp32s3/libzyd_halo_fw_core_esp32s3.a)
+   5110	      0	      0	   5110	   13f6	battery_mgr.o (ex build_esp32s3/libzyd_halo_fw_core_esp32s3.a)
    1442	      0	      0	   1442	    5a2	power_mgr.o (ex build_esp32s3/libzyd_halo_fw_core_esp32s3.a)
     810	      0	      0	    810	    32a	state_machine.o (ex build_esp32s3/libzyd_halo_fw_core_esp32s3.a)
    1556	      0	      0	   1556	    614	dfu_mgr.o (ex build_esp32s3/libzyd_halo_fw_core_esp32s3.a)
-  26922	      0	  38912	  65834	  1012a	protocol_engine.o (ex build_esp32s3/libzyd_halo_fw_core_esp32s3.a)
-   2201	      0	      0	   2201	    899	fw_app.o (ex build_esp32s3/libzyd_halo_fw_core_esp32s3.a)
+  26950	      0	  38912	  65862	  10146	protocol_engine.o (ex build_esp32s3/libzyd_halo_fw_core_esp32s3.a)
+   3391	      0	      0	   3391	    d3f	fw_app.o (ex build_esp32s3/libzyd_halo_fw_core_esp32s3.a)
     775	      0	      0	    775	    307	i2c_router.o (ex build_esp32s3/libzyd_halo_fw_core_esp32s3.a)
-    951	      0	      0	    951	    3b7	esp32s3_hal_adapter.o (ex build_esp32s3/libzyd_halo_fw_core_esp32s3.a)
-  43001	      0	  38912	  81913	  13ff9	(TOTALS)
+   1172	      0	      0	   1172	    494	esp32s3_hal_adapter.o (ex build_esp32s3/libzyd_halo_fw_core_esp32s3.a)
+  45913	      0	  38912	  84825	  14b59	(TOTALS)
 xtensa-esp32s3-elf-size -A build_esp32s3/zyd_halo_fw_esp32s3_core.elf
 build_esp32s3/zyd_halo_fw_esp32s3_core.elf  :
 section         size      addr
-.text           4239   4194420
-.rodata          344   4198660
-.eh_frame          4   4199004
-.ctors             8   4203104
-.dtors             8   4203112
-.bss             760   4203120
+.text           5551   4194420
+.rodata          376   4199972
+.eh_frame          4   4200348
+.ctors             8   4204448
+.dtors             8   4204456
+.bss             824   4204464
 .comment          47         0
-.xtensa.info      56   4203880
-.xt.lit          144         0
-.xt.prop        4488         0
-Total          10098
+.xtensa.info      56   4205288
+.xt.lit          168         0
+.xt.prop        5628         0
+Total          12670
 
 
 xtensa-esp32s3-elf-size build_esp32s3/zyd_halo_fw_esp32s3_core.elf
    text	   data	    bss	    dec	    hex	filename
-   4587	     16	    760	   5363	   14f3	build_esp32s3/zyd_halo_fw_esp32s3_core.elf
+   5931	     16	    824	   6771	   1a73	build_esp32s3/zyd_halo_fw_esp32s3_core.elf
 --- STDERR ---
 wsl: 检测到 localhost 代理配置，但未镜像到 WSL。NAT 模式下的 WSL 不支持 localhost 代理。
+/home/zyd/esp-toolchain/xtensa-esp-elf/xtensa-esp-elf/bin/ld: /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-closer.o):(.literal._close_r+0x4): warning: _close is not implemented and will always fail
+/home/zyd/esp-toolchain/xtensa-esp-elf/xtensa-esp-elf/bin/ld: /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-fstatr.o):(.literal._fstat_r+0x4): warning: _fstat is not implemented and will always fail
+/home/zyd/esp-toolchain/xtensa-esp-elf/xtensa-esp-elf/bin/ld: /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-signalr.o):(.literal._getpid_r+0x0): warning: _getpid is not implemented and will always fail
+/home/zyd/esp-toolchain/xtensa-esp-elf/xtensa-esp-elf/bin/ld: /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-signalr.o):(.literal._kill_r+0x4): warning: _kill is not implemented and will always fail
+/home/zyd/esp-toolchain/xtensa-esp-elf/xtensa-esp-elf/bin/ld: /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-lseekr.o):(.literal._lseek_r+0x4): warning: _lseek is not implemented and will always fail
+/home/zyd/esp-toolchain/xtensa-esp-elf/xtensa-esp-elf/bin/ld: /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-readr.o):(.literal._read_r+0x4): warning: _read is not implemented and will always fail
+/home/zyd/esp-toolchain/xtensa-esp-elf/xtensa-esp-elf/bin/ld: /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-writer.o):(.literal._write_r+0x4): warning: _write is not implemented and will always fail
+/home/zyd/esp-toolchain/xtensa-esp-elf/xtensa-esp-elf/bin/ld: /home/zyd/esp-toolchain/xtensa-esp-elf/bin/../lib/gcc/xtensa-esp-elf/16.2.0/../../../../xtensa-esp-elf/lib/esp32s3/libc.a(libc_a-snprintf.o):(.literal.snprintf+0x4): warning: __getreent is not implemented and will always fail
 /home/zyd/esp-toolchain/xtensa-esp-elf/xtensa-esp-elf/bin/ld: warning: KEEP should not be used for Xtensa property section .xt.lit
