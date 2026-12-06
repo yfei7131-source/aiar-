@@ -1,151 +1,176 @@
 {
-  "schema": "halo_eda_defect_closure_matrix_v3",
-  "task_id": "IC01-R1-D-06",
+  "schema": "halo_eda_defect_closure_matrix_v4",
+  "task_id": "IC01-R1-E-06",
   "window": "06_EDA",
   "branch": "agent/eda-03",
   "pr_number": 13,
   "input_baseline": {
-    "central_main_commit": "766991b12b18b8e2159a32af91771153b0055c11",
-    "eda_starting_head_v320": "31a86f31a53f2a55c82ee5f02b943a0acd9f0c0a",
-    "qa_independent_admission_commit": "9a023b40296d11aea2bec5cca1f818e052622cfb",
-    "master_readonly_input_commit": "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d",
+    "central_main_commit": "5ba2975f2ce7a23ca57baec05c5874e94a4ec3fd",
+    "eda_starting_head_v321": "559e12ecc35332fe2aa43de611537e917a9f1519",
+    "qa_security_audit_commit": "47e51214bded746686ca99fea149daf475e7f7f5",
     "r2_test_fixture_sha256": "9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df"
   },
   "candidate_engine": {
     "name": "HALO EDA Executor",
-    "version": "3.2.1",
-    "trust_core_sha256": "301711f2994d948947f4befa7893b5451a545dd18569b1b5fcc936127a4a2ca0",
-    "patch_engine_v3_sha256": "9b5c2733ebbec58db1d891071ff937697389982748e2d2c983836034864a2996",
+    "version": "3.2.2",
+    "trust_core_sha256": "e4256f06b15ac1e115cef7a3a2082c444aecfbd519ea1b588bd5d2ba441e79e4",
+    "v2_hybrid_router_sha256": "99848f405b82f8eec9ad9396353dfc7c9aa7fc732262e02d541eb051131e7758",
+    "sipi_router_sha256": "e8306f9cbb2540d1c8ed8b1cb9b31f17c9d019da30ea2d8f1f2726ec8c700580",
+    "patch_engine_v3_sha256": "cfc2a524e263387ad287d6c033c54f5bdbead4ec9b2c795529e5a4615ad2d4dc",
     "unified_mutations_sha256": "a8fc637c7ce290ebd57db445c71e64f158c64e1f8d1ce8f7e93d4b113fd99492",
-    "sipi_router_sha256": "ba3f35f288d22d918b30e120cd88f38adac0ccbbaaa59badfc115c6ecd7bc4b3",
     "kicad_native_version": "9.0.9"
   },
+  "CODE_STATUS": "PASS",
+  "ISOLATED_TEST_STATUS": "PASS",
+  "DEPLOYMENT_STATUS": "BLOCKED",
+  "QA_ADMISSION_STATUS": "BLOCKED",
   "four_axis_verdict": {
-    "CODE": "PASS",
-    "ISOLATED_TEST": "PASS",
-    "DEPLOYMENT": "BLOCKED",
-    "QA_ADMISSION": "WAIT_INPUT",
+    "CODE_STATUS": "PASS",
+    "ISOLATED_TEST_STATUS": "PASS",
+    "DEPLOYMENT_STATUS": "BLOCKED",
+    "QA_ADMISSION_STATUS": "BLOCKED",
     "qa_admission_self_signed": false,
     "isolated_test_equals_production_admission": false,
     "formal_pcb_routing_executed": false,
     "modified_paths_outside_engineering_eda": 0
   },
   "unified_security_regression_summary": {
-    "combined_passed": "48/48",
-    "skipped_heavy_routing_or_sim": [
-      {
-        "item": "Full-board FastRoute/A* routing & SPICE/SI/PI full-board simulation runs",
-        "reason": "IC01-R1-D-06 strictly prohibits formal PCB routing and routing algorithm changes; core router logic unchanged and all 41 historical + 7 new security/native KiCad 9.0.9 tests executed in full (48/48)."
-      }
+    "combined_passed": "54/54",
+    "wsl2_kicad9_passed": "52/52",
+    "native_windows_ntfs_passed": "2/2",
+    "platforms_verified": [
+      "WSL2 Linux POSIX ext4 + KiCad 9.0.9",
+      "WSL2 DrvFs 9p (aname=drvfs) + KiCad 9.0.9",
+      "Native Windows NTFS (os.name == 'nt')"
     ],
     "suites": {
       "historical_22_native_regression": {
         "script": "engineering/eda/EDA-03/tests/test_patch_engine_v3_admission.py",
         "results_json": "engineering/eda/EDA-03/evidence/NATIVE_REGRESSION_RESULTS.json",
-        "results_sha256": "2decd0641b7716871f64ab1d37e38f47546c3b436d91194dc7908f6cb8500d32",
+        "results_sha256": "8004787cc9538fa2d159b488d477ca5b7516edb0c5f4635ce5c1679ed88a8c26",
         "log": "engineering/eda/EDA-03/evidence/NATIVE_REGRESSION_LOG.txt",
-        "log_sha256": "aa72e57f889d9a3f1e711f9ee608bf49fc74688ddd75e94d462a0ce65a5603ea",
+        "log_sha256": "a65c5b73de7576dac99ece98666ff1367bbb135199e86d14e04342f790d4fb33",
         "passed": "22/22",
         "exit_code": 0,
-        "elapsed_s": 287.31
+        "elapsed_s": 112.18
       },
       "v320_14_adversarial_security_and_entrypoints": {
         "script": "engineering/eda/EDA-03/tests/test_v320_security_and_entrypoints.py",
         "results_json": "engineering/eda/EDA-03/evidence/AUTHORIZATION_NEGATIVE_TESTS.json",
-        "results_sha256": "50425d7b684ba6e9af79952c5c3721523017da6d266c47034431199db632e44f",
+        "results_sha256": "a21a51385d2694bcc17d8e8c708502403de82fdb0bde7319451e9f92252265d2",
         "log": "engineering/eda/EDA-03/evidence/SECURITY_ADVERSARIAL_NATIVE_LOG.txt",
-        "log_sha256": "d335b38aad25e2d962624a22eb88b9a4cb4e7ed1b146cce4dfc410c33f1ff460",
+        "log_sha256": "f63e153d79dc0a969263478b0d3b25f2decdf6513f5b97cc94010bb758f37fc4",
         "passed": "14/14",
         "exit_code": 0,
-        "elapsed_s": 110.53
+        "elapsed_s": 102.88
       },
       "v320_5_multifile_atomic_transactions": {
         "script": "engineering/eda/EDA-03/tests/test_v320_security_and_entrypoints.py",
         "results_json": "engineering/eda/EDA-03/evidence/ATOMIC_TRANSACTION_RETEST.json",
-        "results_sha256": "3e55fd80fc9b8b09545cab5fd8b44d352edd833328dfc091ca4282c44bd889be",
+        "results_sha256": "a370cae9b02c59e98d92b4a6a525f6d84b13400691d2749507a10f8352b5dd18",
         "log": "engineering/eda/EDA-03/evidence/ATOMIC_TRANSACTION_LOG.txt",
-        "log_sha256": "0c122763df37d3ccbe40e7e41a0675198ef53c17653abd6443319f78e665df68",
+        "log_sha256": "5737a41c444add7a77b8d982058ceb83ffa83af2faaae446f21cf0a373d5fcc2",
         "passed": "5/5",
-        "exit_code": 0
+        "exit_code": 0,
+        "elapsed_s": null
       },
       "v321_7_path_aux_api_and_boundary_suite": {
         "script": "engineering/eda/EDA-03/tests/test_v321_path_api_and_boundary.py",
         "results_json": "engineering/eda/EDA-03/evidence/V321_PATH_API_BOUNDARY_TESTS.json",
-        "results_sha256": "158374bf3e69363bd9072f04b7a7deb3a3727c6c7d393627671386052b5a54bb",
+        "results_sha256": "e1c42ae5ebd852ecfb624f70a4a9f61d2efc0db671d77faa1734315b8fb09cfc",
         "log": "engineering/eda/EDA-03/evidence/V321_PATH_API_BOUNDARY_LOG.txt",
-        "log_sha256": "a50ec38c5d1091697229d71dbed31c589a6584a9ad092814588ae45fe0d01089",
+        "log_sha256": "8eebafcaf606d5790e75f634f3e7fa4a25aa24db6c98cd4efa15ab323d3e5dd5",
         "passed": "7/7",
         "exit_code": 0,
-        "elapsed_s": 37.58
+        "elapsed_s": 23.22
+      },
+      "v322_4_legacy_api_and_posix_drvfs_suite": {
+        "script": "engineering/eda/EDA-03/tests/test_v322_api_and_fs_security.py",
+        "results_json": "engineering/eda/EDA-03/evidence/V322_API_AND_FS_SECURITY_TESTS.json",
+        "results_sha256": "e4f1cabe307cbec90a9623a4efe2f355081b050853d3973a684cdcfcd48f63ed",
+        "log": "engineering/eda/EDA-03/evidence/V322_API_AND_FS_SECURITY_LOG.txt",
+        "log_sha256": "bc2b8232e9ec86c90837b3a4278c0d0af3d031c626949494aaaa2741a23cdaa2",
+        "passed": "4/4",
+        "exit_code": 0,
+        "elapsed_s": 17.96
+      },
+      "v322_2_native_windows_ntfs_suite": {
+        "script": "engineering/eda/EDA-03/tests/test_v322_windows_ntfs_security.py",
+        "results_json": "engineering/eda/EDA-03/evidence/V322_WINDOWS_NTFS_SECURITY_TESTS.json",
+        "results_sha256": "191f74daece15685a0b253ce2e3694ccccef64111be400438787d7f3dfcae2a7",
+        "log": "engineering/eda/EDA-03/evidence/V322_WINDOWS_NTFS_SECURITY_LOG.txt",
+        "log_sha256": "b559c29983ea0991d7177c108f3d91d2ad1a9e86dea1ef52d6cebcd37b505b88",
+        "passed": "2/2",
+        "exit_code": 0,
+        "elapsed_s": 0.468
       }
     }
   },
-  "ic01_r1_d_defects": [
+  "ic01_r1_e_defects": [
     {
-      "defect_id": "V320-PATH-01",
-      "severity": "BLOCKER",
-      "status": "CLOSED_IN_CODE_PENDING_01_QA_REVERIFICATION",
-      "tests": [
-        "SEC-D01",
-        "SEC-D02",
-        "SEC-D03",
-        "SEC-D05"
-      ],
-      "verified_results": {
-        "path_matrix": "16/16",
-        "qa_v320_02_all_5_clis_blocked": true,
-        "symlink_hardlink_worktree_blocked": true
-      }
-    },
-    {
-      "defect_id": "V320-PATH-02",
+      "defect_id": "V321-API-01",
+      "qa_probe": "QA-D-04",
       "severity": "HIGH",
       "status": "CLOSED_IN_CODE_PENDING_01_QA_REVERIFICATION",
       "tests": [
-        "SEC-D04",
-        "SEC-D06"
+        "SEC-E01",
+        "SEC-E02"
       ],
-      "verified_results": {
-        "qa_v320_03_all_aux_outputs_blocked": true,
-        "tx_and_recovery_scope_race_blocked": true
-      }
+      "summary": "Permanently disabled add_board_aware_inner_planes_and_stitch() (PermissionError LEGACY_DIRECT_PCB_WRITE_DISABLED); locked prune_violating_new_copper() and prune_dangling_new_copper() to active verified StageTransactionContext at entry & before SaveBoard + atomic sidecar writes; verified QA-D-04 formal PCB counterexample blocked with 0-byte drift and legitimate isolated stage prune + revocation working."
     },
     {
-      "defect_id": "V320-API-03",
+      "defect_id": "V321-FS-01",
+      "qa_probe": "QA-D-03",
       "severity": "MEDIUM",
       "status": "CLOSED_IN_CODE_PENDING_01_QA_REVERIFICATION",
       "tests": [
-        "SEC-D05"
+        "SEC-E03",
+        "SEC-E04",
+        "SEC-E05A",
+        "SEC-E05B"
       ],
-      "verified_results": {
-        "direct_ctor_blocked": true,
-        "forged_token_blocked": true,
-        "stage_on_formal_blocked": true,
-        "active_inside_ok": true,
-        "revoked_after_exit_blocked": true,
-        "harness_force_refill_4_probes_blocked": true,
-        "harness_contracts_outdir_blocked": true,
-        "master_pcb_unchanged": true
-      }
+      "summary": "Enforced case-insensitive PROTECTED_AUX_BASENAMES on all OSes and real FS-semantic is_path_on_case_insensitive_fs() for formal path & worktree containment; verified on real POSIX ext4 (ci=False, legit case-sensitive allowed), real WSL2 DrvFs 9p (ci=True, 5/5 QA-D-03 mixed-case formal paths blocked), and real Native Windows NTFS (2/2 PASS)."
     },
     {
-      "defect_id": "V320-DEPLOY-01",
+      "defect_id": "V321-DEPLOY-01",
+      "prior_id": "V320-DEPLOY-01",
       "severity": "BLOCKER",
       "status": "BLOCKED_EXTERNAL_INDEPENDENT_DEPLOYMENT_REQUIRED",
       "tests": [
         "SEC-A01",
-        "SEC-D07"
+        "SEC-D07",
+        "SEC-E05B"
       ],
-      "verified_results": {
-        "prod_rc": 3,
-        "prod_code": "PRODUCTION_TRUST_ROOT_UNDEPLOYED",
-        "production_trust_root_deployed": false,
-        "posix_tmp_fstype": "ext4",
-        "wsl_mnt_d_fstype": "9p"
-      }
+      "summary": "Delivered minimal executable production handoff (PRODUCTION_DEPLOYMENT_HANDOFF.md) + read-only host diagnosis (HOST_READONLY_DIAGNOSIS.json); default production mode remains fail-closed rc=3 (PRODUCTION_TRUST_ROOT_UNDEPLOYED); DEPLOYMENT_STATUS=BLOCKED and QA_ADMISSION_STATUS=BLOCKED preserved."
     }
   ],
   "preserved_prior_defects": [
+    {
+      "defect_id": "V320-PATH-01",
+      "severity": "BLOCKER",
+      "tests": [
+        "SEC-D01..D03",
+        "SEC-D05"
+      ],
+      "status": "PRESERVED_PASS"
+    },
+    {
+      "defect_id": "V320-PATH-02",
+      "severity": "HIGH",
+      "tests": [
+        "SEC-D04",
+        "SEC-D06"
+      ],
+      "status": "PRESERVED_PASS"
+    },
+    {
+      "defect_id": "V320-API-03",
+      "severity": "MEDIUM",
+      "tests": [
+        "SEC-D05"
+      ],
+      "status": "PRESERVED_PASS"
+    },
     {
       "defect_id": "V311-TRUST-01",
       "severity": "BLOCKER",
@@ -175,6 +200,10 @@
   ],
   "write_entrypoint_map_ref": {
     "path": "engineering/eda/EDA-03/WRITE_ENTRYPOINT_AND_DEFECT_MAP.json",
-    "sha256": "beb21d64b2748603e953d41e408244a9ae7a1c7dfef191f0a26d657052f695f7"
+    "sha256": "136dc3aa243a5ed730df772005559af1cd9c0e6ec01facd687a5f2e6b614eec3"
+  },
+  "production_deployment_handoff_ref": {
+    "path": "engineering/eda/EDA-03/PRODUCTION_DEPLOYMENT_HANDOFF.md",
+    "sha256": "2e00efb006f606ca9b329295f1476e740ca0e315311b83ae941000153040e3a2"
   }
 }

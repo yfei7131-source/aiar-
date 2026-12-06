@@ -47,9 +47,9 @@ if str(_THIS_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(_THIS_TOOLS_DIR))
 import halo_trust_core as htc  # noqa: E402
 
-ENGINE_VERSION = "3.2.1"
+ENGINE_VERSION = "3.2.2"
 SUPPORTED_TARGET_MANIFEST_SCHEMAS = {"halo_target_manifest_v1"}
-SUPPORTED_TARGET_MANIFEST_VERSIONS = {"1.0.0", "3.1.1", "3.2.0", "3.2.1"}
+SUPPORTED_TARGET_MANIFEST_VERSIONS = {"1.0.0", "3.1.1", "3.2.0", "3.2.1", "3.2.2"}
 SUPPORTED_AUTH_MANIFEST_SCHEMAS = {"halo_master_authorization_v2"}
 SUPPORTED_AUTH_MANIFEST_VERSIONS = {"2.0.0"}
 SUPPORTED_TRUSTED_BASELINE_SCHEMAS = {"halo_master_trusted_baseline_v2"}

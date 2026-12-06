@@ -1,10 +1,10 @@
 {
-  "schema": "halo_eda_mutation_entrypoint_audit_v2",
-  "task_id": "IC01-R1-D-06",
-  "engine_version": "3.2.1",
-  "total_python_files_scanned": 24,
+  "schema": "halo_eda_mutation_entrypoint_audit_v3",
+  "task_id": "IC01-R1-E-06",
+  "engine_version": "3.2.2",
+  "total_python_files_scanned": 26,
   "runtime_and_tool_modules_audited": 20,
-  "test_modules_count": 4,
+  "test_modules_count": 6,
   "unprotected_mutation_entrypoints_remaining": 0,
   "unprotected_auxiliary_outputs_remaining": 0,
   "canonical_detailed_map": "engineering/eda/EDA-03/WRITE_ENTRYPOINT_AND_DEFECT_MAP.json",
@@ -18,7 +18,7 @@
         "recover_incomplete_transactions",
         "safe_write_auxiliary_file/_atomic_write_bytes_no_follow"
       ],
-      "control_mechanism": "Centralized v3.2.1 verify-only Ed25519 trust core; strict allowlist validate_isolated_sandbox_path; multi-signal is_formal_protected_path (incl. engineering/master_r5_r6_r3, engineering/{qa,fw,me,scm,sw}, sibling .git worktrees); validate_auxiliary_output_path; validate_replay_ledger_path; dir_fd+O_NOFOLLOW+inode-pinned atomic replace; recovery scope & backup-SHA verification; unforgeable/revocable open_verified_stage_context().",
+      "control_mechanism": "Centralized v3.2.2 verify-only Ed25519 trust core; strict allowlist validate_isolated_sandbox_path; cross-filesystem semantic is_path_on_case_insensitive_fs() (Windows NTFS, WSL2 DrvFs 9p, POSIX ext4) for is_formal_protected_path and worktree containment; case-insensitive PROTECTED_AUX_BASENAMES on all OSes; validate_auxiliary_output_path & validate_replay_ledger_path; dir_fd+O_NOFOLLOW+inode-pinned atomic replace; recovery scope & backup-SHA check; unforgeable/revocable open_verified_stage_context().",
       "compatibility_impact": "None for valid isolated/signed workflows; blocks direct StageTransactionContext() ctor and blocks formal/sibling-worktree/symlink/hardlink/non-ledger overwrites.",
       "unprotected_writes_remaining": 0
     },
@@ -56,7 +56,7 @@
         "--workdir staging & report JSON",
         "--replay-ledger"
       ],
-      "control_mechanism": "Validates workdir via validate_auxiliary_output_path BEFORE creating dir or staging; verifies Ed25519 trust root & auth; opens revocable open_verified_stage_context(); commits output ONLY via apply_patch_v3; writes report ONLY via safe_write_auxiliary_file when not BLOCKED.",
+      "control_mechanism": "Validates workdir via validate_auxiliary_output_path BEFORE creating dir or staging; verifies Ed25519 trust root & auth; keeps revocable open_verified_stage_context() active across all staging passes and passes stage_tx_ctx into hv2.prune_violating_new_copper() and hv2.prune_dangling_new_copper(); commits output ONLY via apply_patch_v3; writes report ONLY via safe_write_auxiliary_file.",
       "compatibility_impact": "Refuses protected/formal --workdir with rc=1 and 0 files created.",
       "unprotected_writes_remaining": 0
     },
@@ -165,12 +165,16 @@
     },
     {
       "file": "engineering/eda/EDA-02/scripts/halo_v2_hybrid_router.py",
-      "category": "legacy_direct_write_router_DISABLED",
+      "category": "legacy_direct_write_router_DISABLED_and_stage_guarded_helpers",
       "write_surfaces": [
-        "CLI main() hard-disabled"
+        "CLI main() hard-disabled (rc=1)",
+        "run_halo_v2_hybrid() hard-disabled (PermissionError)",
+        "add_board_aware_inner_planes_and_stitch() permanently disabled (PermissionError: LEGACY_DIRECT_PCB_WRITE_DISABLED)",
+        "prune_violating_new_copper(..., stage_tx_ctx) locked to active verified StageTransactionContext",
+        "prune_dangling_new_copper(..., stage_tx_ctx) locked to active verified StageTransactionContext"
       ],
-      "control_mechanism": "CLI unconditionally exits rc=1 LEGACY_MUTATION_ENTRYPOINT_DISABLED; retained only as helper library for isolated staging functions.",
-      "compatibility_impact": "CLI disabled (replaced by halo_v3_sipi_router.py / halo_eda_exec.py route-region).",
+      "control_mechanism": "V321-API-01 (v3.2.2): add_board_aware_inner_planes_and_stitch() has 0 active callers and is permanently disabled; prune_violating_new_copper() and prune_dangling_new_copper() require active verified StageTransactionContext via _require_verified_stage_ctx() at entry AND immediately before pcbnew.SaveBoard(), writing sidecars via halo_trust_core._atomic_write_bytes_no_follow(). All unauthenticated/forged/revoked/out-of-stage calls raise PermissionError.",
+      "compatibility_impact": "Zero impact on governed halo_v3_sipi_router.py (passes active stage_tx_ctx); closes QA-D-04 direct-write bypass completely.",
       "unprotected_writes_remaining": 0
     },
     {
@@ -227,8 +231,8 @@
       "write_surfaces": [
         "EDA-03/evidence logs + EDA-03/SHA256SUMS.txt"
       ],
-      "control_mechanism": "Runs all 48 isolated tests (22+19+7) in tempdirs, asserts 0 git changes outside engineering/eda/, regenerates SHA256SUMS.txt.",
-      "compatibility_impact": "Extended to run all 48 tests (v3.2.1).",
+      "control_mechanism": "Runs all 52 WSL2 isolated tests (22+19+7+4) in tempdirs, validates Native Windows NTFS evidence (2/2 -> 54/54 combined), asserts 0 git changes outside engineering/eda/, and regenerates SHA256SUMS.txt.",
+      "compatibility_impact": "Extended to run all 52 WSL2 tests + verify 2 Native Windows NTFS tests (v3.2.2).",
       "unprotected_writes_remaining": 0
     }
   ]

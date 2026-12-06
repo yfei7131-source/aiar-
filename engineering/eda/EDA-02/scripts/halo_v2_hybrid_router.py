@@ -192,6 +192,21 @@ def run_drc_quick(pcb_path: pathlib.Path) -> Dict[str, Any]:
         return json.loads(out.read_text(encoding="utf-8"))
 
 
+def _require_verified_stage_ctx(pcb_path: pathlib.Path, stage_tx_ctx: Optional[Any]) -> Any:
+    """Enforces existing halo_trust_core verified StageTransactionContext on staged copper pruning (V321-API-01)."""
+    _v3_dir = str(pathlib.Path(__file__).resolve().parents[2] / "EDA-03" / "tools")
+    if _v3_dir not in sys.path:
+        sys.path.insert(0, _v3_dir)
+    import halo_trust_core as _htc
+    _htc.verify_active_stage_context(
+        stage_tx_ctx,
+        pcb_path,
+        pcb_path.with_suffix(".kicad_pro"),
+        pcb_path.with_suffix(".kicad_dru"),
+    )
+    return _htc
+
+
 def prune_violating_new_copper(
     pcb_path: pathlib.Path,
     legacy_uuids: Set[str],
@@ -199,14 +214,15 @@ def prune_violating_new_copper(
     dru_bytes: bytes,
     max_rounds: int = 8,
     net_level_rollback: bool = True,
+    stage_tx_ctx: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """
-    Transactional zero-DRC filter:
-    - When `net_level_rollback=True` (used after Specctra SES import): if ANY newly added
-      track/via of a net triggers a DRC error, rolls back ALL newly added tracks/vias of
-      that net (all-or-nothing per net) so zero half-broken floating stubs remain!
+    Transactional zero-DRC filter (`V321-API-01` hardened in v3.2.2):
+    - Requires an active, verified `halo_trust_core.StageTransactionContext` issued via
+      `open_verified_stage_context()` (rejects unauthenticated, forged, revoked, or out-of-stage calls).
     - NEVER touches any legacy UUID!
     """
+    _htc = _require_verified_stage_ctx(pcb_path, stage_tx_ctx)
     pruned_total = 0
     rolled_back_nets: List[str] = []
     rounds_run = 0
@@ -244,9 +260,15 @@ def prune_violating_new_copper(
         pruned_total += len(to_delete)
         if list(b.Zones()):
             pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+        _htc.verify_active_stage_context(
+            stage_tx_ctx,
+            pcb_path,
+            pcb_path.with_suffix(".kicad_pro"),
+            pcb_path.with_suffix(".kicad_dru"),
+        )
         pcbnew.SaveBoard(str(pcb_path), b)
-        pcb_path.with_suffix(".kicad_pro").write_bytes(pro_bytes)
-        pcb_path.with_suffix(".kicad_dru").write_bytes(dru_bytes)
+        _htc._atomic_write_bytes_no_follow(pcb_path.with_suffix(".kicad_pro"), pro_bytes)
+        _htc._atomic_write_bytes_no_follow(pcb_path.with_suffix(".kicad_dru"), dru_bytes)
     return {"rounds": rounds_run, "pruned_new_items": pruned_total, "rolled_back_nets": sorted(set(rolled_back_nets))}
 
 
@@ -256,8 +278,14 @@ def prune_dangling_new_copper(
     pro_bytes: bytes,
     dru_bytes: bytes,
     max_rounds: int = 6,
+    stage_tx_ctx: Optional[Any] = None,
 ) -> int:
-    """Prune newly created dangling tracks/vias (never touching legacy copper!) so new DRC warnings stay 0."""
+    """
+    Prune newly created dangling tracks/vias (`V321-API-01` hardened in v3.2.2):
+    Requires an active, verified `halo_trust_core.StageTransactionContext` issued via
+    `open_verified_stage_context()`; rejects unauthenticated, forged, revoked, or out-of-stage calls.
+    """
+    _htc = _require_verified_stage_ctx(pcb_path, stage_tx_ctx)
     removed_total = 0
     for _ in range(max_rounds):
         dj = run_drc_quick(pcb_path)
@@ -281,9 +309,15 @@ def prune_dangling_new_copper(
         removed_total += rem
         if list(b.Zones()):
             pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+        _htc.verify_active_stage_context(
+            stage_tx_ctx,
+            pcb_path,
+            pcb_path.with_suffix(".kicad_pro"),
+            pcb_path.with_suffix(".kicad_dru"),
+        )
         pcbnew.SaveBoard(str(pcb_path), b)
-        pcb_path.with_suffix(".kicad_pro").write_bytes(pro_bytes)
-        pcb_path.with_suffix(".kicad_dru").write_bytes(dru_bytes)
+        _htc._atomic_write_bytes_no_follow(pcb_path.with_suffix(".kicad_pro"), pro_bytes)
+        _htc._atomic_write_bytes_no_follow(pcb_path.with_suffix(".kicad_dru"), dru_bytes)
     return removed_total
 
 
@@ -295,72 +329,16 @@ def add_board_aware_inner_planes_and_stitch(
     plane_specs: List[Tuple[str, str]],
 ) -> Dict[str, Any]:
     """
-    Add inner-layer copper pours (e.g. GND on In4.Cu, VSYS on In3.Cu) using board-specific keepouts,
-    then drop DRC-verified orphan-pad stitching vias (0.35/0.20 mm, hole_clearance >= 0.21mm,
-    hole_to_hole >= 0.26mm) using HALO's continuous geometry spatial index!
+    PERMANENTLY DISABLED under HALO v3.2.2 (`V321-API-01`):
+    This legacy EDA-02 direct-write helper has zero active callers (replaced by governed
+    `halo_v3_sipi_router.py` + `apply_patch_v3`) and is unconditionally disabled to prevent
+    unauthenticated `pcbnew.SaveBoard()` mutation of any PCB.
     """
-    b = pcbnew.LoadBoard(str(pcb_path))
-    bb = b.GetBoardEdgesBoundingBox()
-    ox1 = round(pcbnew.ToMM(bb.GetLeft()) + 0.05, 2)
-    oy1 = round(pcbnew.ToMM(bb.GetTop()) + 0.05, 2)
-    ox2 = round(pcbnew.ToMM(bb.GetRight()) - 0.05, 2)
-    oy2 = round(pcbnew.ToMM(bb.GetBottom()) - 0.05, 2)
-    outline = (ox1, oy1, ox2, oy2)
-
-    kos = [
-        halo_r.KeepoutBox(nm, x1, y1, x2, y2, {0, 1, 2, 3, 4, 5}, allow)
-        for nm, x1, y1, x2, y2, allow in _board_keepouts_mm(board_key)
-    ]
-
-    # Build ONE clean L-shaped GND polygon on PCB1 (carves ANT1 RF keepout & DN_PCB1_1 datum notch without zone overlap!)
-    if board_key == "PCB1":
-        poly_gnd = [
-            (0.30, 4.20), (5.35, 4.20), (5.35, 0.30), (18.60, 0.30),
-            (18.60, 0.75), (20.40, 0.75), (20.40, 0.30), (ox2 - 0.30, 0.30),
-            (ox2 - 0.30, oy2 - 0.30), (0.30, oy2 - 0.30),
-        ]
-        poly_vsys = [
-            (5.35, 0.30), (18.60, 0.30), (18.60, 0.75), (20.40, 0.75),
-            (20.40, 0.30), (ox2 - 0.30, 0.30), (ox2 - 0.30, oy2 - 0.30), (5.35, oy2 - 0.30),
-        ]
-    else:
-        poly_gnd = [(ox1 + 0.30, oy1 + 0.30), (ox2 - 0.30, oy1 + 0.30), (ox2 - 0.30, oy2 - 0.30), (ox1 + 0.30, oy2 - 0.30)]
-        poly_vsys = poly_gnd
-
-    zones_added = []
-    for net_name, lay_name in plane_specs:
-        poly = poly_gnd if net_name == "GND" else poly_vsys
-        halo_r.add_bounded_copper_zone(b, net_name, lay_name, poly, clearance_mm=0.14, min_thickness_mm=0.10)
-        zones_added.append({"net": net_name, "layer": lay_name})
-    # Prevent starved_thermal DRC errors on dense 0201/0402 SMT pads (lesson validated from 1999AZZAR & Novin3dp):
-    # use solid direct copper-zone pad connections on all newly added pours!
-    for z in b.Zones():
-        if not z.GetIsRuleArea():
-            z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
-            z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
-
-    halo_r.refill_all_zones(b)
-
-    idx = halo_r.SpatialBoardIndex(b, board_outline=outline, keepouts=kos)
-    stitched_counts = {}
-    for net_name, lay_name in plane_specs:
-        li = halo_r.LAYER_NAME_TO_IDX[lay_name]
-        # Stitch all unconnected pads of net_name into its inner plane layer (full board region!)
-        zx1 = 5.35 if (board_key == "PCB1" and net_name == "VSYS") else (ox1 + 0.30)
-        stitched = halo_r.stitch_net_to_zone_layer(
-            b, idx, net_name, li,
-            (zx1, oy1 + 0.30, ox2 - 0.30, oy2 - 0.30),
-            (ox1, oy1, ox2, oy2),
-            width_mm=0.15,
-        )
-        stitched_counts[f"{net_name}@{lay_name}"] = len(stitched)
-        # Also try wider search radius up to 2.5mm for dense IC GND/VSYS pads!
-        # Let's check remaining unconnected pads of net_name via direct micro-escape + via
-    halo_r.refill_all_zones(b)
-    pcbnew.SaveBoard(str(pcb_path), b)
-    pcb_path.with_suffix(".kicad_pro").write_bytes(pro_bytes)
-    pcb_path.with_suffix(".kicad_dru").write_bytes(dru_bytes)
-    return {"zones_added": zones_added, "stitched_counts": stitched_counts}
+    raise PermissionError(
+        "LEGACY_DIRECT_PCB_WRITE_DISABLED: `halo_v2_hybrid_router.add_board_aware_inner_planes_and_stitch()` "
+        "is permanently disabled under HALO v3.2.2 (`V321-API-01`). Use `halo_v3_sipi_router.py` or "
+        "`halo_patch_engine_v3.py` with Ed25519-signed manifests."
+    )
 
 
 def run_halo_v2_hybrid(
@@ -589,7 +567,7 @@ def main():
     print(json.dumps({
         "status": "FAIL",
         "exit_code": 1,
-        "engine_version": "3.2.1",
+        "engine_version": "3.2.2",
         "failure_code": "LEGACY_MUTATION_ENTRYPOINT_DISABLED",
         "detail": (
             "Legacy EDA-02 CLI `halo_v2_hybrid_router.py` is disabled under V311-CLI-02. "

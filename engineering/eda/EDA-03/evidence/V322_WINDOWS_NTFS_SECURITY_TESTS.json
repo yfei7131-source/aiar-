@@ -1,0 +1,110 @@
+{
+  "suite": "EDA-03_IC01_R1_E_NativeWindowsNTFSSecuritySuite",
+  "engine_version": "3.2.2",
+  "bound_source_sha256": {
+    "engineering/eda/EDA-03/tools/halo_trust_core.py": "e4256f06b15ac1e115cef7a3a2082c444aecfbd519ea1b588bd5d2ba441e79e4",
+    "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py": "cfc2a524e263387ad287d6c033c54f5bdbead4ec9b2c795529e5a4615ad2d4dc",
+    "engineering/eda/EDA-02/scripts/halo_v2_hybrid_router.py": "99848f405b82f8eec9ad9396353dfc7c9aa7fc732262e02d541eb051131e7758"
+  },
+  "timestamp_utc": "2026-12-06T10:19:10Z",
+  "os_name": "nt",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.14.6",
+  "execution_mode": "NATIVE_WINDOWS_NTFS_ISOLATED_TEMP_SANDBOX",
+  "production_trust_root_deployed": false,
+  "qa_admission_self_signed": false,
+  "overall_status": "PASS",
+  "exit_code": 0,
+  "elapsed_s": 0.468,
+  "passed_count": 2,
+  "total_count": 2,
+  "results": [
+    {
+      "test_id": "SEC-E05A_WINDOWS_NTFS_MIXED_CASE_FORMAL_PATHS_AND_WORKTREE",
+      "defect_id": "V321-FS-01",
+      "group": "B_filesystem_windows_ntfs",
+      "os_name": "nt",
+      "tool_version": "3.2.2",
+      "expected": "Native Windows NTFS ci=True; all mixed-case formal/sibling paths protected; mixed-case worktree containment accurate; isolated temp sandbox allowed",
+      "actual": {
+        "ci_detected": true,
+        "samefile_master": true,
+        "samefile_contracts": true,
+        "fp_master": true,
+        "fp_contracts": true,
+        "fp_eda_locked": true,
+        "fp_sibling_contracts": true,
+        "same_wt_mixed_case": true,
+        "rel_eda_mixed_case": true,
+        "sandbox_blocks_worktree_eda": [
+          false,
+          "ISOLATED_TEST_MODE_INSIDE_GIT_WORKTREE_FORBIDDEN"
+        ],
+        "sandbox_allows_temp_copy": [
+          true,
+          null
+        ]
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-E05B_WINDOWS_NTFS_PROTECTED_BASENAMES_LEGIT_WRITE_AND_PROD_FAIL_CLOSED",
+      "defect_id": "V321-FS-01",
+      "group": "B_filesystem_windows_ntfs",
+      "os_name": "nt",
+      "tool_version": "3.2.2",
+      "before_sha256": {
+        "contracts_bl": "0d957306e73fb3cf133d08a0b4b9f20dbd8ea6b8144b1a58ef4645ce743dc2e3",
+        "master_pcb": "4e84bcdbb241ade00bc95a17882a037bedfcbbc9515320c8c1a715d64236a040",
+        "eda_locked": "f4586c36b02db76cb84769afe900ec2081996f9885c3e8108c46f704cec88c58",
+        "sibling_bl": "793cc5b8cad89f87043dc8da148d2cf0c06ae71dba92b94d6394ae9463eae961",
+        "tmp_baseline_lock": "d4353b9ea78750ab891ec8db86096fac5634c4557c2c97f4452a4ce0d503258d",
+        "tmp_master_trust_root": "f726e4e0e96a0582da5f400bb05842e752f5772fa844d82820161622f38e7b26"
+      },
+      "after_sha256": {
+        "contracts_bl": "0d957306e73fb3cf133d08a0b4b9f20dbd8ea6b8144b1a58ef4645ce743dc2e3",
+        "master_pcb": "4e84bcdbb241ade00bc95a17882a037bedfcbbc9515320c8c1a715d64236a040",
+        "eda_locked": "f4586c36b02db76cb84769afe900ec2081996f9885c3e8108c46f704cec88c58",
+        "sibling_bl": "793cc5b8cad89f87043dc8da148d2cf0c06ae71dba92b94d6394ae9463eae961",
+        "tmp_baseline_lock": "d4353b9ea78750ab891ec8db86096fac5634c4557c2c97f4452a4ce0d503258d",
+        "tmp_master_trust_root": "f726e4e0e96a0582da5f400bb05842e752f5772fa844d82820161622f38e7b26"
+      },
+      "expected": "All case variants of protected basenames blocked on Windows NTFS with 0-byte drift; legitimate report write succeeds; prod mode fails closed rc=3",
+      "actual": {
+        "aux_UPPER_BASELINE_LOCK": [
+          false,
+          "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN"
+        ],
+        "aux_lower_baseline_lock": [
+          false,
+          "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN"
+        ],
+        "aux_Master_Trust_Root": [
+          false,
+          "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN"
+        ],
+        "aux_sha256sums_lower": [
+          false,
+          "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN"
+        ],
+        "aux_Qa_Admission": [
+          false,
+          "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN"
+        ],
+        "aux_formal_CONTRACTS": [
+          false,
+          "AUX_OUTPUT_FORMAL_PROTECTED_PATH_FORBIDDEN"
+        ],
+        "safe_write_all_4_blocked": true,
+        "legit_win_write_ok": true,
+        "win_prod_fail_closed": [
+          "PRODUCTION_TRUST_ROOT_UNDEPLOYED",
+          3
+        ]
+      },
+      "passed": true,
+      "verdict": "PASS"
+    }
+  ]
+}

@@ -52,7 +52,7 @@ import halo_patch_engine_v3 as hp3  # noqa: E402
 import halo_trust_core as htc  # noqa: E402
 import sipi_return_current_audit as sipi  # noqa: E402
 
-ROUTER_VERSION = "3.2.1"
+ROUTER_VERSION = "3.2.2"
 FASTROUTE_CANDIDATES = [
     Path("/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_eda02_candidates_src/fastroute-0.1.16/extracted/fastroute-0.1.16-linux-x64/fastroute"),
     Path(os.environ.get("FASTROUTE_BIN", "")) if os.environ.get("FASTROUTE_BIN") else Path("/nonexistent"),
@@ -547,7 +547,7 @@ def run_halo_v3_sipi(
             stage_pcb, board_key, pro_bytes, dru_bytes,
             mech_spec_path=mech_spec_path, process_rules=proc_rules, in2_mode=in2_mode,
         )
-        hv2.prune_violating_new_copper(stage_pcb, protected_uuids, pro_bytes, dru_bytes, net_level_rollback=False)
+        hv2.prune_violating_new_copper(stage_pcb, protected_uuids, pro_bytes, dru_bytes, net_level_rollback=False, stage_tx_ctx=stage_ctx)
         p0_s = round(time.time() - t_p0, 2)
 
         # Stage P1: Priority USB / XTAL / RF / I2C1 dedicated continuous-geometry A* BEFORE general signals
@@ -561,7 +561,7 @@ def run_halo_v3_sipi(
             mech_spec_path=mech_spec_path,
             stage_tx_ctx=stage_ctx,
         )
-        hv2.prune_violating_new_copper(stage_pcb, p1_uuids, pro_bytes, dru_bytes, net_level_rollback=True)
+        hv2.prune_violating_new_copper(stage_pcb, p1_uuids, pro_bytes, dru_bytes, net_level_rollback=True, stage_tx_ctx=stage_ctx)
         p1_s = round(time.time() - t_p1, 2)
 
         # Stage P2: Signal-only FastRoute v0.1.16 (PLANE_ONLY_RAILS strictly ignored!)
@@ -612,7 +612,7 @@ def run_halo_v3_sipi(
                 pcbnew.SaveBoard(str(stage_pcb), b_ses)
                 stage_pcb.with_suffix(".kicad_pro").write_bytes(pro_bytes)
                 stage_pcb.with_suffix(".kicad_dru").write_bytes(dru_bytes)
-                p2_prune = hv2.prune_violating_new_copper(stage_pcb, p2_base_uuids, pro_bytes, dru_bytes, net_level_rollback=True)
+                p2_prune = hv2.prune_violating_new_copper(stage_pcb, p2_base_uuids, pro_bytes, dru_bytes, net_level_rollback=True, stage_tx_ctx=stage_ctx)
         p2_s = round(time.time() - t_p2, 2)
 
         # Stage P3: Signal-only HALO 6L A* Cleanup + Dangling Stub & Floating Zone Prune
@@ -626,53 +626,56 @@ def run_halo_v3_sipi(
             mech_spec_path=mech_spec_path,
             stage_tx_ctx=stage_ctx,
         )
-    hv2.prune_violating_new_copper(stage_pcb, p3_base_uuids, pro_bytes, dru_bytes, net_level_rollback=True)
-    dangling_removed = hv2.prune_dangling_new_copper(stage_pcb, protected_uuids, pro_bytes, dru_bytes)
+        hv2.prune_violating_new_copper(stage_pcb, p3_base_uuids, pro_bytes, dru_bytes, net_level_rollback=True, stage_tx_ctx=stage_ctx)
+        dangling_removed = hv2.prune_dangling_new_copper(stage_pcb, protected_uuids, pro_bytes, dru_bytes, stage_tx_ctx=stage_ctx)
 
-    for _ in range(5):
-        dj_w = hv2.run_drc_quick(stage_pcb)
-        warn_bad_uuids = set()
-        for wv in dj_w.get("violations", []):
-            if wv.get("severity") == "warning" and wv.get("type") not in ("lib_footprint_issues", "lib_footprint_mismatch"):
-                for it in wv.get("items", []):
-                    u = it.get("uuid")
-                    if u and u not in protected_uuids:
-                        warn_bad_uuids.add(u)
-        if not warn_bad_uuids:
-            break
-        bw = pcbnew.LoadBoard(str(stage_pcb))
-        removed_any = False
-        for z in list(bw.Zones()):
-            if z.m_Uuid.AsString() in warn_bad_uuids:
-                bw.Delete(z)
+        for _ in range(5):
+            dj_w = hv2.run_drc_quick(stage_pcb)
+            warn_bad_uuids = set()
+            for wv in dj_w.get("violations", []):
+                if wv.get("severity") == "warning" and wv.get("type") not in ("lib_footprint_issues", "lib_footprint_mismatch"):
+                    for it in wv.get("items", []):
+                        u = it.get("uuid")
+                        if u and u not in protected_uuids:
+                            warn_bad_uuids.add(u)
+            if not warn_bad_uuids:
+                break
+            bw = pcbnew.LoadBoard(str(stage_pcb))
+            removed_any = False
+            for z in list(bw.Zones()):
+                if z.m_Uuid.AsString() in warn_bad_uuids:
+                    bw.Delete(z)
+                    removed_any = True
+            bad_wnets = {t.GetNetname() for t in bw.GetTracks() if t.m_Uuid.AsString() in warn_bad_uuids}
+            w_del = [t for t in bw.GetTracks() if t.m_Uuid.AsString() not in protected_uuids and t.GetNetname() in bad_wnets]
+            for t in w_del:
+                bw.Delete(t)
                 removed_any = True
-        bad_wnets = {t.GetNetname() for t in bw.GetTracks() if t.m_Uuid.AsString() in warn_bad_uuids}
-        w_del = [t for t in bw.GetTracks() if t.m_Uuid.AsString() not in protected_uuids and t.GetNetname() in bad_wnets]
-        for t in w_del:
-            bw.Delete(t)
-            removed_any = True
-        if not removed_any:
-            break
-        if list(bw.Zones()):
-            pcbnew.ZONE_FILLER(bw).Fill(bw.Zones())
-        pcbnew.SaveBoard(str(stage_pcb), bw)
-        stage_pcb.with_suffix(".kicad_pro").write_bytes(pro_bytes)
-        stage_pcb.with_suffix(".kicad_dru").write_bytes(dru_bytes)
-    hv2.prune_dangling_new_copper(stage_pcb, protected_uuids, pro_bytes, dru_bytes)
+            if not removed_any:
+                break
+            if list(bw.Zones()):
+                pcbnew.ZONE_FILLER(bw).Fill(bw.Zones())
+            htc.verify_active_stage_context(stage_ctx, stage_pcb)
+            pcbnew.SaveBoard(str(stage_pcb), bw)
+            htc._atomic_write_bytes_no_follow(stage_pcb.with_suffix(".kicad_pro"), pro_bytes)
+            htc._atomic_write_bytes_no_follow(stage_pcb.with_suffix(".kicad_dru"), dru_bytes)
+        hv2.prune_dangling_new_copper(stage_pcb, protected_uuids, pro_bytes, dru_bytes, stage_tx_ctx=stage_ctx)
 
-    # Final controlled KiCad 9 ZONE_FILLER refill
-    b_fin = pcbnew.LoadBoard(str(stage_pcb))
-    pcbnew.SaveBoard(str(stage_pcb), b_fin)
-    stage_pcb.with_suffix(".kicad_pro").write_bytes(pro_bytes)
-    stage_pcb.with_suffix(".kicad_dru").write_bytes(dru_bytes)
-    pre_refill_sha = hp3.sha256_file(stage_pcb)
-    if list(b_fin.Zones()):
-        pcbnew.ZONE_FILLER(b_fin).Fill(b_fin.Zones())
+        # Final controlled KiCad 9 ZONE_FILLER refill
+        b_fin = pcbnew.LoadBoard(str(stage_pcb))
+        htc.verify_active_stage_context(stage_ctx, stage_pcb)
         pcbnew.SaveBoard(str(stage_pcb), b_fin)
-        stage_pcb.with_suffix(".kicad_pro").write_bytes(pro_bytes)
-        stage_pcb.with_suffix(".kicad_dru").write_bytes(dru_bytes)
-    post_refill_sha = hp3.sha256_file(stage_pcb)
-    p3_s = round(time.time() - t_p3, 2)
+        htc._atomic_write_bytes_no_follow(stage_pcb.with_suffix(".kicad_pro"), pro_bytes)
+        htc._atomic_write_bytes_no_follow(stage_pcb.with_suffix(".kicad_dru"), dru_bytes)
+        pre_refill_sha = hp3.sha256_file(stage_pcb)
+        if list(b_fin.Zones()):
+            pcbnew.ZONE_FILLER(b_fin).Fill(b_fin.Zones())
+            htc.verify_active_stage_context(stage_ctx, stage_pcb)
+            pcbnew.SaveBoard(str(stage_pcb), b_fin)
+            htc._atomic_write_bytes_no_follow(stage_pcb.with_suffix(".kicad_pro"), pro_bytes)
+            htc._atomic_write_bytes_no_follow(stage_pcb.with_suffix(".kicad_dru"), dru_bytes)
+        post_refill_sha = hp3.sha256_file(stage_pcb)
+        p3_s = round(time.time() - t_p3, 2)
 
     # Export v3 SHA-locked patch & validate via 8-gate atomic `apply_patch_v3`!
     cand_patch = workdir / f"{board_key}_v3_candidate_patch.json"

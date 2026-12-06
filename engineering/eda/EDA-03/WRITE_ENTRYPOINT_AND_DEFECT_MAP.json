@@ -1,10 +1,10 @@
 {
   "schema": "halo_eda_m01_write_entrypoint_and_defect_map_v1",
-  "task_id": "IC01-R1-D-06",
-  "engine_version": "3.2.1",
-  "starting_commit": "31a86f31a53f2a55c82ee5f02b943a0acd9f0c0a",
-  "qa_evidence_commit": "9a023b40296d11aea2bec5cca1f818e052622cfb",
-  "central_baseline_commit": "766991b12b18b8e2159a32af91771153b0055c11",
+  "task_id": "IC01-R1-E-06",
+  "engine_version": "3.2.2",
+  "starting_commit": "559e12ecc35332fe2aa43de611537e917a9f1519",
+  "qa_evidence_commit": "47e51214bded746686ca99fea149daf475e7f7f5",
+  "central_baseline_commit": "5ba2975f2ce7a23ca57baec05c5874e94a4ec3fd",
   "three_security_boundaries": {
     "boundary_1_executor_internal_acl": {
       "owner": "06_EDA (HALO EDA Executor v3.2.1 runtime)",
@@ -42,7 +42,9 @@
       "engineering/eda/EDA-03/tests/test_crypto_fixtures.py",
       "engineering/eda/EDA-03/tests/test_patch_engine_v3_admission.py",
       "engineering/eda/EDA-03/tests/test_v320_security_and_entrypoints.py",
-      "engineering/eda/EDA-03/tests/test_v321_path_api_and_boundary.py"
+      "engineering/eda/EDA-03/tests/test_v321_path_api_and_boundary.py",
+      "engineering/eda/EDA-03/tests/test_v322_api_and_fs_security.py",
+      "engineering/eda/EDA-03/tests/test_v322_windows_ntfs_security.py"
     ],
     "unprotected_write_entrypoints_remaining": 0,
     "entrypoints": [
@@ -55,7 +57,7 @@
           "recover_incomplete_transactions",
           "safe_write_auxiliary_file/_atomic_write_bytes_no_follow"
         ],
-        "control_mechanism": "Centralized v3.2.1 verify-only Ed25519 trust core; strict allowlist validate_isolated_sandbox_path; multi-signal is_formal_protected_path (incl. engineering/master_r5_r6_r3, engineering/{qa,fw,me,scm,sw}, sibling .git worktrees); validate_auxiliary_output_path; validate_replay_ledger_path; dir_fd+O_NOFOLLOW+inode-pinned atomic replace; recovery scope & backup-SHA verification; unforgeable/revocable open_verified_stage_context().",
+        "control_mechanism": "Centralized v3.2.2 verify-only Ed25519 trust core; strict allowlist validate_isolated_sandbox_path; cross-filesystem semantic is_path_on_case_insensitive_fs() (Windows NTFS, WSL2 DrvFs 9p, POSIX ext4) for is_formal_protected_path and worktree containment; case-insensitive PROTECTED_AUX_BASENAMES on all OSes; validate_auxiliary_output_path & validate_replay_ledger_path; dir_fd+O_NOFOLLOW+inode-pinned atomic replace; recovery scope & backup-SHA check; unforgeable/revocable open_verified_stage_context().",
         "compatibility_impact": "None for valid isolated/signed workflows; blocks direct StageTransactionContext() ctor and blocks formal/sibling-worktree/symlink/hardlink/non-ledger overwrites.",
         "unprotected_writes_remaining": 0
       },
@@ -93,7 +95,7 @@
           "--workdir staging & report JSON",
           "--replay-ledger"
         ],
-        "control_mechanism": "Validates workdir via validate_auxiliary_output_path BEFORE creating dir or staging; verifies Ed25519 trust root & auth; opens revocable open_verified_stage_context(); commits output ONLY via apply_patch_v3; writes report ONLY via safe_write_auxiliary_file when not BLOCKED.",
+        "control_mechanism": "Validates workdir via validate_auxiliary_output_path BEFORE creating dir or staging; verifies Ed25519 trust root & auth; keeps revocable open_verified_stage_context() active across all staging passes and passes stage_tx_ctx into hv2.prune_violating_new_copper() and hv2.prune_dangling_new_copper(); commits output ONLY via apply_patch_v3; writes report ONLY via safe_write_auxiliary_file.",
         "compatibility_impact": "Refuses protected/formal --workdir with rc=1 and 0 files created.",
         "unprotected_writes_remaining": 0
       },
@@ -202,12 +204,16 @@
       },
       {
         "file": "engineering/eda/EDA-02/scripts/halo_v2_hybrid_router.py",
-        "category": "legacy_direct_write_router_DISABLED",
+        "category": "legacy_direct_write_router_DISABLED_and_stage_guarded_helpers",
         "write_surfaces": [
-          "CLI main() hard-disabled"
+          "CLI main() hard-disabled (rc=1)",
+          "run_halo_v2_hybrid() hard-disabled (PermissionError)",
+          "add_board_aware_inner_planes_and_stitch() permanently disabled (PermissionError: LEGACY_DIRECT_PCB_WRITE_DISABLED)",
+          "prune_violating_new_copper(..., stage_tx_ctx) locked to active verified StageTransactionContext",
+          "prune_dangling_new_copper(..., stage_tx_ctx) locked to active verified StageTransactionContext"
         ],
-        "control_mechanism": "CLI unconditionally exits rc=1 LEGACY_MUTATION_ENTRYPOINT_DISABLED; retained only as helper library for isolated staging functions.",
-        "compatibility_impact": "CLI disabled (replaced by halo_v3_sipi_router.py / halo_eda_exec.py route-region).",
+        "control_mechanism": "V321-API-01 (v3.2.2): add_board_aware_inner_planes_and_stitch() has 0 active callers and is permanently disabled; prune_violating_new_copper() and prune_dangling_new_copper() require active verified StageTransactionContext via _require_verified_stage_ctx() at entry AND immediately before pcbnew.SaveBoard(), writing sidecars via halo_trust_core._atomic_write_bytes_no_follow(). All unauthenticated/forged/revoked/out-of-stage calls raise PermissionError.",
+        "compatibility_impact": "Zero impact on governed halo_v3_sipi_router.py (passes active stage_tx_ctx); closes QA-D-04 direct-write bypass completely.",
         "unprotected_writes_remaining": 0
       },
       {
@@ -264,8 +270,8 @@
         "write_surfaces": [
           "EDA-03/evidence logs + EDA-03/SHA256SUMS.txt"
         ],
-        "control_mechanism": "Runs all 48 isolated tests (22+19+7) in tempdirs, asserts 0 git changes outside engineering/eda/, regenerates SHA256SUMS.txt.",
-        "compatibility_impact": "Extended to run all 48 tests (v3.2.1).",
+        "control_mechanism": "Runs all 52 WSL2 isolated tests (22+19+7+4) in tempdirs, validates Native Windows NTFS evidence (2/2 -> 54/54 combined), asserts 0 git changes outside engineering/eda/, and regenerates SHA256SUMS.txt.",
+        "compatibility_impact": "Extended to run all 52 WSL2 tests + verify 2 Native Windows NTFS tests (v3.2.2).",
         "unprotected_writes_remaining": 0
       }
     ]
@@ -401,6 +407,93 @@
         "SEC-D05"
       ],
       "code_status": "PRESERVED_AND_VERIFIED"
+    },
+    {
+      "defect_id": "V321-API-01",
+      "qa_probe": "QA-D-04",
+      "severity": "HIGH",
+      "affected_entrypoints": [
+        "engineering/eda/EDA-02/scripts/halo_v2_hybrid_router.py (add_board_aware_inner_planes_and_stitch, prune_violating_new_copper, prune_dangling_new_copper)",
+        "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py (caller passing active stage_tx_ctx)"
+      ],
+      "root_cause": "v3.2.1 disabled halo_v2_hybrid_router.py CLI/run_halo_v2_hybrid() but left 3 public Python helper functions calling pcbnew.SaveBoard() and sidecar write_bytes() without StageTransactionContext or target path guards; QA-D-04 proved add_board_aware_inner_planes_and_stitch() mutated an isolated formal engineering/master_r5_r6_r3 PCB with zero authorization.",
+      "v322_targeted_fix": "Permanently disabled add_board_aware_inner_planes_and_stitch() (0 active callers; PermissionError LEGACY_DIRECT_PCB_WRITE_DISABLED); locked prune_violating_new_copper() and prune_dangling_new_copper() to existing halo_trust_core.verify_active_stage_context() at entry and before SaveBoard + _atomic_write_bytes_no_follow() for sidecars; extended open_verified_stage_context() in halo_v3_sipi_router.py to pass stage_tx_ctx to all legitimate staging prune calls.",
+      "verification_tests": [
+        "SEC-E01_V321_API_01_LEGACY_HELPERS_UNAUTH_AND_QA_D04_BLOCKED",
+        "SEC-E02_V321_API_01_LEGIT_VERIFIED_STAGE_PRUNE_AND_REVOCATION"
+      ],
+      "code_status": "CLOSED_IN_CODE"
+    },
+    {
+      "defect_id": "V321-FS-01",
+      "qa_probe": "QA-D-03",
+      "severity": "MEDIUM",
+      "affected_entrypoints": [
+        "engineering/eda/EDA-03/tools/halo_trust_core.py (validate_auxiliary_output_path, is_path_on_case_insensitive_fs, _same_fs_path, _is_relative_to_fs, is_formal_protected_path, validate_isolated_sandbox_path, AtomicMultiFileTransaction, recover_incomplete_transactions, verify_active_stage_context)"
+      ],
+      "root_cause": "v3.2.1 matched PROTECTED_AUX_BASENAMES case-sensitively (allowing lowercase baseline_lock.json / mixed-case Master_Trust_Root.json) and compared formal path segments and worktree containment case-sensitively even on case-insensitive Windows NTFS and WSL2 DrvFs 9p.",
+      "v322_targeted_fix": "Enforced case-insensitive _PROTECTED_AUX_BASENAMES_UPPER on all filesystems; added real FS-semantic is_path_on_case_insensitive_fs() (os.name=='nt' on Windows; direct same-st_dev samefile case-flip probe + /proc/mounts fstype/options check for 9p+drvfs/ntfs/vfat/cifs/exfat on Linux/WSL2) to drive case-folded formal path classification and worktree containment on NTFS & DrvFs while preserving legitimate POSIX ext4 case-sensitive paths.",
+      "verification_tests": [
+        "SEC-E03_V321_FS_01_POSIX_EXT4_PROTECTED_BASENAMES_AND_LEGIT_CASE_SENSITIVE",
+        "SEC-E04_V321_FS_01_WSL2_DRVFS_9P_MIXED_CASE_AND_WORKTREE",
+        "SEC-E05A_WINDOWS_NTFS_MIXED_CASE_FORMAL_PATHS_AND_WORKTREE",
+        "SEC-E05B_WINDOWS_NTFS_PROTECTED_BASENAMES_LEGIT_WRITE_AND_PROD_FAIL_CLOSED"
+      ],
+      "code_status": "CLOSED_IN_CODE"
+    },
+    {
+      "defect_id": "V321-DEPLOY-01",
+      "qa_probe": "V320-DEPLOY-01 / M03",
+      "severity": "BLOCKER",
+      "affected_entrypoints": [
+        "engineering/eda/EDA-03/tools/halo_trust_core.py (load_pinned_trust_root)",
+        "engineering/eda/EDA-03/PRODUCTION_DEPLOYMENT_HANDOFF.md",
+        "engineering/eda/EDA-03/evidence/HOST_READONLY_DIAGNOSIS.json"
+      ],
+      "root_cause": "Production Ed25519 trust root /etc/zyd-halo/trust_root/master_trust_root.json, dedicated non-sudo executor UID, read-only formal repository mount, and /var/lib/zyd-halo/ replay ledger are not deployed on the execution host.",
+      "v322_targeted_fix": "Delivered executable minimal handoff (PRODUCTION_DEPLOYMENT_HANDOFF.md) + read-only host diagnosis (HOST_READONLY_DIAGNOSIS.json) reusing existing TRUST_ROOT_DEPLOYMENT_GUIDE.md. Kept production fail-closed rc=3 and preserved DEPLOYMENT_STATUS=BLOCKED & QA_ADMISSION_STATUS=BLOCKED.",
+      "verification_tests": [
+        "SEC-A01_PRODUCTION_MODE_FAIL_CLOSED_UNDEPLOYED_TRUST_ROOT",
+        "SEC-D07_V320_DEPLOY_01_PROD_FAIL_CLOSED_AND_FS_BOUNDARY_GUARD",
+        "SEC-E05B_WINDOWS_NTFS_PROTECTED_BASENAMES_LEGIT_WRITE_AND_PROD_FAIL_CLOSED"
+      ],
+      "code_status": "HANDOFF_READY_DEPLOYMENT_BLOCKED"
     }
-  ]
+  ],
+  "four_layer_privilege_boundaries": {
+    "layer_1_python_application_guard": {
+      "owner": "06_EDA (HALO EDA Executor v3.2.2 runtime)",
+      "controls": [
+        "Verify-only Ed25519 domain-separated signature enforcement (zero private-key/signing code in runtime)",
+        "Cross-filesystem semantic path & worktree boundary enforcement (`is_path_on_case_insensitive_fs`, `_same_fs_path`, `_is_relative_to_fs` on real Windows NTFS, WSL2 DrvFs 9p, and POSIX ext4)",
+        "Case-insensitive protected auxiliary basename protection across all OSes (`_PROTECTED_AUX_BASENAMES_UPPER`)",
+        "Unforgeable/revocable `StageTransactionContext` enforced across `router_6l_hdi.py`, `halo_v3_sipi_router.py`, and `halo_v2_hybrid_router.py` (`prune_violating_new_copper` / `prune_dangling_new_copper`), with `add_board_aware_inner_planes_and_stitch()` permanently disabled",
+        "Scoped multi-file WAL `AtomicMultiFileTransaction` + `dir_fd`/`O_NOFOLLOW`/inode-pinned atomic replace + backup-SHA crash recovery"
+      ],
+      "explicit_limitation": "User-space Python guards cannot block a same-UID OS actor calling raw file I/O or pcbnew.SaveBoard() directly."
+    },
+    "layer_2_os_uid_isolation": {
+      "owner": "Independent INFRA / Host System Administrator",
+      "controls": [
+        "Dedicated non-sudo unprivileged OS UID (`halo_exec`) separate from `00_MASTER` and `root`"
+      ],
+      "current_status": "UNDEPLOYED_ON_CURRENT_HOST (current interactive user `zyd` uid=1000 is in `sudo` group)"
+    },
+    "layer_3_formal_engineering_ro_mount": {
+      "owner": "Independent INFRA / Host System Administrator",
+      "controls": [
+        "Kernel-enforced read-only mount of formal `engineering/master_r5_r6_r3/`, `contracts/`, and pinned executor tree on native POSIX filesystem"
+      ],
+      "current_status": "UNDEPLOYED_ON_CURRENT_HOST (repo currently mounted rw on `/mnt/d` DrvFs `9p` mode `0o777`)"
+    },
+    "layer_4_production_trust_root_deployment": {
+      "owner": "00_MASTER (offline signing) + Independent INFRA (root deployment) + 01_QA (out-of-band fingerprint check & admission)",
+      "controls": [
+        "Offline/HSM Ed25519 master keypair strictly outside 06_EDA host/repo/ZIP",
+        "Root-owned `0444` non-symlink non-hardlink native POSIX `/etc/zyd-halo/trust_root/master_trust_root.json`",
+        "Dedicated native POSIX `/var/lib/zyd-halo/` replay ledger directory owned by executor UID `0700`"
+      ],
+      "current_status": "BLOCKED (production trust root absent; default production mode fails closed rc=3 `PRODUCTION_TRUST_ROOT_UNDEPLOYED`)"
+    }
+  }
 }

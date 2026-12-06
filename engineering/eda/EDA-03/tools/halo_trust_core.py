@@ -59,7 +59,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-ENGINE_VERSION = "3.2.1"
+ENGINE_VERSION = "3.2.2"
 
 # Hardcoded, non-overridable OS-protected production trust root (owned by root, mode 0444/0644, non-writable by executor)
 PRODUCTION_TRUST_ROOT_DIR = Path("/etc/zyd-halo/trust_root")
@@ -150,11 +150,15 @@ PROTECTED_AUX_BASENAMES = {
     "QA_ADMISSION.json",
     "IC01_R1C_QA_ADMISSION.json",
     "IC01_R1C_EDA_V320_ADMISSION.json",
+    "IC01_R1D_QA_ADMISSION.json",
+    "IC01_R1D_M03_EDA_V321_SECURITY_AUDIT.json",
     "fp-lib-table",
     "sym-lib-table",
     "master_trust_root.json",
 }
-UNSUPPORTED_TRUST_ROOT_FS_TYPES = {"9p", "drvfs", "vfat", "msdos", "ntfs", "fuseblk", "cifs", "smb3"}
+_PROTECTED_AUX_BASENAMES_UPPER = {n.upper() for n in PROTECTED_AUX_BASENAMES}
+UNSUPPORTED_TRUST_ROOT_FS_TYPES = {"9p", "drvfs", "vfat", "msdos", "ntfs", "ntfs3", "fuseblk", "cifs", "smb3", "smbfs", "exfat"}
+_CASE_INSENSITIVE_FS_TYPES = {"drvfs", "vfat", "msdos", "ntfs", "ntfs3", "fuseblk", "cifs", "smb3", "smbfs", "exfat"}
 
 # Module-private unforgeable capability state (Boundary 1 in-process defense-in-depth; V320-API-03)
 _STAGE_CTX_CAPABILITY_SENTINEL = object()
@@ -311,8 +315,151 @@ def find_enclosing_worktree_root(target_path: Path) -> Optional[Path]:
     return None
 
 
-def _parts_match_formal_segment(parts: Tuple[str, ...], abs_path: Path) -> bool:
-    norm = tuple(p.lower() if os.name == "nt" else p for p in parts)
+def _detect_linux_mount_info(path: Path) -> Tuple[Optional[str], str]:
+    """Reads `/proc/mounts` on Linux to return `(fstype, mount_options)` for the mount backing `path`."""
+    mounts = Path("/proc/mounts")
+    if os.name != "posix" or not mounts.exists():
+        return None, ""
+    rp = os.path.realpath(str(path))
+    best_mp = ""
+    best_fs: Optional[str] = None
+    best_opts = ""
+    try:
+        for ln in mounts.read_text(encoding="utf-8", errors="replace").splitlines():
+            parts = ln.split()
+            if len(parts) < 4:
+                continue
+            mp, fstype, opts = parts[1], parts[2].lower(), parts[3].lower()
+            if (rp == mp or rp.startswith(mp.rstrip("/") + "/") or mp == "/") and len(mp) >= len(best_mp):
+                best_mp = mp
+                best_fs = fstype
+                best_opts = opts
+    except OSError:
+        return None, ""
+    return best_fs, best_opts
+
+
+def _deepest_existing_path(target_path: Path) -> Optional[Path]:
+    """Walks upwards from `target_path` to find the deepest existing path on disk."""
+    for raw in (os.path.realpath(str(target_path)), os.path.abspath(str(target_path))):
+        cur = Path(raw)
+        seen: Set[str] = set()
+        while str(cur) not in seen:
+            seen.add(str(cur))
+            try:
+                if cur.exists() or cur.is_symlink():
+                    return cur
+            except OSError:
+                pass
+            if cur.parent == cur:
+                break
+            cur = cur.parent
+    return None
+
+
+def is_path_on_case_insensitive_fs(target_path: Path) -> bool:
+    """
+    Determines whether `target_path` resides on a case-insensitive filesystem using REAL OS/kernel
+    semantics (NEVER guessing blindly from path strings alone; closes `V321-FS-01`):
+      1. On native Windows (`os.name == 'nt'`): NTFS/FAT/ReFS default case-insensitive -> True.
+      2. On POSIX/Linux/WSL2:
+         a. Direct VFS `os.path.samefile()` case-flip probe on the deepest existing path within the
+            same mount device (`st_dev`) when it contains ASCII letters.
+         b. Real kernel `/proc/mounts` filesystem type + mount options check (`drvfs`/`vfat`/`ntfs`/
+            `cifs`/`exfat`, or `9p` with `aname=drvfs` / `case=off`).
+      3. Native POSIX `ext4`/`xfs`/`tmpfs` -> False (preserves legitimate POSIX case-sensitive paths).
+    """
+    if os.name == "nt":
+        return True
+    probe = _deepest_existing_path(target_path)
+    if probe is None:
+        return False
+    # Probe A: Direct kernel VFS case-flip samefile check (staying within same st_dev)
+    cur = probe
+    for _ in range(8):
+        if cur.parent == cur:
+            break
+        name = cur.name
+        if any(("a" <= ch <= "z") or ("A" <= ch <= "Z") for ch in name):
+            try:
+                st_cur = os.lstat(str(cur))
+                st_par = os.lstat(str(cur.parent))
+                if st_cur.st_dev == st_par.st_dev:
+                    flipped = cur.parent / name.swapcase()
+                    if flipped.exists() and os.path.samefile(str(cur), str(flipped)):
+                        return True
+                    # Same-dev ASCII-named entry did NOT fold -> check mount metadata before concluding
+                    break
+            except OSError:
+                pass
+        cur = cur.parent
+    # Probe B: Real kernel `/proc/mounts` fstype & mount options
+    fstype, opts = _detect_linux_mount_info(probe)
+    if fstype in _CASE_INSENSITIVE_FS_TYPES:
+        return True
+    if fstype == "9p" and ("drvfs" in opts or "case=off" in opts):
+        return True
+    return False
+
+
+def _same_fs_path(a: Path, b: Path, *, case_insensitive: Optional[bool] = None) -> bool:
+    """Compares two paths using real OS `samefile` when both exist, else FS-semantic case comparison."""
+    try:
+        if a.exists() and b.exists():
+            return os.path.samefile(str(a), str(b))
+    except OSError:
+        pass
+    ra = os.path.realpath(str(a))
+    rb = os.path.realpath(str(b))
+    ci = case_insensitive if case_insensitive is not None else (
+        is_path_on_case_insensitive_fs(a) or is_path_on_case_insensitive_fs(b)
+    )
+    return ra.lower() == rb.lower() if ci else ra == rb
+
+
+def _is_relative_to_fs(
+    child: Path,
+    parent: Path,
+    *,
+    case_insensitive: Optional[bool] = None,
+) -> Tuple[bool, Tuple[str, ...]]:
+    """
+    Checks whether `child` is contained within `parent` honoring REAL filesystem semantics:
+    - Exact `Path.relative_to()` check first.
+    - When on a case-insensitive FS (Windows NTFS or WSL2 DrvFs), performs case-folded part
+      comparison AND verifies `os.path.samefile()` on the matching ancestor if both exist on disk.
+    - On case-sensitive POSIX ext4, NEVER falsely collapses distinct-case directory names.
+    """
+    try:
+        rel = child.relative_to(parent)
+        return True, rel.parts
+    except ValueError:
+        pass
+
+    ci = case_insensitive if case_insensitive is not None else (
+        is_path_on_case_insensitive_fs(child) or is_path_on_case_insensitive_fs(parent)
+    )
+    if not ci:
+        return False, ()
+
+    c_parts = child.parts
+    p_parts = parent.parts
+    if len(c_parts) < len(p_parts):
+        return False, ()
+    if tuple(x.lower() for x in c_parts[: len(p_parts)]) != tuple(x.lower() for x in p_parts):
+        return False, ()
+
+    matched_anc = Path(*c_parts[: len(p_parts)])
+    try:
+        if matched_anc.exists() and parent.exists() and not os.path.samefile(str(matched_anc), str(parent)):
+            return False, ()
+    except OSError:
+        pass
+    return True, c_parts[len(p_parts):]
+
+
+def _parts_match_formal_segment(parts: Tuple[str, ...], abs_path: Path, *, case_insensitive: bool = False) -> bool:
+    norm = tuple(p.lower() if case_insensitive else p for p in parts)
     for i, seg in enumerate(norm):
         if seg == "engineering" and i + 1 < len(norm):
             nxt = norm[i + 1]
@@ -328,7 +475,7 @@ def _parts_match_formal_segment(parts: Tuple[str, ...], abs_path: Path) -> bool:
                 (contracts_dir / "BASELINE_LOCK.json").exists()
                 or (contracts_dir.parent / "engineering").is_dir()
                 or (contracts_dir.parent / ".git").exists()
-                or abs_path.name == "BASELINE_LOCK.json"
+                or abs_path.name.upper() == "BASELINE_LOCK.JSON"
                 or i == 0
             ):
                 return True
@@ -346,9 +493,10 @@ def _parts_match_formal_segment(parts: Tuple[str, ...], abs_path: Path) -> bool:
 
 def is_formal_protected_path(target_path: Path) -> bool:
     """
-    Returns True if `target_path` (either directly, via relative `..`, via symlinks, or inside ANY
-    sibling Git worktree / repository mirror) targets a formal protected hardware, governance,
-    cross-window, or locked-baseline directory (`V320-PATH-01`).
+    Returns True if `target_path` (either directly, via relative `..`, via symlinks, via mixed-case
+    aliases on Windows NTFS / WSL2 DrvFs, or inside ANY sibling Git worktree / repository mirror)
+    targets a formal protected hardware, governance, cross-window, or locked-baseline directory
+    (`V320-PATH-01` + `V321-FS-01`).
     """
     try:
         lex_abs = Path(os.path.abspath(str(target_path)))
@@ -356,7 +504,9 @@ def is_formal_protected_path(target_path: Path) -> bool:
     except OSError:
         return True
 
-    # 1. Check relative to REPO_ROOT_GUESS (both lexical and realpath)
+    ci = is_path_on_case_insensitive_fs(lex_abs) or is_path_on_case_insensitive_fs(real_abs)
+
+    # 1. Check relative to REPO_ROOT_GUESS and any enclosing worktree (honoring real FS case semantics)
     repo_roots: List[Path] = []
     if _is_repo_root_dir(REPO_ROOT_GUESS):
         repo_roots.append(REPO_ROOT_GUESS.resolve())
@@ -364,31 +514,27 @@ def is_formal_protected_path(target_path: Path) -> bool:
         wt = find_enclosing_worktree_root(cand)
         if wt is not None:
             wt_r = wt.resolve()
-            if wt_r not in repo_roots:
+            if not any(_same_fs_path(wt_r, existing, case_insensitive=ci) for existing in repo_roots):
                 repo_roots.append(wt_r)
 
     for root in repo_roots:
+        root_ci = ci or is_path_on_case_insensitive_fs(root)
         for cand in (lex_abs, real_abs):
             for sub in FORMAL_PROTECTED_SUBDIRS:
                 base = (root / sub).resolve()
-                try:
-                    cand.relative_to(base)
+                ok_rel, _ = _is_relative_to_fs(cand, base, case_insensitive=root_ci)
+                if ok_rel:
                     return True
-                except ValueError:
-                    pass
             # Also catch ANY non-EDA engineering/<window> inside any detected repo/worktree
             eng_dir = (root / "engineering").resolve()
-            try:
-                rel_eng = cand.relative_to(eng_dir)
-                if rel_eng.parts and rel_eng.parts[0].lower() != "eda":
-                    return True
-            except ValueError:
-                pass
+            ok_eng, rel_eng_parts = _is_relative_to_fs(cand, eng_dir, case_insensitive=root_ci)
+            if ok_eng and rel_eng_parts and rel_eng_parts[0].lower() != "eda":
+                return True
 
-    # 2. Check normalized relative/absolute path segments directly (even when invoked from arbitrary CWD)
+    # 2. Check normalized relative/absolute path segments directly (honoring real FS case semantics!)
     norm_raw = Path(os.path.normpath(str(target_path)))
     for p_check in (norm_raw, lex_abs, real_abs):
-        if _parts_match_formal_segment(p_check.parts, p_check):
+        if _parts_match_formal_segment(p_check.parts, p_check, case_insensitive=ci):
             return True
 
     return False
@@ -399,7 +545,7 @@ def validate_isolated_sandbox_path(target_path: Path) -> Tuple[bool, Optional[st
     STRICT ALLOWLIST policy for `--isolated-test-mode`, `StageTransactionContext`, and `eda02_harness`:
     Permits operations ONLY on paths strictly inside the OS ephemeral tempdir (`tempfile.gettempdir()`),
     with ZERO symlink components beneath tempdir, ZERO hardlinks (`st_nlink > 1`), ZERO enclosing
-    Git worktrees or repository roots, and NOT matching `is_formal_protected_path()` (`V320-PATH-01`).
+    Git worktrees or repository roots, and NOT matching `is_formal_protected_path()` (`V320-PATH-01` + `V321-FS-01`).
     """
     tmp_root = Path(tempfile.gettempdir()).resolve()
     try:
@@ -407,6 +553,8 @@ def validate_isolated_sandbox_path(target_path: Path) -> Tuple[bool, Optional[st
         real_abs = Path(os.path.realpath(str(target_path)))
     except OSError as exc:
         return False, "INVALID_TARGET_PATH", {"path": str(target_path), "error": str(exc)}
+
+    ci = is_path_on_case_insensitive_fs(lex_abs) or is_path_on_case_insensitive_fs(real_abs)
 
     # 1. Explicit formal protected path check first (preserves canonical error code for formal targets)
     if is_formal_protected_path(target_path):
@@ -441,14 +589,9 @@ def validate_isolated_sandbox_path(target_path: Path) -> Tuple[bool, Optional[st
             "detail": "Isolated test mode cannot target any path inside a Git repository or worktree.",
         }
 
-    # 5. Strict tempdir ALLOWLIST check
-    try:
-        rel_tmp = real_abs.relative_to(tmp_root)
-        if not rel_tmp.parts:
-            return False, "ISOLATED_TEST_MODE_OUTSIDE_TEMP_SANDBOX", {
-                "target": str(target_path), "tempdir": str(tmp_root)
-            }
-    except ValueError:
+    # 5. Strict tempdir ALLOWLIST check (FS case-aware on Windows NTFS / DrvFs)
+    ok_tmp, rel_tmp_parts = _is_relative_to_fs(real_abs, tmp_root, case_insensitive=ci)
+    if not ok_tmp or not rel_tmp_parts:
         return False, "ISOLATED_TEST_MODE_OUTSIDE_TEMP_SANDBOX", {
             "target": str(target_path),
             "resolved": str(real_abs),
@@ -502,8 +645,9 @@ def validate_auxiliary_output_path(
     except OSError as exc:
         return False, "INVALID_AUX_OUTPUT_PATH", {"path": str(dest_path), "purpose": purpose, "error": str(exc)}
 
+    ci_aux = is_path_on_case_insensitive_fs(lex_abs) or is_path_on_case_insensitive_fs(real_abs)
     tmp_root = Path(tempfile.gettempdir()).resolve()
-    stop_at = tmp_root if str(lex_abs).startswith(str(tmp_root)) else None
+    stop_at = tmp_root if _is_relative_to_fs(lex_abs, tmp_root, case_insensitive=ci_aux)[0] else None
     sym = has_symlink_component(lex_abs, stop_at=stop_at)
     if sym is not None:
         return False, "SYMLINK_WRITE_TARGET_PROHIBITED", {
@@ -523,25 +667,26 @@ def validate_auxiliary_output_path(
             "path": str(dest_path), "purpose": purpose
         }
 
+    ci = is_path_on_case_insensitive_fs(lex_abs) or is_path_on_case_insensitive_fs(real_abs)
     wt = find_enclosing_worktree_root(lex_abs) or find_enclosing_worktree_root(real_abs)
     if wt is not None:
         wt_r = wt.resolve()
         own_root = REPO_ROOT_GUESS.resolve() if _is_repo_root_dir(REPO_ROOT_GUESS) else None
-        if own_root is None or wt_r != own_root:
+        if own_root is None or not _same_fs_path(wt_r, own_root, case_insensitive=ci):
             return False, "AUX_OUTPUT_SIBLING_WORKTREE_FORBIDDEN", {
                 "path": str(dest_path), "enclosing_worktree": str(wt_r), "purpose": purpose
             }
         # Even inside own worktree, auxiliary outputs may ONLY target engineering/eda/ (never repo root or other dirs)
         eda_root = (own_root / "engineering" / "eda").resolve()
-        try:
-            real_abs.relative_to(eda_root)
-        except ValueError:
+        ok_eda, _ = _is_relative_to_fs(real_abs, eda_root, case_insensitive=ci)
+        if not ok_eda:
             return False, "AUX_OUTPUT_OUTSIDE_EDA_WORKTREE_FORBIDDEN", {
                 "path": str(dest_path), "allowed_worktree_subtree": str(eda_root), "purpose": purpose
             }
 
     if not is_directory:
-        if lex_abs.name in PROTECTED_AUX_BASENAMES or real_abs.name in PROTECTED_AUX_BASENAMES:
+        # V321-FS-01: Protected governance/KiCad basenames are matched case-insensitively on ALL filesystems
+        if lex_abs.name.upper() in _PROTECTED_AUX_BASENAMES_UPPER or real_abs.name.upper() in _PROTECTED_AUX_BASENAMES_UPPER:
             return False, "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN", {
                 "path": str(dest_path), "filename": lex_abs.name, "purpose": purpose
             }
@@ -551,7 +696,13 @@ def validate_auxiliary_output_path(
             }
 
     in_paths, in_inos = _expand_protected_inputs(input_paths)
-    if str(lex_abs) in in_paths or str(real_abs) in in_paths:
+    if ci:
+        in_paths_ci = {p.lower() for p in in_paths}
+        if str(lex_abs).lower() in in_paths_ci or str(real_abs).lower() in in_paths_ci:
+            return False, "AUX_OUTPUT_OVERWRITES_INPUT_BASELINE_FORBIDDEN", {
+                "path": str(dest_path), "purpose": purpose
+            }
+    elif str(lex_abs) in in_paths or str(real_abs) in in_paths:
         return False, "AUX_OUTPUT_OVERWRITES_INPUT_BASELINE_FORBIDDEN", {
             "path": str(dest_path), "purpose": purpose
         }
@@ -729,24 +880,7 @@ def validate_governed_write_target(
 
 def _detect_linux_mount_fstype(path: Path) -> Optional[str]:
     """Reads `/proc/mounts` on Linux to detect filesystem type for `path` (e.g. ext4 vs 9p/drvfs)."""
-    mounts = Path("/proc/mounts")
-    if os.name != "posix" or not mounts.exists():
-        return None
-    rp = os.path.realpath(str(path))
-    best_mp = ""
-    best_fs: Optional[str] = None
-    try:
-        for ln in mounts.read_text(encoding="utf-8", errors="replace").splitlines():
-            parts = ln.split()
-            if len(parts) < 3:
-                continue
-            mp, fstype = parts[1], parts[2].lower()
-            if (rp == mp or rp.startswith(mp.rstrip("/") + "/") or mp == "/") and len(mp) >= len(best_mp):
-                best_mp = mp
-                best_fs = fstype
-    except OSError:
-        return None
-    return best_fs
+    return _detect_linux_mount_info(path)[0]
 
 
 @dataclass(frozen=True)
@@ -1422,14 +1556,13 @@ class AtomicMultiFileTransaction:
         if is_hardlinked_file(dest_abs):
             raise PermissionError(f"HARDLINK_WRITE_TARGET_PROHIBITED: {dest_abs}")
 
-        # 2. Scope check: destination MUST reside strictly inside allowed_root
+        # 2. Scope check: destination MUST reside strictly inside allowed_root (FS case-aware)
         dest_r = Path(os.path.realpath(str(dest_abs)))
-        try:
-            dest_r.relative_to(self.allowed_root)
-        except ValueError as exc:
+        ok_scope, _ = _is_relative_to_fs(dest_r, self.allowed_root)
+        if not ok_scope:
             raise PermissionError(
                 f"TX_DEST_OUTSIDE_AUTHORIZED_SCOPE: {dest_r} is outside allowed_root {self.allowed_root}"
-            ) from exc
+            )
 
         # 3. Isolated sandbox allowlist check if isolated_test_mode
         if self.isolated_test_mode:
@@ -1663,9 +1796,8 @@ def recover_incomplete_transactions(
                 if is_hardlinked_file(cand):
                     scope_violation = f"RECOVERY_HARDLINK_FORBIDDEN:{label}"
                     break
-                try:
-                    Path(os.path.realpath(str(cand))).relative_to(scope_root)
-                except ValueError:
+                ok_rec_scope, _ = _is_relative_to_fs(Path(os.path.realpath(str(cand))), scope_root)
+                if not ok_rec_scope:
                     scope_violation = f"RECOVERY_SCOPE_ESCAPE_REJECTED:{label}"
                     break
                 if isolated_test_mode:
@@ -1834,12 +1966,11 @@ def verify_active_stage_context(stage_tx_ctx: Any, *paths_to_check: Optional[Pat
         if not ok_sb:
             raise PermissionError(f"{err_sb}: {json.dumps(det_sb, ensure_ascii=False)}")
         res = Path(os.path.realpath(str(p_abs)))
-        try:
-            res.relative_to(stage_tx_ctx._stage_dir)
-        except ValueError as exc:
+        ok_stg_rel, _ = _is_relative_to_fs(res, stage_tx_ctx._stage_dir)
+        if not ok_stg_rel:
             raise PermissionError(
                 f"DIRECT_UNAUTHENTICATED_PCB_WRITE_PROHIBITED: {res} is outside verified isolated stage {stage_tx_ctx._stage_dir}"
-            ) from exc
+            )
 
 
 def build_post_execution_audit_record(

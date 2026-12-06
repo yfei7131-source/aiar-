@@ -40,7 +40,7 @@ def main() -> int:
     print(json.dumps({
         "status": "FAIL",
         "exit_code": 1,
-        "engine_version": "3.2.1",
+        "engine_version": "3.2.2",
         "failure_code": "LEGACY_EXPERIMENT_RUNNER_DISABLED",
         "detail": (
             "Historical Phase A/B experiment runner `run_phase_ab_isolated_experiments.py` is disabled under "

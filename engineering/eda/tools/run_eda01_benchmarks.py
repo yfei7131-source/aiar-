@@ -35,7 +35,7 @@ def main() -> int:
     print(json.dumps({
         "status": "FAIL",
         "exit_code": 1,
-        "engine_version": "3.2.1",
+        "engine_version": "3.2.2",
         "failure_code": "LEGACY_BENCHMARK_MUTATION_DISABLED",
         "detail": (
             "Historical EDA-01 benchmark runner `run_eda01_benchmarks.py` is disabled under HALO v3.2.0 "
