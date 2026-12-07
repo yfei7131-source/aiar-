@@ -1,0 +1,16 @@
+# IC01-R1-J 中央联合工程验收
+日期：2026-12-07。中央REWORK / SCOPED_RESULTS_RETAINED / OWNER_DECISIONS_PENDING。00 REWORK；06 PASS_SCOPED（原中央反例的隔离底层路径，独立Stage1仍未准入）。
+## 版本及交付
+管理基线03db00b9bde513125f5acef6956a087a8a3ac409。16分支14 OPEN PR，0 merged。00交付50de3204cc1cda7d2b44dd3dcf0ca77b46478bc0（父cd3015648d24e9dcad156cdf813907c7d0162c7d）；06交付c51f9415c79f1afb8b3e1d0a0587782ad4c24cff（父2ea4779aef389d5b846d38280ea2cd12793d311e）。实际读取远端commit文件索引，本地Git Blob原字节摘要64/64一致（41+23）；变更写域符合授权，正式PCB未改。2/2 ZIP，75文件，CRC2/2、路径安全、清单71/71、SHA256SUMS73/73。无嵌套历史ZIP。中央ZIP SHA256：00 d3b0b3b9d0c3133538ce9f44bfdede02a1a38f374676ecf3dc285573b472f028；06 749e608d8d79846e437fc1caf2e2b7d2edfd0b3f9a95a6e689e45b777e04969f。外部ZIP摘要未收到，原始ZIP二进制未上传main。
+## 00 MASTER
+T01原反例窗口报告已复现：D1–D7、MCP6566 -10mV下-116.8075/-105.9003mA。T02A单肖特基方案拒绝。T02B隔离候选：U19 Ch2固定1.25V参考、49.9k/51.1k、U39 TPS3808G25DRVR（候选监控2.33V、POR20ms）。窗口报告7个新场景通过；50dB压力Vfall min3.06153V、Vrise max3.09297V，实际3.08V CMRR保证缺失，R1F-HW-CMRR-01 BLOCKED。
+新增中央R1J-HW-STIMULUS-01（P1工程证据缺口）：原T01a D3为REF 50.0ms开始跌落、50.50ms开始恢复的约500us脉冲，T02b D3改为1ms缓降至0且不恢复；原D5 REF先失效约400us后VSYS/3V3棕断，T02b改为同时跌落；其他工况斜率/窗口也变化。新场景通过不等于原D1–D7原激励闭环。必须保持原激励并补故障恢复、先后顺序及完整时间窗。
+新增中央R1J-HW-DOUBLEFAULT-01（安全边界未证实）：双参考同时失效窗口记录HW_SHED_N峰2.63665V、>0.8V时间1.311us，不能声明零危险释放。实际交付模型U39 R_DET=200ohm、C_REL=100nF，RC名义20us但行为阈值/二极管模型所得响应约1.34us；不能代替实际原厂20us典型及最坏保证，且双故障判定脚本允许<25us，并非负责人批准的安全窗口。须按原判据和真实器件边界评估，不能放宽门槛。中央读取波形20894行，复算D1/D2/D3/D4/D7/H03及双故障峰值，双故障>0.8V采样区间29.9994162–30.0007212ms；仅后处理非重新SPICE。
+T03B2 TLV9021IDCKR+20k/205k/187k/3M候选：报告-15mV四电压稳态阻断、H05 -1.6664mA、TB7 -0.463uA；TB6四支路最差峰值RB -59.3127、LB -76.5398、RR/LR -62.1224mA，全部不满足10mA；电荷0.06706–0.07907uC满足0.20uC不能替代峰值。40mA正向最坏VSD 42.791mV，保持待核查。静态4支路总Iq 212.78uA（H00-B Option C 542.52uA，旧419.02uA），模型结果。按DEC17/20不接受建议放宽边界，Option C仍REWORK；不批准实际布局/正式BOM。
+T04交付波形7843行，25–41.5ms实际复算5项最低值3.05479401/3.05479401/3.11730259/2.66268465/0.36182377V，与报告舍入一致。5.73us为模型响应，物理DET/电芯SOA/真实CMRR待EVT；100mW候选PASS、120mW FAIL，M09历史2.330011V FAIL、H00-B 0.327858V FAIL及R1-J H04 0.361824V FAIL分列；T02 OPEN、D08-B未批。
+新增中央R1J-SCM-COST-01：T04报告声称+102.38元仍在3000元以内，与已核实R1-I H00-B+Option C 3108.72元冲突；同口径暂加为3211.10元，含AXI基线3186.42元则3288.80元。不是05正式同版报价，成本硬门禁仍未过；RFQ0/5最后记录。U39新占位、U38分板及APG历史风险待确定方案后验证。FW POR保持兼容待核，02不提前启动。
+## 06 EDA
+v3.2.6增加PENDING_REPLACE_AND_DIR_FSYNC和DURABLY_COMMITTED证明及锁内真实恢复。中央直接导入交付halo_trust_core.py，在临时隔离目录实际执行：checkpoint seq2封存、seq3封存、推进seq4，目录fd fsync EIO、文件fsync成功；首次返回REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED rc3且文件变化；持续故障同序重试rc3，checkpoint读取及带checkpoint账本验证均DURABILITY_UNPROVEN_BLOCKED rc3；恢复真实fsync后封存、读取、幂等均成功，proof由PENDING变DURABLY_COMMITTED。另独立账本目录EIO首次REPLAY_LEDGER_DIR_FSYNC_UNPROVEN_BLOCKED rc3且文件变化，重复记录、读取、故障解除但未恢复读取均拒绝，执行recover_replay_ledger_crash_state后读取及已消费身份识别成功。原R1I-EDA-DIRFSYNC-01在上述隔离底层范围PASS_SCOPED；不替代完整CLI/独立QA/真实断电。
+窗口报告新矩阵WSL11/11、Windows底层1/1；v3.2.4受影响7/7+2/2；v3.2.5原WSL矩阵实际5/6、rc1（报告称版本字面量3.2.5断言失败，安全功能断言通过），Windows1/1。不得汇总成全通过。当前无ngspice/kicad-cli/pcbnew，未独立原生复跑硬件和全CLI矩阵；真实Windows及实物/真实断电未跑。Stage1独立QA待验，Stage2–7 BLOCKED，DEC-11宿主未选。
+## 治理与下一步建议
+AR40%、A0 75%、2/11=18.2%、历史82/100、38门禁6/29/1/1/1不变。SNAP-1 BLOCKED，FINAL未生成，NOT FROZEN / NOT FOR FAB，formal_routing_authorized=false。建议负责人授权00仅修原激励/双故障/Option C未过峰值及成本影响说明，01对固定v3.2.6独立验收（可与00并行、互不等待）；04/05待稳定电气候选或明确可独立核算依赖再触发；02/03暂停，06暂停写入待QA，INFRA BLOCKED。未启动新轮，不合并PR、不正式ECO/布线、采购、制造、部署。PROMPT-QA V1.0保持冻结。仅管理文本同步。
