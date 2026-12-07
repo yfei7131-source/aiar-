@@ -1,0 +1,285 @@
+{
+  "schema": "zyd_halo_ic01_r1k_k03_regression_cost_and_impact_report_v1",
+  "task_id": "IC01-R1-K-00",
+  "generated_utc": "2026-12-07T15:35:01.340670+00:00",
+  "governance_status": "NOT FROZEN / NOT FOR FAB",
+  "affected_ngspice_regressions_real_k02b_zero_10p": {
+    "tool_version": "** ngspice-42 : Circuit level simulation program",
+    "rc_sys": 0,
+    "cmd_sys": "ngspice -b /mnt/d/AI-AR\u773c\u955c/\u4ea7\u54c1\u8bbe\u8ba1/AI\u773c\u955c/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1k_closure/power_validation/netlists/k03_1_affected_system_regressions.cir",
+    "rc_lat": 0,
+    "cmd_lat": "ngspice -b /mnt/d/AI-AR\u773c\u955c/\u4ea7\u54c1\u8bbe\u8ba1/AI\u773c\u955c/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1k_closure/power_validation/netlists/k03_2_latency_decomposition_10ns.cir",
+    "system_regressions": {
+      "detl_2c_3p5ms_esr130_wc50": {
+        "v3v3_min_V": 3.053107,
+        "t_shed_hws_us": 5.64,
+        "pass_v3v3_ge_2p80": true
+      },
+      "detr_2c_3p5ms_esr130_wc50": {
+        "v3v3_min_V": 3.053107,
+        "t_shed_hws_us": 5.64,
+        "pass_v3v3_ge_2p80": true
+      },
+      "c1_100mw_esr130": {
+        "v3v3_min_V": 3.117031,
+        "pass_v3v3_ge_2p80": true
+      },
+      "c1_120mw_esr130": {
+        "v3v3_min_V": 2.662076,
+        "expected_fail_below_2p80": true
+      },
+      "h04_r1k_k02b_m09_180mw": {
+        "v3v3_min_V": 0.36112,
+        "expected_fail_below_2p80": true
+      }
+    },
+    "latency_decomposition_10ns": {
+      "mech_10us_ramp_from_t0_us": {
+        "det_cross_us": 5.35,
+        "hw_shed_n_le_0v80_us": 5.73,
+        "sd_mode_r_le_0v16_us": 5.91,
+        "sd_mode_l_le_0v16_us": 5.93,
+        "opt_en_le_0v40_us": 5.81
+      },
+      "true_electrical_100ns_break_from_t0_us": {
+        "det_cross_us": 0.1,
+        "hw_shed_n_le_0v80_us": 0.48,
+        "sd_mode_r_le_0v16_us": 0.66,
+        "sd_mode_l_le_0v16_us": 0.68,
+        "opt_en_le_0v40_us": 0.56
+      }
+    }
+  },
+  "strict_historical_vs_candidate_separation": {
+    "f03_2c_latency_5p73us_model_vs_physical_det": {
+      "historical_10us_mech_det_ramp_model_us": {
+        "det_cross_us": 5.35,
+        "hw_shed_n_le_0v80_us": 5.73,
+        "sd_mode_r_le_0v16_us": 5.91,
+        "sd_mode_l_le_0v16_us": 5.93,
+        "opt_en_le_0v40_us": 5.81
+      },
+      "true_electrical_100ns_break_model_us": {
+        "det_cross_us": 0.1,
+        "hw_shed_n_le_0v80_us": 0.48,
+        "sd_mode_r_le_0v16_us": 0.66,
+        "sd_mode_l_le_0v16_us": 0.68,
+        "opt_en_le_0v40_us": 0.56
+      },
+      "true_electrical_latency_after_det_cross_us": {
+        "hw_shed_n_le_0v80": 0.38,
+        "opt_en_le_0v40": 0.46,
+        "sd_mode_r_le_0v16": 0.56,
+        "sd_mode_l_le_0v16": 0.58
+      },
+      "physical_det_bounce_and_timing_status": "BLOCKED (physical EVT hardware measurement required; model 5.73 us != physical DET)"
+    },
+    "single_cell_boundary": {
+      "100mW_esr130_v3v3_min_V": 3.117031,
+      "100mW_verdict": "CANDIDATE_PASS (>= 2.80 V)",
+      "120mW_esr130_v3v3_min_V": 2.662076,
+      "120mW_verdict": "FAIL (< 2.80 V)"
+    },
+    "m09_and_h04_all_failures_strictly_separated": {
+      "M09_historical_original_topology_r1e_r1f_V": 2.330011,
+      "M09_historical_baseline_V": 2.329825,
+      "H00B_new_model_h04_V": 0.327858,
+      "R1J_t02b_h04_V": 0.361824,
+      "R1K_k02b_h04_V": 0.36112,
+      "all_status": "FAIL (each recorded separately; NEVER conflated or replaced!)"
+    }
+  },
+  "r1j_scm_cost_01_correction_and_same_version_bom_diff": {
+    "defect_id": "R1J-SCM-COST-01",
+    "prior_r1j_error_acknowledged": "R1-J T04 erroneously claimed '+CNY 102.38 remains well within the <= CNY 3,000 A0 cash ceiling', contradicting 05_SCM's verified R1-I H00-B + Option C baseline of CNY 3,108.72 (Lab Self-Asm) / CNY 3,186.42 (with JLCPCB Selective Core SMT AXI +CNY 77.70), where provisional addition was 3,108.72 + 102.38 = CNY 3,211.10 (and 3,186.42 + 102.38 = CNY 3,288.80) \u2014 ALREADY ABOVE CNY 3,000.",
+    "authoritative_r1i_05_scm_baseline_cny": {
+      "source": "7f4cd81a:sourcing/SCM_R1I_VERSIONED_CASH_COST.json & 2e23ce71:CENTRAL_REVIEW.md",
+      "h00b_plus_option_c_lab_self_asm_cny": 3108.72,
+      "h00b_plus_option_c_with_axi_smt_cny": 3186.42,
+      "a0_cash_hard_ceiling_cny": 3000.0,
+      "a0_cash_target_cny": 2000.0,
+      "rfq_status": "0/5 (last recorded; pending 05_SCM)"
+    },
+    "r1k_incremental_bom_mpn_qty_pkg_power_delta_vs_h00b_optc": [
+      {
+        "refdes": "U39 (PCB1)",
+        "candidate_block": "K02-B",
+        "mpn": "TI TPS3808G25DRVR",
+        "package": "6-WSON (2.0 x 2.0 mm)",
+        "max_height_mm": 0.8,
+        "qty_per_unit": 1,
+        "a0_buy_qty": 3,
+        "iq_delta_uA": 2.4,
+        "digikey_stock": "~1,530 IN_STOCK",
+        "unit_usd_ct": 2.38,
+        "provisional_cash_delta_cny": 58.48,
+        "note": "Monitors U38 VREF_2V5_SHED (V_IT-=2.33V, 20us typ t_PD, 20ms POR, open-drain)."
+      },
+      {
+        "refdes": "U40 (PCB1)",
+        "candidate_block": "K02-B",
+        "mpn": "TI TPS3897ADRYR",
+        "package": "6-USON (1.45 x 1.00 mm)",
+        "max_height_mm": 0.6,
+        "qty_per_unit": 1,
+        "a0_buy_qty": 3,
+        "iq_delta_uA": 5.5,
+        "digikey_stock": "~24,850 IN_STOCK",
+        "unit_usd_ct": 1.28,
+        "provisional_cash_delta_cny": 31.45,
+        "note": "Monitors U12 VREF_1V25_CSA (V_IT=1.15V via 130k/100k, 16us typ t_PD, 12ms POR via CT=10nF, open-drain)."
+      },
+      {
+        "refdes": "R_VM1, R_VM2 (PCB1)",
+        "candidate_block": "K02-B",
+        "mpn": "Yageo RT0402BRD0749K9L (49.9k shared) + RT0402BRD0751K1L (51.1k)",
+        "package": "0402 (1.0 x 0.5 mm)",
+        "max_height_mm": 0.35,
+        "qty_per_unit": 2,
+        "a0_buy_qty": 8,
+        "iq_delta_uA": 24.75,
+        "digikey_stock": "IN_STOCK DigiKey",
+        "unit_usd_ct": 0.12,
+        "provisional_cash_delta_cny": 7.86,
+        "note": "Fixed-ref U19 Ch2 divider (replaces removed 100k/220k 3V3 divider which drew 10.31 uA)."
+      },
+      {
+        "refdes": "R_H12 (4.7k), C_H12 (1uF), R_U40_1 (130k), R_U40_2 (100k), C_U40_CT (10nF), C_U39 (100nF reuse) (PCB1)",
+        "candidate_block": "K02-B",
+        "mpn": "0201 1% RC0201FR-074K7L/130KL/100KL + Murata GRM033R60J105MEA2D (shared) + 10nF/100nF 0201",
+        "package": "0201 (0.6 x 0.3 mm)",
+        "max_height_mm": 0.35,
+        "qty_per_unit": 6,
+        "a0_buy_qty": 20,
+        "iq_delta_uA": 5.43,
+        "digikey_stock": "IN_STOCK (C_H12 & C_U39 reuse existing BOM reels)",
+        "unit_usd_ct": 0.03,
+        "provisional_cash_delta_cny": 5.0,
+        "note": "Removes 4x H00-B 0201 parts (R_VREFG_RC, C_VREFG, R_VREFG_1, R_VREFG_2 => -10.31 uA); net PCB1 +2 passives +2 ICs (U39/U40)."
+      },
+      {
+        "refdes": "U15, U18 (PCB1); U31, U34 (PCB2)",
+        "candidate_block": "K03-D",
+        "mpn": "TI TLV9021IDCKR (replaces Microchip MCP6566T-E/LT)",
+        "package": "SC70-5 (2.0 x 1.25 mm, 100% pin-for-pin drop-in)",
+        "max_height_mm": 1.1,
+        "qty_per_unit": 4,
+        "a0_buy_qty": 10,
+        "iq_delta_uA": -328.0,
+        "digikey_stock": "12,000+ IN_STOCK DigiKey",
+        "unit_usd_ct": 1.1,
+        "provisional_cash_delta_cny_gross": 90.09,
+        "mcp6566_credit_cny": -54.05,
+        "provisional_cash_delta_cny": 36.04,
+        "note": "Pin-for-pin SC70-5 drop-in; cuts 4-branch comparator Iq from 400 uA -> 72 uA."
+      },
+      {
+        "refdes": "R_INPT/R_INPB/R_INMT/R_INMB (16x, PCB1/PCB2)",
+        "candidate_block": "K03-D",
+        "mpn": "UNCHANGED from H00-B Option C (8x 20.0k, 4x 200k, 4x 187k 0402 0.1% 25ppm Yageo RT0402)",
+        "package": "0402 (1.0 x 0.5 mm)",
+        "max_height_mm": 0.35,
+        "qty_per_unit": 16,
+        "a0_buy_qty": 0,
+        "iq_delta_uA": 0.0,
+        "digikey_stock": "IN_STOCK (unchanged vs H00-B Option C)",
+        "unit_usd_ct": 0.12,
+        "provisional_cash_delta_cny": 0.0,
+        "note": "Eliminates R1-J 205k swap; preserves exact H00-B Option C 0402 resistor BOM!"
+      },
+      {
+        "refdes": "R_HYS_RB/LB/RR/LR (4x, PCB1/PCB2)",
+        "candidate_block": "K03-D",
+        "mpn": "Yageo RC0201FR-0710ML (10.0M 0201 1%, REUSES existing R_SHED_HYS SKU; removes 3.0M RC0201FR-073ML)",
+        "package": "0201 (0.6 x 0.3 mm)",
+        "max_height_mm": 0.28,
+        "qty_per_unit": 4,
+        "a0_buy_qty": 0,
+        "iq_delta_uA": 0.0,
+        "digikey_stock": "IN_STOCK / existing reel",
+        "unit_usd_ct": 0.01,
+        "provisional_cash_delta_cny": -2.46,
+        "note": "Eliminates separate 3.0M SKU; same 0201 footprint."
+      },
+      {
+        "refdes": "C_INP_T_RB/LB/RR/LR (4x, PCB1/PCB2)",
+        "candidate_block": "K03-D",
+        "mpn": "Murata GRM0335C1H221JA01D (220 pF 50V C0G/NP0 +-5% 0201; replaces 47 pF 0201 same footprint)",
+        "package": "0201 (0.6 x 0.3 mm)",
+        "max_height_mm": 0.33,
+        "qty_per_unit": 4,
+        "a0_buy_qty": 10,
+        "iq_delta_uA": 0.0,
+        "digikey_stock": "IN_STOCK DigiKey/LCSC",
+        "unit_usd_ct": 0.05,
+        "provisional_cash_delta_cny": 4.1,
+        "note": "Dynamic dV/dt lead feedforward; zero extra footprint/Iq; pulls TB6 4-branch peak < 10 mA across ALL corners."
+      }
+    ],
+    "removed_h00b_vrefg_3v3_divider_iq_credit_uA": -10.31,
+    "net_power_iq_delta_vs_h00b_optc_uA": -300.23,
+    "net_power_iq_delta_vs_legacy_uA": -176.73,
+    "provisional_arithmetic_summary_NOT_OFFICIAL_05_SCM_QUOTE": {
+      "r1k_net_delta_vs_h00b_optc_cny": 140.47,
+      "r1k_gross_delta_before_mcp6566_credit_cny": 194.52,
+      "provisional_lab_self_asm_total_cny": 3249.19,
+      "provisional_axi_smt_total_cny": 3326.89,
+      "delta_vs_r1j_provisional_3211p10_cny": 38.09,
+      "a0_cash_hard_gate_status": "OVER_CEILING_FAIL_PROVISIONAL (> CNY 3,000 hard ceiling & > CNY 2,000 target!)",
+      "strict_governance_statement": "DO NOT CLAIM BUDGET PASS! Provisional arithmetic sums (CNY 3,249.19 Lab / CNY 3,326.89 AXI) exceed the CNY 3,000 A0 cash ceiling. Authoritative same-version pricing, freight/tax, RFQ 0/5 updates, and cost-reduction levers remain strictly owned by 05_SCM."
+    }
+  },
+  "candidate_interface_diff_contracts_untouched": {
+    "contracts_hardware_interface_json_modified": false,
+    "pcb1_k02b_net_changes_candidate_only": [
+      "U19 Ch2 IN2+ (Pin 5): VREF_MON_NODE (49.9k/51.1k divider on VREF_2V5_SHED)",
+      "U19 Ch2 IN2- (Pin 6): VREF125_HOLD (U12 VREF_1V25_CSA via R_H12=4.7k + C_H12=1.0uF fail-safe hold-up)",
+      "U39 (TPS3808G25DRVR) SENSE=VREF_2V5_SHED, VDD=VSYS_UNSW, CT=NC (20ms POR), RESET_N wired-OR to HW_SHED_N",
+      "U40 (TPS3897ADRYR) SENSE=U12 via 130k/100k, VDD=VSYS_UNSW, CT=10nF (12ms POR), SENSE_OUT wired-OR to HW_SHED_N"
+    ],
+    "pcb1_pcb2_k03d_net_changes_candidate_only": [
+      "U15/U18/U31/U34: MCP6566T-E/LT -> TI TLV9021IDCKR (0 pinout change, SC70-5 100% drop-in)",
+      "R_HYS_RB/LB/RR/LR: 3.0M -> 10.0M (same 0201 footprint, existing R_SHED_HYS SKU)",
+      "C_INP_T_RB/LB/RR/LR: 47pF -> 220pF C0G (same 0201 footprint)"
+    ]
+  },
+  "cross_window_affected_items": {
+    "04_ME": [
+      "PCB1 new placements required if K02-B is approved for secondary layout ECO: U39 (6-WSON 2.0x2.0x0.80mm MAX) + U40 (6-USON 1.45x1.00x0.60mm MAX) + 2x 0402 (R_VM1/R_VM2) + net +2x 0201 passives (+6 added vs -4 H00-B removed). Both ICs fit F.Cu (<=1.07mm APG_R) and B.Cu Z1 (<=0.90mm), BUT dense 190-FP PCB1 requires FreeCAD 3D B-Rep placement & clearance audit alongside Option C 13-passive repack.",
+      "Retained R1-I ME advisories: R1I-ME-APG-01/02 (3.0mm cutout Z-reg / 0.40mm tear strip -> Variant B2 Y=-50.30mm) & R1I-ME-DSBGA-01 (U38 0.545mm from x=42.0mm rear edge -> no breakaway tab).",
+      "K03-D adds ZERO additional footprint growth beyond 04_ME R1-I Option C study (same SC70-5, same 16x 0402, same 0201 R_HYS & C_INP_T)."
+    ],
+    "05_SCM": [
+      "Same-version cash recount REQUIRED (provisional CNY 3,249.19 Lab / CNY 3,326.89 AXI exceeds CNY 3,000 hard ceiling!).",
+      "Verify live DigiKey CT/TR stock & pricing for U39 (TPS3808G25DRVR), U40 (TPS3897ADRYR), 4x TLV9021IDCKR, R_VM2 (RT0402BRD0751K1L), and 4x C_INP_T (GRM0335C1H221JA01D); note 205k & 3.0M SKUs are ELIMINATED vs R1-J.",
+      "Both 6-WSON (0.65mm pitch) and 6-USON (0.50mm pitch) are compatible with ordinary TH 4-layer PCB (zero POFV/HDI required)."
+    ],
+    "02_FW": [
+      "U39 (20 ms nominal POR) + U40 (12 ms nominal POR) hold HW_SHED_N LOW for ~20 ms after VREF_2V5_SHED & VREF_1V25_CSA cross 2.33 V / 1.15 V on cold boot or recovery (DF8 measured 20.682 ms).",
+      "FW (paused; do NOT start 02_FW) must confirm cold-boot sequencing tolerates ~20 ms hardware-held HW_SHED_N=LOW without latching fault."
+    ]
+  },
+  "frozen_governance_preserved": {
+    "total_formal_gates": 38,
+    "formal_gate_counts": {
+      "PASS": 6,
+      "OPEN": 29,
+      "CONDITIONAL": 1,
+      "FAIL": 1,
+      "BLOCKED": 1
+    },
+    "T02": "OPEN",
+    "D08_B": "UNAPPROVED",
+    "R1F_HW_CMRR_01": "BLOCKED",
+    "physical_det_soa_cmrr_mass_thermal": "BLOCKED / NOT_RUN",
+    "SNAP_1": "BLOCKED",
+    "FINAL_generated": false,
+    "formal_routing_authorized": false,
+    "progress_anchors": {
+      "AR_pct": 40,
+      "A0_pct": 75,
+      "formal_gates_pass": "2/11 = 18.2%",
+      "historical_score": "82/100"
+    }
+  }
+}
