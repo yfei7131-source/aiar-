@@ -44,6 +44,7 @@ def main() -> int:
         ("scm02_ic01_r1f_recompute_run", [sys.executable, "sourcing/tools/scm02_r1f_recompute.py"]),
         ("scm02_ic01_r1g_recompute_run", [sys.executable, "sourcing/tools/scm02_r1g_recompute.py"]),
         ("scm02_ic01_r1i_recompute_run", [sys.executable, "sourcing/tools/scm02_r1i_recompute.py"]),
+        ("scm02_ic01_r1l_recompute_run", [sys.executable, "sourcing/ic01_r1l/scm02_r1l_recompute.py"]),
         ("scm01_regression_tests", [sys.executable, "-m", "unittest", "discover", "-s", "sourcing/tests", "-p", "test_bom_cost_engine.py", "-v"]),
         ("scm02_ic01_verification_tests", [sys.executable, "-m", "unittest", "discover", "-s", "sourcing/tests", "-p", "test_scm02_r3_engine.py", "-v"]),
         ("scm02_ic01_r1d_verification_tests", [sys.executable, "-m", "unittest", "discover", "-s", "sourcing/tests", "-p", "test_scm02_r1d_verify.py", "-v"]),
@@ -51,6 +52,7 @@ def main() -> int:
         ("scm02_ic01_r1f_verification_tests", [sys.executable, "-m", "unittest", "discover", "-s", "sourcing/tests", "-p", "test_scm02_r1f_verify.py", "-v"]),
         ("scm02_ic01_r1g_verification_tests", [sys.executable, "-m", "unittest", "discover", "-s", "sourcing/tests", "-p", "test_scm02_r1g_verify.py", "-v"]),
         ("scm02_ic01_r1i_verification_tests", [sys.executable, "-m", "unittest", "discover", "-s", "sourcing/tests", "-p", "test_scm02_r1i_verify.py", "-v"]),
+        ("scm02_ic01_r1l_verification_tests", [sys.executable, "-m", "unittest", "discover", "-s", "sourcing/ic01_r1l", "-p", "test_scm02_r1l_verify.py", "-v"]),
     ]
     all_ok = True
     log_lines: List[str] = [

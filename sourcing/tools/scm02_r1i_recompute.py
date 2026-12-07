@@ -449,7 +449,7 @@ def build_r1i_rfq_register_and_pack() -> Dict[str, Any]:
     return register
 
 
-def run_r1i_all() -> Dict[str, Any]:
+def run_r1i_all(write_signoff: bool = False) -> Dict[str, Any]:
     raw_bytes = R1G_BOM_PATH.read_bytes()
     assert hashlib.sha256(raw_bytes).hexdigest() == R1G_BOM_SHA_EXPECTED
 
@@ -860,7 +860,8 @@ def run_r1i_all() -> Dict[str, Any]:
     for item in signoff["verified_items"]:
         assert item["status"] in ALLOWED_STATUSES
 
-    _write_json(SOURCING_DIR / "SCM_SIGNOFF.json", signoff)
+    if write_signoff:
+        _write_json(SOURCING_DIR / "SCM_SIGNOFF.json", signoff)
 
     return {
         "evidence": ev_json,
