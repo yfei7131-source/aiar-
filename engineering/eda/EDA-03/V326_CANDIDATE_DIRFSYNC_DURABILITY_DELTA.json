@@ -1,0 +1,82 @@
+{
+  "schema": "halo_eda_v326_candidate_dirfsync_durability_delta_v1",
+  "task_id": "IC01-R1-J-06",
+  "window": "ZYD-HALO-06-EDA",
+  "base_candidate_version": "3.2.5",
+  "base_candidate_commit": "2ea4779aef389d5b846d38280ea2cd12793d311e",
+  "candidate_version": "3.2.6",
+  "candidate_status": "CANDIDATE_ONLY_NOT_RELEASED_NOT_PRODUCTION_ADMITTED",
+  "sole_remediation_target": "R1I-EDA-DIRFSYNC-01",
+  "central_review_anchor": {
+    "commit": "9d2950d1b6a9cbdb71040a27468d6c07a55cabb2",
+    "path": "research/INT-02/CR01-R5-R6-R3/IC01-R1-I/CENTRAL_REVIEW.md",
+    "sha256": "e1747e7f3b3a8f7e6c7d8a9b61383c0ce232be035f355b65309d8714b21984a9"
+  },
+  "reproduction_evidence_ref": "engineering/eda/EDA-03/evidence/R1I_EDA_DIRFSYNC_01_V325_REPRO.json",
+  "write_scope_note": "All edits strictly confined to engineering/eda/EDA-03/. External doc engineering/eda/skills/halo-eda-executor/SKILL.md is non-runtime documentation and was not modified (logged as doc-sync pending if requested).",
+  "three_stage_durability_state_machine": {
+    "stage_A_pre_replace_failure": {
+      "stages": ["PRE_REPLACE_FILE_FSYNC", "PRE_REPLACE_INTENT_FAILED", "PRE_REPLACE_REPLACE_FAILED"],
+      "dest_mutated": false,
+      "behavior": "Temp files unlinked (0 leftovers); target file bytes 100% unchanged; previous DURABLY_COMMITTED proof preserved/restored; returns REPLAY_CHECKPOINT_PERSISTENCE_FAILED or REPLAY_LEDGER_PERSISTENCE_FAILED (rc=1)."
+    },
+    "stage_B_post_replace_dir_fsync_unproven": {
+      "stages": ["POST_REPLACE_DIR_FSYNC_FAILED", "POST_REPLACE_PROOF_COMMIT_FAILED"],
+      "dest_mutated": true,
+      "behavior": "os.replace() succeeded so target visibly holds new bytes, but os.fsync(dir_fd) or commit-proof sync failed. Companion <target>.durability.json (halo_durability_proof_v1 1.0.0) remains on disk in phase='PENDING_REPLACE_AND_DIR_FSYNC' (dir_fsync_confirmed=false). Returns REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED or REPLAY_LEDGER_DIR_FSYNC_UNPROVEN_BLOCKED (rc=3). All readers, retries while fault active, fresh restarted subprocesses, and all 7 CLI entrypoints fail closed (rc=3) with 0 consumption and 0-byte target write."
+    },
+    "stage_C_durably_committed": {
+      "phase": "DURABLY_COMMITTED",
+      "proof_requirements": [
+        "1. Temp payload written in full + regular-file os.fsync(fd) succeeded",
+        "2. Companion <target>.durability.json staged & replaced as PENDING_REPLACE_AND_DIR_FSYNC before target os.replace()",
+        "3. Target os.replace() succeeded inside pinned O_DIRECTORY|O_NOFOLLOW dir_fd",
+        "4. Parent directory os.fsync(dir_fd) succeeded (durably committing BOTH target & proof directory entries)",
+        "5. In-place O_WRONLY|O_NOFOLLOW update of already-dir-fsynced proof inode to DURABLY_COMMITTED + os.fsync(proof_fd) succeeded (truncating proof to 0 bytes on proof fsync error so it never visibly claims DURABLY_COMMITTED)"
+      ]
+    },
+    "prohibited_false_durability_proofs": [
+      "Target file readability alone",
+      "Matching sequence_number / chain_tip_sha256 / ledger_file_sha256 without confirmed <target>.durability.json",
+      "Process restart / fresh memory state"
+    ],
+    "verified_locked_recovery": {
+      "checkpoint": "Under ledger.lock -> checkpoint.lock, append_external_checkpoint_record() retry or recover_external_checkpoint_durability() re-verifies full ledger + checkpoint hash chains & prefix continuity, confirms matching PENDING_REPLACE_AND_DIR_FSYNC intent, executes real os.fsync(cp_fd) + os.fsync(dir_fd) + in-place DURABLY_COMMITTED proof sync. Fails closed (rc=3) if fault persists; never lets a conflicting same-seq chain hijack recovery.",
+      "ledger": "Under ledger.lock, recover_replay_ledger_crash_state() re-verifies full v4 ledger + checkpoint continuity, executes real os.fsync(ledger_fd) + os.fsync(dir_fd) + DURABLY_COMMITTED proof sync, then resolves any pending_commits."
+    },
+    "platform_boundary": "POSIX (Linux/WSL2) strictly enforces dir_fd os.fsync() in both isolated and production modes. Native Windows NTFS lacks POSIX dir_fd fsync & flock and is unconditionally BLOCKED (rc=3) in production; isolated Windows tests record platform_dir_fsync_supported=false honestly."
+  },
+  "preserved_v325_and_v324_invariants": [
+    "R1H-EDA-CHECKPOINT-01 same-sequence equivocation ban, historical prefix continuity, ledger.lock -> checkpoint.lock order, zero-TOCTOU single reads",
+    "DEC-09 independent qa_trust_root.json (/etc/zyd-halo/trust_root/qa_trust_root.json), dual trust root key/role disjointness",
+    "Stage 4 (formal_routing_authorized=false) & Stage 6 v1.1.0 live executor_code_bundle_sha256, dependency_fingerprint_sha256, dual-root & evidence bindings with zero circular dependency",
+    "Signed target_class, canonical path hashes, TEST-CAP vs SNAP1-FORMAL isolation, locked-copper protection, KiCad 9.0.9 8-gate checks, verify-only runtime (0 private-key primitives)"
+  ],
+  "minimal_01_qa_independent_verification_matrix": [
+    {
+      "check_id": "QA-J01",
+      "target": "Independent reproduction of R1I-EDA-DIRFSYNC-01 on v3.2.5 vs closure on v3.2.6",
+      "expected": "v3.2.5 reproduces false idempotent success under dir_fd-only EIO; v3.2.6 raises REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED (rc=3) on first call and every retry while fault persists, persisting PENDING_REPLACE_AND_DIR_FSYNC in <cp>.durability.json."
+    },
+    {
+      "check_id": "QA-J02",
+      "target": "Distinction of PRE_REPLACE_FILE_FSYNC, PRE_REPLACE_REPLACE_FAILED, and POST_REPLACE_DIR_FSYNC_FAILED",
+      "expected": "Pre-replace faults leave target 0-byte unchanged (rc=1, post_replace_uncertain=false); post-replace dir_fd fsync faults mark PENDING_REPLACE_AND_DIR_FSYNC (rc=3, post_replace_uncertain=true) and block all reads/writes/seals."
+    },
+    {
+      "check_id": "QA-J03",
+      "target": "Fresh subprocess restart before vs after verified locked recovery",
+      "expected": "Fresh restarted process refuses to trust unproven checkpoint/ledger (rc=3); after fault clears, locked recovery executes real file+dir fsync and writes DURABLY_COMMITTED, after which reads, idempotency, and monotonic append succeed."
+    },
+    {
+      "check_id": "QA-J04",
+      "target": "All 7 CLI mutation entrypoints under unproven checkpoint & unproven ledger",
+      "expected": "All 7 exit rc=3 (REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED / REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED) with 0-byte target PCB/SCH change and zero consumption."
+    },
+    {
+      "check_id": "QA-J05",
+      "target": "Windows NTFS production block & DEC-09 non-regression",
+      "expected": "Windows production paths block rc=3; DEC-09 dual roots, 7 strict templates, and 10/10 verify-only runtime modules remain intact; Stage 1 remains PENDING independent 01_QA audit; Stages 2-7 & DEC-11 host remain BLOCKED."
+    }
+  ]
+}

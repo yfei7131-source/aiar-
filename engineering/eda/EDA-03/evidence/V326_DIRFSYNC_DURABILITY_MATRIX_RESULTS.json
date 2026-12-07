@@ -1,0 +1,505 @@
+{
+  "suite": "EDA-03_IC01_R1_J_V326_DirFsyncDurabilityMatrix",
+  "task_id": "IC01-R1-J-06",
+  "engine_version": "3.2.6",
+  "timestamp_utc": "2026-12-07T10:54:49Z",
+  "environment": {
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2",
+    "python": "3.12.3",
+    "kicad_cli": "9.0.9",
+    "pcbnew": "9.0.9"
+  },
+  "runtime_executor_digests": {
+    "engine_version": "3.2.6",
+    "executor_code_bundle_sha256": "2bfcd1f7f4837c40772be360d8764435ed6cba7d144a8a615a97d979a142e1cd",
+    "dependency_fingerprint_sha256": "d9b1e0d92218916fe9b695d5802da3c1f356ba5aa23318ae8c4746cf8f377b76",
+    "module_sha256": {
+      "engineering/eda/EDA-02/scripts/apply_halo_v2_patch.py": "b8f9be061ce558d4485df1399b9b6088cc43a10775a887ce9650abda88fe08e6",
+      "engineering/eda/EDA-02/scripts/halo_v2_hybrid_router.py": "99848f405b82f8eec9ad9396353dfc7c9aa7fc732262e02d541eb051131e7758",
+      "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py": "2577b91cb6c1cee3e7ab49d93e0b53dd8931f7ecb96a969799493e5ab143c891",
+      "engineering/eda/EDA-03/tools/halo_trust_core.py": "685c9edea24af06c915c43dcc33412f4bdc0899c6817e94c064866076016c768",
+      "engineering/eda/EDA-03/tools/halo_unified_mutations.py": "513ba83d8c35abd2c177b450ae25cb3f354f5157f4c6a043eae061a5a9c695c9",
+      "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py": "a4c7e6a53fd1a6b00985c140eb77c1c6324bd5cd5c1376f8698e121af7fabe7b",
+      "engineering/eda/EDA-03/tools/sipi_return_current_audit.py": "787aa2d42334981e363ae47f915bd1add89f65e416beca8a54caf9d1b8c4afd8",
+      "engineering/eda/tools/halo_eda_exec.py": "1292583c51e61707037460f3295d33aedd8a440f94feb5ac21b1d11bdbb61568",
+      "engineering/eda/tools/patch_engine.py": "7e6f75c9835c8c405952398465834790d91dec51bd446f44986cb65cac7fccb9",
+      "engineering/eda/tools/router_6l_hdi.py": "ad4305ba5a6ce38bd20066a0e8cf9353807778d3abf411bf8bcd6388032aca35"
+    },
+    "dependency_manifest": {
+      "engine_version": "3.2.6",
+      "python_version": "3.12.3",
+      "cryptography_version": "41.0.7",
+      "pcbnew_version": "9.0.9"
+    }
+  },
+  "bound_input_sha256": {
+    "r2_fixture_archive_sha256": "9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df",
+    "pcb2_input_sha256": "f2d4b2dc132d814e2948bb8ab33db4297ae7eeed941bc3109d52cd8fa75caf98",
+    "pcb2_sch_sha256": "c56c84f3bb019e8958724105d694768d7805c9529fc3ce50723581a7ea33c53f",
+    "pcb2_pro_sha256": "de66d5903ffefcbfebca58bae317c809e3416b82001b56fbd6a2c1b4a90c29d7",
+    "pcb2_dru_sha256": "3d74160be5f0828bcbd3c0c0bbfb9d944bf7ebaa1650177b31efbc05f9a6f4d4"
+  },
+  "real_power_loss_tested": false,
+  "crash_verification_boundary": "Tested via fault-injected os.fsync / os.replace and fresh subprocess restarts (simulated crash), NOT physical hardware power-loss cutting.",
+  "production_master_trust_root_deployed": false,
+  "production_qa_trust_root_deployed": false,
+  "qa_admission_self_signed": false,
+  "overall_status": "PASS",
+  "exit_code": 0,
+  "elapsed_s": 33.7,
+  "passed_count": 11,
+  "total_count": 11,
+  "results": [
+    {
+      "test_id": "SEC-J01_FILE_FSYNC_FAILURE_PRE_REPLACE",
+      "defect_id": "R1I-EDA-DIRFSYNC-01",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE",
+      "before_sha256": {
+        "checkpoint": "30d08c19d1359b64e57509dfeed88f77d53ea99cb34b90cde78edf31d0fbb6c6",
+        "ledger": "6b451b89b573be4e5c2a4255e77a45e894dd771af27be5cc41b521758f1d4830"
+      },
+      "after_sha256": {
+        "checkpoint": "30d08c19d1359b64e57509dfeed88f77d53ea99cb34b90cde78edf31d0fbb6c6",
+        "ledger": "6b451b89b573be4e5c2a4255e77a45e894dd771af27be5cc41b521758f1d4830"
+      },
+      "ledger_seq": 4,
+      "target_pcb_byte_delta": 0,
+      "actual": {
+        "cp_err": [
+          "REPLAY_CHECKPOINT_PERSISTENCE_FAILED",
+          1,
+          "PRE_REPLACE_FILE_FSYNC"
+        ],
+        "led_err": [
+          "REPLAY_LEDGER_PERSISTENCE_FAILED",
+          1,
+          "PRE_REPLACE_FILE_FSYNC"
+        ],
+        "temp_leftovers": []
+      },
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-J02_REPLACE_FAILURE_PRE_REPLACE",
+      "defect_id": "R1I-EDA-DIRFSYNC-01",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE",
+      "before_sha256": {
+        "checkpoint": "30d08c19d1359b64e57509dfeed88f77d53ea99cb34b90cde78edf31d0fbb6c6",
+        "ledger": "6b451b89b573be4e5c2a4255e77a45e894dd771af27be5cc41b521758f1d4830"
+      },
+      "after_sha256": {
+        "checkpoint": "30d08c19d1359b64e57509dfeed88f77d53ea99cb34b90cde78edf31d0fbb6c6",
+        "ledger": "6b451b89b573be4e5c2a4255e77a45e894dd771af27be5cc41b521758f1d4830"
+      },
+      "ledger_seq": 4,
+      "target_pcb_byte_delta": 0,
+      "actual": {
+        "cp_target_replace_err": [
+          "REPLAY_CHECKPOINT_PERSISTENCE_FAILED",
+          1,
+          "PRE_REPLACE_REPLACE_FAILED"
+        ],
+        "led_target_replace_err": [
+          "REPLAY_LEDGER_PERSISTENCE_FAILED",
+          1,
+          "PRE_REPLACE_REPLACE_FAILED"
+        ],
+        "cp_all_replace_err": [
+          "REPLAY_CHECKPOINT_PERSISTENCE_FAILED",
+          1,
+          "PRE_REPLACE_INTENT_FAILED"
+        ],
+        "temp_leftovers": []
+      },
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-J03_DIR_FSYNC_FAILURE_POST_REPLACE_CHECKPOINT_AND_LEDGER",
+      "defect_id": "R1I-EDA-DIRFSYNC-01",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE",
+      "before_sha256": {
+        "checkpoint": "30d08c19d1359b64e57509dfeed88f77d53ea99cb34b90cde78edf31d0fbb6c6",
+        "ledger2": "d20a3c8f9f304cb5d53c1f8bc90f255cc87b16d81670ed200e03118a149f363d"
+      },
+      "after_sha256": {
+        "checkpoint": "fe5f7f3f2e8b60638165714f0f4d838867af19de539fbfbd80d9c636feef2e0f",
+        "ledger2": "b24a388ce9cb99d37535f42ae7318bc84f18100dd616b2468140b8ae3cb3ab90"
+      },
+      "ledger_seq": {
+        "primary": 4,
+        "ledger2": 2
+      },
+      "target_pcb_byte_delta": 0,
+      "actual": {
+        "fsync_hook_counts": {
+          "file": 15,
+          "dir": 10
+        },
+        "cp_dir_fsync_err": [
+          "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3,
+          "POST_REPLACE_DIR_FSYNC_FAILED"
+        ],
+        "led2_dir_fsync_err": [
+          "REPLAY_LEDGER_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3,
+          "POST_REPLACE_DIR_FSYNC_FAILED"
+        ],
+        "cp_proof_phase": [
+          "PENDING_REPLACE_AND_DIR_FSYNC",
+          false
+        ],
+        "led2_proof_phase": [
+          "PENDING_REPLACE_AND_DIR_FSYNC",
+          false
+        ],
+        "readers_blocked": {
+          "cp_load": [
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+            3
+          ],
+          "rl_with_cp": [
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+            3
+          ],
+          "led2_load": [
+            "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+            3
+          ],
+          "led2_seal": [
+            "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+            3
+          ]
+        }
+      },
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-J04_PERSISTENT_DIR_FSYNC_FAULT_RETRIES_NEVER_FALSE_SUCCEED",
+      "defect_id": "R1I-EDA-DIRFSYNC-01",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE",
+      "before_sha256": {
+        "checkpoint": "fe5f7f3f2e8b60638165714f0f4d838867af19de539fbfbd80d9c636feef2e0f"
+      },
+      "after_sha256": {
+        "checkpoint": "fe5f7f3f2e8b60638165714f0f4d838867af19de539fbfbd80d9c636feef2e0f"
+      },
+      "ledger_seq": 4,
+      "target_pcb_byte_delta": 0,
+      "actual": {
+        "3x_retries_while_eio_active": [
+          [
+            "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+            3
+          ],
+          [
+            "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+            3
+          ],
+          [
+            "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+            3
+          ]
+        ],
+        "recover_cp_while_eio_active": [
+          "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3
+        ],
+        "recover_led2_while_eio_active": [
+          "REPLAY_LEDGER_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3
+        ],
+        "deleted_proof_load_blocked": [
+          "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          3
+        ],
+        "deleted_proof_seal_blocked": [
+          "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          3
+        ]
+      },
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-J05_VERIFIED_RECOVERY_AFTER_FAULT_CLEARS",
+      "defect_id": "R1I-EDA-DIRFSYNC-01",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE",
+      "before_sha256": {
+        "checkpoint": "fe5f7f3f2e8b60638165714f0f4d838867af19de539fbfbd80d9c636feef2e0f",
+        "ledger2": "b24a388ce9cb99d37535f42ae7318bc84f18100dd616b2468140b8ae3cb3ab90"
+      },
+      "after_sha256": {
+        "checkpoint": "fe5f7f3f2e8b60638165714f0f4d838867af19de539fbfbd80d9c636feef2e0f",
+        "ledger2": "bb73066c3b276cfae42c1c2fd887b9df65dc50ae6894e3192e5dbf0aa546f10e"
+      },
+      "ledger_seq": {
+        "primary": 4,
+        "ledger2": 3
+      },
+      "target_pcb_byte_delta": 0,
+      "actual": {
+        "cp_recovered_seq": 4,
+        "cp_proof_post": [
+          "DURABLY_COMMITTED",
+          true
+        ],
+        "all_4_primary_grants_preserved": true,
+        "led2_recovery": [
+          "RECOVERED",
+          "CONFIRMED_PENDING_LEDGER_DIR_FSYNC"
+        ],
+        "explicit_cp2_recovery": [
+          "RECOVERED",
+          "CONFIRMED_PENDING_CHECKPOINT_DIR_FSYNC"
+        ]
+      },
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-J06_LEGITIMATE_SAME_SEQ_IDEMPOTENT_NOOP",
+      "defect_id": "R1I-EDA-DIRFSYNC-01",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE",
+      "before_sha256": {
+        "checkpoint": "fe5f7f3f2e8b60638165714f0f4d838867af19de539fbfbd80d9c636feef2e0f"
+      },
+      "after_sha256": {
+        "checkpoint": "fe5f7f3f2e8b60638165714f0f4d838867af19de539fbfbd80d9c636feef2e0f"
+      },
+      "ledger_seq": 4,
+      "target_pcb_byte_delta": 0,
+      "actual": {
+        "idem_records_equal": true,
+        "line_count": 3
+      },
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-J07_LEGITIMATE_NEW_SEQ_MONOTONIC_APPEND",
+      "defect_id": "R1I-EDA-DIRFSYNC-01",
+      "probe_scope": "BOTH_LOW_LEVEL_UNIT_PROBE_AND_END_TO_END_CLI_KICAD9",
+      "command": "/usr/bin/python3 /mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_eda03_worktree/engineering/eda/EDA-03/tools/halo_patch_engine_v3.py apply --target /tmp/eda03_v326_dirfsync__ot1yvy3/scratch_r2/r2_iso/01_hardware_kicad/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb --patch /tmp/eda03_v326_dirfsync__ot1yvy3/ca/valid_v326_patch.json --target-manifest /tmp/eda03_v326_dirfsync__ot1yvy3/ca/signed_tm.json --auth-manifest /tmp/eda03_v326_dirfsync__ot1yvy3/ca/j07_seq5_auth_v2.json --trusted-baseline /tmp/eda03_v326_dirfsync__ot1yvy3/ca/j07_seq5_trusted_baseline_v2.json --out /tmp/eda03_v326_dirfsync__ot1yvy3/out_j07/seq5_ok.kicad_pcb --isolated-test-mode --isolated-test-trust-root /tmp/eda03_v326_dirfsync__ot1yvy3/ca/isolated_test_trust_root.json --replay-ledger /tmp/eda03_v326_dirfsync__ot1yvy3/primary_ledger_domain/replay_ledger.json --replay-checkpoint /tmp/eda03_v326_dirfsync__ot1yvy3/primary_cp_domain/ledger_checkpoint.jsonl",
+      "before_sha256": {
+        "checkpoint": "fe5f7f3f2e8b60638165714f0f4d838867af19de539fbfbd80d9c636feef2e0f",
+        "target_pcb": "f2d4b2dc132d814e2948bb8ab33db4297ae7eeed941bc3109d52cd8fa75caf98"
+      },
+      "after_sha256": {
+        "checkpoint": "0d8c1c62157aba11d1d528ab82fd5e085f9cbc9eb2c43351895f0d84e720f5b6",
+        "target_pcb": "f2d4b2dc132d814e2948bb8ab33db4297ae7eeed941bc3109d52cd8fa75caf98"
+      },
+      "ledger_seq": 5,
+      "target_pcb_byte_delta": 0,
+      "actual": {
+        "e2e_seq5_apply": [
+          0,
+          "PASS"
+        ],
+        "sealed_seq5": [
+          "1.1.0",
+          5,
+          4
+        ],
+        "e2e_replay_blocked": [
+          1,
+          "AUTH_REPLAY_DETECTED"
+        ]
+      },
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-J08_CONFLICTING_HISTORY_AND_PREFIX_DISCONTINUITY_REJECTED",
+      "defect_id": "R1I-EDA-DIRFSYNC-01",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE",
+      "before_sha256": {
+        "checkpoint": "0d8c1c62157aba11d1d528ab82fd5e085f9cbc9eb2c43351895f0d84e720f5b6"
+      },
+      "after_sha256": {
+        "checkpoint": "0d8c1c62157aba11d1d528ab82fd5e085f9cbc9eb2c43351895f0d84e720f5b6"
+      },
+      "ledger_seq": 5,
+      "target_pcb_byte_delta": 0,
+      "actual": {
+        "pending_recovery_hijack_rejected": [
+          "REPLAY_CHECKPOINT_SAME_SEQ_HISTORY_CONFLICT",
+          1
+        ],
+        "confirmed_same_seq_conflict_rejected": [
+          "REPLAY_CHECKPOINT_SAME_SEQ_HISTORY_CONFLICT",
+          1
+        ],
+        "new_seq_prefix_discontinuity_rejected": [
+          "REPLAY_CHECKPOINT_HISTORY_DISCONTINUITY_DETECTED",
+          1
+        ]
+      },
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-J09_SIMULATED_CRASH_AND_FRESH_SUBPROCESS_RESTART",
+      "defect_id": "R1I-EDA-DIRFSYNC-01",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE_SUBPROCESS_RESTART",
+      "crash_model": "SIMULATED_CRASH_AND_FRESH_SUBPROCESS_RESTART__NOT_REAL_HARDWARE_POWER_LOSS",
+      "ledger_seq": 5,
+      "target_pcb_byte_delta": 0,
+      "actual": {
+        "fresh_restart_before_recovery_cp": {
+          "load_cp": [
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+            3
+          ],
+          "is_replayed": [
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+            3
+          ],
+          "record_consumed": [
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+            3
+          ]
+        },
+        "fresh_restart_before_recovery_led2": {
+          "validate_led2": [
+            "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+            3
+          ],
+          "seal_unproven_led2": [
+            "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+            3
+          ]
+        },
+        "fresh_restart_after_recovery": {
+          "cp_seq": 5,
+          "j01_replayed": true,
+          "j04_replayed": true,
+          "j07_replayed": true
+        }
+      },
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-J10_CONCURRENT_LOCK_CONTENTION_RECOVERY_AND_SEALING",
+      "defect_id": "R1I-EDA-DIRFSYNC-01",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE",
+      "ledger_seq": {
+        "conc_cp": 2,
+        "conc_dist": 4
+      },
+      "target_pcb_byte_delta": 0,
+      "actual": {
+        "mp_4x_recovery_seal_all_ok": true,
+        "mp_4x_identical_record": true,
+        "exact_2_checkpoint_lines": true,
+        "mp_4x_distinct_consumes_final_seq": 4
+      },
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-J11_ALL_7_CLIS_BLOCK_CONSUMPTION_AND_ZERO_TARGET_WRITE_WHEN_UNPROVEN",
+      "defect_id": "R1I-EDA-DIRFSYNC-01 / DEC-09",
+      "probe_scope": "END_TO_END_CLI_API_KICAD9",
+      "before_sha256": {
+        "target_pcb": "f2d4b2dc132d814e2948bb8ab33db4297ae7eeed941bc3109d52cd8fa75caf98",
+        "target_sch": "c56c84f3bb019e8958724105d694768d7805c9529fc3ce50723581a7ea33c53f"
+      },
+      "after_sha256": {
+        "target_pcb": "f2d4b2dc132d814e2948bb8ab33db4297ae7eeed941bc3109d52cd8fa75caf98",
+        "target_sch": "c56c84f3bb019e8958724105d694768d7805c9529fc3ce50723581a7ea33c53f"
+      },
+      "target_pcb_byte_delta": 0,
+      "target_sch_byte_delta": 0,
+      "actual": {
+        "all_7_clis_unproven_checkpoint": {
+          "v3_apply": [
+            3,
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "v2_apply": [
+            3,
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "pe_apply": [
+            3,
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "exec_place": [
+            3,
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "exec_editsch": [
+            3,
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "exec_routereg": [
+            3,
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "sipi_router": [
+            3,
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED"
+          ]
+        },
+        "all_7_clis_unproven_ledger": {
+          "v3_apply": [
+            3,
+            "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "v2_apply": [
+            3,
+            "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "pe_apply": [
+            3,
+            "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "exec_place": [
+            3,
+            "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "exec_editsch": [
+            3,
+            "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "exec_routereg": [
+            3,
+            "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "sipi_router": [
+            3,
+            "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED"
+          ]
+        },
+        "templates_strict_ok": {
+          "target_manifest": true,
+          "auth_grant": true,
+          "trusted_baseline": true,
+          "master_trust_root_non_prod": true,
+          "qa_trust_root_non_prod": true,
+          "qa_platform_admission": true,
+          "qa_formal_clearance": true
+        },
+        "runtime_private_key_hits": {}
+      },
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS"
+    }
+  ]
+}

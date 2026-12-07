@@ -1,0 +1,221 @@
+{
+  "schema": "halo_eda_v323_candidate_protocol_and_entrypoint_delta_v1",
+  "task_id": "IC01-R1-G-06",
+  "window": "ZYD-HALO-06-EDA",
+  "candidate_version": "3.2.3",
+  "release_status": "CANDIDATE_NOT_RELEASED_NOT_PRODUCTION_ADMITTED",
+  "base_fixed_v322_commit": "215e90f86ca5869c6278d7cc8cea434b7d8d9e04",
+  "infra_defect_audit_commit": "7aa00eecc97f924b110226147537ca43a38f3897",
+  "infra_defect_audit_ref": "engineering/infra/ic01_r1f/evidence/M04_V322_SCHEMA_AND_VERIFIER_AUDIT.json",
+  "central_task_plan_commit": "416883f0c920d648fd0afc3ff4f391437473041a",
+  "remediation_scope_strict": [
+    "GAP-V322-M04-01",
+    "GAP-V322-M04-02",
+    "GAP-V322-M04-03",
+    "OBS-04 (OBS-V322-M04-04)"
+  ],
+  "protocol_deltas": {
+    "GAP-V322-M04-01_signed_target_class_and_path_binding": {
+      "supported_target_classes": [
+        "CONTROLLED_TEST_SNAPSHOT_NON_FORMAL",
+        "FORMAL_SNAP1"
+      ],
+      "target_manifest_schema": {
+        "previous": {
+          "manifest_schema": "halo_target_manifest_v1",
+          "manifest_version": ["1.0.0", "3.1.1", "3.2.0", "3.2.1", "3.2.2"]
+        },
+        "v323_required": {
+          "manifest_schema": "halo_target_manifest_v2",
+          "manifest_version": ["2.0.0", "3.2.3"],
+          "mandatory_new_signed_fields": [
+            "target_class",
+            "target_path_binding.canonical_target_pcb_path_sha256",
+            "target_path_binding.canonical_target_sch_path_sha256",
+            "target_path_binding.canonical_target_dir_sha256",
+            "target_path_binding.fs_case_insensitive",
+            "target_path_binding.path_domain"
+          ]
+        },
+        "legacy_v1_behavior": "FAIL_CLOSED (TARGET_MANIFEST_VERSION_MISMATCH, rc=1)"
+      },
+      "auth_manifest_schema": {
+        "previous": {
+          "schema": "halo_master_authorization_v2",
+          "schema_version": "2.0.0"
+        },
+        "v323_required": {
+          "schema": "halo_master_authorization_v2",
+          "schema_version": "2.1.0",
+          "mandatory_new_signed_fields": [
+            "target_class",
+            "approval_namespace",
+            "target_binding.target_class",
+            "target_binding.canonical_target_pcb_path_sha256",
+            "target_binding.allowed_output_root_sha256 (and/or canonical_output_path_sha256)"
+          ]
+        },
+        "legacy_v2_0_behavior": "FAIL_CLOSED (AUTH_MANIFEST_VERSION_MISMATCH, rc=1)"
+      },
+      "trusted_baseline_schema": {
+        "previous": {
+          "schema": "halo_master_trusted_baseline_v2",
+          "schema_version": "2.0.0"
+        },
+        "v323_required": {
+          "schema": "halo_master_trusted_baseline_v2",
+          "schema_version": "2.1.0",
+          "mandatory_new_signed_entry_fields": [
+            "target_class",
+            "approval_namespace"
+          ]
+        },
+        "legacy_v2_0_behavior": "FAIL_CLOSED (UNSUPPORTED_TRUSTED_BASELINE_SCHEMA, rc=1)"
+      },
+      "mutual_exclusion_and_canonical_path_rules": [
+        "Never infer authorization or class from filename or filename prefix.",
+        "Canonical path key resolves symlinks/dot-segments via os.path.realpath and applies casefold normalization on case-insensitive filesystems (Windows NTFS, WSL2 DrvFs 9p) while preserving case on POSIX ext4.",
+        "Symlink components and hardlinked files (st_nlink > 1) are rejected before write (`SYMLINK_WRITE_TARGET_PROHIBITED` / `HARDLINK_WRITE_TARGET_PROHIBITED`), while inaccessible `0700` directory leaves fail closed as `TARGET_PATH_PERMISSION_DENIED` after checking `UNKNOWN_OR_MISSING_TARGET_CLASS` and `TARGET_CLASS_PATH_MUTUAL_EXCLUSION_VIOLATION`.",
+        "CONTROLLED_TEST_SNAPSHOT_NON_FORMAL is allowed ONLY on non-formal test locations (outside is_formal_protected_path(), outside all Git worktrees/repos, outside /srv/zyd-halo/ro & /srv/zyd-halo/formal*, outside /etc/zyd-halo & /var/lib/zyd-halo).",
+        "FORMAL_SNAP1 is forbidden in --isolated-test-mode and forbidden on any OS tempdir or controlled-test workspace; allowed ONLY on formal release domain paths in PRODUCTION mode."
+      ]
+    },
+    "GAP-V322-M04-02_namespace_isolation_and_continuous_replay_ledger": {
+      "supported_approval_namespaces": {
+        "TEST-CAP": {
+          "required_target_class": "CONTROLLED_TEST_SNAPSHOT_NON_FORMAL",
+          "approval_id_regex": "^(?:MASTER-)?TEST-CAP-[A-Z0-9][A-Z0-9_-]{2,63}$"
+        },
+        "SNAP1-FORMAL": {
+          "required_target_class": "FORMAL_SNAP1",
+          "approval_id_regex": "^(?:MASTER-)?SNAP1-FORMAL-[A-Z0-9][A-Z0-9_-]{2,63}$"
+        }
+      },
+      "generic_master_prefix_rejected": true,
+      "replay_ledger_upgrade": {
+        "schema": "halo_replay_ledger_v3",
+        "backward_compatible_read_schemas": ["halo_replay_ledger_v1", "halo_replay_ledger_v2", "halo_replay_ledger_v3"],
+        "never_truncated_or_wiped": true,
+        "global_single_use_keys_checked": [
+          "nonce (global across all namespaces and classes)",
+          "approval_id (global across all namespaces and classes)",
+          "auth_manifest_sha256"
+        ],
+        "recorded_entry_fields": [
+          "approval_id",
+          "approval_namespace",
+          "target_class",
+          "admission_stage",
+          "nonce",
+          "auth_manifest_sha256",
+          "target_manifest_sha256",
+          "trusted_baseline_sha256",
+          "platform_capability_admission_sha256",
+          "formal_target_clearance_sha256",
+          "operation_type",
+          "target_sha256",
+          "transaction_id",
+          "consumed_utc"
+        ]
+      }
+    },
+    "GAP-V322-M04-03_split_qa_credentials_and_audit_record": {
+      "protected_aux_basenames_added": [
+        "QA_PLATFORM_CAPABILITY_ADMISSION.json",
+        "QA_FORMAL_TARGET_CLEARANCE.json",
+        "SIGNOFF.json",
+        "MANIFEST.json",
+        "DELIVERY_MANIFEST.json"
+      ],
+      "independent_qa_credentials": {
+        "platform_capability_admission": {
+          "cli_flag": "--platform-admission",
+          "schema": "halo_qa_platform_capability_admission_v1",
+          "schema_version": "1.0.0",
+          "domain": "ZYD-HALO-V323-QA-PLATFORM-ADMISSION-V1",
+          "required_signer_role": "01_QA",
+          "formal_routing_authorized_must_be": false,
+          "bindings": ["admitted_engine_version == 3.2.3", "pinned_trust_root_sha256", "issued_utc/expires_utc"]
+        },
+        "formal_target_clearance": {
+          "cli_flag": "--formal-target-clearance",
+          "schema": "halo_qa_formal_target_clearance_v1",
+          "schema_version": "1.0.0",
+          "domain": "ZYD-HALO-V323-QA-FORMAL-CLEARANCE-V1",
+          "required_signer_role": "01_QA",
+          "formal_routing_authorized_must_be": true,
+          "bindings": [
+            "admitted_engine_version == 3.2.3",
+            "target_class == FORMAL_SNAP1",
+            "platform_admission_sha256",
+            "snapshot_version",
+            "canonical_target_pcb_path_sha256",
+            "target_hashes (pcb, sch, pro, dru, netlist, fp_lib_table, footprints_tree, target_manifest)",
+            "approved_cleanup_uuids (when legacy copper removal is requested)",
+            "issued_utc/expires_utc"
+          ]
+        }
+      },
+      "zero_circular_dependency_rule": {
+        "CONTROLLED_TEST_SNAPSHOT_NON_FORMAL": "Does NOT require QA_PLATFORM_CAPABILITY_ADMISSION or QA_FORMAL_TARGET_CLEARANCE (Stage 1 & Stage 3 execute prior to Stage 4 issuance; passing formal_target_clearance is rejected).",
+        "FORMAL_SNAP1": "MANDATORILY requires BOTH verified QA_PLATFORM_CAPABILITY_ADMISSION and verified QA_FORMAL_TARGET_CLEARANCE in addition to 00_MASTER signed formal authorization bundle."
+      },
+      "production_signer_role_governance_boundary": {
+        "status": "BLOCKED_PENDING_CENTRAL_OWNER_RULING",
+        "detail": "Existing approved production trust root schema (`halo_trust_root_v2`) authorizes ONLY `00_MASTER` and `CENTRAL_SECURITY_ADMIN`. Per 06_EDA governance rule ('不自行创造生产签名权'), v3.2.3 does NOT unilaterally grant `01_QA` production signing power in `/etc/zyd-halo/trust_root/master_trust_root.json`. Instead, QA credentials strictly require `signer_role == 01_QA` (preventing 00_MASTER self-signing), isolated test trust roots support ephemeral `TEST-ISOLATED-QA01-*` (`production_allowed=false`) for full verifier testing, and production FORMAL_SNAP1 fails closed (`EXIT_BLOCKED=3`, `PRODUCTION_QA_TRUST_CHAIN_UNAPPROVED_BLOCKED`) until Central/Owner approve Option A (separate root:0444 `/etc/zyd-halo/trust_root/qa_trust_root.json`) or Option B (`halo_trust_root_v3` role-scoped QA public key)."
+      },
+      "execution_audit_record_upgrade": {
+        "schema": "halo_v323_execution_audit_v2",
+        "added_fields": [
+          "target_class",
+          "target_class_verified",
+          "approval_namespace",
+          "admission_stage",
+          "credential_hashes",
+          "rejection_reason"
+        ]
+      }
+    },
+    "OBS-04_template_validator_alignment": {
+      "templates_updated_and_validated": [
+        "engineering/eda/EDA-03/templates/TARGET_MANIFEST_V2_EXAMPLE.json",
+        "engineering/eda/EDA-03/templates/MASTER_AUTH_GRANT_V2_EXAMPLE.json",
+        "engineering/eda/EDA-03/templates/MASTER_TRUSTED_BASELINE_V2_EXAMPLE.json",
+        "engineering/eda/EDA-03/templates/TRUST_ROOT_EXAMPLE_SCHEMA.json",
+        "engineering/eda/EDA-03/templates/QA_PLATFORM_CAPABILITY_ADMISSION_V1_EXAMPLE.json",
+        "engineering/eda/EDA-03/templates/QA_FORMAL_TARGET_CLEARANCE_V1_EXAMPLE.json"
+      ],
+      "guarantee": "100% pass real strict structure/schema validators (`validate_template_against_strict_schema`) while carrying explicit non-production notices and non-validating placeholder signatures so they can NEVER pass live Ed25519 signature checks."
+    }
+  },
+  "governed_entrypoints_inventory": [
+    {
+      "path": "engineering/eda/EDA-03/tools/halo_trust_core.py",
+      "role": "Core v3.2.3 verifier, path/class mutual exclusion, namespace binding, split QA credential verifier, continuous ReplayLedger v3, audit record builder"
+    },
+    {
+      "path": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py",
+      "role": "Primary CLI/API (`apply`, `freeze-manifest`, `export`, `verify`) enforcing v3.2.3 target_class, path hashes, and `--platform-admission` / `--formal-target-clearance`"
+    },
+    {
+      "path": "engineering/eda/EDA-03/tools/halo_unified_mutations.py",
+      "role": "Sibling mutation pipeline (`place`, `edit-sch`, `route-region`) enforcing identical v3.2.3 preflight and audit records"
+    },
+    {
+      "path": "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py",
+      "role": "SI/PI 6L router CLI/API forwarding v3.2.3 target_class & QA credential flags"
+    },
+    {
+      "path": "engineering/eda/tools/halo_eda_exec.py",
+      "role": "Direct skill CLI entrypoint (`apply-patch`, `place`, `edit-sch`, `route-region`) forwarding `--platform-admission` and `--formal-target-clearance`"
+    },
+    {
+      "path": "engineering/eda/tools/patch_engine.py",
+      "role": "Delegated apply wrapper forwarding `--platform-admission` and `--formal-target-clearance` to `apply_patch_v3`"
+    },
+    {
+      "path": "engineering/eda/skills/halo-eda-executor/SKILL.md",
+      "role": "Skill contract updated to candidate v3.2.3 protocol"
+    }
+  ]
+}

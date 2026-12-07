@@ -1,0 +1,50 @@
+{
+  "schema": "halo_eda_fixture_migration_and_diff_v1",
+  "task_id": "IC01-R1-C-06",
+  "from_version": "3.1.1",
+  "from_commit": "2f10094287a22597fafaa8f1b5ff03bcb714f80b",
+  "to_version": "3.2.0",
+  "preserved_original_test_results": {
+    "path": "engineering/eda/EDA-03/evidence/v311_2f10094_historical_22_results.json",
+    "original_engine_version": "3.1.1",
+    "original_passed_count": 22,
+    "original_total_count": 22,
+    "original_exit_code": 0,
+    "qa_independent_repro_commit": "4bd8abcdc814e5bc62783452b7a6b22d495df809"
+  },
+  "migration_rationale": "HALO EDA Executor v3.2.0 permanently abolishes v3.1.1 unsigned plain-JSON authorization & target manifests (closing V311-TRUST-01 / QA TB-01 & TB-02) and requires verify-only Ed25519 signatures anchored to an independent trust root plus unique anti-replay nonces. Consequently, positive test fixtures in `test_patch_engine_v3_admission.py` (T1..T22) were migrated to use ephemeral in-memory `TEST-ISOLATED-*` Ed25519 keys via `test_crypto_fixtures.py` under explicit `--isolated-test-mode --isolated-test-trust-root <tmp> --replay-ledger <tmp>`.",
+  "security_assertion_parity_guarantee": {
+    "historical_assertions_weakened": 0,
+    "historical_test_ids_preserved": 22,
+    "deprecated_unsigned_v311_inputs_now_explicitly_rejected_in": [
+      "SEC-A02_QA_TB01_DUAL_FORGE_UNSIGNED_AUTH_AND_BASELINE_REJECTED",
+      "SEC-A03_QA_TB02_SELF_MINTED_RELAXED_DRU_MANIFEST_REJECTED"
+    ]
+  },
+  "fixture_changes_by_test_group": [
+    {
+      "tests": ["T1", "T2", "T7", "T8", "T12", "T13", "T22"],
+      "v311_fixture": "Unsigned `freeze-manifest` target_manifest JSON, no `--auth-manifest` / `--trusted-baseline` on additive patches.",
+      "v320_fixture": "Ed25519-signed `target_manifest` + Ed25519-signed `halo_master_authorization_v2` (`allowed_operations: ['apply_patch']`, unique `nonce`) + Ed25519-signed `halo_master_trusted_baseline_v2` + `--isolated-test-mode`.",
+      "reason": "v3.2.0 requires cryptographic authorization for ALL PCB mutations (including additive patches) and rejects unsigned `freeze-manifest` drafts."
+    },
+    {
+      "tests": ["T3", "T4", "T5", "T6", "T9", "T14", "T15", "T16"],
+      "v311_fixture": "Unsigned external target manifest JSON with negative mutations (tampered PCB/SCH/DRU, incomplete fields, invalid SHA, wrong version, missing footprints).",
+      "v320_fixture": "Signed target manifest via ephemeral `IsolatedTestAuthority` so signature layer passes and the exact downstream schema/SHA/DRU/library/SCH-parity checks still execute verbatim; unsigned/forged signature rejection is tested independently in `SEC-A02..A06`.",
+      "reason": "Prevents signature rejection from masking downstream P0-01 manifest integrity assertions while `SEC-A02..A06` independently verify cryptographic rejection."
+    },
+    {
+      "tests": ["T10", "T17", "T18", "T19", "T20"],
+      "v311_fixture": "Unsigned `halo_master_ripup_authorization_v1` + unsigned `halo_master_trusted_baseline_v1`.",
+      "v320_fixture": "Ed25519-signed `halo_master_authorization_v2` (`allowed_operations: ['apply_patch', 'ripup_track']`, unique `nonce`) + Ed25519-signed `halo_master_trusted_baseline_v2`.",
+      "reason": "Upgrades positive rip-up & scoped negative rip-up fixtures to v3.2.0 signed v2 schema while `SEC-A02` explicitly proves rejection of deprecated unsigned v1 schema."
+    },
+    {
+      "tests": ["T11", "T21"],
+      "v311_fixture": "Read-only `verify` & `export` structural invariant checks (no authorization needed).",
+      "v320_fixture": "Unchanged (read-only verification).",
+      "reason": "Read-only verification does not mutate targets."
+    }
+  ]
+}
