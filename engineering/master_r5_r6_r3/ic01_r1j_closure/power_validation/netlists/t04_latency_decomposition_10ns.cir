@@ -1,0 +1,35 @@
+* T04-B: High-Resolution (10ns) Decomposition of 5.738us (10us Mech DET Slope vs True Electrical Response)
+.include ../lib/halo_ic01_r1j_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+
+V_vsys vsys 0 DC 3.20
+V_v3v3 v3v3 0 DC 3.30
+V_ref2 ref2 0 DC 2.500
+V_ref1 ref1 0 DC 1.250
+V_dr   dr   0 DC 3.30
+
+* Case 1: Historical 10 us mechanical DET ramp (starts at t=25.0000ms -> 25.0100ms)
+V_dl_mech dl_mech 0 PWL(0 3.3 25.0000m 3.3 25.0100m 0.0 26.0m 0.0)
+X_mech vsys v3v3 ref2 ref1 dl_mech dr hws_m hwsl_m sdr_m sdl_m opt_m detlm detrm 0 HALO_HW_FAST_SHED_T02B
+
+* Case 2: Sharp 100 ns electrical break (starts at t=25.0000ms -> 25.0001ms)
+V_dl_elec dl_elec 0 PWL(0 3.3 25.0000m 3.3 25.0001m 0.0 26.0m 0.0)
+X_elec vsys v3v3 ref2 ref1 dl_elec dr hws_e hwsl_e sdr_e sdl_e opt_e detle detre 0 HALO_HW_FAST_SHED_T02B
+
+.tran 20n 25.03m 24.99m 20n
+.control
+run
+meas tran mech_t_det_cross WHEN v(detlm)=1.65 RISE=1 TD=24.995m
+meas tran mech_t_hws WHEN v(hws_m)=0.80 FALL=1 TD=24.995m
+meas tran mech_t_sdr WHEN v(sdr_m)=0.16 FALL=1 TD=24.995m
+meas tran mech_t_sdl WHEN v(sdl_m)=0.16 FALL=1 TD=24.995m
+meas tran mech_t_opt WHEN v(opt_m)=0.40 FALL=1 TD=24.995m
+
+meas tran elec_t_det_cross WHEN v(detle)=1.65 RISE=1 TD=24.995m
+meas tran elec_t_hws WHEN v(hws_e)=0.80 FALL=1 TD=24.995m
+meas tran elec_t_sdr WHEN v(sdr_e)=0.16 FALL=1 TD=24.995m
+meas tran elec_t_sdl WHEN v(sdl_e)=0.16 FALL=1 TD=24.995m
+meas tran elec_t_opt WHEN v(opt_e)=0.40 FALL=1 TD=24.995m
+quit
+.endc
+.end
