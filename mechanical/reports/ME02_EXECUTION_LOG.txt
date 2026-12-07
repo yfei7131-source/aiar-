@@ -1,0 +1,201 @@
+================================================================================
+ZYD HALO ME-02 (04_ME) — VERIFIED EXECUTION LOG (TOOLS, COMMANDS, EXIT CODES)
+Date UTC: 2026-12-04
+Worktree: D:\AI-AR眼镜\产品设计\AI眼镜\_halo_me02_wt  (Branch: agent/me-02)
+Anchors : origin/main = f5246ac7ec02c99c6141a1f518358347410feaa0
+          R6-R2 MASTER = 366076e02ee057fcca0ee8e22cde7943366c8b95
+          ME-01 Inherit = 81c947e339586f6953c557fc6339ed7da70efa46
+================================================================================
+
+[TOOL VERSIONS VERIFIED]
+- FreeCAD (WSL2 local toolchain /mnt/d/ZYD-Toolchain/freecad/bin/python): 1.1.3
+- Windows Native Python (for snapshot sync & matplotlib 2D drawings): 3.14.6
+- matplotlib: 3.11.2
+- Git / GitHub CLI (gh): authenticated as yfei7131-source
+
+--------------------------------------------------------------------------------
+[STEP 1] R6-R2 MASTER ZIP INTEGRITY & PCB2 LINEAGE AUDIT
+- Archive: research/INT-02/CR01-R5-R6-R2/ZYD_HALO_INT-02-CR01-R5-R6-R2_MASTER_Package.zip
+- Size: 3358738 bytes | CRC entries: 319 PASS
+- SHA-256: 9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df (EXACT MATCH)
+- PCB2 Delivered (289760 B, f2d4b2dc...) vs Executed (287430 B, 7bb422ea...):
+  0 Edge.Cuts diffs, 0 footprint coordinate/rotation/layer diffs (copper traces/vias only).
+- Exit Code: 0
+
+--------------------------------------------------------------------------------
+[STEP 2] R6-R2 PCB SNAPSHOT EXTRACTION
+Command:
+  python "D:\AI-AR眼镜\产品设计\AI眼镜\_halo_me02_wt\mechanical\baseline_snapshot\sync_pcb_snapshot.py"
+Exit Code: 0
+Stdout:
+  SYNC_SNAPSHOT_OK | Tag=R5-R6-R2_MASTER_ANCHOR_366076e | TotalFPs=190 | PCB1=d43736d9ff2b | PCB2=f2d4b2dc132d | PCB3=56a8e51d41be -> pcb_layout_snapshot_r6r2.json
+
+--------------------------------------------------------------------------------
+[STEP 3] PHASE A MECHANICAL-FIRST CAVITY RELIEF B-REP TRADE STUDY (FREECAD 1.1.3)
+Command:
+  wsl -e bash -c "export LD_LIBRARY_PATH=/mnt/d/ZYD-Toolchain/freecad/lib; export PYTHONPATH=/mnt/d/ZYD-Toolchain/freecad/lib:/mnt/d/ZYD-Toolchain/freecad/Mod; /mnt/d/ZYD-Toolchain/freecad/bin/python '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_me02_wt/mechanical/cad/run_me02_cavity_relief_study.py'"
+Exit Code: 0
+Stdout:
+  M0_BASELINE_R6R2_UNMODIFIED                          | JT_vs_SPK= 5.960mm3 | MK1_ov=1.049mm3 (d= 0.00) | WC=-0.95mm | FAIL_HARD_INTERFERENCE_AND_MIC_BLOCKED
+  M1_PURE_X_WALL_RELIEF_AFT_BAY                        | JT_vs_SPK= 0.000mm3 | MK1_ov=1.049mm3 (d= 0.00) | WC=-0.31mm | FAIL_DFM_WALL_AND_WC_TOLERANCE_AND_MIC_BLOCKED
+  M2_MECH_CAVITY_RELOC_AND_HORN_UNMODIFIED_PCB         | JT_vs_SPK= 0.000mm3 | MK1_ov=1.049mm3 (d= 0.00) | WC=-0.15mm | PASS_BREP_NOMINAL_0MM3_BUT_RESIDUAL_MK1_AND_WC_REQUIRE_PRE_SNAP1_ECO
+  M3A_RECOMMENDED_ECO_ME01A_JTAIL1_TO_X29p5            | JT_vs_SPK= 0.000mm3 | MK1_ov=0.000mm3 (d= 2.25) | WC=+0.65mm | PASS_RECOMMENDED_PRIMARY
+  M3B_FALLBACK_ECO_ME01B_JTAIL1_Y_NUDGE_PLUS_M2_CAVITY | JT_vs_SPK= 0.000mm3 | MK1_ov=0.000mm3 (d= 0.21) | WC=-0.15mm | PASS_FALLBACK_MINIMAL_PCB_CHANGE_TIGHT_WC
+
+--------------------------------------------------------------------------------
+[STEP 4] ME-02 FULL FREECAD 1.1.3 ASSEMBLY, STEP LIBRARY & A0 STL BUILD
+Command:
+  wsl -e bash -c "export LD_LIBRARY_PATH=/mnt/d/ZYD-Toolchain/freecad/lib; export PYTHONPATH=/mnt/d/ZYD-Toolchain/freecad/lib:/mnt/d/ZYD-Toolchain/freecad/Mod; /mnt/d/ZYD-Toolchain/freecad/bin/python '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_me02_wt/mechanical/cad/build_halo_me02_assembly.py'"
+Exit Code: 0
+Stdout:
+  ME02_BUILD_OK | FreeCAD=1.1.3 | Snap=R6-R2 | FCStd=637043B | STEP=4888435B | Manifest=230 | StepLib=42 | STLs=12
+
+--------------------------------------------------------------------------------
+[STEP 5] ME-02 FREECAD 1.1.3 VERIFICATION SUITE (STATIC, KINEMATICS, TOLERANCE, MASS)
+Command:
+  wsl -e bash -c "export LD_LIBRARY_PATH=/mnt/d/ZYD-Toolchain/freecad/lib; export PYTHONPATH=/mnt/d/ZYD-Toolchain/freecad/lib:/mnt/d/ZYD-Toolchain/freecad/Mod; /mnt/d/ZYD-Toolchain/freecad/bin/python '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_me02_wt/mechanical/cad/run_me02_verification_suite.py'"
+Exit Code: 0
+Stdout:
+  VERIFY_ME02_BREP_DONE | NewPairs=860 | ME02_StaticCollisions=0 | R6R2_JTAIL1_ConflictVol=5.9598mm3 | Fold0_90=['PASS', 'PASS', 'PASS', 'PASS', 'PASS'] | DualFold=PASS(0.226mm) | QRTraj=['PASS', 'PASS', 'PASS', 'PASS']
+  VERIFY_ME02_TOL_DONE | Primary_WC_Pass=12/12 | Hist_MJF_Fail=True | M2_TightWC_Fail=True
+  VERIFY_ME02_MASS_DONE | A0_Net=40.091g | A0_+8%=43.298g | Conf(BREP/DS/RFQ)=70.7%/4.5%/24.8% | CoG=[0.8, -39.71, -4.67] | Nose/Ear=64.2%/35.8%
+
+--------------------------------------------------------------------------------
+[STEP 6] 2D KEY-DIMENSION ENGINEERING DRAWINGS (SVG + PNG + DXF R12)
+Command:
+  python "D:\AI-AR眼镜\产品设计\AI眼镜\_halo_me02_wt\mechanical\cad\generate_2d_drawings.py"
+Exit Code: 0
+Stdout:
+  Python: 3.14.6 | matplotlib: 3.11.2
+  DRAWINGS_GENERATED: 15 files in D:\AI-AR眼镜\产品设计\AI眼镜\_halo_me02_wt\mechanical\drawings
+
+================================================================================
+[IC01 CONTINUATION RUN — CENTRAL BASELINE 81b03afa7c02 / WINDOW 00 79af0b68]
+================================================================================
+
+[STEP 7] EXTRACT WINDOW 00 ECO-STAGED 226-FOOTPRINT SNAPSHOT (READ-ONLY FROM 79af0b68)
+Command:
+  python "D:\AI-AR眼镜\产品设计\AI眼镜\_halo_me02_wt\mechanical\baseline_snapshot\sync_pcb_snapshot.py" --source "...\master00_pcbs" --snapshot-tag "R5-R6-R3_ECO_STAGING_79af0b68_NOT_SNAP1" --mutability "ECO_STAGED_PREVIEW_WAIT_SNAP1" --out "...\pcb_layout_snapshot_r6r3_eco_staging.json"
+Exit Code: 0
+Stdout:
+  SYNC_SNAPSHOT_OK | Tag=R5-R6-R3_ECO_STAGING_79af0b68_NOT_SNAP1 | TotalFPs=226 | PCB1=84d5df03ecec | PCB2=0ec9750e4fa9 | PCB3=3bbdde0fa277 -> pcb_layout_snapshot_r6r3_eco_staging.json
+
+[STEP 8] FREECAD 1.1.3 REBUILD AFTER IC01 MECHANICAL-FIRST RELIEF (TAIL_FPC X=[67.70,67.85], DN_PCB=25.5/12.0/3.5, +DIODE_SOD923_VMN2M) + FULL 226-FP AUDIT OF 79af0b68
+Command:
+  wsl -e bash -c "set -e; export LD_LIBRARY_PATH=/mnt/d/ZYD-Toolchain/freecad/lib; export PYTHONPATH=/mnt/d/ZYD-Toolchain/freecad/lib:/mnt/d/ZYD-Toolchain/freecad/Mod; /mnt/d/ZYD-Toolchain/freecad/bin/python '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_me02_wt/mechanical/cad/build_halo_me02_assembly.py'; /mnt/d/ZYD-Toolchain/freecad/bin/python '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_me02_wt/mechanical/cad/run_me02_verification_suite.py'; /mnt/d/ZYD-Toolchain/freecad/bin/python '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_me02_wt/mechanical/cad/run_me02_ic01_eco_staging_audit.py'"
+Exit Code: 0
+Stdout:
+  ME02_BUILD_OK | FreeCAD=1.1.3 | Snap=R6-R2 | FCStd=637048B | STEP=4888436B | Manifest=230 | StepLib=43 | STLs=12
+  VERIFY_ME02_BREP_DONE | NewPairs=860 | ME02_StaticCollisions=0 | R6R2_JTAIL1_ConflictVol=5.9598mm3 | Fold0_90=['PASS', 'PASS', 'PASS', 'PASS', 'PASS'] | DualFold=PASS(0.226mm) | QRTraj=['PASS', 'PASS', 'PASS', 'PASS']
+  VERIFY_ME02_TOL_DONE | Primary_WC_Pass=12/12 | Hist_MJF_Fail=True | M2_TightWC_Fail=True
+  VERIFY_ME02_MASS_DONE | A0_Net=40.091g | A0_+8%=43.298g | Conf(BREP/DS/RFQ)=70.7%/4.5%/24.8% | CoG=[0.8, -39.71, -4.67] | Nose/Ear=64.2%/35.8%
+  IC01_ECO_AUDIT_DONE | FPs=226 (+36 added, 16 moved) | J_TAIL_1_vs_SPK=0.0000mm3 | MechColls=1 | CompColls=0 | HeightViols=1 | RailViols=32(new=24) | DatumNotchColls=0 | AcousticViols=5 | PCB3_USlot=False | +36Mass=0.0312g
+================================================================================
+
+================================================================================
+[IC01-R1 CONTINUATION RUN — CENTRAL 72420069 / MASTER 284696a2 / SCM c06ee9d2]
+Date UTC: 2026-12-05
+Input HEAD on agent/me-02: 1fc5cd71f022fb81bed2afdc49448f2cc9be657c
+================================================================================
+
+[STEP 9] EXTRACT MASTER 284696a2 228-FOOTPRINT SNAPSHOT (READ-ONLY RAW BYTES)
+Command:
+  python "D:\AI-AR眼镜\产品设计\AI眼镜\_halo_me02_wt\mechanical\baseline_snapshot\sync_pcb_snapshot.py" --source "...\master_284696a2\pcbs" --snapshot-tag "R5-R6-R3_IC01_MASTER_284696a2" --mutability "IC01_CONVERGED_PRE_SNAP1_WAIT_SNAP1" --out "...\pcb_layout_snapshot_r6r3_master_284696a2.json"
+Exit Code: 0
+Stdout:
+  SYNC_SNAPSHOT_OK | Tag=R5-R6-R3_IC01_MASTER_284696a2 | TotalFPs=228 | PCB1=9c99aa53b3b4 | PCB2=693a102f7689 | PCB3=573529c25537 -> pcb_layout_snapshot_r6r3_master_284696a2.json
+
+[STEP 10] FREECAD 1.1.3 INCREMENTAL CAD UPDATE (GCT USB4505 3.16mm + 9.50x3.60 APERTURE + MK2 Y=-40.75 + DN 19.5/15.0/3.8) & VERIFICATION SUITE
+Command:
+  wsl -e bash -c 'export LD_LIBRARY_PATH=/mnt/d/ZYD-Toolchain/freecad/lib; export PYTHONPATH=/mnt/d/ZYD-Toolchain/freecad/lib:/mnt/d/ZYD-Toolchain/freecad/Mod; /mnt/d/ZYD-Toolchain/freecad/bin/python "/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_me02_wt/mechanical/cad/build_halo_me02_assembly.py" && /mnt/d/ZYD-Toolchain/freecad/bin/python "/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_me02_wt/mechanical/cad/run_me02_verification_suite.py"'
+Exit Code: 0
+Stdout:
+  ME02_BUILD_OK | FreeCAD=1.1.3 | Snap=R6-R3-IC01-284696a2 | FCStd=730005B | STEP=5712562B | Manifest=268 | StepLib=44 | STLs=12
+  VERIFY_ME02_BREP_DONE | NewPairs=956 | ME02_StaticCollisions=0 | R6R2_JTAIL1_ConflictVol=0.0000mm3 | Fold0_90=['PASS', 'PASS', 'PASS', 'PASS', 'PASS'] | DualFold=PASS(0.226mm) | QRTraj=['PASS', 'PASS', 'PASS', 'PASS']
+  VERIFY_ME02_TOL_DONE | Primary_WC_Pass=13/13 | Hist_MJF_Fail=True | M2_TightWC_Fail=True
+  VERIFY_ME02_MASS_DONE | A0_Net=40.148g | A0_+8%=43.36g | Conf(BREP/DS/RFQ)=70.6%/4.6%/24.8% | CoG=[0.84, -39.75, -4.67] | Nose/Ear=64.2%/35.8%
+
+[STEP 11] FREECAD 1.1.3 FULL 228-FP UNMODIFIED 284696a2 AUDIT & 7-ZONE B-REP VOLUME UTILIZATION MODEL
+Command:
+  wsl -e bash -c 'export LD_LIBRARY_PATH=/mnt/d/ZYD-Toolchain/freecad/lib; export PYTHONPATH=/mnt/d/ZYD-Toolchain/freecad/lib:/mnt/d/ZYD-Toolchain/freecad/Mod; /mnt/d/ZYD-Toolchain/freecad/bin/python "/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_halo_me02_wt/mechanical/cad/run_me02_ic01_r1_audit_and_volumes.py"'
+Exit Code: 0
+Stdout:
+  IC01_R1_284696a2_AUDIT_DONE | FPs=228 | J_TAIL_1_vs_SPK=0.0000mm3 | MechColls=3 | CompColls=0 | HeightViols=3 | QREV_1p10_vs_SPK=0.0937mm3 | USB4505_vs_Old3p20=1.0332mm3 | USB4505_vs_New3p60=0.0000mm3 | DNColls=0 | GasketViols=0 | Rail<0.30=4
+  VOLUME_UTILIZATION_DONE | A0_Gross=14886.8mm3 | A0_Occ=5553.0mm3 (37.3%) | A0_Forb=1958.2mm3 (13.2%) | A0_EffUtil=43.0% | A0_Free=7375.6mm3
+
+[STEP 12] 2D DRAWINGS REFRESH (DWG-02 USB4505 3.16mm + DWG-05 MK2 CLOSED) & FULL SHA256SUMS
+Command:
+  python "D:\AI-AR眼镜\产品设计\AI眼镜\_halo_me02_wt\mechanical\cad\generate_2d_drawings.py"
+Exit Code: 0
+Stdout:
+  DRAWINGS_GENERATED: 15 files in D:\AI-AR眼镜\产品设计\AI眼镜\_halo_me02_wt\mechanical\drawings
+================================================================================
+================================================================================
+[IC01-R1-B INCREMENTAL SIGNOFF RUN — 2026-12-05]
+Central Management main: 463ca538407612e8be88fa1afe76e46fcd3cb837
+Sole MASTER Input:       ab28e60cec9fb773c69b2308f06a00530b010cae (263 FPs)
+Sole SCM Reference:      c3bc430a0e99db8c7c40cc0c83efb1c58f4ce949
+Prior HEAD on agent/me-02: 724d08e119ee53629cdeeb7f19beb5e30fc1fca6
+================================================================================
+
+[STEP 13] EXTRACT MASTER ab28e60 263-FOOTPRINT SNAPSHOT (READ-ONLY RAW BYTES)
+Command:
+  python "mechanical/baseline_snapshot/sync_pcb_snapshot.py" --source "<scratch>/ic01_r1b_refs/master_ab28e60/pcbs" --snapshot-tag "R5-R6-R3_IC01_R1_MASTER_ab28e60c" --mutability "IC01_R1B_MASTER_ab28e60_AUDIT" --out "mechanical/baseline_snapshot/pcb_layout_snapshot_r6r3_master_ab28e60c.json"
+Exit Code: 0
+Stdout:
+  SYNC_SNAPSHOT_OK | Tag=R5-R6-R3_IC01_R1_MASTER_ab28e60c | TotalFPs=263 | PCB1=b0c4ae773d61 | PCB2=abd913a6181e | PCB3=97a9f68be843 -> pcb_layout_snapshot_r6r3_master_ab28e60c.json
+
+[STEP 14] FREECAD 1.1.3 INCREMENTAL CAD UPDATE (263 FPs + DN 25.50/12.00/3.50 + NTS4101PT1G 1.00mm) & FULL VERIFICATION SUITE
+Command:
+  wsl -e bash -c 'export LD_LIBRARY_PATH=/mnt/d/ZYD-Toolchain/freecad/lib; export PYTHONPATH=/mnt/d/ZYD-Toolchain/freecad/lib:/mnt/d/ZYD-Toolchain/freecad/Mod; /mnt/d/ZYD-Toolchain/freecad/bin/python "<wt>/mechanical/cad/build_halo_me02_assembly.py" && /mnt/d/ZYD-Toolchain/freecad/bin/python "<wt>/mechanical/cad/run_me02_verification_suite.py" && /mnt/d/ZYD-Toolchain/freecad/bin/python "<wt>/mechanical/cad/run_me02_ic01_r1b_regression.py"'
+Exit Code: 0
+Stdout:
+  ME02_BUILD_OK | FreeCAD=1.1.3 | Snap=R5-R6-R3_IC01_R1_MASTER_ab28e60c | FCStd=803258B | STEP=6542596B | Manifest=303 | StepLib=44 | STLs=12
+  VERIFY_ME02_BREP_DONE | NewPairs=996 | ME02_StaticCollisions=0 | R6R2_JTAIL1_ConflictVol=0.0000mm3 | Fold0_90=['PASS', 'PASS', 'PASS', 'PASS', 'PASS'] | DualFold=PASS(0.226mm) | QRTraj=['PASS', 'PASS', 'PASS', 'PASS']
+  VERIFY_ME02_TOL_DONE | Primary_WC_Pass=14/14 | Hist_MJF_Fail=True | M2_TightWC_Fail=True
+  VERIFY_ME02_MASS_DONE | A0_Net=40.163g | A0_+8%=43.376g | Conf(BREP/DS/RFQ)=70.5%/4.7%/24.8% | CoG=[0.85, -39.75, -4.66] | Nose/Ear=64.2%/35.8%
+  IC01_R1B_AUDIT_DONE | FPs=263 (+35) | MechColls=2 | CompColls=2 | HeightViols=2 | DNColls=0 | GasketViols=0 | ANT1Viols=0 | Overhang=0 | Rail<0.30=2 | ElecMass=1.7588g
+  VOLUME_UTILIZATION_R1B_DONE | A0_Gross=14886.8mm3 | A0_Occ=5556.4mm3 (37.3%) | A0_Forb=1958.2mm3 (13.2%) | A0_EffUtil=43.0% | A0_Free=7372.3mm3 (non-contiguous)
+
+[STEP 15] SIGNOFF VERDICT & DELIVERABLE VALIDATION
+Verdict: REWORK (ME_SIGNOFF.json bound to ab28e60c; 257/263 PASS; 4 surgical PCB rework items RWK-01..04; 0 shell redesign)
+================================================================================
+================================================================================
+[IC01-R1-C-VERIFY INCREMENTAL SIGNOFF RUN — 2026-12-05]
+Central Management main: c07bf949cba802f962a12e9d8d50810e81f4612f
+MASTER Fixed Input:      8e0a2cee97a2b8948fa9090ac93d2801814a4d3d (314 FPs: 164/134/16)
+Starting HEAD on agent/me-02: b00fd78019b48ca0e567f432983d09c4c64a6fa0
+================================================================================
+
+[STEP 16] EXTRACT MASTER 8e0a2cee 314-FOOTPRINT SNAPSHOT (READ-ONLY RAW BYTES)
+Command:
+  python "mechanical/baseline_snapshot/sync_pcb_snapshot.py" --source "<scratch>/ic01_r1c_refs/master_8e0a2cee/pcbs" --snapshot-tag "R5-R6-R3_IC01_R1C_MASTER_8e0a2cee" --mutability "IC01_R1C_VERIFY_8e0a2cee_READONLY" --out "mechanical/baseline_snapshot/pcb_layout_snapshot_r6r3_master_8e0a2cee.json"
+Exit Code: 0
+Stdout:
+  SYNC_SNAPSHOT_OK | Tag=R5-R6-R3_IC01_R1C_MASTER_8e0a2cee | TotalFPs=314 | PCB1=a5019d1d8ac2 | PCB2=bb3342cb9dfe | PCB3=97807cae6b51 -> pcb_layout_snapshot_r6r3_master_8e0a2cee.json
+
+[STEP 17] FREECAD 1.1.3 3-STAGE 314-FP ASSEMBLY, VERIFICATION SUITE & IC01-R1-C AUDIT
+Command:
+  wsl -e bash -c 'export LD_LIBRARY_PATH=/mnt/d/ZYD-Toolchain/freecad/lib; export PYTHONPATH=/mnt/d/ZYD-Toolchain/freecad/lib:/mnt/d/ZYD-Toolchain/freecad/Mod; /mnt/d/ZYD-Toolchain/freecad/bin/python "<wt>/mechanical/cad/build_halo_me02_assembly.py" && /mnt/d/ZYD-Toolchain/freecad/bin/python "<wt>/mechanical/cad/run_me02_verification_suite.py" && /mnt/d/ZYD-Toolchain/freecad/bin/python "<wt>/mechanical/cad/run_me02_ic01_r1c_verify.py"'
+Exit Code: 0
+Stdout:
+  ME02_BUILD_OK | FreeCAD=1.1.3 | Snap=R5-R6-R3_IC01_R1C_MASTER_8e0a2cee | FCStd=906971B | STEP=7757361B | Manifest=354 | StepLib=46 | STLs=12
+  VERIFY_ME02_BREP_DONE | NewPairs=1044 | ME02_StaticCollisions=1 | R6R2_JTAIL1_ConflictVol=0.0000mm3 | Fold0_90=['PASS', 'PASS', 'PASS', 'PASS', 'PASS'] | DualFold=PASS(0.226mm) | QRTraj=['PASS', 'PASS', 'PASS', 'PASS']
+  VERIFY_ME02_TOL_DONE | Primary_WC_Pass=17/17 | Hist_MJF_Fail=True | M2_TightWC_Fail=True
+  VERIFY_ME02_MASS_DONE | PACK149 A0_Net=40.149g (+8%=43.361g) | PACK142 A0_Net=39.599g (+8%=42.767g) | Conf(BREP/DS/RFQ)=70.6%/4.7%/24.8% | CoG149=[0.85, -39.75, -4.67] CoG142=[1.84, -39.22, -4.73]
+  IC01_R1C_AUDIT_DONE | FPs=314 (+51/-0) | MechPairs=2629 MechColls=1 | CompPairs=11255 CompColls=5 | FH35C_Closed=4.0950mm3 | MK1_Max_UnrelAPG=0.3600mm3 RelAPG=0.0000mm3 | HeightViols=1 | Edge<0.30=5 | ElecMass=1.7523g
+  VOLUME_UTILIZATION_R1C_DONE | PACK149_A0_Occ=5536.51mm3 (41.9% eff) | PACK142_A0_Occ=5372.91mm3 (40.6% eff) | PACK142_FreeDelta=+178.0mm3
+
+[STEP 18] 2D DRAWINGS REFRESH, FULL JSON/CSV VALIDATION & SHA256SUMS
+Command:
+  python mechanical/cad/generate_2d_drawings.py
+Exit Code: 0
+Verdict: REWORK (ME_SIGNOFF.json bound to 8e0a2cee; historical 90/153/4 does NOT cover 314 FPs; 5 blocking PCB defects ME-R1C-01..04, 06; ME-R1C-05 closed by ME APG relief; 0 shell redesign for PACK-142 & PACK-149)
+================================================================================
+
+[IC01-R1-D-VERIFY] 2026-12-06 | Central=5598c9f9 | MASTER=3d4ce327 (330 FPs: 176/138/16 = 324 solids + 6 non-solid) | D09-W01=af25bfe3 | FreeCAD=1.1.3
+- M01 Verdict: CONDITIONAL_PASS | CompVsMech=0/2678 | CompVsComp=0/12133 | Static=0/1084 | Fold=5/5 | DualFold=+0.226mm | QR=4/4 | Tol=19/19 WC PASS
+- Prior Defects ME-R1C-01..06, ECO-ME-THERMAL-01, SCM-R1C-01 (360deg GND ring), +16 R1-D fast-shed parts: ALL CLOSED/PASS
+- M02 D09-W01 Real CAD Delta: W0-SLA=-2.2217g (PACK-142 A0 37.223g net / 40.201g +8%; A1 6g-opt 36.662g net / 39.595g +8% <40g) | W1-TR90=-3.3393g (A1 6g/7g-opt +8% 38.388/39.468g <40g) | SA01 Clashes=0/12
+- M03 Stiffness & Thermal: Brow mid-pocket I_yy=74.6%, Rib=100%, Bridge spine I_yy=92.5%/I_zz=95.7%, Hinge root=100%; TH_SKIN_R=4.850mm axial aft of U1, 2.260mm to Skin Liner (G13/G16/G17/G26/G29/G32/G33 NOT_RUN)
+- Real CAD Renders: CAD_VIEW_01_EXTERIOR_D09W01.png, CAD_VIEW_02_INTERNAL_STACKUP_330FP.png, CAD_VIEW_03_EXPLODED_ASSEMBLY.png + DWG_01..DWG_06
