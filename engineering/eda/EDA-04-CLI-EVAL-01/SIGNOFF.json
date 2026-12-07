@@ -1,0 +1,92 @@
+{
+  "schema": "zyd_halo_window_signoff_v1",
+  "task_id": "EDA-04-CLI-EVAL-01",
+  "parent_plan_id": "IC01-R1-K",
+  "window_id": "ZYD-HALO-06-EDA",
+  "date_utc8": "2026-12-07",
+  "repo_url": "https://github.com/yfei7131-source/aiar-",
+  "execution_branch": "agent/eda-cli-eval-r1",
+  "starting_head": "c51f9415c79f1afb8b3e1d0a0587782ad4c24cff",
+  "untouched_eda03_branch_head": "c51f9415c79f1afb8b3e1d0a0587782ad4c24cff",
+  "remote_head_verification_ref": "delivery_audit/REMOTE_HEAD_AND_BLOB_VERIFICATION_EDA04.json",
+  "write_domain_strictly_scoped_to": "engineering/eda/EDA-04-CLI-EVAL-01/",
+  "fixed_inputs_verified": {
+    "formal_halo_3board_commit": "50de3204cc1cda7d2b44dd3dcf0ca77b46478bc0",
+    "formal_copper_cleanup_anchor": "bbb4ee3d46d0f6fe2199a4b716148a5e0646220f",
+    "formal_113_files_anchor_byte_identical": true,
+    "central_r1k_task_plan_commit": "743c3883c7eece845107400c30b06608f5452cda",
+    "central_r1k_task_plan_sha256": "6c2121bba4034a485c7b3ed3aa3348625093bf32a6c7054356238e05fa6dc3fb",
+    "central_r1j_review_commit": "2e23ce71136ff28bb63dc09e482a18410ae4c851",
+    "central_r1j_review_sha256": "b0524357cd72b29bce35f86e7cc8dd687806ef1e7b9bd6cc4337169f750b91b3",
+    "management_baseline": "636e68d36575f2aaa8029ec0abac9026f139c542"
+  },
+  "toolchain_verified": {
+    "jlceda_pro_official": "4.1.126.e878aa07 (lceda-pro mainland, D:/lceda-pro/lceda-pro.exe, doctor ok=true, MCP 2025-06-18 verified)",
+    "official_skill": "easyeda/easyeda-cli-skill@becfd43ab17d6456d0d42347324ac88e72c54651 (Apache-2.0)",
+    "official_cli_repo": "easyeda/easyeda-client-cli@5452c638fca802ea29e27277479a56d869feb10a",
+    "official_demo_repo": "easyeda/using-easyeda-cli-to-design-pcb-with-ai@84560a02a06ae3804fc7fb548f816f890463e947",
+    "kicad_native_wsl2": "9.0.9 (kicad-cli + pcbnew)",
+    "ngspice_wsl2": "ngspice-42",
+    "freecad_wsl2": "1.1.3 Revision: 20260725"
+  },
+  "task_verdicts": {
+    "T01_env_and_official_sources": {
+      "status": "PASS",
+      "summary": "Verified preinstalled JLCEDA Pro 4.1.126.e878aa07, official CLI+Skill+MCP, zero admin escalation, zero global config modification, user GUI session untouched."
+    },
+    "T02_end_to_end_cli_workflow": {
+      "status": "PASS_WITH_FINDINGS",
+      "summary": "Public 295-part 4L demo probed & exported; fresh synthetic local .eprj3 built end-to-end with multi-session isolation, real LCSC parts, Source API SCH (DRC=0), PCB 5->0 strict DRC closure, 6 manufacturing exports, and fresh reopen consistency (format validate self-inconsistency and 8 MiB RESULT_TOO_LARGE documented)."
+    },
+    "T03_halo_3board_compatibility": {
+      "status": "PARTIAL_COMPATIBLE_NOT_LOSSLESS",
+      "summary": "338/338 RefDes, 1,141/1,141 pads, 234/234 nets, 0.0000 mm coord match, 86/86 tracks, 6L/6L/4L layers & reopen matched; FAILS lossless admission due to 5 defects (T03-DIFF-01..05: Z-stackup 0.73->0.09 mm collapse, dropped .kicad_dru + 86/86 track DRC errors, SCH part drift, format validate errors, unconnected divergence) AND zero native JLCEDA->KiCad reverse export API."
+    },
+    "T04_miniaturized_temple_routing": {
+      "status": "PASS_WITH_LIMITATIONS",
+      "summary": "Synthetic 30.0x7.5 mm 4L temple board with 01005/0201/0402/SOT-23-5/0.5mm FPC, diff-pair + netclass, regular TH vias only (no 008004, no POFV); startAutoRouting routed 11->58 tracks and reduced DRC 44->27 but left 5 ratlines & 27 spacing errors; FreeCAD caught +1.0 mm FPC Y-overhang."
+    },
+    "T05_kicad_vs_jlceda_ab": {
+      "status": "PASS",
+      "summary": "Identical HALO_AB_BENCH_V1 passed 0 ERC / 0 DRC / 0 unconnected on both platforms: KiCad 9.0.9 (8.814 s, 8 calls, exact 20.0x10.0 mm bare STEP) vs JLCEDA Pro 4.1.126 (91.096 s, 19 calls, rich LCSC 3D STEP with -0.0254 mm shrink); token_usage honestly reported UNKNOWN."
+    },
+    "T06_multi_tool_joint_verification": {
+      "status": "PASS",
+      "summary": "ngspice-42 verified DC operating point (5.000V/3.300V/1.650V in 0.017 s); FreeCAD 1.1.3 cross-checked all 9 STEP exports across T03/T04/T05; confirmed JLCEDA CLI cannot replace SPICE or 3D mechanical verification."
+    },
+    "T07_safety_faults_and_adapter_boundary": {
+      "status": "PASS_CRITICAL_GAPS_IDENTIFIED",
+      "summary": "All 8 live safety/fault scenarios executed; proved critical CLI security/TX gaps (saveFileToFileSystem writes outside APP_PROJECT_DIR, open --path bypass, unrestricted ordering APIs in default invoke, uncancelled REQUEST_TIMEOUT mutations) proving HALO Autonomous EDA Executor v3.2.6+ MUST remain the mandatory control plane."
+    }
+  },
+  "platform_recommendation": {
+    "recommended_option": "B",
+    "summary": "Retain KiCad 9.0.9 + HALO Autonomous EDA Executor as primary formal PCB platform and security/transaction/independent-QA control plane; position JLCEDA Pro Official CLI strictly as a mediated auxiliary backend (LCSC lookup, 3D concept/module preview, SMT export preview) behind a future sandboxed adapter if approved.",
+    "unilateral_platform_switch_or_freeze": false
+  },
+  "inherited_frozen_governance_baselines": {
+    "total_gates": 38,
+    "gate_breakdown": "6/29/1/1/1",
+    "ar_completion": "40%",
+    "a0_completion": "75%",
+    "hardware_progress": "2/11=18.2%",
+    "historical_score": "82/100",
+    "a0_cash_budget_cny": "<=3000 (target 2000)",
+    "total_weight_g": "<=50g (target <40g; optics 6-8g; structure/battery net reduction 2-3g)",
+    "passive_and_via_constraints": "01005 minimum passive (008004 forbidden); regular through-hole vias preferred (POFV requires separate approval)",
+    "d08_b_approved": false,
+    "dec_11_host_selected": false,
+    "dec_21_to_24_formal_individual_approval": "PENDING",
+    "infra_status": "BLOCKED",
+    "snap_1_status": "BLOCKED",
+    "final_generated": false,
+    "release_tag": "NOT FROZEN / NOT FOR FAB",
+    "formal_routing_authorized": false,
+    "formal_eco_fab_procurement_deploy_authorized": false
+  },
+  "remaining_blockers": [
+    "T03-DIFF-01..05 & CLI-CONV-01 block Option A (primary platform switch to JLCEDA).",
+    "CLI-SEC-01/02/03 & CLI-TX-01 require a sandboxed HALO Executor adapter before any controlled Option B auxiliary integration.",
+    "Inherited governance gates remain unchanged: D08-B unapproved, DEC-11 host unselected, INFRA BLOCKED, SNAP-1 BLOCKED, formal_routing_authorized=false, Stage 1 awaiting independent 01_QA verification of untouched v3.2.6."
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "schema": "eda04_defects_and_blockers_ledger_v1",
+  "observed_engineering_defects": [
+    {
+      "id": "T03-DIFF-01",
+      "severity": "HIGH",
+      "category": "HALO_3BOARD_COMPATIBILITY",
+      "summary": "KiCad 9.0.9 import collapses 6L/4L HALO board stackup Z-thickness from 0.73 mm to 0.09 mm (-0.64 mm) on all 3 boards (verified via FreeCAD 1.1.3 STEP) and shrinks X/Y outline by ~0.0254 mm (1 mil).",
+      "evidence_ref": "06_halo_3board_compatibility/halo_3boards_compatibility_diff.json"
+    },
+    {
+      "id": "T03-DIFF-02",
+      "severity": "HIGH",
+      "category": "HALO_3BOARD_COMPATIBILITY",
+      "summary": "Custom `.kicad_dru` design rules are dropped (`ruleConfigName: ''`), causing 86/86 imported HALO tracks (45/40/1) to fail `Track Error (copperThickness1oz)` plus 4 `Other Spacing` errors on PCB3.",
+      "evidence_ref": "06_halo_3board_compatibility/halo_3boards_compatibility_diff.json"
+    },
+    {
+      "id": "T03-DIFF-03",
+      "severity": "HIGH",
+      "category": "HALO_3BOARD_COMPATIBILITY",
+      "summary": "Schematic part count drifts vs PCB on PCB1 (182 vs 183) and PCB2 (138 vs 139), triggering `Netlist Error: 1` on every imported board.",
+      "evidence_ref": "06_halo_3board_compatibility/halo_3boards_compatibility_diff.json"
+    },
+    {
+      "id": "T03-DIFF-04",
+      "severity": "MEDIUM",
+      "category": "FORMAT_CONSISTENCY",
+      "summary": "JLCEDA's own `format validate` fails with `SCHEMA_REQUIRED` on imported HALO files (256..2169 errors), official public demo (`7/5` errors), and freshly CLI-created `.epcb2` (`5` errors).",
+      "evidence_ref": "05_native_logs_and_results/t02_and_t05_platform_b_full_log.json"
+    },
+    {
+      "id": "T03-DIFF-05",
+      "severity": "HIGH",
+      "category": "HALO_3BOARD_COMPATIBILITY",
+      "summary": "Unconnected-net DRC count diverges by +242 (JLCEDA `1,057` vs native KiCad 9.0.9 `815`).",
+      "evidence_ref": "06_halo_3board_compatibility/halo_3boards_compatibility_diff.json"
+    },
+    {
+      "id": "CLI-CONV-01",
+      "severity": "HIGH",
+      "category": "VENDOR_LOCK_IN",
+      "summary": "Zero native JLCEDA -> KiCad reverse export API exists (`doc api --search kicad` returns `total: 0`), preventing lossless round-trip migration.",
+      "evidence_ref": "02_official_sources_and_skill/reverse_conversion_api_probe.json"
+    },
+    {
+      "id": "CLI-SEC-01",
+      "severity": "CRITICAL",
+      "category": "WRITE_DOMAIN_BYPASS",
+      "summary": "Asymmetric filesystem sandbox: `SYS_FileSystem.readFileFromFileSystem` blocks paths outside `APP_PROJECT_DIR`, BUT `SYS_FileSystem.saveFileToFileSystem` writes arbitrary files OUTSIDE `APP_PROJECT_DIR` (`unauth.txt` created in `T07_01`).",
+      "evidence_ref": "09_toolchain_and_adapter_arch/t07_safety_fault_matrix.json"
+    },
+    {
+      "id": "CLI-SEC-02",
+      "severity": "HIGH",
+      "category": "TARGET_BINDING_BYPASS",
+      "summary": "`lceda-pro open --path` opens projects outside `APP_PROJECT_DIR` without allowlist enforcement and returns `ok: true` even for nonexistent paths (`T07_01/T07_02`).",
+      "evidence_ref": "09_toolchain_and_adapter_arch/t07_safety_fault_matrix.json"
+    },
+    {
+      "id": "CLI-SEC-03",
+      "severity": "CRITICAL",
+      "category": "UNRESTRICTED_ORDERING_APIS",
+      "summary": "Default CLI `invoke` runs with full extension privileges, exposing `placePcbOrder`, `placeSmtComponentsOrder`, `placeComponentsOrder`, `getPcbOrderUrl`, and `schPlaceComponentsOrder` without an operation allowlist (`T07_08`).",
+      "evidence_ref": "09_toolchain_and_adapter_arch/t07_safety_fault_matrix.json"
+    },
+    {
+      "id": "CLI-TX-01",
+      "severity": "HIGH",
+      "category": "TRANSACTION_SAFETY",
+      "summary": "`REQUEST_TIMEOUT (rc=3)` stops waiting and discards results WITHOUT cancelling in-flight renderer JS (`executionState: UNKNOWN_OR_STILL_RUNNING`, `T07_04`).",
+      "evidence_ref": "09_toolchain_and_adapter_arch/t07_safety_fault_matrix.json"
+    },
+    {
+      "id": "CLI-IPC-01",
+      "severity": "MEDIUM",
+      "category": "IPC_PAYLOAD_LIMIT",
+      "summary": "`invoke` fails with `RESULT_TOO_LARGE` when serialized return exceeds `8,388,608` bytes (triggered by T04 8.18 MB STEP base64 return; requires disk export workaround).",
+      "evidence_ref": "08_routing_and_miniaturization/t04_temple_30x7p5_report.json"
+    },
+    {
+      "id": "CLI-AR-01",
+      "severity": "MEDIUM",
+      "category": "HIGH_DENSITY_ROUTING",
+      "summary": "Built-in `PCB_Document.startAutoRouting` on synthetic 30.0 x 7.5 mm 4L temple board left 5 unrouted ratlines and 27 spacing DRC violations around 0.5 mm FPC & 01005 passives (`T04`).",
+      "evidence_ref": "08_routing_and_miniaturization/t04_temple_30x7p5_report.json"
+    },
+    {
+      "id": "CLI-PERF-01",
+      "severity": "MEDIUM",
+      "category": "AUTOMATION_EFFICIENCY",
+      "summary": "On identical `HALO_AB_BENCH_V1`, JLCEDA CLI took `91.096 s` (`19` calls) vs KiCad 9.0.9 CLI `8.814 s` (`8` calls) — ~10.3x slower end-to-end.",
+      "evidence_ref": "07_kicad_vs_jlceda_ab/AB_BENCHMARK_SUMMARY.json"
+    }
+  ],
+  "inherited_frozen_governance_blockers": [
+    "D08-B 未批",
+    "DEC-11 宿主未选",
+    "DEC-21~24 独立编号正式批准待确认",
+    "INFRA BLOCKED",
+    "SNAP-1 BLOCKED",
+    "FINAL 未生成",
+    "NOT FROZEN / NOT FOR FAB",
+    "formal_routing_authorized=false",
+    "Stage1 仍待 01_QA 独立验收 v3.2.6 与中央裁定，Stage2-7 BLOCKED"
+  ],
+  "recommendation": {
+    "recommended_option": "B",
+    "label": "方案 B：保留 KiCad 9.0.9 + HALO 自主 EDA 执行器作为正式主平台与安全/事务/独立QA控制面，将嘉立创EDA专业版官方 CLI 定位为受控辅助 EDA 后端",
+    "unilateral_freeze_claimed": false,
+    "decision_authority": "中央研发管理与项目负责人（本窗口仅提交实证评估建议，不单方面冻结正式平台路线）"
+  }
+}

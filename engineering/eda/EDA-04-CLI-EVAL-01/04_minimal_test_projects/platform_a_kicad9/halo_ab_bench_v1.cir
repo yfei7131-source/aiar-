@@ -1,0 +1,15 @@
+* HALO_AB_BENCH_V1 ngspice-42 verification
+V5 VCC_5V 0 DC 5.0
+C1 VCC_5V 0 100n
+E_LDO V_3V3_INT 0 VALUE={min(3.3, max(0, V(VCC_5V)-0.15))}
+R_LDO V_3V3_INT V_3V3 0.1
+C2 V_3V3 0 100n
+R1 V_3V3 V_FB 10k
+R2 V_FB 0 10k
+.op
+.control
+op
+print v(vcc_5v) v(v_3v3) v(v_fb)
+quit
+.endc
+.end

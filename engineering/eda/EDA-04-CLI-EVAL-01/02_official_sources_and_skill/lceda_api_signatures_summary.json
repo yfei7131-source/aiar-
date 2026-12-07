@@ -1,0 +1,369 @@
+[
+  {
+    "cls": "SYS_FileManager",
+    "meth": "importProjectByProjectFile",
+    "ok": true,
+    "title": "使用工程文件导入工程",
+    "remarks": "暂不支持提取库的相关配置，如果需求提取库，将会按照默认配置提取",
+    "params": [
+      "projectFile:File",
+      "fileType:\"JLCEDA\" | \"JLCEDA Pro\" | \"EasyEDA\" | \"EasyEDA Pro\" | \"Allegro\" | \"OrCAD\" | \"EAGLE\" | \"KiCad\" | \"PADS\" | \"LTspice\"",
+      "props:ISYS_FileManagerImportProjectOptions",
+      "saveTo:TSYS_FileManagerImportProjectSaveTo",
+      "librariesImportSetting:ISYS_FileManagerLibrariesImportOptions"
+    ]
+  },
+  {
+    "cls": "ISYS_FileManagerImportProjectOptions",
+    "meth": null,
+    "ok": true,
+    "remarks": "参考 EDA 前端 **导入** 窗口内的配置项",
+    "fields": [
+      "importOption:ESYS_ImportProjectImportOption",
+      "viaSolderMaskExpansion:ESYS_ImportProjectViaSolderMaskExpansion",
+      "boardOutlineSource:ESYS_ImportProjectBoardOutlineSource",
+      "schematicObjectStyle:ESYS_ImportProjectSchematicObjectStyle",
+      "associateFootprint:boolean",
+      "associate3DModel:boolean",
+      "importFootprintNotesLayer:boolean"
+    ]
+  },
+  {
+    "cls": "TSYS_FileManagerImportProjectSaveTo",
+    "meth": null,
+    "ok": true
+  },
+  {
+    "cls": "ESYS_ImportProjectImportOption",
+    "meth": null,
+    "ok": true,
+    "values": [
+      "IMPORT_DOCUMENT",
+      "EXTRACT_LIBRARIES",
+      "IMPORT_DOCUMENT_EXTRACT_LIBRARIES"
+    ]
+  },
+  {
+    "cls": "ISYS_FileManagerImportProjectSaveToNewProject",
+    "meth": null,
+    "ok": true,
+    "fields": [
+      "operation:\"New Project\"",
+      "newProjectOwnerTeamUuid:string",
+      "newProjectOwnerFolderUuid:string",
+      "newProjectName:string",
+      "newProjectFriendlyName:string",
+      "newProjectDescription:string",
+      "newProjectCollaborationMode:EDMT_ProjectCollaborationMode"
+    ]
+  },
+  {
+    "cls": "DMT_Project",
+    "meth": "createProject",
+    "ok": true,
+    "title": "创建工程",
+    "remarks": "新建工程 **不初始化任何文档**（{@link DMT_Board.getAllBoardsInfo | getAllBoardsInfo} 等返回空数组），\n需显式创建 schematic / pcb / board / 首页后再使用\n\n**工程树异步更新**：创建、修改、删除、复制或移动文档后读取得到旧数据时，先调用 {@link DMT_Project.waitForReady | waitForReady} 等待后重试",
+    "params": [
+      "projectFriendlyName:string",
+      "projectName:string",
+      "teamUuid:string",
+      "folderUuid:string",
+      "description:string",
+      "collaborationMode:EDMT_ProjectCollaborationMode",
+      "fileFormat:EDMT_ProjectFileFormat"
+    ]
+  },
+  {
+    "cls": "DMT_Project",
+    "meth": "openProject",
+    "ok": true,
+    "title": "打开工程",
+    "remarks": "本操作将会在 EDA 前端打开指定工程，如若原先已打开其它工程且有未保存的变更，执行本操作将直接丢失所有未保存的数据\n\n**画布 API 前置条件**：仅打开工程不会激活任何文档\n\n调用 {@link SCH_Netlist.getNetlist}、{@link SCH_PrimitiveComponent.getAllPrimitiveId}、{@link SCH_Drc.check}、{@link PCB_Drc}、{@link P",
+    "params": [
+      "projectUuid:string"
+    ]
+  },
+  {
+    "cls": "PCB_ManufactureData",
+    "meth": "get3DFile",
+    "ok": true,
+    "title": "获取 3D 模型文件",
+    "remarks": "请注意：只有以 STEP 格式导入的元件模型，才能在导出的 STEP 文件中体现\n\n可以使用 {@link SYS_FileSystem.saveFile} 接口将文件导出到本地文件系统",
+    "params": [
+      "fileName:string",
+      "fileType:\"step\" | \"obj\"",
+      "element:Array<\"Via\" | \"Component Model\" | \"Silkscreen\" | \"Wire In Signal Layer\">",
+      "modelMode:\"Outfit\" | \"Parts\"",
+      "autoGenerateModels:boolean"
+    ]
+  },
+  {
+    "cls": "PCB_ManufactureData",
+    "meth": "getGerberFile",
+    "ok": true,
+    "title": "获取 PCB 制版文件（Gerber）",
+    "remarks": "可以使用 {@link SYS_FileSystem.saveFile} 接口将文件导出到本地文件系统\n\n默认参数与编辑器「导出 PCB 制版文件」弹窗的 **一键导出** 选项保持一致（单位 `MM`、数字格式 `4:5`、导出板内真实使用的层及钻孔图层等）",
+    "params": [
+      "fileName:string",
+      "colorSilkscreen:boolean",
+      "unit:\"mm\" | \"inch\"",
+      "digitalFormat:IPCB_ManufactureDataGerberDigitalFormat",
+      "other:IPCB_ManufactureDataGerberOtherOptions",
+      "layers:Array<IPCB_ManufactureDataGerberLayerConfig>",
+      "objects:Array<\"Pad\" | \"Via\" | \"Track\" | \"Text\" | \"Image\" | \"Dimension\" | \"BoardOutline\" | \"BoardCutout\" | \"CopperFilled\" | \"SolidRegion\" | \"FPCStiffener\" | \"Line\" | \"PlaneZone\" | \"ComponentProperty\" | \"ComponentSilkscreen\" | \"TearDrop\">"
+    ]
+  },
+  {
+    "cls": "PCB_ManufactureData",
+    "meth": "getBomFile",
+    "ok": true,
+    "title": "获取 BOM 文件",
+    "remarks": "可以使用 {@link SYS_FileSystem.saveFile} 接口将文件导出到本地文件系统；\n\n`fileType='csv'` 时文件实际为 **UTF-16**（`b\"\\xff\\xfe\"` 魔数），直接写 `.csv` 会被误解码",
+    "params": [
+      "fileName:string",
+      "fileType:\"xlsx\" | \"csv\"",
+      "template:string",
+      "filterOptions:Array<IPCB_ManufactureDataBomFilterOption>",
+      "statistics:Array<string>",
+      "property:Array<string>",
+      "columns:Array<IPCB_BomPropertiesTableColumns>"
+    ]
+  },
+  {
+    "cls": "PCB_ManufactureData",
+    "meth": "getPickAndPlaceFile",
+    "ok": true,
+    "title": "获取坐标文件（PickAndPlace）",
+    "remarks": "可以使用 {@link SYS_FileSystem.saveFile} 接口将文件导出到本地文件系统；\n\n`fileType='csv'` 时文件实际为 **UTF-16LE + TAB 分隔** 且无扩展名，需按内容魔数（`b\"\\xff\\xfe\"`）判定格式",
+    "params": [
+      "fileName:string",
+      "fileType:\"xlsx\" | \"csv\"",
+      "unit:\"mm\" | \"mil\""
+    ]
+  },
+  {
+    "cls": "PCB_ManufactureData",
+    "meth": "getNetlistFile",
+    "ok": true,
+    "title": "获取网表文件（Netlist）",
+    "remarks": "可以使用 {@link SYS_FileSystem.saveFile} 接口将文件导出到本地文件系统",
+    "params": [
+      "fileName:string",
+      "netlistType:ESYS_NetlistType"
+    ]
+  },
+  {
+    "cls": "PCB_Drc",
+    "meth": "checkDetailed",
+    "ok": true,
+    "title": "执行 DRC 检查并返回展平明细",
+    "remarks": "结果可能不完整：存在检查失败的规则时，将以 `INCOMPLETE_RESULT` 错误抛出，不得视为检查通过\n\nADD since EDA v4.1.93",
+    "params": [
+      "options:IPCB_DrcCheckDetailedOptions"
+    ]
+  },
+  {
+    "cls": "PCB_Drc",
+    "meth": "check",
+    "ok": true,
+    "title": "检查 DRC",
+    "remarks": "`includeVerboseError=true` 时返回 **分组树**，顶层数组长度是错误 **类别数** 而非错误总数；\n\n`includeVerboseError=false` 直接返回门禁布尔值（非交互执行方式：`check(strict, false, false)`）",
+    "params": [
+      "strict:boolean",
+      "userInterface:boolean",
+      "includeVerboseError:false"
+    ]
+  },
+  {
+    "cls": "PCB_Document",
+    "meth": "importChanges",
+    "ok": true,
+    "title": "从原理图导入变更",
+    "remarks": "如需尽可能不被弹窗阻断（CLI 调用时推荐），请传入 `force` 为 `true`，这样在不遇到严重错误时不会出现任何弹窗；\n\n`force=true` 会跳过确认弹窗并自动全量导入，且等待导入完成后再返回（非交互执行方式，见 {@link PCB_Document.importChanges | 参数 `force`}）",
+    "params": [
+      "uuid:string",
+      "force:boolean"
+    ]
+  },
+  {
+    "cls": "PCB_Document",
+    "meth": "startAutoRouting",
+    "ok": true,
+    "title": "以作业模型启动自动布线",
+    "remarks": "立即返回作业句柄（`jobId`），任务寿命与本次调用寿命解耦；后续用 {@link PCB_Document.getAutoJobStatus | getAutoJobStatus} 查询进度、{@link PCB_Document.cancelAutoJob | cancelAutoJob} 取消作业、{@link PCB_Document.getAutoJobLog | getAutoJobLog} 读取日志\n\n入参语义与 {@l",
+    "params": [
+      "props:IPCB_AutoRoutingProps"
+    ]
+  },
+  {
+    "cls": "PCB_Document",
+    "meth": "autoLayout",
+    "ok": true,
+    "title": "自动布局",
+    "remarks": "本接口会一直阻塞到布局结束，期间拿不到进度也无法中途查询；需要进度与可控中断时请改用作业模型 {@link PCB_Document.startAutoLayout | startAutoLayout}\n\n本接口预期将会执行较长时间，可以尝试异步处理或增加超时时限\n\nADD since EDA v3.2.150 / EDA v4.1.66",
+    "params": []
+  },
+  {
+    "cls": "PCB_Document",
+    "meth": "fanout",
+    "ok": true,
+    "title": "批量扇出",
+    "remarks": "为指定焊盘批量生成扇出过孔与引出线\n\nADD since EDA v4.1.93",
+    "params": [
+      "options:IPCB_FanoutOptions"
+    ]
+  },
+  {
+    "cls": "PCB_PrimitiveLine",
+    "meth": null,
+    "ok": true,
+    "title": "PCB & 封装 / 直线图元类",
+    "remarks": "直线和圆弧线均为导线，对应画布的线条走线和圆弧走线"
+  },
+  {
+    "cls": "PCB_PrimitiveLine",
+    "meth": "create",
+    "ok": true,
+    "title": "创建直线",
+    "remarks": "- 板框层（`BOARD_OUTLINE = 11`）须用 {@link PCB_PrimitivePolyline | Polyline} 绘制，本接口不适用；\n- 走线与已有图元相交处会被原生分割（如调用 200 次可能得到 202 段），几何校验不能只比段数\n\n坐标非有限数值、或 `lineWidth` 小于等于 0 时抛 `SYS_ApiError`（`code === ESYS_ApiErrorCode.INVALID_PAR",
+    "params": [
+      "net:string",
+      "layer:TPCB_LayersOfLine",
+      "startX:number",
+      "startY:number",
+      "endX:number",
+      "endY:number",
+      "lineWidth:number",
+      "primitiveLock:boolean"
+    ]
+  },
+  {
+    "cls": "PCB_PrimitiveVia",
+    "meth": "create",
+    "ok": true,
+    "title": "创建过孔",
+    "remarks": "几何参数非法时抛 `SYS_ApiError`（`code === ESYS_ApiErrorCode.INVALID_PARAM`），不会留下半成品图元\n\n约束：`x` / `y` 为有限数值；`holeDiameter > 0`；`diameter > 0`；`diameter > holeDiameter`（否则环形焊环为 0 或负值）",
+    "params": [
+      "net:string",
+      "x:number",
+      "y:number",
+      "holeDiameter:number",
+      "diameter:number",
+      "viaType:EPCB_PrimitiveViaType",
+      "designRuleBlindViaName:string | null",
+      "solderMaskExpansion:IPCB_PrimitiveSolderMaskAndPasteMaskExpansion | null",
+      "primitiveLock:boolean"
+    ]
+  },
+  {
+    "cls": "PCB_PrimitiveComponent",
+    "meth": "create",
+    "ok": true,
+    "title": "创建器件",
+    "params": [
+      "component:IPCB_PrimitiveComponentLibraryItem | ILIB_DeviceItem | ILIB_DeviceSearchItem | IPCB_PrimitiveComponentFootprintLibraryItem | ILIB_FootprintItem | ILIB_FootprintSearchItem",
+      "layer:TPCB_LayersOfComponent",
+      "x:number",
+      "y:number",
+      "rotation:number",
+      "primitiveLock:boolean"
+    ]
+  },
+  {
+    "cls": "PCB_PrimitiveComponent",
+    "meth": "modify",
+    "ok": true,
+    "title": "修改器件",
+    "params": [
+      "primitiveId:string | IPCB_PrimitiveComponent",
+      "property:IPCB_PrimitiveComponentModifyOptions"
+    ]
+  },
+  {
+    "cls": "PCB_Layer",
+    "meth": "setTheNumberOfCopperLayers",
+    "ok": true,
+    "title": "设置铜箔层数",
+    "remarks": "新建的 PCB 文档默认拥有两层铜箔层",
+    "params": [
+      "numberOfLayers:2 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 20 | 22 | 24 | 26 | 28 | 30 | 32"
+    ]
+  },
+  {
+    "cls": "SCH_SourcePrimitiveComponent",
+    "meth": "add",
+    "ok": true,
+    "title": "放置器件",
+    "remarks": "器件属性（位号、值、名称）的位置与姿态由内部按器件姿态自动计算，调用方无法指定；不触发渲染\n\n**放置前先取几何**：`x` / `y` 是器件锚点，不等于外形中心，也不含引脚长度与引线\n建议先用 {@link LIB_Symbol.getGeometry}（传器件搜索结果的 `symbol.uuid` / `symbol.libraryUuid`，多子部件再传 `subPartName`）\n读取外形包围盒、引脚连接点相对坐标与所在边，",
+    "params": [
+      "options:ISCH_SourcePrimitiveComponentAddOptions"
+    ]
+  },
+  {
+    "cls": "SCH_SourcePrimitiveWire",
+    "meth": "add",
+    "ok": true,
+    "title": "创建导线",
+    "remarks": "按传入折线**逐段原样写入**，不会合并、吸附或改写页面上已有的任何导线与图元。\n\n**写入规则**\n\n - 每条线段按入参坐标写入（仅做 API 与源码之间的 Y 轴方向换算）；折线的每个顶点都会保留，\n   包括共线的中间顶点；长度为 0 的线段会被跳过；\n\n - 每次调用创建一个**新的导线组**，返回的\n   {@link ISCH_SourcePrimitiveWireAddResult.primitiveId | primi",
+    "params": [
+      "options:ISCH_SourcePrimitiveWireAddOptions"
+    ]
+  },
+  {
+    "cls": "SCH_SourcePrimitiveAttribute",
+    "meth": "addNetLabel",
+    "ok": true,
+    "title": "创建网络标签",
+    "remarks": "**写入异步生效**：本接口返回 `ok` 仅表示已写入 Source 数据；网表 / DRC / 区域查询等接口异步刷新，\n通常需等待约 1 秒才能读到本次改动；写后立即验证请使用 Source 的 `get` / `getGeometry`，\n或等待约 1 秒后重试；不要把紧随其后的旧快照当成写入失败\n\nADD since EDA v4.1.83",
+    "params": [
+      "options:ISCH_SourcePrimitiveAttributeAddNetLabelOptions"
+    ]
+  },
+  {
+    "cls": "SCH_SourcePin",
+    "meth": "getGeometry",
+    "ok": true,
+    "title": "获取器件的引脚几何信息",
+    "remarks": "返回该器件**全部引脚**的几何信息，顺序与符号模板中的引脚定义顺序一致\n\n与 {@link SCH_SourcePrimitiveComponent.get} 返回的 `pins` 相比，本接口额外给出调用方最需要自行推导的几项内容：\n\n - {@link ISCH_SourcePinGeometryItem.side | side}：引脚从本体哪一侧引出，直接决定引出线朝向\n - {@link ISCH_SourcePinGeome",
+    "params": [
+      "options:ISCH_SourcePinGetGeometryOptions"
+    ]
+  },
+  {
+    "cls": "SCH_SourceDocument",
+    "meth": "waitForPersistReady",
+    "ok": true,
+    "title": "等待落盘完成",
+    "remarks": "本接口解决「磁盘文件是否最新」，与解决「画布是否重建完成」的 {@link SCH_Document.waitForAllDocsConsistent | waitForAllDocsConsistent} 是两条独立链路，按后续操作依赖哪一侧择一调用。\n\n「完成」= 目标文档 `pendingDocs` 为空**且** `pendingManifest` 为 `false`，缺一不可。\n\n**失败语义分三种**：\n- `PERSIST",
+    "params": [
+      "options:{ projectId: string } & ISCH_SourceDocumentWaitPersistOptions"
+    ]
+  },
+  {
+    "cls": "LIB_Device",
+    "meth": "search",
+    "ok": true,
+    "title": "搜索器件",
+    "remarks": "本接口为 **模糊搜索**，可能返回社区伪编号（如 `C99xxxxxxx`）或近似结果（如 `C14604` 命中近似型号）；\n\n需要按属性精确检索请用 {@link LIB_Device.searchByProperties | searchByProperties}（如 `{ supplierId: 'C1523' }`）\n\n客户端冷启动后约 2 秒内库列表仍在初始化，本接口会抛 `DOCUMENT_NOT_READY`；请稍后重",
+    "params": [
+      "key:string",
+      "libraryUuid:string",
+      "classification:ILIB_ClassificationIndex | Array<string>",
+      "symbolType:ELIB_SymbolType",
+      "itemsOfPage:number",
+      "page:number"
+    ]
+  },
+  {
+    "cls": "LIB_Device",
+    "meth": "getByLcscIds",
+    "ok": true,
+    "title": "使用立创 C 编号获取器件",
+    "remarks": "默认情况下，如果在同一个库内匹配到多个相同 C 编号的器件，将只会返回第一个结果；\n\n如果希望返回多个结果，请将 `allowMultiMatch` 置为 `true`；\n\n客户端 **全离线** 环境没有系统库，此时必须传入 `libraryUuid`，否则将 `throw Error`；\n\n本接口不依赖尚未就绪的库列表，客户端冷启动阶段即可调用，可作为冷启动期间的替代检索路径\n\n私有化部署环境暂无法使用本接口",
+    "params": [
+      "lcscIds:string",
+      "libraryUuid:string",
+      "allowMultiMatch:T"
+    ]
+  }
+]

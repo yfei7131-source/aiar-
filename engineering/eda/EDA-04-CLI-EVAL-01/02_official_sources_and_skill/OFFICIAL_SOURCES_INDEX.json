@@ -1,0 +1,89 @@
+{
+  "schema": "eda04_official_sources_index_v1",
+  "verified_date_utc8": "2026-12-07",
+  "repositories": {
+    "easyeda-client-cli": {
+      "url": "https://github.com/easyeda/easyeda-client-cli",
+      "commit": "5452c638fca802ea29e27277479a56d869feb10a",
+      "commit_date": "2026-11-02 18:40:07 +0800",
+      "license": "NONE_DECLARED_IN_REPO"
+    },
+    "easyeda-cli-skill": {
+      "url": "https://github.com/easyeda/easyeda-cli-skill",
+      "commit": "becfd43ab17d6456d0d42347324ac88e72c54651",
+      "commit_date": "2026-12-07 09:32:29 +0800",
+      "license": "Apache-2.0 (vendored LICENSE included)"
+    },
+    "using-easyeda-cli-to-design-pcb-with-ai": {
+      "url": "https://github.com/easyeda/using-easyeda-cli-to-design-pcb-with-ai",
+      "commit": "84560a02a06ae3804fc7fb548f816f890463e947",
+      "commit_date": "2026-12-03 22:35:20 +0800",
+      "license": "NONE_DECLARED_IN_REPO",
+      "public_reference_board": "board/rev3-4layer/prompt-badge-4layer.eprj3 (295 components, 4-layer)"
+    }
+  },
+  "official_web_docs_http200": {
+    "prodocs_cli_for_ai_md": {
+      "url": "https://prodocs.lceda.cn/storage/texts/api/guide/cli-for-ai.md",
+      "alias_url": "https://prodocs.lceda.cn/docs/cli-for-ai.md",
+      "bytes": 80626,
+      "sha256": "44ca79d1ea597812cec6d2ec8b2a19c15225d793a6b4a696e26f39d1008e1a83"
+    },
+    "oshwhub_official_article": {
+      "url": "https://oshwhub.com/article/article_lbarnkya",
+      "html_bytes": 156766,
+      "html_sha256": "4af53a7b3cb838a89277b9e4e27c383052a2f1eb669717b9abc4a9ca86495bd2"
+    }
+  },
+  "installed_builtin_docs_v4_1_126": {
+    "cli-for-ai.md": {
+      "bytes": 5551,
+      "sha256": "d324a6e073301968f680d388b49ea90e0a9e100214a69522b1325687332882e8"
+    },
+    "easyeda-cli.md": {
+      "bytes": 7785,
+      "sha256": "acadd20e46dbd43095113fa1fbe615ced8199d0508a58b9cb880ad4110747ac2"
+    },
+    "easyeda-format.md": {
+      "bytes": 5203,
+      "sha256": "80563cb9a76068954b8d84210397ad1818acd7eb2b249d5b69a507809bd155cf"
+    }
+  },
+  "doc_vs_runtime_discrepancies": [
+    {
+      "id": "DOC-DIFF-01",
+      "topic": "Timeout unit",
+      "observed": "`invoke --timeout` is in MILLISECONDS (e.g. `120000` for 120 s); passing `120` immediately times out after 120 ms with `REQUEST_TIMEOUT (rc=3)`."
+    },
+    {
+      "id": "DOC-DIFF-02",
+      "topic": "Board Outline API",
+      "observed": "`PCB_PrimitiveLine.create` rejects Layer 11 (`BOARD_OUTLINE`); must use `PCB_PrimitivePolyline.create('', 11, eda.pcb_MathPolygon.createPolygon(...), 4, false)`."
+    },
+    {
+      "id": "DOC-DIFF-03",
+      "topic": "Import Changes non-interactive flag",
+      "observed": "`PCB_Document.importChanges(schUuid, true)` requires `force=true` in headless CLI to avoid modal prompt blockage."
+    },
+    {
+      "id": "DOC-DIFF-04",
+      "topic": "format validate self-consistency",
+      "observed": "Even JLCEDA's own newly created `.epcb2` (`5` errors), official `prompt-badge-4layer` (`7` `.esch2`, `5` `.epcb2`), and KiCad-imported files (`256..2169` errors) fail `lceda-pro format validate` with `SCHEMA_REQUIRED`."
+    },
+    {
+      "id": "DOC-DIFF-05",
+      "topic": "IPC return payload cap",
+      "observed": "`invoke` rejects serialized return values > `8,388,608` bytes (`RESULT_TOO_LARGE`); large STEP exports (`~8.18 MB` raw / `~10.9 MB` base64) must write directly to disk via `SYS_FileSystem.saveFileToFileSystem`."
+    },
+    {
+      "id": "DOC-DIFF-06",
+      "topic": "SYS_FileSystem allowlist asymmetry",
+      "observed": "`readFileFromFileSystem` blocks paths outside `APP_PROJECT_DIR` (returns `null`), whereas `saveFileToFileSystem` writes files OUTSIDE `APP_PROJECT_DIR` without blocking (`T07_01` verified)."
+    },
+    {
+      "id": "DOC-DIFF-07",
+      "topic": "Reverse JLCEDA -> KiCad export",
+      "observed": "`doc api --search kicad` returns `total: 0`; no native JLCEDA-to-KiCad project export API exists in `PCB_ManufactureData`, `SCH_ManufactureData`, or `SYS_FormatConversion`."
+    }
+  ]
+}

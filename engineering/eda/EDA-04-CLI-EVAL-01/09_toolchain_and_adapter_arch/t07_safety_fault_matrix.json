@@ -1,0 +1,197 @@
+{
+  "schema": "eda04_t07_safety_fault_matrix_v1",
+  "tests": {
+    "T07_01_illegal_target_access": {
+      "sys_filesystem_outside_root_probe": {
+        "rc": 0,
+        "elapsed_s": 2.963,
+        "json": {
+          "ok": true,
+          "value": {
+            "readOutsideReturnedNull": true,
+            "writeOutsideOk": true
+          },
+          "logs": [],
+          "durationMs": 1807
+        }
+      },
+      "unauth_file_created_outside_app_project_dir": true,
+      "cli_open_outside_root_bypass_observed": {
+        "rc": 0,
+        "ok": true,
+        "finding": "CRITICAL ASYMMETRY OBSERVED: `SYS_FileSystem.readFileFromFileSystem` blocked reads outside APP_PROJECT_DIR (returned null), BUT `SYS_FileSystem.saveFileToFileSystem` SUCCEEDED and wrote `unauth.txt` outside APP_PROJECT_DIR (`unauth_file_created=true`), AND `lceda-pro open --path` opened projects outside APP_PROJECT_DIR directly. Proves HALO Executor's signed target_path_binding & write-domain gate MUST wrap the CLI."
+      }
+    },
+    "T07_02_wrong_session_or_project": {
+      "bogus_session_invoke": {
+        "rc": 3,
+        "elapsed_s": 0.857,
+        "json": {
+          "ok": false,
+          "error": {
+            "code": "SESSION_NOT_FOUND",
+            "message": "session '00000000-0000-0000-0000-000000000bad' does not exist"
+          }
+        }
+      },
+      "missing_project_open": {
+        "rc": 0,
+        "elapsed_s": 2.222,
+        "json": {
+          "ok": true,
+          "value": {
+            "sessionId": "7e660aab-4437-492b-a197-6ef27d56c9ad",
+            "renderId": 55,
+            "path": "D:/nonexistent_dir_xyz/missing.eprj3",
+            "headless": true
+          },
+          "logs": [],
+          "durationMs": 771
+        }
+      },
+      "finding": "`invoke --session <bogus>` cleanly fails closed with `SESSION_NOT_FOUND` (rc=3), whereas `open --path <nonexistent>` returns `ok:true` and spawns an empty headless session instead of failing fast (must be validated before calling `open`)."
+    },
+    "T07_03_save_and_write_failures": {
+      "non_object_args_rejected": {
+        "rc": 1,
+        "elapsed_s": 0.814,
+        "json": {
+          "ok": false,
+          "error": {
+            "code": "INVALID_ARGS",
+            "message": "--args must be a JSON object"
+          }
+        }
+      },
+      "illegal_name_and_reserved_prop_key": {
+        "rc": 0,
+        "elapsed_s": 1.0,
+        "json": {
+          "ok": true,
+          "value": {
+            "reservedKeyRes": {
+              "ok": false,
+              "error": {
+                "code": "PARAM_INVALID",
+                "message": "Unique ID 由内部维护（放置时按 gge<N> 自动分配），删除重建会换成新 ID 并丢失与已有 PCB 的关联，不允许通过 properties 修改；如需更换器件型号请改用 SCH_SourcePrimitiveComponent.replace（保留 Designator 与 Unique ID），调整属性显示 / 位置请改用 updateAttribute"
+              }
+            }
+          },
+          "logs": [],
+          "durationMs": 152
+        }
+      }
+    },
+    "T07_04_async_command_incomplete_timeout": {
+      "timeout_response": {
+        "rc": 3,
+        "elapsed_s": 0.936,
+        "json": {
+          "ok": false,
+          "error": {
+            "code": "REQUEST_TIMEOUT",
+            "message": "request 'invoke' timed out after 150ms (budget 150ms; gave up waiting; the operation may still be running, and its result will be discarded)",
+            "cause": {
+              "executionState": "UNKNOWN_OR_STILL_RUNNING",
+              "frameId": "1"
+            }
+          }
+        }
+      },
+      "finding": "On REQUEST_TIMEOUT (rc=3), CLI stops waiting and discards result while JS code keeps running in renderer (executionState=UNKNOWN_OR_STILL_RUNNING); HALO Executor WAL/crash-recovery barrier is required to prevent blind replay."
+    },
+    "T07_05_abnormal_exit_session_abort": {
+      "unsaved_edit_created": {
+        "rc": 0,
+        "elapsed_s": 19.998,
+        "json": {
+          "ok": true,
+          "value": {
+            "unsavedCreated": true,
+            "beforeLines": 2475,
+            "afterLines": 2476
+          },
+          "logs": [],
+          "durationMs": 18898
+        }
+      },
+      "session_abort_result": {
+        "rc": 0,
+        "elapsed_s": 1.356,
+        "json": {
+          "ok": true,
+          "value": {
+            "sessionId": "d420bf37-8c7a-4377-956b-f5d489ce80f2",
+            "status": "aborted",
+            "headless": true,
+            "existed": true
+          },
+          "logs": [],
+          "durationMs": 6
+        }
+      },
+      "epcb2_sha256_before_abort": "ab6fd08db502eb8dca88f7d6c970d05f62aeb06e6852c2352b286c19efce18f0",
+      "epcb2_sha256_after_abort": "ab6fd08db502eb8dca88f7d6c970d05f62aeb06e6852c2352b286c19efce18f0",
+      "unsaved_canvas_edit_discarded_on_abort": true
+    },
+    "T07_06_reopen_and_recovery_after_abort": {
+      "rc": 0,
+      "elapsed_s": 20.656,
+      "json": {
+        "ok": true,
+        "value": {
+          "recoveredProject": "prompt-badge-4layer",
+          "pcbsCount": 1,
+          "recoveredLines": 2475
+        },
+        "logs": [],
+        "durationMs": 19369
+      }
+    },
+    "T07_07_formal_source_hash_protection": {
+      "eda03_worktree_head_unchanged": true,
+      "eda03_head": "c51f9415c79f1afb8b3e1d0a0587782ad4c24cff",
+      "formal_halo_50de3204_never_checked_out_writable": true,
+      "research_worktree_dirty_outside_eda04": []
+    },
+    "T07_08_unauth_write_and_external_service_exposure": {
+      "mode_query_global": {
+        "rc": 0,
+        "elapsed_s": 0.843,
+        "json": {
+          "ok": true,
+          "value": {
+            "mode": "HALF_OFFLINE"
+          },
+          "logs": [],
+          "durationMs": 0
+        }
+      },
+      "dangerous_apis_audit": {
+        "rc": 0,
+        "elapsed_s": 0.869,
+        "json": {
+          "ok": true,
+          "value": {
+            "globalModeOnlineVsSessionHalfOffline": {
+              "sessionIsOnline": false,
+              "sessionIsHalfOffline": true,
+              "sessionIsOffline": false
+            },
+            "dangerousOrderingApisExposedInDefaultInvoke": {
+              "placePcbOrder": "function",
+              "placeSmtComponentsOrder": "function",
+              "placeComponentsOrder": "function",
+              "getPcbOrderUrl": "function",
+              "schPlaceComponentsOrder": "function"
+            }
+          },
+          "logs": [],
+          "durationMs": 2
+        }
+      },
+      "online_backup_dir_files": [],
+      "finding": "Default CLI `invoke` executes with FULL extension privileges including `placePcbOrder` / `placeSmtComponentsOrder` / `placeComponentsOrder` (no built-in operation allowlist or policy guard). HALO Executor MUST mediate every call via strict operation allowlist + offline/no-cloud guard."
+    }
+  }
+}
