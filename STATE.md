@@ -1,3 +1,16 @@
+# ZYD HALO — 当前研发状态（2026-12-08 UTC+8）
+INT-02 / IC01-R1-K + EDA-04-CLI-EVAL-01 中央验收完成。REWORK / SCOPED_RESULTS_RETAINED / OWNER_DECISIONS_PENDING。00隔离电气模型候选限定接收，01 QA REWORK（Stage1拒绝准入），06 CLI评估任务限定通过但正式迁移失败。中央报告 research/INT-02/CR01-R5-R6-R3/IC01-R1-K/CENTRAL_REVIEW.md（ce43c27e62f7ee73754ad1abda99a08a8fa528d6）。
+- 3/3 ZIP、171文件、CRC3/3、清单165/165、内部摘要167/167、选定远端关键Blob12/12；外部摘要未收到，未上传原始ZIP。
+- 00 1db37ef340f7be0386f54af3e274f8d554732c5b；01 cd3b0286058216b677f15274216e540a536da3e2；06 CLI研究071228ff03417901437f5703830dce18cb3e9e1c；原agent/eda-03 c51f9415c79f1afb8b3e1d0a0587782ad4c24cff不变。17分支14 OPEN PR、0 merged。
+- 00 K02-B原D1-D7及双故障候选、K03-D TB6峰值<10mA窗口报告；中央波形复算及新增R1K-HW-WINDOW-01测量窗边界问题，01独立电气验证待安排。R1F-HW-CMRR-01、物理验证BLOCKED，100mW候选PASS/120及180mW FAIL，M09历史分别保留；T02 OPEN、D08-B未批。预算暂估3249.19/3326.89元，硬门禁未过，05同版复算待安排。
+- 01中央重跑QA-K01～K05隔离函数及交付一致性6/6，v326旧目录fsync反例修复有效，但PROOF-01/02/03新反例实际复现，04 Windows问题窗口报告；Stage1不准入，Stage2–7 BLOCKED。
+- 嘉立创CLI 4.1.126窗口已实际运行，PCB器件/焊盘/网络映射有效但板厚STEP0.73->0.09mm、自定义规则丢失、SCH差异及未连计数差异，正式无损迁移失败。13项窗口缺陷保留，中央新增R1K-CLI-BENCH-01（A/B任务范围不等价、19/20调用及耗时差异）；建议B受控辅助，KiCad正式主平台不变。未批准生产适配或平台切换。中央未原生复跑KiCad/ngspice/FreeCAD/嘉立创/Windows或实物。
+- AR40%、A0 75%、正式2/11=18.2%、历史82/100、38门禁6 PASS/29 OPEN/1 CONDITIONAL/1 FAIL/1 BLOCKED保持。SNAP-1 BLOCKED、FINAL未生成、NOT FROZEN / NOT FOR FAB，formal_routing_authorized=false。后续01电源复验/04空间/05成本、06原EDA证明缺陷修复建议待审批，00按依赖补证，02/03暂停，INFRA BLOCKED，CLI研究保持。未下发新任务，禁止正式ECO/布线、采购、制造、生产部署及PR合并。PROMPT-QA V1.0不变。
+
+---
+
+以下保留历史管理记录。
+
 # ZYD HALO — 当前研发状态（2026-12-07）
 INT-02 / IC01-R1-K + EDA-04-CLI-EVAL-01 三窗口受控规划；负责人回复“好的”同意上一轮限定方案，PREFLIGHT_REQUIRED / LOCAL_EXECUTION_UNVERIFIED。00电源原反例/双故障/反向峰值，01固定v3.2.6独立QA，06官方嘉立创EDA CLI+Skill隔离评估并行。DEC-21～24未逐项独立批准，不扩大权限。任务规划及提示词 research/INT-02/CR01-R5-R6-R3/IC01-R1-K/TASK_PLAN_AND_PROMPTS.md（743c3883c7eece845107400c30b06608f5452cda）。
 - 固定00 50de3204cc1cda7d2b44dd3dcf0ca77b46478bc0；01 684702c7c579a6bedbdae02c00173506b032cdb8；06原agent/eda-03冻结 c51f9415c79f1afb8b3e1d0a0587782ad4c24cff，独立新分支 agent/eda-cli-eval-r1 从同一commit创建。17分支（新增研究分支），不创建或合并工程PR；02/03暂停，04/05依赖触发，INFRA BLOCKED。
