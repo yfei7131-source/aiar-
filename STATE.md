@@ -1,4 +1,15 @@
 # ZYD HALO — 当前研发状态（2026-12-07）
+INT-02 / IC01-R1-K + EDA-04-CLI-EVAL-01 三窗口受控规划；负责人回复“好的”同意上一轮限定方案，PREFLIGHT_REQUIRED / LOCAL_EXECUTION_UNVERIFIED。00电源原反例/双故障/反向峰值，01固定v3.2.6独立QA，06官方嘉立创EDA CLI+Skill隔离评估并行。DEC-21～24未逐项独立批准，不扩大权限。任务规划及提示词 research/INT-02/CR01-R5-R6-R3/IC01-R1-K/TASK_PLAN_AND_PROMPTS.md（743c3883c7eece845107400c30b06608f5452cda）。
+- 固定00 50de3204cc1cda7d2b44dd3dcf0ca77b46478bc0；01 684702c7c579a6bedbdae02c00173506b032cdb8；06原agent/eda-03冻结 c51f9415c79f1afb8b3e1d0a0587782ad4c24cff，独立新分支 agent/eda-cli-eval-r1 从同一commit创建。17分支（新增研究分支），不创建或合并工程PR；02/03暂停，04/05依赖触发，INFRA BLOCKED。
+- 嘉立创CLI使用官方专业版内置CLI及Skill；版本/权限/API执行前实查，私有工程仅允许本地隔离研究副本，禁止云上传、正式工程迁移/布线、自动下单。KiCad9.0.9正式基线不变，自主EDA v3.2.6待独立QA。PROMPT-QA V1.0文本95/100，PQ07/10 UNVERIFIED，非全面APPROVED。
+- AR40%、A0 75%、正式2/11=18.2%、历史82/100、38门禁6 PASS/29 OPEN/1 CONDITIONAL/1 FAIL/1 BLOCKED保持；D08-B未批，M09 FAIL/T02 OPEN，Stage1待独立QA、Stage2–7 BLOCKED，DEC-11未选。SNAP-1 BLOCKED、FINAL未生成、NOT FROZEN / NOT FOR FAB。无正式ECO、采购、制造、生产部署、平台切换或INT-03授权。
+- 自动ZIP：ZYD_HALO_IC01_R1_K_00_MASTER.zip、ZYD_HALO_IC01_R1_K_01_QA.zip、ZYD_HALO_EDA_04_CLI_EVAL_01_06_EDA.zip及各外部SHA256。当前未核实本地执行。
+
+---
+
+以下保留历史管理记录。
+
+# ZYD HALO — 当前研发状态（2026-12-07）
 INT-02 / IC01-R1-J 中央验收完成，REWORK / SCOPED_RESULTS_RETAINED / OWNER_DECISIONS_PENDING。00电源REWORK；06 v3.2.6原目录fsync反例隔离底层PASS_SCOPED，Stage1仍待01独立QA。正式门禁不变。中央报告：research/INT-02/CR01-R5-R6-R3/IC01-R1-J/CENTRAL_REVIEW.md（管理提交2e23ce71136ff28bb63dc09e482a18410ae4c851）。
 - 本轮2/2 ZIP、75文件、CRC2/2、清单71/71、摘要73/73、远端增量原字节Blob64/64；外部ZIP摘要未收到，原始ZIP未上传main。
 - 00 HEAD 50de3204cc1cda7d2b44dd3dcf0ca77b46478bc0；06 HEAD c51f9415c79f1afb8b3e1d0a0587782ad4c24cff；01/02/03/04/05/INFRA沿用上一轮固定HEAD。16分支14 OPEN PR、0 merged，正式工程未变。
