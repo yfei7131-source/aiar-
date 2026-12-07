@@ -1,0 +1,242 @@
+{
+  "schema_version": "ZYD_HALO_IC01_R1L_SIGNOFF_v1.0",
+  "task_id": "IC01-R1-L-04",
+  "window": "ZYD-HALO-04-ME",
+  "date_utc": "2026-12-08",
+  "repository": "https://github.com/yfei7131-source/aiar-",
+  "branch": "agent/me-02",
+  "starting_head": "62182daf8f9974387442a0b2f643472c5f30d0a0",
+  "pr_url": "https://github.com/yfei7131-source/aiar-/pull/9",
+  "pr_state": "OPEN",
+  "pr_merge_authorized": false,
+  "writable_scope": "engineering/me/ic01_r1l/ (agent/me-02 ONLY; mechanical/, engineering/me/ic01_r1g/, engineering/me/ic01_r1i/, and MASTER formal/isolated PCBs 100% untouched)",
+  "governance_status": "NOT FROZEN / NOT FOR FAB",
+  "formal_routing_authorized": false,
+  "inherited_governance_anchors": {
+    "decisions_inherited": "DEC-25..28, D01..D09, D09-W01",
+    "formal_gates_38": {"PASS": 6, "OPEN": 29, "CONDITIONAL": 1, "FAIL": 1, "BLOCKED": 1},
+    "progress": {"AR_pct": 40, "A0_pct": 75, "formal_gates_pass": "2/11 = 18.2%", "historical_score": "82/100"},
+    "frozen_constraints": {
+      "a0_cash_cny": "<=3000 hard / 2000 target (owned by 05_SCM)",
+      "mass_g": "<=50g hard gate / <40g opt target / 6-8g dual-eye optical / 2-3g net struct-battery reduction",
+      "battery_priority": "PACK-142 priority / PACK-149 alt",
+      "pcb_tech": "01005 min std passive, no 008004, ordinary TH 4L preferred, POFV separate approval, no premature HDI",
+      "platform": "KiCad 9.0.9 formal main platform; JLCEDA CLI controlled auxiliary candidate only; 071228ff frozen",
+      "gates_unapproved": "D08-B UNAPPROVED, DEC-11 host UNSELECTED, SNAP-1 BLOCKED, FINAL NOT GENERATED"
+    }
+  },
+  "verdict": "CONDITIONAL",
+  "verdict_rationale": "All five IC01-R1-L-04 incremental mechanical tasks (T01-T05) completed via native FreeCAD 1.1.3 (exit code 0) on isolated non-production copies without modifying MASTER PCBs or freezing structure: (T01) Verified official guaranteed MAX envelopes & IPC-7351B footprints for K02-B U39 (TI TPS3808G25DRVR 2.10x2.10x0.80mm MAX), U40 (TI TPS3897ADRYR 1.50x1.05x0.60mm MAX), 2x 0402 R_VM1/R_VM2, 6x added / 4x removed 0201 (correcting MASTER K03 prose count to exact +6 net FPs on PCB1: 190->196, 3-board 345->351), and K03-D 4x TLV9021IDCKR (2.20x2.40x1.10mm MAX, +0.10mm vs MCP6566), 16x 0402, 4x 10M R_HYS, 4x 220pF C_INP_T; explicitly registered R1L-ME-PIN-01 deferring TLV9021 electrical pinout verification to 01_QA. (T02) Native FreeCAD 1.1.3 B-Rep disproved MASTER's unverified U39 zone assumptions (F.Cu under baseline APG_R = -0.055mm WC FAIL; B.Cu Z1 = 0.090mm nom / -0.230mm WC vs HINGE_FPC FAIL; B.Cu Z3 = 0.0105..0.0298mm3 3D collision with TAIL_FPC_10P_R), proved PCB1 rear power-cluster spatial saturation (R1L-ME-SAT-01), and built a verified zero-clash 196-FP isolated placement study placing U39 at front F.Cu (5.05,6.00) (forward of APG_R x=6.50, north of ANT1, +0.110mm WC PASS without depending on unapproved B2, flagging R1L-ME-ROUTE-01 30.65/36.04mm trace distance across U1) and U40 at rear B.Cu (37.25,6.67) rot=90 (+0.192mm WC to TAIL_FPC, +0.210mm WC to SPK_R), preserving ALL 13 historical R1-I 0201 repacks untouched (0 overlap) while repacking 12 additional 0201s + 2 TPs (0 ICs/connectors/MOSFETs/diodes/crystals/RF moved); achieved 0/581 Comp-vs-Mech (Guar-MAX & WC-Solder) and 0/4910 Comp-vs-Comp 3D B-Rep clashes across 65 audited parts, all 8 selected WC tolerance chains PASS (+0.110..+0.640mm), all 4x TLV9021 1.10mm MAX PASS (>=+0.490mm WC), tight rework spaces logged (R1L-ME-RWK-01), and ALL historical R1-I open defects (R1I-ME-DSBGA-01, R1I-ME-APG-01/02, unapproved Variant B2) strictly retained. (T03) Net K02-B+K03-D power drops by -300.23 uA (-1.141 mW @ 3.8V) vs H00-B+OptC; U39/U40 self-heating <0.015C, zero added heat near TH_SKIN_R; analytic only (G26 NOT_RUN). (T04) Mass delta is +0.0176g consistent catalog (+0.0145g vendor ref) vs R1-I (+0.0486g cumulative vs R1-G without unapproved APG cut); all PACK-142/149 W0-SLA/W1-TR90 A0 & A1 6/7/8g configs remain <=50g model gate (+8% applied ONCE), with W1-TR90 PACK-142 A0=39.0653g / A1-6g=38.4590g / A1-7g=39.5390g and W0-SLA PACK-142 A1-6g=39.6660g <40g (+8%); CAD model != physical weighing (G13/G16 NOT_RUN). (T05) Reproducible isolated HALO_R1L_Isolated_K02B_K03D_Study.FCStd & .step (83 reload-verified solids, 1136.395mm3) delivered.",
+  "input_commits": {
+    "task_plan_r1l_main": "7210a79fcd5a92ff3da5ebae754464e5ee72bc55",
+    "central_r1k_review_main": "ce43c27e62f7ee73754ad1abda99a08a8fa528d6",
+    "master_r1k_k02b_k03d": "1db37ef340f7be0386f54af3e274f8d554732c5b",
+    "master_r1h_h00b_isolated": "cd3015648d24e9dcad156cdf813907c7d0162c7d",
+    "prior_me_r1i": "62182daf8f9974387442a0b2f643472c5f30d0a0",
+    "fixed_cad_me_r1d": "b5f29ffe54a774deec3fb2c6440d69839c28be5a",
+    "d09_w01_freeze": "af25bfe334c0956e6bb05fea59387adff6a54eff"
+  },
+  "input_sha256": {
+    "7210a79f:research/INT-02/CR01-R5-R6-R3/IC01-R1-L/TASK_PLAN_AND_PROMPTS.md": "00564d69919091b82d15dacc2983b7c19a7beb3fb7542c02a7ada9280c9ac80f",
+    "ce43c27e:research/INT-02/CR01-R5-R6-R3/IC01-R1-K/CENTRAL_REVIEW.md": "5a60127ad61432995d9ee371013ea74f62b5bb091df66415b1865c922c953e19",
+    "1db37ef3:engineering/master_r5_r6_r3/ic01_r1k_closure/K03_REGRESSION_COST_AND_IMPACT_REPORT.json": "765c6514e299e94fff56044c1eaee2c814afc2ef03fbe2955671963bcf4dd60f",
+    "1db37ef3:engineering/master_r5_r6_r3/ic01_r1k_closure/K01_STIMULUS_AND_DOUBLEFAULT_CLOSURE.json": "fb455e7d50aabf07716d1d09f6708ced8cf3d185c4af2aa1cb6efad019357f71",
+    "1db37ef3:engineering/master_r5_r6_r3/ic01_r1k_closure/K02_OPTION_C_TB6_UNDER_10MA_CLOSURE.json": "db6cc421adc60790d743efc1d200d07f7b2acfe08800d40620b90857ca7c6aed",
+    "1db37ef3:engineering/master_r5_r6_r3/ic01_r1k_closure/SIGNOFF.json": "b92a6731776132c5bc551a664a9e259b8fea38aa8ebed90a105eeecb9962be86",
+    "cd301564:engineering/master_r5_r6_r3/ic01_r1h_closure/isolated_h00b_candidate/kicad_project/PCB1_Right_Main_r6r3_eco_staging.kicad_pcb": "8a6e970a503d126581ecd5e7eb7ebb108261ebe81f5212f7270e7ac95480b7cc",
+    "cd301564:engineering/master_r5_r6_r3/ic01_r1h_closure/isolated_h00b_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r3_eco_staging.kicad_pcb": "3f322211c6956d5477adf6ad707211da81c9a210692300f64947ebf28eff8992",
+    "cd301564:engineering/master_r5_r6_r3/ic01_r1h_closure/isolated_h00b_candidate/kicad_project/PCB3_Right_Tail_USBC_r6r3_eco_staging.kicad_pcb": "86c5c84f3a42c59dab76a3557afff309b4793eb9af85261aef14b4e9c2281ab1",
+    "62182daf:engineering/me/ic01_r1i/SIGNOFF.json": "fb8fdd073306d4b02db0d922f665f289d31225631ba92d521607dada3d2c4117",
+    "62182daf:engineering/me/ic01_r1i/OPTION_C_ISOLATED_PLACEMENT_STUDY.csv": "33696af76aa5b1682774f6ac89f6353e8a7d8329049b4df2b5cbbef55952145b",
+    "62182daf:engineering/me/ic01_r1i/ME_R1I_MASS_LEDGER.csv": "ca7df57e722f7a11576cf7a0de881cda84228c2df6cb462b42b58b94d2f5e09b",
+    "b5f29ffe:mechanical/cad/ZYD_HALO_ME02_Master_Assembly.FCStd": "38106ca022b848c7069c5f3069676ee069c78cb62264ea4022709929d8b90975",
+    "af25bfe3:research/INT-02/CR01-R5-R6-R3/IC01/D09_W01_OPTICAL_MASS_FREEZE.md": "8de1e31c080026f7b8bf525e2d48696810fbcba8d315d17b859726642be5196c"
+  },
+  "tests": [
+    {
+      "test_id": "T-R1L-ME-PREFLIGHT",
+      "description": "Read-only preflight verification of fixed commits, input SHA-256 locks, starting HEAD 62182daf, clean worktree, FreeCAD 1.1.3 binary, and official manufacturer guaranteed MAX envelopes",
+      "tool": "git + /mnt/d/ZYD-Toolchain/freecad/bin/python",
+      "tool_version": "FreeCAD 1.1.3",
+      "exit_code": 0,
+      "status": "PASS",
+      "evidence": "engineering/me/ic01_r1l/PREFLIGHT_CHECK.json; engineering/me/ic01_r1l/R1L_INPUT_LOCK.json"
+    },
+    {
+      "test_id": "T-R1L-ME-FREECAD-K02B-K03D",
+      "description": "Native FreeCAD 1.1.3 execution of T01-T05: guaranteed-MAX 3D B-Rep collision audit (65 audited parts), rejected-vs-selected zone WC/RSS tolerance chains, rework clearance audit, local thermal proximity, PACK-142/149 W0-SLA/W1-TR90 mass ledger, and isolated .FCStd/.step/.png generation",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/mnt/d/ZYD-Toolchain/freecad/lib LD_LIBRARY_PATH=/mnt/d/ZYD-Toolchain/freecad/lib /mnt/d/ZYD-Toolchain/freecad/bin/python -u -B engineering/me/ic01_r1l/run_me_ic01_r1l_verify.py",
+      "tool": "FreeCAD",
+      "tool_version": "1.1.3",
+      "exit_code": 0,
+      "input_hashes": {
+        "ZYD_HALO_ME02_Master_Assembly.FCStd": "38106ca022b848c7069c5f3069676ee069c78cb62264ea4022709929d8b90975",
+        "K03_REGRESSION_COST_AND_IMPACT_REPORT.json": "765c6514e299e94fff56044c1eaee2c814afc2ef03fbe2955671963bcf4dd60f",
+        "H00B_PCB1": "8a6e970a503d126581ecd5e7eb7ebb108261ebe81f5212f7270e7ac95480b7cc",
+        "H00B_PCB2": "3f322211c6956d5477adf6ad707211da81c9a210692300f64947ebf28eff8992",
+        "H00B_PCB3": "86c5c84f3a42c59dab76a3557afff309b4793eb9af85261aef14b4e9c2281ab1"
+      },
+      "summary": {
+        "study_fp_counts": "PCB1=196 (+6 net vs H00-B), PCB2=139, PCB3=16, Total=351",
+        "r1i_historical_13_0201_repacks_untouched": "13/13 (0 overlap)",
+        "r1l_additional_displaced": "12x 0201 + 2x bare TPs (0 ICs/connectors/MOSFETs/diodes/crystals/RF moved)",
+        "comp_vs_mech_collisions_guar_max": "0/581",
+        "comp_vs_mech_collisions_wc_solder": "0/581",
+        "comp_vs_comp_collisions_guar_max": "0/4910",
+        "rejected_master_u39_zones": "F.Cu under APG_R (-0.055mm WC FAIL), B.Cu Z1 (-0.230mm WC vs HINGE_FPC FAIL), B.Cu Z3 (0.0105..0.0298mm3 TAIL_FPC clash)",
+        "selected_wc_chains_pass": "8/8 (+0.110mm to +0.640mm WC PASS)",
+        "isolated_fcstd_bytes_sha256": "112554B / b409d6f9f20ee146fed08ace736d2cb235a0d1103be63f74c9652427f53aebcd",
+        "isolated_step_bytes_sha256_solids": "740757B / 5badf3443bbdbb2d102c407ab9620dcea6e3df3a5a08a796dd20a1446a253879 / 83 reload-verified solids (1136.395mm3)",
+        "formal_master_cad_modified": false
+      },
+      "status": "CONDITIONAL",
+      "evidence": [
+        "engineering/me/ic01_r1l/FREECAD_NATIVE_R1L.log",
+        "engineering/me/ic01_r1l/ME_R1L_K02B_K03D_VERIFICATION.json",
+        "engineering/me/ic01_r1l/K02B_K03D_ISOLATED_PLACEMENT_STUDY.csv",
+        "engineering/me/ic01_r1l/ME_R1L_MASS_LEDGER.csv",
+        "engineering/me/ic01_r1l/HALO_R1L_Isolated_K02B_K03D_Study.FCStd",
+        "engineering/me/ic01_r1l/HALO_R1L_Isolated_K02B_K03D_Study.step",
+        "engineering/me/ic01_r1l/CAD_VIEW_R1L_K02B_K03D_VERIFICATION.png"
+      ]
+    }
+  ],
+  "verified_items": [
+    {
+      "item_id": "R1L-ME-T01",
+      "expected": "Verify official manufacturer guaranteed MAX envelopes, pads, heights, tolerances, and net footprint counts for K02-B (U39 WSON-6, U40 USON-6, RC adds/removes) and K03-D (4x TLV9021 SC70-5, 16x 0402, 4x 10M, 4x 220pF) without assuming pinout or formal layout",
+      "actual": "All guaranteed MAX dimensions verified (U39 2.10x2.10x0.80mm, U40 1.50x1.05x0.60mm, TLV9021 2.20x2.40x1.10mm [+0.10mm vs MCP6566], R_VM1/2 1.05x0.55x0.40mm, C_H12 0.65x0.35x0.35mm, C_INP_T 0.63x0.33x0.33mm, R_HYS 0.63x0.33x0.28mm); corrected MASTER K03 prose count to exact +6 net FPs on PCB1 (190->196, 3-board 345->351); ordinary TH 4L compatible mechanically (05_SCM owns AXI/stencil/yield). Registered R1L-ME-PIN-01 deferring TLV9021 electrical pinout certification to 01_QA.",
+      "status": "CONDITIONAL",
+      "evidence": "engineering/me/ic01_r1l/PREFLIGHT_CHECK.json; engineering/me/ic01_r1l/ME_R1L_K02B_K03D_VERIFICATION.json#t01_package_envelope_and_bom_reconciliation"
+    },
+    {
+      "item_id": "R1L-ME-T02",
+      "expected": "Native FreeCAD 1.1.3 incremental 3D collision, WC/RSS tolerance chains, rework clearance audit, historical 13x 0201 reuse check, and retention of R1I-ME-DSBGA-01 / APG-01/02 / unapproved B2",
+      "actual": "Disproved MASTER unverified U39 zones (F.Cu under APG_R -0.055mm WC FAIL; B.Cu Z1 -0.230mm WC FAIL vs HINGE_FPC; B.Cu Z3 0.0105..0.0298mm3 TAIL_FPC clash). Built verified 196-FP isolated study (U39 @ F.Cu 5.05,6.00 +0.110mm WC PASS; U40 @ B.Cu 37.25,6.67 rot=90 +0.192mm FPC / +0.210mm SPK WC PASS; 4x TLV9021 1.10mm MAX >=+0.490mm WC PASS; 0/581 3D mech & 0/4910 3D comp clashes; all 13 R1-I 0201 repacks untouched). Registered R1L-ME-SAT-01, R1L-ME-ROUTE-01 (U39 30.65/36.04mm trace distance), R1L-ME-RWK-01 (5 tight <0.50mm hot-air neighbors); retained R1I-ME-DSBGA-01, R1I-ME-APG-01/02, and unapproved Variant B2.",
+      "status": "CONDITIONAL",
+      "evidence": "engineering/me/ic01_r1l/FREECAD_NATIVE_R1L.log; engineering/me/ic01_r1l/K02B_K03D_ISOLATED_PLACEMENT_STUDY.csv; engineering/me/ic01_r1l/ME_R1L_K02B_K03D_VERIFICATION.json#t02_native_freecad_3d_collision_tolerance_and_saturation"
+    },
+    {
+      "item_id": "R1L-ME-T03",
+      "expected": "Local thermal path, power dissipation, NTC proximity, APG continuity, and dielectric insulation audit with honest analytic boundary",
+      "actual": "Net K02-B+K03-D steady-state power REDUCED by -300.23 uA (-1.141 mW @ 3.8V) vs H00-B+OptC (-176.73 uA vs legacy); U39 (<0.02mW, <0.004C) & U40 (<0.04mW, <0.012C) self-heating negligible; U39 sits 0.483mm forward of APG_R (0.400mm nom / +0.110mm WC air gap to Outer_Body_R; 5.562mm from U1, 10.284mm from TH_SKIN_R); U40 sits 27.191mm from U1, 22.411mm from TH_SKIN_R. Analytic only; NO FEM/wear test -> G26 strictly NOT_RUN.",
+      "status": "CONDITIONAL",
+      "evidence": "engineering/me/ic01_r1l/ME_R1L_K02B_K03D_VERIFICATION.json#t03_local_thermal_and_insulation"
+    },
+    {
+      "item_id": "R1L-ME-T04",
+      "expected": "Independent whole-glasses mass ledger for PACK-142/149 x W0-SLA/W1-TR90 (mutually exclusive) x A0 & A1 6/7/8g optical (incl. & +0.25g sep), +8% ONCE, <=50g / <40g status, model != scale weighing",
+      "actual": "K02-B+K03-D delta = +0.0176g catalog (+0.0145g vendor ref) vs R1-I (+0.0486g cumulative vs R1-G without unapproved APG cut; +0.0460g with unapproved B1b kept strictly separate). PACK-142 (+8% ONCE, no APG cut): W1-TR90 A0=39.0653g / A1-6g=38.4590g / A1-7g=39.5390g (<40g PASS), A1-8g=40.6190g (net 37.6102g <40g); W0-SLA A0=40.2723g (net 37.2892g <40g) / A1-6g=39.6660g (<40g PASS) / A1-8g=41.8260g. PACK-149 (+0.55g): W1-TR90 A0=39.6593g / A1-6g=39.0530g (<40g PASS). All scenarios PASS <=50g model gate; G13/G16 physical weighing strictly NOT_RUN.",
+      "status": "CONDITIONAL",
+      "evidence": "engineering/me/ic01_r1l/ME_R1L_MASS_LEDGER.csv"
+    },
+    {
+      "item_id": "R1L-ME-T05",
+      "expected": "Deliver reproducible incremental isolated CAD (.FCStd), STEP (.step), placement CSV, verification JSON, mass CSV, native FreeCAD log, and verification render PNG strictly inside engineering/me/ic01_r1l/",
+      "actual": "All 11 files generated inside engineering/me/ic01_r1l/ with zero edits to fixed MASTER/historical files. HALO_R1L_Isolated_K02B_K03D_Study.FCStd (112,554 B) and .step (740,757 B) reloaded and verified in FreeCAD 1.1.3 (83 solids, 1136.395 mm3); CAD_VIEW_R1L_K02B_K03D_VERIFICATION.png visually inspected clean.",
+      "status": "PASS",
+      "evidence": "engineering/me/ic01_r1l/HALO_R1L_Isolated_K02B_K03D_Study.FCStd; engineering/me/ic01_r1l/HALO_R1L_Isolated_K02B_K03D_Study.step; engineering/me/ic01_r1l/CAD_VIEW_R1L_K02B_K03D_VERIFICATION.png"
+    },
+    {
+      "item_id": "R1L-ME-PHYS",
+      "expected": "Retain honest NOT_RUN / BLOCKED status for all physical mechanical, mass, thermal, acoustic, and fatigue gates",
+      "actual": "G13/G16 physical weighing, G26 skin thermal rise <=41C, G33 thin-wall stiffness/1.2m drop, G32 10k-cycle hinge/FPC fatigue, and G29/G17 acoustic seal & QR wet/retention tests strictly retained as NOT_RUN.",
+      "status": "NOT_RUN",
+      "evidence": "engineering/me/ic01_r1l/DELIVERY_SUMMARY.md"
+    }
+  ],
+  "closed_defects": [],
+  "remaining_defects": [
+    {
+      "defect_id": "R1L-ME-PIN-01",
+      "severity": "P1_CROSS_WINDOW_BOUNDARY_FOR_01_QA",
+      "board_ref": "PCB1:U15/U18 & PCB2:U31/U34 (TI TLV9021IDCKR SC70-5)",
+      "description": "04_ME verified SC70-5 DCK0005A mechanical envelope (2.20x2.40x1.10mm MAX) ONLY. Per IC01-R1-L governance ('不假定同封装等同引脚或实际布局'), 04_ME does NOT certify pin-for-pin electrical compatibility between TLV9021IDCKR and MCP6566T-E/LT.",
+      "recommended_action": "01_QA (IC01-R1-L-01) must independently verify official TI SNOSDA3 DCK pinout vs MCP6566T-E/LT before any formal schematic/PCB ECO (confirm standard vs 'U' pinout orderable)."
+    },
+    {
+      "defect_id": "R1L-ME-SAT-01",
+      "severity": "P1_PCB1_DENSITY_AND_ZONE_CONSTRAINT",
+      "board_ref": "PCB1:U39 (TI TPS3808G25DRVR 6-WSON 2.10x2.10x0.80mm MAX)",
+      "description": "MASTER K03 unverified claim that U39 fits F.Cu (<=1.07mm APG_R) and B.Cu Z1 (<=0.90mm) FAILS native FreeCAD 1.1.3 tolerance checks (-0.055mm WC under uncut APG_R; 0.090mm nom / -0.230mm WC vs HINGE_FPC_DYN_R in B.Cu Z1; 0.0105..0.0298mm3 3D collision with TAIL_FPC in B.Cu Z3). Saturated 196-FP PCB1 has ZERO free 2.50x2.50mm pockets in the rear power cluster (x=28..42mm).",
+      "recommended_action": "Either accept front F.Cu (5.05,6.00) routing review (R1L-ME-ROUTE-01), OR seek owner/central approval for structural/board revision (APG_R Variant B2 + rear rearrangement or PCB1 outline growth) before secondary PCB ECO."
+    },
+    {
+      "defect_id": "R1L-ME-ROUTE-01",
+      "severity": "P1_ROUTING_AND_SI_PENDING",
+      "board_ref": "PCB1:U39 (F.Cu 5.05,6.00) + 12x repacked 0201 + 2x TPs",
+      "description": "Zero-clash isolated study places U39 at front F.Cu (5.05,6.00) (30.651mm from U19, 36.035mm from U38, crossing U1 ESP32-S3 digital zone) and repacks 12 local 0201 passives + 2 bare TPs (in addition to 13 carried R1-I 0201 repacks). Strictly unrouted spatial occupancy ONLY (formal_routing_authorized=false).",
+      "recommended_action": "Requires formal routing, noise/SI audit of long VREF_2V5_SHED & HW_SHED_N traces past U1, DRC/ERC, and independent 01_QA verification if K02-B/K03-D is approved for secondary PCB ECO."
+    },
+    {
+      "defect_id": "R1L-ME-RWK-01",
+      "severity": "P2_DFM_REWORK_ADVISORY",
+      "board_ref": "PCB1:U39 (0.400mm to C_X1), U15 (0.265mm to R_EB2_RB), U18 (0.345mm to R_WET_INT_PU); PCB2:U31 (0.375mm to R_INPT_LB), U34 (0.300mm to Q_HP_LB)",
+      "description": "All packages pass IPC-7351B courtyards (min pad gap >=0.150mm, min CrtYd gap >=0.000mm), but tight <0.50mm body-to-body spacing near WSON-6/USON-6/SC70-5 requires Kapton thermal shielding during hot-air rework; AXI recommended for bottom-EPAD U39 and DSBGA U38.",
+      "recommended_action": "Incorporate into EVT PCBA rework/AXI procedure; 05_SCM owns stencil/AXI cost."
+    },
+    {
+      "defect_id": "R1I-ME-DSBGA-01",
+      "severity": "P2_RETAINED_OPEN_FROM_R1I",
+      "board_ref": "PCB1:U38 (TI REF35250YBHR 4-DSBGA)",
+      "description": "RETAINED OPEN: Bare-silicon 0.40mm-pitch DSBGA sits 0.545mm from PCB1 rear edge (x=42.0mm) — prohibit breakaway panel tabs along x=42.0mm edge (router/laser depaneling only).",
+      "recommended_action": "Enforce panelization keepout along x=42.0mm rear edge prior to fab."
+    },
+    {
+      "defect_id": "R1I-ME-APG-01_02",
+      "severity": "P2_RETAINED_OPEN_FROM_R1I",
+      "board_ref": "Thermal_APG_Spreader_R (R1G-ME-TOL-01A)",
+      "description": "RETAINED OPEN: Strict 3.0mm south cutout leaves -0.080mm Z-registration WC (R1I-ME-APG-01) and fragile 0.40mm x 5.20mm bottom tear ligament (R1I-ME-APG-02); recommended clean rear truncation Variant B2 (Y=-50.30mm) remains UNAPPROVED.",
+      "recommended_action": "Owner decision between B1b vs recommended single-piece truncation Variant B2 at EVT approval."
+    },
+    {
+      "defect_id": "R1I-ME-OPTC-01",
+      "severity": "P1_RETAINED_OPEN_FROM_R1I",
+      "board_ref": "PCB1+PCB2 Option C (16x 0402 + 13x repacked 0201)",
+      "description": "RETAINED OPEN: Unrouted isolated mechanical spatial feasibility study ONLY; formal copper routing, DRC/ERC, and 01_QA verification remain pending.",
+      "recommended_action": "Jointly close with K02-B/K03-D only after owner secondary PCB ECO authorization."
+    },
+    {
+      "defect_id": "R1G-ME-TOL-01A",
+      "severity": "OPEN_RETAINED_UNTIL_APG_DECISION",
+      "board_ref": "PCB1:U19 (TLV9022DSGR) vs Baseline APG_R",
+      "description": "RETAINED OPEN in fixed Master CAD baseline (-0.055mm WC soft-contact) until APG_R relief is formally approved.",
+      "recommended_action": "Close via owner-approved APG_R revision (Variant B2 recommended) at EVT."
+    },
+    {
+      "defect_id": "ECO-ME-R1D-01_02",
+      "severity": "P2_CARRIED_NON_BLOCKING",
+      "board_ref": "PCB2:Q_OFF_LR (0.270mm edge) & PCB1:C3 (0.90mm H)",
+      "description": "Carried unchanged from R1-D/E/G/I.",
+      "recommended_action": "Address at next authorized layout/CAD release."
+    }
+  ],
+  "owner_approval_required": [
+    "No formal PCB ECO, copper routing, structure freeze, fabrication, tooling, or procurement is authorized (DEC-25..28; formal_routing_authorized=false).",
+    "Owner decision on K02-B U39 PCB1 placement route: (a) accept front F.Cu (5.05,6.00) isolated slot pending formal routing/SI audit (R1L-ME-ROUTE-01), OR (b) authorize PCB1/structure revision for rear power-cluster placement.",
+    "Owner decision on APG_R relief Variant B1b (strict 3.0mm notch, -0.080mm Z-reg / 0.40mm tear strip) vs recommended clean single-piece rear truncation Variant B2 (Y=-50.30mm, -0.0065g) — B2 remains UNAPPROVED.",
+    "Joint closure of 01_QA (TLV9021IDCKR pinout R1L-ME-PIN-01 & electrical K02-B/K03-D) and 05_SCM (same-version cash ceiling <=CNY 3,000, RFQ, AXI/stencil cost) prior to any formal secondary PCB ECO.",
+    "W0-SLA vs W1-TR90 structural route and PACK-142 vs PACK-149 battery pack lock remain owner/central decisions."
+  ],
+  "physical_blockers": [
+    "G13/G16: Physical calibrated scale weighing of real A0/A1 prototypes (NOT_RUN; CAD mass models cannot substitute).",
+    "G26: Real-hardware skin temperature rise <=41C thermal chamber/wear test (NOT_RUN; analytic dissipation/proximity is NOT thermal pass).",
+    "G33: Thin-wall (1.10-1.15mm SLA/TR90) temple stiffness, torsion, and 1.2m drop verification (NOT_RUN).",
+    "G32: 10,000-cycle hinge & dynamic FPC bend fatigue verification (NOT_RUN).",
+    "G29/G17: Bottom-port MEMS DMM-4026 acoustic seal ring & magnetic QR wet/retention mechanical testing (NOT_RUN)."
+  ],
+  "evidence_paths": [
+    "engineering/me/ic01_r1l/PREFLIGHT_CHECK.json",
+    "engineering/me/ic01_r1l/R1L_INPUT_LOCK.json",
+    "engineering/me/ic01_r1l/run_me_ic01_r1l_verify.py",
+    "engineering/me/ic01_r1l/FREECAD_NATIVE_R1L.log",
+    "engineering/me/ic01_r1l/ME_R1L_K02B_K03D_VERIFICATION.json",
+    "engineering/me/ic01_r1l/K02B_K03D_ISOLATED_PLACEMENT_STUDY.csv",
+    "engineering/me/ic01_r1l/ME_R1L_MASS_LEDGER.csv",
+    "engineering/me/ic01_r1l/HALO_R1L_Isolated_K02B_K03D_Study.FCStd",
+    "engineering/me/ic01_r1l/HALO_R1L_Isolated_K02B_K03D_Study.step",
+    "engineering/me/ic01_r1l/CAD_VIEW_R1L_K02B_K03D_VERIFICATION.png",
+    "engineering/me/ic01_r1l/SIGNOFF.json",
+    "engineering/me/ic01_r1l/DELIVERY_SUMMARY.md"
+  ]
+}
