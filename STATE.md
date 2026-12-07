@@ -1,3 +1,16 @@
+# ZYD HALO — 当前研发状态（2026-12-07）
+当前正式阶段 INT-02 / IC01-R1-I 中央联合验收完成，REWORK / SCOPED_RESULTS_RETAINED / OWNER_DECISIONS_PENDING。SNAP-1 BLOCKED；FINAL未生成；NOT FROZEN / NOT FOR FAB。AR40%、A0 75%、正式2/11=18.2%、历史82/100及38门禁6 PASS/29 OPEN/1 CONDITIONAL/1 FAIL/1 BLOCKED不变。
+最新中央验收：research/INT-02/CR01-R5-R6-R3/IC01-R1-I/CENTRAL_REVIEW.md（管理提交 9d2950d1b6a9cbdb71040a27468d6c07a55cabb2）。
+- 4/4 ZIP，169文件、CRC4/4、清单161/161、SHA256SUMS165/165、远端增量Blob56/56；外部ZIP摘要未收到，原始ZIP未上传main。中央实际QA交付一致性7/7、SCM全量44/44、ME质量126行复算、EDA隔离底层连续性探针；未独立运行原生KiCad/ngspice/FreeCAD/完整ESP-IDF目标或实物验证。
+- QA 684702c7、ME 62182daf、SCM 7f4cd81a、EDA 2ea4779a；MASTER cd301564、FW 0ca5e6a9、SW 6b7d4934、INFRA dd1b0107。16分支14 OPEN PR，未合并。
+- 铜清理12授权对象最终限定签认；338封装/86走线/0过孔/815未连接/189警告。H00-B REF动态7/7窗口反例，Option C VOS=-10mV反向电流-116.8075mA；M09 FAIL/T02 OPEN，D08-B未批。FW主机范围限定通过，目标镜像/EVT BLOCKED。ME APG Z注册及撕裂风险、DSBGA分板风险，候选未冻结。SCM同版3039.64/3086.21/3108.72元，AXI最高候选3186.42元，RFQ0/5发送/报价。
+- EDA v3.2.5原同序异链及前缀断裂拒绝独立验证有效；新增中央P0 R1I-EDA-DIRFSYNC-01：replace后目录fsync失败，持久化未获保证，持续故障中幂等重试仍返回成功；Stage1未准入，Stage2–7 BLOCKED；DEC-11宿主未选，INFRA BLOCKED。
+- 本轮验收完成，等待负责人决策；未启动R1-J/INT-03、未正式布线、未采购、未投板、未生产部署。PROMPT-QA V1.0保持冻结。
+
+---
+
+以下保留全部历史进度快照及记录，旧段落中的“最新”仅对应当时版本。
+
 # ZYD HALO — 研发进度快照
 
 日期：2026-12-04
