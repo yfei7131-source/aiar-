@@ -1,0 +1,109 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-L-01-QA-SIGNOFF",
+  "task_id": "IC01-R1-L-01",
+  "window": "ZYD-HALO-01-QA",
+  "date": "2026-12-08",
+  "repository": "https://github.com/yfei7131-source/aiar-",
+  "branch": "agent/qa-02",
+  "pr_url": "https://github.com/yfei7131-source/aiar-/pull/11",
+  "starting_head": "cd3b0286058216b677f15274216e540a536da3e2",
+  "pinned_commits": {
+    "central_management_baseline": "71c3b998516d843cb3bceeb116e030f96adc5a66",
+    "central_r1l_task_plan": "7210a79fcd5a92ff3da5ebae754464e5ee72bc55",
+    "central_r1k_review": "ce43c27e62f7ee73754ad1abda99a08a8fa528d6",
+    "master_ic01_r1k_closure": "1db37ef340f7be0386f54af3e274f8d554732c5b",
+    "qa_r1i_original_stimuli_anchor": "684702c7c579a6bedbdae02c00173506b032cdb8",
+    "formal_copper_cleanup_anchor": "bbb4ee3d46d0f6fe2199a4b716148a5e0646220f",
+    "qa_branch_starting_head": "cd3b0286058216b677f15274216e540a536da3e2",
+    "jlcpcb_cli_frozen_research_branch": "071228ff03417901437f5703830dce18cb3e9e1c"
+  },
+  "pinned_input_hashes": {
+    "research/INT-02/CR01-R5-R6-R3/IC01-R1-L/TASK_PLAN_AND_PROMPTS.md": "00564d69919091b82d15dacc2983b7c19a7beb3fb7542c02a7ada9280c9ac80f",
+    "research/INT-02/CR01-R5-R6-R3/IC01-R1-K/CENTRAL_REVIEW.md": "5a60127ad61432995d9ee371013ea74f62b5bb091df66415b1865c922c953e19",
+    "engineering/master_r5_r6_r3/ic01_r1k_closure/SIGNOFF.json": "b92a6731776132c5bc551a664a9e259b8fea38aa8ebed90a105eeecb9962be86",
+    "engineering/master_r5_r6_r3/ic01_r1k_closure/K01_STIMULUS_AND_DOUBLEFAULT_CLOSURE.json": "fb455e7d50aabf07716d1d09f6708ced8cf3d185c4af2aa1cb6efad019357f71",
+    "engineering/master_r5_r6_r3/ic01_r1k_closure/K02_OPTION_C_TB6_UNDER_10MA_CLOSURE.json": "db6cc421adc60790d743efc1d200d07f7b2acfe08800d40620b90857ca7c6aed",
+    "engineering/master_r5_r6_r3/ic01_r1k_closure/K03_REGRESSION_COST_AND_IMPACT_REPORT.json": "765c6514e299e94fff56044c1eaee2c814afc2ef03fbe2955671963bcf4dd60f",
+    "engineering/master_r5_r6_r3/ic01_r1k_closure/power_validation/lib/halo_ic01_r1k_portable.lib": "1e9aa26cb252d2a8d1a8b42457024c8a7ec4926b576299566613bb221eafa599",
+    "engineering/qa/ic01_r1i/R1I_VERIFICATION_EVIDENCE.json": "6c4bde7c52afc00725762d9fcfe23e0e4f33bf570416665d7b582ad175b7975d"
+  },
+  "overall_verdict": "REWORK_REQUIRED_WITH_BLOCKERS",
+  "item_verdicts": {
+    "T01_K02B_d1_d7_and_doublefault_model_parity": "PASS_SCOPED",
+    "T01_K02B_overall_electrical_admission": "REWORK",
+    "T01_R1F_HW_CMRR_01_factory_guarantee": "BLOCKED",
+    "T02_K03D_pinout_iq_h05_tb7_step_conv_at_150ns": "PASS_SCOPED",
+    "T02_K03D_overall_electrical_admission": "REWORK",
+    "T03_R1K_HW_WINDOW_01_root_cause_and_extended_window": "REWORK",
+    "T03_2cell_detl_detr_steady_state_model": "PASS_SCOPED",
+    "T03_1cell_100mw_120mw_180mw_steady_state_model": "FAIL_ALL_THREE_COLLAPSE_TO_0V",
+    "T03_physical_cell_soa_and_det_timing": "BLOCKED",
+    "T04_fw_por_and_interface_readonly_checklist": "PASS_SCOPED"
+  },
+  "blocking_defects_for_central_routing_to_00_master": [
+    "R1L-HW-K03D-CHATTER-01 (P0): Continuous 140 kHz - 1.18 MHz PMOS chattering across 40..250 mA forward load",
+    "R1L-HW-WINDOW-100MW-01 (P0): 1c 100 mW (plus 120/180 mW) collapses to 0 V at 146.69 ms due to 38.1 mA RB I_CL + LP5907 LDO loss",
+    "R1L-HW-K03D-TPD-01 (P1): |I_rev_peak| hits 25..140 mA when low-overdrive TLV9021 t_PD >= 250 ns or 50 mV/us bus ramp",
+    "R1L-HW-K02B-CH2-01 (P1): U19 Ch2 permanently false-trips HW_SHED_N LOW at healthy 3.80 V under realistic R_VM/U12/VOS tolerances",
+    "R1L-HW-K02B-POR-01 (P1): U40 TPS3897ADRYR with C_CT=10 nF yields 40.04 ms typ (41.37 ms sim) POR, NOT claimed 12 ms / 20 ms",
+    "R1L-HW-K02B-VPOR-01 (P2): U39 model uses VDD_RST_MIN=0.40 V instead of real TPS3808 V_POR=0.80 V (2.857 V async glitch)"
+  ],
+  "governance_baselines_preserved": {
+    "formal_gates_total": 38,
+    "formal_gates_breakdown": {
+      "PASS": 6,
+      "OPEN": 29,
+      "CONDITIONAL": 1,
+      "FAIL": 1,
+      "BLOCKED": 1
+    },
+    "ar_readiness_pct": 40,
+    "a0_readiness_pct": 75,
+    "formal_completion": "2/11 = 18.2%",
+    "historical_baseline_score": "82/100",
+    "inherited_defects_and_decisions": [
+      "D01..D09",
+      "D09-W01",
+      "DEC-01..DEC-28"
+    ],
+    "d08_b_status": "UNAPPROVED",
+    "t02_status": "OPEN",
+    "r1f_hw_cmrr_01_status": "BLOCKED",
+    "dec_11_host_status": "UNSELECTED",
+    "snap_1_status": "BLOCKED",
+    "final_generated": false,
+    "freeze_status": "NOT FROZEN / NOT FOR FAB",
+    "formal_routing_authorized": false,
+    "primary_eda_platform": "KiCad 9.0.9",
+    "jlcpcb_cli_status": "CONTROLLED_AUX_CANDIDATE_ONLY_BRANCH_071228ff_FROZEN",
+    "budget_a0_cash_cny": {
+      "hard_cap": 3000,
+      "target": 2000
+    },
+    "mass_budget_g": {
+      "hard_gate": "<=50g",
+      "optimization_target": "<40g",
+      "binocular_optics_g": "6-8g",
+      "structure_battery_net_reduction_g": "2-3g"
+    },
+    "passive_and_via_rules": {
+      "min_standard_passive": "01005",
+      "forbidden_passive": "008004",
+      "via_priority": "ordinary_through_hole_priority_POFV_separate_approval_no_premature_HDI"
+    }
+  },
+  "execution_boundary_compliance": {
+    "only_wrote_under_engineering_qa_ic01_r1l": true,
+    "master_and_formal_directories_unmodified": true,
+    "fw_window_02_not_started": true,
+    "did_not_wait_for_04_05_06": true,
+    "did_not_repeat_copper_or_fw_studies": true,
+    "no_production_keys_or_real_ledger_touched": true
+  },
+  "owner_approval_items_remaining": [
+    "Route R1L-HW-* defects via Central to 00_MASTER for isolated rework before any formal ECO/BOM/layout action.",
+    "R1F-HW-CMRR-01 remains BLOCKED pending factory-guaranteed comparator or physical bench characterization.",
+    "D08-B remains UNAPPROVED; T02 remains OPEN; physical cell/SOA/DET timing remain BLOCKED.",
+    "DEC-11 host remains UNSELECTED; SNAP-1 remains BLOCKED; NOT FROZEN / NOT FOR FAB."
+  ]
+}
