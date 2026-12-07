@@ -52,7 +52,7 @@ import halo_patch_engine_v3 as hp3  # noqa: E402
 import halo_trust_core as htc  # noqa: E402
 import sipi_return_current_audit as sipi  # noqa: E402
 
-ROUTER_VERSION = "3.2.6"
+ROUTER_VERSION = "3.2.7"
 FASTROUTE_CANDIDATES = [
     Path("/mnt/d/AI-AR眼镜/产品设计/AI眼镜/_eda02_candidates_src/fastroute-0.1.16/extracted/fastroute-0.1.16-linux-x64/fastroute"),
     Path(os.environ.get("FASTROUTE_BIN", "")) if os.environ.get("FASTROUTE_BIN") else Path("/nonexistent"),

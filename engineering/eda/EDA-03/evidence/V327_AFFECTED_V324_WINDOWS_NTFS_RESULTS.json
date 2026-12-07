@@ -1,0 +1,77 @@
+{
+  "suite": "EDA-03_IC01_R1_H_WindowsNTFSV324Matrix",
+  "task_id": "IC01-R1-H-06",
+  "engine_version": "3.2.7",
+  "timestamp_utc": "2026-12-07T17:51:03Z",
+  "os_name": "nt",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.14.6",
+  "bound_source_sha256": {
+    "engineering/eda/EDA-03/tools/halo_trust_core.py": "8d9bdd526171aac96a5de36c935a4fe52d831f15c0b33cdec872d68d170388b8"
+  },
+  "qa_admission_self_signed": false,
+  "overall_status": "PASS",
+  "exit_code": 0,
+  "elapsed_s": 0.403,
+  "passed_count": 2,
+  "total_count": 2,
+  "results": [
+    {
+      "test_id": "SEC-H08A_WINDOWS_NTFS_PROD_LOCK_BLOCK_AND_FAIL_CLOSED_LEDGER",
+      "defect_id": "R1G-EDA-LEDGER-01",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE_NATIVE_WINDOWS_NTFS",
+      "actual": {
+        "windows_prod_lock_block": [
+          "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
+          3
+        ],
+        "corrupt_json_code": "REPLAY_LEDGER_CORRUPT_JSON",
+        "corrupt_bytes_preserved": true,
+        "empty_file_code": "REPLAY_LEDGER_EMPTY_FILE",
+        "unknown_schema_code": "REPLAY_LEDGER_UNKNOWN_SCHEMA",
+        "unknown_bytes_preserved": true
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-H08B_WINDOWS_NTFS_DEC09_QA_ROOT_BASENAMES_ENV_AND_KEY_REUSE",
+      "defect_id": "DEC-09",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE_NATIVE_WINDOWS_NTFS",
+      "actual": {
+        "protected_basename_blocks": {
+          "qa_trust_root.json": [
+            false,
+            "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN"
+          ],
+          "QA_TRUST_ROOT.JSON": [
+            false,
+            "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN"
+          ],
+          "Ledger_Checkpoint.jsonl": [
+            false,
+            "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN"
+          ],
+          "ledger_checkpoint.jsonl": [
+            false,
+            "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN"
+          ]
+        },
+        "prod_qa_root_undeployed": [
+          "PRODUCTION_QA_TRUST_ROOT_UNDEPLOYED",
+          3
+        ],
+        "env_override_block": [
+          "TRUST_ROOT_ENV_OVERRIDE_PROHIBITED",
+          1
+        ],
+        "same_pubkey_reuse_block": [
+          "DUAL_TRUST_ROOT_PUBLIC_KEY_REUSE_FORBIDDEN",
+          1
+        ]
+      },
+      "passed": true,
+      "verdict": "PASS"
+    }
+  ]
+}

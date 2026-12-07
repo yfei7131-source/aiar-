@@ -1,0 +1,95 @@
+{
+  "schema": "zyd_halo_eda03_v327_proof_atomicity_delta_v1",
+  "task_id": "IC01-R1-L-06",
+  "candidate_version": "3.2.7",
+  "release_status": "CANDIDATE_ONLY_NOT_RELEASED_NOT_PRODUCTION_ADMITTED",
+  "base_v326_commit": "c51f9415c79f1afb8b3e1d0a0587782ad4c24cff",
+  "closed_defects": [
+    {
+      "id": "R1K-EDA-PROOF-01",
+      "title": "Eliminate destructive ftruncate(0) and implement barrier-guarded atomic durability-proof commit",
+      "root_cause_in_v326": "_overwrite_proof_inode_in_dir_fd() truncated <target>.durability.json to 0 bytes on Stage-4 proof fsync EIO, causing PROOF_CORRUPT_OR_UNREADABLE permanent recovery deadlock.",
+      "fix_in_v327": "Removed _overwrite_proof_inode_in_dir_fd() completely (0 os.ftruncate() calls in halo_trust_core.py). Replaced Stage-4 commit with _commit_proof_atomically_in_dir_fd(): (1) tmp proof write (POST_REPLACE_PROOF_TMP_WRITE_FAILED), (2) tmp proof os.fsync (POST_REPLACE_PROOF_FILE_FSYNC_FAILED), (3) durable .durability.committing barrier placement + os.fsync(dir_fd), (4) atomic os.replace(tmp_proof, proof_name) (POST_REPLACE_PROOF_REPLACE_FAILED), (5) mandatory os.fsync(dir_fd) while barrier stays present (POST_REPLACE_PROOF_DIR_FSYNC_FAILED), (6) barrier unlink + os.fsync(dir_fd). _inspect_durability_proof() checks .durability.committing FIRST so readable un-dir-fsynced DURABLY_COMMITTED is NEVER trusted even across fresh subprocess restarts."
+    },
+    {
+      "id": "R1K-EDA-PROOF-02",
+      "title": "Atomic pre-replace proof restoration without swallowing cleanup exceptions",
+      "root_cause_in_v326": "Stage-2 os.replace failure handler called destructive _overwrite_proof_inode_in_dir_fd(prev_proof_raw) inside 'except OSError: pass', truncating valid prior proof to 0B and falsely returning clean PRE_REPLACE_REPLACE_FAILED (rc=1).",
+      "fix_in_v327": "Stage-2 failure verifies live target SHA still equals old_sha and restores prev_proof_raw atomically via _commit_proof_atomically_in_dir_fd / _commit_proof_atomically_windows. If cleanup also fails, NEVER swallows OSError and NEVER truncates proof: preserves intact PENDING_REPLACE_AND_DIR_FSYNC (carrying prev_file_sha256) and raises PRE_REPLACE_REPLACE_AND_PROOF_RESTORE_FAILED mapped to REPLAY_*_DIR_FSYNC_UNPROVEN_BLOCKED (rc=3, dest_mutated=False, proof_state_uncertain=True, recovery_required=True). Locked recovery verifies hash/seq/chain continuity and restores PRIOR_STATE cleanly once fault clears."
+    },
+    {
+      "id": "R1K-EDA-PROOF-03",
+      "title": "Checkpoint recovery ledger-durability/pending_commits symmetry, mutual-pending deadlock freedom, and honest SYNC_PENDING",
+      "root_cause_in_v326": "(A) recover_external_checkpoint_durability() omitted ledger durability & pending_commits verification; (B) recover_replay_ledger_crash_state() returned checkpoint_seal_required=False when ledger seq > checkpoint seq.",
+      "fix_in_v327": "(A) recover_external_checkpoint_durability() enforces symlink/hardlink checks, empty pending_commits (REPLAY_LEDGER_UNCERTAIN_CRASH_STATE_BLOCKED rc=3), and confirmed ledger durability (REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED rc=3) under canonical lock order ledger.lock -> checkpoint.lock before committing checkpoint. (B) recover_replay_ledger_crash_state() supports deadlock-free ledger-first recovery if both ledger and checkpoint are pending (flagging checkpoint_durability_recovery_required=True while keeping consumption blocked), and honestly computes checkpoint_seal_required & sync_status='SYNC_PENDING' on all return paths (status='SYNC_PENDING' when clean ledger leads checkpoint). All 7 KiCad 9 CLI entrypoints consistently block consumption with REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED (rc=3) until checkpoint is sealed."
+    },
+    {
+      "id": "R1K-EDA-PROOF-04",
+      "title": "Native Windows NTFS isolated atomic proof commit & real Win32 FlushFileBuffers handle semantics",
+      "root_cause_in_v326": "Windows isolated Stage-4 & recovery wrote DURABLY_COMMITTED in-place via ftruncate(0) before os.fsync(pfd), leaving falsely trustable DURABLY_COMMITTED on EIO; furthermore _complete_pending_durability_commit opened target 'rb', causing Win32 FlushFileBuffers EBADF on real Windows NTFS recovery.",
+      "fix_in_v327": "Implemented _commit_proof_atomically_windows() (temp write + os.fsync + Win32 MoveFileExW os.replace) for Stage-4, recovery, and Stage-2 rollback (never swallows cleanup EIO, never leaves DURABLY_COMMITTED on fsync EIO). Fixed Windows recovery handle open mode to non-truncating 'r+b' required by Win32 FlushFileBuffers. Proof explicitly stamps windows_replace_semantics='WIN32_MOVEFILEEX_REPLACE_EXISTING_NON_POSIX_NO_DIR_FSYNC' and platform_dir_fsync_supported=False. Windows production remains unconditionally BLOCKED (rc=3); POSIX equivalence is NOT claimed."
+    }
+  ],
+  "durability_proof_schema_v1_1": {
+    "schema": "halo_durability_proof_v1",
+    "schema_version": "1.1.0",
+    "supported_versions": [
+      "1.0.0",
+      "1.1.0"
+    ],
+    "proof_suffix": ".durability.json",
+    "barrier_suffix": ".durability.committing",
+    "protected_aux_guards": [
+      "replay_ledger.json.durability.json",
+      "ledger_checkpoint.jsonl.durability.json",
+      "replay_ledger.json.durability.committing",
+      "ledger_checkpoint.jsonl.durability.committing",
+      "*.durability.json (case-insensitive)",
+      "*.durability.committing (case-insensitive)"
+    ]
+  },
+  "candidate_v327_runtime_digests": {
+    "engine_version": "3.2.7",
+    "executor_code_bundle_sha256": "6cedf862be5d0080077dcbe9c93b5243acf61c0770fbbae302324672bcb4ab2c",
+    "dependency_fingerprint_sha256_wsl2_kicad909": "d1cd846e55be30615c680f4cb5006852513151176c9b831a7b4679cd0573a586",
+    "governed_runtime_module_sha256": {
+      "engineering/eda/EDA-02/scripts/apply_halo_v2_patch.py": "b8f9be061ce558d4485df1399b9b6088cc43a10775a887ce9650abda88fe08e6",
+      "engineering/eda/EDA-02/scripts/halo_v2_hybrid_router.py": "99848f405b82f8eec9ad9396353dfc7c9aa7fc732262e02d541eb051131e7758",
+      "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py": "01741276048cf5101739599a2571cdd939b9896a0575dd9cfb5ae577f778f938",
+      "engineering/eda/EDA-03/tools/halo_trust_core.py": "8d9bdd526171aac96a5de36c935a4fe52d831f15c0b33cdec872d68d170388b8",
+      "engineering/eda/EDA-03/tools/halo_unified_mutations.py": "513ba83d8c35abd2c177b450ae25cb3f354f5157f4c6a043eae061a5a9c695c9",
+      "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py": "b88be80c4691ce062dcc1f3941af31f9e00a33308ba145947d4a7e5b9ff26a47",
+      "engineering/eda/EDA-03/tools/sipi_return_current_audit.py": "787aa2d42334981e363ae47f915bd1add89f65e416beca8a54caf9d1b8c4afd8",
+      "engineering/eda/tools/halo_eda_exec.py": "1292583c51e61707037460f3295d33aedd8a440f94feb5ac21b1d11bdbb61568",
+      "engineering/eda/tools/patch_engine.py": "7e6f75c9835c8c405952398465834790d91dec51bd446f44986cb65cac7fccb9",
+      "engineering/eda/tools/router_6l_hdi.py": "ad4305ba5a6ce38bd20066a0e8cf9353807778d3abf411bf8bcd6388032aca35"
+    }
+  },
+  "minimal_01_qa_independent_verification_matrix": [
+    {
+      "id": "QA-L01",
+      "scope": "WSL2 ext4 — Original R1-K counterexamples re-run against v3.2.7 (PROOF-01, PROOF-02, PROOF-03)",
+      "expected_oracle": "All 3 counterexamples no longer reproduce: 0-byte truncation absent, PENDING preserved, cleanup EIO surfaced (rc=3), checkpoint recovery blocked while ledger unproven/pending_commits, checkpoint_seal_required=True & SYNC_PENDING accurate, locked recovery succeeds after EIO clears."
+    },
+    {
+      "id": "QA-L02",
+      "scope": "WSL2 ext4 — Stage-4 proof dir_fd fsync EIO after os.replace(tmp_proof, proof) + fresh subprocess restart",
+      "expected_oracle": ".durability.committing remains on disk; same-process read, retry, and fresh subprocess ALL fail closed (PROOF_COMMIT_DIR_FSYNC_PENDING, rc=3) even though .durability.json visibly contains DURABLY_COMMITTED; locked recovery clears barrier cleanly."
+    },
+    {
+      "id": "QA-L03",
+      "scope": "WSL2 ext4 + Real KiCad 9.0.9 — All 7 CLI entrypoints under barrier-pending & SYNC_PENDING + valid apply",
+      "expected_oracle": "7/7 CLIs exit rc=3 with 0-byte target write & 0 consumption under both states; valid apply exits rc=0 after recovery + checkpoint seal."
+    },
+    {
+      "id": "QA-L04",
+      "scope": "Native Windows 11 NTFS — PROOF-04 Stage-4 fsync EIO, Stage-2+cleanup EIO, production BLOCKED (rc=3), case-insensitive *.durability.committing guard",
+      "expected_oracle": "Production 6/6 entrypoints BLOCKED rc=3; isolated Stage-4 fsync EIO leaves PENDING_REPLACE_AND_DIR_FSYNC (never DURABLY_COMMITTED) and recovers cleanly via 'r+b' FlushFileBuffers."
+    },
+    {
+      "id": "QA-L05",
+      "scope": "DEC-09 dual trust root, live v3.2.7 code/dep digests, 7 templates, 10/10 verify-only runtime, 0 os.ftruncate() calls, affected regressions (preserving v3.2.5 5/6 rc=1 and v3.2.6 10/11 rc=1 version-literal records)",
+      "expected_oracle": "10/10 module digests match SIGNOFF.json; 0 private-key hits; 0 os.ftruncate() calls; v3.2.4 7/7 PASS rc=0."
+    }
+  ]
+}
