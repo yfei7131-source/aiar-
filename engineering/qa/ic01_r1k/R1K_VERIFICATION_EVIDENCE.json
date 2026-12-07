@@ -1,0 +1,624 @@
+{
+  "document_id": "R1K_VERIFICATION_EVIDENCE",
+  "task_id": "IC01-R1-K-01",
+  "window": "01_QA",
+  "environment": {
+    "windows_host": {
+      "os_name": "nt",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "python": "3.14.6"
+    },
+    "wsl2_posix": {
+      "os_name": "posix",
+      "python": "3.12.3",
+      "kicad_cli": "9.0.9"
+    },
+    "crash_verification_boundary": "SIMULATED_CRASH (deterministic os.fsync/os.replace EIO injection + fresh subprocess restarts); real physical host power-loss cutting is NOT_RUN.",
+    "native_windows_kicad9_cli": "NOT_RUN (KiCad 9.0.9 resides in WSL2; Windows production is unconditionally BLOCKED rc=3)."
+  },
+  "pinned_commits": {
+    "qa_start_head": "684702c7c579a6bedbdae02c00173506b032cdb8",
+    "central_r1k_task_plan": "743c3883c7eece845107400c30b06608f5452cda",
+    "tested_eda_v326": "c51f9415c79f1afb8b3e1d0a0587782ad4c24cff",
+    "comparison_eda_v325": "2ea4779aef389d5b846d38280ea2cd12793d311e"
+  },
+  "pinned_input_hashes": {
+    "central_r1k_task_plan_sha256": "6c2121bba4034a485c7b3ed3aa3348625093bf32a6c7054356238e05fa6dc3fb",
+    "central_r1j_review_sha256": "b0524357cd72b29bce35f86e7cc8dd687806ef1e7b9bd6cc4337169f750b91b3",
+    "eda_v326_halo_trust_core_sha256": "685c9edea24af06c915c43dcc33412f4bdc0899c6817e94c064866076016c768",
+    "eda_v326_halo_patch_engine_v3_sha256": "2577b91cb6c1cee3e7ab49d93e0b53dd8931f7ecb96a969799493e5ab143c891",
+    "eda_v326_test_dirfsync_matrix_sha256": "8ca65bf63aeb8307e25d6a0b2394f056a3d262dd7423dd366dc350be7b575412",
+    "eda_v326_test_win_ntfs_matrix_sha256": "c0d9d9423f1eec43e919724923c8d9bd97512e85305b9f3a478a7768c1c7f817",
+    "eda_v326_signoff_sha256": "b4c95ba26b15763e7d5ff890ad9f7d8b1ac491444c7ec9451a9b2fcac7111043",
+    "eda_v325_halo_trust_core_sha256": "5b0094c3dd6fd492f297b0360427bb82026a85affc290a2ab466d4cd633ea379",
+    "eda_v325_test_checkpoint_matrix_sha256": "ac45d9f4bd6feb2747c784ad66af667b8ca318303bf74952b9ddb400e31fed37",
+    "r2_synthetic_fixture_zip_sha256": "9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df"
+  },
+  "qa_independent_test_sources_sha256": {
+    "engineering/qa/ic01_r1k/qa_r1k_eda_v326_independent_audit.py": "28b03aaf9e92783ae16ca699f5594285ce45db3db89aa935f73ba8a44abf30d6",
+    "engineering/qa/ic01_r1k/qa_r1k_windows_ntfs_audit.py": "368d0bf390efa5725084bd274e4ef2fa480c218389bf94b7b64840a3e5123281"
+  },
+  "qa_independent_wsl2": {
+    "task_id": "IC01-R1-K-01",
+    "window": "01_QA",
+    "environment": {
+      "os_name": "posix",
+      "python": "3.12.3",
+      "kicad_cli": "9.0.9"
+    },
+    "QA_K01_v325_repro_vs_v326_fix": {
+      "v325_reproduction": {
+        "engine_version": "3.2.5",
+        "first_call_err": [
+          "REPLAY_CHECKPOINT_PERSISTENCE_FAILED",
+          1
+        ],
+        "cp_visibly_mutated_seq3_to_seq4": true,
+        "retry_while_eio_active_err": [
+          null,
+          null
+        ],
+        "v325_false_idempotent_success_reproduced": true,
+        "fsync_counters": {
+          "dir_fsync_calls": 1,
+          "dir_fsync_eio": 1,
+          "file_fsync_calls": 1
+        }
+      },
+      "v326_remediation": {
+        "engine_version": "3.2.6",
+        "first_call_err": [
+          "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3
+        ],
+        "post_replace_uncertain": true,
+        "cp_visibly_mutated": true,
+        "proof_phase_during_fault": "PENDING_REPLACE_AND_DIR_FSYNC",
+        "retry_while_eio_err": [
+          "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3
+        ],
+        "read_while_eio_err": [
+          "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          3
+        ],
+        "recover_while_eio_err": [
+          "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3
+        ],
+        "recover_after_clear_status": "RECOVERED",
+        "proof_phase_after_recovery": "DURABLY_COMMITTED",
+        "dir_fsync_confirmed_after_recovery": true,
+        "latest_seq_after_recovery": 4,
+        "idempotent_noop_seq": 4,
+        "fsync_counters": {
+          "dir_fsync_calls": 3,
+          "dir_fsync_eio": 3,
+          "file_fsync_calls": 4
+        },
+        "remediation_verified": true
+      }
+    },
+    "QA_K02_separate_fault_injection": {
+      "ledger_file_fsync_eio": {
+        "err": [
+          "REPLAY_LEDGER_PERSISTENCE_FAILED",
+          1
+        ],
+        "failure_stage": "PRE_REPLACE_FILE_FSYNC",
+        "dest_unchanged": true,
+        "tmp_leftovers": [],
+        "still_readable_after_fault": true
+      },
+      "ledger_replace_eio": {
+        "err": [
+          "REPLAY_LEDGER_PERSISTENCE_FAILED",
+          1
+        ],
+        "failure_stage": "PRE_REPLACE_REPLACE_FAILED",
+        "dest_unchanged": true,
+        "tmp_leftovers": [],
+        "still_readable_after_fault": true
+      },
+      "ledger_dir_fsync_eio": {
+        "err": [
+          "REPLAY_LEDGER_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3
+        ],
+        "failure_stage": "POST_REPLACE_DIR_FSYNC_FAILED",
+        "dest_mutated": true,
+        "proof_phase_mid": "PENDING_REPLACE_AND_DIR_FSYNC",
+        "read_blocked": [
+          "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+          3
+        ],
+        "dup_consume_blocked": [
+          "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+          3
+        ],
+        "checkpoint_seal_of_unproven_ledger_blocked": [
+          "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+          3
+        ],
+        "recovery_result": {
+          "status": "RECOVERED",
+          "resolved": [
+            {
+              "action": "CONFIRMED_PENDING_LEDGER_DIR_FSYNC",
+              "ledger_file_sha256": "1478bc3250f002938f783c46278dc5794bce55bc9b1befb54c5c1da32add01dd"
+            }
+          ],
+          "sequence_number": 2,
+          "checkpoint_seal_required": false
+        },
+        "consumed_identity_preserved_after_recovery": true
+      },
+      "checkpoint_pre_replace_faults": {
+        "file_fsync_eio": [
+          "REPLAY_CHECKPOINT_PERSISTENCE_FAILED",
+          1,
+          "PRE_REPLACE_FILE_FSYNC"
+        ],
+        "replace_eio": [
+          "REPLAY_CHECKPOINT_PERSISTENCE_FAILED",
+          1,
+          "PRE_REPLACE_REPLACE_FAILED"
+        ],
+        "cp_unchanged": true,
+        "cp_tmp_leftovers": [],
+        "cp_still_valid_and_readable": true
+      }
+    },
+    "QA_K03_subprocess_restart_and_recovery": {
+      "initial_dir_fsync_err": [
+        "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+        3
+      ],
+      "fresh_subprocess_before_recovery": {
+        "load_cp": [
+          "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          3
+        ],
+        "load_led_with_cp": [
+          "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          3
+        ],
+        "preflight_with_cp": [
+          "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          3
+        ]
+      },
+      "fresh_subprocess_after_recovery": {
+        "recover_status": "RECOVERED",
+        "latest_seq_after_rec": 2,
+        "sealed3_seq": 3,
+        "proof_phase": "DURABLY_COMMITTED"
+      },
+      "all_blocked_before_recovery": true,
+      "recovery_and_seq3_ok": true,
+      "boundary_note": "SIMULATED_CRASH (deterministic fault injection + fresh subprocess); real host power-loss cutting is NOT_RUN."
+    },
+    "QA_K04_concurrency_and_chain_integrity": {
+      "duplicate_consume_err": [
+        "AUTH_REPLAY_DETECTED",
+        1
+      ],
+      "same_seq_alt_chain_seal_err": [
+        "REPLAY_CHECKPOINT_SAME_SEQ_HISTORY_CONFLICT",
+        1
+      ],
+      "same_seq_alt_chain_verify_err": [
+        "REPLAY_CHECKPOINT_HISTORY_DISCONTINUITY_DETECTED",
+        1
+      ],
+      "history_discontinuity_err": [
+        "REPLAY_CHECKPOINT_HISTORY_DISCONTINUITY_DETECTED",
+        1
+      ],
+      "cp_unchanged_after_attacks": true,
+      "concurrent_4_threads_same_nonce": {
+        "ok_count": 1,
+        "rejected_count": 3,
+        "results": [
+          [
+            "OK",
+            0
+          ],
+          [
+            "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED",
+            3
+          ],
+          [
+            "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED",
+            3
+          ],
+          [
+            "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED",
+            3
+          ]
+        ],
+        "exact_single_winner": true
+      }
+    },
+    "QA_K05_adversarial_proof_boundary_probes": {
+      "CE_PROOF_01_stage4_proof_fsync_deadlock": {
+        "checkpoint": {
+          "stage4_err": [
+            "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+            3,
+            "POST_REPLACE_PROOF_COMMIT_FAILED"
+          ],
+          "proof_file_truncated_to_bytes": 0,
+          "recover_after_fault_cleared_err": [
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+            3,
+            "PROOF_CORRUPT_OR_UNREADABLE"
+          ],
+          "retry_append_after_fault_cleared_err": [
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+            3,
+            "PROOF_CORRUPT_OR_UNREADABLE"
+          ],
+          "load_after_fault_cleared_err": [
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+            3,
+            "PROOF_CORRUPT_OR_UNREADABLE"
+          ]
+        },
+        "ledger": {
+          "stage4_err": [
+            "REPLAY_LEDGER_DIR_FSYNC_UNPROVEN_BLOCKED",
+            3,
+            "POST_REPLACE_PROOF_COMMIT_FAILED"
+          ],
+          "proof_file_truncated_to_bytes": 0,
+          "recover_ledger_after_fault_cleared_err": [
+            "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+            3,
+            "PROOF_CORRUPT_OR_UNREADABLE"
+          ]
+        },
+        "reproduced_permanent_recovery_deadlock": true
+      },
+      "CE_PROOF_02_pre_replace_cleanup_destroys_prior_proof": {
+        "reported_error": [
+          "REPLAY_CHECKPOINT_PERSISTENCE_FAILED",
+          1,
+          "PRE_REPLACE_REPLACE_FAILED",
+          false
+        ],
+        "target_cp_bytes_unchanged": true,
+        "prior_valid_proof_destroyed_to_bytes": 0,
+        "load_after_fault_cleared_err": [
+          "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          3,
+          "PROOF_CORRUPT_OR_UNREADABLE"
+        ],
+        "recover_after_fault_cleared_err": [
+          "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          3,
+          "PROOF_CORRUPT_OR_UNREADABLE"
+        ],
+        "reproduced_silent_prior_proof_destruction": true
+      },
+      "CE_PROOF_03_recovery_asymmetry_and_flag": {
+        "part_a_unproven_ledger_bypass": {
+          "append_cp_correctly_blocked": [
+            "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+            3
+          ],
+          "recover_cp_result_err": [
+            null,
+            null
+          ],
+          "cp_marked_durably_committed_while_ledger_unproven": true
+        },
+        "part_b_checkpoint_seal_required_flag": {
+          "recover_returned_checkpoint_seal_required": false,
+          "immediate_next_read_err": [
+            "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED",
+            3
+          ],
+          "flag_inconsistency_reproduced": true
+        }
+      },
+      "CE_PROOF_04_proof_integrity_guards": {
+        "missing_proof": [
+          "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          3,
+          "PROOF_MISSING"
+        ],
+        "symlink_proof": [
+          "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          3,
+          "PROOF_SYMLINK_FORBIDDEN"
+        ],
+        "hardlink_proof": [
+          "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          3,
+          "PROOF_HARDLINK_FORBIDDEN"
+        ],
+        "hash_mismatch_proof": [
+          "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          3,
+          "PROOF_TARGET_HASH_MISMATCH"
+        ],
+        "all_rejected_fail_closed": true,
+        "trust_boundary_note": "Companion .durability.json is unsigned metadata; local forgery prevention depends on OS root/audit directory custody (DEC-11 host, currently BLOCKED)."
+      }
+    },
+    "QA_K06_dec09_and_runtime_audit": {
+      "runtime_digests_check": {
+        "engine_version": "3.2.6",
+        "live_code_bundle_sha256": "2bfcd1f7f4837c40772be360d8764435ed6cba7d144a8a615a97d979a142e1cd",
+        "signoff_code_bundle_sha256": "2bfcd1f7f4837c40772be360d8764435ed6cba7d144a8a615a97d979a142e1cd",
+        "code_bundle_matches_signoff": true,
+        "live_dep_fp_sha256": "d9b1e0d92218916fe9b695d5802da3c1f356ba5aa23318ae8c4746cf8f377b76",
+        "signoff_dep_fp_sha256": "d9b1e0d92218916fe9b695d5802da3c1f356ba5aa23318ae8c4746cf8f377b76",
+        "dep_fp_matches_signoff": true
+      },
+      "governed_10_runtime_modules_sha256": {
+        "engineering/eda/EDA-02/scripts/apply_halo_v2_patch.py": {
+          "expected": "b8f9be061ce558d4485df1399b9b6088cc43a10775a887ce9650abda88fe08e6",
+          "actual": "b8f9be061ce558d4485df1399b9b6088cc43a10775a887ce9650abda88fe08e6",
+          "match": true
+        },
+        "engineering/eda/EDA-02/scripts/halo_v2_hybrid_router.py": {
+          "expected": "99848f405b82f8eec9ad9396353dfc7c9aa7fc732262e02d541eb051131e7758",
+          "actual": "99848f405b82f8eec9ad9396353dfc7c9aa7fc732262e02d541eb051131e7758",
+          "match": true
+        },
+        "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py": {
+          "expected": "2577b91cb6c1cee3e7ab49d93e0b53dd8931f7ecb96a969799493e5ab143c891",
+          "actual": "2577b91cb6c1cee3e7ab49d93e0b53dd8931f7ecb96a969799493e5ab143c891",
+          "match": true
+        },
+        "engineering/eda/EDA-03/tools/halo_trust_core.py": {
+          "expected": "685c9edea24af06c915c43dcc33412f4bdc0899c6817e94c064866076016c768",
+          "actual": "685c9edea24af06c915c43dcc33412f4bdc0899c6817e94c064866076016c768",
+          "match": true
+        },
+        "engineering/eda/EDA-03/tools/halo_unified_mutations.py": {
+          "expected": "513ba83d8c35abd2c177b450ae25cb3f354f5157f4c6a043eae061a5a9c695c9",
+          "actual": "513ba83d8c35abd2c177b450ae25cb3f354f5157f4c6a043eae061a5a9c695c9",
+          "match": true
+        },
+        "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py": {
+          "expected": "a4c7e6a53fd1a6b00985c140eb77c1c6324bd5cd5c1376f8698e121af7fabe7b",
+          "actual": "a4c7e6a53fd1a6b00985c140eb77c1c6324bd5cd5c1376f8698e121af7fabe7b",
+          "match": true
+        },
+        "engineering/eda/EDA-03/tools/sipi_return_current_audit.py": {
+          "expected": "787aa2d42334981e363ae47f915bd1add89f65e416beca8a54caf9d1b8c4afd8",
+          "actual": "787aa2d42334981e363ae47f915bd1add89f65e416beca8a54caf9d1b8c4afd8",
+          "match": true
+        },
+        "engineering/eda/tools/halo_eda_exec.py": {
+          "expected": "1292583c51e61707037460f3295d33aedd8a440f94feb5ac21b1d11bdbb61568",
+          "actual": "1292583c51e61707037460f3295d33aedd8a440f94feb5ac21b1d11bdbb61568",
+          "match": true
+        },
+        "engineering/eda/tools/patch_engine.py": {
+          "expected": "7e6f75c9835c8c405952398465834790d91dec51bd446f44986cb65cac7fccb9",
+          "actual": "7e6f75c9835c8c405952398465834790d91dec51bd446f44986cb65cac7fccb9",
+          "match": true
+        },
+        "engineering/eda/tools/router_6l_hdi.py": {
+          "expected": "ad4305ba5a6ce38bd20066a0e8cf9353807778d3abf411bf8bcd6388032aca35",
+          "actual": "ad4305ba5a6ce38bd20066a0e8cf9353807778d3abf411bf8bcd6388032aca35",
+          "match": true
+        }
+      },
+      "all_10_runtime_modules_match_signoff": true,
+      "verify_only_runtime_invariant": {
+        "modules_checked": 10,
+        "private_key_primitive_hits": {},
+        "clean_verify_only": true
+      },
+      "dec09_dual_root_audit": {
+        "disjoint_isolated_roots_ok": true,
+        "colluding_shared_key_rejected": true,
+        "colluding_error": [
+          "DUAL_TRUST_ROOT_PUBLIC_KEY_REUSE_FORBIDDEN",
+          1
+        ],
+        "production_master_root_blocked": true,
+        "production_master_root_err": [
+          "PRODUCTION_TRUST_ROOT_UNDEPLOYED",
+          3
+        ],
+        "production_qa_root_blocked": true,
+        "production_qa_root_err": [
+          "PRODUCTION_QA_TRUST_ROOT_UNDEPLOYED",
+          3
+        ]
+      },
+      "template_governance_check": {
+        "platform_template_formal_routing_authorized": false,
+        "platform_template_schema": "halo_qa_platform_capability_admission_v1",
+        "clearance_template_schema": "halo_qa_formal_target_clearance_v1",
+        "templates_count": 11
+      }
+    },
+    "elapsed_s": 4.0
+  },
+  "qa_independent_win_ntfs": {
+    "task_id": "IC01-R1-K-01",
+    "window": "01_QA",
+    "scope": "LOW_LEVEL_UNIT_PROBE_NATIVE_WINDOWS_NTFS",
+    "environment": {
+      "os_name": "nt",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "python": "3.14.6"
+    },
+    "engine_version": "3.2.6",
+    "production_blocks": {
+      "ledger_load": [
+        "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
+        3
+      ],
+      "cp_seal": [
+        "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
+        3
+      ],
+      "cp_load": [
+        "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
+        3
+      ],
+      "cp_recover": [
+        "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
+        3
+      ],
+      "ledger_recover": [
+        "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
+        3
+      ]
+    },
+    "all_production_blocked_rc3": true,
+    "aux_durability_blocks": {
+      "replay_ledger.json.durability.json": [
+        false,
+        "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN"
+      ],
+      "LEDGER_CHECKPOINT.JSONL.DURABILITY.JSON": [
+        false,
+        "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN"
+      ],
+      "foo.Durability.JSON": [
+        false,
+        "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN"
+      ]
+    },
+    "isolated_proof_honesty": {
+      "platform_dir_fsync_supported": false,
+      "dir_fsync_confirmed": false,
+      "isolated_windows_file_fsync_only": true
+    },
+    "win_file_fsync_eio": [
+      "REPLAY_CHECKPOINT_PERSISTENCE_FAILED",
+      1
+    ],
+    "win_replace_eio": [
+      "REPLAY_CHECKPOINT_PERSISTENCE_FAILED",
+      1
+    ],
+    "cp_unchanged_after_pre_replace_faults": true,
+    "win_stage4_proof_commit_eio": {
+      "err": [
+        "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+        3,
+        "POST_REPLACE_PROOF_COMMIT_FAILED"
+      ],
+      "proof_phase_left_on_disk": "DURABLY_COMMITTED",
+      "windows_leaves_durably_committed_falsely_on_fsync_eio": true
+    },
+    "elapsed_s": 0.27
+  },
+  "unmodified_native_matrices": {
+    "v326_wsl2_kicad9": {
+      "scope": "BOTH_LOW_LEVEL_UNIT_PROBE_AND_END_TO_END_CLI_KICAD9",
+      "command": "cd /tmp/qa_r1k_ext4_repo && PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_v326_dirfsync_durability_matrix.py",
+      "returncode": 0,
+      "elapsed_s": 21.18,
+      "summary": {
+        "overall_status": "PASS",
+        "exit_code": 0,
+        "passed_count": 11,
+        "total_count": 11,
+        "engine_version": "3.2.6",
+        "failed_tests": [],
+        "passed_test_ids": [
+          "SEC-J01_FILE_FSYNC_FAILURE_PRE_REPLACE",
+          "SEC-J02_REPLACE_FAILURE_PRE_REPLACE",
+          "SEC-J03_DIR_FSYNC_FAILURE_POST_REPLACE_CHECKPOINT_AND_LEDGER",
+          "SEC-J04_PERSISTENT_DIR_FSYNC_FAULT_RETRIES_NEVER_FALSE_SUCCEED",
+          "SEC-J05_VERIFIED_RECOVERY_AFTER_FAULT_CLEARS",
+          "SEC-J06_LEGITIMATE_SAME_SEQ_IDEMPOTENT_NOOP",
+          "SEC-J07_LEGITIMATE_NEW_SEQ_MONOTONIC_APPEND",
+          "SEC-J08_CONFLICTING_HISTORY_AND_PREFIX_DISCONTINUITY_REJECTED",
+          "SEC-J09_SIMULATED_CRASH_AND_FRESH_SUBPROCESS_RESTART",
+          "SEC-J10_CONCURRENT_LOCK_CONTENTION_RECOVERY_AND_SEALING",
+          "SEC-J11_ALL_7_CLIS_BLOCK_CONSUMPTION_AND_ZERO_TARGET_WRITE_WHEN_UNPROVEN"
+        ]
+      }
+    },
+    "v325_wsl2_kicad9": {
+      "scope": "BOTH_LOW_LEVEL_UNIT_PROBE_AND_END_TO_END_CLI_KICAD9",
+      "command": "cd /tmp/qa_r1k_ext4_repo && PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_v325_checkpoint_continuity_matrix.py",
+      "returncode": 1,
+      "elapsed_s": 34.69,
+      "summary": {
+        "overall_status": "FAIL",
+        "exit_code": 1,
+        "passed_count": 5,
+        "total_count": 6,
+        "engine_version": "3.2.6",
+        "failed_tests": [
+          {
+            "test_id": "SEC-I06_PRESERVED_V324_DEC09_DUAL_ROOT_TEMPLATES_AND_VERIFY_ONLY_INVARIANT",
+            "actual": {
+              "engine_version": "3.2.6",
+              "templates_strict_ok": {
+                "target_manifest": true,
+                "auth_grant": true,
+                "trusted_baseline": true,
+                "master_trust_root_non_prod": true,
+                "qa_trust_root_non_prod": true,
+                "qa_platform_admission": true,
+                "qa_formal_clearance": true
+              },
+              "templates_sigs_rejected": true,
+              "runtime_private_key_hits": {}
+            }
+          }
+        ],
+        "passed_test_ids": [
+          "SEC-I01_CENTRAL_COUNTEREXAMPLE_SAME_SEQ_ALT_CHAIN_AND_PREFORKED_FILE",
+          "SEC-I02_NEW_SEQ_HISTORY_DISCONTINUITY_VS_VALID_IDEMPOTENT_AND_MONOTONIC_APPEND",
+          "SEC-I03_MISSING_TRUNCATED_CORRUPT_CHECKPOINT_AND_FSYNC_FAILURE_INJECTION",
+          "SEC-I04_CONCURRENT_SEALING_LEDGER_RACE_AND_CHECKPOINT_COUPLED_CRASH_RECOVERY",
+          "SEC-I05_ALL_7_CLIS_UNIFIED_CHECKPOINT_CONFLICT_DISCONTINUITY_AND_MISSING_REJECTION"
+        ]
+      },
+      "qa_audit_note": "Raw 5/6 rc=1 preserved verbatim; SEC-I06 failed strictly on hardcoded literal ENGINE_VERSION=='3.2.5' (lines 882-883), while all security assertions inside SEC-I01..SEC-I06 passed."
+    },
+    "v324_wsl2_kicad9": {
+      "scope": "BOTH_LOW_LEVEL_UNIT_PROBE_AND_END_TO_END_CLI_KICAD9",
+      "command": "cd /tmp/qa_r1k_ext4_repo && PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_v324_ledger_and_qa_root_matrix.py",
+      "returncode": 0,
+      "elapsed_s": 31.04,
+      "summary": {
+        "overall_status": "PASS",
+        "exit_code": 0,
+        "passed_count": 7,
+        "total_count": 7,
+        "engine_version": "3.2.6",
+        "failed_tests": [],
+        "passed_test_ids": [
+          "SEC-H01_LEDGER_FAIL_CLOSED_CORRUPT_EMPTY_UNKNOWN_SCHEMA_CHAIN_DUP_IO",
+          "SEC-H02_PROD_MISSING_BOOTSTRAP_AND_AUTHORIZED_LEGACY_MIGRATION",
+          "SEC-H03_INDEPENDENT_CHECKPOINT_DOMAIN_ROLLBACK_TRUNCATION_AND_SYNC",
+          "SEC-H04_CONCURRENCY_AND_WAL_CRASH_RECOVERY_PRE_POST_AMBIGUOUS",
+          "SEC-H05_DEC09_INDEPENDENT_QA_ROOT_CUSTODY_ROLES_KEY_DISJOINTNESS_CROSS_SIGN",
+          "SEC-H06_DEC09_LIVE_CODE_DEP_DUAL_ROOT_EVIDENCE_BINDING_AND_NO_CIRCULAR_DEP",
+          "SEC-H07_ALL_7_CLIS_UNIFIED_REJECTION_7_TEMPLATES_AND_VERIFY_ONLY_AUDIT"
+        ]
+      }
+    },
+    "v326_win_ntfs": {
+      "scope": "LOW_LEVEL_UNIT_PROBE_NATIVE_WINDOWS_NTFS",
+      "returncode": 0,
+      "elapsed_s": 0.72
+    },
+    "v325_win_ntfs": {
+      "scope": "LOW_LEVEL_UNIT_PROBE_NATIVE_WINDOWS_NTFS",
+      "returncode": 0,
+      "elapsed_s": 0.58
+    },
+    "v324_win_ntfs": {
+      "scope": "LOW_LEVEL_UNIT_PROBE_NATIVE_WINDOWS_NTFS",
+      "returncode": 0,
+      "elapsed_s": 0.47
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "document_id": "R1K_DEFECT_AND_ADMISSION_MATRIX",
+  "task_id": "IC01-R1-K-01",
+  "window": "01_QA",
+  "tested_eda_commit": "c51f9415c79f1afb8b3e1d0a0587782ad4c24cff",
+  "comparison_v325_commit": "2ea4779aef389d5b846d38280ea2cd12793d311e",
+  "verdict_scale": [
+    "PASS_SCOPED",
+    "REWORK",
+    "BLOCKED"
+  ],
+  "summary_counts": {
+    "PASS_SCOPED": 4,
+    "REWORK": 4,
+    "BLOCKED": 2
+  },
+  "items": [
+    {
+      "id": "R1I-EDA-DIRFSYNC-01",
+      "category": "Historical Defect Remediation",
+      "verdict": "PASS_SCOPED",
+      "summary": "Independently reproduced on unmodified v3.2.5 (2ea4779a): dir_fd-only EIO after regular-file fsync visibly mutated checkpoint seq=3->4, first call returned REPLAY_CHECKPOINT_PERSISTENCE_FAILED (rc=1), and second call while EIO remained active falsely succeeded via same-seq idempotency. On v3.2.6 (c51f9415): dir_fd-only EIO on checkpoint AND ledger returns REPLAY_*_DIR_FSYNC_UNPROVEN_BLOCKED (rc=3), persists PENDING_REPLACE_AND_DIR_FSYNC, blocks retries/reads/restarted fresh subprocesses/all 7 KiCad 9.0.9 CLI entrypoints (0-byte target write, 0 consumption), and recovers via real os.fsync(file_fd)+os.fsync(dir_fd) after fault clears. Scoped PASS strictly for the dir_fd EIO path; durability-proof transaction defects tracked separately as R1K-EDA-PROOF-01..03.",
+      "evidence_ref": "R1K_VERIFICATION_EVIDENCE.json#qa_independent_wsl2.QA_K01_v325_repro_vs_v326_fix",
+      "minimal_rework_scope": "Original dir_fd EIO scenario closed in isolated POSIX scope; real physical power-loss cutting remains BLOCKED/NOT_RUN."
+    },
+    {
+      "id": "R1K-EDA-PROOF-01",
+      "category": "New Durability-Proof Transaction Defect (QA Counterexample)",
+      "severity": "HIGH_RECOVERY_DEADLOCK",
+      "verdict": "REWORK",
+      "summary": "CONFIRMED NEW DEFECT (reproduced on BOTH checkpoint and ledger in WSL2 ext4): In Stage 4 (POST_REPLACE_PROOF_COMMIT_FAILED), _overwrite_proof_inode_in_dir_fd() (halo_trust_core.py:955-969) performs a non-atomic destructive os.ftruncate(fd, 0) + write + os.fsync(fd), and on os.fsync(proof_fd) EIO truncates <target>.durability.json to 0 bytes (PROOF_CORRUPT_OR_UNREADABLE). Even AFTER all I/O faults completely clear, recover_external_checkpoint_durability(), append_external_checkpoint_record(), and recover_replay_ledger_crash_state() ALL permanently fail with REPLAY_*_DURABILITY_UNPROVEN_BLOCKED (rc=3, durability_state='PROOF_CORRUPT_OR_UNREADABLE') because recovery ONLY accepts PENDING_REPLACE_AND_DIR_FSYNC. Any crash or power loss between ftruncate(0) and fsync also permanently bricks recovery.",
+      "evidence_ref": "R1K_VERIFICATION_EVIDENCE.json#qa_independent_wsl2.QA_K05_adversarial_proof_boundary_probes.CE_PROOF_01_stage4_proof_fsync_deadlock",
+      "minimal_rework_scope": "Eliminate destructive in-place ftruncate(0) in _overwrite_proof_inode_in_dir_fd(). Commit DURABLY_COMMITTED atomically via temp file + os.fsync(tmp_fd) + os.replace(tmp, proof, src_dir_fd=dir_fd, dst_dir_fd=dir_fd) + os.fsync(dir_fd) (so PENDING_REPLACE_AND_DIR_FSYNC stays intact on disk if Stage-4 fsync fails or crashes mid-write, preserving clean locked recovery)."
+    },
+    {
+      "id": "R1K-EDA-PROOF-02",
+      "category": "New Pre-Replace Rollback Defect (QA Counterexample)",
+      "severity": "HIGH_PRIOR_PROOF_DESTRUCTION",
+      "verdict": "REWORK",
+      "summary": "CONFIRMED NEW DEFECT (reproduced natively in WSL2 ext4): When Stage-2 os.replace(tmp, dest) fails AND os.fsync also fails during the same transient storage I/O error window, Stage-2's cleanup handler (halo_trust_core.py:1121-1128) calls _overwrite_proof_inode_in_dir_fd(dir_fd, proof_name, prev_proof_raw) inside 'except OSError: pass'. That truncates the previously valid DURABLY_COMMITTED proof to 0 bytes, silently swallows OSError, and returns REPLAY_CHECKPOINT_PERSISTENCE_FAILED (rc=1, failure_stage='PRE_REPLACE_REPLACE_FAILED', post_replace_uncertain=False) — falsely claiming clean pre-replace failure while permanently bricking both load_and_verify_external_checkpoint() and recover_external_checkpoint_durability() (PROOF_CORRUPT_OR_UNREADABLE).",
+      "evidence_ref": "R1K_VERIFICATION_EVIDENCE.json#qa_independent_wsl2.QA_K05_adversarial_proof_boundary_probes.CE_PROOF_02_pre_replace_cleanup_destroys_prior_proof",
+      "minimal_rework_scope": "Never use destructive ftruncate(0) to restore prev_proof_raw on Stage-2 failure; either restore atomically (temp+fsync+replace+dir_fsync) or leave the already-written PENDING_REPLACE_AND_DIR_FSYNC (which records prev_file_sha256) intact and surface a post-error recovery-required state instead of swallowing OSError under post_replace_uncertain=False."
+    },
+    {
+      "id": "R1K-EDA-PROOF-03",
+      "category": "New Recovery Boundary Asymmetry & Return-Flag Defect (QA Counterexample)",
+      "severity": "MEDIUM_HIGH_RECOVERY_INVARIANT",
+      "verdict": "REWORK",
+      "summary": "CONFIRMED NEW DEFECT (2 parts reproduced natively in WSL2 ext4): (A) recover_external_checkpoint_durability() (halo_trust_core.py:4020-4046) does NOT check ledger durability (_inspect_durability_proof(ledger_path)) or state['pending_commits'] (unlike append_external_checkpoint_record which blocks with REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED rc=3); thus recover_external_checkpoint_durability() commits checkpoint as DURABLY_COMMITTED while replay_ledger.json itself is still PENDING_REPLACE_AND_DIR_FSYNC! (B) recover_replay_ledger_crash_state() (halo_trust_core.py:5151) returns checkpoint_seal_required=False after recovering ledger durability at seq=2 ahead of checkpoint seq=1, even though the immediate next read fails closed with REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED (rc=3).",
+      "evidence_ref": "R1K_VERIFICATION_EVIDENCE.json#qa_independent_wsl2.QA_K05_adversarial_proof_boundary_probes.CE_PROOF_03_recovery_asymmetry_and_flag",
+      "minimal_rework_scope": "Enforce _assert_ledger_durable() and empty pending_commits inside recover_external_checkpoint_durability() before committing checkpoint DURABLY_COMMITTED, and compute checkpoint_seal_required honestly from (checkpoint_path is not None and ledger_seq > sealed_cp_seq) in recover_replay_ledger_crash_state()."
+    },
+    {
+      "id": "R1K-EDA-PROOF-04",
+      "category": "Windows Isolated Stage-4 Proof Commit Fidelity",
+      "severity": "LOW_ISOLATED_WINDOWS_ONLY",
+      "verdict": "REWORK",
+      "summary": "CONFIRMED MINOR DEFECT (reproduced natively on Windows 11 NTFS Python 3.14.6): In the Windows isolated branch (halo_trust_core.py:1274-1283), Stage-4 writes 'DURABLY_COMMITTED' to <target>.durability.json before calling os.fsync(pfd), and when os.fsync(pfd) raises EIO (POST_REPLACE_PROOF_COMMIT_FAILED rc=3), leaves phase='DURABLY_COMMITTED' visibly on disk. (Windows production remains unconditionally BLOCKED rc=3 across all 5 entrypoints.)",
+      "evidence_ref": "R1K_VERIFICATION_EVIDENCE.json#qa_independent_win_ntfs.win_stage4_proof_commit_eio",
+      "minimal_rework_scope": "Use atomic temp+fsync+replace on Windows isolated proof commit so failed fsync never leaves DURABLY_COMMITTED on disk."
+    },
+    {
+      "id": "V325-REGRESSION-5OF6-RECORD",
+      "category": "Historical v3.2.5 Suite 5/6 Verification",
+      "verdict": "PASS_SCOPED",
+      "summary": "Independently re-executed unmodified test_v325_checkpoint_continuity_matrix.py in isolated WSL2 ext4 + KiCad 9.0.9: reproduced EXACT raw result 5/6 FAIL (exit_code=1). Verified source lines 882-883 in SEC-I06 fail SOLELY on hardcoded version literal ENGINE_VERSION == '3.2.5' vs candidate '3.2.6', while 100% of security assertions (SEC-I01..SEC-I05 plus SEC-I06 7/7 templates, 5/5 sig rejects, 0 runtime private-key hits) PASS. Original 5/6 rc=1 record preserved verbatim without deletion or false historical 6/6 claims.",
+      "evidence_ref": "R1K_VERIFICATION_EVIDENCE.json#unmodified_native_matrices.v325_wsl2_kicad9",
+      "minimal_rework_scope": "None; preserve historical 5/6 rc=1 record as-is and track version-aware v3.2.6 assertions independently."
+    },
+    {
+      "id": "DEC-09-DUAL-ROOT-CREDENTIALS-AND-DIGESTS",
+      "category": "DEC-09 Trust Model & Verify-Only Audit",
+      "verdict": "PASS_SCOPED",
+      "summary": "Independently verified on pure-LF c51f9415 extraction: live executor_code_bundle_sha256 (2bfcd1f7f4837c40772be360d8764435ed6cba7d144a8a615a97d979a142e1cd), dependency_fingerprint_sha256 (d9b1e0d92218916fe9b695d5802da3c1f356ba5aa23318ae8c4746cf8f377b76), and 10/10 governed runtime module SHA-256 match SIGNOFF.json 100%; 0 private-key primitives across 10/10 runtime modules; DEC-09 independent QA root enforces 01_QA role & rejects colluding shared MASTER/QA public key (DUAL_TRUST_ROOT_PUBLIC_KEY_REUSE_FORBIDDEN rc=1); production trust roots (/etc/zyd-halo/trust_root/) untouched and fail closed (rc=3); templates enforce formal_routing_authorized=false; unmodified test_v324_ledger_and_qa_root_matrix.py 7/7 PASS.",
+      "evidence_ref": "R1K_VERIFICATION_EVIDENCE.json#qa_independent_wsl2.QA_K06_dec09_and_runtime_audit",
+      "minimal_rework_scope": "Offline production key ceremonies & root:root 0444 host deployment remain BLOCKED under DEC-09/DEC-11."
+    },
+    {
+      "id": "KICAD9-WSL2-AND-NTFS-REAL-ENTRYPOINTS",
+      "category": "Real KiCad 9.0.9 CLI / WSL2 & Windows NTFS Verification",
+      "verdict": "PASS_SCOPED",
+      "summary": "Executed real KiCad 9.0.9 (kicad-cli 9.0.9 + pcbnew 9.0.9) CLI & low-level matrices on isolated ext4 copy plus native Windows 11 NTFS Python 3.14.6: unmodified v3.2.6 WSL2 matrix 11/11 PASS (rc=0, covering all 7 CLI entrypoints blocking consumption & 0-byte target write under unproven checkpoint/ledger), unmodified v3.2.4 WSL2 7/7 PASS (rc=0), unmodified Windows NTFS v3.2.6 1/1 + v3.2.5 1/1 + v3.2.4 2/2 PASS (all rc=0), and QA independent Windows NTFS probe confirmed 5/5 production entrypoints unconditionally BLOCKED (rc=3) & case-insensitive *.durability.json protection. Explicit boundary preserved: low-level probes vs full KiCad 9 CLI vs simulated crash (fault-injected EIO + fresh subprocess); native Windows KiCad 9 CLI & real host power-loss cutting are NOT_RUN.",
+      "evidence_ref": "R1K_VERIFICATION_EVIDENCE.json#unmodified_native_matrices",
+      "minimal_rework_scope": "Re-run affected suites after 06_EDA closes R1K-EDA-PROOF-01..04."
+    },
+    {
+      "id": "REAL-POWERLOSS-AND-DEC11-HOST-CUSTODY",
+      "category": "Physical Storage Durability & Host Security Domain",
+      "verdict": "BLOCKED",
+      "summary": "All crash verification is SIMULATED_CRASH (deterministic os.fsync/os.replace EIO + fresh subprocess restart); real physical power-loss cutting / kernel storage-stack crash testing is NOT_RUN. Furthermore, companion .durability.json is unsigned metadata whose resistance to local tampering relies on OS root/audit directory custody (DEC-11 production host unselected, INFRA BLOCKED, offline MASTER/QA key ceremonies unauthorized).",
+      "evidence_ref": "SIGNOFF.json#remaining_blockers",
+      "minimal_rework_scope": "Owner DEC-11 host selection, INFRA deployment, offline DEC-09 key ceremony, and physical host power-loss test."
+    },
+    {
+      "id": "STAGES-2-TO-7-AND-FORMAL-ROUTING",
+      "category": "Governance Gate Redline",
+      "verdict": "BLOCKED",
+      "summary": "Stages 2-7 remain strictly BLOCKED, formal_routing_authorized=false, SNAP-1 BLOCKED, FINAL not generated, NOT FROZEN / NOT FOR FAB. JLCPCB CLI research branch (agent/eda-cli-eval-r1) is strictly excluded from tested EDA v3.2.6.",
+      "evidence_ref": "SIGNOFF.json#preserved_governance",
+      "minimal_rework_scope": "Awaiting Central Stage 1 ruling after v3.2.6 rework + DEC-11/DEC-09/INFRA/Owner approvals."
+    }
+  ]
+}
