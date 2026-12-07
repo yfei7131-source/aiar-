@@ -66,7 +66,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-ENGINE_VERSION = "3.2.5"
+ENGINE_VERSION = "3.2.6"
 
 # Hardcoded, non-overridable OS-protected production trust roots & ledger/checkpoint paths
 PRODUCTION_TRUST_ROOT_DIR = Path("/etc/zyd-halo/trust_root")
@@ -113,6 +113,9 @@ ACTIVE_REPLAY_LEDGER_VERSION = "4.0.0"
 LEGACY_REPLAY_LEDGER_SCHEMAS = {"halo_replay_ledger_v1", "halo_replay_ledger_v2", "halo_replay_ledger_v3"}
 SUPPORTED_REPLAY_CHECKPOINT_SCHEMAS = {"halo_replay_checkpoint_v1"}
 ACTIVE_REPLAY_CHECKPOINT_SCHEMA_VERSION = "1.1.0"
+DURABILITY_PROOF_SCHEMA = "halo_durability_proof_v1"
+DURABILITY_PROOF_VERSION = "1.0.0"
+DURABILITY_PROOF_SUFFIX = ".durability.json"
 SUPPORTED_LEDGER_BOOTSTRAP_SCHEMAS = {"halo_ledger_bootstrap_authorization_v1"}
 SUPPORTED_LEDGER_MIGRATION_SCHEMAS = {"halo_ledger_migration_authorization_v1"}
 
@@ -223,6 +226,8 @@ PROTECTED_AUX_BASENAMES = {
     "master_trust_root.json",
     "qa_trust_root.json",
     "ledger_checkpoint.jsonl",
+    "replay_ledger.json.durability.json",
+    "ledger_checkpoint.jsonl.durability.json",
 }
 _PROTECTED_AUX_BASENAMES_UPPER = {n.upper() for n in PROTECTED_AUX_BASENAMES}
 UNSUPPORTED_TRUST_ROOT_FS_TYPES = {"9p", "drvfs", "vfat", "msdos", "ntfs", "ntfs3", "fuseblk", "cifs", "smb3", "smbfs", "exfat"}
@@ -804,6 +809,10 @@ def validate_auxiliary_output_path(
             return False, "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN", {
                 "path": str(dest_path), "filename": lex_abs.name, "purpose": purpose
             }
+        if lex_abs.name.lower().endswith(DURABILITY_PROOF_SUFFIX) or real_abs.name.lower().endswith(DURABILITY_PROOF_SUFFIX):
+            return False, "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN", {
+                "path": str(dest_path), "filename": lex_abs.name, "purpose": purpose
+            }
         if lex_abs.suffix.lower() in PROTECTED_AUX_EXTENSIONS or real_abs.suffix.lower() in PROTECTED_AUX_EXTENSIONS:
             return False, "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN", {
                 "path": str(dest_path), "extension": lex_abs.suffix, "purpose": purpose
@@ -834,23 +843,170 @@ def validate_auxiliary_output_path(
     return True, None, {"resolved": str(real_abs), "purpose": purpose}
 
 
-def _atomic_write_bytes_no_follow(dest_path: Path, data: bytes, *, strict_dir_fsync: bool = False) -> None:
+class AtomicWriteStageError(OSError):
+    """
+    Structured durability failure error (`R1I-EDA-DIRFSYNC-01`, v3.2.6) distinguishing:
+      - Stage A (pre-replace): `PRE_REPLACE_FILE_FSYNC`, `PRE_REPLACE_INTENT_FAILED`, `PRE_REPLACE_REPLACE_FAILED`
+        (`dest_mutated=False`, target file bytes 100% unchanged).
+      - Stage B (post-replace unproven): `POST_REPLACE_DIR_FSYNC_FAILED`, `POST_REPLACE_PROOF_COMMIT_FAILED`
+        (`dest_mutated=True`, target visibly updated in dentry cache, durability UNPROVEN and recorded
+        on disk as `PENDING_REPLACE_AND_DIR_FSYNC` so neither retries nor process restarts can falsely succeed).
+    """
+
+    def __init__(
+        self,
+        stage: str,
+        message: str,
+        *,
+        dest_mutated: bool,
+        cause: Optional[BaseException] = None,
+    ) -> None:
+        self.stage = stage
+        self.dest_mutated = dest_mutated
+        self.cause = cause
+        err_no = getattr(cause, "errno", None)
+        super().__init__(err_no, f"{stage}: {message}")
+
+
+def durability_proof_path_for(target_path: Path) -> Path:
+    abs_p = Path(os.path.abspath(str(target_path)))
+    return abs_p.parent / f"{abs_p.name}{DURABILITY_PROOF_SUFFIX}"
+
+
+def _write_all_fd(fd: int, data: bytes) -> None:
+    view = memoryview(data)
+    written = 0
+    while written < len(view):
+        written += os.write(fd, view[written:])
+
+
+def _build_durability_proof_doc(
+    *,
+    target_basename: str,
+    phase: str,
+    prev_file_sha256: Optional[str],
+    target_file_sha256: str,
+    target_bytes: int,
+    file_fsync_confirmed: bool,
+    dir_fsync_confirmed: bool,
+    platform_dir_fsync_supported: bool,
+    target_inode: Optional[Tuple[int, int]] = None,
+) -> Dict[str, Any]:
+    doc: Dict[str, Any] = {
+        "schema": DURABILITY_PROOF_SCHEMA,
+        "schema_version": DURABILITY_PROOF_VERSION,
+        "target_basename": target_basename,
+        "phase": phase,
+        "prev_file_sha256": prev_file_sha256,
+        "target_file_sha256": target_file_sha256,
+        "target_bytes": target_bytes,
+        "file_fsync_confirmed": file_fsync_confirmed,
+        "dir_fsync_confirmed": dir_fsync_confirmed,
+        "platform_dir_fsync_supported": platform_dir_fsync_supported,
+        "target_inode": list(target_inode) if target_inode is not None else None,
+        "updated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    if not platform_dir_fsync_supported:
+        doc["isolated_windows_file_fsync_only"] = True
+    return doc
+
+
+def _stage_replace_proof_in_dir_fd(dir_fd: int, proof_name: str, payload: bytes) -> None:
+    """Atomically stages and replaces `proof_name` inside pinned `dir_fd` (regular-file fsync, no dir_fd fsync)."""
+    tmp_proof = f".{proof_name}.halo_aux_{os.getpid()}_{uuid.uuid4().hex[:8]}"
+    fd = os.open(tmp_proof, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=dir_fd)
+    try:
+        _write_all_fd(fd, payload)
+        os.fsync(fd)
+    except BaseException:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        try:
+            os.unlink(tmp_proof, dir_fd=dir_fd)
+        except OSError:
+            pass
+        raise
+    os.close(fd)
+    try:
+        os.replace(tmp_proof, proof_name, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+    except BaseException:
+        try:
+            os.unlink(tmp_proof, dir_fd=dir_fd)
+        except OSError:
+            pass
+        raise
+
+
+def _overwrite_proof_inode_in_dir_fd(dir_fd: int, proof_name: str, payload: bytes) -> None:
+    """
+    Updates an ALREADY dir-fsynced `proof_name` inode in place (`O_WRONLY | O_NOFOLLOW` + `ftruncate` +
+    write + `os.fsync(fd)`) so committing `DURABLY_COMMITTED` requires NO second directory rename.
+    If `os.fsync(fd)` fails, truncates the inode to 0 bytes so it NEVER visibly claims `DURABLY_COMMITTED`.
+    """
+    st_p = os.lstat(proof_name, dir_fd=dir_fd)
+    if stat.S_ISLNK(st_p.st_mode):
+        raise PermissionError(f"SYMLINK_WRITE_TARGET_PROHIBITED: {proof_name}")
+    if stat.S_ISREG(st_p.st_mode) and int(st_p.st_nlink) > 1:
+        raise PermissionError(f"HARDLINK_WRITE_TARGET_PROHIBITED: {proof_name}")
+    fd = os.open(proof_name, os.O_WRONLY | os.O_NOFOLLOW, dir_fd=dir_fd)
+    try:
+        os.ftruncate(fd, 0)
+        os.lseek(fd, 0, os.SEEK_SET)
+        _write_all_fd(fd, payload)
+        os.fsync(fd)
+    except BaseException:
+        try:
+            os.ftruncate(fd, 0)
+        except OSError:
+            pass
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        raise
+    os.close(fd)
+
+
+def _atomic_write_bytes_no_follow(
+    dest_path: Path,
+    data: bytes,
+    *,
+    strict_dir_fsync: bool = False,
+    track_durability_proof: bool = False,
+) -> Dict[str, Any]:
     """
     Atomically writes `data` to `dest_path` using POSIX `dir_fd` + `O_DIRECTORY | O_NOFOLLOW` +
     `O_CREAT | O_EXCL | O_NOFOLLOW` + `os.replace(..., src_dir_fd, dst_dir_fd)` to prevent
     symlink/hardlink/directory-swap TOCTOU races between validation and write.
-    When `strict_dir_fsync=True`, BOTH file `os.fsync(fd)` and directory `os.fsync(dir_fd)`
-    errors propagate fail-closed (NEVER swallowed).
+
+    When `track_durability_proof=True` (`R1I-EDA-DIRFSYNC-01`, v3.2.6), enforces a strict 3-stage
+    durability state machine backed by `<dest_path>.durability.json`:
+      - Stage A (`PRE_REPLACE_*`): file write/fsync, intent staging, or `os.replace` failure leaves
+        `dest_path` 100% byte-unchanged (`dest_mutated=False`).
+      - Stage B (`POST_REPLACE_DIR_FSYNC_FAILED` / `POST_REPLACE_PROOF_COMMIT_FAILED`): `os.replace`
+        succeeded so `dest_path` visibly holds new bytes, but `os.fsync(dir_fd)` or proof commit failed;
+        `<dest_path>.durability.json` remains `PENDING_REPLACE_AND_DIR_FSYNC` (`dir_fsync_confirmed=False`)
+        so retries, readers, and restarted processes MUST fail closed until verified recovery succeeds.
+      - Stage C (`DURABLY_COMMITTED`): `tmp` file fsync + `os.replace` + `os.fsync(dir_fd)` + in-place
+        `os.fsync(proof_fd)` ALL succeeded.
     """
     dest_abs = Path(os.path.abspath(str(dest_path)))
     parent = dest_abs.parent
     parent.mkdir(parents=True, exist_ok=True)
     tmp_name = f".{dest_abs.name}.halo_aux_{os.getpid()}_{uuid.uuid4().hex[:8]}"
+    new_sha = sha256_bytes(data)
+    proof_path = durability_proof_path_for(dest_abs)
+    proof_name = proof_path.name
 
     if os.name == "posix":
         dir_fd = os.open(str(parent), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         try:
             pinned_dir = _dir_identity_from_fd(dir_fd)
+            old_sha: Optional[str] = None
+            old_bytes: Optional[int] = None
+            old_inode: Optional[Tuple[int, int]] = None
             # Re-verify destination inside pinned dir_fd is not symlink or hardlink
             try:
                 dst_st = os.lstat(dest_abs.name, dir_fd=dir_fd)
@@ -858,16 +1014,52 @@ def _atomic_write_bytes_no_follow(dest_path: Path, data: bytes, *, strict_dir_fs
                     raise PermissionError(f"SYMLINK_WRITE_TARGET_PROHIBITED: {dest_abs}")
                 if stat.S_ISREG(dst_st.st_mode) and int(dst_st.st_nlink) > 1:
                     raise PermissionError(f"HARDLINK_WRITE_TARGET_PROHIBITED: {dest_abs}")
+                if track_durability_proof:
+                    old_inode = (int(dst_st.st_dev), int(dst_st.st_ino))
+                    rfd = os.open(dest_abs.name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=dir_fd)
+                    try:
+                        chunks = []
+                        while True:
+                            ch = os.read(rfd, 65536)
+                            if not ch:
+                                break
+                            chunks.append(ch)
+                        old_raw = b"".join(chunks)
+                    finally:
+                        os.close(rfd)
+                    old_sha = sha256_bytes(old_raw)
+                    old_bytes = len(old_raw)
             except FileNotFoundError:
                 pass
+
+            prev_proof_raw: Optional[bytes] = None
+            if track_durability_proof:
+                try:
+                    pst = os.lstat(proof_name, dir_fd=dir_fd)
+                    if stat.S_ISLNK(pst.st_mode):
+                        raise PermissionError(f"SYMLINK_WRITE_TARGET_PROHIBITED: {proof_path}")
+                    if stat.S_ISREG(pst.st_mode) and int(pst.st_nlink) > 1:
+                        raise PermissionError(f"HARDLINK_WRITE_TARGET_PROHIBITED: {proof_path}")
+                    pfd_r = os.open(proof_name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=dir_fd)
+                    try:
+                        pchunks = []
+                        while True:
+                            pch = os.read(pfd_r, 65536)
+                            if not pch:
+                                break
+                            pchunks.append(pch)
+                        prev_proof_raw = b"".join(pchunks)
+                    finally:
+                        os.close(pfd_r)
+                except FileNotFoundError:
+                    prev_proof_raw = None
+
+            # Stage 1a: Stage temp payload + mandatory regular-file os.fsync(fd)
             fd = os.open(tmp_name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=dir_fd)
             try:
-                view = memoryview(data)
-                written = 0
-                while written < len(view):
-                    written += os.write(fd, view[written:])
+                _write_all_fd(fd, data)
                 os.fsync(fd)
-            except BaseException:
+            except BaseException as exc:
                 try:
                     os.close(fd)
                 except OSError:
@@ -876,8 +1068,11 @@ def _atomic_write_bytes_no_follow(dest_path: Path, data: bytes, *, strict_dir_fs
                     os.unlink(tmp_name, dir_fd=dir_fd)
                 except OSError:
                     pass
+                if track_durability_proof and isinstance(exc, OSError):
+                    raise AtomicWriteStageError("PRE_REPLACE_FILE_FSYNC", str(exc), dest_mutated=False, cause=exc) from exc
                 raise
             os.close(fd)
+
             # Verify parent directory identity did not change
             if _dir_identity_from_fd(dir_fd) != pinned_dir:
                 try:
@@ -885,14 +1080,102 @@ def _atomic_write_bytes_no_follow(dest_path: Path, data: bytes, *, strict_dir_fs
                 except OSError:
                     pass
                 raise PermissionError(f"DIRECTORY_REPLACED_RACE_DETECTED: {parent}")
-            os.replace(tmp_name, dest_abs.name, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
-            if strict_dir_fsync:
-                os.fsync(dir_fd)
+
+            # Stage 1b: Write durable PENDING_REPLACE_AND_DIR_FSYNC intent BEFORE os.replace(tmp_name, dest)
+            if track_durability_proof:
+                intent_doc = _build_durability_proof_doc(
+                    target_basename=dest_abs.name,
+                    phase="PENDING_REPLACE_AND_DIR_FSYNC",
+                    prev_file_sha256=old_sha,
+                    target_file_sha256=new_sha,
+                    target_bytes=len(data),
+                    file_fsync_confirmed=True,
+                    dir_fsync_confirmed=False,
+                    platform_dir_fsync_supported=True,
+                    target_inode=None,
+                )
+                intent_bytes = (json.dumps(intent_doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+                try:
+                    _stage_replace_proof_in_dir_fd(dir_fd, proof_name, intent_bytes)
+                except BaseException as exc:
+                    try:
+                        os.unlink(tmp_name, dir_fd=dir_fd)
+                    except OSError:
+                        pass
+                    if isinstance(exc, OSError):
+                        raise AtomicWriteStageError("PRE_REPLACE_INTENT_FAILED", str(exc), dest_mutated=False, cause=exc) from exc
+                    raise
+
+            # Stage 2: Atomic os.replace(tmp_name -> dest_abs.name) inside pinned dir_fd
+            try:
+                os.replace(tmp_name, dest_abs.name, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+            except BaseException as exc:
+                try:
+                    os.unlink(tmp_name, dir_fd=dir_fd)
+                except OSError:
+                    pass
+                if track_durability_proof:
+                    # Target was NOT replaced; restore previous DURABLY_COMMITTED proof in place if unchanged
+                    try:
+                        if old_sha is not None and prev_proof_raw is not None:
+                            _overwrite_proof_inode_in_dir_fd(dir_fd, proof_name, prev_proof_raw)
+                        elif old_sha is None:
+                            try:
+                                os.unlink(proof_name, dir_fd=dir_fd)
+                            except FileNotFoundError:
+                                pass
+                    except OSError:
+                        pass
+                    if isinstance(exc, OSError):
+                        raise AtomicWriteStageError("PRE_REPLACE_REPLACE_FAILED", str(exc), dest_mutated=False, cause=exc) from exc
+                raise
+
+            # Stage 3: Mandatory directory os.fsync(dir_fd) (durably commits BOTH dest_abs.name AND proof_name!)
+            if strict_dir_fsync or track_durability_proof:
+                try:
+                    os.fsync(dir_fd)
+                except OSError as exc:
+                    if track_durability_proof:
+                        raise AtomicWriteStageError(
+                            "POST_REPLACE_DIR_FSYNC_FAILED",
+                            str(exc),
+                            dest_mutated=True,
+                            cause=exc,
+                        ) from exc
+                    raise
             else:
                 try:
                     os.fsync(dir_fd)
                 except OSError:
                     pass
+
+            # Stage 4: In-place commit of DURABLY_COMMITTED proof on already-dir-fsynced proof inode
+            if track_durability_proof:
+                new_st = os.lstat(dest_abs.name, dir_fd=dir_fd)
+                new_inode = (int(new_st.st_dev), int(new_st.st_ino))
+                committed_doc = _build_durability_proof_doc(
+                    target_basename=dest_abs.name,
+                    phase="DURABLY_COMMITTED",
+                    prev_file_sha256=old_sha,
+                    target_file_sha256=new_sha,
+                    target_bytes=len(data),
+                    file_fsync_confirmed=True,
+                    dir_fsync_confirmed=True,
+                    platform_dir_fsync_supported=True,
+                    target_inode=new_inode,
+                )
+                committed_bytes = (json.dumps(committed_doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+                try:
+                    _overwrite_proof_inode_in_dir_fd(dir_fd, proof_name, committed_bytes)
+                except OSError as exc:
+                    raise AtomicWriteStageError(
+                        "POST_REPLACE_PROOF_COMMIT_FAILED",
+                        str(exc),
+                        dest_mutated=True,
+                        cause=exc,
+                    ) from exc
+                return committed_doc
+            return {"phase": "WRITTEN", "target_file_sha256": new_sha, "target_bytes": len(data)}
         finally:
             os.close(dir_fd)
     else:
@@ -900,15 +1183,14 @@ def _atomic_write_bytes_no_follow(dest_path: Path, data: bytes, *, strict_dir_fs
             raise PermissionError(f"SYMLINK_WRITE_TARGET_PROHIBITED: {dest_abs}")
         if is_hardlinked_file(dest_abs):
             raise PermissionError(f"HARDLINK_WRITE_TARGET_PROHIBITED: {dest_abs}")
+        old_sha = sha256_file(dest_abs) if (track_durability_proof and dest_abs.exists()) else None
+        prev_proof_raw = proof_path.read_bytes() if (track_durability_proof and proof_path.exists()) else None
         tmp_p = parent / tmp_name
         fd = os.open(str(tmp_p), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o644)
         try:
-            view = memoryview(data)
-            written = 0
-            while written < len(view):
-                written += os.write(fd, view[written:])
+            _write_all_fd(fd, data)
             os.fsync(fd)
-        except BaseException:
+        except BaseException as exc:
             try:
                 os.close(fd)
             except OSError:
@@ -917,16 +1199,277 @@ def _atomic_write_bytes_no_follow(dest_path: Path, data: bytes, *, strict_dir_fs
                 tmp_p.unlink(missing_ok=True)
             except OSError:
                 pass
+            if track_durability_proof and isinstance(exc, OSError):
+                raise AtomicWriteStageError("PRE_REPLACE_FILE_FSYNC", str(exc), dest_mutated=False, cause=exc) from exc
             raise
         os.close(fd)
+
+        if track_durability_proof:
+            intent_doc = _build_durability_proof_doc(
+                target_basename=dest_abs.name,
+                phase="PENDING_REPLACE_AND_DIR_FSYNC",
+                prev_file_sha256=old_sha,
+                target_file_sha256=new_sha,
+                target_bytes=len(data),
+                file_fsync_confirmed=True,
+                dir_fsync_confirmed=False,
+                platform_dir_fsync_supported=False,
+            )
+            intent_bytes = (json.dumps(intent_doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+            tmp_pr = parent / f".{proof_name}.halo_aux_{os.getpid()}_{uuid.uuid4().hex[:8]}"
+            try:
+                pfd = os.open(str(tmp_pr), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o644)
+                try:
+                    _write_all_fd(pfd, intent_bytes)
+                    os.fsync(pfd)
+                finally:
+                    os.close(pfd)
+                os.replace(tmp_pr, proof_path)
+            except BaseException as exc:
+                try:
+                    tmp_pr.unlink(missing_ok=True)
+                except OSError:
+                    pass
+                try:
+                    tmp_p.unlink(missing_ok=True)
+                except OSError:
+                    pass
+                if isinstance(exc, OSError):
+                    raise AtomicWriteStageError("PRE_REPLACE_INTENT_FAILED", str(exc), dest_mutated=False, cause=exc) from exc
+                raise
+
         try:
             os.replace(tmp_p, dest_abs)
-        except BaseException:
+        except BaseException as exc:
             try:
                 tmp_p.unlink(missing_ok=True)
             except OSError:
                 pass
+            if track_durability_proof:
+                try:
+                    if old_sha is not None and prev_proof_raw is not None:
+                        proof_path.write_bytes(prev_proof_raw)
+                    elif old_sha is None:
+                        proof_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+                if isinstance(exc, OSError):
+                    raise AtomicWriteStageError("PRE_REPLACE_REPLACE_FAILED", str(exc), dest_mutated=False, cause=exc) from exc
             raise
+
+        if track_durability_proof:
+            # Windows isolated mode honestly marks platform_dir_fsync_supported=False (production is BLOCKED rc=3!)
+            committed_doc = _build_durability_proof_doc(
+                target_basename=dest_abs.name,
+                phase="DURABLY_COMMITTED",
+                prev_file_sha256=old_sha,
+                target_file_sha256=new_sha,
+                target_bytes=len(data),
+                file_fsync_confirmed=True,
+                dir_fsync_confirmed=False,
+                platform_dir_fsync_supported=False,
+            )
+            committed_bytes = (json.dumps(committed_doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+            try:
+                pfd = os.open(str(proof_path), os.O_WRONLY | getattr(os, "O_BINARY", 0))
+                try:
+                    os.ftruncate(pfd, 0)
+                    os.lseek(pfd, 0, os.SEEK_SET)
+                    _write_all_fd(pfd, committed_bytes)
+                    os.fsync(pfd)
+                finally:
+                    os.close(pfd)
+            except OSError as exc:
+                raise AtomicWriteStageError("POST_REPLACE_PROOF_COMMIT_FAILED", str(exc), dest_mutated=True, cause=exc) from exc
+            return committed_doc
+        return {"phase": "WRITTEN", "target_file_sha256": new_sha, "target_bytes": len(data)}
+
+
+def _inspect_durability_proof(
+    target_path: Path,
+    raw_bytes: bytes,
+    *,
+    isolated_test_mode: bool = True,
+) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
+    """
+    Inspects `<target_path>.durability.json` against `raw_bytes`.
+    Returns `(is_durably_committed, state_code, parsed_doc_or_None)`.
+    NEVER treats file readability or matching content alone as durability proof.
+    """
+    proof_p = durability_proof_path_for(target_path)
+    if proof_p.is_symlink():
+        return False, "PROOF_SYMLINK_FORBIDDEN", None
+    if is_hardlinked_file(proof_p):
+        return False, "PROOF_HARDLINK_FORBIDDEN", None
+    if not proof_p.exists():
+        return False, "PROOF_MISSING", None
+    try:
+        praw = proof_p.read_bytes()
+        doc = json.loads(praw.decode("utf-8"))
+    except Exception:
+        return False, "PROOF_CORRUPT_OR_UNREADABLE", None
+    if not isinstance(doc, dict) or doc.get("schema") != DURABILITY_PROOF_SCHEMA or doc.get("schema_version") != DURABILITY_PROOF_VERSION:
+        return False, "PROOF_UNKNOWN_SCHEMA", None
+    if doc.get("target_basename") != target_path.name:
+        return False, "PROOF_BASENAME_MISMATCH", doc
+
+    file_sha = sha256_bytes(raw_bytes)
+    phase = doc.get("phase")
+    if phase == "PENDING_REPLACE_AND_DIR_FSYNC":
+        return False, "PENDING_REPLACE_AND_DIR_FSYNC", doc
+    if phase != "DURABLY_COMMITTED":
+        return False, "PROOF_INVALID_PHASE", doc
+    if doc.get("file_fsync_confirmed") is not True:
+        return False, "PROOF_FILE_FSYNC_UNCONFIRMED", doc
+    if str(doc.get("target_file_sha256") or "").lower() != file_sha.lower() or int(doc.get("target_bytes", -1)) != len(raw_bytes):
+        return False, "PROOF_TARGET_HASH_MISMATCH", doc
+
+    if os.name == "posix":
+        if doc.get("platform_dir_fsync_supported") is not True or doc.get("dir_fsync_confirmed") is not True:
+            return False, "PROOF_DIR_FSYNC_UNCONFIRMED", doc
+        return True, "DURABLY_COMMITTED", doc
+
+    # Non-POSIX (Windows): production is blocked elsewhere; isolated mode requires explicit file-fsync proof
+    if not isolated_test_mode:
+        return False, "PLATFORM_DIR_FSYNC_UNSUPPORTED_PRODUCTION", doc
+    if doc.get("isolated_windows_file_fsync_only") is True:
+        return True, "DURABLY_COMMITTED_ISOLATED_WINDOWS_FILE_FSYNC_ONLY", doc
+    return False, "PROOF_DIR_FSYNC_UNCONFIRMED", doc
+
+
+def _complete_pending_durability_commit(
+    target_path: Path,
+    raw_bytes: bytes,
+    *,
+    prev_file_sha256: Optional[str],
+    isolated_test_mode: bool,
+) -> Dict[str, Any]:
+    """
+    Executes REAL persistence recovery under caller-held exclusive lock (`R1I-EDA-DIRFSYNC-01`):
+      1. Re-verifies `target_path` inside pinned `dir_fd` matches `raw_bytes` (no symlink/hardlink/swap).
+      2. Calls `os.fsync(file_fd)` on the live target file.
+      3. Calls `os.fsync(dir_fd)` on the parent directory (mandatory on POSIX; production blocked on non-POSIX).
+      4. ONLY AFTER BOTH succeed, writes `DURABLY_COMMITTED` to `<target_path>.durability.json` + `os.fsync(proof_fd)`.
+    If `dir_fd` `fsync` still fails, raises `AtomicWriteStageError("POST_REPLACE_DIR_FSYNC_FAILED", dest_mutated=True)`
+    and leaves `<target_path>.durability.json` in `PENDING_REPLACE_AND_DIR_FSYNC`.
+    """
+    dest_abs = Path(os.path.abspath(str(target_path)))
+    parent = dest_abs.parent
+    proof_path = durability_proof_path_for(dest_abs)
+    proof_name = proof_path.name
+    file_sha = sha256_bytes(raw_bytes)
+
+    if os.name == "posix":
+        dir_fd = os.open(str(parent), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            dst_st = os.lstat(dest_abs.name, dir_fd=dir_fd)
+            if stat.S_ISLNK(dst_st.st_mode):
+                raise PermissionError(f"SYMLINK_WRITE_TARGET_PROHIBITED: {dest_abs}")
+            if stat.S_ISREG(dst_st.st_mode) and int(dst_st.st_nlink) > 1:
+                raise PermissionError(f"HARDLINK_WRITE_TARGET_PROHIBITED: {dest_abs}")
+            # Re-open target file without following symlinks, confirm bytes match & fsync file!
+            tfd = os.open(dest_abs.name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=dir_fd)
+            try:
+                chunks = []
+                while True:
+                    ch = os.read(tfd, 65536)
+                    if not ch:
+                        break
+                    chunks.append(ch)
+                live_raw = b"".join(chunks)
+                if sha256_bytes(live_raw) != file_sha:
+                    raise AtomicWriteStageError("RECOVERY_CONCURRENT_MODIFICATION", "Target bytes drifted during durability recovery", dest_mutated=True)
+                try:
+                    os.fsync(tfd)
+                except OSError as exc:
+                    raise AtomicWriteStageError("POST_REPLACE_FILE_FSYNC_FAILED", str(exc), dest_mutated=True, cause=exc) from exc
+            finally:
+                os.close(tfd)
+
+            # Ensure proof file exists as PENDING before dir_fd fsync (so dir_fd fsync commits BOTH!)
+            proof_exists = True
+            try:
+                pst = os.lstat(proof_name, dir_fd=dir_fd)
+                if stat.S_ISLNK(pst.st_mode) or (stat.S_ISREG(pst.st_mode) and int(pst.st_nlink) > 1):
+                    raise PermissionError(f"SYMLINK_OR_HARDLINK_PROOF_PROHIBITED: {proof_path}")
+            except FileNotFoundError:
+                proof_exists = False
+            if not proof_exists:
+                intent_doc = _build_durability_proof_doc(
+                    target_basename=dest_abs.name,
+                    phase="PENDING_REPLACE_AND_DIR_FSYNC",
+                    prev_file_sha256=prev_file_sha256,
+                    target_file_sha256=file_sha,
+                    target_bytes=len(raw_bytes),
+                    file_fsync_confirmed=True,
+                    dir_fsync_confirmed=False,
+                    platform_dir_fsync_supported=True,
+                )
+                _stage_replace_proof_in_dir_fd(
+                    dir_fd,
+                    proof_name,
+                    (json.dumps(intent_doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"),
+                )
+
+            # Mandatory directory os.fsync(dir_fd) proving durability of BOTH target_path AND proof_name!
+            try:
+                os.fsync(dir_fd)
+            except OSError as exc:
+                raise AtomicWriteStageError("POST_REPLACE_DIR_FSYNC_FAILED", str(exc), dest_mutated=True, cause=exc) from exc
+
+            new_inode = (int(dst_st.st_dev), int(dst_st.st_ino))
+            committed_doc = _build_durability_proof_doc(
+                target_basename=dest_abs.name,
+                phase="DURABLY_COMMITTED",
+                prev_file_sha256=prev_file_sha256,
+                target_file_sha256=file_sha,
+                target_bytes=len(raw_bytes),
+                file_fsync_confirmed=True,
+                dir_fsync_confirmed=True,
+                platform_dir_fsync_supported=True,
+                target_inode=new_inode,
+            )
+            committed_bytes = (json.dumps(committed_doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+            try:
+                _overwrite_proof_inode_in_dir_fd(dir_fd, proof_name, committed_bytes)
+            except OSError as exc:
+                raise AtomicWriteStageError("POST_REPLACE_PROOF_COMMIT_FAILED", str(exc), dest_mutated=True, cause=exc) from exc
+            return committed_doc
+        finally:
+            os.close(dir_fd)
+
+    if not isolated_test_mode:
+        raise AtomicWriteStageError("PLATFORM_DIR_FSYNC_UNSUPPORTED", "Production durability recovery requires POSIX dir_fd fsync", dest_mutated=True)
+    # Isolated Windows recovery (file fsync only; production blocked rc=3)
+    with dest_abs.open("rb") as tf:
+        if sha256_bytes(tf.read()) != file_sha:
+            raise AtomicWriteStageError("RECOVERY_CONCURRENT_MODIFICATION", "Target bytes drifted", dest_mutated=True)
+        try:
+            os.fsync(tf.fileno())
+        except OSError as exc:
+            raise AtomicWriteStageError("POST_REPLACE_FILE_FSYNC_FAILED", str(exc), dest_mutated=True, cause=exc) from exc
+    committed_doc = _build_durability_proof_doc(
+        target_basename=dest_abs.name,
+        phase="DURABLY_COMMITTED",
+        prev_file_sha256=prev_file_sha256,
+        target_file_sha256=file_sha,
+        target_bytes=len(raw_bytes),
+        file_fsync_confirmed=True,
+        dir_fsync_confirmed=False,
+        platform_dir_fsync_supported=False,
+    )
+    committed_bytes = (json.dumps(committed_doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+    pfd = os.open(str(proof_path), os.O_WRONLY | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o644)
+    try:
+        os.ftruncate(pfd, 0)
+        os.lseek(pfd, 0, os.SEEK_SET)
+        _write_all_fd(pfd, committed_bytes)
+        os.fsync(pfd)
+    except OSError as exc:
+        raise AtomicWriteStageError("POST_REPLACE_PROOF_COMMIT_FAILED", str(exc), dest_mutated=True, cause=exc) from exc
+    finally:
+        os.close(pfd)
+    return committed_doc
 
 
 def safe_write_auxiliary_file(
@@ -2956,7 +3499,7 @@ def _parse_and_verify_checkpoint_bytes(raw: bytes, checkpoint_path: Path) -> Tup
             raise ReplayLedgerError("REPLAY_CHECKPOINT_CORRUPT_JSON", EXIT_FAIL, {"line_index": idx, "error": str(exc)})
         if not isinstance(rec, dict) or rec.get("schema") not in SUPPORTED_REPLAY_CHECKPOINT_SCHEMAS:
             raise ReplayLedgerError("REPLAY_CHECKPOINT_UNKNOWN_SCHEMA", EXIT_FAIL, {"line_index": idx, "schema": rec.get("schema") if isinstance(rec, dict) else None})
-        if "schema_version" in rec and rec["schema_version"] not in {"1.0.0", ACTIVE_REPLAY_CHECKPOINT_SCHEMA_VERSION}:
+        if "schema_version" in rec and rec["schema_version"] not in {"1.0.0", "1.1.0", ACTIVE_REPLAY_CHECKPOINT_SCHEMA_VERSION}:
             raise ReplayLedgerError("REPLAY_CHECKPOINT_UNSUPPORTED_VERSION", EXIT_FAIL, {"line_index": idx, "schema_version": rec["schema_version"]})
         cseq = rec.get("checkpoint_seq")
         lseq = rec.get("ledger_sequence_number")
@@ -3055,20 +3598,58 @@ def _parse_and_verify_checkpoint_bytes(raw: bytes, checkpoint_path: Path) -> Tup
     return records, latest, file_sha
 
 
-def _load_and_verify_external_checkpoint_full(checkpoint_path: Path) -> Tuple[List[Dict[str, Any]], Dict[str, Any], str]:
+def _load_and_verify_external_checkpoint_full(
+    checkpoint_path: Path,
+    *,
+    isolated_test_mode: Optional[bool] = None,
+    require_durability_proof: bool = True,
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any], str]:
     try:
         raw = checkpoint_path.read_bytes()
     except OSError as exc:
         raise ReplayLedgerError("REPLAY_CHECKPOINT_IO_ERROR", EXIT_FAIL, {"path": str(checkpoint_path), "error": str(exc)})
-    return _parse_and_verify_checkpoint_bytes(raw, checkpoint_path)
+    records, latest, file_sha = _parse_and_verify_checkpoint_bytes(raw, checkpoint_path)
+    if require_durability_proof:
+        eff_iso = isolated_test_mode if isolated_test_mode is not None else True
+        if isolated_test_mode is False and (os.name != "posix" or fcntl is None):
+            raise ReplayLedgerError(
+                "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
+                EXIT_BLOCKED,
+                {"os_name": os.name, "detail": "Production checkpoint verification requires POSIX durability semantics."},
+            )
+        is_durable, proof_state, proof_doc = _inspect_durability_proof(
+            checkpoint_path, raw, isolated_test_mode=eff_iso
+        )
+        if not is_durable:
+            raise ReplayLedgerError(
+                "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+                EXIT_BLOCKED,
+                {
+                    "checkpoint_path": str(checkpoint_path),
+                    "durability_state": proof_state,
+                    "proof": proof_doc,
+                    "detail": "External checkpoint durability is NOT proven (post-replace dir_fd fsync pending, missing, or mismatched); readable content alone is never treated as durability proof.",
+                },
+            )
+    return records, latest, file_sha
 
 
-def load_and_verify_external_checkpoint(checkpoint_path: Path) -> Tuple[Dict[str, Any], str]:
+def load_and_verify_external_checkpoint(
+    checkpoint_path: Path,
+    *,
+    isolated_test_mode: Optional[bool] = None,
+) -> Tuple[Dict[str, Any], str]:
     """
-    Strictly parses and hash-chain-verifies an append-only `halo_replay_checkpoint_v1` JSONL file.
-    Returns `(latest_checkpoint_record, checkpoint_file_sha256)`. Fails closed on ANY anomaly.
+    Strictly parses, hash-chain-verifies, and durability-proof-verifies an append-only
+    `halo_replay_checkpoint_v1` JSONL file (`R1H-EDA-CHECKPOINT-01` / `R1I-EDA-DIRFSYNC-01`).
+    Returns `(latest_checkpoint_record, checkpoint_file_sha256)`. Fails closed on ANY anomaly
+    or unproven post-replace directory fsync state (even across process restarts).
     """
-    _, latest, file_sha = _load_and_verify_external_checkpoint_full(checkpoint_path)
+    _, latest, file_sha = _load_and_verify_external_checkpoint_full(
+        checkpoint_path,
+        isolated_test_mode=isolated_test_mode,
+        require_durability_proof=True,
+    )
     return latest, file_sha
 
 
@@ -3126,6 +3707,48 @@ def _verify_ledger_prefix_continuity(state: Dict[str, Any], records: Sequence[Di
                 )
 
 
+def _map_atomic_write_error(
+    exc: BaseException,
+    *,
+    kind: str,
+    target_path: Path,
+) -> ReplayLedgerError:
+    prefix = "REPLAY_CHECKPOINT" if kind == "checkpoint" else "REPLAY_LEDGER"
+    path_key = "checkpoint_path" if kind == "checkpoint" else "path"
+    if isinstance(exc, AtomicWriteStageError):
+        if exc.dest_mutated:
+            return ReplayLedgerError(
+                f"{prefix}_DIR_FSYNC_UNPROVEN_BLOCKED",
+                EXIT_BLOCKED,
+                {
+                    path_key: str(target_path),
+                    "failure_stage": exc.stage,
+                    "post_replace_uncertain": True,
+                    "error": str(exc),
+                    "detail": (
+                        "Target file was replaced in directory entry cache, but directory fsync / commit proof "
+                        "failed; persistence is UNPROVEN. Further writes/idempotent success are blocked until "
+                        "verified locked recovery completes real fsync."
+                    ),
+                },
+            )
+        return ReplayLedgerError(
+            f"{prefix}_PERSISTENCE_FAILED",
+            EXIT_FAIL,
+            {
+                path_key: str(target_path),
+                "failure_stage": exc.stage,
+                "post_replace_uncertain": False,
+                "error": str(exc),
+            },
+        )
+    return ReplayLedgerError(
+        f"{prefix}_PERSISTENCE_FAILED",
+        EXIT_FAIL,
+        {path_key: str(target_path), "failure_stage": "IO_OR_PERMISSION", "post_replace_uncertain": False, "error": str(exc)},
+    )
+
+
 def append_external_checkpoint_record(
     ledger_path: Path,
     checkpoint_path: Path,
@@ -3135,19 +3758,23 @@ def append_external_checkpoint_record(
     """
     Privileged host-admin / independent-domain helper that seals the current validated state of
     `ledger_path` (`halo_replay_ledger_v4`) onto the append-only external checkpoint JSONL
-    (`R1G-EDA-LEDGER-01` / `R1H-EDA-CHECKPOINT-01`, v3.2.5):
+    (`R1G-EDA-LEDGER-01` / `R1H-EDA-CHECKPOINT-01` / `R1I-EDA-DIRFSYNC-01`, v3.2.6):
       1. Enforces strict domain separation (`checkpoint_path.parent != ledger_path.parent`), anti-symlink/hardlink,
          and POSIX production lock + root custody semantics.
       2. Acquires deadlock-free dual exclusive locks (`Level 1: ledger.lock` -> `Level 2: checkpoint.lock`)
          and reads `ledger_path` and `checkpoint_path` ONCE each (zero TOCTOU).
-      3. Rejects legacy ledgers, unresolved `pending_commits`, `ledger_id`/environment drift, and sequence rollback.
-      4. Same `ledger_sequence_number`: ONLY allows 100% identical state (`ledger_id`, `environment`,
-         `chain_tip_sha256`, `ledger_file_sha256`, `consumed_count`, and full prior prefix) as a pure
-         idempotent no-op (0 bytes written); ANY mismatch fails closed (`REPLAY_CHECKPOINT_SAME_SEQ_HISTORY_CONFLICT`).
-      5. New `ledger_sequence_number > latest`: cryptographically verifies that `consumed` extends EVERY
-         previously sealed checkpoint prefix; ANY discontinuity fails closed (`REPLAY_CHECKPOINT_HISTORY_DISCONTINUITY_DETECTED`).
-      6. Persists atomically via pinned-dir temp file + mandatory `os.fsync(fd)` + `os.replace` + mandatory
-         `os.fsync(dir_fd)` (NEVER swallows fsync/persistence errors; raises `REPLAY_CHECKPOINT_PERSISTENCE_FAILED`).
+      3. Rejects legacy ledgers, unresolved `pending_commits`, unproven ledger durability, `ledger_id`/env drift,
+         and sequence rollback.
+      4. Same `ledger_sequence_number`:
+         - Rejects ANY conflicting tip/file_sha/consumed_count (`REPLAY_CHECKPOINT_SAME_SEQ_HISTORY_CONFLICT`).
+         - If `<cp>.durability.json` proves `DURABLY_COMMITTED`: returns `dict(latest)` as a pure 0-byte idempotent no-op.
+         - If `<cp>.durability.json` holds matching `PENDING_REPLACE_AND_DIR_FSYNC` (post-replace dir_fd fsync failed
+           previously): re-verifies full history and actually executes `os.fsync(file_fd)` + `os.fsync(dir_fd)` +
+           `DURABLY_COMMITTED` commit; fails closed (`REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED`, rc=3) if fault persists!
+         - NEVER treats readable content, matching seq, or process restart as durability proof!
+      5. New `ledger_sequence_number > latest`: requires existing checkpoint to be durably committed (or recovers a
+         matching pre-replace pending intent), verifies full historical prefix continuity across EVERY sealed checkpoint,
+         and commits via 3-stage `_atomic_write_bytes_no_follow(..., track_durability_proof=True)`.
     """
     _validate_checkpoint_domain_separation(
         ledger_path,
@@ -3166,7 +3793,6 @@ def append_external_checkpoint_record(
     rl = ReplayLedger(ledger_path, isolated_test_mode=isolated_test_mode, checkpoint_path=None)
     with rl._exclusive_lock():
         with _exclusive_checkpoint_lock(checkpoint_path, isolated_test_mode=isolated_test_mode):
-            # Re-verify paths under both locks (no symlink/hardlink swap race)
             if ledger_path.is_symlink():
                 raise ReplayLedgerError("SYMLINK_WRITE_TARGET_PROHIBITED", EXIT_FAIL, {"path": str(ledger_path)})
             if is_hardlinked_file(ledger_path):
@@ -3176,7 +3802,6 @@ def append_external_checkpoint_record(
             if not ledger_path.exists():
                 raise ReplayLedgerError("REPLAY_LEDGER_MISSING_FILE", EXIT_FAIL, {"path": str(ledger_path)})
 
-            # Single atomic read of ledger under exclusive lock (zero TOCTOU)
             try:
                 raw_ledger = ledger_path.read_bytes()
             except OSError as exc:
@@ -3194,6 +3819,26 @@ def append_external_checkpoint_record(
                         "detail": "Cannot seal checkpoint while ledger holds unresolved pending_commits; run crash recovery first.",
                     },
                 )
+            def _assert_ledger_durable() -> None:
+                require_led_proof = (
+                    (not isolated_test_mode)
+                    or bool(state["raw_doc"].get("durability_proof_required"))
+                    or durability_proof_path_for(ledger_path).exists()
+                )
+                if require_led_proof:
+                    l_dur, l_pstate, l_pdoc = _inspect_durability_proof(ledger_path, raw_ledger, isolated_test_mode=isolated_test_mode)
+                    if not l_dur:
+                        raise ReplayLedgerError(
+                            "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+                            EXIT_BLOCKED,
+                            {
+                                "path": str(ledger_path),
+                                "durability_state": l_pstate,
+                                "proof": l_pdoc,
+                                "detail": "Cannot seal checkpoint from a replay ledger whose own durability is unproven; run recover_replay_ledger_crash_state() first.",
+                            },
+                        )
+
             ledger_sha = state["ledger_file_sha256"]
 
             existing_raw = b""
@@ -3207,7 +3852,9 @@ def append_external_checkpoint_record(
                     existing_raw = checkpoint_path.read_bytes()
                 except OSError as exc:
                     raise ReplayLedgerError("REPLAY_CHECKPOINT_IO_ERROR", EXIT_FAIL, {"path": str(checkpoint_path), "error": str(exc)})
-                records, latest, _ = _parse_and_verify_checkpoint_bytes(existing_raw, checkpoint_path)
+                records, latest, cp_file_sha = _parse_and_verify_checkpoint_bytes(existing_raw, checkpoint_path)
+                cp_dur, cp_pstate, cp_pdoc = _inspect_durability_proof(checkpoint_path, existing_raw, isolated_test_mode=isolated_test_mode)
+
                 if latest["ledger_id"] != state["ledger_id"]:
                     raise ReplayLedgerError(
                         "REPLAY_LEDGER_ID_MISMATCH_CHECKPOINT",
@@ -3228,7 +3875,6 @@ def append_external_checkpoint_record(
                     )
 
                 if state["sequence_number"] == latest["ledger_sequence_number"]:
-                    # R1H-EDA-CHECKPOINT-01: Same sequence number ONLY allows exact idempotent content match!
                     same_tip = str(state["chain_tip_sha256"]).lower() == str(latest["ledger_chain_tip_sha256"]).lower()
                     same_file = str(ledger_sha).lower() == str(latest["ledger_file_sha256"]).lower()
                     same_cnt = len(state["consumed"]) == int(latest["consumed_count"])
@@ -3246,17 +3892,75 @@ def append_external_checkpoint_record(
                                 "detail": "Refused to seal conflicting ledger history at an already-sealed sequence_number.",
                             },
                         )
-                    # Also prove historical prefix continuity across all prior checkpoints before returning idempotently
                     _verify_ledger_prefix_continuity(state, records)
-                    return dict(latest)
+                    _assert_ledger_durable()
+                    # R1I-EDA-DIRFSYNC-01: Idempotent no-op ONLY if durability is ALREADY proven!
+                    if cp_dur:
+                        return dict(latest)
+                    # Otherwise, allow locked verified recovery ONLY when matching PENDING_REPLACE_AND_DIR_FSYNC exists!
+                    if (
+                        cp_pstate == "PENDING_REPLACE_AND_DIR_FSYNC"
+                        and cp_pdoc is not None
+                        and str(cp_pdoc.get("target_file_sha256") or "").lower() == cp_file_sha.lower()
+                    ):
+                        try:
+                            _complete_pending_durability_commit(
+                                checkpoint_path,
+                                existing_raw,
+                                prev_file_sha256=cp_pdoc.get("prev_file_sha256"),
+                                isolated_test_mode=isolated_test_mode,
+                            )
+                        except (AtomicWriteStageError, OSError, PermissionError) as exc:
+                            raise _map_atomic_write_error(exc, kind="checkpoint", target_path=checkpoint_path)
+                        return dict(latest)
+                    raise ReplayLedgerError(
+                        "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+                        EXIT_BLOCKED,
+                        {
+                            "checkpoint_path": str(checkpoint_path),
+                            "durability_state": cp_pstate,
+                            "proof": cp_pdoc,
+                            "detail": "Same-sequence checkpoint content matched, but durability is NOT proven; refusing false idempotent success.",
+                        },
+                    )
 
                 # state["sequence_number"] > latest["ledger_sequence_number"]:
-                # R1H-EDA-CHECKPOINT-01: MUST cryptographically prove continuity with EVERY prior sealed checkpoint!
                 _verify_ledger_prefix_continuity(state, records)
+                _assert_ledger_durable()
+                if not cp_dur:
+                    # Recover pre-replace pending intent where checkpoint still holds exact prev_file_sha256
+                    if (
+                        cp_pstate == "PENDING_REPLACE_AND_DIR_FSYNC"
+                        and cp_pdoc is not None
+                        and str(cp_pdoc.get("prev_file_sha256") or "").lower() == cp_file_sha.lower()
+                    ):
+                        try:
+                            _complete_pending_durability_commit(
+                                checkpoint_path,
+                                existing_raw,
+                                prev_file_sha256=None,
+                                isolated_test_mode=isolated_test_mode,
+                            )
+                        except (AtomicWriteStageError, OSError, PermissionError) as exc:
+                            raise _map_atomic_write_error(exc, kind="checkpoint", target_path=checkpoint_path)
+                    else:
+                        raise ReplayLedgerError(
+                            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+                            EXIT_BLOCKED,
+                            {
+                                "checkpoint_path": str(checkpoint_path),
+                                "durability_state": cp_pstate,
+                                "proof": cp_pdoc,
+                                "detail": "Prior checkpoint durability is unproven; refusing to advance checkpoint until prior durability is verified.",
+                            },
+                        )
+
                 prev_sha = latest["checkpoint_entry_sha256"]
                 next_cseq = latest["checkpoint_seq"] + 1
                 prev_lseq = int(latest["ledger_sequence_number"])
                 prev_ltip = str(latest["ledger_chain_tip_sha256"])
+            else:
+                _assert_ledger_durable()
 
             rec: Dict[str, Any] = {
                 "schema": "halo_replay_checkpoint_v1",
@@ -3277,14 +3981,82 @@ def append_external_checkpoint_record(
             line = (json.dumps(rec, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
             new_payload = existing_raw + line
             try:
-                _atomic_write_bytes_no_follow(checkpoint_path, new_payload, strict_dir_fsync=True)
-            except (OSError, PermissionError) as exc:
-                raise ReplayLedgerError(
-                    "REPLAY_CHECKPOINT_PERSISTENCE_FAILED",
-                    EXIT_FAIL,
-                    {"checkpoint_path": str(checkpoint_path), "error": str(exc)},
+                _atomic_write_bytes_no_follow(
+                    checkpoint_path,
+                    new_payload,
+                    strict_dir_fsync=True,
+                    track_durability_proof=True,
                 )
+            except (AtomicWriteStageError, OSError, PermissionError) as exc:
+                raise _map_atomic_write_error(exc, kind="checkpoint", target_path=checkpoint_path)
             return rec
+
+
+def recover_external_checkpoint_durability(
+    ledger_path: Path,
+    checkpoint_path: Path,
+    *,
+    isolated_test_mode: bool = False,
+) -> Dict[str, Any]:
+    """
+    Explicit locked durability recovery helper for `checkpoint_path` (`R1I-EDA-DIRFSYNC-01`, v3.2.6).
+    Re-verifies ledger + checkpoint history continuity under `ledger.lock -> checkpoint.lock`,
+    executes real `os.fsync(cp_fd)` + `os.fsync(dir_fd)` + `DURABLY_COMMITTED` proof commit.
+    Fails closed if fault persists or if no matching `PENDING_REPLACE_AND_DIR_FSYNC` proof exists.
+    """
+    _validate_checkpoint_domain_separation(
+        ledger_path,
+        checkpoint_path,
+        isolated_test_mode=isolated_test_mode,
+        require_existing_checkpoint=True,
+    )
+    rl = ReplayLedger(ledger_path, isolated_test_mode=isolated_test_mode, checkpoint_path=None)
+    with rl._exclusive_lock():
+        with _exclusive_checkpoint_lock(checkpoint_path, isolated_test_mode=isolated_test_mode):
+            if not ledger_path.exists():
+                raise ReplayLedgerError("REPLAY_LEDGER_MISSING_FILE", EXIT_FAIL, {"path": str(ledger_path)})
+            if not checkpoint_path.exists():
+                raise ReplayLedgerError("REPLAY_CHECKPOINT_MISSING_BLOCKED", EXIT_BLOCKED, {"checkpoint_path": str(checkpoint_path)})
+            raw_ledger = ledger_path.read_bytes()
+            state = rl._parse_and_validate_bytes(raw_ledger)
+            if state.get("is_legacy"):
+                raise ReplayLedgerError("REPLAY_LEDGER_UNAUTHORIZED_LEGACY_MIGRATION", EXIT_BLOCKED, {})
+            existing_raw = checkpoint_path.read_bytes()
+            records, latest, cp_file_sha = _parse_and_verify_checkpoint_bytes(existing_raw, checkpoint_path)
+            _verify_ledger_prefix_continuity(state, records)
+            cp_dur, cp_pstate, cp_pdoc = _inspect_durability_proof(checkpoint_path, existing_raw, isolated_test_mode=isolated_test_mode)
+            if cp_dur:
+                return {"status": "CLEAN_ALREADY_DURABLE", "checkpoint_record": dict(latest), "durability_proof": cp_pdoc}
+            if cp_pstate == "PENDING_REPLACE_AND_DIR_FSYNC" and cp_pdoc is not None and (
+                str(cp_pdoc.get("target_file_sha256") or "").lower() == cp_file_sha.lower()
+                or str(cp_pdoc.get("prev_file_sha256") or "").lower() == cp_file_sha.lower()
+            ):
+                if state["sequence_number"] == latest["ledger_sequence_number"]:
+                    if (
+                        str(state["chain_tip_sha256"]).lower() != str(latest["ledger_chain_tip_sha256"]).lower()
+                        or str(state["ledger_file_sha256"]).lower() != str(latest["ledger_file_sha256"]).lower()
+                    ):
+                        raise ReplayLedgerError("REPLAY_CHECKPOINT_SAME_SEQ_HISTORY_CONFLICT", EXIT_FAIL, {})
+                try:
+                    proof = _complete_pending_durability_commit(
+                        checkpoint_path,
+                        existing_raw,
+                        prev_file_sha256=cp_pdoc.get("prev_file_sha256"),
+                        isolated_test_mode=isolated_test_mode,
+                    )
+                except (AtomicWriteStageError, OSError, PermissionError) as exc:
+                    raise _map_atomic_write_error(exc, kind="checkpoint", target_path=checkpoint_path)
+                return {
+                    "status": "RECOVERED",
+                    "action": "CONFIRMED_PENDING_CHECKPOINT_DIR_FSYNC",
+                    "checkpoint_record": dict(latest),
+                    "durability_proof": proof,
+                }
+            raise ReplayLedgerError(
+                "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+                EXIT_BLOCKED,
+                {"checkpoint_path": str(checkpoint_path), "durability_state": cp_pstate, "proof": cp_pdoc},
+            )
 
 
 class ReplayLedger:
@@ -3563,13 +4335,14 @@ class ReplayLedger:
 
     def _write_ledger_bytes_durable(self, payload: bytes) -> None:
         try:
-            _atomic_write_bytes_no_follow(self.path, payload, strict_dir_fsync=True)
-        except (OSError, PermissionError) as exc:
-            raise ReplayLedgerError(
-                "REPLAY_LEDGER_PERSISTENCE_FAILED",
-                EXIT_FAIL,
-                {"path": str(self.path), "error": str(exc)},
+            _atomic_write_bytes_no_follow(
+                self.path,
+                payload,
+                strict_dir_fsync=True,
+                track_durability_proof=True,
             )
+        except (AtomicWriteStageError, OSError, PermissionError) as exc:
+            raise _map_atomic_write_error(exc, kind="ledger", target_path=self.path)
 
     def _verify_against_checkpoint(
         self,
@@ -3595,7 +4368,11 @@ class ReplayLedger:
                     "detail": "Configured external replay checkpoint is missing; execution fails closed.",
                 },
             )
-        records, latest, cp_sha = _load_and_verify_external_checkpoint_full(self.checkpoint_path)
+        records, latest, cp_sha = _load_and_verify_external_checkpoint_full(
+            self.checkpoint_path,
+            isolated_test_mode=self.isolated_test_mode,
+            require_durability_proof=True,
+        )
         if state is None:
             raise ReplayLedgerError(
                 "REPLAY_LEDGER_MISSING_AGAINST_CHECKPOINT",
@@ -3654,6 +4431,7 @@ class ReplayLedger:
         allow_pending_commits: bool = False,
         verify_checkpoint: bool = True,
         allow_pending_file_hash_delta: bool = False,
+        allow_unproven_durability: bool = False,
     ) -> Optional[Dict[str, Any]]:
         """Internal loader called ONLY when `self._exclusive_lock()` is already held (or file is absent)."""
         self._assert_platform_lock_supported()
@@ -3702,6 +4480,29 @@ class ReplayLedger:
                 allow_pending_file_hash_delta=allow_pending_file_hash_delta,
             )
             state["checkpoint_file_sha256"] = cp_sha
+
+        # R1I-EDA-DIRFSYNC-01: Verify durability proof for v3.2.6-written & production v4 ledgers
+        if not state.get("is_legacy") and not allow_unproven_durability:
+            require_led_proof = (
+                (not self.isolated_test_mode)
+                or bool(state["raw_doc"].get("durability_proof_required"))
+                or durability_proof_path_for(self.path).exists()
+            )
+            if require_led_proof:
+                l_dur, l_pstate, l_pdoc = _inspect_durability_proof(
+                    self.path, raw, isolated_test_mode=self.isolated_test_mode
+                )
+                if not l_dur:
+                    raise ReplayLedgerError(
+                        "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+                        EXIT_BLOCKED,
+                        {
+                            "path": str(self.path),
+                            "durability_state": l_pstate,
+                            "proof": l_pdoc,
+                            "detail": "Replay ledger durability is NOT proven (post-replace dir_fd fsync pending, missing, or mismatched); run recover_replay_ledger_crash_state() before continuing.",
+                        },
+                    )
         return state
 
     def validate_and_load(
@@ -3791,6 +4592,7 @@ class ReplayLedger:
         pending_commits: List[Dict[str, Any]],
         bootstrap_authorization_sha256: Optional[str] = None,
         migrated_from: Optional[Dict[str, Any]] = None,
+        durability_proof_required: bool = False,
     ) -> Dict[str, Any]:
         seq_num = len(consumed)
         tip = "GENESIS" if seq_num == 0 else str(consumed[-1]["entry_sha256"])
@@ -3806,6 +4608,8 @@ class ReplayLedger:
             "pending_commits": pending_commits,
             "consumed": consumed,
         }
+        if durability_proof_required:
+            doc["durability_proof_required"] = True
         if bootstrap_authorization_sha256 is not None:
             doc["bootstrap_authorization_sha256"] = bootstrap_authorization_sha256
         if migrated_from is not None:
@@ -3951,6 +4755,7 @@ class ReplayLedger:
                 pending_commits=[pend_rec],
                 bootstrap_authorization_sha256=state.get("bootstrap_authorization_sha256"),
                 migrated_from=state.get("migrated_from"),
+                durability_proof_required=True,
             )
             self._write_ledger_bytes_durable((json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
             return pend_rec
@@ -3969,6 +4774,7 @@ class ReplayLedger:
                 pending_commits=rem,
                 bootstrap_authorization_sha256=state.get("bootstrap_authorization_sha256"),
                 migrated_from=state.get("migrated_from"),
+                durability_proof_required=True,
             )
             self._write_ledger_bytes_durable((json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
 
@@ -4009,6 +4815,7 @@ class ReplayLedger:
                 pending_commits=rem,
                 bootstrap_authorization_sha256=state.get("bootstrap_authorization_sha256"),
                 migrated_from=state.get("migrated_from"),
+                durability_proof_required=True,
             )
             self._write_ledger_bytes_durable((json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
             return new_ent
@@ -4064,6 +4871,7 @@ class ReplayLedger:
                 pending_commits=[],
                 bootstrap_authorization_sha256=state.get("bootstrap_authorization_sha256"),
                 migrated_from=state.get("migrated_from"),
+                durability_proof_required=True,
             )
             self._write_ledger_bytes_durable((json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
             return new_ent
@@ -4132,6 +4940,7 @@ def bootstrap_replay_ledger_authorized(
             consumed=[],
             pending_commits=[],
             bootstrap_authorization_sha256=auth_sha,
+            durability_proof_required=True,
         )
         payload = (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
         rl._write_ledger_bytes_durable(payload)
@@ -4250,6 +5059,7 @@ def migrate_replay_ledger_authorized(
             consumed=v4_entries,
             pending_commits=[],
             migrated_from=migrated_meta,
+            durability_proof_required=True,
         )
         payload = (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
         dst_rl._write_ledger_bytes_durable(payload)
@@ -4286,16 +5096,64 @@ def recover_replay_ledger_crash_state(
             allow_pending_commits=True,
             verify_checkpoint=(ledger.checkpoint_path is not None),
             allow_pending_file_hash_delta=True,
+            allow_unproven_durability=True,
         )
         assert state is not None
         if state.get("is_legacy"):
             raise ReplayLedgerError("REPLAY_LEDGER_UNAUTHORIZED_LEGACY_MIGRATION", EXIT_BLOCKED, {})
+
+        resolutions: List[Dict[str, Any]] = []
+        raw_bytes = ledger.path.read_bytes()
+        require_led_proof = (
+            (not ledger.isolated_test_mode)
+            or bool(state["raw_doc"].get("durability_proof_required"))
+            or durability_proof_path_for(ledger.path).exists()
+        )
+        if require_led_proof:
+            l_dur, l_pstate, l_pdoc = _inspect_durability_proof(
+                ledger.path, raw_bytes, isolated_test_mode=ledger.isolated_test_mode
+            )
+            if not l_dur:
+                if (
+                    l_pstate == "PENDING_REPLACE_AND_DIR_FSYNC"
+                    and l_pdoc is not None
+                    and (
+                        str(l_pdoc.get("target_file_sha256") or "").lower() == state["ledger_file_sha256"].lower()
+                        or str(l_pdoc.get("prev_file_sha256") or "").lower() == state["ledger_file_sha256"].lower()
+                    )
+                ):
+                    try:
+                        _complete_pending_durability_commit(
+                            ledger.path,
+                            raw_bytes,
+                            prev_file_sha256=l_pdoc.get("prev_file_sha256"),
+                            isolated_test_mode=ledger.isolated_test_mode,
+                        )
+                    except (AtomicWriteStageError, OSError, PermissionError) as exc:
+                        raise _map_atomic_write_error(exc, kind="ledger", target_path=ledger.path)
+                    resolutions.append({
+                        "action": "CONFIRMED_PENDING_LEDGER_DIR_FSYNC",
+                        "ledger_file_sha256": state["ledger_file_sha256"],
+                    })
+                else:
+                    raise ReplayLedgerError(
+                        "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+                        EXIT_BLOCKED,
+                        {"path": str(ledger.path), "durability_state": l_pstate, "proof": l_pdoc},
+                    )
+
         if not state["pending_commits"]:
+            if resolutions:
+                return {
+                    "status": "RECOVERED",
+                    "resolved": resolutions,
+                    "sequence_number": state["sequence_number"],
+                    "checkpoint_seal_required": False,
+                }
             return {"status": "CLEAN_NO_PENDING_COMMITS", "resolved": []}
 
         entries = list(state["consumed"])
         remaining_pending: List[Dict[str, Any]] = []
-        resolutions: List[Dict[str, Any]] = []
         any_unrecoverable = False
 
         for p in state["pending_commits"]:
@@ -4366,6 +5224,7 @@ def recover_replay_ledger_crash_state(
             pending_commits=remaining_pending,
             bootstrap_authorization_sha256=state.get("bootstrap_authorization_sha256"),
             migrated_from=state.get("migrated_from"),
+            durability_proof_required=True,
         )
         ledger._write_ledger_bytes_durable((json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
         if any_unrecoverable:
