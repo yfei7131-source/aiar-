@@ -1,0 +1,42 @@
+ZYD HALO IC01-R1-M-01 — 01_QA Independent Verification Native Execution Log
+===========================================================================
+Tested EDA v3.2.7 Commit : 374018b7bfbea621a95bfebc5d33f70ca6fcb2b9
+Tested SIGNOFF Blob      : 1a3aed3c74c74a0af0d2c6c454a4946035298ca1 (VERIFIED)
+Historical v3.2.6 Commit : c51f9415c79f1afb8b3e1d0a0587782ad4c24cff
+Starting QA HEAD         : d2cd80bd231419ca82fb305e58c864b41020b3cf
+
+[PREFLIGHT] Runtime Digest Verification (WSL2 Python 3.12.3 + KiCad 9.0.9):
+  - 10/10 governed runtime module SHA-256 : MATCH=True
+  - executor_code_bundle_sha256           : 6cedf862be5d0080077dcbe9c93b5243acf61c0770fbbae302324672bcb4ab2c (MATCH=True)
+  - dependency_fingerprint_sha256 (WSL2)  : d1cd846e55be30615c680f4cb5006852513151176c9b831a7b4679cd0573a586 (MATCH=True)
+  - os.ftruncate() calls in core          : 0
+  - private-key primitives in 10 modules  : 0
+
+[Q01] Original R1-K Counterexample Parity (v3.2.6 -> v3.2.7):
+  - PROOF-01 (POSIX WSL2): v3.2.6 0B permanent deadlock REPRODUCED -> v3.2.7 666B/661B intact PENDING + clean recovery (rc=0) CLOSED
+  - PROOF-02 (POSIX WSL2): v3.2.6 rc=1 swallowed cleanup & 0B prior proof REPRODUCED -> v3.2.7 rc=3 PRE_REPLACE_REPLACE_AND_PROOF_RESTORE_FAILED + PRIOR_STATE recovery CLOSED
+  - PROOF-03 (POSIX WSL2): v3.2.6 unproven-ledger bypass & checkpoint_seal_required=False REPRODUCED -> v3.2.7 rc=3 blocked + SYNC_PENDING/seal_required=True CLOSED
+  - PROOF-04 (Native Windows 11 NTFS): v3.2.6 false DURABLY_COMMITTED on fsync EIO REPRODUCED -> v3.2.7 PENDING_REPLACE_AND_DIR_FSYNC + fail-closed rc=3 + FlushFileBuffers recovery CLOSED; Windows prod BLOCKED rc=3
+
+[Q03] Unmodified Historical & v3.2.7 Regressions (Raw 36/38 Preserved Verbatim):
+  POSIX/WSL2 (KiCad 9.0.9):
+    - test_v327_proof_atomicity_and_recovery_matrix.py : rc=0 (6/6 PASS, 14.72s)
+    - test_v326_dirfsync_durability_matrix.py          : rc=1 (10/11 raw; L937 literal =="3.2.6"; QA isolated version-aware copy 11/11 rc=0)
+    - test_v325_checkpoint_continuity_matrix.py        : rc=1 (5/6 raw; L882-883 literal =="3.2.5"; QA isolated version-aware copy 6/6 rc=0)
+    - test_v324_ledger_and_qa_root_matrix.py           : rc=0 (7/7 PASS, 24.78s)
+  Native Windows 11 NTFS (Python 3.14.6):
+    - test_v327_windows_ntfs_proof_matrix.py           : rc=0 (4/4 PASS)
+    - test_v326_windows_ntfs_matrix.py                 : rc=0 (1/1 PASS)
+    - test_v325_windows_ntfs_matrix.py                 : rc=0 (1/1 PASS)
+    - test_v324_windows_ntfs_matrix.py                 : rc=0 (2/2 PASS)
+
+[Q02 & Q04] Independent Adversarial Matrix (POSIX WSL2 + KiCad 9.0.9 + Native Windows 11 NTFS):
+  - ADV-M01: All 6 proof-commit steps (tmp_open, file_fsync, barrier_replace, barrier_dir_fsync, proof_replace, proof_dir_fsync, barrier_unlink, post_unlink_dir_fsync) verified with fresh subprocesses
+  - ADV-M02: Stacked Stage-2 rollback + Step-5 dir_fsync barrier + first-create cleanup + live-SHA drift check verified
+  - ADV-M03: Mutual-pending with pending_commits + repeat recovery + multiprocessing concurrent recovery/consume race (exact 1 winner) + corrupt/symlink/hardlink/mismatched barrier & old-proof/new-data attacks all fail closed
+  - ADV-M04: All 7 real KiCad 9.0.9 CLIs blocked (rc=3, 0-byte target write) under active barrier; formal path blocked (rc=3); cross-target mismatch blocked (rc=3); valid authorized apply succeeds (rc=0) after recovery
+  - ADV-M05 (Native Windows 11 NTFS): All 5 prod APIs blocked rc=3; case-insensitive *.durability.committing/.json guarded; Stage-4 tmp_open/file_fsync/replace EIOs & Stage-2 stacked EIO fail closed & recover cleanly
+  - Non-blocking hygiene observations logged: R1M-QA-EDGE-01 (P2/LOW, fail-closed & recoverable), R1M-QA-EDGE-02 (INFO/LOW, fail-closed)
+
+STAGE 1 QA RECOMMENDATION: RECOMMEND_STAGE1_SCOPED_ADMISSION_POSIX_ISOLATED_ONLY
+(01_QA does NOT self-authorize; Stages 2-7, Windows production, DEC-11/INFRA remain BLOCKED; physical power-loss NOT_RUN.)
