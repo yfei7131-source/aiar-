@@ -1,0 +1,227 @@
+{
+  "schema_version": "ZYD_HALO_IC01_R1O_SIGNOFF_v1.0",
+  "task_id": "IC01-R1-O-04",
+  "window": "ZYD-HALO-04-ME",
+  "date_utc": "2026-12-09",
+  "repository": "https://github.com/yfei7131-source/aiar-",
+  "branch": "agent/me-02",
+  "starting_head": "3a33999549dc636de5f0bb83446d18856c6ac020",
+  "pr_url": "https://github.com/yfei7131-source/aiar-/pull/9",
+  "pr_state": "OPEN",
+  "pr_merge_authorized": false,
+  "writable_scope": "engineering/me/ic01_r1o/ ONLY (agent/me-02; formal PCBs, MASTER R1-N, mechanical/, ic01_r1g/r1i/r1l 100% untouched)",
+  "governance_status": "NOT FROZEN / NOT FOR FAB",
+  "formal_routing_authorized": false,
+  "board_expansion_authorized": false,
+  "apg_cutout_approved": false,
+  "inherited_governance_anchors": {
+    "decisions_inherited": "D01..D09, D09-W01, DEC-01..50",
+    "formal_gates_38": {"PASS": 6, "OPEN": 29, "CONDITIONAL": 1, "FAIL": 1, "BLOCKED": 1},
+    "progress": {"AR_pct": 40, "A0_pct": 75, "formal_gates_pass": "2/11 = 18.2%", "historical_score": "82/100"},
+    "frozen_constraints": {
+      "board_outlines_fixed_mm": {"PCB1": "42.0x7.8x0.8", "PCB2": "30.0x7.4x0.8", "PCB3": "17.0x7.4x0.8"},
+      "a0_cash_cny": "<=3000 hard / 2000 target (owned by 05_SCM)",
+      "mass_g": "<=50g hard gate / <40g opt target / 6-8g dual-eye optical / 2-3g net struct-battery reduction",
+      "battery_priority": "PACK-142 priority / PACK-149 alt",
+      "pcb_tech": "01005 min std passive, no 008004, ordinary TH 4L preferred, POFV separate approval, no premature HDI",
+      "platform": "KiCad 9.0.9 formal main platform",
+      "gates_unapproved": "D08-B UNAPPROVED, M09 FAIL, T02 OPEN, CMRR/DET/SOA BLOCKED, DEC-11 UNSELECTED, SNAP-1 BLOCKED, FINAL NOT GENERATED"
+    }
+  },
+  "verdict": "REWORK",
+  "me_audit_execution_status": "COMPLETE_NATIVE_FREECAD_1_1_3_RC0",
+  "spatial_feasibility_verdict": "FAIL_BOTH_ROUTE_A_AND_ROUTE_B_ON_EXISTING_BOARD_OUTLINES",
+  "verdict_rationale": "Native FreeCAD 1.1.3 execution (rc=0) completed OM1-OM3 cleanly and proved conclusively that BOTH fixed R1-N candidates (Route A: +27 PCB1 / +14 PCB2; Route B: +23 PCB1 / +14 PCB2) FAIL mechanical spatial integration inside existing PCB1 (42.0x7.8mm) and PCB2 (30.0x7.4mm) board outlines and temple cavities — requiring REWORK via package consolidation/topology reduction (DEC-46 O04) or owner-approved board/structure redesign: (OM1) Strictly separated formal 338-FP PCB baseline (1db37ef3: 183/139/16) from historical R1-L 351-FP isolated study (196/139/16) vs Route A 392-FP / Route B 388-FP totals; verified all vendor MAX heights (L_1V8 1.00mm, SC70-5 TLV9001/TLV333 1.10mm, SOT-323 BAT54CW 1.10mm, SOD-323 1N4148WS 1.15mm), labeled Q_U41 (SOT-363 1.10mm) as explicit ENVELOPE_ASSUMPTION, and registered R1O-ME-PIN-01 (TLV9001 vs TLV9001U DCK pinout check for 01_QA) & R1O-ME-PKG-01 (BAT54CW SOT-323 != existing BAT54CT SOT-523). (OM2) Native FreeCAD 1.1.3 B-Rep proved ALL 1.00-1.15mm packages FAIL WC or hard-collide on PCB1 F.Cu (APG_R 0.1584..0.3024mm3 clash, -0.255..-0.405mm WC; front shell -0.090..-0.190mm WC), PCB1 B.Cu Z1 (0.0264mm3 HINGE_FPC clash), PCB1 B.Cu Z3 (0.0660mm3 TAIL_FPC/SPK clash), and PCB2 F.Cu (-0.205..-0.255mm WC vs APG_L), confining ALL 8 Route A / 7 Route B tall PCB1 parts to PCB1 B.Cu Z2 (142.35mm2) and ALL 4 tall PCB2 parts to PCB2 B.Cu (201.28mm2). Pure pigeonhole proof: PCB1 B.Cu Z2 overflows to 111.8% (Route A) / 108.0% (Route B) — and 106.1% / 102.3% EVEN WITH ALL 0201 PASSIVES DELETED! Real placement solver: Route A PCB1 = 4/27 placed (23 FAIL; upper bound 19/27, 0/8 tall fit; 44 forced 3D comp clashes = 26.472mm3) + U5 swap in-place conflict; Route B PCB1 = 3/23 placed (20 FAIL; upper bound 16/23, 0/7 tall fit; 37 forced 3D clashes = 25.866mm3); Route A/B PCB2 = 2/14 placed (12 FAIL; upper bound 10/14, 0/4 tall fit; 16 forced 3D clashes = 13.264mm3). (OM3) Thermal: Route A 100mW TPS62A01 buck loss (3.583mW; total P_loss 13.965mW) is -11.064mW cooler at U5 than Route B 80mW LP5907 LDO (14.647mW in 1x1mm X2SON-4; total P_loss 24.751mW), while N02-C1 4-branch quiescent is 3.169mW (+2.24mW vs R1-L); R1N-GPT-HW-01 caveat and G26 NOT_RUN retained. Mass: Independent item-by-item delta vs R1-L is +0.1176g catalog (+0.0912g vend) for Route A and +0.0984g catalog (+0.0720g vend) for Route B (2-3x MASTER N04 rough +0.055/+0.030g estimates), yet ALL TR90/SLA PACK-142/149 configs pass <=50g model gate (+8% ONCE; W1-TR90 PACK-142 A0 = 39.1923g Route A / 39.1716g Route B <40g); G13/G16 physical weighing strictly NOT_RUN.",
+  "input_commits": {
+    "task_plan_r1o_main": "d249bea402883d39382dcda83d8e1a98a6cddf2e",
+    "central_r1n_review_main": "26654c3e9e6d29b81b1ca26763f9022ecdbdc8a9",
+    "prompt_qa_v1_main": "98622a5ba2def0882f2a435cea3d8b994c524ea1",
+    "master_r1n_power": "4fae4ff93d30f750f60f489edc867d873f464d8c",
+    "prior_me_r1l": "3a33999549dc636de5f0bb83446d18856c6ac020",
+    "formal_pcb_338fp_baseline": "1db37ef340f7be0386f54af3e274f8d554732c5b",
+    "isolated_h00b_footprints_source": "cd3015648d24e9dcad156cdf813907c7d0162c7d",
+    "fixed_master_cad_fcstd": "b5f29ffe54a774deec3fb2c6440d69839c28be5a",
+    "d09_w01_freeze": "af25bfe334c0956e6bb05fea59387adff6a54eff"
+  },
+  "input_sha256": {
+    "d249bea4:research/INT-02/CR01-R5-R6-R3/IC01-R1-O/TASK_PLAN_AND_PROMPTS.md": "735932ff2c85941e837ded2170d19c5ed2bce55c6c4a0549e740777b167d121f",
+    "26654c3e:research/INT-02/CR01-R5-R6-R3/IC01-R1-N/CENTRAL_REVIEW.md": "e8a7bfe8064d8172bced1c862e90582e131ed2b40a391bfe286ae69c943b4c25",
+    "98622a5b:research/PROMPT-QA/PROMPT_QA_V1.0.md": "29f64377778e9baeb8e079366b3e31b0655dbdd12b2bc727ffffb0d0015f52f2",
+    "4fae4ff9:engineering/master_r5_r6_r3/ic01_r1n_closure/SIGNOFF.json": "558fddf5530dca92dac849bf13ea9adb9e182b8c12186582d4d4edc9e7f23ad0",
+    "4fae4ff9:engineering/master_r5_r6_r3/ic01_r1n_closure/N04_INTEGRATED_EVALUATION_AND_DELTA_TABLE.json": "f2c7ad043e4c54485ff2d2509d7507cb3ac5f25f9d79a561461ec9b1e743e2ea",
+    "4fae4ff9:engineering/master_r5_r6_r3/ic01_r1n_closure/N01_INTEGRATED_POWER_LEDGER.json": "ec79c9607a9efe9b2bde03e1eec2137c06d56381238c6d4f36b0de77daeb7487",
+    "4fae4ff9:engineering/master_r5_r6_r3/ic01_r1n_closure/N02_LOW_IQ_IDEAL_DIODE_CLOSURE.json": "6431ff42699fc674b4264686cc3096f28eb8e48cbc1799d51986cbeda515f0c1",
+    "4fae4ff9:engineering/master_r5_r6_r3/ic01_r1n_closure/N03_SLOW_DROOP_POR_VPOR_CLOSURE.json": "ca43e014072b015a90355de9a2401f832a44ad8084d02bc910e7062977d35252",
+    "3a339995:engineering/me/ic01_r1l/SIGNOFF.json": "63ae1047ba61ff35eae971f037bea5e8e44eb2ea83bec3f2b6813527e81cb1cb",
+    "1db37ef3:engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB1_Right_Main_r6r3_eco_staging.kicad_pcb": "bbd20f8380f6b4416cc7912498df9bacb7699bcb8eff7077da60b42229607b9d",
+    "1db37ef3:engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r3_eco_staging.kicad_pcb": "3f322211c6956d5477adf6ad707211da81c9a210692300f64947ebf28eff8992",
+    "1db37ef3:engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB3_Right_Tail_USBC_r6r3_eco_staging.kicad_pcb": "86c5c84f3a42c59dab76a3557afff309b4793eb9af85261aef14b4e9c2281ab1",
+    "b5f29ffe:mechanical/cad/ZYD_HALO_ME02_Master_Assembly.FCStd": "38106ca022b848c7069c5f3069676ee069c78cb62264ea4022709929d8b90975",
+    "af25bfe3:research/INT-02/CR01-R5-R6-R3/IC01/D09_W01_OPTICAL_MASS_FREEZE.md": "8de1e31c080026f7b8bf525e2d48696810fbcba8d315d17b859726642be5196c"
+  },
+  "tests": [
+    {
+      "test_id": "T-R1O-ME-PREFLIGHT",
+      "description": "Read-only preflight verification of fixed commits, Git Blobs (TASK_PLAN e60d9baf, CENTRAL_REVIEW 71d33c49, ME SIGNOFF c941a1c8, MASTER SIGNOFF 0e515d20, N04 97509d20), clean worktree, FreeCAD 1.1.3 & KiCad 9.0.9 versions, and vendor datasheets",
+      "tool": "git + FreeCAD 1.1.3 + kicad-cli 9.0.9",
+      "tool_version": "FreeCAD 1.1.3 / KiCad 9.0.9",
+      "exit_code": 0,
+      "status": "PASS",
+      "evidence": "engineering/me/ic01_r1o/PREFLIGHT_CHECK.json; engineering/me/ic01_r1o/R1O_INPUT_LOCK.json"
+    },
+    {
+      "test_id": "T-R1O-ME-FREECAD-ROUTE-AB-FEASIBILITY",
+      "description": "Native FreeCAD 1.1.3 execution of OM1-OM3: height-zone B-Rep probes, exact area pigeonhole proofs, realistic & upper-bound placement solvers for Route A (+27/+14) and Route B (+23/+14), forced 3D B-Rep collision quantification, WC/RSS tolerances, N01/N02 thermal analysis, mass ledger, and dual isolated .FCStd/.step/.png generation",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/mnt/d/ZYD-Toolchain/freecad/lib LD_LIBRARY_PATH=/mnt/d/ZYD-Toolchain/freecad/lib /mnt/d/ZYD-Toolchain/freecad/bin/python -u -B engineering/me/ic01_r1o/run_me_ic01_r1o_verify.py",
+      "tool": "FreeCAD",
+      "tool_version": "1.1.3",
+      "exit_code": 0,
+      "summary": {
+        "formal_pcb_338fp_untouched": "PCB1=183, PCB2=139, PCB3=16 (Total=338; strictly separated from R1-L 351 study)",
+        "pcb1_bcu_z2_pigeonhole_overflow": "Route A = 111.8% (106.1% with ALL 0201s deleted); Route B = 108.0% (102.3% with ALL 0201s deleted)",
+        "route_a_placement_and_clashes": "PCB1 4/27 placed (23 FAIL; 0/8 tall fit; 44 forced 3D comp clashes = 26.472mm3) + U5 swap conflict; PCB2 2/14 placed (12 FAIL; 0/4 tall fit; 16 forced 3D clashes = 13.264mm3)",
+        "route_b_placement_and_clashes": "PCB1 3/23 placed (20 FAIL; 0/7 tall fit; 37 forced 3D comp clashes = 25.866mm3); PCB2 2/14 placed (12 FAIL; 0/4 tall fit; 16 forced 3D clashes = 13.264mm3)",
+        "route_a_cad_step": "FCStd=103435B, STEP=658620B (81 reload-verified solids, 1842.463mm3)",
+        "route_b_cad_step": "FCStd=97568B, STEP=617594B (76 reload-verified solids, 1837.139mm3)",
+        "mass_delta_vs_r1l_cat": "Route A = +0.1176g (+0.0912g vend); Route B = +0.0984g (+0.0720g vend)"
+      },
+      "status": "REWORK",
+      "evidence": [
+        "engineering/me/ic01_r1o/FREECAD_NATIVE_R1O.log",
+        "engineering/me/ic01_r1o/ME_R1O_OM1_OM2_OM3_VERIFICATION.json",
+        "engineering/me/ic01_r1o/ROUTE_AB_COMPONENT_AND_COLLISION_MATRIX.csv",
+        "engineering/me/ic01_r1o/ME_R1O_MASS_LEDGER.csv",
+        "engineering/me/ic01_r1o/HALO_R1O_RouteA_Isolated_Feasibility.FCStd",
+        "engineering/me/ic01_r1o/HALO_R1O_RouteA_Isolated_Feasibility.step",
+        "engineering/me/ic01_r1o/HALO_R1O_RouteB_Isolated_Feasibility.FCStd",
+        "engineering/me/ic01_r1o/HALO_R1O_RouteB_Isolated_Feasibility.step",
+        "engineering/me/ic01_r1o/CAD_VIEW_R1O_ROUTE_AB_FEASIBILITY.png"
+      ]
+    }
+  ],
+  "verified_items": [
+    {
+      "item_id": "R1O-ME-OM1",
+      "expected": "Audit N04 Route A (+27 PCB1 / +14 PCB2) and Route B (+23 PCB1 / +14 PCB2) packages, pins, max Z-heights, and tolerances; strictly separate formal 338-FP PCB vs R1-L 351-FP isolated study; label any envelope assumptions",
+      "actual": "Formal 338-FP (183/139/16) strictly separated from R1-L 351-FP (196/139/16) vs Route A 392-FP / Route B 388-FP. Verified vendor MAX dimensions for L_1V8 (1.00mm), TPS62A01 (0.60mm), TLV9001/TLV333 (1.10mm), 1N4148WS SOD-323 (1.15mm), BAT54CW SOT-323 (1.10mm); explicitly labeled Q_U41 (MMDT3904 SOT-363 1.10mm) as ENVELOPE_ASSUMPTION; registered R1O-ME-PIN-01 (TLV9001 vs TLV9001U DCK pinout check for 01_QA) and R1O-ME-PKG-01 (BAT54CW SOT-323 != existing BAT54CT SOT-523).",
+      "status": "CONDITIONAL",
+      "evidence": "engineering/me/ic01_r1o/PREFLIGHT_CHECK.json; engineering/me/ic01_r1o/ME_R1O_OM1_OM2_OM3_VERIFICATION.json#om1_component_and_baseline_reconciliation"
+    },
+    {
+      "item_id": "R1O-ME-OM2-ROUTEA",
+      "expected": "Verify whether Route A (+27 PCB1 / +14 PCB2) can physically integrate into fixed PCB1 (42x7.8mm) and PCB2 (30x7.4mm) outlines and temple cavities in native FreeCAD 1.1.3",
+      "actual": "FAIL_SPATIAL_INTEGRATION (REWORK): All 8 tall Route A PCB1 parts (1.00-1.15mm MAX) fail WC or hard-collide on F.Cu/Z1/Z3 and overflow B.Cu Z2 to 111.8% (106.1% even with ALL 0201s deleted!). Solver fits only 4/27 on PCB1 (23 FAIL; 0/8 tall fit; 44 forced 3D comp clashes = 26.472mm3) + U5 in-place swap conflict, and 2/14 on PCB2 (12 FAIL; 0/4 tall fit; 16 forced 3D clashes = 13.264mm3). Real isolated FCStd & STEP exported (81 reload-verified solids).",
+      "status": "REWORK",
+      "evidence": "engineering/me/ic01_r1o/HALO_R1O_RouteA_Isolated_Feasibility.step; engineering/me/ic01_r1o/ROUTE_AB_COMPONENT_AND_COLLISION_MATRIX.csv; engineering/me/ic01_r1o/FREECAD_NATIVE_R1O.log"
+    },
+    {
+      "item_id": "R1O-ME-OM2-ROUTEB",
+      "expected": "Verify whether Route B (+23 PCB1 / +14 PCB2) can physically integrate into fixed PCB1 (42x7.8mm) and PCB2 (30x7.4mm) outlines and temple cavities in native FreeCAD 1.1.3",
+      "actual": "FAIL_SPATIAL_INTEGRATION (REWORK): Eliminating M01-A2 saves 4 FPs (incl. L_1V8), yet the remaining 7 tall Route B PCB1 parts STILL overflow B.Cu Z2 to 108.0% (102.3% even with ALL 0201s deleted!). Solver fits only 3/23 on PCB1 (20 FAIL; 0/7 tall fit; 37 forced 3D comp clashes = 25.866mm3) and 2/14 on PCB2 (12 FAIL; 0/4 tall fit; 16 forced 3D clashes = 13.264mm3). Real isolated FCStd & STEP exported (76 reload-verified solids).",
+      "status": "REWORK",
+      "evidence": "engineering/me/ic01_r1o/HALO_R1O_RouteB_Isolated_Feasibility.step; engineering/me/ic01_r1o/ROUTE_AB_COMPONENT_AND_COLLISION_MATRIX.csv; engineering/me/ic01_r1o/FREECAD_NATIVE_R1O.log"
+    },
+    {
+      "item_id": "R1O-ME-OM3-THERMAL-MASS",
+      "expected": "Bind same-version R1-N thermal dissipation, analyze hotspots/spreading/material boundaries, and compute independent TR90/SLA mutually exclusive mass ledger (+8% ONCE, 6/7/8g optics, <=50g / <40g, model != physical test)",
+      "actual": "Thermal: Route A 100mW TPS62A01 buck loss (3.583mW; P_loss_total 13.965mW) is -11.064mW cooler at U5 than Route B 80mW LP5907 LDO (14.647mW in 1x1mm X2SON-4; P_loss_total 24.751mW); N02-C1 4-branch quiescent = 3.169mW (+2.24mW vs R1-L); R1N-GPT-HW-01 ledger caveat & G26 NOT_RUN preserved. Mass: Route A = +0.1176g cat (+0.0912g vend), Route B = +0.0984g cat (+0.0720g vend) vs R1-L (correcting N04 +0.055/+0.030g rough estimates). All PACK-142/149 TR90/SLA configs pass <=50g model gate; W1-TR90 PACK-142 A0 = 39.1923g (A) / 39.1716g (B) <40g (+8%); W0-SLA PACK-142 A1-6g = 39.7930g (A) / 39.7723g (B) <40g (+8%). Physical G13/G16 NOT_RUN.",
+      "status": "CONDITIONAL",
+      "evidence": "engineering/me/ic01_r1o/ME_R1O_MASS_LEDGER.csv; engineering/me/ic01_r1o/ME_R1O_OM1_OM2_OM3_VERIFICATION.json#om3_thermal_and_mass_ledger"
+    },
+    {
+      "item_id": "R1O-ME-PHYS",
+      "expected": "Retain honest NOT_RUN / BLOCKED status for all physical mechanical, mass, thermal, acoustic, and fatigue gates",
+      "actual": "G13/G16 physical weighing, G26 skin thermal rise <=41C, G33 thin-wall stiffness/1.2m drop, G32 10k-cycle hinge/FPC fatigue, and G29/G17 acoustic seal & QR wet/retention tests strictly retained as NOT_RUN.",
+      "status": "NOT_RUN",
+      "evidence": "engineering/me/ic01_r1o/DELIVERY_SUMMARY.md"
+    }
+  ],
+  "closed_defects": [],
+  "remaining_defects": [
+    {
+      "defect_id": "R1O-ME-SAT-P0-01",
+      "severity": "P0_HARD_PHYSICAL_SPATIAL_BLOCKER",
+      "board_ref": "PCB1 (42.0x7.8mm) & PCB2 (30.0x7.4mm) — BOTH Route A (+27/+14) and Route B (+23/+14)",
+      "description": "Fixed R1-N Route A and Route B CANNOT physically integrate into existing PCB1 and PCB2 board outlines/temple cavities: all 1.00-1.15mm MAX packages fail WC or hard-collide on F.Cu/Z1/Z3, forcing 8 (Route A) / 7 (Route B) tall packages into PCB1 B.Cu Z2 (overflowing to 111.8% / 108.0% — and 106.1% / 102.3% even with ALL 0201s deleted!) and 4 tall packages into PCB2 B.Cu (0/4 continuous pockets even with ALL 0201s deleted!).",
+      "recommended_action": "Under DEC-46 O04, 00_MASTER must consolidate discrete packages (replace 4x single SC70-5 with 2x dual ultra-thin <=0.74mm DFN/X2QFN, replace 4x SOD-323 1.15mm with SOD-923 0.40mm, replace BAT54CW SOT-323 with BAT54CT SOT-523, reduce added 0402s to 0201/01005 within PCB1 <=10mm2 budget), OR escalate to Owner for formal board/temple cavity expansion."
+    },
+    {
+      "defect_id": "R1O-ME-PIN-01",
+      "severity": "P1_CROSS_WINDOW_PINOUT_FOR_01_QA",
+      "board_ref": "PCB1 & PCB2: 4x TI TLV9001IDCKR (SC70-5) + U15/U18/U31/U34 MCP6566/NCS2252",
+      "description": "TI SBOS833 defines two distinct DCK SC70-5 pinouts (TLV9001 standard 1=OUT,2=V-,3=IN+,4=IN-,5=V+ vs TLV9001U 1=IN+,2=V-,3=IN-,4=OUT,5=V+). 04_ME verified mechanical outline only; 01_QA must confirm exact orderable suffix vs schematic symbol.",
+      "recommended_action": "Lock verified MPN orderable suffix & symbol pin mapping in 01_QA before any schematic/PCB ECO."
+    },
+    {
+      "defect_id": "R1O-ME-PKG-01",
+      "severity": "P2_BOM_PACKAGE_DISCREPANCY_AND_ASSUMPTION",
+      "board_ref": "PCB1: D_VDD_OR (BAT54CW SOT-323) & Q_U41 (MMDT3904/single NPN) & U5 swap (TPS62A01)",
+      "description": "N04 calls BAT54CW (SOT-323 1.10mm) an existing SKU while formal PCB1 uses smaller BAT54CT-7-F (SOT-523 0.85mm); Q_U41 has no locked MPN (audited with explicit SOT-363 ENVELOPE_ASSUMPTION); Route A U5 swap (X2SON-4 -> SOT-563) overlaps U4 (-0.060mm) at 0-deg and 2x 0201s at 90-deg.",
+      "recommended_action": "Align exact MPN/package footprints across 00_MASTER, 04_ME, and 05_SCM."
+    },
+    {
+      "defect_id": "R1L-ME-SAT-01_ROUTE-01",
+      "severity": "P1_RETAINED_OPEN_FROM_R1L",
+      "board_ref": "PCB1:U39 (F.Cu 5.05,6.00)",
+      "description": "RETAINED OPEN: U39 front F.Cu placement sits 30.651mm from U19 / 36.035mm from U38 across U1 ESP32-S3 digital zone; formal routing, SI & noise review pending.",
+      "recommended_action": "Resolve jointly with R1O-ME-SAT-P0-01 in next authorized layout iteration."
+    },
+    {
+      "defect_id": "R1L-ME-PIN-01_RWK-01",
+      "severity": "P1_P2_RETAINED_OPEN_FROM_R1L",
+      "board_ref": "PCB1/PCB2 comparators & dense WSON/USON/SC70 neighbors",
+      "description": "RETAINED OPEN: Comparator electrical pinout certification owned by 01_QA; tight <0.50mm rework clearances and AXI requirement for bottom-EPAD U39 / DSBGA U38 retained.",
+      "recommended_action": "Carry into EVT PCBA rework/AXI specification."
+    },
+    {
+      "defect_id": "R1I-ME-DSBGA-01",
+      "severity": "P2_RETAINED_OPEN_FROM_R1I",
+      "board_ref": "PCB1:U38 (TI REF35250YBHR 4-DSBGA)",
+      "description": "RETAINED OPEN: Bare-silicon DSBGA sits 0.545mm from PCB1 rear edge (x=42.0mm) — prohibit breakaway panel tabs on x=42.0mm edge.",
+      "recommended_action": "Enforce panelization keepout prior to fab."
+    },
+    {
+      "defect_id": "R1I-ME-APG-01_02_AND_R1G-TOL-01A",
+      "severity": "P2_RETAINED_OPEN_FROM_R1G_R1I",
+      "board_ref": "Thermal_APG_Spreader_R (U19 & C3)",
+      "description": "RETAINED OPEN: Baseline APG_R vs U19 = -0.055mm WC; strict 3.0mm notch has -0.080mm Z-reg WC & 0.40mm tear strip; recommended clean single-piece rear truncation Variant B2 (Y=-50.30mm) remains UNAPPROVED.",
+      "recommended_action": "Owner decision on APG_R Variant B2 at EVT."
+    },
+    {
+      "defect_id": "ECO-ME-R1D-01_02",
+      "severity": "P2_CARRIED_NON_BLOCKING",
+      "board_ref": "PCB2:Q_OFF_LR (0.270mm edge) & PCB1:C3 (0.90mm H)",
+      "description": "Carried unchanged from R1-D/E/G/I/L.",
+      "recommended_action": "Address at next authorized layout/CAD release."
+    }
+  ],
+  "owner_approval_required": [
+    "No formal PCB edit, board expansion, APG cutout approval, formal routing, structure freeze, tooling, fabrication, or procurement is authorized (DEC-44..50).",
+    "CRITICAL ARCHITECTURAL DECISION: Fixed R1-N Route A (+41 FPs) and Route B (+37 FPs) BOTH FAIL physical spatial integration inside fixed PCB1 (42x7.8mm) & PCB2 (30x7.4mm). Owner must either (a) enforce aggressive package consolidation / component count reduction under DEC-46 O04 to meet 04_ME's Minimum Layout Constraint Matrix, OR (b) authorize a formal PCB outline / temple cavity / APG redesign round.",
+    "Owner decisions remain pending on D08-B (100mW vs 80mW), APG_R Variant B2, W1-TR90 vs W0-SLA, PACK-142 vs PACK-149, and A0 cash ceiling (<=CNY 3,000, owned by 05_SCM)."
+  ],
+  "physical_blockers": [
+    "G13/G16: Physical calibrated scale weighing of real A0/A1 prototypes (NOT_RUN; CAD mass models cannot substitute).",
+    "G26: Real-hardware skin temperature rise <=41C thermal chamber/wear test (NOT_RUN; N01 power model + R1N-GPT-HW-01 caveat != physical thermal pass).",
+    "G33: Thin-wall (1.10-1.15mm SLA/TR90) temple stiffness, torsion, and 1.2m drop verification (NOT_RUN).",
+    "G32: 10,000-cycle hinge & dynamic FPC bend fatigue verification (NOT_RUN).",
+    "G29/G17: Bottom-port MEMS DMM-4026 acoustic seal ring & magnetic QR wet/retention mechanical testing (NOT_RUN)."
+  ],
+  "evidence_paths": [
+    "engineering/me/ic01_r1o/PREFLIGHT_CHECK.json",
+    "engineering/me/ic01_r1o/R1O_INPUT_LOCK.json",
+    "engineering/me/ic01_r1o/run_me_ic01_r1o_verify.py",
+    "engineering/me/ic01_r1o/FREECAD_NATIVE_R1O.log",
+    "engineering/me/ic01_r1o/ME_R1O_OM1_OM2_OM3_VERIFICATION.json",
+    "engineering/me/ic01_r1o/ROUTE_AB_COMPONENT_AND_COLLISION_MATRIX.csv",
+    "engineering/me/ic01_r1o/ME_R1O_MASS_LEDGER.csv",
+    "engineering/me/ic01_r1o/HALO_R1O_RouteA_Isolated_Feasibility.FCStd",
+    "engineering/me/ic01_r1o/HALO_R1O_RouteA_Isolated_Feasibility.step",
+    "engineering/me/ic01_r1o/HALO_R1O_RouteB_Isolated_Feasibility.FCStd",
+    "engineering/me/ic01_r1o/HALO_R1O_RouteB_Isolated_Feasibility.step",
+    "engineering/me/ic01_r1o/CAD_VIEW_R1O_ROUTE_AB_FEASIBILITY.png",
+    "engineering/me/ic01_r1o/SIGNOFF.json",
+    "engineering/me/ic01_r1o/DELIVERY_SUMMARY.md",
+    "engineering/me/ic01_r1o/README.md"
+  ]
+}
