@@ -1,0 +1,127 @@
+{
+  "task_id": "IC01-R1-N-01",
+  "deliverable": "B_POWER_R1M_INDEPENDENT_VERIFICATION_MATRIX",
+  "window": "ZYD-HALO-01-QA",
+  "generated_utc": "2026-12-08T13:28:28Z",
+  "candidate_commit": "933497ba0889f18acfa2218e6972ef8284c436fc",
+  "candidate_signoff_blob": "736c9242ff56e65234acb905bd5a36d94fa8a824",
+  "simulator": "ngspice-42 (native WSL2)",
+  "overall_power_verdict": "REJECT_JOINT_ADMISSION_REWORK_REQUIRED",
+  "separate_from_eda_verdict": true,
+  "r1m_gpt_hw_defects": {
+    "R1M-GPT-HW-01": {
+      "severity": "P0_BLOCKING",
+      "verdict": "CONFIRMED_OPEN_REWORK",
+      "summary": "Unjoined model conflict: M01-A2 (100 mW) omits M02-B2/M03 and collapses completely to 0 V (-0.013 V) when M02-B2 quiescent loss (10.2 mW or 2.75 mA) is included under the 38.1 mA I_CL ceiling.",
+      "native_ngspice42_evidence": {
+        "m01_4_integrates_M02_B2": false,
+        "m01_4_integrates_M03_supervisor": false,
+        "standalone_M01_A2_100mW_true_500ms_dwell_vmin_V": 3.140648,
+        "joint_M01_A2_100mW_plus_M02B2_10p2mW_vmin_V": -0.0130553,
+        "joint_M01_A2_100mW_plus_M02B2_10p2mW_vend_V": -0.01283299,
+        "joint_M01_A2_100mW_plus_M02B2_10p2mW_I_RB_A": -0.03810427,
+        "joint_M01_A2_100mW_plus_M02B2_2p75mA_vmin_V": -0.01303387,
+        "standalone_M01_B_80mW_true_500ms_dwell_vmin_V": 3.143224,
+        "joint_M01_B_80mW_plus_M02B2_10p2mW_vmin_V": 3.138438,
+        "joint_M01_B_80mW_plus_M02B2_10p2mW_vend_V": 3.138438
+      },
+      "conclusion": "Unjoined M01-A2 (100 mW) CANNOT pass joint acceptance. Joint M01-A2 + M02-B2 collapses to 0 V at I_CL=38.10 mA; only M01-B (80 mW) + M02-B2 (10.2 mW) survives (3.1384 V) under current 38.1 mA I_CL."
+    },
+    "R1M-GPT-HW-02": {
+      "severity": "P1_MAJOR",
+      "verdict": "CONFIRMED_OPEN_REWORK",
+      "summary": "Window-duration mismatch: m01_4 simulates 500 ms total with disconnect at 30 ms (= 470 ms actual single-cell dwell), and m01_5 (2 us step) simulates 100 ms total (= 70 ms actual single-cell dwell), not full 500 ms dwell.",
+      "native_ngspice42_evidence": {
+        "m01_4_total_window_ms": 500.0,
+        "m01_4_disconnect_time_ms": 30.0,
+        "m01_4_actual_single_cell_dwell_ms": 470.0,
+        "m01_5_2us_step_total_window_ms": 100.0,
+        "m01_5_2us_step_actual_single_cell_dwell_ms": 70.0
+      }
+    },
+    "R1M-GPT-HW-03": {
+      "severity": "P0_BLOCKING",
+      "verdict": "CONFIRMED_OPEN_REWORK",
+      "summary": "M03 supervisor slow VREF droop hazard: 100 us / 1 ms / 5 ms droops at 3.00 V produce dangerous release spikes (2.675 / 2.810 / 2.810 V) that actively drive OPT_EN (2.723 / 2.733 / 2.733 V) and SDMODE_R (1.020 / 1.021 V).",
+      "native_ngspice42_evidence": {
+        "d2_10us_release_max_V": 0.02928817,
+        "d2_10us_OPT_EN_max_V": 0.2259035,
+        "d2_100us_release_max_V": 2.675256,
+        "d2_100us_OPT_EN_max_V": 2.722905,
+        "d2_100us_SDMODE_R_max_V": 0.006443476,
+        "d2_1ms_release_max_V": 2.810354,
+        "d2_1ms_OPT_EN_max_V": 2.732544,
+        "d2_1ms_SDMODE_R_max_V": 1.020346,
+        "d2_5ms_release_max_V": 2.810355,
+        "d2_5ms_OPT_EN_max_V": 2.732527,
+        "d2_5ms_SDMODE_R_max_V": 1.020719,
+        "fast_step_t01_closure_repro": {
+          "t01a_k02b_trel": 0.09188106,
+          "t01a_m03_trel": 0.0711922,
+          "t01a_u40_trel": 0.05964325,
+          "t01b_k02b_min": 0.03241958,
+          "t01b_m03_10m": 3.091879,
+          "t01b_m03_6p5": 3.091879,
+          "t01b_m03_05p": 3.091879,
+          "t01b_m03_ext": 3.091879,
+          "t01c_m03_max": 0.02876677,
+          "t01d_repro_max": 2.866674,
+          "t01d_sync_max": 0.6577809,
+          "t01d_async_max": 0.7168329,
+          "t01d_async_opt": 0.740656,
+          "t01d_async_sdr": 0.3156471,
+          "t01d_async_sdl": 0.6332995,
+          "t01d_async_1m": 0.03241659,
+          "t01e_m03_max": 0.02876677
+        }
+      }
+    },
+    "R1M-GPT-HW-04": {
+      "severity": "P1_MAJOR",
+      "verdict": "CONFIRMED_OPEN_REWORK",
+      "summary": "U40 TPS3897A POR delay (C_CT = 2.2 nF -> 8.84 ms typ) relies on datasheet SLVSB08 typical formula without factory min/max guarantee; worst-case V_POR and t_d bounds remain unclosed.",
+      "native_ngspice42_evidence": {
+        "u40_part": "TPS3897A",
+        "c_ct_nf": 2.2,
+        "nominal_td_ms": 8.84,
+        "factory_min_max_guarantee_present": false,
+        "t01a_u40_trel_s": 0.05964325,
+        "t01a_m03_trel_s": 0.0711922
+      }
+    },
+    "R1M-GPT-HW-05": {
+      "severity": "P1_MAJOR",
+      "verdict": "CONFIRMED_OPEN_REWORK",
+      "summary": "M02-B2 parameter split: 192 kOhm (used in all 15 m02_b_ss/fwd/step netlists & m02_ramp_r50p0) FAILS 50 mV/us reverse current at -11.0321 mA (> 10 mA limit), while 189 kOhm (-5.88 mA) is not consistently validated across 4-branch TB6 / forward / step / temperature corners.",
+      "native_ngspice42_evidence": {
+        "m02_ramp_r50p0_192k_m02b2_pk_A": -0.01103206,
+        "m02_tpd_40ns_pk_A": -0.004365951,
+        "m02_tpd_80ns_pk_A": -0.009785698,
+        "m02_tpd_150ns_pk_A": -0.01844608,
+        "tb6_0C_192k_4branch_pk_A": {
+          "tb6_lb_pk": -0.005051374,
+          "tb6_lr_pk": -0.005051374,
+          "tb6_rb_pk": -0.003179905,
+          "tb6_rr_pk": -0.003484516
+        },
+        "tb6_60C_192k_4branch_pk_A": {
+          "tb6_lb_pk": -0.004693802,
+          "tb6_lr_pk": -0.004693802,
+          "tb6_rb_pk": -0.002917899,
+          "tb6_rr_pk": -0.003220771
+        },
+        "netlists_still_using_192k_count": 15,
+        "netlists_using_189k_count_in_m02_ss_fwd_step": 0
+      }
+    }
+  },
+  "preserved_historical_power_defects_and_redlines": {
+    "120mW_and_180mW_single_cell_survival": "FAIL_PRESERVED (exceeds 38.1 mA I_CL ceiling)",
+    "M09_gate_status": "FAIL (preserved; NOT closed by unjoined R1-M candidate)",
+    "T02_gate_status": "OPEN (preserved)",
+    "D08_B_status": "UNAPPROVED (preserved)",
+    "CMRR_DET_SOA_status": "BLOCKED (preserved)",
+    "DEC_11_status": "UNSELECTED (preserved)",
+    "SNAP_1_status": "BLOCKED (preserved)"
+  }
+}

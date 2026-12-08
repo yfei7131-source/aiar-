@@ -1,0 +1,203 @@
+{
+  "task_id": "IC01-R1-N-01",
+  "deliverable": "A_EDA_REMAINING_STAGE1_ADMISSION_MATRIX",
+  "window": "ZYD-HALO-01-QA",
+  "generated_utc": "2026-12-08T13:28:28Z",
+  "candidate_commit": "374018b7bfbea621a95bfebc5d33f70ca6fcb2b9",
+  "candidate_version": "3.2.7",
+  "overall_eda_verdict": "RECOMMEND_STAGE1_SCOPED_ADMISSION_POSIX_ISOLATED_ONLY",
+  "stage1_self_activated": false,
+  "activation_authority": "PROJECT_LEAD_AND_GPT_CENTRAL_ONLY",
+  "q01_integrity_and_offline_kit": {
+    "governed_runtime_modules_count": 10,
+    "all_10_module_sha256_match": true,
+    "governed_runtime_modules_sha256": {
+      "engineering/eda/EDA-02/scripts/apply_halo_v2_patch.py": "b8f9be061ce558d4485df1399b9b6088cc43a10775a887ce9650abda88fe08e6",
+      "engineering/eda/EDA-02/scripts/halo_v2_hybrid_router.py": "99848f405b82f8eec9ad9396353dfc7c9aa7fc732262e02d541eb051131e7758",
+      "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py": "01741276048cf5101739599a2571cdd939b9896a0575dd9cfb5ae577f778f938",
+      "engineering/eda/EDA-03/tools/halo_trust_core.py": "8d9bdd526171aac96a5de36c935a4fe52d831f15c0b33cdec872d68d170388b8",
+      "engineering/eda/EDA-03/tools/halo_unified_mutations.py": "513ba83d8c35abd2c177b450ae25cb3f354f5157f4c6a043eae061a5a9c695c9",
+      "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py": "b88be80c4691ce062dcc1f3941af31f9e00a33308ba145947d4a7e5b9ff26a47",
+      "engineering/eda/EDA-03/tools/sipi_return_current_audit.py": "787aa2d42334981e363ae47f915bd1add89f65e416beca8a54caf9d1b8c4afd8",
+      "engineering/eda/tools/halo_eda_exec.py": "1292583c51e61707037460f3295d33aedd8a440f94feb5ac21b1d11bdbb61568",
+      "engineering/eda/tools/patch_engine.py": "7e6f75c9835c8c405952398465834790d91dec51bd446f44986cb65cac7fccb9",
+      "engineering/eda/tools/router_6l_hdi.py": "ad4305ba5a6ce38bd20066a0e8cf9353807778d3abf411bf8bcd6388032aca35"
+    },
+    "bundle_sha256_expected": "6cedf862be5d0080077dcbe9c93b5243acf61c0770fbbae302324672bcb4ab2c",
+    "bundle_sha256_verified": true,
+    "wsl2_kicad909_dependency_fingerprint_expected": "d1cd846e55be30615c680f4cb5006852513151176c9b831a7b4679cd0573a586",
+    "wsl2_kicad909_dependency_fingerprint_verified": true,
+    "os_ftruncate_calls": 0,
+    "private_key_primitives_in_runtime_modules": 0,
+    "raw_36_38_vs_qa_38_38_semantic_diff": {
+      "unmodified_06_raw_combined": "36/38 (POSIX 28/30 + Windows NTFS 8/8)",
+      "literal_version_assertion_1": "test_v326_dirfsync_durability_matrix.py:L937 (`and htc.ENGINE_VERSION == \"3.2.6\"`)",
+      "literal_version_assertion_2": "test_v325_checkpoint_continuity_matrix.py:L882-883 (`htc.ENGINE_VERSION == \"3.2.5\" and live_digests[\"engine_version\"] == \"3.2.5\"`)",
+      "qa_isolated_copy_semantic_result": "38/38 security assertions PASS (v326 11/11 rc=0, v325 6/6 rc=0; original 06 tests unmodified)"
+    },
+    "offline_minimal_verification_kit": {
+      "path": "engineering/qa/ic01_r1n/offline_v327_verify_kit/",
+      "nested_zip_present": false,
+      "wsl2_posix_kicad909_run": {
+        "command": "python3 engineering/qa/ic01_r1n/offline_v327_verify_kit/verify_v327_offline.py",
+        "exit_code": 0,
+        "all_checks_passed": true,
+        "all_7_clis_blocked_rc3": true,
+        "zero_byte_target_write": true,
+        "elapsed_s": 16.06
+      },
+      "windows_11_ntfs_run": {
+        "command": "python engineering\\qa\\ic01_r1n\\offline_v327_verify_kit\\verify_v327_offline.py",
+        "exit_code": 0,
+        "all_checks_passed": true,
+        "windows_production_blocked_rc3": true,
+        "elapsed_s": 0.36
+      }
+    }
+  },
+  "q02_edge_audit_and_reevaluation": {
+    "R1M-QA-EDGE-01": {
+      "title": "Pre-v3.2.6 isolated ledger without .durability.json encountering Stage-2 os.replace EIO returns rc=1 with proof_state_uncertain=False while leaving dangling PENDING_REPLACE_AND_DIR_FSYNC proof",
+      "independently_reproduced_posix": true,
+      "independently_reproduced_windows": true,
+      "persisted_state_verified": {
+        "target_ledger_unchanged": false,
+        "dangling_proof_exists": true,
+        "dangling_proof_phase": "PENDING_REPLACE_AND_DIR_FSYNC",
+        "barrier_exists": false
+      },
+      "injected_fault_return": {
+        "err": "REPLAY_LEDGER_PERSISTENCE_FAILED",
+        "rc": 1,
+        "failure_stage": "PRE_REPLACE_REPLACE_FAILED",
+        "proof_state_uncertain": false,
+        "recovery_required": false
+      },
+      "all_7_real_kicad909_clis_blocked_rc3": true,
+      "zero_target_or_output_written_before_recovery": true,
+      "checkpoint_recovery_consumer_blocked": [
+        "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+        3
+      ],
+      "unproven_state_ever_trusted": false,
+      "permanently_blocked": false,
+      "official_recovery_result": {
+        "err": null,
+        "rc": 0,
+        "return": {
+          "status": "RECOVERED",
+          "sync_status": "NO_CHECKPOINT",
+          "resolved": [
+            {
+              "action": "CONFIRMED_PENDING_LEDGER_DIR_FSYNC",
+              "recovered_state_kind": "PRIOR_STATE",
+              "ledger_file_sha256": "a6d158203a934e414bc4801d247dfbbbd7e38ddd55cfe7b30eb5b9acd6ba1b2b"
+            }
+          ],
+          "sequence_number": 1,
+          "checkpoint_ledger_sequence_number": null,
+          "checkpoint_seal_required": false,
+          "checkpoint_durability_recovery_required": false
+        }
+      },
+      "valid_kicad909_cli_apply_after_recovery": {
+        "rc": 0,
+        "output_created": true
+      },
+      "production_mode_reachable": false,
+      "production_missing_proof_precheck": {
+        "is_durable": false,
+        "state": "PROOF_MISSING"
+      },
+      "windows_ntfs_result": {
+        "mode": "WINDOWS_NATIVE_NTFS",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "python": "3.14.6",
+        "err": [
+          "REPLAY_LEDGER_PERSISTENCE_FAILED",
+          1,
+          "PRE_REPLACE_REPLACE_FAILED"
+        ],
+        "reported_recovery_required": false,
+        "target_unchanged": true,
+        "dangling_proof_exists": true,
+        "read_blocked_fail_closed": [
+          "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+          3
+        ],
+        "recover_rc": 0,
+        "read_after_recovery": [
+          null,
+          0
+        ],
+        "elapsed_s": 0.33
+      },
+      "re_evaluated_severity": "P2_LOW",
+      "stage1_blocking": false,
+      "severity_rationale": "Fail-closed invariant holds 100%: target ledger is byte-unchanged, all 7 real KiCad 9.0.9 CLIs and checkpoint recovery reject the dangling proof with rc=3 and 0-byte target write, official recover_replay_ledger_crash_state() cleanly recovers (rc=0, PRIOR_STATE) and unblocks subsequent valid CLI apply (rc=0), and production mode cannot enter this path (PROOF_MISSING precheck). Only the fault-return metadata (rc=1, proof_state_uncertain=False) under-reports that recovery is needed.",
+      "minimal_patch_recommendation_for_v328": "In halo_trust_core.py:_atomic_write_bytes_with_durability_proof(), when Stage-2 os.replace fails and prev_proof_raw is None (legacy/isolated file with no prior proof), unlink the freshly staged proof file or emit rc=3 with proof_state_uncertain=True and recovery_required=True if unlink also fails. Do NOT modify v3.2.7 in QA."
+    },
+    "R1M-QA-EDGE-02": {
+      "title": "recover_replay_ledger_crash_state() return dict schema omits checkpoint_durability_recovery_required key on with_pending branch vs no_pending branch",
+      "independently_reproduced_posix": true,
+      "independently_reproduced_windows": true,
+      "static_runtime_caller_scan": {
+        "runtime_cli_caller_count": 0,
+        "runtime_code_callers": [],
+        "runtime_key_references": [
+          "engineering/eda/EDA-03/tools/halo_trust_core.py:L5757: \"checkpoint_durability_recovery_required\": cp_dur_pending,",
+          "engineering/eda/EDA-03/tools/halo_trust_core.py:L5766: \"checkpoint_durability_recovery_required\": cp_dur_pending,"
+        ],
+        "any_runtime_cli_caller_affected": false
+      },
+      "branch_schema_diff": {
+        "no_pending_branch_keys": [
+          "checkpoint_durability_recovery_required",
+          "checkpoint_ledger_sequence_number",
+          "checkpoint_seal_required",
+          "resolved",
+          "sequence_number",
+          "status",
+          "sync_status"
+        ],
+        "with_pending_branch_keys": [
+          "checkpoint_ledger_sequence_number",
+          "checkpoint_seal_required",
+          "resolved",
+          "sequence_number",
+          "status",
+          "sync_status"
+        ],
+        "missing_keys_in_with_pending_branch": [
+          "checkpoint_durability_recovery_required"
+        ],
+        "consume_after_with_pending_still_blocked": [
+          "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          3
+        ]
+      },
+      "unproven_state_ever_trusted": false,
+      "subsequent_consume_blocked_rc3": true,
+      "re_evaluated_severity": "INFO_LOW",
+      "stage1_blocking": false,
+      "severity_rationale": "Static AST/regex scan across all 10 governed runtime modules and all 7 CLI entrypoints confirms 0 runtime CLI callers invoke recover_replay_ledger_crash_state() or read checkpoint_durability_recovery_required. Both sync_status='SYNC_PENDING' and checkpoint_seal_required=True remain present, and subsequent consume blocks fail-closed with rc=3.",
+      "minimal_patch_recommendation_for_v328": "In halo_trust_core.py:recover_replay_ledger_crash_state(), include 'checkpoint_durability_recovery_required': bool(cp_durability_recovery_required) symmetrically on both with_pending and no_pending return branches. Do NOT modify v3.2.7 in QA."
+    }
+  },
+  "stage1_scoped_admission_recommendation": {
+    "recommendation": "RECOMMEND_STAGE1_SCOPED_ADMISSION_POSIX_ISOLATED_ONLY",
+    "allowed_scope_if_approved_by_lead": "Stage 1 isolated-copy execution ONLY on POSIX/WSL2 + KiCad 9.0.9 with explicit isolated-test/controlled-test boundaries.",
+    "blocked_or_not_run_boundaries": {
+      "real_physical_power_loss_testing": "NOT_RUN",
+      "windows_production_execution": "BLOCKED",
+      "stages_2_to_7": "BLOCKED",
+      "formal_routing_authorized": false,
+      "formal_hardware_mutation": "BLOCKED"
+    },
+    "gpt_central_runnable_commands": [
+      "python3 engineering/qa/ic01_r1n/offline_v327_verify_kit/verify_v327_offline.py",
+      "python3 engineering/qa/ic01_r1n/qa_r1n_edge01_edge02_audit.py",
+      "python3 -m unittest engineering/qa/ic01_r1n/test_ic01_r1n_deliverables.py"
+    ]
+  }
+}

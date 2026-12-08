@@ -1,0 +1,39 @@
+{
+  "task_id": "IC01-R1-N-01",
+  "deliverable": "C_R1N_POWER_FOLLOWUP_ACCEPTANCE_CHECKLIST",
+  "window": "ZYD-HALO-01-QA",
+  "generated_utc": "2026-12-08T13:28:28Z",
+  "preemptive_acceptance_of_r1n_candidates": false,
+  "mandatory_entry_criteria_for_next_power_candidate": [
+    {
+      "check_id": "CHK-HW-01",
+      "defect_ref": "R1M-GPT-HW-01",
+      "requirement": "Single unified joint SPICE netlist integrating M01 (1V8 buck + 3V3 buck + 264 uF + 38.1 mA I_CL) + M02-B2 (full quiescent & active branch circuit, NOT old HALO_BRANCH_NTS4101) + M03 supervisor (NOT old HALO_HW_FAST_SHED_K02B).",
+      "pass_criterion": "V3V3 >= 3.00 V throughout full 500 ms single-cell dwell with zero collapse; explicit itemized power ledger reconciling P_batt_in = P_3v3 + P_1v8 + P_m02_iq + P_m03_iq + P_losses."
+    },
+    {
+      "check_id": "CHK-HW-02",
+      "defect_ref": "R1M-GPT-HW-02",
+      "requirement": "True >= 500 ms single-cell dwell window (e.g., disconnect at 30 ms, simulate to >= 530 ms) across both 20 us sweep AND 2 us step-convergence verification.",
+      "pass_criterion": "Full 500 ms post-disconnect dwell verified in native ngspice-42 with rc=0 and converged steady/droop metrics."
+    },
+    {
+      "check_id": "CHK-HW-03",
+      "defect_ref": "R1M-GPT-HW-03",
+      "requirement": "M03 supervisor slow VREF droop closure across 10 us, 100 us, 1 ms, 5 ms, and 20 ms ramp rates at 3.00 V (and corner voltages 2.8–4.2 V).",
+      "pass_criterion": "Zero dangerous release spikes; OPT_EN < 0.40 V, SDMODE_R < 0.40 V, SDMODE_L < 0.40 V across all slow-droop rates and asynchronous dual-reference loss."
+    },
+    {
+      "check_id": "CHK-HW-04",
+      "defect_ref": "R1M-GPT-HW-04",
+      "requirement": "Factory-guaranteed min/max POR timing & V_POR bounds (replace unguaranteed C_CT formula dependency or supply vendor min/max guaranteed supervisor/timer and corner simulation).",
+      "pass_criterion": "Worst-case min/max t_d and V_POR explicitly simulated and passed with documented vendor datasheet min/max limits."
+    },
+    {
+      "check_id": "CHK-HW-05",
+      "defect_ref": "R1M-GPT-HW-05",
+      "requirement": "Single frozen BOM resistor value (e.g., unified 189 kOhm or justified single value) across ALL M02 netlists: 50 mV/us ramp, low-OD t_PD worst-case corner, 4-branch TB6 (0/27/60 C), forward droop, and step response.",
+      "pass_criterion": "Zero parameter split across netlists; |I_rev_peak| < 10 mA on all 4 branches at 50 mV/us and worst-case low-OD t_PD across 0..60 C."
+    }
+  ]
+}
