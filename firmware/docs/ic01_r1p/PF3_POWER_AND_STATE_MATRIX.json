@@ -1,0 +1,68 @@
+{
+  "schema": "zyd_halo_ic01_r1p_pf3_power_and_state_matrix_v1",
+  "task_id": "IC01-R1-P-02",
+  "window": "02_FW",
+  "governance_status": "RESEARCH_STUDY_ONLY / NOT_FROZEN / NOT_IMPLEMENTED_IN_PRODUCTION",
+  "d08_b_frozen": false,
+  "por_35ms_unmask_frozen": false,
+  "dec54_alignment": "Single-cell operation is strictly limited to emergency sleep or controlled safe shutdown; normal AI/RF/audio/camera/optical/Flash MUST run only on healthy multi-cell or qualified stable external power.",
+  "two_plane_ledger_comparison_r1n_vs_r1o": {
+    "accounting_rule": "Plane A (Effective Load) + Plane B (Power-Stage & Static Tree Losses) == Plane C (Battery Input). NEVER mix load power with battery input power and NEVER equate 3 mW muted-peripheral idle with total power-tree quiescent loss.",
+    "historical_r1n_route_b_80mw_model": {
+      "source": "4fae4ff9 N01 + dbb936f9 OF1/OF2 (SPICE MODEL, NOT EVT)",
+      "plane_a_load_mW": { "rail_3v3": 57.0, "rail_1v8": 20.0, "vsys_muted_idle": 3.0, "total": 80.0 },
+      "plane_b_power_tree_loss_mW": { "lp5907_1v8_ldo": 14.647, "n03_sup_bleed": 5.103, "n02c1_4branch_esr": 4.651, "tps62a01_3v3_pass": 0.35, "total": 24.751 },
+      "plane_c_battery_input": { "p_in_mW": 104.751, "i_rb_mA": 32.734, "i_cl_hard_limit_mA": 38.1, "remaining_i_headroom_mA": 5.366, "remaining_p_headroom_mW": 17.171 }
+    },
+    "fixed_r1o_route_b_80mw_model": {
+      "source": "de4ac840 O03/O04 route_b_80mw_5us_520ms late steady 530..550 ms (SPICE MODEL, NOT EVT)",
+      "plane_a_load_mW": { "rail_3v3": 57.0, "rail_1v8": 20.0, "vsys_muted_idle": 3.0, "total": 80.0 },
+      "plane_b_power_tree_loss_mW": { "converters_lp5907_tps62a01": 14.874, "o01_4branch_ideal_diode": 5.309, "o02_supervisor_bleed": 5.129, "passives_esr_dcr": 1.185, "total": 26.497 },
+      "plane_c_battery_input": { "p_in_mW": 106.497, "i_rb_mA": 33.222, "i_cl_hard_limit_mA": 38.1, "remaining_i_headroom_mA": 4.878, "remaining_p_headroom_mW": 15.61, "v3v3_min_5us_V": 3.110331 },
+      "delta_vs_r1n_note": "R1-O O01 static power increase (3.169 -> 7.2136 mW @ 3.8V) adds +1.746 mW input overhead and tightens single-cell RB current headroom from 5.366 mA to 4.878 mA!"
+    },
+    "fixed_r1o_route_a_100mw_model": {
+      "source": "de4ac840 O03/O04 route_a_100mw_5us_520ms late steady 530..550 ms (SPICE MODEL, NOT EVT; 2us residual R1N-GPT-HW-01 OPEN)",
+      "plane_a_load_mW": { "rail_3v3": 77.0, "rail_1v8": 20.0, "vsys_muted_idle": 3.0, "total": 100.0 },
+      "plane_b_power_tree_loss_mW": { "converters_dual_tps62a01": 3.754, "o01_4branch_ideal_diode": 5.503, "o02_supervisor_bleed": 5.12, "passives_esr_dcr": 1.343, "total": 15.721 },
+      "plane_c_battery_input": { "p_in_mW": 115.721, "i_rb_mA": 36.105, "i_cl_hard_limit_mA": 38.1, "remaining_i_headroom_mA": 1.995, "remaining_p_headroom_mW": 6.384, "v3v3_min_5us_V": 3.107833, "v3v3_min_2us_V": 3.107442 }
+    }
+  },
+  "instantaneous_peak_and_duty_cycle_budget": {
+    "anti_averaging_rule": "Average power MUST NEVER mask instantaneous current surges against RB I_CL=38.1 mA & C_bus=264 uF. A 1% duty-cycle BLE/Flash burst has tiny average power yet collapses the 264 uF bus in milliseconds.",
+    "single_cell_peak_scenarios": [
+      { "workload": "Wi-Fi TX (802.11b/g/n)", "evidence_tier": "VENDOR_DATASHEET_TYP + MODEL", "peak_current_mA": "280..350", "burst_ms": "1.0..10.0", "duty_cycle": "Any >0%", "model_264uF_droop_mV": ">2400", "single_cell_status": "FORBIDDEN_BUS_COLLAPSE" },
+      { "workload": "BLE TX (0 dBm) / BLE RX", "evidence_tier": "VENDOR_DATASHEET_TYP + MODEL", "peak_current_mA": "187..202 TX / 93 RX", "burst_ms": "1.0..2.0", "duty_cycle": "Any >0%", "model_264uF_droop_mV": "394..928", "single_cell_status": "FORBIDDEN_BUS_COLLAPSE" },
+      { "workload": "Internal Quad Flash / NVS Erase-Write", "evidence_tier": "VENDOR_DATASHEET_TYP + MODEL", "peak_current_mA": "45..65", "burst_ms": "5.0..50.0", "duty_cycle": "Any >0%", "model_264uF_droop_mV": ">800", "single_cell_status": "FORBIDDEN_DEFER_BY_PF1" },
+      { "workload": "CPU 240/160/80 MHz Active (fixed 0ca5e6a9)", "evidence_tier": "VENDOR_DATASHEET_TYP + MODEL", "peak_current_mA": "30..97", "burst_ms": "Continuous", "duty_cycle": "100%", "model_264uF_droop_mV": "Exceeds 57 mW 3V3 / 38.1 mA I_CL", "single_cell_status": "FORBIDDEN_EXCEEDS_BUDGET" },
+      { "workload": "Audio Class-D (MAX98357A) + Mics + Camera/Optical", "evidence_tier": "VENDOR_DATASHEET_TYP + MODEL", "peak_current_mA": "50..400+", "burst_ms": "Continuous", "duty_cycle": "Any >0%", "model_264uF_droop_mV": "Collapse", "single_cell_status": "FORBIDDEN_HW_AND_FW_CLAMPED" },
+      { "workload": "Option S1: Emergency Deep-Sleep Hold (RTC + EXT1 GPIO wake + RTC WDT)", "evidence_tier": "VENDOR_DATASHEET_TYP_ONLY (EVT_NOT_RUN)", "peak_current_mA": "0.008..0.020 sleep; wake burst UNKNOWN_FH4R2_PSRAM", "burst_ms": "Wake only on VBUS / DET_L_R / BTN", "duty_cycle": "<0.1%", "model_3v3_avg_mW": "<0.1 (excl. 1V8 PWDN leakage UNKNOWN)", "single_cell_status": "RECOMMENDED_PRIMARY_CANDIDATE_EVT_REQUIRED" },
+      { "workload": "Option S2: Duty-Cycled Light-Sleep + Short 40 MHz XTAL Safety Poll + TWDT", "evidence_tier": "VENDOR_DATASHEET_TYP_ONLY (EVT_NOT_RUN)", "peak_current_mA": "0.24..0.50 sleep; 18..25 mA typ burst (FH4R2 PSRAM wake peak UNKNOWN!)", "burst_ms": "<=2.0 ms per 1000 ms", "duty_cycle": "0.2%", "model_3v3_avg_mW": "1.0..2.0 avg (instantaneous burst near 18.3 mA 3V3 cap if 1V8=20 mW!)", "single_cell_status": "CONDITIONAL_HIGHER_RISK_EVT_PEAK_REQUIRED" },
+      { "workload": "Option S3: Controlled Safe Shutdown (RTC latch -> Power-Off/Deep-Sleep w/o timer)", "evidence_tier": "MODEL_ONLY (EVT_NOT_RUN)", "peak_current_mA": "0.007..0.015 (MCU off; HW tree still draws ~10..26 mW while RB connected)", "burst_ms": "0 ms (zero periodic wake)", "duty_cycle": "0%", "model_3v3_avg_mW": "<0.05", "single_cell_status": "SAFEST_FALLBACK_IF_EVT_WAKE_PEAK_FAILS" }
+    ]
+  },
+  "state_and_function_matrix": [
+    { "function": "Autonomous HW fast-shed & ideal diodes & wet/BQ2970x protection", "one_cell_emerg_sleep": "ON (HW primary)", "one_cell_safe_shutdown": "ON (HW primary)", "recovery_hold_500ms": "ON (HW primary)", "multi_cell_or_qual_usb_normal": "ON (HW primary)" },
+    { "function": "ISR emergency RTC_NOINIT SRAM latch (<1 us, zero Flash)", "one_cell_emerg_sleep": "ON (honestly lost on VDD=0V)", "one_cell_safe_shutdown": "LATCHED_BEFORE_HALT (lost on VDD=0V)", "recovery_hold_500ms": "ON", "multi_cell_or_qual_usb_normal": "ON" },
+    { "function": "Dual-slot A/B NVS Flash write (emergency & clear)", "one_cell_emerg_sleep": "FORBIDDEN (0 calls, PF1 deferred)", "one_cell_safe_shutdown": "FORBIDDEN (0 calls)", "recovery_hold_500ms": "ONLY_IF_PF1_UNIFIED_GATE_PASS", "multi_cell_or_qual_usb_normal": "ALLOWED_BY_PF1_UNIFIED_GATE" },
+    { "function": "GPIO/EXT1 recovery wake (VBUS/U2_INT_N, DET_L/R, HW_SHED_N, WET_INT, BTN)", "one_cell_emerg_sleep": "ON (armed wake)", "one_cell_safe_shutdown": "ON (VBUS/DET/BTN wake only)", "recovery_hold_500ms": "ON", "multi_cell_or_qual_usb_normal": "ON" },
+    { "function": "Safety poll (ADC1 4-cell + 2x NTC + U2) & Watchdog", "one_cell_emerg_sleep": "S1: RTC WDT + wake-on-event / S2: <=2ms@40MHz per 1s (EVT peak check)", "one_cell_safe_shutdown": "OFF (halted; pre-Wi-Fi cold-boot probe on next boot)", "recovery_hold_500ms": "ON (100 ms poll)", "multi_cell_or_qual_usb_normal": "ON (100 ms poll)" },
+    { "function": "Normal AI / Wi-Fi / BLE / Audio / Mics / Camera / Optical / OTA", "one_cell_emerg_sleep": "FORBIDDEN (OFF/CLAMPED)", "one_cell_safe_shutdown": "FORBIDDEN (OFF/CLAMPED)", "recovery_hold_500ms": "FORBIDDEN (Wi-Fi/audio/opt locked OFF)", "multi_cell_or_qual_usb_normal": "ALLOWED_PER_TIER_AND_SAFETY_GATES" },
+    { "function": "BQ27427 async post-charge OCV re-sync", "one_cell_emerg_sleep": "DEFERRED (keep STALE/ADC1 provenance)", "one_cell_safe_shutdown": "DEFERRED", "recovery_hold_500ms": "DEFERRED_UNTIL_NORMAL", "multi_cell_or_qual_usb_normal": "ON (non-blocking bounded async)" }
+  ],
+  "safe_power_recovery_sequence": [
+    "1. Hardware release: HW_SHED_N returns HIGH, wet cutoff clear (left & right), BQ2970x HW protection clear, thermal < shutdown.",
+    "2. Telemetry validity: Fresh ADC1 + U2 + USB-C poll with zero unknown channels, zero I2C 0x55 conflict, zero abnormal cell voltage.",
+    "3. Qualified supply: (>=3 healthy cells && VSYS >= 3450 mV && !low_battery_latched) OR (qualified USB >= 500 mA && attached && pd_5v && >=1 healthy cell && VSYS >= 3450 mV).",
+    "4. Continuous dwell: >= 500 ms continuous stability (any voltage dip, USB bounce, or fault resets dwell timer to 0).",
+    "5. PF1 unified NV clear gate: Confirm halo_fw_app_eval_nv_write_safety() == true (incl. >= 200 ms continuous stability & >= 215 mW Flash surge margin) and commit REC_CLEARED to NV Flash BEFORE writing RTC clear and releasing safety lockout.",
+    "6. Staged restore: Only AFTER step 5 succeeds -> release EMERGENCY_SHUTDOWN, restore CPU clock / BMI270 / BLE, and permit normal AI modes per active cell tier."
+  ],
+  "unfrozen_boundaries": {
+    "d08_b": "UNFROZEN / UNAPPROVED — single-cell 80 mW vs 100 mW ceiling remains Owner decision",
+    "historical_35ms_por_unmask": "UNFROZEN / BLOCKED — R1-O O02 proposed TPS3808G12 (12..28 ms) replacing TPS3897A, pending 01_QA independent verification & Owner freeze; NEVER weakens runtime <6 us HW_SHED_N or 500 ms recovery dwell",
+    "nosebridge_1v8_pwdn_leakage": "UNKNOWN / EVT_BLOCKED — U5 LP5907 EN hardwired to 3V3; real J_FPC_R1.10 draw under CAM_PWDN=1 unmeasured",
+    "esp32s3fh4r2_psram_wake_peak": "UNKNOWN / EVT_BLOCKED — internal Quad PSRAM wake inrush on 264 uF bus unmeasured on physical silicon",
+    "full_sleep_architecture_implementation": "NOT_IMPLEMENTED_IN_R1P — per IC01-R1-P-02 scope, PF3 is study-only; zero production sleep code added"
+  }
+}

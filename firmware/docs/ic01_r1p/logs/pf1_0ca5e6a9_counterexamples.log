@@ -1,0 +1,17 @@
+=== PF1 COUNTEREXAMPLE REPRODUCTION ON UNMODIFIED 0ca5e6a9 ===
+Compiler: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Command: gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude <CORE_SRCS> test_pf1_0ca5e6a9_counterexamples.c -o pf1_ce_bin
+=== IC01-R1-P PF1 Counterexample Suite on UNMODIFIED 0ca5e6a9 ===
+    0ca5e6a9 observed: healthy_cells=1 vsys=3120mV usbc=0 nv_writes=1
+[REPRODUCED] ce_r1p_01_single_cell_3120mv_writes_nv
+    0ca5e6a9 observed: healthy_cells=0 vsys=0mV usbc=0 nv_writes_delta=1
+[REPRODUCED] ce_r1p_02_clear_path_writes_nv_with_zero_power
+    0ca5e6a9 observed: wet=1 usbc_ma=0 cells=0 shed_state=NORMAL restored=0 nv_delta=2
+[REPRODUCED] ce_r1p_03_unsafe_usb_wet_bypass_and_false_clear
+    0ca5e6a9 observed: cells=2 vsys=3120mV hw_shed=1 unk_mask=0x04 nv_delta=1
+[REPRODUCED] ce_r1p_04_two_cell_uv_hwshed_unknown_writes_nv
+    0ca5e6a9 Part A: after failed flush, persist_nv_flush_pending=0 write_errs=1
+    0ca5e6a9 Part B: U2_INT_N IRQ nv_writes_delta=1
+[REPRODUCED] ce_r1p_05_premature_pending_clear_and_u2_irq_nv_write
+=== SUMMARY: 5/5 real 0ca5e6a9 counterexamples reproduced, 0 unexpected ===
+PF1_CE_EXIT_CODE=0
