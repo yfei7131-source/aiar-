@@ -1,0 +1,136 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-P-00-P03-U40-POR-VPOR-SAFETY",
+  "por_vpor_det_slow_verification": {
+    "rc": 0,
+    "elapsed_s": 10.49,
+    "por_timing_separation_ms": {
+      "t_sense_cross_min_ms": 0.8848,
+      "t_sense_cross_typ_ms": 0.896,
+      "t_sense_cross_max_ms": 0.9072,
+      "model_total_from_t0_min_ms": 13.3197,
+      "model_total_from_t0_typ_ms": 21.6231,
+      "model_total_from_t0_max_ms": 29.9259,
+      "dual_max_from_t0_ms": 30.0832,
+      "datasheet_td_after_sense_cross_min_ms": 12.4349,
+      "datasheet_td_after_sense_cross_typ_ms": 20.7271,
+      "datasheet_td_after_sense_cross_max_ms": 29.0187,
+      "explanation": "Separates cold-boot ramp (0.885..0.907ms for VREF1V25 to reach VIT=1.106..1.134V) from SUPERVISOR_REAL_VPOR_R1M post-threshold delay (12.43/20.73/29.02ms = 1.036x SBVS050 12.0/20.0/28.0ms because open-drain RON=40 ohm vs R_shed_pu=10k requires tanh gate n_st=0.514 instead of 0.500 to release HW_SHED_N past 1.65V -> -ln(1-0.514)/ln(2)=1.04x!)."
+    },
+    "healthy_3v80_extreme_tol_min_V": 2.9233,
+    "async_vpor_bat54ct_or": {
+      "peak_V": 0.715,
+      "post_0p5ms_max_V": 0.014
+    },
+    "sub_vpor_below_0p80V_probe": {
+      "vdd_sup_V": 0.681,
+      "hw_shed_n_V": 0.1945,
+      "ruling": "NON_GUARANTEED_BY_SBVS050_BELOW_0P80V (explicitly retained; below 0.80V V_DD, TPS3808 open-drain RESET_N is undefined per datasheet and rail stays <0.70V below digital/audio logic VIH)"
+    },
+    "slow_droop_max_V": {
+      "10us": 0.02955,
+      "100us": 0.01463,
+      "1ms": 0.01463,
+      "5ms": 0.01463,
+      "50ms": 0.01463,
+      "DC_2p438V": 0.01463
+    },
+    "det_fast_shed_regression": {
+      "det_l_pre_V": 2.9233,
+      "det_l_shed_latency_us": 0.3,
+      "det_l_post_max_V": 0.05043,
+      "det_r_pre_V": 2.9233,
+      "det_r_shed_latency_us": 0.3,
+      "det_r_post_max_V": 0.05043,
+      "pass_lt_6us": true
+    }
+  },
+  "affected_regressions": {
+    "p03_2_d1_d7_regression.cir": {
+      "rc": 0,
+      "elapsed_s": 8.58,
+      "meas": {
+        "h00b_d1_max": 2.763482,
+        "k02b_d1_max": 0.02876677,
+        "h00b_d2_max": 3.091307,
+        "k02b_d2_max": 0.03241677,
+        "h00b_d3_max": 2.763482,
+        "k02b_d3_max": 0.02876677,
+        "h00b_d4_max": 2.763489,
+        "k02b_d4_max": 0.02876678,
+        "h00b_d5_pre": 3.091912,
+        "k02b_d5_pre": 3.091895,
+        "h00b_d5_brn_max": 2.763921,
+        "k02b_d5_t_fall": 0.05000062,
+        "k02b_d5_brn_max": 0.01536001,
+        "h00b_d6_min": 0.0359151,
+        "k02b_d6_min": 3.091879,
+        "h00b_d7_max": 2.715942,
+        "k02b_d7_max": 0.01323065
+      }
+    },
+    "p03_3_df1_df9_regression.cir": {
+      "rc": 0,
+      "elapsed_s": 10.42,
+      "meas": {
+        "df1_max": 0.02876677,
+        "df2_max": 0.03244286,
+        "df3_max": 0.02876677,
+        "df4_max": 0.02876677,
+        "df5_max": 0.02876677,
+        "df6_max": 0.02876677,
+        "df7_max": 0.02876677,
+        "df8_pre": 3.091895,
+        "df8_during_min": 0.008529777,
+        "df8_t_release": 0.07129453,
+        "df8_post_avg": 3.091895,
+        "df9_cold_max": 0.7365108
+      }
+    },
+    "p03_4_cmrr_regression.cir": {
+      "rc": 0,
+      "elapsed_s": 4.23,
+      "meas": {
+        "nom_v_fall": 3.075627,
+        "nom_v_rise": 3.079011,
+        "nom_hws_3v12": 3.091379,
+        "c60_lo_v_fall": 3.064143,
+        "c60_lo_v_rise": 3.067598,
+        "c60_lo_hws_3v12": 3.091381,
+        "c60_hi_v_fall": 3.08711,
+        "c60_hi_v_rise": 3.09041,
+        "c60_hi_hws_3v12": 3.091377,
+        "c54_lo_v_fall": 3.06301,
+        "c54_lo_v_rise": 3.066424,
+        "c54_lo_hws_3v12": 3.091381,
+        "c54_hi_v_fall": 3.088244,
+        "c54_hi_v_rise": 3.091584,
+        "c54_hi_hws_3v12": 3.091377,
+        "c50_lo_v_fall": 3.061651,
+        "c50_lo_v_rise": 3.065045,
+        "c50_lo_hws_3v12": 3.091381,
+        "c50_hi_v_fall": 3.089602,
+        "c50_hi_v_rise": 3.092912,
+        "c50_hi_hws_3v12": 3.091377
+      }
+    }
+  },
+  "manufacturer_applicability_binding": {
+    "U39_TI_TPS3808G25DRVR": {
+      "datasheet": "TI SBVS050 Rev. N, pp.7-9",
+      "fixed_V_IT_V": "2.33 V (+/-1.25% max over -40..+125C)",
+      "CT_open_t_d_ms": "12.0 min / 20.0 typ / 28.0 max (guaranteed over -40..+125C, V_DD >= 1.80V)",
+      "V_POR_max_V": "0.80 V (requires t_rise(VDD) >= 15 us/V; undefined below 0.80V)",
+      "sense_to_reset_t_pd": "20 us TYP ONLY (NOT max-guaranteed -> mitigated by 100ns U19 Ch2 + 4.7ms C_H12 + U41 zero-drift clamp)"
+    },
+    "U40_TI_TPS3808G12DRVR": {
+      "datasheet": "TI SBVS050 Rev. N, pp.7-9",
+      "fixed_V_IT_V": "1.12 V (+/-1.25% max -> 1.106..1.134V over -40..+125C; direct on VREF_1V25, eliminates R_u40_1/R_u40_2/C_CT = -3 FPs!)",
+      "CT_open_t_d_ms": "12.0 min / 20.0 typ / 28.0 max (guaranteed over -40..+125C, V_DD >= 1.80V)",
+      "V_POR_max_V": "0.80 V (requires t_rise(VDD) >= 15 us/V; undefined below 0.80V)",
+      "package_and_supply": "6-WSON 2.0x2.0x0.80mm MAX (fits PCB1 F.Cu front <=0.86mm!); DigiKey ~174 in stock @ $2.03/1+ ($1.49/10+) — 05_SCM live stock check required",
+      "por_safety_boundary": "Guaranteed CT=Open 12..28ms closes U40 POR min/max bound, but does NOT constitute full physical POR/VPOR validation (sub-0.80V undefined, SENSE->RESET t_pd typ-only, physical EVT cold-boot & back-power still NOT_RUN)."
+    },
+    "fw_35ms_unmask_status": "UNFROZEN_PROPOSAL_ONLY (NOT frozen; 02_FW untouched; >=35ms proposal sits +25% above SBVS050 28.0ms max)"
+  },
+  "r1m_gpt_hw_04_and_p03_ruling": "MODEL_AND_DATASHEET_APPLICABILITY_RECONCILED / PHYSICAL_POR_DET_CMRR_REMAIN_EVT_BLOCKED"
+}

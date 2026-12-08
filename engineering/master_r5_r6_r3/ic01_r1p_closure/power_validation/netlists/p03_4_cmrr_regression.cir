@@ -1,0 +1,50 @@
+* K01-4: K02-B Normal-Operation Ch1 Thresholds & Release (60 / 54 / 50 dB CMRR Stress Bands)
+.include ../lib/halo_ic01_r1p_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_v3v3 v3v3 0 DC 3.30
+V_r125 r125 0 DC 1.250
+V_detl detl 0 DC 3.3
+V_detr detr 0 DC 3.3
+* Hold 3.40V for 30ms (U39 20ms & U40 12ms POR settled + C_H12 99.8% charged), ramp 3.40->2.95->3.40V
+V_vsys vsys 0 PWL(0 3.40 30m 3.40 40m 2.95 50m 3.40)
+V_vref_nom vref_nom 0 DC 2.500000
+X_nom vsys v3v3 vref_nom r125 detl detr hws_nom hwsl_nom sdr_nom sdl_nom opt_nom dl_nom dr_nom 0 HALO_HW_FAST_SHED_O02 PARAMS: R1_VAL=11500.0000 R2_VAL=49900.0000 VOS_CMP=0.000000
+V_vref_c60_lo vref_c60_lo 0 DC 2.495915
+X_c60_lo vsys v3v3 vref_c60_lo r125 detl detr hws_c60_lo hwsl_c60_lo sdr_c60_lo sdl_c60_lo opt_c60_lo dl_c60_lo dr_c60_lo 0 HALO_HW_FAST_SHED_O02 PARAMS: R1_VAL=11472.6875 R2_VAL=50018.5125 VOS_CMP=0.002960
+V_vref_c60_hi vref_c60_hi 0 DC 2.504085
+X_c60_hi vsys v3v3 vref_c60_hi r125 detl detr hws_c60_hi hwsl_c60_hi sdr_c60_hi sdl_c60_hi opt_c60_hi dl_c60_hi dr_c60_hi 0 HALO_HW_FAST_SHED_O02 PARAMS: R1_VAL=11527.3125 R2_VAL=49781.4875 VOS_CMP=-0.002960
+V_vref_c54_lo vref_c54_lo 0 DC 2.495915
+X_c54_lo vsys v3v3 vref_c54_lo r125 detl detr hws_c54_lo hwsl_c54_lo sdr_c54_lo sdl_c54_lo opt_c54_lo dl_c54_lo dr_c54_lo 0 HALO_HW_FAST_SHED_O02 PARAMS: R1_VAL=11472.6875 R2_VAL=50018.5125 VOS_CMP=0.003915
+V_vref_c54_hi vref_c54_hi 0 DC 2.504085
+X_c54_hi vsys v3v3 vref_c54_hi r125 detl detr hws_c54_hi hwsl_c54_hi sdr_c54_hi sdl_c54_hi opt_c54_hi dl_c54_hi dr_c54_hi 0 HALO_HW_FAST_SHED_O02 PARAMS: R1_VAL=11527.3125 R2_VAL=49781.4875 VOS_CMP=-0.003915
+V_vref_c50_lo vref_c50_lo 0 DC 2.495915
+X_c50_lo vsys v3v3 vref_c50_lo r125 detl detr hws_c50_lo hwsl_c50_lo sdr_c50_lo sdl_c50_lo opt_c50_lo dl_c50_lo dr_c50_lo 0 HALO_HW_FAST_SHED_O02 PARAMS: R1_VAL=11472.6875 R2_VAL=50018.5125 VOS_CMP=0.005036
+V_vref_c50_hi vref_c50_hi 0 DC 2.504085
+X_c50_hi vsys v3v3 vref_c50_hi r125 detl detr hws_c50_hi hwsl_c50_hi sdr_c50_hi sdl_c50_hi opt_c50_hi dl_c50_hi dr_c50_hi 0 HALO_HW_FAST_SHED_O02 PARAMS: R1_VAL=11527.3125 R2_VAL=49781.4875 VOS_CMP=-0.005036
+.tran 5u 50m 29.5m 5u
+.control
+run
+meas tran nom_v_fall FIND v(vsys) WHEN v(hws_nom)=1.65 FALL=1 TD=30m
+meas tran nom_v_rise FIND v(vsys) WHEN v(hws_nom)=1.65 RISE=1 TD=40m
+meas tran nom_hws_3v12 FIND v(hws_nom) WHEN v(vsys)=3.12 RISE=1 TD=40m
+meas tran c60_lo_v_fall FIND v(vsys) WHEN v(hws_c60_lo)=1.65 FALL=1 TD=30m
+meas tran c60_lo_v_rise FIND v(vsys) WHEN v(hws_c60_lo)=1.65 RISE=1 TD=40m
+meas tran c60_lo_hws_3v12 FIND v(hws_c60_lo) WHEN v(vsys)=3.12 RISE=1 TD=40m
+meas tran c60_hi_v_fall FIND v(vsys) WHEN v(hws_c60_hi)=1.65 FALL=1 TD=30m
+meas tran c60_hi_v_rise FIND v(vsys) WHEN v(hws_c60_hi)=1.65 RISE=1 TD=40m
+meas tran c60_hi_hws_3v12 FIND v(hws_c60_hi) WHEN v(vsys)=3.12 RISE=1 TD=40m
+meas tran c54_lo_v_fall FIND v(vsys) WHEN v(hws_c54_lo)=1.65 FALL=1 TD=30m
+meas tran c54_lo_v_rise FIND v(vsys) WHEN v(hws_c54_lo)=1.65 RISE=1 TD=40m
+meas tran c54_lo_hws_3v12 FIND v(hws_c54_lo) WHEN v(vsys)=3.12 RISE=1 TD=40m
+meas tran c54_hi_v_fall FIND v(vsys) WHEN v(hws_c54_hi)=1.65 FALL=1 TD=30m
+meas tran c54_hi_v_rise FIND v(vsys) WHEN v(hws_c54_hi)=1.65 RISE=1 TD=40m
+meas tran c54_hi_hws_3v12 FIND v(hws_c54_hi) WHEN v(vsys)=3.12 RISE=1 TD=40m
+meas tran c50_lo_v_fall FIND v(vsys) WHEN v(hws_c50_lo)=1.65 FALL=1 TD=30m
+meas tran c50_lo_v_rise FIND v(vsys) WHEN v(hws_c50_lo)=1.65 RISE=1 TD=40m
+meas tran c50_lo_hws_3v12 FIND v(hws_c50_lo) WHEN v(vsys)=3.12 RISE=1 TD=40m
+meas tran c50_hi_v_fall FIND v(vsys) WHEN v(hws_c50_hi)=1.65 FALL=1 TD=30m
+meas tran c50_hi_v_rise FIND v(vsys) WHEN v(hws_c50_hi)=1.65 RISE=1 TD=40m
+meas tran c50_hi_hws_3v12 FIND v(hws_c50_hi) WHEN v(vsys)=3.12 RISE=1 TD=40m
+quit
+.endc
+.end

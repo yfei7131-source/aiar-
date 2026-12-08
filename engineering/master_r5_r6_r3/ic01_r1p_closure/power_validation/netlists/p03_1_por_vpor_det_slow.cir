@@ -1,0 +1,92 @@
+* P03-1: U40 TPS3808G12DRVR (SBVS050) POR Separation + Sub-VPOR + Async OR + Slow Droop + DET_L/R Fast Shed
+.include ../lib/halo_ic01_r1p_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+
+* Common cold-boot power-up ramp: 0->3.80V in 1.0ms (t_rise=263us/V >= 15us/V SBVS050 requirement!)
+* V_DD crosses 1.80V at t=0.474ms; VREF1V25 crosses V_IT=1.12V at t=0.896ms (ramp 0->1.25V in 1.0ms).
+V_dl dl 0 DC 5
+V_dr dr 0 DC 5
+V_vs_p  vs_p  0 PWL(0 0 1.0m 3.80 60m 3.80)
+V_3v_p  v3_p  0 PWL(0 0 1.0m 3.12 60m 3.12)
+V_r2_p  r2_p  0 PWL(0 0 1.0m 2.50 60m 2.50)
+V_r1_p  r1_p  0 PWL(0 0 1.0m 1.25 60m 1.25)
+
+* 1. U40 min (12.0ms), typ (20.0ms), max (28.0ms) & Dual max (U39=28ms, U40=28ms)
+X_p_min vs_p v3_p r2_p r1_p dl dr h_min h1 s1 s2 o1 d1 d2 0 HALO_HW_FAST_SHED_O02 PARAMS: TD_U39=1.0 TD_U40=12.0 VIT_U40=1.106
+X_p_typ vs_p v3_p r2_p r1_p dl dr h_typ h2 s3 s4 o2 d3 d4 0 HALO_HW_FAST_SHED_O02 PARAMS: TD_U39=1.0 TD_U40=20.0 VIT_U40=1.120
+X_p_max vs_p v3_p r2_p r1_p dl dr h_max h3 s5 s6 o3 d5 d6 0 HALO_HW_FAST_SHED_O02 PARAMS: TD_U39=1.0 TD_U40=28.0 VIT_U40=1.134
+X_p_du  vs_p v3_p r2_p r1_p dl dr h_du  h4 s7 s8 o4 d7 d8 0 HALO_HW_FAST_SHED_O02 PARAMS: TD_U39=28.0 TD_U40=28.0 VIT_U40=1.134
+
+* 2. Healthy 3.80V extreme full tolerance (VIT_U40=1.134V max vs U12=1.24375V min, U38=2.4959V min)
+V_vs_h vs_h 0 DC 3.80
+V_3v_h v3_h 0 DC 3.12
+V_r2_h r2_h 0 DC 2.4959
+V_r1_h r1_h 0 DC 1.24375
+X_hlth vs_h v3_h r2_h r1_h dl dr h_hlth hh sh1 sh2 oh dh1 dh2 0 HALO_HW_FAST_SHED_O02 PARAMS: VOS_CMP=0.0055 VOS_CH2=-0.0055 VOS_U41=-0.000015 VIT_U40=1.134 RP1_VAL=49183 RP2_VAL=50620 RVM1_VAL=47387 RVM2_VAL=52424 TD_U39=2.0 TD_U40=2.0
+
+* 3. Async 3V3 USB/Debugger back-power (VSYS=0V, 3V3 rises 0->3.12V in 1ms) + BAT54CT-7-F OR-ing (real V_POR=0.80V)
+V_vs_as vs_as 0 DC 0.0
+V_3v_as v3_as 0 PWL(0 0 1.0m 3.12 60m 3.12)
+V_r2_as r2_as 0 DC 0.0
+V_r1_as r1_as 0 DC 0.0
+X_async vs_as v3_as r2_as r1_as dl dr h_as has sas1 sas2 oas das1 das2 0 HALO_HW_FAST_SHED_O02 PARAMS: VDD_RST_MIN_SUP=0.80 USE_VDD_OR=1 TD_U39=20.0 TD_U40=20.0
+
+* 4. Sub-VPOR explicit probe (<0.80V non-guarantee region: VSYS=0V, 3V3 held at 0.70V => vdd_sup ~0.55V < 0.80V!)
+V_3v_sv v3_sv 0 DC 0.70
+X_subvp vs_as v3_sv r2_as r1_as dl dr h_sv hsv ssv1 ssv2 osv dsv1 dsv2 0 HALO_HW_FAST_SHED_O02 PARAMS: VDD_RST_MIN_SUP=0.80 USE_VDD_OR=1
+
+* 5. Slow droops across 10us, 100us, 1ms, 5ms, 50ms & DC (D2 3.00V brownout + full WC low trip)
+V_vs_sd vs_sd 0 DC 3.00
+V_3v_sd v3_sd 0 DC 3.12
+V_r1_sd r1_sd 0 DC 1.25625
+V_r2_10u r2_10u 0 PWL(0 2.50 4.0m 2.50 4.01m 2.4381 60m 2.4381)
+V_r2_100u r2_100u 0 PWL(0 2.50 4.0m 2.50 4.10m 2.4381 60m 2.4381)
+V_r2_1m r2_1m 0 PWL(0 2.50 4.0m 2.50 5.00m 2.4381 60m 2.4381)
+V_r2_5m r2_5m 0 PWL(0 2.50 4.0m 2.50 9.00m 2.4381 60m 2.4381)
+V_r2_50m r2_50m 0 PWL(0 2.50 4.0m 2.50 54.0m 2.4381 60m 2.4381)
+V_r2_dc r2_dc 0 DC 2.4381
+X_sd1 vs_sd v3_sd r2_10u  r1_sd dl dr h_sd1  hs1  ss1  ss2  os1  ds1  ds2  0 HALO_HW_FAST_SHED_O02 PARAMS: VOS_U41=0.000015 RP1_VAL=49417 RP2_VAL=50380 TD_U39=2.0 TD_U40=2.0
+X_sd2 vs_sd v3_sd r2_100u r1_sd dl dr h_sd2  hs2  ss3  ss4  os2  ds3  ds4  0 HALO_HW_FAST_SHED_O02 PARAMS: VOS_U41=0.000015 RP1_VAL=49417 RP2_VAL=50380 TD_U39=2.0 TD_U40=2.0
+X_sd3 vs_sd v3_sd r2_1m   r1_sd dl dr h_sd3  hs3  ss5  ss6  os3  ds5  ds6  0 HALO_HW_FAST_SHED_O02 PARAMS: VOS_U41=0.000015 RP1_VAL=49417 RP2_VAL=50380 TD_U39=2.0 TD_U40=2.0
+X_sd4 vs_sd v3_sd r2_5m   r1_sd dl dr h_sd4  hs4  ss7  ss8  os4  ds7  ds8  0 HALO_HW_FAST_SHED_O02 PARAMS: VOS_U41=0.000015 RP1_VAL=49417 RP2_VAL=50380 TD_U39=2.0 TD_U40=2.0
+X_sd5 vs_sd v3_sd r2_50m  r1_sd dl dr h_sd5  hs5  ss9  ss10 os5  ds9  ds10 0 HALO_HW_FAST_SHED_O02 PARAMS: VOS_U41=0.000015 RP1_VAL=49417 RP2_VAL=50380 TD_U39=2.0 TD_U40=2.0
+X_sdd vs_sd v3_sd r2_dc   r1_sd dl dr h_sddc hsd  ssd1 ssd2 osd  dsd1 dsd2 0 HALO_HW_FAST_SHED_O02 PARAMS: VOS_U41=0.000015 RP1_VAL=49417 RP2_VAL=50380 TD_U39=2.0 TD_U40=2.0
+
+* 6. DET_L & DET_R Fast-Shed Latency Regression (detach occurs at t=40.000ms -> must shed < 6us!)
+V_dl_ev dl_ev 0 PWL(0 5 39.9999m 5 40.0000m 0 60m 0)
+V_dr_ev dr_ev 0 PWL(0 5 49.9999m 5 50.0000m 0 60m 0)
+X_detl vs_h v3_h r2_h r1_h dl_ev dr h_detl hdl sdl1 sdl2 odl ddl1 ddl2 0 HALO_HW_FAST_SHED_O02 PARAMS: TD_U39=2.0 TD_U40=2.0
+X_detr vs_h v3_h r2_h r1_h dl dr_ev h_detr hdr sdr1 sdr2 odr ddr1 ddr2 0 HALO_HW_FAST_SHED_O02 PARAMS: TD_U39=2.0 TD_U40=2.0
+
+.tran 5u 60m 0 10u
+.control
+run
+set wr_vecnames
+meas tran t_sense_cross_min WHEN v(r1_p)=1.106 RISE=1
+meas tran t_sense_cross_typ WHEN v(r1_p)=1.120 RISE=1
+meas tran t_sense_cross_max WHEN v(r1_p)=1.134 RISE=1
+meas tran u40_min_from0 WHEN v(h_min)=1.65 RISE=1
+meas tran u40_typ_from0 WHEN v(h_typ)=1.65 RISE=1
+meas tran u40_max_from0 WHEN v(h_max)=1.65 RISE=1
+meas tran dual_max_from0 WHEN v(h_du)=1.65 RISE=1
+meas tran hlth_min MIN v(h_hlth) from=10m to=60m
+meas tran vpor_as_pk MAX v(h_as) from=0 to=60m
+meas tran vpor_as_post MAX v(h_as) from=0.5m to=60m
+meas tran sub_vpor_vdd AVG v(x_subvp.vdd_sup) from=10m to=60m
+meas tran sub_vpor_hws AVG v(h_sv) from=10m to=60m
+meas tran sd_10u_max MAX v(h_sd1) from=4.02m to=60m
+meas tran sd_100u_max MAX v(h_sd2) from=4.15m to=60m
+meas tran sd_1m_max MAX v(h_sd3) from=5.20m to=60m
+meas tran sd_5m_max MAX v(h_sd4) from=9.20m to=60m
+meas tran sd_50m_max MAX v(h_sd5) from=54.2m to=60m
+meas tran sd_dc_max MAX v(h_sddc) from=10m to=60m
+meas tran detl_pre AVG v(h_detl) from=35m to=39.9m
+meas tran detl_fall WHEN v(h_detl)=0.80 FALL=1 from=39.9m to=41.0m
+meas tran detl_post_max MAX v(h_detl) from=40.01m to=60m
+meas tran detr_pre AVG v(h_detr) from=45m to=49.9m
+meas tran detr_fall WHEN v(h_detr)=0.80 FALL=1 from=49.9m to=51.0m
+meas tran detr_post_max MAX v(h_detr) from=50.01m to=60m
+wrdata /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1p_closure/power_validation/waveforms/p03_1_por_vpor_det_slow.dat v(h_min) v(h_typ) v(h_max) v(h_as) v(h_sd5) v(h_detl)
+quit
+.endc
+.end
