@@ -1,0 +1,82 @@
+{
+  "task_id": "IC01-R1-O-02",
+  "window": "02_FW",
+  "branch": "agent/fw-02",
+  "authorized_write_dir": "firmware/docs/ic01_r1o/",
+  "read_only_production_fw_verified": true,
+  "governance_status": "NOT_FROZEN_NOT_FOR_FAB",
+  "input_commits": {
+    "central_main": "d249bea402883d39382dcda83d8e1a98a6cddf2e",
+    "master_n04": "4fae4ff93d30f750f60f489edc867d873f464d8c",
+    "fw_starting_head": "0ca5e6a92f374685f47fc159b5b1de563b187904"
+  },
+  "input_blobs": {
+    "central_r1o_task_plan_and_prompts_md": "e60d9baf01460d9b75a299506ad094b64b219aaa",
+    "fw02_sha256_manifest_json": "3cc6da44839e2ab8ec55ffbba1818849e0e53856",
+    "master_n04_integrated_evaluation_json": "97509d209dce9dd293a01cbcb41545bfd4d24b56"
+  },
+  "input_sha256": {
+    "central_state_md": "e41fe77213b26f1d6f1dfa12425c4d7842964e2c2816fce97f8cd7abb751fb90",
+    "central_r1o_task_plan_and_prompts_md": "735932ff2c85941e837ded2170d19c5ed2bce55c6c4a0549e740777b167d121f",
+    "fw02_sha256_manifest_json": "7d3ca49e4360a87a82a11332e17e2caf8ad5a0b618407049f55c4a33d1d34f2b",
+    "master_n04_integrated_evaluation_json": "f2c7ad043e4c54485ff2d2509d7507cb3ac5f25f9d79a561461ec9b1e743e2ea",
+    "master_hardware_interface_json": "2c095ef0ad3b3f7f612d3e10443c3db53d80beaae9665b50848a6dd5af23d983"
+  },
+  "preflight": {
+    "branch_verified": "agent/fw-02",
+    "starting_head_verified": "0ca5e6a92f374685f47fc159b5b1de563b187904",
+    "working_tree_clean_before_start": true,
+    "pinned_blobs_verified": "3/3 PASS",
+    "python_version": "Python 3.14.6",
+    "host_gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "target_gcc": "xtensa-esp-elf-gcc (crosstool-NG esp-16.2.0_20261109) 16.2.0",
+    "idf_py_present": false,
+    "gh_auth_ok": true
+  },
+  "evidence_tiers": {
+    "READ_ONLY_AUDIT_SCRIPT": "PASS (route_b_80mw_power_audit.py exit_code=0, 3/3 blobs verified, 0.000 mW plane conservation residual)",
+    "HOST_SIMULATION_INHERITED_0CA5E6A9": "PASS (inherited unmodified from 0ca5e6a9; 6/6 R1-H + 0/6 QA CE + 19/19 core + 47/47 err + 18/18 vec)",
+    "TARGET_CORE_ELF_INHERITED_0CA5E6A9": "CONDITIONAL (inherited unmodified Xtensa core ELF 649c4e61...; full ESP-IDF flashable image=BLOCKED)",
+    "VENDOR_DATASHEET_AND_N01_MODEL": "CONDITIONAL (manufacturer typicals + N01 SPICE model; FH4R2 PSRAM board delta & nosebridge 1V8 PWDN leakage=UNKNOWN)",
+    "PHYSICAL_EVT_MEASUREMENT": "BLOCKED (no physical EVT board; real rail power, wake peaks, t0..t5, RF stop, load drop, USB-C, RTC/NVS power-loss & cell SOA=NOT_RUN)"
+  },
+  "item_verdicts": {
+    "OF1_POWER_BUDGET_AUDIT": "PASS",
+    "OF2_MINIMUM_FUNCTION_FEASIBILITY": "CONDITIONAL",
+    "OF3_MODE_AND_INTERFACE_PROPOSAL": "PASS",
+    "HISTORICAL_35MS_POR_UNMASK_PROPOSAL": "BLOCKED",
+    "READ_ONLY_PRODUCTION_FW_INVARIANT": "PASS",
+    "PHYSICAL_EVT_POWER_VALIDATION": "BLOCKED"
+  },
+  "route_b_80mw_conclusions": {
+    "continuous_active_ble_or_flash_under_80mw": "INFEASIBLE",
+    "unmodified_fixed_fw_0ca5e6a9_under_80mw": "INFEASIBLE",
+    "ultra_restricted_emerg_sleep_survival_only": "CONDITIONAL_MODEL_ONLY_EVT_BLOCKED",
+    "key_finding_1_3mw_not_total_quiescent": "N01 3.0 mW idle covers ONLY muted VSYS peripherals (B_audr+B_audl+B_opt); actual power-tree static+conversion loss is 24.751 mW (LP5907 14.647 + N03 5.103 + N02-C1/ESR 4.651 + TPS62A01 0.350 mW); battery input is 104.751 mW (32.734 mA vs 38.1 mA I_CL).",
+    "key_finding_2_1v8_hardware_misallocation": "In live HARDWARE_INTERFACE.json (4fae4ff9), ONLY U5.1 and J_FPC_R1.10 touch 1V8 (zero always-on core ICs on 1V8). If nosebridge 1V8 PWDN leakage <= 1 mW (EVT UNKNOWN), ~32.8 mW is reclaimed at 3V3; if 1V8 draws 20 mW, LP5907 permanently wastes 14.647 mW.",
+    "key_finding_3_instantaneous_peaks_forbid_rf_and_flash": "Under 38.1 mA RB I_CL & 264 uF C_bus (shared by BOTH Route A and Route B!), BLE TX (187 mA, 1.5 ms -> 928 mV droop), BLE RX (93 mA -> 394 mV droop), Wi-Fi TX (350 mA -> 2472 mV), and Flash NVS write (45 mA, 10 ms -> 807 mV) all collapse the bus despite low average power.",
+    "key_finding_4_fixed_fw_nvs_gap": "GAP-R1O-02: fixed 0ca5e6a9 fw_app.c allows NVS Flash write at vsys >= 3050 mV, which triggers on a 3.12 V single RB cell and risks brownout; future FW must gate NVS on (VBUS || >=2 healthy cells)."
+  },
+  "remaining_blockers": [
+    "BLK-R1O-EVT-01: No physical EVT ESP32-S3FH4R2 PCB1/2/3 board — real 3V3/1V8/VSYS rail current, FH4R2 Quad PSRAM sleep/wake peaks, nosebridge 1V8 CAM_PWDN leakage, t0..t5, RF stop, load drop, USB-C, RTC/NVS VDD=0V power-loss, and cell SOA are BLOCKED / NOT_RUN.",
+    "BLK-R1O-IDF-01: Full ESP-IDF v5.x SDK absent locally — Light-sleep/Deep-sleep/40 MHz PM image compilation & real NVS/RTC target linkage remain BLOCKED.",
+    "BLK-R1O-HW-U40: Historical 35 ms POR unmask proposal remains UNFROZEN & BLOCKED on U40 (TPS3897A SLVSB08) missing manufacturer min/max t_pd(r) guarantee."
+  ],
+  "owner_approval_required": [
+    "Final power architecture selection between Route A (100 mW + 1V8 TPS62A01 buck) vs Route B (80 mW + LP5907 LDO with sleep-only 1-cell emergency survival)",
+    "D08-B unified power/timing/voltage envelope approval (remains UNAPPROVED)",
+    "Future authorization of production FW round to implement selected emergency sleep mode & single-cell NVS write gate (GAP-R1O-01..04)",
+    "Original M09 (2.330011 V FAIL), T02 OPEN, CMRR/DET/SOA BLOCKED, SNAP-1 BLOCKED / NOT FROZEN / NOT FOR FAB"
+  ],
+  "evidence_paths": [
+    "firmware/docs/ic01_r1o/route_b_80mw_power_audit.py",
+    "firmware/docs/ic01_r1o/r1o_audit_run.log",
+    "firmware/docs/ic01_r1o/OF1_POWER_BUDGET_LEDGER.json",
+    "firmware/docs/ic01_r1o/OF2_PEAK_DROOP_AND_ACCOUNTING_CALC.json",
+    "firmware/docs/ic01_r1o/OF3_MODE_AND_INTERFACE_PROPOSAL.json",
+    "firmware/docs/ic01_r1o/ROUTE_B_80MW_FEASIBILITY_REPORT.md",
+    "firmware/docs/ic01_r1o/README.md",
+    "firmware/docs/ic01_r1o/SIGNOFF.json"
+  ],
+  "verdict": "CONDITIONAL"
+}
