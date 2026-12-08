@@ -1,0 +1,102 @@
+{
+  "schema_version": "ZYD_HALO_IC01_R1M_DEFECT_MATRIX_v1.0",
+  "task_id": "IC01-R1-M-00",
+  "window": "ZYD-HALO-00-MASTER",
+  "r1l_six_power_defects": [
+    {
+      "defect_id": "R1L-HW-WINDOW-100MW-01",
+      "severity": "P0",
+      "qa_repro_verified": "EXACT: c1_100mw=-0.019037V @ 146.6855ms; c1_120mw=-0.02247V; h04_m09=-0.032675V",
+      "root_cause": "Single RB cell clamps at 38.1mA (119.0mW delivered to VBUS); LP5907 1.8V LDO wastes 14.74mW (54.5% eff), pushing total VBUS demand to 38.5mA > 38.1mA and collapsing 264uF bus cap by 146.7ms.",
+      "r1m_status": "CANDIDATE_CLOSED_IN_MODEL_PENDING_OWNER_D08B_ME_SCM",
+      "evidence_summary": "Without raising 38.1mA I_CL or adding bus caps: M01-A2 (TPS62A01 1.8V reuse, 83% WC) settles 100mW at 3.140648V & 105mW at 3.137792V through 500ms; M01-A1 (TPS62840, 85% WC) settles 100mW at 3.140811V through 500ms; M01-B (existing LP5907) proves true 500ms ceiling=95mW (recommend <=80mW @ 3.143224V). 120mW & 180mW honestly FAIL at 38.1mA.",
+      "residual_blockers": [
+        "Owner approval of D08-B (M01-A2 vs M01-B)",
+        "04_ME PCB1 placement (R1L-ME-SAT-01) if M01-A2",
+        "05_SCM costing",
+        "Physical T02 & Grepow cell SOA"
+      ],
+      "evidence_file": "M01_SINGLE_CELL_POWER_CLOSURE.json"
+    },
+    {
+      "defect_id": "R1L-HW-K03D-CHATTER-01",
+      "severity": "P0",
+      "qa_repro_verified": "EXACT: K03-D 50dB @ 40/100/250mA (10uF+47uF caps) chatters at 146.67/743.33/1286.69 kHz (vg_pp=1.57..3.45V).",
+      "root_cause": "Bang-bang comparator positive turn-off pre-bias (+26..+36mV) exceeds I_fwd*R_ds_on (3..20mV) across 40..250mA.",
+      "r1m_status": "CANDIDATE_CLOSED_IN_MODEL_CONDITIONAL_ME_SCM_IQ",
+      "evidence_summary": "M02-B2 (TLV9061 10MHz linear gate servo regulating V_SD=+32..40mV + fast reverse comparator) achieves 0.0 kHz DC chatter (vg_pp=0.000V at 40/100/250mA) and damped 40->250->40mA load-step settling (vg_pp=0.0226V < 0.05V) with real NTS4101P & 10uF/47uF caps.",
+      "residual_blockers": [
+        "Adds +4x SC70-5 & ~28 passives -> severe PCB1 spatial conflict (R1L-ME-SAT-01)",
+        "+2.75mA 4-branch idle Iq (+10.2mW)",
+        "A0 budget impact (05_SCM)",
+        "Physical bench verification"
+      ],
+      "evidence_file": "M02_IDEAL_DIODE_CHATTER_AND_TPD_CLOSURE.json"
+    },
+    {
+      "defect_id": "R1L-HW-K03D-TPD-01",
+      "severity": "P1",
+      "qa_repro_verified": "EXACT: K03-D LB 50dB @ 250/400/600ns = -25.2106/-73.8828/-139.7372 mA; 50mV/us = -52.464 mA (>10mA FAIL).",
+      "root_cause": "TLV9021 100ns typ is only at 100mV overdrive (no guaranteed max at 10-20mV OD). Dedicated ideal-diode ICs (M02-C) also fail (-71.6..-176.8mA). Negative-threshold comparator (M02-A) fails (-196.4mA).",
+      "r1m_status": "CONDITIONALLY_MITIGATED_RESIDUAL_BLOCKED",
+      "evidence_summary": "M02-B2 clears 24mV/us TB6 up to 80ns (-4.366mA @ 40ns, -9.7857mA @ 80ns) and 0..60C 4-branch TB6 (-5.0514..-4.6938mA), and reaches -5.88mA @ 50mV/us with 189k (vs -11.0321mA with 192k step-margin tune). HOWEVER, honest datasheet & supply audit proves NO currently in-stock, low-cost, open-drain SC70-5 part guarantees <=40-80ns MAX at 10mV OD (MAX9140EXK+T is 0-stock & push-pull; NCS2252 64ns max & MCP6566 80ns max are specified at 100mV OD only).",
+      "residual_blockers": [
+        "Guaranteed low-overdrive t_PD comparator availability vs bench qualification of NCS2252/MCP6566",
+        "50mV/us vs dynamic-step margin trade-off",
+        "Owner architectural decision required"
+      ],
+      "evidence_file": "M02_IDEAL_DIODE_CHATTER_AND_TPD_CLOSURE.json"
+    },
+    {
+      "defect_id": "R1L-HW-K02B-CH2-01",
+      "severity": "P1",
+      "qa_repro_verified": "EXACT: K02-B 49.9k/51.1k false-trips to 0.0324V at healthy 3.80V under full R_VM/U38/U12/VOS tolerance.",
+      "root_cause": "+14.85mV nominal headroom was smaller than stacked R_VM + U38 + U12 + V_OS_CH2 (-10mV) error.",
+      "r1m_status": "CANDIDATE_CLOSED_IN_MODEL_WITH_DOCUMENTED_SLOW_DROOP_BOUNDARY",
+      "evidence_summary": "M03 (R_VM1=47.5k/R_VM2=52.3k -> +60mV nom / +38.6mV WC headroom + R_F1=1k/C_F1=2.2nF on Ch1 IN1- only) stays at 3.0919V across ALL healthy 3.80V WC corners AND passes original D1..D7 (<=0.0324V), DF1..DF9, T01C (0.0288V), T01E (0.0288V). Transparently discloses mathematical 2.34..2.44V gap on ultra-slow >=100us VREF droops at 3.00V (d2_100u=2.675256V) under +-10mV VOS + +-0.5% U12.",
+      "residual_blockers": [
+        "01_QA independent audit",
+        "Physical CMRR bench test (R1F-HW-CMRR-01 BLOCKED)"
+      ],
+      "evidence_file": "M03_SUPERVISOR_POR_VPOR_CLOSURE.json"
+    },
+    {
+      "defect_id": "R1L-HW-K02B-POR-01",
+      "severity": "P1",
+      "qa_repro_verified": "EXACT: U40 TPS3897A with C_CT=10nF produces 41.371ms hold (SLVSB08: 4s/uF*10nF+40us=40.04ms typ vs claimed 12ms).",
+      "root_cause": "Incorrect C_CT calculation for TI SLVSB08 formula.",
+      "r1m_status": "CANDIDATE_CLOSED_IN_MODEL_PENDING_02FW_REVIEW",
+      "evidence_summary": "Changed U40 C_CT to 2.2nF C0G 5% (8.84ms typ, ~6.2..11.5ms est., simulated standalone=9.133ms) so U39 TPS3808G25 (12..28ms guaranteed, 20ms typ) governs cold-boot/dual recovery (simulated=20.682ms). Explicit SLVSB08 typical-only caveat & read-only >=35ms FW unmask proposal documented (02_FW untouched).",
+      "residual_blockers": [
+        "02_FW interface review & signoff",
+        "01_QA verification"
+      ],
+      "evidence_file": "M03_SUPERVISOR_POR_VPOR_CLOSURE.json"
+    },
+    {
+      "defect_id": "R1L-HW-K02B-VPOR-01",
+      "severity": "P2",
+      "qa_repro_verified": "EXACT: Real U39 V_POR=0.80V (replacing optimistic 0.40V) exposes 2.8667V async 3V3 USB/debugger back-power glitch.",
+      "root_cause": "U39/U40 VDD tied only to VSYS left supervisors unpowered below 0.80V when 3V3 was externally back-powered.",
+      "r1m_status": "CANDIDATE_CLOSED_IN_MODEL_WITH_SUB_VPOR_NON_GUARANTEE",
+      "evidence_summary": "Updated model strictly to real VDD_RST_MIN=0.80V AND added BAT54CW dual-Schottky VDD OR-ing (VSYS + 3V3 -> VDD_SUP): async back-power peak drops from 2.8667V to 0.7168V (settled 0.0324V; OPT_EN<=0.7407V, SDMODE_R<=0.3156V, SDMODE_L<=0.6333V). Explicit non-guarantee below V_POR=0.80V (max(VSYS,3V3)<1.05V) retained.",
+      "residual_blockers": [
+        "+3 FPs on PCB1 (1x BAT54CW + 2x 0201) ME/SCM check",
+        "Physical bench test"
+      ],
+      "evidence_file": "M03_SUPERVISOR_POR_VPOR_CLOSURE.json"
+    }
+  ],
+  "preserved_historical_blockers_and_gates": {
+    "R1F-HW-CMRR-01": "BLOCKED (physical bench verification of U19 TLV9022 real CMRR required)",
+    "physical_DET_10us": "BLOCKED (physical pogo/hall release verification required)",
+    "Grepow_cell_SOA_DCIR": "BLOCKED (signed vendor DCIR vs SOC/temp & transient SOA missing)",
+    "M09_180mW_single_cell": "FAIL (all historical versions separately preserved: 2.330011V / H00-B 0.327858V / R1-J 0.361824V / R1-K 0.361120V / R1-L 200ms -0.032675V / R1-M 500ms -0.026652V)",
+    "D08-B": "UNAPPROVED (proposals only; NOT self-frozen)",
+    "T02": "OPEN",
+    "DEC-11_host_SoC": "UNSELECTED",
+    "SNAP-1": "BLOCKED",
+    "FINAL_deliverables": "NOT_GENERATED",
+    "formal_routing_authorized": false
+  }
+}

@@ -1,0 +1,516 @@
+* M01-2 Exact Power & Energy Conservation Ledger (P_in = P_load + P_conv + P_iq + dE_cap/dt)
+.include ../lib/halo_ic01_r1m_portable.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+.model SW_EX_M1 SW(Ron=0.01 Roff=10Meg Vt=2.5 Vh=0.2)
+* Scenario base_100 (P_total=100.0mW, 1V8=LP5907, P_3V3=77.0mW, P_1V8=20.0mW)
+V_ex_base_100 c_ex_base_100 0 PWL(0 5 0.0299900 5 0.0300100 0 0.2000 0)
+V_ref1_base_100 n_ref1_base_100 0 DC 1.250
+V_ref2_base_100 n_ref2_base_100 0 DC 2.500000
+V_rb_base_100 n_rbo_base_100 0 DC 3.20
+R_rb_base_100 n_rbo_base_100 n_rbp_base_100 0.8710
+V_lb_base_100 n_lbo_base_100 0 DC 3.20
+R_lb_base_100 n_lbo_base_100 n_lbp_base_100 0.8710
+V_rr_base_100 n_rro_base_100 0 DC 3.20
+R_rr_base_100 n_rro_base_100 n_rrp_base_100 0.8060
+V_lr_base_100 n_lro_base_100 0 DC 3.20
+R_lr_base_100 n_lro_base_100 n_lrp_base_100 0.8060
+R_ex_rb_base_100 n_rbp_base_100 n_rbsw_base_100 1m
+S_ex_rr_base_100 n_rrp_base_100 n_rrsw_base_100 c_ex_base_100 0 SW_EX_M1
+S_ex_lb_base_100 n_lbp_base_100 n_lbsw_base_100 c_ex_base_100 0 SW_EX_M1
+S_ex_lr_base_100 n_lrp_base_100 n_lrsw_base_100 c_ex_base_100 0 SW_EX_M1
+V_dl_base_100 dlsw_base_100 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.2000 0)
+V_dr_base_100 drsw_base_100 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.2000 0)
+X_rb_base_100 n_rbsw_base_100 vsrc_r_base_100 n_ref1_base_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_base_100 n_rrsw_base_100 vsrc_r_base_100 n_ref1_base_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_ifgr_base_100 vsrc_r_base_100 vsrc_r2_base_100 DC 0
+R_fgr_base_100 vsrc_r2_base_100 vbus_base_100 0.007
+X_lb_base_100 n_lbsw_base_100 vsrc_l_base_100 n_ref1_base_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_base_100 n_lrsw_base_100 vsrc_l_base_100 n_ref1_base_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_base_100 vsrc_l_base_100 vbus_base_100 0.007
+R_po_base_100 vbus_base_100 ncp_base_100 0.050
+C_po_base_100 ncp_base_100 0 200u
+C_ml_base_100 vbus_base_100 0 64u
+R_bl_base_100 vbus_base_100 0 100k
+V_ibk3_base_100 vbus_base_100 vbk3in_base_100 DC 0
+X_bk_base_100 vbk3in_base_100 sw_base_100 dm_base_100 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_base_100 sw_base_100 l1_base_100 0.120
+L_1_base_100 l1_base_100 v3v3_base_100 2.2u
+C_3v_base_100 v3v3_base_100 0 22u
+V_i18in_base_100 v3v3_base_100 v18in_base_100 DC 0
+X_ld_base_100 v18in_base_100 v1v8_base_100 0 LP5907_CORE_1V8_R6R1
+C_1v_base_100 v1v8_base_100 0 2.2u
+V_p3_base_100 np3_base_100 0 PWL(0 0.050 27.8m 0.077000 0.2000 0.077000)
+V_p1_base_100 np1_base_100 0 PWL(0 0.015 27.8m 0.020000 0.2000 0.020000)
+V_il3_base_100 v3v3_base_100 v3v3_ld_base_100 DC 0
+B_l3_base_100 v3v3_ld_base_100 0 I={V(np3_base_100) / max(1.8, V(v3v3_base_100))}
+V_il1_base_100 v1v8_base_100 v1v8_ld_base_100 DC 0
+B_l1_base_100 v1v8_ld_base_100 0 I={V(np1_base_100) / max(1.0, V(v1v8_base_100))}
+V_ishv_base_100 vbus_base_100 vbus_sh_base_100 DC 0
+V_ish3_base_100 v3v3_base_100 v3v3_sh_base_100 DC 0
+X_sh_base_100 vbus_sh_base_100 v3v3_sh_base_100 n_ref2_base_100 n_ref1_base_100 dlsw_base_100 drsw_base_100 hws_base_100 hwl_base_100 sdr_base_100 sdl_base_100 opt_base_100 detl_base_100 detr_base_100 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CMP=0.000000 R1_VAL=11500.0000 R2_VAL=49900.0000 RHYS_VAL=9830000.0 TPD_U39=50.0 TPD_U40=50.0
+B_audr_base_100 vbus_base_100 0 I={0.001000 / max(1.8, V(vbus_base_100))}
+B_audl_base_100 vbus_base_100 0 I={0.001000 / max(1.8, V(vbus_base_100))}
+B_opt_base_100  vbus_base_100 0 I={0.001000 / max(1.8, V(vbus_base_100))}
+
+* Scenario base_80 (P_total=80.0mW, 1V8=LP5907, P_3V3=57.0mW, P_1V8=20.0mW)
+V_ex_base_80 c_ex_base_80 0 PWL(0 5 0.0299900 5 0.0300100 0 0.2000 0)
+V_ref1_base_80 n_ref1_base_80 0 DC 1.250
+V_ref2_base_80 n_ref2_base_80 0 DC 2.500000
+V_rb_base_80 n_rbo_base_80 0 DC 3.20
+R_rb_base_80 n_rbo_base_80 n_rbp_base_80 0.8710
+V_lb_base_80 n_lbo_base_80 0 DC 3.20
+R_lb_base_80 n_lbo_base_80 n_lbp_base_80 0.8710
+V_rr_base_80 n_rro_base_80 0 DC 3.20
+R_rr_base_80 n_rro_base_80 n_rrp_base_80 0.8060
+V_lr_base_80 n_lro_base_80 0 DC 3.20
+R_lr_base_80 n_lro_base_80 n_lrp_base_80 0.8060
+R_ex_rb_base_80 n_rbp_base_80 n_rbsw_base_80 1m
+S_ex_rr_base_80 n_rrp_base_80 n_rrsw_base_80 c_ex_base_80 0 SW_EX_M1
+S_ex_lb_base_80 n_lbp_base_80 n_lbsw_base_80 c_ex_base_80 0 SW_EX_M1
+S_ex_lr_base_80 n_lrp_base_80 n_lrsw_base_80 c_ex_base_80 0 SW_EX_M1
+V_dl_base_80 dlsw_base_80 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.2000 0)
+V_dr_base_80 drsw_base_80 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.2000 0)
+X_rb_base_80 n_rbsw_base_80 vsrc_r_base_80 n_ref1_base_80 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_base_80 n_rrsw_base_80 vsrc_r_base_80 n_ref1_base_80 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_ifgr_base_80 vsrc_r_base_80 vsrc_r2_base_80 DC 0
+R_fgr_base_80 vsrc_r2_base_80 vbus_base_80 0.007
+X_lb_base_80 n_lbsw_base_80 vsrc_l_base_80 n_ref1_base_80 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_base_80 n_lrsw_base_80 vsrc_l_base_80 n_ref1_base_80 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_base_80 vsrc_l_base_80 vbus_base_80 0.007
+R_po_base_80 vbus_base_80 ncp_base_80 0.050
+C_po_base_80 ncp_base_80 0 200u
+C_ml_base_80 vbus_base_80 0 64u
+R_bl_base_80 vbus_base_80 0 100k
+V_ibk3_base_80 vbus_base_80 vbk3in_base_80 DC 0
+X_bk_base_80 vbk3in_base_80 sw_base_80 dm_base_80 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_base_80 sw_base_80 l1_base_80 0.120
+L_1_base_80 l1_base_80 v3v3_base_80 2.2u
+C_3v_base_80 v3v3_base_80 0 22u
+V_i18in_base_80 v3v3_base_80 v18in_base_80 DC 0
+X_ld_base_80 v18in_base_80 v1v8_base_80 0 LP5907_CORE_1V8_R6R1
+C_1v_base_80 v1v8_base_80 0 2.2u
+V_p3_base_80 np3_base_80 0 PWL(0 0.050 27.8m 0.057000 0.2000 0.057000)
+V_p1_base_80 np1_base_80 0 PWL(0 0.015 27.8m 0.020000 0.2000 0.020000)
+V_il3_base_80 v3v3_base_80 v3v3_ld_base_80 DC 0
+B_l3_base_80 v3v3_ld_base_80 0 I={V(np3_base_80) / max(1.8, V(v3v3_base_80))}
+V_il1_base_80 v1v8_base_80 v1v8_ld_base_80 DC 0
+B_l1_base_80 v1v8_ld_base_80 0 I={V(np1_base_80) / max(1.0, V(v1v8_base_80))}
+V_ishv_base_80 vbus_base_80 vbus_sh_base_80 DC 0
+V_ish3_base_80 v3v3_base_80 v3v3_sh_base_80 DC 0
+X_sh_base_80 vbus_sh_base_80 v3v3_sh_base_80 n_ref2_base_80 n_ref1_base_80 dlsw_base_80 drsw_base_80 hws_base_80 hwl_base_80 sdr_base_80 sdl_base_80 opt_base_80 detl_base_80 detr_base_80 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CMP=0.000000 R1_VAL=11500.0000 R2_VAL=49900.0000 RHYS_VAL=9830000.0 TPD_U39=50.0 TPD_U40=50.0
+B_audr_base_80 vbus_base_80 0 I={0.001000 / max(1.8, V(vbus_base_80))}
+B_audl_base_80 vbus_base_80 0 I={0.001000 / max(1.8, V(vbus_base_80))}
+B_opt_base_80  vbus_base_80 0 I={0.001000 / max(1.8, V(vbus_base_80))}
+
+* Scenario a1_typ_100 (P_total=100.0mW, 1V8=TPS62840, P_3V3=77.0mW, P_1V8=20.0mW)
+V_ex_a1_typ_100 c_ex_a1_typ_100 0 PWL(0 5 0.0299900 5 0.0300100 0 0.2000 0)
+V_ref1_a1_typ_100 n_ref1_a1_typ_100 0 DC 1.250
+V_ref2_a1_typ_100 n_ref2_a1_typ_100 0 DC 2.500000
+V_rb_a1_typ_100 n_rbo_a1_typ_100 0 DC 3.20
+R_rb_a1_typ_100 n_rbo_a1_typ_100 n_rbp_a1_typ_100 0.8710
+V_lb_a1_typ_100 n_lbo_a1_typ_100 0 DC 3.20
+R_lb_a1_typ_100 n_lbo_a1_typ_100 n_lbp_a1_typ_100 0.8710
+V_rr_a1_typ_100 n_rro_a1_typ_100 0 DC 3.20
+R_rr_a1_typ_100 n_rro_a1_typ_100 n_rrp_a1_typ_100 0.8060
+V_lr_a1_typ_100 n_lro_a1_typ_100 0 DC 3.20
+R_lr_a1_typ_100 n_lro_a1_typ_100 n_lrp_a1_typ_100 0.8060
+R_ex_rb_a1_typ_100 n_rbp_a1_typ_100 n_rbsw_a1_typ_100 1m
+S_ex_rr_a1_typ_100 n_rrp_a1_typ_100 n_rrsw_a1_typ_100 c_ex_a1_typ_100 0 SW_EX_M1
+S_ex_lb_a1_typ_100 n_lbp_a1_typ_100 n_lbsw_a1_typ_100 c_ex_a1_typ_100 0 SW_EX_M1
+S_ex_lr_a1_typ_100 n_lrp_a1_typ_100 n_lrsw_a1_typ_100 c_ex_a1_typ_100 0 SW_EX_M1
+V_dl_a1_typ_100 dlsw_a1_typ_100 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.2000 0)
+V_dr_a1_typ_100 drsw_a1_typ_100 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.2000 0)
+X_rb_a1_typ_100 n_rbsw_a1_typ_100 vsrc_r_a1_typ_100 n_ref1_a1_typ_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_a1_typ_100 n_rrsw_a1_typ_100 vsrc_r_a1_typ_100 n_ref1_a1_typ_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_ifgr_a1_typ_100 vsrc_r_a1_typ_100 vsrc_r2_a1_typ_100 DC 0
+R_fgr_a1_typ_100 vsrc_r2_a1_typ_100 vbus_a1_typ_100 0.007
+X_lb_a1_typ_100 n_lbsw_a1_typ_100 vsrc_l_a1_typ_100 n_ref1_a1_typ_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_a1_typ_100 n_lrsw_a1_typ_100 vsrc_l_a1_typ_100 n_ref1_a1_typ_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_a1_typ_100 vsrc_l_a1_typ_100 vbus_a1_typ_100 0.007
+R_po_a1_typ_100 vbus_a1_typ_100 ncp_a1_typ_100 0.050
+C_po_a1_typ_100 ncp_a1_typ_100 0 200u
+C_ml_a1_typ_100 vbus_a1_typ_100 0 64u
+R_bl_a1_typ_100 vbus_a1_typ_100 0 100k
+V_ibk3_a1_typ_100 vbus_a1_typ_100 vbk3in_a1_typ_100 DC 0
+X_bk_a1_typ_100 vbk3in_a1_typ_100 sw_a1_typ_100 dm_a1_typ_100 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_a1_typ_100 sw_a1_typ_100 l1_a1_typ_100 0.120
+L_1_a1_typ_100 l1_a1_typ_100 v3v3_a1_typ_100 2.2u
+C_3v_a1_typ_100 v3v3_a1_typ_100 0 22u
+V_i18in_a1_typ_100 vbus_a1_typ_100 v18in_a1_typ_100 DC 0
+X_bk18_a1_typ_100 v18in_a1_typ_100 sw18_a1_typ_100 dm18_a1_typ_100 0 TPS62840_1V8_R1M PARAMS: R_L_DCR_EST=0.180 P_SW_MW=2.00 IQ_UA=0.060
+R_l18_a1_typ_100 sw18_a1_typ_100 l18_a1_typ_100 0.180
+L_18_a1_typ_100 l18_a1_typ_100 v1v8_a1_typ_100 2.2u
+C_1v_a1_typ_100 v1v8_a1_typ_100 0 10u
+V_p3_a1_typ_100 np3_a1_typ_100 0 PWL(0 0.050 27.8m 0.077000 0.2000 0.077000)
+V_p1_a1_typ_100 np1_a1_typ_100 0 PWL(0 0.015 27.8m 0.020000 0.2000 0.020000)
+V_il3_a1_typ_100 v3v3_a1_typ_100 v3v3_ld_a1_typ_100 DC 0
+B_l3_a1_typ_100 v3v3_ld_a1_typ_100 0 I={V(np3_a1_typ_100) / max(1.8, V(v3v3_a1_typ_100))}
+V_il1_a1_typ_100 v1v8_a1_typ_100 v1v8_ld_a1_typ_100 DC 0
+B_l1_a1_typ_100 v1v8_ld_a1_typ_100 0 I={V(np1_a1_typ_100) / max(1.0, V(v1v8_a1_typ_100))}
+V_ishv_a1_typ_100 vbus_a1_typ_100 vbus_sh_a1_typ_100 DC 0
+V_ish3_a1_typ_100 v3v3_a1_typ_100 v3v3_sh_a1_typ_100 DC 0
+X_sh_a1_typ_100 vbus_sh_a1_typ_100 v3v3_sh_a1_typ_100 n_ref2_a1_typ_100 n_ref1_a1_typ_100 dlsw_a1_typ_100 drsw_a1_typ_100 hws_a1_typ_100 hwl_a1_typ_100 sdr_a1_typ_100 sdl_a1_typ_100 opt_a1_typ_100 detl_a1_typ_100 detr_a1_typ_100 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CMP=0.000000 R1_VAL=11500.0000 R2_VAL=49900.0000 RHYS_VAL=9830000.0 TPD_U39=50.0 TPD_U40=50.0
+B_audr_a1_typ_100 vbus_a1_typ_100 0 I={0.001000 / max(1.8, V(vbus_a1_typ_100))}
+B_audl_a1_typ_100 vbus_a1_typ_100 0 I={0.001000 / max(1.8, V(vbus_a1_typ_100))}
+B_opt_a1_typ_100  vbus_a1_typ_100 0 I={0.001000 / max(1.8, V(vbus_a1_typ_100))}
+
+* Scenario a1_wc_100 (P_total=100.0mW, 1V8=TPS62840, P_3V3=77.0mW, P_1V8=20.0mW)
+V_ex_a1_wc_100 c_ex_a1_wc_100 0 PWL(0 5 0.0299900 5 0.0300100 0 0.2000 0)
+V_ref1_a1_wc_100 n_ref1_a1_wc_100 0 DC 1.250
+V_ref2_a1_wc_100 n_ref2_a1_wc_100 0 DC 2.500000
+V_rb_a1_wc_100 n_rbo_a1_wc_100 0 DC 3.20
+R_rb_a1_wc_100 n_rbo_a1_wc_100 n_rbp_a1_wc_100 0.8710
+V_lb_a1_wc_100 n_lbo_a1_wc_100 0 DC 3.20
+R_lb_a1_wc_100 n_lbo_a1_wc_100 n_lbp_a1_wc_100 0.8710
+V_rr_a1_wc_100 n_rro_a1_wc_100 0 DC 3.20
+R_rr_a1_wc_100 n_rro_a1_wc_100 n_rrp_a1_wc_100 0.8060
+V_lr_a1_wc_100 n_lro_a1_wc_100 0 DC 3.20
+R_lr_a1_wc_100 n_lro_a1_wc_100 n_lrp_a1_wc_100 0.8060
+R_ex_rb_a1_wc_100 n_rbp_a1_wc_100 n_rbsw_a1_wc_100 1m
+S_ex_rr_a1_wc_100 n_rrp_a1_wc_100 n_rrsw_a1_wc_100 c_ex_a1_wc_100 0 SW_EX_M1
+S_ex_lb_a1_wc_100 n_lbp_a1_wc_100 n_lbsw_a1_wc_100 c_ex_a1_wc_100 0 SW_EX_M1
+S_ex_lr_a1_wc_100 n_lrp_a1_wc_100 n_lrsw_a1_wc_100 c_ex_a1_wc_100 0 SW_EX_M1
+V_dl_a1_wc_100 dlsw_a1_wc_100 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.2000 0)
+V_dr_a1_wc_100 drsw_a1_wc_100 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.2000 0)
+X_rb_a1_wc_100 n_rbsw_a1_wc_100 vsrc_r_a1_wc_100 n_ref1_a1_wc_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_a1_wc_100 n_rrsw_a1_wc_100 vsrc_r_a1_wc_100 n_ref1_a1_wc_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_ifgr_a1_wc_100 vsrc_r_a1_wc_100 vsrc_r2_a1_wc_100 DC 0
+R_fgr_a1_wc_100 vsrc_r2_a1_wc_100 vbus_a1_wc_100 0.007
+X_lb_a1_wc_100 n_lbsw_a1_wc_100 vsrc_l_a1_wc_100 n_ref1_a1_wc_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_a1_wc_100 n_lrsw_a1_wc_100 vsrc_l_a1_wc_100 n_ref1_a1_wc_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_a1_wc_100 vsrc_l_a1_wc_100 vbus_a1_wc_100 0.007
+R_po_a1_wc_100 vbus_a1_wc_100 ncp_a1_wc_100 0.050
+C_po_a1_wc_100 ncp_a1_wc_100 0 200u
+C_ml_a1_wc_100 vbus_a1_wc_100 0 64u
+R_bl_a1_wc_100 vbus_a1_wc_100 0 100k
+V_ibk3_a1_wc_100 vbus_a1_wc_100 vbk3in_a1_wc_100 DC 0
+X_bk_a1_wc_100 vbk3in_a1_wc_100 sw_a1_wc_100 dm_a1_wc_100 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_a1_wc_100 sw_a1_wc_100 l1_a1_wc_100 0.120
+L_1_a1_wc_100 l1_a1_wc_100 v3v3_a1_wc_100 2.2u
+C_3v_a1_wc_100 v3v3_a1_wc_100 0 22u
+V_i18in_a1_wc_100 vbus_a1_wc_100 v18in_a1_wc_100 DC 0
+X_bk18_a1_wc_100 v18in_a1_wc_100 sw18_a1_wc_100 dm18_a1_wc_100 0 TPS62840_1V8_R1M PARAMS: R_L_DCR_EST=0.180 P_SW_MW=3.20 IQ_UA=0.150
+R_l18_a1_wc_100 sw18_a1_wc_100 l18_a1_wc_100 0.180
+L_18_a1_wc_100 l18_a1_wc_100 v1v8_a1_wc_100 2.2u
+C_1v_a1_wc_100 v1v8_a1_wc_100 0 10u
+V_p3_a1_wc_100 np3_a1_wc_100 0 PWL(0 0.050 27.8m 0.077000 0.2000 0.077000)
+V_p1_a1_wc_100 np1_a1_wc_100 0 PWL(0 0.015 27.8m 0.020000 0.2000 0.020000)
+V_il3_a1_wc_100 v3v3_a1_wc_100 v3v3_ld_a1_wc_100 DC 0
+B_l3_a1_wc_100 v3v3_ld_a1_wc_100 0 I={V(np3_a1_wc_100) / max(1.8, V(v3v3_a1_wc_100))}
+V_il1_a1_wc_100 v1v8_a1_wc_100 v1v8_ld_a1_wc_100 DC 0
+B_l1_a1_wc_100 v1v8_ld_a1_wc_100 0 I={V(np1_a1_wc_100) / max(1.0, V(v1v8_a1_wc_100))}
+V_ishv_a1_wc_100 vbus_a1_wc_100 vbus_sh_a1_wc_100 DC 0
+V_ish3_a1_wc_100 v3v3_a1_wc_100 v3v3_sh_a1_wc_100 DC 0
+X_sh_a1_wc_100 vbus_sh_a1_wc_100 v3v3_sh_a1_wc_100 n_ref2_a1_wc_100 n_ref1_a1_wc_100 dlsw_a1_wc_100 drsw_a1_wc_100 hws_a1_wc_100 hwl_a1_wc_100 sdr_a1_wc_100 sdl_a1_wc_100 opt_a1_wc_100 detl_a1_wc_100 detr_a1_wc_100 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CMP=0.000000 R1_VAL=11500.0000 R2_VAL=49900.0000 RHYS_VAL=9830000.0 TPD_U39=50.0 TPD_U40=50.0
+B_audr_a1_wc_100 vbus_a1_wc_100 0 I={0.001000 / max(1.8, V(vbus_a1_wc_100))}
+B_audl_a1_wc_100 vbus_a1_wc_100 0 I={0.001000 / max(1.8, V(vbus_a1_wc_100))}
+B_opt_a1_wc_100  vbus_a1_wc_100 0 I={0.001000 / max(1.8, V(vbus_a1_wc_100))}
+
+* Scenario a2_100 (P_total=100.0mW, 1V8=TPS62A01, P_3V3=77.0mW, P_1V8=20.0mW)
+V_ex_a2_100 c_ex_a2_100 0 PWL(0 5 0.0299900 5 0.0300100 0 0.2000 0)
+V_ref1_a2_100 n_ref1_a2_100 0 DC 1.250
+V_ref2_a2_100 n_ref2_a2_100 0 DC 2.500000
+V_rb_a2_100 n_rbo_a2_100 0 DC 3.20
+R_rb_a2_100 n_rbo_a2_100 n_rbp_a2_100 0.8710
+V_lb_a2_100 n_lbo_a2_100 0 DC 3.20
+R_lb_a2_100 n_lbo_a2_100 n_lbp_a2_100 0.8710
+V_rr_a2_100 n_rro_a2_100 0 DC 3.20
+R_rr_a2_100 n_rro_a2_100 n_rrp_a2_100 0.8060
+V_lr_a2_100 n_lro_a2_100 0 DC 3.20
+R_lr_a2_100 n_lro_a2_100 n_lrp_a2_100 0.8060
+R_ex_rb_a2_100 n_rbp_a2_100 n_rbsw_a2_100 1m
+S_ex_rr_a2_100 n_rrp_a2_100 n_rrsw_a2_100 c_ex_a2_100 0 SW_EX_M1
+S_ex_lb_a2_100 n_lbp_a2_100 n_lbsw_a2_100 c_ex_a2_100 0 SW_EX_M1
+S_ex_lr_a2_100 n_lrp_a2_100 n_lrsw_a2_100 c_ex_a2_100 0 SW_EX_M1
+V_dl_a2_100 dlsw_a2_100 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.2000 0)
+V_dr_a2_100 drsw_a2_100 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.2000 0)
+X_rb_a2_100 n_rbsw_a2_100 vsrc_r_a2_100 n_ref1_a2_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_a2_100 n_rrsw_a2_100 vsrc_r_a2_100 n_ref1_a2_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_ifgr_a2_100 vsrc_r_a2_100 vsrc_r2_a2_100 DC 0
+R_fgr_a2_100 vsrc_r2_a2_100 vbus_a2_100 0.007
+X_lb_a2_100 n_lbsw_a2_100 vsrc_l_a2_100 n_ref1_a2_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_a2_100 n_lrsw_a2_100 vsrc_l_a2_100 n_ref1_a2_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_a2_100 vsrc_l_a2_100 vbus_a2_100 0.007
+R_po_a2_100 vbus_a2_100 ncp_a2_100 0.050
+C_po_a2_100 ncp_a2_100 0 200u
+C_ml_a2_100 vbus_a2_100 0 64u
+R_bl_a2_100 vbus_a2_100 0 100k
+V_ibk3_a2_100 vbus_a2_100 vbk3in_a2_100 DC 0
+X_bk_a2_100 vbk3in_a2_100 sw_a2_100 dm_a2_100 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_a2_100 sw_a2_100 l1_a2_100 0.120
+L_1_a2_100 l1_a2_100 v3v3_a2_100 2.2u
+C_3v_a2_100 v3v3_a2_100 0 22u
+V_i18in_a2_100 vbus_a2_100 v18in_a2_100 DC 0
+X_bk18_a2_100 v18in_a2_100 sw18_a2_100 dm18_a2_100 0 TPS62A01_1V8_R1M PARAMS: R_L_DCR_EST=0.120 P_SW_MW=3.50 IQ_UA=20.000
+R_l18_a2_100 sw18_a2_100 l18_a2_100 0.120
+L_18_a2_100 l18_a2_100 v1v8_a2_100 2.2u
+C_1v_a2_100 v1v8_a2_100 0 10u
+V_p3_a2_100 np3_a2_100 0 PWL(0 0.050 27.8m 0.077000 0.2000 0.077000)
+V_p1_a2_100 np1_a2_100 0 PWL(0 0.015 27.8m 0.020000 0.2000 0.020000)
+V_il3_a2_100 v3v3_a2_100 v3v3_ld_a2_100 DC 0
+B_l3_a2_100 v3v3_ld_a2_100 0 I={V(np3_a2_100) / max(1.8, V(v3v3_a2_100))}
+V_il1_a2_100 v1v8_a2_100 v1v8_ld_a2_100 DC 0
+B_l1_a2_100 v1v8_ld_a2_100 0 I={V(np1_a2_100) / max(1.0, V(v1v8_a2_100))}
+V_ishv_a2_100 vbus_a2_100 vbus_sh_a2_100 DC 0
+V_ish3_a2_100 v3v3_a2_100 v3v3_sh_a2_100 DC 0
+X_sh_a2_100 vbus_sh_a2_100 v3v3_sh_a2_100 n_ref2_a2_100 n_ref1_a2_100 dlsw_a2_100 drsw_a2_100 hws_a2_100 hwl_a2_100 sdr_a2_100 sdl_a2_100 opt_a2_100 detl_a2_100 detr_a2_100 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CMP=0.000000 R1_VAL=11500.0000 R2_VAL=49900.0000 RHYS_VAL=9830000.0 TPD_U39=50.0 TPD_U40=50.0
+B_audr_a2_100 vbus_a2_100 0 I={0.001000 / max(1.8, V(vbus_a2_100))}
+B_audl_a2_100 vbus_a2_100 0 I={0.001000 / max(1.8, V(vbus_a2_100))}
+B_opt_a2_100  vbus_a2_100 0 I={0.001000 / max(1.8, V(vbus_a2_100))}
+
+.tran 10u 200m 29.5m 10u
+.control
+run
+let i_rb_base_100 = -i(V_rb_base_100)
+let p_cell_base_100 = v(n_rbo_base_100) * i_rb_base_100
+let p_vbus_base_100 = v(vbus_base_100) * i(V_ifgr_base_100)
+let p_l3_base_100 = v(v3v3_base_100) * i(V_il3_base_100)
+let p_l1_base_100 = v(v1v8_base_100) * i(V_il1_base_100)
+let p_bk3_in_base_100 = v(vbus_base_100) * i(V_ibk3_base_100)
+let p_18_in_base_100 = v(v18in_base_100) * i(V_i18in_base_100)
+let p_sh_v_base_100 = v(vbus_base_100) * i(V_ishv_base_100)
+let p_sh_3_base_100 = v(v3v3_base_100) * i(V_ish3_base_100)
+meas tran base_100_w50_irb AVG i_rb_base_100 from=40.0m to=50.0m
+meas tran base_100_w50_vbus AVG v(vbus_base_100) from=40.0m to=50.0m
+meas tran base_100_w50_v3v3 AVG v(v3v3_base_100) from=40.0m to=50.0m
+meas tran base_100_w50_v1v8 AVG v(v1v8_base_100) from=40.0m to=50.0m
+meas tran base_100_w50_pcell AVG p_cell_base_100 from=40.0m to=50.0m
+meas tran base_100_w50_pvbus AVG p_vbus_base_100 from=40.0m to=50.0m
+meas tran base_100_w50_pl3 AVG p_l3_base_100 from=40.0m to=50.0m
+meas tran base_100_w50_pl1 AVG p_l1_base_100 from=40.0m to=50.0m
+meas tran base_100_w50_pbk3in AVG p_bk3_in_base_100 from=40.0m to=50.0m
+meas tran base_100_w50_p18in AVG p_18_in_base_100 from=40.0m to=50.0m
+meas tran base_100_w50_pshv AVG p_sh_v_base_100 from=40.0m to=50.0m
+meas tran base_100_w50_psh3 AVG p_sh_3_base_100 from=40.0m to=50.0m
+meas tran base_100_w50_vb0 FIND v(vbus_base_100) AT=40.0m
+meas tran base_100_w50_vb1 FIND v(vbus_base_100) AT=50.0m
+meas tran base_100_w50_v30 FIND v(v3v3_base_100) AT=40.0m
+meas tran base_100_w50_v31 FIND v(v3v3_base_100) AT=50.0m
+let i_rb_base_100 = -i(V_rb_base_100)
+let p_cell_base_100 = v(n_rbo_base_100) * i_rb_base_100
+let p_vbus_base_100 = v(vbus_base_100) * i(V_ifgr_base_100)
+let p_l3_base_100 = v(v3v3_base_100) * i(V_il3_base_100)
+let p_l1_base_100 = v(v1v8_base_100) * i(V_il1_base_100)
+let p_bk3_in_base_100 = v(vbus_base_100) * i(V_ibk3_base_100)
+let p_18_in_base_100 = v(v18in_base_100) * i(V_i18in_base_100)
+let p_sh_v_base_100 = v(vbus_base_100) * i(V_ishv_base_100)
+let p_sh_3_base_100 = v(v3v3_base_100) * i(V_ish3_base_100)
+meas tran base_100_w190_irb AVG i_rb_base_100 from=180.0m to=195.0m
+meas tran base_100_w190_vbus AVG v(vbus_base_100) from=180.0m to=195.0m
+meas tran base_100_w190_v3v3 AVG v(v3v3_base_100) from=180.0m to=195.0m
+meas tran base_100_w190_v1v8 AVG v(v1v8_base_100) from=180.0m to=195.0m
+meas tran base_100_w190_pcell AVG p_cell_base_100 from=180.0m to=195.0m
+meas tran base_100_w190_pvbus AVG p_vbus_base_100 from=180.0m to=195.0m
+meas tran base_100_w190_pl3 AVG p_l3_base_100 from=180.0m to=195.0m
+meas tran base_100_w190_pl1 AVG p_l1_base_100 from=180.0m to=195.0m
+meas tran base_100_w190_pbk3in AVG p_bk3_in_base_100 from=180.0m to=195.0m
+meas tran base_100_w190_p18in AVG p_18_in_base_100 from=180.0m to=195.0m
+meas tran base_100_w190_pshv AVG p_sh_v_base_100 from=180.0m to=195.0m
+meas tran base_100_w190_psh3 AVG p_sh_3_base_100 from=180.0m to=195.0m
+meas tran base_100_w190_vb0 FIND v(vbus_base_100) AT=180.0m
+meas tran base_100_w190_vb1 FIND v(vbus_base_100) AT=195.0m
+meas tran base_100_w190_v30 FIND v(v3v3_base_100) AT=180.0m
+meas tran base_100_w190_v31 FIND v(v3v3_base_100) AT=195.0m
+let i_rb_base_80 = -i(V_rb_base_80)
+let p_cell_base_80 = v(n_rbo_base_80) * i_rb_base_80
+let p_vbus_base_80 = v(vbus_base_80) * i(V_ifgr_base_80)
+let p_l3_base_80 = v(v3v3_base_80) * i(V_il3_base_80)
+let p_l1_base_80 = v(v1v8_base_80) * i(V_il1_base_80)
+let p_bk3_in_base_80 = v(vbus_base_80) * i(V_ibk3_base_80)
+let p_18_in_base_80 = v(v18in_base_80) * i(V_i18in_base_80)
+let p_sh_v_base_80 = v(vbus_base_80) * i(V_ishv_base_80)
+let p_sh_3_base_80 = v(v3v3_base_80) * i(V_ish3_base_80)
+meas tran base_80_w50_irb AVG i_rb_base_80 from=40.0m to=50.0m
+meas tran base_80_w50_vbus AVG v(vbus_base_80) from=40.0m to=50.0m
+meas tran base_80_w50_v3v3 AVG v(v3v3_base_80) from=40.0m to=50.0m
+meas tran base_80_w50_v1v8 AVG v(v1v8_base_80) from=40.0m to=50.0m
+meas tran base_80_w50_pcell AVG p_cell_base_80 from=40.0m to=50.0m
+meas tran base_80_w50_pvbus AVG p_vbus_base_80 from=40.0m to=50.0m
+meas tran base_80_w50_pl3 AVG p_l3_base_80 from=40.0m to=50.0m
+meas tran base_80_w50_pl1 AVG p_l1_base_80 from=40.0m to=50.0m
+meas tran base_80_w50_pbk3in AVG p_bk3_in_base_80 from=40.0m to=50.0m
+meas tran base_80_w50_p18in AVG p_18_in_base_80 from=40.0m to=50.0m
+meas tran base_80_w50_pshv AVG p_sh_v_base_80 from=40.0m to=50.0m
+meas tran base_80_w50_psh3 AVG p_sh_3_base_80 from=40.0m to=50.0m
+meas tran base_80_w50_vb0 FIND v(vbus_base_80) AT=40.0m
+meas tran base_80_w50_vb1 FIND v(vbus_base_80) AT=50.0m
+meas tran base_80_w50_v30 FIND v(v3v3_base_80) AT=40.0m
+meas tran base_80_w50_v31 FIND v(v3v3_base_80) AT=50.0m
+let i_rb_base_80 = -i(V_rb_base_80)
+let p_cell_base_80 = v(n_rbo_base_80) * i_rb_base_80
+let p_vbus_base_80 = v(vbus_base_80) * i(V_ifgr_base_80)
+let p_l3_base_80 = v(v3v3_base_80) * i(V_il3_base_80)
+let p_l1_base_80 = v(v1v8_base_80) * i(V_il1_base_80)
+let p_bk3_in_base_80 = v(vbus_base_80) * i(V_ibk3_base_80)
+let p_18_in_base_80 = v(v18in_base_80) * i(V_i18in_base_80)
+let p_sh_v_base_80 = v(vbus_base_80) * i(V_ishv_base_80)
+let p_sh_3_base_80 = v(v3v3_base_80) * i(V_ish3_base_80)
+meas tran base_80_w190_irb AVG i_rb_base_80 from=180.0m to=195.0m
+meas tran base_80_w190_vbus AVG v(vbus_base_80) from=180.0m to=195.0m
+meas tran base_80_w190_v3v3 AVG v(v3v3_base_80) from=180.0m to=195.0m
+meas tran base_80_w190_v1v8 AVG v(v1v8_base_80) from=180.0m to=195.0m
+meas tran base_80_w190_pcell AVG p_cell_base_80 from=180.0m to=195.0m
+meas tran base_80_w190_pvbus AVG p_vbus_base_80 from=180.0m to=195.0m
+meas tran base_80_w190_pl3 AVG p_l3_base_80 from=180.0m to=195.0m
+meas tran base_80_w190_pl1 AVG p_l1_base_80 from=180.0m to=195.0m
+meas tran base_80_w190_pbk3in AVG p_bk3_in_base_80 from=180.0m to=195.0m
+meas tran base_80_w190_p18in AVG p_18_in_base_80 from=180.0m to=195.0m
+meas tran base_80_w190_pshv AVG p_sh_v_base_80 from=180.0m to=195.0m
+meas tran base_80_w190_psh3 AVG p_sh_3_base_80 from=180.0m to=195.0m
+meas tran base_80_w190_vb0 FIND v(vbus_base_80) AT=180.0m
+meas tran base_80_w190_vb1 FIND v(vbus_base_80) AT=195.0m
+meas tran base_80_w190_v30 FIND v(v3v3_base_80) AT=180.0m
+meas tran base_80_w190_v31 FIND v(v3v3_base_80) AT=195.0m
+let i_rb_a1_typ_100 = -i(V_rb_a1_typ_100)
+let p_cell_a1_typ_100 = v(n_rbo_a1_typ_100) * i_rb_a1_typ_100
+let p_vbus_a1_typ_100 = v(vbus_a1_typ_100) * i(V_ifgr_a1_typ_100)
+let p_l3_a1_typ_100 = v(v3v3_a1_typ_100) * i(V_il3_a1_typ_100)
+let p_l1_a1_typ_100 = v(v1v8_a1_typ_100) * i(V_il1_a1_typ_100)
+let p_bk3_in_a1_typ_100 = v(vbus_a1_typ_100) * i(V_ibk3_a1_typ_100)
+let p_18_in_a1_typ_100 = v(v18in_a1_typ_100) * i(V_i18in_a1_typ_100)
+let p_sh_v_a1_typ_100 = v(vbus_a1_typ_100) * i(V_ishv_a1_typ_100)
+let p_sh_3_a1_typ_100 = v(v3v3_a1_typ_100) * i(V_ish3_a1_typ_100)
+meas tran a1_typ_100_w50_irb AVG i_rb_a1_typ_100 from=40.0m to=50.0m
+meas tran a1_typ_100_w50_vbus AVG v(vbus_a1_typ_100) from=40.0m to=50.0m
+meas tran a1_typ_100_w50_v3v3 AVG v(v3v3_a1_typ_100) from=40.0m to=50.0m
+meas tran a1_typ_100_w50_v1v8 AVG v(v1v8_a1_typ_100) from=40.0m to=50.0m
+meas tran a1_typ_100_w50_pcell AVG p_cell_a1_typ_100 from=40.0m to=50.0m
+meas tran a1_typ_100_w50_pvbus AVG p_vbus_a1_typ_100 from=40.0m to=50.0m
+meas tran a1_typ_100_w50_pl3 AVG p_l3_a1_typ_100 from=40.0m to=50.0m
+meas tran a1_typ_100_w50_pl1 AVG p_l1_a1_typ_100 from=40.0m to=50.0m
+meas tran a1_typ_100_w50_pbk3in AVG p_bk3_in_a1_typ_100 from=40.0m to=50.0m
+meas tran a1_typ_100_w50_p18in AVG p_18_in_a1_typ_100 from=40.0m to=50.0m
+meas tran a1_typ_100_w50_pshv AVG p_sh_v_a1_typ_100 from=40.0m to=50.0m
+meas tran a1_typ_100_w50_psh3 AVG p_sh_3_a1_typ_100 from=40.0m to=50.0m
+meas tran a1_typ_100_w50_vb0 FIND v(vbus_a1_typ_100) AT=40.0m
+meas tran a1_typ_100_w50_vb1 FIND v(vbus_a1_typ_100) AT=50.0m
+meas tran a1_typ_100_w50_v30 FIND v(v3v3_a1_typ_100) AT=40.0m
+meas tran a1_typ_100_w50_v31 FIND v(v3v3_a1_typ_100) AT=50.0m
+let i_rb_a1_typ_100 = -i(V_rb_a1_typ_100)
+let p_cell_a1_typ_100 = v(n_rbo_a1_typ_100) * i_rb_a1_typ_100
+let p_vbus_a1_typ_100 = v(vbus_a1_typ_100) * i(V_ifgr_a1_typ_100)
+let p_l3_a1_typ_100 = v(v3v3_a1_typ_100) * i(V_il3_a1_typ_100)
+let p_l1_a1_typ_100 = v(v1v8_a1_typ_100) * i(V_il1_a1_typ_100)
+let p_bk3_in_a1_typ_100 = v(vbus_a1_typ_100) * i(V_ibk3_a1_typ_100)
+let p_18_in_a1_typ_100 = v(v18in_a1_typ_100) * i(V_i18in_a1_typ_100)
+let p_sh_v_a1_typ_100 = v(vbus_a1_typ_100) * i(V_ishv_a1_typ_100)
+let p_sh_3_a1_typ_100 = v(v3v3_a1_typ_100) * i(V_ish3_a1_typ_100)
+meas tran a1_typ_100_w190_irb AVG i_rb_a1_typ_100 from=180.0m to=195.0m
+meas tran a1_typ_100_w190_vbus AVG v(vbus_a1_typ_100) from=180.0m to=195.0m
+meas tran a1_typ_100_w190_v3v3 AVG v(v3v3_a1_typ_100) from=180.0m to=195.0m
+meas tran a1_typ_100_w190_v1v8 AVG v(v1v8_a1_typ_100) from=180.0m to=195.0m
+meas tran a1_typ_100_w190_pcell AVG p_cell_a1_typ_100 from=180.0m to=195.0m
+meas tran a1_typ_100_w190_pvbus AVG p_vbus_a1_typ_100 from=180.0m to=195.0m
+meas tran a1_typ_100_w190_pl3 AVG p_l3_a1_typ_100 from=180.0m to=195.0m
+meas tran a1_typ_100_w190_pl1 AVG p_l1_a1_typ_100 from=180.0m to=195.0m
+meas tran a1_typ_100_w190_pbk3in AVG p_bk3_in_a1_typ_100 from=180.0m to=195.0m
+meas tran a1_typ_100_w190_p18in AVG p_18_in_a1_typ_100 from=180.0m to=195.0m
+meas tran a1_typ_100_w190_pshv AVG p_sh_v_a1_typ_100 from=180.0m to=195.0m
+meas tran a1_typ_100_w190_psh3 AVG p_sh_3_a1_typ_100 from=180.0m to=195.0m
+meas tran a1_typ_100_w190_vb0 FIND v(vbus_a1_typ_100) AT=180.0m
+meas tran a1_typ_100_w190_vb1 FIND v(vbus_a1_typ_100) AT=195.0m
+meas tran a1_typ_100_w190_v30 FIND v(v3v3_a1_typ_100) AT=180.0m
+meas tran a1_typ_100_w190_v31 FIND v(v3v3_a1_typ_100) AT=195.0m
+let i_rb_a1_wc_100 = -i(V_rb_a1_wc_100)
+let p_cell_a1_wc_100 = v(n_rbo_a1_wc_100) * i_rb_a1_wc_100
+let p_vbus_a1_wc_100 = v(vbus_a1_wc_100) * i(V_ifgr_a1_wc_100)
+let p_l3_a1_wc_100 = v(v3v3_a1_wc_100) * i(V_il3_a1_wc_100)
+let p_l1_a1_wc_100 = v(v1v8_a1_wc_100) * i(V_il1_a1_wc_100)
+let p_bk3_in_a1_wc_100 = v(vbus_a1_wc_100) * i(V_ibk3_a1_wc_100)
+let p_18_in_a1_wc_100 = v(v18in_a1_wc_100) * i(V_i18in_a1_wc_100)
+let p_sh_v_a1_wc_100 = v(vbus_a1_wc_100) * i(V_ishv_a1_wc_100)
+let p_sh_3_a1_wc_100 = v(v3v3_a1_wc_100) * i(V_ish3_a1_wc_100)
+meas tran a1_wc_100_w50_irb AVG i_rb_a1_wc_100 from=40.0m to=50.0m
+meas tran a1_wc_100_w50_vbus AVG v(vbus_a1_wc_100) from=40.0m to=50.0m
+meas tran a1_wc_100_w50_v3v3 AVG v(v3v3_a1_wc_100) from=40.0m to=50.0m
+meas tran a1_wc_100_w50_v1v8 AVG v(v1v8_a1_wc_100) from=40.0m to=50.0m
+meas tran a1_wc_100_w50_pcell AVG p_cell_a1_wc_100 from=40.0m to=50.0m
+meas tran a1_wc_100_w50_pvbus AVG p_vbus_a1_wc_100 from=40.0m to=50.0m
+meas tran a1_wc_100_w50_pl3 AVG p_l3_a1_wc_100 from=40.0m to=50.0m
+meas tran a1_wc_100_w50_pl1 AVG p_l1_a1_wc_100 from=40.0m to=50.0m
+meas tran a1_wc_100_w50_pbk3in AVG p_bk3_in_a1_wc_100 from=40.0m to=50.0m
+meas tran a1_wc_100_w50_p18in AVG p_18_in_a1_wc_100 from=40.0m to=50.0m
+meas tran a1_wc_100_w50_pshv AVG p_sh_v_a1_wc_100 from=40.0m to=50.0m
+meas tran a1_wc_100_w50_psh3 AVG p_sh_3_a1_wc_100 from=40.0m to=50.0m
+meas tran a1_wc_100_w50_vb0 FIND v(vbus_a1_wc_100) AT=40.0m
+meas tran a1_wc_100_w50_vb1 FIND v(vbus_a1_wc_100) AT=50.0m
+meas tran a1_wc_100_w50_v30 FIND v(v3v3_a1_wc_100) AT=40.0m
+meas tran a1_wc_100_w50_v31 FIND v(v3v3_a1_wc_100) AT=50.0m
+let i_rb_a1_wc_100 = -i(V_rb_a1_wc_100)
+let p_cell_a1_wc_100 = v(n_rbo_a1_wc_100) * i_rb_a1_wc_100
+let p_vbus_a1_wc_100 = v(vbus_a1_wc_100) * i(V_ifgr_a1_wc_100)
+let p_l3_a1_wc_100 = v(v3v3_a1_wc_100) * i(V_il3_a1_wc_100)
+let p_l1_a1_wc_100 = v(v1v8_a1_wc_100) * i(V_il1_a1_wc_100)
+let p_bk3_in_a1_wc_100 = v(vbus_a1_wc_100) * i(V_ibk3_a1_wc_100)
+let p_18_in_a1_wc_100 = v(v18in_a1_wc_100) * i(V_i18in_a1_wc_100)
+let p_sh_v_a1_wc_100 = v(vbus_a1_wc_100) * i(V_ishv_a1_wc_100)
+let p_sh_3_a1_wc_100 = v(v3v3_a1_wc_100) * i(V_ish3_a1_wc_100)
+meas tran a1_wc_100_w190_irb AVG i_rb_a1_wc_100 from=180.0m to=195.0m
+meas tran a1_wc_100_w190_vbus AVG v(vbus_a1_wc_100) from=180.0m to=195.0m
+meas tran a1_wc_100_w190_v3v3 AVG v(v3v3_a1_wc_100) from=180.0m to=195.0m
+meas tran a1_wc_100_w190_v1v8 AVG v(v1v8_a1_wc_100) from=180.0m to=195.0m
+meas tran a1_wc_100_w190_pcell AVG p_cell_a1_wc_100 from=180.0m to=195.0m
+meas tran a1_wc_100_w190_pvbus AVG p_vbus_a1_wc_100 from=180.0m to=195.0m
+meas tran a1_wc_100_w190_pl3 AVG p_l3_a1_wc_100 from=180.0m to=195.0m
+meas tran a1_wc_100_w190_pl1 AVG p_l1_a1_wc_100 from=180.0m to=195.0m
+meas tran a1_wc_100_w190_pbk3in AVG p_bk3_in_a1_wc_100 from=180.0m to=195.0m
+meas tran a1_wc_100_w190_p18in AVG p_18_in_a1_wc_100 from=180.0m to=195.0m
+meas tran a1_wc_100_w190_pshv AVG p_sh_v_a1_wc_100 from=180.0m to=195.0m
+meas tran a1_wc_100_w190_psh3 AVG p_sh_3_a1_wc_100 from=180.0m to=195.0m
+meas tran a1_wc_100_w190_vb0 FIND v(vbus_a1_wc_100) AT=180.0m
+meas tran a1_wc_100_w190_vb1 FIND v(vbus_a1_wc_100) AT=195.0m
+meas tran a1_wc_100_w190_v30 FIND v(v3v3_a1_wc_100) AT=180.0m
+meas tran a1_wc_100_w190_v31 FIND v(v3v3_a1_wc_100) AT=195.0m
+let i_rb_a2_100 = -i(V_rb_a2_100)
+let p_cell_a2_100 = v(n_rbo_a2_100) * i_rb_a2_100
+let p_vbus_a2_100 = v(vbus_a2_100) * i(V_ifgr_a2_100)
+let p_l3_a2_100 = v(v3v3_a2_100) * i(V_il3_a2_100)
+let p_l1_a2_100 = v(v1v8_a2_100) * i(V_il1_a2_100)
+let p_bk3_in_a2_100 = v(vbus_a2_100) * i(V_ibk3_a2_100)
+let p_18_in_a2_100 = v(v18in_a2_100) * i(V_i18in_a2_100)
+let p_sh_v_a2_100 = v(vbus_a2_100) * i(V_ishv_a2_100)
+let p_sh_3_a2_100 = v(v3v3_a2_100) * i(V_ish3_a2_100)
+meas tran a2_100_w50_irb AVG i_rb_a2_100 from=40.0m to=50.0m
+meas tran a2_100_w50_vbus AVG v(vbus_a2_100) from=40.0m to=50.0m
+meas tran a2_100_w50_v3v3 AVG v(v3v3_a2_100) from=40.0m to=50.0m
+meas tran a2_100_w50_v1v8 AVG v(v1v8_a2_100) from=40.0m to=50.0m
+meas tran a2_100_w50_pcell AVG p_cell_a2_100 from=40.0m to=50.0m
+meas tran a2_100_w50_pvbus AVG p_vbus_a2_100 from=40.0m to=50.0m
+meas tran a2_100_w50_pl3 AVG p_l3_a2_100 from=40.0m to=50.0m
+meas tran a2_100_w50_pl1 AVG p_l1_a2_100 from=40.0m to=50.0m
+meas tran a2_100_w50_pbk3in AVG p_bk3_in_a2_100 from=40.0m to=50.0m
+meas tran a2_100_w50_p18in AVG p_18_in_a2_100 from=40.0m to=50.0m
+meas tran a2_100_w50_pshv AVG p_sh_v_a2_100 from=40.0m to=50.0m
+meas tran a2_100_w50_psh3 AVG p_sh_3_a2_100 from=40.0m to=50.0m
+meas tran a2_100_w50_vb0 FIND v(vbus_a2_100) AT=40.0m
+meas tran a2_100_w50_vb1 FIND v(vbus_a2_100) AT=50.0m
+meas tran a2_100_w50_v30 FIND v(v3v3_a2_100) AT=40.0m
+meas tran a2_100_w50_v31 FIND v(v3v3_a2_100) AT=50.0m
+let i_rb_a2_100 = -i(V_rb_a2_100)
+let p_cell_a2_100 = v(n_rbo_a2_100) * i_rb_a2_100
+let p_vbus_a2_100 = v(vbus_a2_100) * i(V_ifgr_a2_100)
+let p_l3_a2_100 = v(v3v3_a2_100) * i(V_il3_a2_100)
+let p_l1_a2_100 = v(v1v8_a2_100) * i(V_il1_a2_100)
+let p_bk3_in_a2_100 = v(vbus_a2_100) * i(V_ibk3_a2_100)
+let p_18_in_a2_100 = v(v18in_a2_100) * i(V_i18in_a2_100)
+let p_sh_v_a2_100 = v(vbus_a2_100) * i(V_ishv_a2_100)
+let p_sh_3_a2_100 = v(v3v3_a2_100) * i(V_ish3_a2_100)
+meas tran a2_100_w190_irb AVG i_rb_a2_100 from=180.0m to=195.0m
+meas tran a2_100_w190_vbus AVG v(vbus_a2_100) from=180.0m to=195.0m
+meas tran a2_100_w190_v3v3 AVG v(v3v3_a2_100) from=180.0m to=195.0m
+meas tran a2_100_w190_v1v8 AVG v(v1v8_a2_100) from=180.0m to=195.0m
+meas tran a2_100_w190_pcell AVG p_cell_a2_100 from=180.0m to=195.0m
+meas tran a2_100_w190_pvbus AVG p_vbus_a2_100 from=180.0m to=195.0m
+meas tran a2_100_w190_pl3 AVG p_l3_a2_100 from=180.0m to=195.0m
+meas tran a2_100_w190_pl1 AVG p_l1_a2_100 from=180.0m to=195.0m
+meas tran a2_100_w190_pbk3in AVG p_bk3_in_a2_100 from=180.0m to=195.0m
+meas tran a2_100_w190_p18in AVG p_18_in_a2_100 from=180.0m to=195.0m
+meas tran a2_100_w190_pshv AVG p_sh_v_a2_100 from=180.0m to=195.0m
+meas tran a2_100_w190_psh3 AVG p_sh_3_a2_100 from=180.0m to=195.0m
+meas tran a2_100_w190_vb0 FIND v(vbus_a2_100) AT=180.0m
+meas tran a2_100_w190_vb1 FIND v(vbus_a2_100) AT=195.0m
+meas tran a2_100_w190_v30 FIND v(v3v3_a2_100) AT=180.0m
+meas tran a2_100_w190_v31 FIND v(v3v3_a2_100) AT=195.0m
+quit
+.endc
+.end
