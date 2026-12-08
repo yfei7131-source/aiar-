@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "task_id": "IC01-R1-P-01",
+  "window": "ZYD-HALO-01-QA",
+  "generated_utc": "2026-12-08T23:12:12Z",
+  "repository": "https://github.com/yfei7131-source/aiar-",
+  "branch": "agent/qa-02",
+  "pr_number": 11,
+  "starting_head_commit": "8bf74a8d62ea53a915bb6933d893068f990ba6d6",
+  "writable_directory": "engineering/qa/ic01_r1p/",
+  "overall_window_status": "CONDITIONAL",
+  "overall_window_rationale": "Separate track verdicts: PQ2/PQ3 (R1O-GPT-QA-01 7-CLI failure_code binding + 7/7 positive controls + Contract v3.0 + EDGE-01/02) is CLOSED_VERIFIED_PASS and EDA v3.2.7 Stage 1 isolated POSIX admission is RECOMMENDED (not self-activated), while PQ1 independent verification of fixed R1-O power (de4ac840) remains CONDITIONAL / REWORK_REQUIRED due to R1O-GPT-HW-01 (no guaranteed 10/20mV low-OD max t_PD), R1N-GPT-HW-01 (root-caused 2us TPS62A01_1V8_R1M +276.61 uJ negative-resistance limit cycle + collapsed UVLO artifacts), and inherited physical blockers.",
+  "separate_verdicts": {
+    "pq1_power_r1o_independent_verdict": "CONDITIONAL_MODEL_PARTIAL_CLOSURE_REWORK_REQUIRED",
+    "pq1_power_r1o_candidate_commit": "de4ac840a319fb5150e04a3e9730ec09775adf04",
+    "pq1_defect_rulings": {
+      "R1O-GPT-HW-01": "P1_CONFIRMED_OPEN_BLOCKED (no guaranteed 10/20mV low-OD max t_PD on MCP6566/6567; push-pull conflict on MAX9140/TLV3201; 150ns -22.4515 mA FAIL retained)",
+      "R1N-GPT-HW-01": "P1_CONFIRMED_OPEN_REWORK (5us closes to 0.0025 uJ, but QA pinpointed exact 2us TPS62A01_1V8_R1M +0.5218 mW / +276.61 uJ negative-resistance limit-cycle rectification + collapsed UVLO artifacts)",
+      "R1M-GPT-HW-04": "MODEL_AND_DATASHEET_CLOSED_VIA_TPS3808G12_SBVS050_WITH_SCM_STOCK_AND_TYP_TPD_BOUNDARIES",
+      "R1M-GPT-HW-02_03": "PREVIOUS_MODEL_SCOPED_CLOSURES_RETAINED_DEC45_NOT_EXPANDED",
+      "M09_T02_CMRR_DET_SOA": "ALL_HISTORICAL_FAIL_OPEN_BLOCKED_PRESERVED"
+    },
+    "pq2_qa_7cli_binding_and_posctrl_verdict": "CLOSED_VERIFIED_PASS",
+    "pq2_defect_rulings": {
+      "R1O-GPT-QA-01": "P1_CLOSED_VERIFIED_PASS_FROZEN_7CLI_CONTRACT_AND_7_OF_7_POSCTRL",
+      "R1N-GPT-QA-01": "P1_RETAINED_PASS_CONTRACT_V3",
+      "R1N-GPT-QA-02": "P2_RETAINED_PASS_5_TIMEPOINT_HASH"
+    },
+    "pq3_eda_v327_stage1_admission_verdict": "RECOMMEND_STAGE1_SCOPED_ADMISSION_POSIX_ISOLATED_ONLY",
+    "pq3_eda_v327_stage1_self_activated": false,
+    "pq3_eda_v327_candidate_commit": "374018b7bfbea621a95bfebc5d33f70ca6fcb2b9",
+    "pq3_retained_edge_defects": {
+      "R1M-QA-EDGE-01": {
+        "severity": "P2_LOW",
+        "stage1_blocking": false
+      },
+      "R1M-QA-EDGE-02": {
+        "severity": "INFO_LOW",
+        "stage1_blocking": false,
+        "ast_runtime_cli_callers": 0
+      }
+    }
+  },
+  "platform_and_scope_boundaries": {
+    "posix_wsl2_kicad909_isolated": "VERIFIED_NATIVE_PASS",
+    "windows_11_ntfs_isolated": "VERIFIED_NATIVE_PASS",
+    "windows_production": "BLOCKED",
+    "real_physical_power_loss": "NOT_RUN",
+    "stages_2_to_7": "BLOCKED",
+    "formal_routing_authorized": false
+  },
+  "preserved_governance_redlines": {
+    "formal_38_gates": {
+      "PASS": 6,
+      "OPEN": 29,
+      "CONDITIONAL": 1,
+      "FAIL": 1,
+      "BLOCKED": 1
+    },
+    "D01_to_D09_and_D09_W01": "PRESERVED",
+    "DEC_01_to_DEC_58": "PRESERVED",
+    "AR_percent": 40,
+    "A0_percent": 75,
+    "formal_closure_ratio": "2/11 = 18.2%",
+    "historical_score": "82/100",
+    "D08_B": "UNAPPROVED",
+    "T02": "OPEN",
+    "M09": "FAIL",
+    "CMRR_DET_SOA": "BLOCKED",
+    "DEC_11": "UNSELECTED",
+    "SNAP_1": "BLOCKED",
+    "FINAL_generated": false,
+    "fab_status": "NOT FROZEN / NOT FOR FAB",
+    "primary_eda_platform": "KiCad 9.0.9",
+    "jlceda_cli_status": "AUX_CANDIDATE_ONLY",
+    "allegro_status": "UNAUTHORIZED"
+  }
+}

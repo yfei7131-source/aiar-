@@ -1,0 +1,33 @@
+ZYD HALO | IC01-R1-P-01 | ZYD-HALO-01-QA | Native Execution Log
+Generated UTC: 2026-12-08T23:12:12Z
+Branch: agent/qa-02 | Starting HEAD: 8bf74a8d62ea53a915bb6933d893068f990ba6d6
+Writable Scope: engineering/qa/ic01_r1p/ ONLY
+
+[PREFLIGHT]
+- All 11 pinned commits & git rev-parse blobs matched 100% (including IC01-R1-P task blob 567f1ae1, R1-O CENTRAL_REVIEW blob 693fa39b, R1-O MASTER O01..O04 & SIGNOFF, R1-O QA verify_v327_offline.py & Stage1, EDA v3.2.7 SIGNOFF 1a3aed3c)
+- Native tools: Win Python 3.14.6, WSL2 Python 3.12.3, WSL2 KiCad 9.0.9, WSL2 ** ngspice-42 : Circuit level simulation program
+
+[PQ1] Independent Native ngspice-42 Verification of Fixed R1-O Power (de4ac840)
+- 22/22 fixed R1-O MASTER netlists reproduced natively with rc=0:
+  * O01 50 mV/us: 80ns=-7.9264 mA (PASS model), 150ns=-22.4515 mA (FAIL retained), R1-N 80ns=-14.9676 mA (reproduced)
+  * O01 4-branch TB6 @ 0C/50mV/us: LB/LR=-7.3875 mA, RB=-4.6471 mA, RR=-5.0712 mA (<10 mA in 80ns model, low-OD spec remains BLOCKED)
+  * O01 4-branch 3.8V Iq = 7.2136 mW (vs R1-N 3.169 mW)
+  * O02 TPS3808G12 POR hold min/typ/max = 12.409 / 20.682 / 28.955 ms; slow droop 10u..50m..DC <= 0.02930 V; D1..D7, DF1..DF9, CMRR rc=0
+  * O03 Route A 100mW 5us/520ms: v_min=3.107833 V, res=0.0025 uJ; Route B 80mW 5us/520ms: v_min=3.110331 V, res=0.0020 uJ
+  * O03 preserved collapse FAILs: A120 (-0.016452 V), A180 M09 (-0.026565 V), B100 (-0.019019 V), B180 M09 (-0.032668 V)
+- QA Independent 2us Residual Root-Cause Probe (pinpointing +276.58 uJ anomaly):
+  * bk3_err = -0.0000 mW (-2.4e-15 W), bk18_err = +0.5218 mW (v18_pp = 12.64 mV oscillation), extrap_520ms = 276.61 uJ!
+  * Root cause: halo_ic01_r1m_portable.lib:L47-50 TPS62A01_1V8_R1M positive current feedback (-0.300 Ohm vs +0.275 Ohm series damping) excites 33.9 kHz LC limit cycle + max(0, i(V_isw)) rectification asymmetry in B_iin!
+
+[PQ2] R1O-GPT-QA-01 Closure (7-CLI Failure-Code Binding + Fault-Free Positive Controls + Wrong-Auth Distinction)
+- WSL2 KiCad 9.0.9 verify_v327_offline.py --profile posix_kicad9 -> PASS (rc=0, all_checks_passed=True, 305.97s):
+  * ALL_7_KICAD9_CLIS_FAILURE_CODE_BINDING = PASS (7/7 CLIs rc=3, JSON parsed, EXACT failure_code=REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED, 0 outputs, target/ledger/checkpoint hashes unchanged)
+  * WRONG_PERMISSION_DISTINCT_ERROR_COUNTEREXAMPLE = PASS (live v3 apply returned rc=1, failure_code=AUTH_OPERATION_OUT_OF_SCOPE)
+  * ALL_7_KICAD9_CLIS_POSITIVE_CONTROL = PASS (ALL 7/7 CLIs rc=0, real KiCad outputs written 247KB..603KB, ledgers mutated, source targets unchanged)
+- Windows 11 NTFS verify_v327_offline.py --profile windows_ntfs -> PASS (rc=0, PROOF-04 + Windows prod block rc=3)
+- Windows 11 NTFS test_offline_kit_contract.py -> 12/12 OK (rc=0, 1.029s)
+- WSL2 KiCad 9.0.9 test_offline_kit_contract.py (tests 1-11 + live CLI test 12) -> 12/12 OK (rc=0)
+
+[PQ3] EDGE-01 5-Timepoint + EDGE-02 AST Audit
+- WSL2 KiCad 9.0.9: all 7 EDGE-01 invariants TRUE; EDGE-02 AST runtime_cli_caller_count = 0 (5 error-string mentions only)
+- Windows 11 NTFS: all 3 NTFS EDGE-01 invariants TRUE; EDGE-02 AST runtime_cli_caller_count = 0
