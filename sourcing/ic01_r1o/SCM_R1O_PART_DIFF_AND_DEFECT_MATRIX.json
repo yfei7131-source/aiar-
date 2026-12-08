@@ -1,0 +1,105 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1O_PART_DIFF_AND_DEFECT_MATRIX_v1.0",
+  "task_id": "IC01-R1-O-05",
+  "audit_date": "2026-12-09",
+  "footprint_and_bom_delta_summary_vs_r1l": {
+    "Route_A_100mW": {
+      "master_n04_fp_delta": "+27 PCB1 / +14 PCB2 (+41 total vs R1-L 196-FP PCB1 saturation study)",
+      "bom_lines_removed": [
+        "U5-09 (LP5907SNX-1.8, -¥5.10)",
+        "U5-05Y (4x TLV9021, -¥112.24)",
+        "U5-05Z (4x 220pF, -¥8.19)",
+        "U5-05W (1x 51.1k, -¥4.10)"
+      ],
+      "bom_lines_reused_zero_extra_moq": [
+        "U5-08 (+1x TPS62A01)",
+        "U5-23A (+1x DFE201610E-2R2M)",
+        "U5-05N (+6x 0201 std)"
+      ],
+      "bom_lines_modified": [
+        "U5-05A (restored 4x fast cmp)",
+        "U5-05F (16 -> 32x 0402 0.1%)"
+      ],
+      "bom_lines_added": [
+        "U5-O01..U5-O12 (12 new lines: TLV9001, 1N4148WS, 150pF, 15M, 3.3k, 47.5k/52.3k, 2.2nF C0G [0402 sub], BAT54CW, TLV333, MMDT3904, 49.3k/50.5k E192, 10uF 0402)"
+      ]
+    },
+    "Route_B_80mW": {
+      "master_n04_fp_delta": "+23 PCB1 / +14 PCB2 (+37 total vs R1-L)",
+      "bom_lines_removed": [
+        "U5-05Y (-¥112.24)",
+        "U5-05Z (-¥8.19)",
+        "U5-05W (-¥4.10)"
+      ],
+      "bom_lines_reused_zero_extra_moq": [
+        "U5-09 kept intact",
+        "U5-05N (+3x 0201 std)"
+      ],
+      "bom_lines_modified": [
+        "U5-05A (restored 4x fast cmp)",
+        "U5-05F (16 -> 32x 0402 0.1%)"
+      ],
+      "bom_lines_added": [
+        "U5-O01..U5-O11 (11 active new lines; U5-O12 10uF omitted)"
+      ]
+    }
+  },
+  "defect_matrix": [
+    {
+      "defect_id": "R1O-SCM-N03-CAP-01",
+      "severity": "P0",
+      "status": "OPEN_BLOCKED",
+      "owner": "00_MASTER / 04_ME",
+      "description": "N03 specifies U40 C_CT = 2.2 nF C0G 5% in 0201 — PHYSICALLY NON-EXISTENT (Murata/TDK max 0201 C0G = 1.0 nF). Requires 0402 (GRM1555C1H222JA01D) or redesign."
+    },
+    {
+      "defect_id": "R1O-SCM-N02N03-RES-01",
+      "severity": "P1",
+      "status": "OPEN_CONDITIONAL",
+      "owner": "00_MASTER / 05_SCM",
+      "description": "N02-C1 189k (4x) & N03 49.3k/50.5k (1x ea) are E192 specialty non-stocked/12-wk parts; 178k Yageo is DigiKey backorder; 15M 0201 exceeds standard 10M 0201 thick-film limit."
+    },
+    {
+      "defect_id": "R1O-SCM-N03-DIODE-01",
+      "severity": "P2",
+      "status": "OPEN_CONDITIONAL",
+      "owner": "00_MASTER / 04_ME",
+      "description": "N04 calls BAT54CW (SOT-323) an 'existing SKU', but existing BOM U5-05C is BAT54CT-7-F (SOT-523) — distinct footprint/SKU."
+    },
+    {
+      "defect_id": "R1O-SCM-OS2-TPD-01",
+      "severity": "P1",
+      "status": "BLOCKED",
+      "owner": "00_MASTER / 01_QA",
+      "description": "OS2 confirmed ZERO Open-Drain low-Iq comparators guarantee 10-20mV OD t_PD max (MCP6566/NCS2252 are 100mV OD max only; MAX9140 40ns is TYP in 19-1748). Only Push-Pull TLV3201 (55ns max @20mV, 40uA) & LMV7219 (20ns max @15mV, 1.1mA) publish table maxes."
+    },
+    {
+      "defect_id": "R1O-SCM-OS2-U40-01",
+      "severity": "P1",
+      "status": "BLOCKED",
+      "owner": "00_MASTER / 01_QA",
+      "description": "OS2 confirmed TI SLVSB08 publishes NO min/max POR delay for U40 TPS3897ADRYR (typical formula only). Backup TPS3808G01 guarantees 12..28ms (CT=open) via SBVS050 but DRVR WSON-6 has fluctuating stock and DBVR SOT-23-6 is 1.45mm tall."
+    },
+    {
+      "defect_id": "R1O-SCM-BUDGET-01",
+      "severity": "P0",
+      "status": "BLOCKED",
+      "owner": "Owner / 05_SCM / 00_MASTER",
+      "description": "Both Route A (Opt Lab ¥3235.60/AXI ¥3313.30) and Route B (Opt Lab ¥3238.30/AXI ¥3316.00) EXCEED <=¥3,000 hard cap without RFQs (and remain >¥3,000 even with unrealized -¥178 RFQ target!)."
+    },
+    {
+      "defect_id": "R1O-SCM-RFQ-01",
+      "severity": "P0",
+      "status": "BLOCKED",
+      "owner": "Owner / 05_SCM",
+      "description": "RFQ-01..05 remain BLOCKED / WAIT_SEND (sent=0, replied=0, valid_quotes=0, 0.0% formal quote coverage) due to 0 connected authorized outbound channels & 0 verified vendor contacts."
+    },
+    {
+      "defect_id": "INHERITED-DEC01-50-GATES",
+      "severity": "P0",
+      "status": "INHERITED_BLOCKED",
+      "owner": "Cross-Window",
+      "description": "Inherited unaltered: D08-B UNAPPROVED, M09 FAIL, T02 OPEN, CMRR/DET/SOA BLOCKED, SNAP-1 BLOCKED, FINAL ungenerated, 38 gates 6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED, CD-ECO-03 PROHIBITED."
+    }
+  ]
+}
