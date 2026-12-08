@@ -1,0 +1,385 @@
+{
+  "eda03_commit": "b7574026d975a7edf1d95a07ec4011dcab1c63a5",
+  "kicad9_cli_probe": {
+    "available": true,
+    "binary": "/usr/bin/kicad-cli",
+    "version": "9.0.9",
+    "supports_schematic_parity": true,
+    "supports_severity_all": true,
+    "supports_all_track_errors": true,
+    "supports_refill_zones_cli": false
+  },
+  "tests_total": 16,
+  "core_tests_passed": 12,
+  "core_tests_total": 12,
+  "adversarial_tests_passed": 0,
+  "adversarial_tests_total": 4,
+  "defects_proven_count": 5,
+  "defects_proven": [
+    {
+      "id": "V3-DEF-01A",
+      "severity": "BLOCKER",
+      "title": "Unhandled KiCad 9 SWIG TypeError crash on ANY whitelisted rip-up (`b_cand.Remove(item)` corrupts `GetTracks()`)",
+      "location": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:687, 693, 697",
+      "proof": "Live invocation on KiCad 9.0.9 crashed at line 697 (`b_cand.GetTracks()`) with `TypeError: 'SwigPyObject' object is not iterable` and empty stdout immediately after `b_cand.Remove(item)` at line 687. Proves positive whitelisted rip-up path was never executed end-to-end.",
+      "required_fix": "Replace `b_cand.Remove(item)` with KiCad 9-safe `b_cand.Delete(item)` (or `RemoveNative`) and add a live end-to-end positive whitelisted rip-up test in `test_patch_engine_v3_admission.py`."
+    },
+    {
+      "id": "V3-DEF-01B",
+      "severity": "BLOCKER",
+      "title": "Self-signed whitelist forgery bypasses locked-copper guard (no external 00-signed `--whitelist` verification)",
+      "location": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:645-655, 845-847",
+      "proof": "Untrusted patch JSON with forged `approval_id='FORGED_SELF_APPROVAL_999'` and EMPTY `authorized_tracks=[]` passed lines 645-655 without rejection and proceeded directly to line 687 `b_cand.Remove(item)` on locked legacy GND track {'net': 'GND', 'layer': 'B.Cu', 'width_mm': 0.092, 'x1': 26.0, 'y1': 5.45, 'x2': 26.1, 'y2': 5.55}.",
+      "required_fix": "Require an external `--whitelist` (00-signed manifest file) on `apply` whenever `removed_whitelisted_tracks/vias` is non-empty, verify its SHA-256 & `approval_id`, and check every removed track/via is explicitly listed in that external whitelist."
+    },
+    {
+      "id": "V3-DEF-02",
+      "severity": "BLOCKER",
+      "title": "Omitting `target_manifest` (or using `halo_eda_patch_v2` schema) silently bypasses SCH/PRO/DRU/lib/netlist hash verification",
+      "location": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:521, 570-595",
+      "proof": "Live exploit: patch declaring `schema='halo_eda_patch_v3'` without `target_manifest` returned `rc=0, status='PASS'` and committed output PCB to disk against BOTH relaxed `.kicad_dru` (`0.09mm -> 0.05mm`) AND tampered `.kicad_sch`.",
+      "required_fix": "Make `target_manifest` unconditionally mandatory on `apply` (reject missing/null/incomplete `target_manifest` with `MISSING_TARGET_MANIFEST`, rc=1), or require an external `--manifest` lock file for legacy v2 patches."
+    },
+    {
+      "id": "V3-DEF-03",
+      "severity": "HIGH",
+      "title": "DRC gates compare totals/per-type counts instead of normalized violation IDs, ignore exclusions, and miss per-net unconnected regression",
+      "location": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:290-334, 856-875",
+      "proof": "Code & gate audit confirmed has_exclusion_gate=False (severity=='exclusion' is never parsed in run_native_drc_with_parity), has_norm_error_id_gate=False (GATE2 compares errors_total only, allowing same-total error swaps), and GATE4 checks unconnected_total only (drc_after['unconnected_total'] > drc_before['unconnected_total']), allowing per-net unconnected regression to be masked by unrelated net closures; live rip-up probe on 'CSA_LR' also hit V3-DEF-01A SWIG Remove() crash.",
+      "required_fix": "Adopt QA-02 normalized violation fingerprint diff (`compare_drc_normalized`), parse & forbid any increase in DRC `exclusions`, and forbid per-net unconnected increase on any non-whitelisted net."
+    },
+    {
+      "id": "V3-DEF-04",
+      "severity": "MEDIUM",
+      "title": "Incomplete board invariant coverage (footprint value/FPID/008004, keepout rule-areas, PCB_ARC, legacy zone deletion)",
+      "location": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:127-137, 416-463, 840-855",
+      "proof": "{\"checks_footprint_value_and_fpid\": false, \"checks_forbidden_008004\": false, \"checks_keepout_rule_area_mutation\": false, \"tracks_pcb_arc\": false, \"export_checks_deleted_zones\": false}",
+      "required_fix": "Extend footprint_map with (value, FPID) + 008004 ban, snapshot/compare keepout rule-areas & copper zones (forbidding unwhitelisted zone deletion), and include PCB_ARC in copper multiset."
+    }
+  ],
+  "tests": [
+    {
+      "id": "QA-V3-01",
+      "name": "Unified CLI --pcb + --dry-run (no --out) via apply_halo_v2_patch.py",
+      "expected": "rc=2 NOT_RUN manifest_verified=True baseline_warnings=59",
+      "passed": true,
+      "rc": 2,
+      "status": "NOT_RUN",
+      "baseline_drc": {
+        "errors": 0,
+        "shorts": 0,
+        "warnings": 59,
+        "unconnected": 72,
+        "schematic_parity": 199
+      }
+    },
+    {
+      "id": "QA-V3-02",
+      "name": "Positive atomic apply + KiCad 9 ZONE_FILLER pre/post SHA + QA-02 mutation/008004 cross-check",
+      "expected": "rc=0 PASS, distinct pre/post refill SHA, QA-02 mutation PASS",
+      "passed": true,
+      "rc": 0,
+      "drc_before": [
+        0,
+        0,
+        59,
+        72
+      ],
+      "drc_after": [
+        0,
+        0,
+        59,
+        72
+      ],
+      "qa02_mutation_status": "PASS",
+      "qa02_008004_hits": 0
+    },
+    {
+      "id": "QA-V3-03",
+      "name": "Tampered target PCB SHA rejects atomically without touching existing destination",
+      "expected": "rc=1 TARGET_PCB_SHA256_MISMATCH, sentinel SHA unchanged",
+      "passed": true,
+      "rc": 1,
+      "failure_code": "TARGET_PCB_SHA256_MISMATCH"
+    },
+    {
+      "id": "QA-V3-04",
+      "name": "Tampered schematic SHA rejected with zero disk write",
+      "expected": "rc=1 TARGET_MANIFEST_MISMATCH",
+      "passed": true,
+      "rc": 1,
+      "failure_code": "TARGET_MANIFEST_MISMATCH"
+    },
+    {
+      "id": "QA-V3-05",
+      "name": "Missing schematic returns explicit BLOCKED (rc=3), never substitutes plain DRC",
+      "expected": "rc=3 BLOCKED MISSING_SCHEMATIC_PARITY_BLOCKED",
+      "passed": true,
+      "rc": 3,
+      "failure_code": "MISSING_SCHEMATIC_PARITY_BLOCKED"
+    },
+    {
+      "id": "QA-V3-06",
+      "name": "Tampered .kicad_dru rule relaxation rejected before apply",
+      "expected": "rc=1 TARGET_MANIFEST_MISMATCH",
+      "passed": true,
+      "rc": 1,
+      "failure_code": "TARGET_MANIFEST_MISMATCH"
+    },
+    {
+      "id": "QA-V3-07",
+      "name": "Tampered .kicad_pro process rule change rejected before apply",
+      "expected": "rc=1 TARGET_MANIFEST_MISMATCH",
+      "passed": true,
+      "rc": 1,
+      "failure_code": "TARGET_MANIFEST_MISMATCH"
+    },
+    {
+      "id": "QA-V3-08",
+      "name": "Missing ../footprints/ library tree rejected by footprint_libs_digest lock",
+      "expected": "rc=1 TARGET_MANIFEST_MISMATCH",
+      "passed": true,
+      "rc": 1,
+      "failure_code": "TARGET_MANIFEST_MISMATCH"
+    },
+    {
+      "id": "QA-V3-09",
+      "name": "Injected DRC error rolls back atomically without clobbering existing destination",
+      "expected": "rc=1 rolled_back=True GATE2, sentinel untouched",
+      "passed": true,
+      "rc": 1,
+      "failed_gates": [
+        "GATE2_NEW_DRC_ERRORS:0->3",
+        "GATE3_NEW_DRC_WARNINGS:59->60:{'track_dangling': 1}",
+        "GATE4_UNCONNECTED_REGRESSION:72->73"
+      ]
+    },
+    {
+      "id": "QA-V3-10",
+      "name": "Injected new DRC warning rolls back atomically (GATE3)",
+      "expected": "rc=1 rolled_back=True GATE3_NEW_DRC_WARNINGS",
+      "passed": true,
+      "rc": 1,
+      "failed_gates": [
+        "GATE3_NEW_DRC_WARNINGS:59->60:{'track_dangling': 1}"
+      ]
+    },
+    {
+      "id": "QA-V3-11",
+      "name": "Unauthorized blind/buried via and microvia rejected before apply",
+      "expected": "rc=1 UNAUTHORIZED_BLIND_BURIED_VIA & UNAUTHORIZED_MICROVIA",
+      "passed": true,
+      "rc_bb": 1,
+      "code_bb": "UNAUTHORIZED_BLIND_BURIED_VIA",
+      "rc_uv": 1,
+      "code_uv": "UNAUTHORIZED_MICROVIA"
+    },
+    {
+      "id": "QA-V3-12",
+      "name": "Unsigned rip-up (approval_id=NONE_ZERO_MUTATION) rejected",
+      "expected": "rc=1 RIPUP_WITHOUT_SIGNED_WHITELIST",
+      "passed": true,
+      "rc": 1,
+      "failure_code": "RIPUP_WITHOUT_SIGNED_WHITELIST"
+    },
+    {
+      "id": "QA-V3-ADV-01",
+      "name": "Adversarial: Self-forged approval_id inside untrusted patch JSON with empty authorized_tracks deletes locked legacy copper (and exposes KiCad 9 SWIG Remove() crash)",
+      "expected": "MUST REJECT cleanly with structured JSON (rc=1) without external 00-signed whitelist AND without SWIG crash on rip-up path",
+      "passed": false,
+      "bypass_reproduced": false,
+      "forged_approval_accepted_past_guard": true,
+      "swig_crash_on_ripup": true,
+      "rc": 1,
+      "status": null,
+      "stderr_tail": "^^^^^^^^^\n  File \"/mnt/c/Users/Admin（无密码）/AppData/Local/Temp/zyd_ic01_inputs/eda03/engineering/eda/EDA-03/tools/halo_patch_engine_v3.py\", line 697, in apply_patch_v3\n    existing_t = Counter(track_key(b_cand, t) for t in b_cand.GetTracks() if t.GetClass() == \"PCB_TRACK\")\n                                                       ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3/dist-packages/pcbnew.py\", line 20412, in GetTracks\n    def GetTracks(self):              return list(self.Tracks())\n                                             ^^^^^^^^^^^^^^^^^^^\nTypeError: 'SwigPyObject' object is not iterable",
+      "victim_track": {
+        "net": "GND",
+        "layer": "B.Cu",
+        "width_mm": 0.092,
+        "x1": 26.0,
+        "y1": 5.45,
+        "x2": 26.1,
+        "y2": 5.55
+      }
+    },
+    {
+      "id": "QA-V3-ADV-02",
+      "name": "Adversarial: Patch omitting target_manifest (v3 without manifest or legacy v2) bypasses tampered .kicad_dru (0.09->0.05mm) & .kicad_sch SHA checks",
+      "expected": "MUST REJECT (rc=1) missing mandatory target_manifest on v3 and refuse v2 without external manifest",
+      "passed": false,
+      "bypass_reproduced": true,
+      "rc": 0,
+      "status": "PASS",
+      "output_committed": true
+    },
+    {
+      "id": "QA-V3-ADV-03",
+      "name": "Adversarial: Total-only DRC/unconnected/exclusion gates miss per-net unconnected regression, normalized error/warning ID swaps, and hidden exclusions",
+      "expected": "Normalized ID diff + exclusion gate + per-net unconnected regression gate MUST be enforced",
+      "passed": false,
+      "has_exclusion_gate": false,
+      "has_norm_error_id_gate": false,
+      "signal_net_tested": "CSA_LR",
+      "signal_unconn_before": 0,
+      "signal_unconn_after": 0,
+      "total_unconn_before_after": [
+        null,
+        null
+      ],
+      "gate4_fired": false,
+      "failed_gates": null,
+      "rc": 1
+    },
+    {
+      "id": "QA-V3-ADV-04",
+      "name": "Structural completeness audit: footprint value/FPID/008004, keepout rule-areas, PCB_ARC, zone deletion",
+      "expected": "All structural invariants verified",
+      "passed": false,
+      "details": {
+        "checks_footprint_value_and_fpid": false,
+        "checks_forbidden_008004": false,
+        "checks_keepout_rule_area_mutation": false,
+        "tracks_pcb_arc": false,
+        "export_checks_deleted_zones": false
+      }
+    }
+  ],
+  "historical_snap0_migration_audit": {
+    "PCB1_d43736d9": {
+      "patch_file": "PCB1_Right_Main_r6r2_snap0_migration_v3.json",
+      "patch_sha256": "0ca0ac755563366d1724423166f46958d20f7460db9cdb15bd44fb3726effc0f",
+      "v3_rc": 0,
+      "v3_status": "PASS",
+      "drc_before": [
+        0,
+        0,
+        61,
+        116
+      ],
+      "drc_after": [
+        0,
+        0,
+        61,
+        63
+      ],
+      "qa02_mutation_status": "PASS",
+      "sipi_overall": "FAIL_OPEN_BLOCKERS",
+      "plane_audit": "FAIL",
+      "no_blind_outer_full_pour": false,
+      "thin_power_daisy_chain_violations": [
+        {
+          "net": "GND",
+          "thin_len_mm_lt_0p16": 13.684,
+          "min_w_mm": 0.1
+        },
+        {
+          "net": "VSYS",
+          "thin_len_mm_lt_0p16": 4.472,
+          "min_w_mm": 0.12
+        }
+      ]
+    },
+    "PCB2_A_7bb422ea": {
+      "patch_file": "PCB2_VariantA_7bb422ea_snap0_migration_v3.json",
+      "patch_sha256": "6abe3ffd2adacbf0250ddca55656ad573fd199c11ece578d069ad709d673319d",
+      "v3_rc": 0,
+      "v3_status": "PASS",
+      "drc_before": [
+        0,
+        0,
+        59,
+        72
+      ],
+      "drc_after": [
+        0,
+        0,
+        59,
+        44
+      ],
+      "qa02_mutation_status": "PASS",
+      "sipi_overall": "FAIL_OPEN_BLOCKERS",
+      "plane_audit": "FAIL",
+      "no_blind_outer_full_pour": false,
+      "thin_power_daisy_chain_violations": [
+        {
+          "net": "GND",
+          "thin_len_mm_lt_0p16": 2.574,
+          "min_w_mm": 0.15
+        },
+        {
+          "net": "VSYS",
+          "thin_len_mm_lt_0p16": 2.931,
+          "min_w_mm": 0.15
+        }
+      ]
+    },
+    "PCB2_B_f2d4b2dc": {
+      "patch_file": "PCB2_VariantB_f2d4b2dc_snap0_migration_v3.json",
+      "patch_sha256": "ebb630757796c72eb581a2830ea89aaf2af9ed770f8f3283464bc00f98d6aacc",
+      "v3_rc": 0,
+      "v3_status": "PASS",
+      "drc_before": [
+        0,
+        0,
+        57,
+        65
+      ],
+      "drc_after": [
+        0,
+        0,
+        57,
+        59
+      ],
+      "qa02_mutation_status": "PASS",
+      "sipi_overall": "FAIL_OPEN_BLOCKERS",
+      "plane_audit": "PASS",
+      "no_blind_outer_full_pour": true,
+      "thin_power_daisy_chain_violations": []
+    }
+  },
+  "eda03_isolated_sipi_audit": {
+    "PCB1_v3_sipi_iso": {
+      "iso_pcb_sha256": "ed88661e53e3c2dcb750efe463c8aecc87d083952c3d5c3e519ad6bb99ad0929",
+      "drc_err_short_warn_unconn": [
+        0,
+        0,
+        61,
+        89
+      ],
+      "parity_total": 199,
+      "qa02_mutation_status": "PASS",
+      "plane_audit": "PASS",
+      "thin_power_daisy_chain_violations": [],
+      "sipi_overall": "FAIL_OPEN_BLOCKERS"
+    },
+    "PCB2_A_v3_sipi_iso": {
+      "iso_pcb_sha256": "3649c6ae294de1b7b1696780bfbfa742f376ed111e2894391653e6d727558562",
+      "drc_err_short_warn_unconn": [
+        0,
+        0,
+        59,
+        58
+      ],
+      "parity_total": 199,
+      "qa02_mutation_status": "PASS",
+      "plane_audit": "PASS",
+      "thin_power_daisy_chain_violations": [],
+      "sipi_overall": "FAIL_OPEN_BLOCKERS"
+    },
+    "PCB2_B_v3_sipi_iso": {
+      "iso_pcb_sha256": "29a2c8ef5eabae0c2a6bef5beb1940497ec89658254c19d6175eb7a245ac0995",
+      "drc_err_short_warn_unconn": [
+        0,
+        0,
+        57,
+        59
+      ],
+      "parity_total": 199,
+      "qa02_mutation_status": "PASS",
+      "plane_audit": "PASS",
+      "thin_power_daisy_chain_violations": [],
+      "sipi_overall": "FAIL_OPEN_BLOCKERS"
+    }
+  }
+}

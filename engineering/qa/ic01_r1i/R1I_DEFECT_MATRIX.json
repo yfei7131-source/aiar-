@@ -1,0 +1,178 @@
+{
+  "document_id": "R1I_DEFECT_MATRIX",
+  "task_id": "IC01-R1-I-01",
+  "window": "01_QA",
+  "verdict_scale": [
+    "PASS_SCOPED",
+    "REWORK",
+    "BLOCKED",
+    "DEFERRED_NOT_WAITED"
+  ],
+  "summary_counts": {
+    "PASS_SCOPED": 9,
+    "REWORK": 3,
+    "BLOCKED": 4,
+    "DEFERRED_NOT_WAITED": 1
+  },
+  "items": [
+    {
+      "id": "DEC-06-R1-COPPER-CLEANUP",
+      "track": "Track_A",
+      "owner_window": "00_MASTER",
+      "verdict": "PASS_SCOPED",
+      "summary": "Exact 12/12 whitelisted objects (3 vias + 9 stubs) removed on PCB1/PCB2; 0 non-whitelisted changes; PCB3 byte-identical; KiCad 9.0.9 0 DRC err / 189 warn / 815 unconn / 0 ERC / 0 parity; 3-board normalized netlists identical.",
+      "evidence_ref": "R1I_DEC06_R1_COPPER_FINAL_SIGNOFF.json",
+      "minimal_rework_scope": "None for DEC-06-R1 copper cleanup; PCB remains NOT FROZEN / NOT FOR FAB pending routing, H00-B rework, ME/SCM, and EVT."
+    },
+    {
+      "id": "R1H-HW-REF-DYNAMIC-01",
+      "track": "Track_B",
+      "owner_window": "00_MASTER",
+      "severity": "CRITICAL_SAFETY_BLOCKER",
+      "verdict": "REWORK",
+      "summary": "CONFIRMED CRITICAL DEFECT: 7/7 ngspice-42 dynamic runtime counterexamples reproduced on H00-B isolated U19 Ch2 blanker (symmetric 100k x 100nF tau=10ms RC against 0.6875 x 3V3). Once C_VREFG is charged to 2.50V: D1 brownout 2.95V + sudden VREF->0V causes dangerous release HW_SHED_N=2.763V for 2.0959 ms (349x 6us budget); D2 async VSYS=3.00V/3V3=3.30V releases 3.091V for 0.9749 ms; D3 500us VREF dip releases 2.763V for 0.5087 ms without tripping Ch2; D4 partial droop 2.50->2.15V causes PERMANENT dangerous release 2.763V while Ch1 UVLO drops to 2.65V; D5 healthy VREF fail then brownout leaves 1.6677 ms unprotected; D6 3V3=3.65V overshoot false-trips HW_SHED_N to 0.036V; D7 2ms fast power-cycle residual RC causes 2.592V repower glitch.",
+      "evidence_ref": "R1I_VERIFICATION_EVIDENCE.json#track_b_power.qa_r1h_hw_ref_dynamic_01",
+      "minimal_rework_scope": "Replace symmetric 100k*100nF RC + ratiometric 0.6875*3V3 comparator blanker with fast-fall asymmetric discharge (e.g., low-Vf Schottky across R_VREFG_RC) AND/OR a dedicated fast voltage supervisor / tight window reference monitor directly on VREF_2V5_SHED that trips within <=1-2 us on any VREF droop below ~2.42V without relying on slow RC decay or wide 3V3 supply-proportional thresholds. Re-verify all 7 dynamic scenarios (D1..D7) in ngspice before formal ECO."
+    },
+    {
+      "id": "R1F-HW-CMRR-01",
+      "track": "Track_B",
+      "owner_window": "00_MASTER",
+      "severity": "HIGH_CONDITIONAL",
+      "verdict": "REWORK",
+      "summary": "Static worst-case window substantially improved by REF35250YBHR (2.500 V, divider gain 1.2305): even with QA's expanded REF35 full-lifetime+solder error (+/-0.1634%) + R1/R2 (+/-0.2375%), 60 dB gives 3.0619..3.0927 V, 54 dB gives 3.0591..3.0956 V, and 50 dB stress floor gives 3.0552..3.0993 V (all within >3.05 V, <=3.10 V, 3.12 V release PASS). HOWEVER, TI TLV9022 SNOSDA3H guarantees 50 dB @ 1.8 V and 60 dB @ 5 V (NOT a dedicated 3.08 V factory spec point, and at Vs=3.05 V / Vcm=2.50 V U19 is past the P-to-N input crossover at Vs-Vcm=0.55 V), AND H00-B remains blocked for formal ECO by R1H-HW-REF-DYNAMIC-01 (plus physical bench characterization of TLV9022 @ 3.05..3.12 V).",
+      "evidence_ref": "R1I_VERIFICATION_EVIDENCE.json#track_b_power.qa_extended_full_ref35_tolerance",
+      "minimal_rework_scope": "Keep 50 dB bounding stress claim strictly qualified (never cite 60 dB @ 5 V as a 3.08 V factory guarantee); close R1H-HW-REF-DYNAMIC-01 on isolated H00-B first, then verify TLV9022 real-part CMRR/V_OS at Vs=3.05..3.12 V across 0..60 C on EVT bench."
+    },
+    {
+      "id": "H00B-TSHED-5P738US-MARGIN",
+      "track": "Track_B",
+      "owner_window": "00_MASTER",
+      "severity": "MEDIUM_PHYSICAL_BLOCKED",
+      "verdict": "BLOCKED",
+      "summary": "H04 5.738 us (0.262 us margin below 6 us) reproduced exactly (V3V3_min=3.02158 V). QA decomposition proves 5.345 us is spent traversing MASTER's assumed 10 us PWL mechanical pogo-break ramp on DET_L (SW_DET 1.55 V threshold); true electrical latency from DET_L crossing 1.65 V to HW_SHED_N<=0.8 V is 0.381 us (0.476 us on 100 ns sharp break; SDMODE_R<=0.16 V at 0.656 us, SDMODE_L<=0.16 V at 0.679 us, OPT_EN<=0.40 V at 0.560 us). If real pogo mechanical break/bounce exceeds ~10.5 us, total t_shed exceeds 6 us; physical EVT timing remains BLOCKED. (Also noted H04 used CVREFG_VAL=10p instead of 100n; verified no effect on DET_L path when steady-state charged.)",
+      "evidence_ref": "R1I_VERIFICATION_EVIDENCE.json#track_b_power.qa_response_time_decomposition",
+      "minimal_rework_scope": "Measure real pogo-pin break slew/bounce and t_shed on EVT hardware oscilloscope."
+    },
+    {
+      "id": "M09-TWO-MODEL-AND-D08B",
+      "track": "Track_B",
+      "owner_window": "00_MASTER",
+      "severity": "HIGH_GOVERNANCE_PHYSICAL",
+      "verdict": "BLOCKED",
+      "summary": "Distinct M09 failure records independently verified and strictly separated: (1) historical M09 original recovery testbench = 2.330011 V FAIL; (2) new H04 4c->1c RB 180 mW collapse = 0.327858 V FAIL. Both remain FAIL and are never conflated. Single-cell 100 mW PASS (3.117016 V) vs 120 mW FAIL (2.661416 V) independently reproduced. T02 stays OPEN and D08-B stays UNAPPROVED.",
+      "evidence_ref": "R1I_VERIFICATION_EVIDENCE.json#track_b_power.master_repro",
+      "minimal_rework_scope": "Preserve D08-B unapproved and T02 OPEN until physical EVT battery/load characterization."
+    },
+    {
+      "id": "OPTC-U505F-IDEAL-DIODE-ELECTRICAL",
+      "track": "Track_C",
+      "owner_window": "00_MASTER",
+      "severity": "HIGH_ELECTRICAL_AND_UNLAIDOUT",
+      "verdict": "REWORK",
+      "summary": "ELECTRICAL REVIEW ONLY (NOT PCB PASS — unlaid-out on PCB!). Option C (16x 0402 0.1% 20k/200k/187k + 4x 3.0M) reproduces MASTER's VOS=0 mV PASS (+0.057 mA @ -15 mV, Iq_4br=142.52 uA / +123.5 uA vs legacy, fast reversal peak -1.676 mA). CRITICAL GAP FOUND BY QA: MASTER H05 tested Option A (1%) with VOS=-10 mV (-116.82 mA FAIL) but tested Option C ONLY at VOS=0.0 mV! Actual U15/U18/U31/U34 MCP6566T-E/LT has VOS=+/-10 mV max: at VOS=-10 mV, Option C conducts -116.8075 mA steady-state reverse current at -15 mV (4.2 V) and -105.9003 mA (3.2 V) — electrically identical to legacy 0.1% 150k/1.5M/1.4M+22M (-116.8185 mA FAIL at -15 mV), only blocking cleanly by -100 mV (+0.0223 mA).",
+      "evidence_ref": "R1I_VERIFICATION_EVIDENCE.json#track_c_option_c",
+      "minimal_rework_scope": "Either (1) update divider ratio / select lower-VOS comparator (<=2 mV) if -15 mV worst-case reverse blocking is required under MCP6566 VOS=-10 mV, OR (2) explicitly obtain Owner/00_MASTER ruling documenting the true worst-case reverse turn-off threshold (-25..-35 mV under VOS=-10 mV) across both legacy and Option C, THEN complete PCB layout, KiCad DRC/DFM, 04_ME keepout, and 05_SCM AVL verification before any PCB PASS claim."
+    },
+    {
+      "id": "CE-FW-01-STALE-OCVTAKEN-FALSE-MEASURED",
+      "track": "Track_D",
+      "owner_window": "02_FW",
+      "verdict": "PASS_SCOPED",
+      "summary": "Unmodified R1-G counterexample oracle reproduces 0/1 (reproduced=0); stale pre-charge OCVTAKEN=1 rejected via charge_blind_session_id & 1->0->1 edge tracking; spoofed stuck OCVTAKEN=1 verified capped at 3 retries -> FAILED_FALLBACK (STALE) in QA-FW-01.",
+      "evidence_ref": "R1I_VERIFICATION_EVIDENCE.json#track_d_firmware",
+      "minimal_rework_scope": "None on host C11; real BQ27427YZFR silicon validation remains BLOCKED pending EVT."
+    },
+    {
+      "id": "CE-FW-02-STALE-OCVTAKEN-DEADLOCK",
+      "track": "Track_D",
+      "owner_window": "02_FW",
+      "verdict": "PASS_SCOPED",
+      "summary": "Unmodified R1-G counterexample oracle reproduces 0/1 (reproduced=0); large charge delta (40%->95%) converges cleanly via async SOFT_RESET to MEASURED with 0 errors.",
+      "evidence_ref": "R1I_VERIFICATION_EVIDENCE.json#track_d_firmware",
+      "minimal_rework_scope": "None on host C11; physical EVT validation remains BLOCKED."
+    },
+    {
+      "id": "CE-FW-03-ASYNC-SOFT-RESET-STORM",
+      "track": "Track_D",
+      "owner_window": "02_FW",
+      "verdict": "PASS_SCOPED",
+      "summary": "Unmodified R1-G counterexample oracle reproduces 0/1 (reproduced=0); non-blocking per-bank state machine issues exact 1 SOFT_RESET/bank across asymmetric settle delays (600 ms vs 2400 ms, QA-FW-03) and handles mid-poll I2C NACK backoff/recovery cleanly (QA-FW-02).",
+      "evidence_ref": "R1I_VERIFICATION_EVIDENCE.json#track_d_firmware",
+      "minimal_rework_scope": "None on host C11; physical EVT settle timing (3000 ms candidate timeout) remains BLOCKED."
+    },
+    {
+      "id": "CE-FW-04-SEALED-UNBOUNDED-RETRY",
+      "track": "Track_D",
+      "owner_window": "02_FW",
+      "verdict": "PASS_SCOPED",
+      "summary": "Unmodified R1-G counterexample oracle reproduces 0/1 (reproduced=0); CONTROL_STATUS (0x0000) SS bit 13 checked prior to write -> 0 SOFT_RESET writes when SEALED, zero hardcoded unseal keys, immediate FAILED_FALLBACK, and passive natural 0->1 OCV re-learning recovery verified (QA-FW-04).",
+      "evidence_ref": "R1I_VERIFICATION_EVIDENCE.json#track_d_firmware",
+      "minimal_rework_scope": "None on host C11; real SEALED/UNSEALED BQ27427 silicon check remains BLOCKED pending EVT."
+    },
+    {
+      "id": "CE-FW-05-RT-IRQ-PERSISTENCE-WINDOW",
+      "track": "Track_D",
+      "owner_window": "02_FW",
+      "verdict": "PASS_SCOPED",
+      "summary": "Unmodified R1-G counterexample oracle reproduces 0/1 (reproduced=0); on_rt_safety_irq & on_hw_shed_n_irq latch RTC immediately (<1 us, >=1 RTC write, ZERO NV Flash writes in ISR), survive immediate pre-task WDT reset into EMERGENCY_SHUTDOWN (<=100 mW), and flush dual-slot NV in task context (QA-FW-05). NON-BLOCKING EVT ADVISORY: (a) calling halo_fw_app_step() inside on_rt_safety_irq/on_hw_shed_n_irq invokes halo_sched_tick() on 100 ms boundaries while in_isr_context=true (NV Flash write stays blocked, nv_delta=0, but periodic task_poll_battery_and_thermal runs — guard halo_sched_tick with !app->in_isr_context before ESP-IDF IRAM wiring); (b) halo_fw_app_on_u2_int_n_irq commits NV directly and must remain a task-context deferred handler (never called from raw IRAM ISR).",
+      "evidence_ref": "R1I_VERIFICATION_EVIDENCE.json#track_d_firmware.qa_r1i_10_edge_cases",
+      "minimal_rework_scope": "Non-blocking for R1-I host scope; guard halo_sched_tick with !in_isr_context and wire FreeRTOS xTaskNotifyFromISR when ESP-IDF target integration unblocks."
+    },
+    {
+      "id": "CE-FW-06-LOWV-POWERLOSS-REC-CLEARED-MASK",
+      "track": "Track_D",
+      "owner_window": "02_FW",
+      "verdict": "PASS_SCOPED",
+      "summary": "Unmodified R1-G counterexample oracle reproduces 0/1 (reproduced=0); low-V (<3050 mV) emergency skips NV write and sets degraded flag, subsequent POWER_LOSS / UNKNOWN / BROWNOUT / WDT with blank RTC and stale NV REC_CLEARED engages conservative RECOVERY_HOLD (<=220 mW, Wi-Fi throttled, persist_power_loss_unrecorded=1) while NORMAL reset boots NORMAL (QA-FW-07/08); single-slot & dual-slot CRC-32 corruption handled fail-safe (QA-FW-09); deferred NV commit completes when rail recovers >=3050 mV (QA-FW-07B).",
+      "evidence_ref": "R1I_VERIFICATION_EVIDENCE.json#track_d_firmware.qa_r1i_10_edge_cases",
+      "minimal_rework_scope": "None on host C11; physical VDD=0V RTC/NVS brownout testing remains BLOCKED pending EVT."
+    },
+    {
+      "id": "R1G-FW-DOC-01-HONEST-SCOPE-AND-CONTRACTS",
+      "track": "Track_D",
+      "owner_window": "02_FW",
+      "verdict": "PASS_SCOPED",
+      "summary": "Verified FW_SIGNOFF.json, headers, and host halo_esp32s3_bind_persist_hal() == HALO_ERR_UNSUPPORTED (QA-FW-10) maintain honest boundaries without claiming full flashable ESP-IDF image or EVT pass. DEVICE_PROTOCOL.json v1.1.0 is byte-identical (d4f598a3...) vs R1-G. HARDWARE_INTERFACE.json v1.6.0 (32aa4c89) vs H00-A v1.6.1 (cd301564) changed ONLY governance_status, live_pcb_inventory_r1f/r1h_h00a, and schema_version; GPIO/I2C/fast-shed maps unchanged.",
+      "evidence_ref": "R1I_VERIFICATION_EVIDENCE.json#track_d_firmware.contracts_audit",
+      "minimal_rework_scope": "Update FW contract anchor from v1.6.0 to v1.6.1+ once H00-B ECO is finalized."
+    },
+    {
+      "id": "FW-ESP-IDF-TARGET-BUILD",
+      "track": "Track_D",
+      "owner_window": "02_FW / INFRA",
+      "verdict": "BLOCKED",
+      "summary": "Local verification confirmed idf.py and ESP-IDF SDK headers (driver/gpio.h, nvs_flash.h, esp_system.h) are ABSENT on both Windows and WSL2 (only bare xtensa-esp-elf-gcc 16.2.0 exists in ~/esp-toolchain). Prebuilt zyd_halo_fw_esp32s3_core.elf (SHA-256 649c4e61...) is a bare-metal Xtensa core ELF, NOT a full flashable ESP-IDF image; #ifdef ESP_PLATFORM RTC_NOINIT + NVS + GPIO ISR code remains uncompiled/unlinked.",
+      "evidence_ref": "R1I_VERIFICATION_EVIDENCE.json#track_d_firmware.esp_idf_sdk_audit",
+      "minimal_rework_scope": "Install ESP-IDF v5.x SDK, build/link full flashable ESP32-S3FH4R2 image with ESP_PLATFORM defined, and wire IRAM ISR notifications."
+    },
+    {
+      "id": "PHYSICAL-EVT-HARDWARE-VALIDATION",
+      "track": "Cross_Track_B_D",
+      "owner_window": "00_MASTER / 02_FW / 01_QA",
+      "verdict": "BLOCKED",
+      "summary": "Physical EVT hardware does not exist yet: real TLV9022 CMRR/V_OS @ 3.05..3.12 V (0..60 C), real pogo-break t0..t5 oscilloscope timing, real 4-cell/1-cell M09/T02 transient sag, real BQ27427YZFR OCV/SEALED silicon behavior, and real ESP32-S3FH4R2 VDD=0V RTC_NOINIT/NVS brownout survival remain BLOCKED / NOT_RUN.",
+      "evidence_ref": "SIGNOFF.json#remaining_blockers",
+      "minimal_rework_scope": "Execute full EVT bench plan once PCB freezes and EVT boards are fabricated."
+    },
+    {
+      "id": "EDA-V3-INDEPENDENT-ADMISSION",
+      "track": "Deferred_External",
+      "owner_window": "06_EDA",
+      "verdict": "DEFERRED_NOT_WAITED",
+      "summary": "Per IC01-R1-I task plan, 01_QA does NOT wait for 06_EDA (or 04_ME / 05_SCM) in IC01-R1-I-01; EDA v3.2.x admission remains outside R1-I-01 scope.",
+      "evidence_ref": "IC01-R1-I/TASK_PLAN_AND_PROMPTS.md",
+      "minimal_rework_scope": "Resume in dedicated EDA verification round when scheduled."
+    },
+    {
+      "id": "FW-EVT-ISR-SCHED-TICK-HARDENING",
+      "track": "Track_D",
+      "owner_window": "02_FW",
+      "severity": "MINOR_ADVISORY",
+      "verdict": "PASS_SCOPED",
+      "summary": "Tracked advisory from QA-FW-05 & QA-FW-06: NV Flash is safely blocked in ISR (nv_delta=0), so CE-FW-05 is closed on host C11; however, halo_fw_app_step() invoked inside on_rt_safety_irq/on_hw_shed_n_irq still runs halo_sched_tick() if now_ms lands on a 100 ms boundary (sched_tick_ran_in_isr=1), and on_u2_int_n_irq directly executes task polling/NV write.",
+      "evidence_ref": "R1I_VERIFICATION_EVIDENCE.json#track_d_firmware.qa_r1i_10_edge_cases",
+      "minimal_rework_scope": "Skip halo_sched_tick() when app->in_isr_context==true and rename/document on_u2_int_n_irq as task-deferred handler prior to ESP-IDF target integration."
+    }
+  ]
+}

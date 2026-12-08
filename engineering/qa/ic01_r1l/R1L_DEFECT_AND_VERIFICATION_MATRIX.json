@@ -1,0 +1,230 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-L-01-DEFECT-MATRIX",
+  "task_id": "IC01-R1-L-01",
+  "window": "ZYD-HALO-01-QA",
+  "branch": "agent/qa-02",
+  "starting_head": "cd3b0286058216b677f15274216e540a536da3e2",
+  "tested_master_commit": "1db37ef340f7be0386f54af3e274f8d554732c5b",
+  "overall_verdict": "REWORK_REQUIRED_WITH_BLOCKERS",
+  "production_or_formal_eco_approved": false,
+  "track_verdicts": {
+    "T01_k02b_power_reference_and_d1_d7": "REWORK",
+    "T01_r1f_hw_cmrr_01_factory_guarantee": "BLOCKED",
+    "T02_k03d_option_c_ideal_diode": "REWORK",
+    "T03_r1k_hw_window_01_extended_window": "REWORK",
+    "T03_physical_cell_soa_and_det_timing": "BLOCKED",
+    "T04_fw_por_and_interface_readonly_audit": "PASS_SCOPED"
+  },
+  "new_qa_defects": [
+    {
+      "defect_id": "R1L-HW-K03D-CHATTER-01",
+      "severity": "P0_CRITICAL",
+      "track": "T02",
+      "candidate": "K03-D (Option C: TLV9021IDCKR + 20k/200k/187k + 10M + 220pF)",
+      "status": "OPEN_REWORK",
+      "summary": "Continuous 140 kHz to 1.18 MHz PMOS relaxation oscillation (chattering) across normal forward battery loads (40 mA, 100 mA, 250 mA).",
+      "root_cause": "Asymmetric divider (200k vs 187k) injects +26.5 mV nominal (+36.4 mV at 50 dB WC, 4.2 V) turn-off pre-bias, while 10 MOhm hysteresis provides only ~6.8 mV. Normal forward I*R_DS(on) (3.1..19.5 mV) stays below the ~20..30 mV turn-off threshold, preventing Q_M1 from remaining enhanced. Pure DC SPICE without caps sits at an unstable linear-region equilibrium (V_SD=36.99 mV @ 40 mA -> R_eff=925 mOhm); any load step (causing MASTER's own k02_2 log to hit 2,587,931 rows and 7.34 GB RAM warnings) or realistic PCB decoupling (10 uF cell / 47 uF bus) triggers sustained high-frequency gate slamming.",
+      "native_evidence": {
+        "master_k02_2_log_rows": 2587931,
+        "master_k02_2_ram_warning_MB": 7342.832,
+        "qa_real_caps_250mA": {
+          "rc": 0,
+          "elapsed_s": 0.5,
+          "vsd_avg_mV": 33.4,
+          "vsd_min_mV": 31.899,
+          "vsd_max_mV": 35.687,
+          "vsd_pp_mV": 3.788,
+          "vgate_pp_V": 1.906,
+          "cmp_rising_edges": 177,
+          "chatter_freq_kHz": 1180.34,
+          "is_chattering": true
+        },
+        "qa_real_caps_100mA": {
+          "rc": 0,
+          "elapsed_s": 0.39,
+          "vsd_avg_mV": 32.767,
+          "vsd_min_mV": 28.559,
+          "vsd_max_mV": 38.279,
+          "vsd_pp_mV": 9.72,
+          "vgate_pp_V": 2.446,
+          "cmp_rising_edges": 104,
+          "chatter_freq_kHz": 693.38,
+          "is_chattering": true
+        },
+        "qa_real_caps_40mA": {
+          "rc": 0,
+          "elapsed_s": 0.16,
+          "vsd_avg_mV": 27.2,
+          "vsd_min_mV": 11.692,
+          "vsd_max_mV": 39.81,
+          "vsd_pp_mV": 28.118,
+          "vgate_pp_V": 3.644,
+          "cmp_rising_edges": 21,
+          "chatter_freq_kHz": 140.02,
+          "is_chattering": true
+        },
+        "waveform_csvs": [
+          "waveforms/qa_t02_k03d_forward_chatter_40mA.csv",
+          "waveforms/qa_t02_k03d_forward_chatter_250mA.csv"
+        ]
+      },
+      "minimal_rework_scope": "Redesign K03-D threshold/hysteresis or evaluate a true zero-chatter dedicated ideal-diode controller / linear-regulated gate drive so Q_M1 stays solidly enhanced (V_GS fully low, zero switching chatter) across 40..250 mA while keeping |I_rev_peak| < 10 mA."
+    },
+    {
+      "defect_id": "R1L-HW-K03D-TPD-01",
+      "severity": "P1_HIGH",
+      "track": "T02",
+      "candidate": "K03-D",
+      "status": "OPEN_REWORK",
+      "summary": "Severe |I_rev_peak| > 10 mA cliff failure when real low-overdrive TLV9021 t_PD >= 250 ns OR fast 50 mV/us bus transient occurs.",
+      "root_cause": "TI TLV9021 SNOSDA3 specifies t_PD = 100 ns typ ONLY at 100 mV overdrive; at 10..20 mV overdrive and 60 C, real propagation delay stretches into hundreds of ns. K03-D has almost zero margin past MASTER's assumed 150 ns fixed RC delay.",
+      "native_evidence": {
+        "tpd_150ns_max_abs_mA": 7.7049,
+        "tpd_250ns_peaks_mA": {
+          "rb60": -32.3817,
+          "lb60": -5.5727,
+          "lb50": -25.1718,
+          "lb_nom": -38.6115
+        },
+        "tpd_400ns_peaks_mA": {
+          "rb60": -66.1012,
+          "lb60": -50.94,
+          "lb50": -73.8522,
+          "lb_nom": -78.5173
+        },
+        "tpd_600ns_peaks_mA": {
+          "lb60": -116.6799,
+          "lb50": -139.7075
+        },
+        "ramp_50mV_per_us_lb50_pk_mA": -51.8116
+      },
+      "minimal_rework_scope": "Provide overdrive-dependent comparator t_PD validation (and bench characterization) across worst-case 0..60 C and fast bus dv/dt, or adopt a faster/guaranteed-delay comparator or dedicated ideal-diode IC."
+    },
+    {
+      "defect_id": "R1L-HW-WINDOW-100MW-01",
+      "severity": "P0_CRITICAL",
+      "track": "T03",
+      "candidate": "k03_1 / R1K-HW-WINDOW-01 (1c 100mW, 120mW, 180mW)",
+      "status": "OPEN_REWORK",
+      "summary": "Extending k03_1 to steady state (200 ms) reveals that ALL THREE 1-cell emergency cases — including 1c 100 mW which MASTER reported as 3.115689 V PASS in 30-46.5 ms — completely collapse to 0 V!",
+      "root_cause": "Single RB branch hardware current limit clamps at I_CL = 38.10 mA (1.25 V / (100 * 0.330 Ohm)), whereas c1_100mw draws 77 mW on 3V3 + 20 mW on 1V8 via linear LDO LP5907 (36.7 mW drawn from 3V3!) + TPS62A01 losses + 3 mW idle = ~129 mW (~41 mA) from VBUS. The ~3 mA deficit slowly depletes 264 uF bus capacitance over ~100 ms (masking collapse inside the 46.5 ms window) before constant-power runaway collapses V_3V3 to -0.019037 V at 146.6855 ms.",
+      "native_evidence": {
+        "original_30_46p5ms_V": {
+          "detl": 3.053107,
+          "detr": 3.053107,
+          "c1_100mw": 3.117031,
+          "c1_120mw": 2.662076,
+          "h04_m09_180mw": 0.36112
+        },
+        "original_47ms_full_waveform_V": {
+          "detl": 3.053107,
+          "detr": 3.053107,
+          "c1_100mw": 3.115689,
+          "c1_120mw": 2.639414,
+          "h04_m09_180mw": 0.236592
+        },
+        "qa_extended_200ms_settled_V": {
+          "detl": {
+            "v_min_V": 3.053107,
+            "t_at_min_ms": 33.507,
+            "v_end_V": 3.118848,
+            "settled": true
+          },
+          "detr": {
+            "v_min_V": 3.053107,
+            "t_at_min_ms": 33.507,
+            "v_end_V": 3.118848,
+            "settled": true
+          },
+          "c1_100mw": {
+            "v_min_V": -0.019037,
+            "t_at_min_ms": 146.6855,
+            "v_end_V": -0.018833,
+            "settled": true,
+            "irb_clamped_mA": 38.103
+          },
+          "c1_120mw": {
+            "v_min_V": -0.02247,
+            "t_at_min_ms": 73.846,
+            "v_end_V": -0.022166,
+            "settled": true
+          },
+          "h04_m09_180mw": {
+            "v_min_V": -0.032675,
+            "t_at_min_ms": 48.1059,
+            "v_end_V": -0.032166,
+            "settled": true
+          }
+        },
+        "qa_step_check_100ms_2us_c1_100mw_V": 2.673004,
+        "waveform_csv": "waveforms/qa_t03_extended_window_200ms.csv"
+      },
+      "minimal_rework_scope": "Mandate steady-state-verified simulation windows for all system regressions; explicitly recalculate true single-RB-cell sustainable power ceiling accounting for LP5907 linear LDO loss (must stay strictly below 38.1 mA RB I_CL, i.e., ~70-80 mW total delivered load) and submit for formal D08-B decision."
+    },
+    {
+      "defect_id": "R1L-HW-K02B-CH2-01",
+      "severity": "P1_HIGH",
+      "track": "T01",
+      "candidate": "K02-B (U19 Ch2 R_VM1=49.9k / R_VM2=51.1k)",
+      "status": "OPEN_REWORK",
+      "summary": "U19 Ch2 permanently false-trips HW_SHED_N LOW (0.0324 V) during healthy 3.80 V normal operation under realistic R_VM, U38, U12, and VOS_CH2 tolerances.",
+      "root_cause": "49.9k/51.1k divider sets V_MON = 1.26485 V nominal vs U12 = 1.250 V -> only +14.85 mV margin. MASTER's k01_2 D6 omitted R_VM1/R_VM2 and U12 tolerances. Realistic worst-case stackup (U38 -0.1634%, R_VM +/-0.2375%, U12 +0.20%..+0.50%, VOS_CH2 -5.04..-10 mV) exceeds +14.85 mV and latches HW_SHED_N LOW.",
+      "native_evidence": {
+        "t01b_10mV_vos_u12_0p2pct_hws_min_V": 0.03241958,
+        "t01b_5p04mV_vos_u12_0p5pct_hws_min_V": 0.03241958,
+        "t01b_6p5mV_vos_u12_0p2pct_hws_min_V": 3.091884,
+        "waveform_csv": "waveforms/qa_t01_k02b_adversarial_counterexamples.csv"
+      },
+      "minimal_rework_scope": "Raise V_MON nominal headroom to >= +50..60 mV above 1.250 V (e.g., R_VM1=47.5k, R_VM2=52.3k -> V_MON=1.310 V) while preserving fast U38 droop detection well above U39 2.33 V V_IT, and re-verify D1..D7 with full R_VM/U12/VOS_CH2 tolerances."
+    },
+    {
+      "defect_id": "R1L-HW-K02B-POR-01",
+      "severity": "P1_HIGH",
+      "track": "T01",
+      "candidate": "K02-B (U40 TPS3897ADRYR C_CT=10nF)",
+      "status": "OPEN_REWORK",
+      "summary": "Datasheet POR delay for U40 TPS3897ADRYR with C_CT=10 nF is 40.04 ms typ (41.37 ms simulated), NOT MASTER's modeled 12 ms / claimed ~20 ms total POR hold.",
+      "root_cause": "TI TPS3897A (SLVSB08) specifies t_pd(r) = C_CT(uF) * 4 s + 40 us. For C_CT = 10 nF (0.01 uF), t_pd(r) = 40.04 ms typ (~50-60 ms max over cap/temp), doubling the HW_SHED_N cold-boot hold window compared to MASTER's 20 ms claim.",
+      "native_evidence": {
+        "master_claimed_u40_td_ms": 12.0,
+        "datasheet_slvsb08_u40_10nf_typ_ms": 40.04,
+        "qa_t01a_measured_hw_shed_release_ms": 41.371,
+        "waveform_csv": "waveforms/qa_t01_k02b_adversarial_counterexamples.csv"
+      },
+      "minimal_rework_scope": "Either change U40 C_CT from 10 nF to 3.3 nF (~13.2 ms typ) so U39 (20 ms) truly governs POR hold, OR update hardware/FW interface specifications to 40 ms typ / 60 ms max."
+    },
+    {
+      "defect_id": "R1L-HW-K02B-VPOR-01",
+      "severity": "P2_MEDIUM",
+      "track": "T01",
+      "candidate": "K02-B (U39 TPS3808G25DRVR V_POR modeling)",
+      "status": "OPEN_REWORK",
+      "summary": "MASTER models U39 VDD_RST_MIN = 0.40 V instead of real TI TPS3808 V_POR = 0.80 V; under asynchronous 3V3 pre-bias before VSYS > 0.80 V, HW_SHED_N glitches to 2.8572 V.",
+      "root_cause": "TI TPS3808 RESET output is undefined below V_POR ~ 0.8 V. If 3V3 rises ahead of VSYS (e.g. debugger/USB back-power), pull-up R_shed_pu=10k pulls HW_SHED_N up to 2.857 V until VSYS crosses 0.80 V (synchronous buck ramp stays <= 0.511 V).",
+      "native_evidence": {
+        "qa_t01d_sync_max_V": 0.5113209,
+        "qa_t01d_async_max_V": 2.857171,
+        "waveform_csv": "waveforms/qa_t01_k02b_adversarial_counterexamples.csv"
+      },
+      "minimal_rework_scope": "Correct U39 model VDD_RST_MIN to 0.80 V, verify 3V3 back-powering isolation on hardware, and explicitly document non-guarantee below V_POR = 0.80 V."
+    }
+  ],
+  "preserved_blockers_and_historical_records": {
+    "R1F-HW-CMRR-01": "BLOCKED — TI TLV9022 (SNOSDA3H) lacks factory worst-case CMRR guarantee at Vs=3.05..3.10 V, Vcm=2.50 V; 50/54/60 dB and 50 us stress are engineering models only.",
+    "historical_m09_failures_preserved_separately": {
+      "R6R3_R1A_original_M09_recovery_V": 2.330011,
+      "H00B_1c_180mW_RB_collapse_V": 0.327858,
+      "R1J_1c_180mW_RB_collapse_V": 0.361824,
+      "R1K_orig_30_46p5ms_1c_180mW_V": 0.36112,
+      "R1K_full_47ms_1c_180mW_V": 0.236592,
+      "R1L_QA_200ms_settled_1c_100mW_120mW_180mW_V": [
+        -0.019037,
+        -0.02247,
+        -0.032675
+      ]
+    },
+    "D08_B": "UNAPPROVED (2.80 V is legacy model criterion only).",
+    "T02": "OPEN",
+    "physical_cell_soa_and_det_timing": "BLOCKED (5.73 us is 10 us PWL model only; 0.48 us electrical step; <6 us is candidate model only, strictly separated from physical DET)."
+  }
+}

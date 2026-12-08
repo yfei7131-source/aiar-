@@ -1,0 +1,1259 @@
+{
+  "schema_version": "2.0.0",
+  "tool_version": "2.0.0",
+  "generated_utc": "2026-12-04T13:30:18Z",
+  "artifact": "A_EDA02_ADMISSION_AND_REPLAY_AUDIT",
+  "eda02_commit": "984155eaf8b183c51fb12f6fd04b9b3caec924f0",
+  "phase_a_06_applier_verdict": "REJECTED",
+  "phase_a_06_applier_defects": [
+    {
+      "id": "EDA02-DEF-01",
+      "severity": "BLOCKER",
+      "title": "Missing base_pcb_sha256 pre-flight verification",
+      "detail": "apply_halo_v2_patch.py reads patch JSON without verifying base_pcb_sha256 against the target PCB before mutating it. When fed mismatched PCB2_B (f2d4b2dc instead of 7bb422ea), it blindly injected tracks/vias and caused 316 DRC errors, 92 shorts, and 66 warnings before rolling back."
+    },
+    {
+      "id": "EDA02-DEF-02",
+      "severity": "BLOCKER",
+      "title": "CLI flag mismatch in HALO_V2_UPGRADE_GUIDE.md (--pcb vs --target)",
+      "detail": "Guide documents '--pcb' flag, whereas script requires '--target'; invoking guide command exits rc=2.",
+      "live_stderr": "wsl: 检测到 localhost 代理配置，但未镜像到 WSL。NAT 模式下的 WSL 不支持 localhost 代理。\nusage: apply_halo_v2_patch.py [-h] {export,apply} ...\napply_halo_v2_patch.py: error: argument cmd: invalid choice: 'dummy.kicad_pcb' (choose from 'export', 'apply')"
+    },
+    {
+      "id": "EDA02-DEF-03",
+      "severity": "BLOCKER",
+      "title": "Non-atomic write-before-verify",
+      "detail": "Script writes mutated PCB directly to target path prior to running DRC, relying on post-hoc rollback instead of isolated /tmp staging with atomic replace only after PASS."
+    },
+    {
+      "id": "EDA02-DEF-04",
+      "severity": "BLOCKER",
+      "title": "Weak DRC gate & missing QA-02 checks",
+      "detail": "Gate only checks DRC errors==0 and shorts==0; ignores warning increases, unconnected increases, hidden exclusions, normalized violation ID swaps, --schematic-parity, locked-copper whitelist, keepout/component/netlist mutations, and KiCad 9 ZONE_FILLER refill."
+    }
+  ],
+  "qa02_independent_replay_verifications": {
+    "PCB1_matching_base_d43736d9": {
+      "admitted_data_patch": true,
+      "atomic_wrote_output": true,
+      "whitelist_net_count": 11,
+      "checks": [
+        {
+          "check_id": "PATCH_HASH_BINDING:PCB1_EDA02_Replay",
+          "name": "Patch Target Hash Binding (PCB1_EDA02_Replay)",
+          "domain": "patch_admission",
+          "mandatory": true,
+          "status": "PASS",
+          "proven_by": "static_parser",
+          "summary": "PCB1_EDA02_Replay hash binding: verified 1 hash fields, 0 mismatches.",
+          "metrics": {
+            "checked": {
+              "pcb_sha256": {
+                "expected": "d43736d9ff2bad83aaf9f0cc6752a71034b24b0e34e8343166157f72e3761c4f",
+                "actual": "d43736d9ff2bad83aaf9f0cc6752a71034b24b0e34e8343166157f72e3761c4f",
+                "match": true
+              }
+            },
+            "actual_hashes": {
+              "pcb_sha256": "d43736d9ff2bad83aaf9f0cc6752a71034b24b0e34e8343166157f72e3761c4f",
+              "sch_sha256": "8b229e3d7bec9fd265dbbfca24ae2acb94955320a24fee9437fd54817fa11136",
+              "netlist_sha256": "3e478a9e3cc01282dd0c26bb3d659804edc4d2c05ea83f463298d40889b76691",
+              "dru_sha256": "3d74160be5f0828bcbd3c0c0bbfb9d944bf7ebaa1650177b31efbc05f9a6f4d4",
+              "pro_sha256": "de66d5903ffefcbfebca58bae317c809e3416b82001b56fbd6a2c1b4a90c29d7",
+              "fp_lib_table_sha256": "33fe72318d799c9c6f1eb773c9304553e373bc3c18d9f4e33131b57c310c42b5",
+              "sym_lib_table_sha256": "2377518b1d00608a3402e171683ae3f743441fa7b09d533066813f485b6d4f03",
+              "footprints_tree_sha256": "846248ab6f4c7a8b967b24e2adbb39134e25d0b2baa5549fca81b5d04f4e6946",
+              "symbols_tree_sha256": "be5e00b3f050e03c9cc831f12920ba94d1e88fe18d869bcdfff01096991c8c3c",
+              "process_manifest_sha256": null
+            }
+          },
+          "finding_counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 0
+          },
+          "findings": [],
+          "unknown_items": [],
+          "inputs": []
+        },
+        {
+          "check_id": "PATCH_MUTATION_AUDIT:PCB1_EDA02_Replay",
+          "name": "Patch Copper/Component/Netlist/Whitelist Audit (PCB1_EDA02_Replay)",
+          "domain": "patch_admission",
+          "mandatory": true,
+          "status": "PASS",
+          "proven_by": "diff_engine",
+          "summary": "PCB1_EDA02_Replay mutation: +tracks=217/-tracks=0, +vias=23/-vias=0, +zones=6/-zones=0, moved_comps=0, netlist_changes=0, keepout_delta=0, errors=0.",
+          "metrics": {
+            "added_tracks": 217,
+            "removed_tracks": 0,
+            "added_vias": 23,
+            "removed_vias": 0,
+            "added_zones": 6,
+            "removed_zones": 0,
+            "added_keepouts": 0,
+            "removed_keepouts": 0,
+            "nets_added_copper": [
+              "CSA_IN_RR",
+              "GND",
+              "G_CHG_RB",
+              "G_CHG_RR",
+              "HP_NODE_RB",
+              "I2C_SCL",
+              "I2C_SDA",
+              "RF_50OHM",
+              "RF_ANT",
+              "VBUS_5V",
+              "VSYS"
+            ],
+            "nets_removed_copper": [],
+            "added_components": [],
+            "removed_components": [],
+            "moved_components": [],
+            "netlist_changes": [],
+            "base_netlist_sha256": "3e478a9e3cc01282dd0c26bb3d659804edc4d2c05ea83f463298d40889b76691",
+            "cand_netlist_sha256": "3e478a9e3cc01282dd0c26bb3d659804edc4d2c05ea83f463298d40889b76691"
+          },
+          "finding_counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 0
+          },
+          "findings": [],
+          "unknown_items": [],
+          "inputs": [
+            {
+              "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\01_hardware_kicad\\kicad_project\\PCB1_Right_Main_r6r2.kicad_pcb",
+              "exists": true,
+              "size_bytes": 334824,
+              "sha256": "d43736d9ff2bad83aaf9f0cc6752a71034b24b0e34e8343166157f72e3761c4f"
+            },
+            {
+              "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_admit_kcbg7yl1\\PCB1_Right_Main_r6r2_candidate.kicad_pcb",
+              "exists": true,
+              "size_bytes": 1212710,
+              "sha256": "7c1327fc301ecd003f9aee6a7ce2fb73d1a0317970755d8c8bfa79248a5021a7"
+            }
+          ]
+        },
+        {
+          "check_id": "POWER_HS_PASSIVE_AUDIT:PCB1_EDA02_Replay",
+          "name": "Power/High-Speed & Forbidden-Passive Audit (PCB1_EDA02_Replay)",
+          "domain": "patch_admission",
+          "mandatory": true,
+          "status": "PASS",
+          "proven_by": "static_parser",
+          "summary": "PCB1_EDA02_Replay: forbidden_008004=0, narrow_power_nets=6, diff_pairs=1, errors=0, warnings=6.",
+          "metrics": {
+            "forbidden_passive_hits": [],
+            "narrow_power_nets": [
+              {
+                "net": "VBAT_SW_RB",
+                "min_width_mm": 0.092,
+                "threshold_mm": 0.25
+              },
+              {
+                "net": "VBAT_SW_RR",
+                "min_width_mm": 0.095,
+                "threshold_mm": 0.25
+              },
+              {
+                "net": "VBUS_5V",
+                "min_width_mm": 0.092,
+                "threshold_mm": 0.25
+              },
+              {
+                "net": "VCC_CMP_RB",
+                "min_width_mm": 0.095,
+                "threshold_mm": 0.25
+              },
+              {
+                "net": "VCC_CMP_RR",
+                "min_width_mm": 0.095,
+                "threshold_mm": 0.25
+              },
+              {
+                "net": "VSYS",
+                "min_width_mm": 0.12,
+                "threshold_mm": 0.25
+              }
+            ],
+            "diff_pairs_checked": [
+              {
+                "pair": "XTAL",
+                "p_net": "XTAL_P",
+                "n_net": "XTAL_N",
+                "len_p_mm": 2.816,
+                "len_n_mm": 2.642,
+                "skew_mm": 0.174
+              }
+            ],
+            "power_min_width_mm": 0.25,
+            "max_diff_skew_mm": 2.0
+          },
+          "finding_counts": {
+            "error": 0,
+            "warning": 6,
+            "info": 0
+          },
+          "findings": [
+            {
+              "code": "POWER_TRACE_BELOW_MIN_WIDTH",
+              "severity": "warning",
+              "category": "power_integrity",
+              "message": "Power net 'VBAT_SW_RB' on 'PCB1_EDA02_Replay' has track width 0.0920 mm < 0.2500 mm.",
+              "board": "PCB1_EDA02_Replay",
+              "net": "VBAT_SW_RB"
+            },
+            {
+              "code": "POWER_TRACE_BELOW_MIN_WIDTH",
+              "severity": "warning",
+              "category": "power_integrity",
+              "message": "Power net 'VBAT_SW_RR' on 'PCB1_EDA02_Replay' has track width 0.0950 mm < 0.2500 mm.",
+              "board": "PCB1_EDA02_Replay",
+              "net": "VBAT_SW_RR"
+            },
+            {
+              "code": "POWER_TRACE_BELOW_MIN_WIDTH",
+              "severity": "warning",
+              "category": "power_integrity",
+              "message": "Power net 'VBUS_5V' on 'PCB1_EDA02_Replay' has track width 0.0920 mm < 0.2500 mm.",
+              "board": "PCB1_EDA02_Replay",
+              "net": "VBUS_5V"
+            },
+            {
+              "code": "POWER_TRACE_BELOW_MIN_WIDTH",
+              "severity": "warning",
+              "category": "power_integrity",
+              "message": "Power net 'VCC_CMP_RB' on 'PCB1_EDA02_Replay' has track width 0.0950 mm < 0.2500 mm.",
+              "board": "PCB1_EDA02_Replay",
+              "net": "VCC_CMP_RB"
+            },
+            {
+              "code": "POWER_TRACE_BELOW_MIN_WIDTH",
+              "severity": "warning",
+              "category": "power_integrity",
+              "message": "Power net 'VCC_CMP_RR' on 'PCB1_EDA02_Replay' has track width 0.0950 mm < 0.2500 mm.",
+              "board": "PCB1_EDA02_Replay",
+              "net": "VCC_CMP_RR"
+            },
+            {
+              "code": "POWER_TRACE_BELOW_MIN_WIDTH",
+              "severity": "warning",
+              "category": "power_integrity",
+              "message": "Power net 'VSYS' on 'PCB1_EDA02_Replay' has track width 0.1200 mm < 0.2500 mm.",
+              "board": "PCB1_EDA02_Replay",
+              "net": "VSYS"
+            }
+          ],
+          "unknown_items": [],
+          "inputs": [
+            {
+              "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_admit_kcbg7yl1\\PCB1_Right_Main_r6r2_candidate.kicad_pcb",
+              "exists": true,
+              "size_bytes": 1212710,
+              "sha256": "7c1327fc301ecd003f9aee6a7ce2fb73d1a0317970755d8c8bfa79248a5021a7"
+            }
+          ]
+        },
+        {
+          "check_id": "KICAD9_PIPELINE:PCB1_EDA02_Replay_cand",
+          "name": "KiCad 9 Native Fill+DRC+Parity Pipeline (PCB1_EDA02_Replay_cand)",
+          "domain": "native_kicad",
+          "mandatory": true,
+          "status": "PASS",
+          "proven_by": "native_tool",
+          "summary": "PCB1_EDA02_Replay_cand KiCad 9.0.9 (filled copy): err=0, shorts=0, warn=61, unconn=63, parity=199 (EXECUTED).",
+          "metrics": {
+            "cli_capabilities": {
+              "available": true,
+              "version": "9.0.9",
+              "mode": "wsl",
+              "path": "/usr/bin/kicad-cli",
+              "supported_flags": [
+                "--format",
+                "--all-track-errors",
+                "--schematic-parity",
+                "--severity-all",
+                "--severity-error",
+                "--severity-warning",
+                "--severity-exclusions",
+                "--exit-code-violations"
+              ],
+              "supports_schematic_parity": true,
+              "supports_refill_zones": false,
+              "supports_all_track_errors": true
+            },
+            "pre_fill_bytes": 1212710,
+            "pre_fill_sha256": "7c1327fc301ecd003f9aee6a7ce2fb73d1a0317970755d8c8bfa79248a5021a7",
+            "post_fill_bytes": 1213076,
+            "post_fill_sha256": "4209afce6fe8114c1b0d3504499a564ecf473958b75707b6e76bc1c917c782fe",
+            "verification_copy": "C:\\Users\\ADMIN~1\\AppData\\Local\\Temp\\zyd_qa02_admit_kcbg7yl1\\k9_cand\\PCB1_EDA02_Replay_cand_filled_k9_verify.kicad_pcb",
+            "zone_fill": {
+              "returncode": 0,
+              "ok": true,
+              "pcbnew_version": "9.0.9",
+              "zone_count": 6,
+              "stdout": "{\"pcbnew_version\": \"9.0.9\", \"zone_count\": 6, \"fill_ok\": true}",
+              "stderr": "wsl: 检测到 localhost 代理配置，但未镜像到 WSL。NAT 模式下的 WSL 不支持 localhost 代理。"
+            },
+            "drc_json": "C:\\Users\\ADMIN~1\\AppData\\Local\\Temp\\zyd_qa02_admit_kcbg7yl1\\k9_cand\\PCB1_EDA02_Replay_cand_k9_drc.json",
+            "drc_rc": 0,
+            "drc_metrics": {
+              "kicad_version": "9.0.9",
+              "source": "PCB1_Right_Main_r6r2_candidate.kicad_pcb",
+              "date": "2026-12-04T21:30:04+0800",
+              "shorts": 0,
+              "rule_errors": 0,
+              "errors": 0,
+              "warnings": 61,
+              "exclusions": 0,
+              "unconnected": 63,
+              "schematic_parity": 199,
+              "error_types": [],
+              "error_counts_by_type": {},
+              "warning_counts_by_type": {
+                "lib_footprint_mismatch": 59,
+                "track_dangling": 2
+              },
+              "unconnected_by_net": {
+                "GND": 16,
+                "VSYS": 11,
+                "I2S_BCLK": 3,
+                "I2S_LRCLK": 3,
+                "DET_L_REM": 2,
+                "DET_R_REM": 2,
+                "ERR_INP_RR": 2,
+                "I2C_SCL": 2,
+                "I2C_SDA": 2,
+                "1V8": 1,
+                "CAM_HREF": 1,
+                "CAM_PCLK": 1,
+                "CSA_IN_RB": 1,
+                "ERR_INM_RR": 1,
+                "G_DSG_RB": 1,
+                "G_DSG_RR": 1,
+                "HP_NODE_RB": 1,
+                "I2S_DIN": 1,
+                "NTC_RB": 1,
+                "NTC_RR": 1,
+                "SPI_OPT_CS_L": 1,
+                "SPI_OPT_CS_R": 1,
+                "SPK_R_P": 1,
+                "USB_DM": 1,
+                "USB_DP": 1,
+                "VBUS_5V": 1,
+                "WET_INT": 1,
+                "XTAL_N": 1,
+                "XTAL_P": 1
+              },
+              "top_components": {
+                "U1": 16,
+                "J_FPC_R2": 7,
+                "U11": 6,
+                "J_TAIL_1": 5,
+                "U2": 4,
+                "U6": 4,
+                "J_FPC_R1": 3,
+                "Q_REV_RR": 3,
+                "R_INPT_RR": 3,
+                "U17": 3,
+                "C1": 2,
+                "C3": 2,
+                "C_FB_RR": 2,
+                "D_SUP_RB": 2,
+                "MK1": 2,
+                "Q_HP_RR": 2,
+                "R_FB_RR": 2,
+                "U14": 2,
+                "U4": 2,
+                "U7": 2,
+                "U8": 2,
+                "C2": 1,
+                "C_BOOT_RR": 1,
+                "C_CMP_RB": 1,
+                "C_CMP_RR": 1
+              },
+              "top_nets": {
+                "GND": 16,
+                "VSYS": 11,
+                "I2S_BCLK": 3,
+                "I2S_LRCLK": 3,
+                "DET_L_REM": 2,
+                "DET_R_REM": 2,
+                "ERR_INP_RR": 2,
+                "I2C_SCL": 2,
+                "I2C_SDA": 2,
+                "1V8": 1,
+                "3V3": 1,
+                "CAM_HREF": 1,
+                "CAM_PCLK": 1,
+                "CSA_IN_RB": 1,
+                "ERR_INM_RR": 1,
+                "GATE_RB": 1,
+                "G_DSG_RB": 1,
+                "G_DSG_RR": 1,
+                "HP_NODE_RB": 1,
+                "I2S_DIN": 1,
+                "NTC_RB": 1,
+                "NTC_RR": 1,
+                "SPI_OPT_CS_L": 1,
+                "SPI_OPT_CS_R": 1,
+                "SPK_R_P": 1
+              }
+            },
+            "schematic_parity_status": "EXECUTED",
+            "schematic_parity_breakdown": {
+              "total": 199,
+              "by_type": {
+                "net_conflict": 199
+              },
+              "leading_slash_prefix_mismatch": 171,
+              "unconnected_pad_label_mismatch": 28,
+              "footprint_symbol_field_mismatch": 0,
+              "true_net_or_part_mismatch": 0
+            },
+            "library_resolution": {
+              "fp_lib_table_present": true,
+              "footprints_dir_present": true,
+              "sym_lib_table_present": true,
+              "symbols_dir_present": true
+            },
+            "kicad10_readonly_crosscheck": null
+          },
+          "finding_counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 0
+          },
+          "findings": [],
+          "unknown_items": [],
+          "inputs": [
+            {
+              "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_admit_kcbg7yl1\\PCB1_Right_Main_r6r2_candidate.kicad_pcb",
+              "exists": true,
+              "size_bytes": 1212710,
+              "sha256": "7c1327fc301ecd003f9aee6a7ce2fb73d1a0317970755d8c8bfa79248a5021a7"
+            },
+            {
+              "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_admit_kcbg7yl1\\k9_cand\\PCB1_EDA02_Replay_cand_filled_k9_verify.kicad_pcb",
+              "exists": true,
+              "size_bytes": 1213076,
+              "sha256": "4209afce6fe8114c1b0d3504499a564ecf473958b75707b6e76bc1c917c782fe"
+            },
+            {
+              "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_admit_kcbg7yl1\\k9_cand\\PCB1_EDA02_Replay_cand_k9_drc.json",
+              "exists": true,
+              "size_bytes": 185821,
+              "sha256": "31cb0e1eb1ec5a89f3e677334c024e00114e9652840a08988a8108b38d241301"
+            }
+          ]
+        },
+        {
+          "check_id": "DRC_NORM_DIFF:PCB1_EDA02_Replay",
+          "name": "Normalized DRC Violation ID Diff (PCB1_EDA02_Replay)",
+          "domain": "drc_diff",
+          "mandatory": true,
+          "status": "PASS",
+          "proven_by": "diff_engine",
+          "summary": "PCB1_EDA02_Replay normalized DRC diff: err 0->0 (new=0), shorts=0, warn 61->61 (new=0), excl 0->0, unconn 116->63.",
+          "metrics": {
+            "delta_by_bucket": {
+              "short": {
+                "base": 0,
+                "cand": 0,
+                "delta": 0,
+                "new_unique_ids": 0,
+                "new_instances": 0,
+                "resolved_instances": 0
+              },
+              "rule_error": {
+                "base": 0,
+                "cand": 0,
+                "delta": 0,
+                "new_unique_ids": 0,
+                "new_instances": 0,
+                "resolved_instances": 0
+              },
+              "warning": {
+                "base": 61,
+                "cand": 61,
+                "delta": 0,
+                "new_unique_ids": 0,
+                "new_instances": 0,
+                "resolved_instances": 0
+              },
+              "exclusion": {
+                "base": 0,
+                "cand": 0,
+                "delta": 0,
+                "new_unique_ids": 0,
+                "new_instances": 0,
+                "resolved_instances": 0
+              },
+              "unconnected": {
+                "base": 116,
+                "cand": 63,
+                "delta": -53,
+                "new_unique_ids": 18,
+                "new_instances": 32,
+                "resolved_instances": 85
+              },
+              "schematic_parity": {
+                "base": 199,
+                "cand": 199,
+                "delta": 0,
+                "new_unique_ids": 0,
+                "new_instances": 0,
+                "resolved_instances": 0
+              }
+            },
+            "new_ids_sample": {
+              "short": [],
+              "rule_error": [],
+              "warning": [],
+              "exclusion": [],
+              "unconnected": [
+                "unconnected:unconnected_items:0b0d1a1b6112|unconnected|unconnected_items|I2C_SCL|U6|5.85,5.75|",
+                "unconnected:unconnected_items:0fc05965afc9|unconnected|unconnected_items|VSYS|U4,U6|20.15,3.65|",
+                "unconnected:unconnected_items:19a0cdcffb9e|unconnected|unconnected_items|XTAL_N|U1|4.40,5.60|",
+                "unconnected:unconnected_items:19abdf905d4a|unconnected|unconnected_items|I2C_SCL|U1|5.65,5.95|",
+                "unconnected:unconnected_items:3adf774b66d9|unconnected|unconnected_items|GND||0.30,4.20|",
+                "unconnected:unconnected_items:3de02361ea3e|unconnected|unconnected_items|VSYS||33.50,0.60|",
+                "unconnected:unconnected_items:4113d986fd29|unconnected|unconnected_items|GND|U14|19.30,1.00|",
+                "unconnected:unconnected_items:5f26fec42c9e|unconnected|unconnected_items|VSYS|C1,R_INPT_RR|32.35,5.20|",
+                "unconnected:unconnected_items:7e0b9ff5a753|unconnected|unconnected_items|I2C_SDA|U6|15.15,5.35|",
+                "unconnected:unconnected_items:a06ccb81750e|unconnected|unconnected_items|VSYS|D_SUP_RB|28.90,3.00|",
+                "unconnected:unconnected_items:a4f50d779212|unconnected|unconnected_items|ERR_INP_RR|U17|5.20,5.05|",
+                "unconnected:unconnected_items:b0b93df79399|unconnected|unconnected_items|VSYS|R_INPT_RR|32.35,5.20|",
+                "unconnected:unconnected_items:c656033f66ae|unconnected|unconnected_items|VSYS|Q_REV_RR|29.45,3.05|",
+                "unconnected:unconnected_items:c6dba677453d|unconnected|unconnected_items|VSYS|Q_REV_RB,U6|20.15,3.65|",
+                "unconnected:unconnected_items:ca5f1371a689|unconnected|unconnected_items|VSYS|U11|32.35,3.60|",
+                "unconnected:unconnected_items:dd02b9a04497|unconnected|unconnected_items|VBUS_5V|U7,U8|22.70,5.50|",
+                "unconnected:unconnected_items:de71ff5d8742|unconnected|unconnected_items|I2C_SDA|U2|14.40,1.35|",
+                "unconnected:unconnected_items:fa6ff83cdd03|unconnected|unconnected_items|VSYS|U4|18.35,1.45|"
+              ],
+              "schematic_parity": []
+            },
+            "resolved_ids_sample": {
+              "short": [],
+              "rule_error": [],
+              "warning": [],
+              "exclusion": [],
+              "unconnected": [
+                "unconnected:unconnected_items:0579e0a4a1dd|unconnected|unconnected_items|VSYS|R_GSREV_RR,U12|36.00,6.65|",
+                "unconnected:unconnected_items:084952f09876|unconnected|unconnected_items|VSYS|Q_REV_RB,U6|21.65,5.65|",
+                "unconnected:unconnected_items:084b966703b0|unconnected|unconnected_items|GND|Y1|2.80,6.40|",
+                "unconnected:unconnected_items:0b819a8ebf18|unconnected|unconnected_items|GND|U18,U8|23.85,6.65|",
+                "unconnected:unconnected_items:11821ab7839e|unconnected|unconnected_items|I2C_SDA|J_FPC_R1,U1|6.70,2.50|",
+                "unconnected:unconnected_items:1214b4195d75|unconnected|unconnected_items|GND|U6|24.15,3.90|",
+                "unconnected:unconnected_items:135278cd82c4|unconnected|unconnected_items|GND|U10,U18|26.70,5.25|",
+                "unconnected:unconnected_items:15171f7fe54e|unconnected|unconnected_items|GND|J_TAIL_1,U12|36.10,5.05|",
+                "unconnected:unconnected_items:207f2cfe0d46|unconnected|unconnected_items|GND|C_FILT_RR,J_FPC_R1|5.20,6.25|",
+                "unconnected:unconnected_items:23e38c669ea7|unconnected|unconnected_items|VSYS|D_SUP_RB,R_INPT_RB|28.90,3.00|",
+                "unconnected:unconnected_items:2afad09223aa|unconnected|unconnected_items|I2C_SDA|U1,U2|14.40,1.35|",
+                "unconnected:unconnected_items:2be4428b5a49|unconnected|unconnected_items|GND|C3,R_INMB_RB|29.25,6.80|",
+                "unconnected:unconnected_items:32460c5e3483|unconnected|unconnected_items|GND|U17,U5|18.30,3.95|",
+                "unconnected:unconnected_items:3480fd1bb1b4|unconnected|unconnected_items|VBUS_5V|U8|22.70,5.50|",
+                "unconnected:unconnected_items:35fa2a9f7ff9|unconnected|unconnected_items|VSYS|C_INPT_RB,Q_REV_RB|25.60,3.55|",
+                "unconnected:unconnected_items:399e1e0bdf24|unconnected|unconnected_items|GND|U1,U13|15.85,2.50|",
+                "unconnected:unconnected_items:3ab9bb913ffa|unconnected|unconnected_items|GND|U17,U6|19.30,5.10|",
+                "unconnected:unconnected_items:436e3bbf68ea|unconnected|unconnected_items|VSYS|U4,U6|19.10,2.05|",
+                "unconnected:unconnected_items:4948c94a41ce|unconnected|unconnected_items|GND|ANT1|2.75,2.75|",
+                "unconnected:unconnected_items:4d68d000dcf7|unconnected|unconnected_items|VSYS|C2,R_GSREV_RB|31.65,0.60|",
+                "unconnected:unconnected_items:4da11e491e55|unconnected|unconnected_items|GND|C1,C3|31.80,6.45|",
+                "unconnected:unconnected_items:4f5bda3c3854|unconnected|unconnected_items|GND|C_INMB_RR,R_INPB_RR|32.85,6.00|",
+                "unconnected:unconnected_items:50b6c62c1c45|unconnected|unconnected_items|VSYS|C1,R_INPT_RR|31.80,5.35|",
+                "unconnected:unconnected_items:510a4a5152b3|unconnected|unconnected_items|RF_ANT|ANT1,C_RF2|5.80,1.00|",
+                "unconnected:unconnected_items:56464f35a004|unconnected|unconnected_items|GND|U16,U3|17.15,6.60|",
+                "unconnected:unconnected_items:56ad82eddaa2|unconnected|unconnected_items|GND|U13,U4|17.15,2.50|",
+                "unconnected:unconnected_items:5b405aa2883f|unconnected|unconnected_items|G_CHG_RR|Q2,U10|26.20,5.25|",
+                "unconnected:unconnected_items:5d51bd3b9bf7|unconnected|unconnected_items|GND|U7|23.85,2.65|",
+                "unconnected:unconnected_items:5f7d7bdd7af1|unconnected|unconnected_items|VSYS|C2,Q_REV_RR|30.80,1.40|",
+                "unconnected:unconnected_items:62f84f2bc35a|unconnected|unconnected_items|GND|C2,C_INPB_RR|30.80,2.10|",
+                "unconnected:unconnected_items:67ae8bcd805c|unconnected|unconnected_items|I2C_SCL|U1|6.70,2.90|",
+                "unconnected:unconnected_items:6b14de12e011|unconnected|unconnected_items|VSYS|C2,U11|30.80,1.40|",
+                "unconnected:unconnected_items:789f230913dc|unconnected|unconnected_items|GND|C_CMP_RB,U10|26.70,5.25|",
+                "unconnected:unconnected_items:7ff57a249949|unconnected|unconnected_items|GND|C_CMP_RR,J_TAIL_1|34.35,4.30|",
+                "unconnected:unconnected_items:801e170b9279|unconnected|unconnected_items|GND|C_BOOT_RB,U5|18.30,3.95|",
+                "unconnected:unconnected_items:834ba897d802|unconnected|unconnected_items|GND|C_CMP_RB,Q1|27.20,4.05|",
+                "unconnected:unconnected_items:88e961a6085b|unconnected|unconnected_items|VSYS|C_INPT_RR,R_INPT_RR|32.35,3.60|",
+                "unconnected:unconnected_items:898cb3e1fd9d|unconnected|unconnected_items|GND|C_CMP_RR,R_INPB_RR|32.85,4.40|",
+                "unconnected:unconnected_items:8d9dccdb75f3|unconnected|unconnected_items|GND|C_RF1,C_RF2|5.80,3.30|",
+                "unconnected:unconnected_items:8e01e670bc07|unconnected|unconnected_items|GND|U1|13.70,3.70|",
+                "unconnected:unconnected_items:94a354206689|unconnected|unconnected_items|GND|U16,U3|15.85,6.60|",
+                "unconnected:unconnected_items:98b39fe5fc30|unconnected|unconnected_items|GND|C_BOOT_RR,U12|36.80,6.65|",
+                "unconnected:unconnected_items:9b5461662dfe|unconnected|unconnected_items|GND|C_BOOT_RB,U13|17.15,2.50|",
+                "unconnected:unconnected_items:9c7e05ff17d1|unconnected|unconnected_items|I2C_SDA|U3,U6|14.45,5.35|",
+                "unconnected:unconnected_items:9f75950fa195|unconnected|unconnected_items|G_CHG_RB|Q1,U9|26.20,1.05|",
+                "unconnected:unconnected_items:a36da55a03d6|unconnected|unconnected_items|GND|C_INPB_RR,U11|32.35,3.65|",
+                "unconnected:unconnected_items:a43b210e5595|unconnected|unconnected_items|ERR_INP_RR|C_FILT_RR,U17|5.20,5.75|",
+                "unconnected:unconnected_items:a5833ff09532|unconnected|unconnected_items|VSYS|C_INPT_RR,J_TAIL_1|34.35,3.90|",
+                "unconnected:unconnected_items:a602e2411110|unconnected|unconnected_items|GND|U1,U16|13.70,5.30|",
+                "unconnected:unconnected_items:a6eef88fae43|unconnected|unconnected_items|GND|C1,R_INPB_RR|32.85,6.00|"
+              ],
+              "schematic_parity": []
+            },
+            "base_parity_breakdown": {
+              "total": 199,
+              "by_type": {
+                "net_conflict": 199
+              },
+              "leading_slash_prefix_mismatch": 171,
+              "unconnected_pad_label_mismatch": 28,
+              "footprint_symbol_field_mismatch": 0,
+              "true_net_or_part_mismatch": 0
+            },
+            "cand_parity_breakdown": {
+              "total": 199,
+              "by_type": {
+                "net_conflict": 199
+              },
+              "leading_slash_prefix_mismatch": 171,
+              "unconnected_pad_label_mismatch": 28,
+              "footprint_symbol_field_mismatch": 0,
+              "true_net_or_part_mismatch": 0
+            }
+          },
+          "finding_counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 0
+          },
+          "findings": [],
+          "unknown_items": [],
+          "inputs": [
+            {
+              "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_admit_kcbg7yl1\\k9_base\\PCB1_EDA02_Replay_base_k9_drc.json",
+              "exists": true,
+              "size_bytes": 227133,
+              "sha256": "a79bf48c4a40d40def9d1615f7de071ca1a99e42390aa1fc3b6a419ebd128b19"
+            },
+            {
+              "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_admit_kcbg7yl1\\k9_cand\\PCB1_EDA02_Replay_cand_k9_drc.json",
+              "exists": true,
+              "size_bytes": 185821,
+              "sha256": "31cb0e1eb1ec5a89f3e677334c024e00114e9652840a08988a8108b38d241301"
+            }
+          ]
+        }
+      ]
+    },
+    "PCB2_A_matching_base_7bb422ea": {
+      "admitted_data_patch": true,
+      "atomic_wrote_output": true,
+      "whitelist_net_count": 4,
+      "checks": [
+        {
+          "check_id": "PATCH_HASH_BINDING:PCB2_A_EDA02_Replay",
+          "name": "Patch Target Hash Binding (PCB2_A_EDA02_Replay)",
+          "domain": "patch_admission",
+          "mandatory": true,
+          "status": "PASS",
+          "proven_by": "static_parser",
+          "summary": "PCB2_A_EDA02_Replay hash binding: verified 1 hash fields, 0 mismatches.",
+          "metrics": {
+            "checked": {
+              "pcb_sha256": {
+                "expected": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+                "actual": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+                "match": true
+              }
+            },
+            "actual_hashes": {
+              "pcb_sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+              "sch_sha256": "c56c84f3bb019e8958724105d694768d7805c9529fc3ce50723581a7ea33c53f",
+              "netlist_sha256": "2e8c1a4c2edbf227b59beeb851692638c77dda5752e30019c740ed7931506920",
+              "dru_sha256": "3d74160be5f0828bcbd3c0c0bbfb9d944bf7ebaa1650177b31efbc05f9a6f4d4",
+              "pro_sha256": "de66d5903ffefcbfebca58bae317c809e3416b82001b56fbd6a2c1b4a90c29d7",
+              "fp_lib_table_sha256": "33fe72318d799c9c6f1eb773c9304553e373bc3c18d9f4e33131b57c310c42b5",
+              "sym_lib_table_sha256": "2377518b1d00608a3402e171683ae3f743441fa7b09d533066813f485b6d4f03",
+              "footprints_tree_sha256": "846248ab6f4c7a8b967b24e2adbb39134e25d0b2baa5549fca81b5d04f4e6946",
+              "symbols_tree_sha256": "be5e00b3f050e03c9cc831f12920ba94d1e88fe18d869bcdfff01096991c8c3c",
+              "process_manifest_sha256": null
+            }
+          },
+          "finding_counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 0
+          },
+          "findings": [],
+          "unknown_items": [],
+          "inputs": []
+        },
+        {
+          "check_id": "PATCH_MUTATION_AUDIT:PCB2_A_EDA02_Replay",
+          "name": "Patch Copper/Component/Netlist/Whitelist Audit (PCB2_A_EDA02_Replay)",
+          "domain": "patch_admission",
+          "mandatory": true,
+          "status": "PASS",
+          "proven_by": "diff_engine",
+          "summary": "PCB2_A_EDA02_Replay mutation: +tracks=79/-tracks=0, +vias=17/-vias=0, +zones=6/-zones=0, moved_comps=0, netlist_changes=0, keepout_delta=0, errors=0.",
+          "metrics": {
+            "added_tracks": 79,
+            "removed_tracks": 0,
+            "added_vias": 17,
+            "removed_vias": 0,
+            "added_zones": 6,
+            "removed_zones": 0,
+            "added_keepouts": 0,
+            "removed_keepouts": 0,
+            "nets_added_copper": [
+              "DET_L_REM",
+              "GATE_REV_LR",
+              "GND",
+              "VSYS"
+            ],
+            "nets_removed_copper": [],
+            "added_components": [],
+            "removed_components": [],
+            "moved_components": [],
+            "netlist_changes": [],
+            "base_netlist_sha256": "2e8c1a4c2edbf227b59beeb851692638c77dda5752e30019c740ed7931506920",
+            "cand_netlist_sha256": "2e8c1a4c2edbf227b59beeb851692638c77dda5752e30019c740ed7931506920"
+          },
+          "finding_counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 0
+          },
+          "findings": [],
+          "unknown_items": [],
+          "inputs": [
+            {
+              "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_inputs\\r2_master\\06_execution_evidence\\native_r6r2_validation_results\\executed_inputs\\01_hardware_kicad\\kicad_project\\PCB2_Left_Sub_30mm_r6r2.kicad_pcb",
+              "exists": true,
+              "size_bytes": 287430,
+              "sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8"
+            },
+            {
+              "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_admit_ox0q8ha6\\PCB2_Left_Sub_30mm_r6r2_candidate.kicad_pcb",
+              "exists": true,
+              "size_bytes": 1009182,
+              "sha256": "b9b765393e753e4c90c4617647c317a61801368230eefc58811290dc7b9c5854"
+            }
+          ]
+        },
+        {
+          "check_id": "POWER_HS_PASSIVE_AUDIT:PCB2_A_EDA02_Replay",
+          "name": "Power/High-Speed & Forbidden-Passive Audit (PCB2_A_EDA02_Replay)",
+          "domain": "patch_admission",
+          "mandatory": true,
+          "status": "PASS",
+          "proven_by": "static_parser",
+          "summary": "PCB2_A_EDA02_Replay: forbidden_008004=0, narrow_power_nets=5, diff_pairs=0, errors=0, warnings=5.",
+          "metrics": {
+            "forbidden_passive_hits": [],
+            "narrow_power_nets": [
+              {
+                "net": "VBAT_SW_LB",
+                "min_width_mm": 0.092,
+                "threshold_mm": 0.25
+              },
+              {
+                "net": "VBAT_SW_LR",
+                "min_width_mm": 0.095,
+                "threshold_mm": 0.25
+              },
+              {
+                "net": "VCC_CMP_LB",
+                "min_width_mm": 0.095,
+                "threshold_mm": 0.25
+              },
+              {
+                "net": "VCC_CMP_LR",
+                "min_width_mm": 0.095,
+                "threshold_mm": 0.25
+              },
+              {
+                "net": "VSYS",
+                "min_width_mm": 0.092,
+                "threshold_mm": 0.25
+              }
+            ],
+            "diff_pairs_checked": [],
+            "power_min_width_mm": 0.25,
+            "max_diff_skew_mm": 2.0
+          },
+          "finding_counts": {
+            "error": 0,
+            "warning": 5,
+            "info": 0
+          },
+          "findings": [
+            {
+              "code": "POWER_TRACE_BELOW_MIN_WIDTH",
+              "severity": "warning",
+              "category": "power_integrity",
+              "message": "Power net 'VBAT_SW_LB' on 'PCB2_A_EDA02_Replay' has track width 0.0920 mm < 0.2500 mm.",
+              "board": "PCB2_A_EDA02_Replay",
+              "net": "VBAT_SW_LB"
+            },
+            {
+              "code": "POWER_TRACE_BELOW_MIN_WIDTH",
+              "severity": "warning",
+              "category": "power_integrity",
+              "message": "Power net 'VBAT_SW_LR' on 'PCB2_A_EDA02_Replay' has track width 0.0950 mm < 0.2500 mm.",
+              "board": "PCB2_A_EDA02_Replay",
+              "net": "VBAT_SW_LR"
+            },
+            {
+              "code": "POWER_TRACE_BELOW_MIN_WIDTH",
+              "severity": "warning",
+              "category": "power_integrity",
+              "message": "Power net 'VCC_CMP_LB' on 'PCB2_A_EDA02_Replay' has track width 0.0950 mm < 0.2500 mm.",
+              "board": "PCB2_A_EDA02_Replay",
+              "net": "VCC_CMP_LB"
+            },
+            {
+              "code": "POWER_TRACE_BELOW_MIN_WIDTH",
+              "severity": "warning",
+              "category": "power_integrity",
+              "message": "Power net 'VCC_CMP_LR' on 'PCB2_A_EDA02_Replay' has track width 0.0950 mm < 0.2500 mm.",
+              "board": "PCB2_A_EDA02_Replay",
+              "net": "VCC_CMP_LR"
+            },
+            {
+              "code": "POWER_TRACE_BELOW_MIN_WIDTH",
+              "severity": "warning",
+              "category": "power_integrity",
+              "message": "Power net 'VSYS' on 'PCB2_A_EDA02_Replay' has track width 0.0920 mm < 0.2500 mm.",
+              "board": "PCB2_A_EDA02_Replay",
+              "net": "VSYS"
+            }
+          ],
+          "unknown_items": [],
+          "inputs": [
+            {
+              "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_admit_ox0q8ha6\\PCB2_Left_Sub_30mm_r6r2_candidate.kicad_pcb",
+              "exists": true,
+              "size_bytes": 1009182,
+              "sha256": "b9b765393e753e4c90c4617647c317a61801368230eefc58811290dc7b9c5854"
+            }
+          ]
+        },
+        {
+          "check_id": "KICAD9_PIPELINE:PCB2_A_EDA02_Replay_cand",
+          "name": "KiCad 9 Native Fill+DRC+Parity Pipeline (PCB2_A_EDA02_Replay_cand)",
+          "domain": "native_kicad",
+          "mandatory": true,
+          "status": "PASS",
+          "proven_by": "native_tool",
+          "summary": "PCB2_A_EDA02_Replay_cand KiCad 9.0.9 (filled copy): err=0, shorts=0, warn=59, unconn=44, parity=199 (EXECUTED).",
+          "metrics": {
+            "cli_capabilities": {
+              "available": true,
+              "version": "9.0.9",
+              "mode": "wsl",
+              "path": "/usr/bin/kicad-cli",
+              "supported_flags": [
+                "--format",
+                "--all-track-errors",
+                "--schematic-parity",
+                "--severity-all",
+                "--severity-error",
+                "--severity-warning",
+                "--severity-exclusions",
+                "--exit-code-violations"
+              ],
+              "supports_schematic_parity": true,
+              "supports_refill_zones": false,
+              "supports_all_track_errors": true
+            },
+            "pre_fill_bytes": 1009182,
+            "pre_fill_sha256": "b9b765393e753e4c90c4617647c317a61801368230eefc58811290dc7b9c5854",
+            "post_fill_bytes": 1009362,
+            "post_fill_sha256": "63345045429040c3f8812c4ba6ad33030ccf0f9f614782183ff9cd7d6ef71977",
+            "verification_copy": "C:\\Users\\ADMIN~1\\AppData\\Local\\Temp\\zyd_qa02_admit_ox0q8ha6\\k9_cand\\PCB2_A_EDA02_Replay_cand_filled_k9_verify.kicad_pcb",
+            "zone_fill": {
+              "returncode": 0,
+              "ok": true,
+              "pcbnew_version": "9.0.9",
+              "zone_count": 6,
+              "stdout": "{\"pcbnew_version\": \"9.0.9\", \"zone_count\": 6, \"fill_ok\": true}",
+              "stderr": "wsl: 检测到 localhost 代理配置，但未镜像到 WSL。NAT 模式下的 WSL 不支持 localhost 代理。"
+            },
+            "drc_json": "C:\\Users\\ADMIN~1\\AppData\\Local\\Temp\\zyd_qa02_admit_ox0q8ha6\\k9_cand\\PCB2_A_EDA02_Replay_cand_k9_drc.json",
+            "drc_rc": 0,
+            "drc_metrics": {
+              "kicad_version": "9.0.9",
+              "source": "PCB2_Left_Sub_30mm_r6r2_candidate.kicad_pcb",
+              "date": "2026-12-04T21:30:17+0800",
+              "shorts": 0,
+              "rule_errors": 0,
+              "errors": 0,
+              "warnings": 59,
+              "exclusions": 0,
+              "unconnected": 44,
+              "schematic_parity": 199,
+              "error_types": [],
+              "error_counts_by_type": {},
+              "warning_counts_by_type": {
+                "lib_footprint_mismatch": 57,
+                "track_dangling": 2
+              },
+              "unconnected_by_net": {
+                "GND": 20,
+                "VSYS": 6,
+                "VBUS_5V": 3,
+                "BAT_LB_N": 1,
+                "BAT_LR_N": 1,
+                "DET_L_REM": 1,
+                "GATE_REV_LR": 1,
+                "G_CHG_LR": 1,
+                "G_DSG_LR": 1,
+                "I2C_SCL": 1,
+                "I2C_SDA": 1,
+                "I2S_DIN": 1,
+                "I2S_LRCLK": 1,
+                "NTC_LB": 1,
+                "NTC_LR": 1,
+                "SPK_L_P": 1,
+                "VREF_L": 1,
+                "WET_EN_L": 1
+              },
+              "top_components": {
+                "J_FPC_L1": 8,
+                "U21": 4,
+                "J_BAT_LB": 3,
+                "Q6": 3,
+                "R_GSREV_LR": 3,
+                "R_INPT_LB": 3,
+                "U20": 3,
+                "U22": 3,
+                "U23": 3,
+                "C_INPT_LB": 2,
+                "J_POGO_L": 2,
+                "R_GSREV_LB": 2,
+                "R_REF_LR": 2,
+                "U25": 2,
+                "U28": 2,
+                "U34": 2,
+                "C5": 1,
+                "C6": 1,
+                "C_BOOT_LB": 1,
+                "C_BOOT_LR": 1,
+                "C_CMP_LB": 1,
+                "C_FB_LB": 1,
+                "C_FB_LR": 1,
+                "C_FILT_LB": 1,
+                "C_FILT_LR": 1
+              },
+              "top_nets": {
+                "GND": 20,
+                "VSYS": 6,
+                "VBUS_5V": 3,
+                "BAT_LB_N": 1,
+                "BAT_LR_N": 1,
+                "CMP_INP_LB": 1,
+                "DET_L_REM": 1,
+                "GATE_REV_LR": 1,
+                "G_CHG_LR": 1,
+                "G_DSG_LR": 1,
+                "HP_B2_LR": 1,
+                "I2C_SCL": 1,
+                "I2C_SDA": 1,
+                "I2S_DIN": 1,
+                "I2S_LRCLK": 1,
+                "NTC_LB": 1,
+                "NTC_LR": 1,
+                "SPK_L_P": 1,
+                "VREF_L": 1,
+                "WET_EN_L": 1
+              }
+            },
+            "schematic_parity_status": "EXECUTED",
+            "schematic_parity_breakdown": {
+              "total": 199,
+              "by_type": {
+                "net_conflict": 199
+              },
+              "leading_slash_prefix_mismatch": 183,
+              "unconnected_pad_label_mismatch": 16,
+              "footprint_symbol_field_mismatch": 0,
+              "true_net_or_part_mismatch": 0
+            },
+            "library_resolution": {
+              "fp_lib_table_present": true,
+              "footprints_dir_present": true,
+              "sym_lib_table_present": true,
+              "symbols_dir_present": true
+            },
+            "kicad10_readonly_crosscheck": null
+          },
+          "finding_counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 0
+          },
+          "findings": [],
+          "unknown_items": [],
+          "inputs": [
+            {
+              "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_admit_ox0q8ha6\\PCB2_Left_Sub_30mm_r6r2_candidate.kicad_pcb",
+              "exists": true,
+              "size_bytes": 1009182,
+              "sha256": "b9b765393e753e4c90c4617647c317a61801368230eefc58811290dc7b9c5854"
+            },
+            {
+              "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_admit_ox0q8ha6\\k9_cand\\PCB2_A_EDA02_Replay_cand_filled_k9_verify.kicad_pcb",
+              "exists": true,
+              "size_bytes": 1009362,
+              "sha256": "63345045429040c3f8812c4ba6ad33030ccf0f9f614782183ff9cd7d6ef71977"
+            },
+            {
+              "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_admit_ox0q8ha6\\k9_cand\\PCB2_A_EDA02_Replay_cand_k9_drc.json",
+              "exists": true,
+              "size_bytes": 169838,
+              "sha256": "6177ba8a51bfae1609a3bec50d68bb37457130becaee85a8eb8360d6bd586733"
+            }
+          ]
+        },
+        {
+          "check_id": "DRC_NORM_DIFF:PCB2_A_EDA02_Replay",
+          "name": "Normalized DRC Violation ID Diff (PCB2_A_EDA02_Replay)",
+          "domain": "drc_diff",
+          "mandatory": true,
+          "status": "PASS",
+          "proven_by": "diff_engine",
+          "summary": "PCB2_A_EDA02_Replay normalized DRC diff: err 0->0 (new=0), shorts=0, warn 59->59 (new=0), excl 0->0, unconn 72->44.",
+          "metrics": {
+            "delta_by_bucket": {
+              "short": {
+                "base": 0,
+                "cand": 0,
+                "delta": 0,
+                "new_unique_ids": 0,
+                "new_instances": 0,
+                "resolved_instances": 0
+              },
+              "rule_error": {
+                "base": 0,
+                "cand": 0,
+                "delta": 0,
+                "new_unique_ids": 0,
+                "new_instances": 0,
+                "resolved_instances": 0
+              },
+              "warning": {
+                "base": 59,
+                "cand": 59,
+                "delta": 0,
+                "new_unique_ids": 0,
+                "new_instances": 0,
+                "resolved_instances": 0
+              },
+              "exclusion": {
+                "base": 0,
+                "cand": 0,
+                "delta": 0,
+                "new_unique_ids": 0,
+                "new_instances": 0,
+                "resolved_instances": 0
+              },
+              "unconnected": {
+                "base": 72,
+                "cand": 44,
+                "delta": -28,
+                "new_unique_ids": 10,
+                "new_instances": 27,
+                "resolved_instances": 55
+              },
+              "schematic_parity": {
+                "base": 199,
+                "cand": 199,
+                "delta": 0,
+                "new_unique_ids": 0,
+                "new_instances": 0,
+                "resolved_instances": 0
+              }
+            },
+            "new_ids_sample": {
+              "short": [],
+              "rule_error": [],
+              "warning": [],
+              "exclusion": [],
+              "unconnected": [
+                "unconnected:unconnected_items:15a6a529c452|unconnected|unconnected_items|VSYS|R_GSREV_LB,R_INPT_LB|19.15,3.60|",
+                "unconnected:unconnected_items:42b12e9cd279|unconnected|unconnected_items|VSYS|R_INPT_LB|19.05,5.30|",
+                "unconnected:unconnected_items:6676f26bc748|unconnected|unconnected_items|DET_L_REM|J_FPC_L1|4.60,5.15|",
+                "unconnected:unconnected_items:7ff3d8501432|unconnected|unconnected_items|GND|U34|19.90,4.80|",
+                "unconnected:unconnected_items:7ffcd675396e|unconnected|unconnected_items|GATE_REV_LR|R_GSREV_LR|11.05,3.05|",
+                "unconnected:unconnected_items:90745a60f981|unconnected|unconnected_items|VSYS|C_INPT_LB|23.60,3.35|",
+                "unconnected:unconnected_items:989c9ff89577|unconnected|unconnected_items|I2S_LRCLK|J_FPC_L1|0.60,4.10|",
+                "unconnected:unconnected_items:aa784e5fc2a4|unconnected|unconnected_items|GND||0.30,0.30|",
+                "unconnected:unconnected_items:d7ffd2fece26|unconnected|unconnected_items|GND|U26|17.20,3.85|",
+                "unconnected:unconnected_items:fb2633e7fb46|unconnected|unconnected_items|VSYS|U20,U21|2.55,5.10|"
+              ],
+              "schematic_parity": []
+            },
+            "resolved_ids_sample": {
+              "short": [],
+              "rule_error": [],
+              "warning": [],
+              "exclusion": [],
+              "unconnected": [
+                "unconnected:unconnected_items:01265bc47fd7|unconnected|unconnected_items|VSYS|C_INPT_LR,U26|16.70,4.75|",
+                "unconnected:unconnected_items:05478db03e88|unconnected|unconnected_items|GND|R_INPB_LR|26.00,5.45|",
+                "unconnected:unconnected_items:0b93703b0f9a|unconnected|unconnected_items|GND|Q5,U30|13.70,1.05|",
+                "unconnected:unconnected_items:168e0450c535|unconnected|unconnected_items|GND|U20,U21|3.05,5.10|",
+                "unconnected:unconnected_items:1a90fc00664c|unconnected|unconnected_items|VSYS|R_GSREV_LB,R_INPT_LB|20.45,3.60|",
+                "unconnected:unconnected_items:2491834e808a|unconnected|unconnected_items|GND|C_FILT_LB,U29|11.65,2.55|",
+                "unconnected:unconnected_items:26b8e7e25d1f|unconnected|unconnected_items|GND|J_FPC_L1,MK2|4.90,2.25|",
+                "unconnected:unconnected_items:2a4b462ef108|unconnected|unconnected_items|GND|C_CMP_LB,D1|20.85,3.60|",
+                "unconnected:unconnected_items:34d908161ebe|unconnected|unconnected_items|GATE_REV_LR|Q_REV_LR,R_GREV_LR|26.95,5.25|",
+                "unconnected:unconnected_items:3607269da1be|unconnected|unconnected_items|GND|C6|24.65,7.10|",
+                "unconnected:unconnected_items:37b661b6c721|unconnected|unconnected_items|GND|C_BOOT_LR,U20|3.05,5.10|",
+                "unconnected:unconnected_items:41ce63ac7c46|unconnected|unconnected_items|GND|U24,U29|11.65,2.55|",
+                "unconnected:unconnected_items:41fb2d4ff241|unconnected|unconnected_items|GND|C_INMB_LR|26.65,0.80|",
+                "unconnected:unconnected_items:4357bda22dac|unconnected|unconnected_items|VSYS|D_SUP_LB,Q_REV_LB|27.45,0.65|",
+                "unconnected:unconnected_items:4637617df8d2|unconnected|unconnected_items|GND|C_CMP_LR,U26|17.30,4.75|",
+                "unconnected:unconnected_items:4912c2d0f158|unconnected|unconnected_items|GND|C5,C_INMB_LR|24.40,2.15|",
+                "unconnected:unconnected_items:4a70ecf37f96|unconnected|unconnected_items|VSYS|C5,D_SUP_LB|24.40,1.45|",
+                "unconnected:unconnected_items:4f6e913c43f2|unconnected|unconnected_items|I2S_LRCLK|J_FPC_L1|0.60,4.70|",
+                "unconnected:unconnected_items:52309b2bbaa5|unconnected|unconnected_items|GND|C_CMP_LR,U34|18.80,4.65|",
+                "unconnected:unconnected_items:56e2055e2249|unconnected|unconnected_items|GND|C4,U26|17.30,2.30|",
+                "unconnected:unconnected_items:5a1be271e937|unconnected|unconnected_items|DET_L_REM|D1,J_POGO_L|29.25,4.10|",
+                "unconnected:unconnected_items:5bf8a395929a|unconnected|unconnected_items|VSYS|R_GSREV_LR,U26|16.70,4.75|",
+                "unconnected:unconnected_items:5d428ca29d9c|unconnected|unconnected_items|GND|U25,U32|12.70,5.10|",
+                "unconnected:unconnected_items:5dd170360217|unconnected|unconnected_items|DET_L_REM|D1,J_FPC_L1|24.00,2.90|",
+                "unconnected:unconnected_items:6ae59d49902b|unconnected|unconnected_items|GND|D1,R_INPB_LB|23.05,2.90|",
+                "unconnected:unconnected_items:726686c39037|unconnected|unconnected_items|VSYS|C_INPT_LR,R_INPT_LB|18.80,5.35|",
+                "unconnected:unconnected_items:7ca75e964923|unconnected|unconnected_items|VSYS|D_SUP_LR,Q_REV_LB|29.30,1.00|",
+                "unconnected:unconnected_items:8e9d80ec74f8|unconnected|unconnected_items|GND|C_INPB_LB|22.05,6.60|",
+                "unconnected:unconnected_items:90c96b894876|unconnected|unconnected_items|GND|C_CMP_LB,U27|20.85,3.60|",
+                "unconnected:unconnected_items:950d279e4b27|unconnected|unconnected_items|GND|U24,U30|12.70,1.15|",
+                "unconnected:unconnected_items:99f062fdb920|unconnected|unconnected_items|GND|C_BOOT_LB,J_FPC_L1|4.90,2.25|",
+                "unconnected:unconnected_items:9fa0622bbb4a|unconnected|unconnected_items|GND|U25,U33|12.70,5.10|",
+                "unconnected:unconnected_items:afa0f2d06c8f|unconnected|unconnected_items|VSYS|C5,C_INPT_LB|23.60,3.35|",
+                "unconnected:unconnected_items:afc04d30808c|unconnected|unconnected_items|GND|C_INPB_LB,U28|22.05,6.60|",
+                "unconnected:unconnected_items:b3d8700d7618|unconnected|unconnected_items|GND|U27,U31|19.90,1.05|",
+                "unconnected:unconnected_items:b874bd3f8f7e|unconnected|unconnected_items|GND|U32|11.65,6.30|",
+                "unconnected:unconnected_items:bcbd0089d362|unconnected|unconnected_items|GND|C4,Q5|17.30,2.30|",
+                "unconnected:unconnected_items:be4866eaad8d|unconnected|unconnected_items|VSYS|U20,U21|5.35,5.10|",
+                "unconnected:unconnected_items:c1b17e306aab|unconnected|unconnected_items|GND|C_CMP_LB,U34|19.90,4.80|",
+                "unconnected:unconnected_items:c3741d84dff1|unconnected|unconnected_items|GND|MK2,U22|9.95,2.70|",
+                "unconnected:unconnected_items:c4eb98460b04|unconnected|unconnected_items|VSYS|C4,R_INPT_LB|19.15,3.60|",
+                "unconnected:unconnected_items:ca3f09e84b20|unconnected|unconnected_items|VSYS|D_SUP_LB|28.25,5.25|",
+                "unconnected:unconnected_items:d257e319cedd|unconnected|unconnected_items|GND|Q6,U33|14.00,6.15|",
+                "unconnected:unconnected_items:d57c858f3638|unconnected|unconnected_items|GND|U23,U32|10.35,6.30|",
+                "unconnected:unconnected_items:d5ebb6556679|unconnected|unconnected_items|GND|U29|11.65,2.55|",
+                "unconnected:unconnected_items:d73a15442335|unconnected|unconnected_items|GND|J_FPC_L1,U20|3.05,5.10|",
+                "unconnected:unconnected_items:d90eb49b87d1|unconnected|unconnected_items|VSYS|C_INPT_LB,R_GSREV_LB|23.60,3.35|",
+                "unconnected:unconnected_items:dab569216b72|unconnected|unconnected_items|GND|C5,D1|23.05,2.90|",
+                "unconnected:unconnected_items:de2da87961f6|unconnected|unconnected_items|GND|U28,U34|20.60,6.25|",
+                "unconnected:unconnected_items:e089627aed4c|unconnected|unconnected_items|GND|U22,U29|10.35,2.55|"
+              ],
+              "schematic_parity": []
+            },
+            "base_parity_breakdown": {
+              "total": 199,
+              "by_type": {
+                "net_conflict": 199
+              },
+              "leading_slash_prefix_mismatch": 183,
+              "unconnected_pad_label_mismatch": 16,
+              "footprint_symbol_field_mismatch": 0,
+              "true_net_or_part_mismatch": 0
+            },
+            "cand_parity_breakdown": {
+              "total": 199,
+              "by_type": {
+                "net_conflict": 199
+              },
+              "leading_slash_prefix_mismatch": 183,
+              "unconnected_pad_label_mismatch": 16,
+              "footprint_symbol_field_mismatch": 0,
+              "true_net_or_part_mismatch": 0
+            }
+          },
+          "finding_counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 0
+          },
+          "findings": [],
+          "unknown_items": [],
+          "inputs": [
+            {
+              "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_admit_ox0q8ha6\\k9_base\\PCB2_A_EDA02_Replay_base_k9_drc.json",
+              "exists": true,
+              "size_bytes": 191666,
+              "sha256": "70efd32c2e149933bfa4325e8aba546b764fbd02d6ed201e3877d2a29004e48e"
+            },
+            {
+              "path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Temp\\zyd_qa02_admit_ox0q8ha6\\k9_cand\\PCB2_A_EDA02_Replay_cand_k9_drc.json",
+              "exists": true,
+              "size_bytes": 169838,
+              "sha256": "6177ba8a51bfae1609a3bec50d68bb37457130becaee85a8eb8360d6bd586733"
+            }
+          ]
+        }
+      ]
+    },
+    "PCB2_B_mismatched_base_f2d4b2dc": {
+      "admitted_data_patch": false,
+      "atomic_wrote_output": false,
+      "output_file_absent_verified": true,
+      "checks": [
+        {
+          "check_id": "PATCH_HASH_BINDING:PCB2_B_Mismatched_Base_Test",
+          "name": "Patch Target Hash Binding (PCB2_B_Mismatched_Base_Test)",
+          "domain": "patch_admission",
+          "mandatory": true,
+          "status": "FAIL",
+          "proven_by": "static_parser",
+          "summary": "PCB2_B_Mismatched_Base_Test hash binding: verified 1 hash fields, 1 mismatches.",
+          "metrics": {
+            "checked": {
+              "pcb_sha256": {
+                "expected": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+                "actual": "f2d4b2dc132d814e2948bb8ab33db4297ae7eeed941bc3109d52cd8fa75caf98",
+                "match": false
+              }
+            },
+            "actual_hashes": {
+              "pcb_sha256": "f2d4b2dc132d814e2948bb8ab33db4297ae7eeed941bc3109d52cd8fa75caf98",
+              "sch_sha256": "c56c84f3bb019e8958724105d694768d7805c9529fc3ce50723581a7ea33c53f",
+              "netlist_sha256": "2e8c1a4c2edbf227b59beeb851692638c77dda5752e30019c740ed7931506920",
+              "dru_sha256": "3d74160be5f0828bcbd3c0c0bbfb9d944bf7ebaa1650177b31efbc05f9a6f4d4",
+              "pro_sha256": "de66d5903ffefcbfebca58bae317c809e3416b82001b56fbd6a2c1b4a90c29d7",
+              "fp_lib_table_sha256": "33fe72318d799c9c6f1eb773c9304553e373bc3c18d9f4e33131b57c310c42b5",
+              "sym_lib_table_sha256": "2377518b1d00608a3402e171683ae3f743441fa7b09d533066813f485b6d4f03",
+              "footprints_tree_sha256": "846248ab6f4c7a8b967b24e2adbb39134e25d0b2baa5549fca81b5d04f4e6946",
+              "symbols_tree_sha256": "be5e00b3f050e03c9cc831f12920ba94d1e88fe18d869bcdfff01096991c8c3c",
+              "process_manifest_sha256": null
+            }
+          },
+          "finding_counts": {
+            "error": 1,
+            "warning": 0,
+            "info": 0
+          },
+          "findings": [
+            {
+              "code": "BASE_SHA_MISMATCH",
+              "severity": "error",
+              "category": "hash_binding",
+              "message": "Target 'PCB2_B_Mismatched_Base_Test' hash mismatch on 'pcb_sha256': expected=7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8, actual=f2d4b2dc132d814e2948bb8ab33db4297ae7eeed941bc3109d52cd8fa75caf98.",
+              "board": "PCB2_B_Mismatched_Base_Test",
+              "evidence": {
+                "key": "pcb_sha256",
+                "expected": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+                "actual": "f2d4b2dc132d814e2948bb8ab33db4297ae7eeed941bc3109d52cd8fa75caf98"
+              }
+            }
+          ],
+          "unknown_items": [],
+          "inputs": []
+        }
+      ]
+    }
+  },
+  "summary_verdict": {
+    "eda02_patch_data_on_matching_r2_bases": "PASS_IN_ISOLATED_REPLAY (PCB1: 116->63 unconn, 0 err, 0 short, +0 warn; PCB2_A: 72->44 unconn, 0 err, 0 short, +0 warn; combined 188->107, -81)",
+    "eda02_patch_on_mismatched_pcb2_b": "FAIL_ATOMICALLY_REJECTED (BASE_SHA_MISMATCH, 0 bytes written)",
+    "eda02_applier_script_and_guide": "FAIL_REJECTED_PHASE_A (WAIT_06_HARDENED_PATCH_TOOL)"
+  }
+}

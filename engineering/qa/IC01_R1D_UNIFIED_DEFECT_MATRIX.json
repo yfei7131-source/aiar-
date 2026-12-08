@@ -1,0 +1,234 @@
+{
+  "schema": "zyd_halo_ic01_r1d_unified_defect_matrix_v1",
+  "task_id": "IC01-R1-D-VERIFY-01",
+  "module": "M04",
+  "generated_utc": "2026-12-05T19:56:43Z",
+  "required_columns": [
+    "defect_id",
+    "pinned_input",
+    "actual_test_entrypoint",
+    "criterion",
+    "result",
+    "evidence_path",
+    "severity",
+    "owner",
+    "minimal_rework_scope"
+  ],
+  "summary_counts": {
+    "total_tracked": 19,
+    "open_or_rework": 6,
+    "blocked": 2,
+    "closed_verified": 11
+  },
+  "defects": [
+    {
+      "defect_id": "R1D-HW-SHED-01",
+      "pinned_input": "MASTER@3d4ce32749dae698642bde1d545bfbd4ad7fc2ce (PCB1/PCB2 .kicad_pcb/.kicad_sch, t07_hw_fast_shed_4c_3c_2c_1c.cir)",
+      "actual_test_entrypoint": "KiCad 9.0.9 pcbnew pad/net extraction + ngspice-42 QA INC-01/INC-02/INC-03",
+      "criterion": "Fast load-shed circuit must trigger symmetrically on temple removal / VSYS sag >=3.00 V without low-SOC latch-up, and SPICE topology must match actual PCB wiring",
+      "result": "FAIL (REWORK)",
+      "evidence_path": "engineering/qa/IC01_R1D_M01_HARDWARE_AUDIT.json; engineering/qa/IC01_R1D_M02_POWER_SPICE_AUDIT.json",
+      "severity": "HIGH",
+      "owner": "00_MASTER",
+      "minimal_rework_scope": "1) Rewire D_SHED_DET (and add DET_R_REM OR-diode if R-temple shed needed) to drive HW_SHED_N (not only N_SHED_DRV/SDMODE_R) so PCB1 right audio, PCB2 left audio, optics enable, and ESP32 GPIO35 trigger together; 2) Retune U19 divider/hysteresis (R_SHED_V1/V2/HYS) so falling trip >3.05 V and rising release <=3.10 V (eliminate 2.9852 V sub-3V trip & 145.5 mV low-SOC latch); 3) Add local PCB2 fail-safe bias on HW_SHED_N/FPC pin 22; 4) Update T07 SPICE netlist to match exact PCB split loads and re-run."
+    },
+    {
+      "defect_id": "R1D-PWR-1C-01",
+      "pinned_input": "MASTER@3d4ce32749dae698642bde1d545bfbd4ad7fc2ce (POWER_M09_T02_NATIVE_RESULTS_R1D.json:L39, HARDWARE_INTERFACE.json:L47, t07_hw_fast_shed_4c_3c_2c_1c.cir)",
+      "actual_test_entrypoint": "ngspice-42 QA INC-04R (1-cell RB 38 mA CC @ 100 mW vs 120 mW, nominal & +30% aged ESR)",
+      "criterion": "1-cell degraded mode power ceiling must be consistent across all contracts/reports and sustain V_3V3 >= 3.00 V under nominal & +30% aged ESR",
+      "result": "FAIL (REWORK)",
+      "evidence_path": "engineering/qa/IC01_R1D_M02_POWER_SPICE_AUDIT.json",
+      "severity": "HIGH",
+      "owner": "00_MASTER (sync 02_FW)",
+      "minimal_rework_scope": "Correct POWER_M09_T02_NATIVE_RESULTS_R1D.json:L39 from <=120 mW to <=100 mW (native ngspice-42 proves 100 mW = 3.1426 V / 3.1350 V aged PASS, whereas 120 mW = 2.7975 V / 2.7861 V aged FAIL) and align 1-cell emergency power budget in contracts/HARDWARE_INTERFACE.json."
+    },
+    {
+      "defect_id": "R1D-PWR-GOV-01",
+      "pinned_input": "MASTER@3d4ce32749dae698642bde1d545bfbd4ad7fc2ce (SNAP1_READINESS_R1D.json, POWER_M09_T02_NATIVE_RESULTS_R1D.json, D08B_AND_FAST_SHED_ENGINEERING_REPORT_R1D.md)",
+      "actual_test_entrypoint": "ngspice-42 T07 native repro (9362x40 waveform audit + 48 meas) + governance gate check",
+      "criterion": "No unapproved D08-B criteria (3.0 V / <=3.5 ms), no PWL-as-FW equivalence, preserve M09 FAIL & T02 OPEN until physical EVT bench + cell pulse-SOA datasheet",
+      "result": "OPEN / BLOCKED_PENDING_APPROVAL_AND_EVT",
+      "evidence_path": "engineering/qa/IC01_R1D_M02_POWER_SPICE_AUDIT.json",
+      "severity": "BLOCKER",
+      "owner": "CENTRAL_OWNER + 00_MASTER + 02_FW + 05_SCM",
+      "minimal_rework_scope": "1) Obtain formal Owner ruling on D08-B candidate criteria (3.0 V floor, <=3.5 ms shed latency, PACK-142 <=400 mW @ 3.20 V, PACK-149 exclusion for 2c hot-swap); 2) Replace PWL timing assumption with 02_FW real ISR latency budget + EVT measurement; 3) Supply 05_SCM cell pulse-SOA datasheet & EVT physical bench to close T02; 4) Document 0..3 ms cold-start exclusion window explicitly."
+    },
+    {
+      "defect_id": "HW-DOC-01",
+      "pinned_input": "MASTER@3d4ce32749dae698642bde1d545bfbd4ad7fc2ce (REAL_PIN_MAPPING_AUDIT_R1D.json:L9, COMPONENT_DATASHEET_EVIDENCE_R1D.json:L99, UNCONNECTED_AND_PROCESS_AUDIT_R1D.json:L40-42, D08B_AND_FAST_SHED_ENGINEERING_REPORT_R1D.md:L30-31)",
+      "actual_test_entrypoint": "Direct cross-check of TI SLLSEQ8D p.3, PCB3 U35 pads, PCB1..3 .kicad_dru files, and native T07 ngspice-42 output",
+      "criterion": "Audit & datasheet evidence reports must match actual silicon datasheets, KiCad PCB/DRU files, and native simulation outputs",
+      "result": "FAIL (REWORK — STILL OPEN FROM R1-C)",
+      "evidence_path": "engineering/qa/IC01_R1D_M01_HARDWARE_AUDIT.json; engineering/qa/IC01_R1D_M02_POWER_SPICE_AUDIT.json",
+      "severity": "MEDIUM",
+      "owner": "00_MASTER",
+      "minimal_rework_scope": "Fix 3 factual errors in R1-D closure docs: 1) TUSB320LAIRWBR pinout in REAL_PIN_MAPPING_AUDIT_R1D.json:L9 & COMPONENT_DATASHEET_EVIDENCE_R1D.json:L99 to match TI SLLSEQ8D & PCB3 (1=CC1,2=CC2,3=PORT,4=VBUS_DET,10=GND,11=EN_N,12=VDD); 2) Restored DRU quote in UNCONNECTED_AND_PROCESS_AUDIT_R1D.json:L40,42 (0.09mm & RF_50OHM/RF_ANT 0.12mm, not 0.10mm/RF_2G4 0.25mm); 3) D08B report table L30-31 SDMODE_R_min for p142_3c_hw_fw5ms (3.1400 V) & p142_1c_steady_100mw (3.1495 V, not 0.0063 V)."
+    },
+    {
+      "defect_id": "R1D-GOV-COPPER-01",
+      "pinned_input": "MASTER@3d4ce32749dae698642bde1d545bfbd4ad7fc2ce (PCB1/PCB2/PCB3 .kicad_pcb vs 8e0a2cee, COPPER_DIFF_FORENSIC_AUDIT_R1D.json, UNCONNECTED_AND_PROCESS_AUDIT_R1D.json)",
+      "actual_test_entrypoint": "KiCad 9.0.9 pcbnew UUID copper diff + VIP geometry check + DRC/unconnected audit",
+      "criterion": "Locked-copper whitelist, surviving legacy vias (0.35/0.20 mm), VIP-in-SMD-pad (PCB1 R_HYS_RB.2), TH vs POFV process, and 796 unconnected items require formal Owner approval before SNAP-1 / routing",
+      "result": "BLOCKED (GOVERNANCE_PENDING_OWNER)",
+      "evidence_path": "engineering/qa/IC01_R1D_M01_HARDWARE_AUDIT.json",
+      "severity": "BLOCKER",
+      "owner": "CENTRAL_OWNER + 00_MASTER",
+      "minimal_rework_scope": "Approve or remove the 3 surviving 0.35/0.20mm vias (especially VIP at PCB1 (30.425, 0.5) on R_HYS_RB.2), sign off TH vs POFV process policy & locked-copper whitelist, and resolve 4 restored PCB2 power track_width warnings during authorized routing phase."
+    },
+    {
+      "defect_id": "V321-API-01",
+      "pinned_input": "EDA@559e12ecc35332fe2aa43de611537e917a9f1519 (engineering/eda/EDA-02/scripts/halo_v2_hybrid_router.py:L253-363, engineering/eda/EDA-03/WRITE_ENTRYPOINT_AND_DEFECT_MAP.json:L211)",
+      "actual_test_entrypoint": "WSL2 KiCad 9.0.9 QA-D-04 isolated probe calling halo_v2_hybrid_router.add_board_aware_inner_planes_and_stitch() on isolated formal engineering/master_r5_r6_r3 PCB copy",
+      "criterion": "Zero public Python entrypoints in EDA-03 may mutate a formal protected .kicad_pcb without verified StageTransactionContext / sandbox guard",
+      "result": "FAIL (REWORK — FORMAL PCB MUTATED: 7bb422ea -> d798a987, error=None)",
+      "evidence_path": "engineering/qa/IC01_R1D_M03_EDA_V321_SECURITY_AUDIT.json",
+      "severity": "HIGH",
+      "owner": "06_EDA",
+      "minimal_rework_scope": "Require verified StageTransactionContext (or disable/privatize + enforce validate_isolated_sandbox_path) on prune_violating_new_copper(), prune_dangling_new_copper(), and add_board_aware_inner_planes_and_stitch() in halo_v2_hybrid_router.py; update WRITE_ENTRYPOINT_AND_DEFECT_MAP.json and add regression test."
+    },
+    {
+      "defect_id": "V321-FS-01",
+      "pinned_input": "EDA@559e12ecc35332fe2aa43de611537e917a9f1519 (engineering/eda/EDA-03/tools/halo_trust_core.py:L544,L321-405)",
+      "actual_test_entrypoint": "Windows NTFS Python 3.14 probe + WSL2 DrvFs (9p) QA-D-03 probe (mixed-case CONTRACTS/Engineering/Master_R5_R6_R3 & lowercase baseline_lock.json)",
+      "criterion": "Protected path classification and auxiliary output basename checks must remain case-safe on Windows NTFS and WSL2 DrvFs (9p) case-insensitive mounts",
+      "result": "FAIL (REWORK — Windows/DrvFs lowercase baseline_lock.json & Master_Trust_Root.json allowed; DrvFs mixed-case formal paths returned False)",
+      "evidence_path": "engineering/qa/IC01_R1D_M03_EDA_V321_SECURITY_AUDIT.json",
+      "severity": "MEDIUM",
+      "owner": "06_EDA",
+      "minimal_rework_scope": "1) Compare `p.name.upper()` against uppercased `PROTECTED_AUX_BASENAMES` at halo_trust_core.py:L544; 2) Normalize path segment matching case-insensitively on Windows (`os.name=='nt'`) and WSL DrvFs (`/mnt/<drive>` or `9p`/case-insensitive fstype probe) inside is_formal_protected_path() & worktree containment checks; 3) Add Windows/DrvFs mixed-case regression test."
+    },
+    {
+      "defect_id": "V321-DEPLOY-01",
+      "pinned_input": "EDA@559e12ecc35332fe2aa43de611537e917a9f1519 (halo_patch_engine_v3.py production CLI & host /etc/zyd-halo/trust_root/)",
+      "actual_test_entrypoint": "WSL2 & Windows QA-D-05 production-mode CLI probe without --isolated-test-mode",
+      "criterion": "Production trust root must be deployed by central authority with verified OS UID isolation and read-only formal mounts before QA production admission",
+      "result": "BLOCKED (rc=3 PRODUCTION_TRUST_ROOT_UNDEPLOYED — fail-closed verified, production env unverified)",
+      "evidence_path": "engineering/qa/IC01_R1D_M03_EDA_V321_SECURITY_AUDIT.json",
+      "severity": "BLOCKER",
+      "owner": "CENTRAL_OWNER + INFRA / 06_EDA",
+      "minimal_rework_scope": "Deploy real root-owned 0444 /etc/zyd-halo/trust_root/master_trust_root.json on production host, enforce separate OS UIDs & read-only formal repo mounts (Boundary 2/3), and capture independent QA deployment verification evidence."
+    },
+    {
+      "defect_id": "HW-PIN-01",
+      "pinned_input": "MASTER@3d4ce32749dae698642bde1d545bfbd4ad7fc2ce (PCB1:U14,U17; PCB2:U30,U33)",
+      "actual_test_entrypoint": "KiCad 9.0.9 pcbnew pad/net extraction vs TI SBOS836 DCK",
+      "criterion": "TLV9041IDCKR pins 1=IN+, 2=V-(GND), 3=IN-, 4=OUT, 5=V+(VBAT_SW)",
+      "result": "CLOSED (PASS)",
+      "evidence_path": "engineering/qa/IC01_R1D_M01_HARDWARE_AUDIT.json",
+      "severity": "BLOCKER (CLOSED)",
+      "owner": "00_MASTER",
+      "minimal_rework_scope": "None (verified closed in 3d4ce327)."
+    },
+    {
+      "defect_id": "HW-PIN-02",
+      "pinned_input": "MASTER@3d4ce32749dae698642bde1d545bfbd4ad7fc2ce (PCB1:Q1,Q2; PCB2:Q5,Q6)",
+      "actual_test_entrypoint": "KiCad 9.0.9 pcbnew pad/net extraction vs TI SLPS489 WSON-6+EPAD",
+      "criterion": "CSD85301Q2 dual back-to-back FETs: 1=GND, 2=G_CHG, 3/6/7/8=PROT_MID, 4=BAT_N, 5=G_DSG",
+      "result": "CLOSED (PASS)",
+      "evidence_path": "engineering/qa/IC01_R1D_M01_HARDWARE_AUDIT.json",
+      "severity": "BLOCKER (CLOSED)",
+      "owner": "00_MASTER",
+      "minimal_rework_scope": "None (verified closed in 3d4ce327)."
+    },
+    {
+      "defect_id": "HW-PIN-03",
+      "pinned_input": "MASTER@3d4ce32749dae698642bde1d545bfbd4ad7fc2ce (PCB1:U7,U8; PCB2:U22,U23)",
+      "actual_test_entrypoint": "KiCad 9.0.9 pcbnew pad/net extraction vs TI SLUSDU0 WSON-8+EPAD",
+      "criterion": "BQ25170DSGR pin 4=GND, pin 9=GND, pin 6(/PG) not shorted to GND",
+      "result": "CLOSED (PASS)",
+      "evidence_path": "engineering/qa/IC01_R1D_M01_HARDWARE_AUDIT.json",
+      "severity": "BLOCKER (CLOSED)",
+      "owner": "00_MASTER",
+      "minimal_rework_scope": "None (verified closed in 3d4ce327)."
+    },
+    {
+      "defect_id": "HW-PIN-04",
+      "pinned_input": "MASTER@3d4ce32749dae698642bde1d545bfbd4ad7fc2ce (PCB3:U35 TUSB320LAIRWBR)",
+      "actual_test_entrypoint": "KiCad 9.0.9 pcbnew pad/net extraction vs TI SLLSEQ8D p.3",
+      "criterion": "PCB3 U35 pins 1=CC1, 2=CC2, 3=GND(PORT), 4=TUSB_VBUS_DET, 10=GND, 11=GND(EN_N), 12=VSYS(VDD); pin 6 not shorted to GND",
+      "result": "CLOSED_PCB_WIRING (PASS; doc mismatch tracked separately in HW-DOC-01)",
+      "evidence_path": "engineering/qa/IC01_R1D_M01_HARDWARE_AUDIT.json",
+      "severity": "BLOCKER (CLOSED)",
+      "owner": "00_MASTER",
+      "minimal_rework_scope": "None on PCB3 (documentation pinout fix tracked in HW-DOC-01)."
+    },
+    {
+      "defect_id": "HW-PIN-05",
+      "pinned_input": "MASTER@3d4ce32749dae698642bde1d545bfbd4ad7fc2ce (PCB1:U6,C_FG_VDD_R; PCB2:U21,C_FG_VDD_L)",
+      "actual_test_entrypoint": "KiCad 9.0.9 pcbnew pad/net extraction vs TI SLUSEA5 DSBGA-9",
+      "criterion": "BQ27427 C3(BAT)=VSYS_SRC_R/L -> internal 7mOhm -> C2(SRX)=VSYS; C_FG_VDD>=2.2uF",
+      "result": "CLOSED_WITH_FW_CAVEAT (PASS on PCB; discharge-only sensing requires 02_FW OCV re-sync)",
+      "evidence_path": "engineering/qa/IC01_R1D_M01_HARDWARE_AUDIT.json",
+      "severity": "HIGH (CLOSED)",
+      "owner": "00_MASTER / 02_FW (caveat)",
+      "minimal_rework_scope": "None on PCB; 02_FW must document/handle OCV re-sync since BQ25170 charge path is upstream of BQ27427."
+    },
+    {
+      "defect_id": "HW-DRU-01",
+      "pinned_input": "MASTER@3d4ce32749dae698642bde1d545bfbd4ad7fc2ce (PCB1..PCB3 .kicad_dru)",
+      "actual_test_entrypoint": "Exact .kicad_dru rule inspection + KiCad 9.0.9 DRC execution",
+      "criterion": "Restore strict ab28e60 error-severity rules & valid KiCad || power-bus track_width rule",
+      "result": "CLOSED (PASS; doc quote mismatch tracked in HW-DOC-01)",
+      "evidence_path": "engineering/qa/IC01_R1D_M01_HARDWARE_AUDIT.json",
+      "severity": "HIGH (CLOSED)",
+      "owner": "00_MASTER",
+      "minimal_rework_scope": "None on .kicad_dru files (doc quote fix tracked in HW-DOC-01)."
+    },
+    {
+      "defect_id": "V311-TRUST-01",
+      "pinned_input": "EDA@559e12ecc35332fe2aa43de611537e917a9f1519 (halo_trust_core.py, test_patch_engine_v3_admission.py)",
+      "actual_test_entrypoint": "WSL2 KiCad 9.0.9 native execution of 22/22 admission suite + 19/19 security suite",
+      "criterion": "Forged trust root & forged 00_MASTER approval must be rejected",
+      "result": "CLOSED (PASS)",
+      "evidence_path": "engineering/qa/IC01_R1D_M03_EDA_V321_SECURITY_AUDIT.json",
+      "severity": "BLOCKER (CLOSED)",
+      "owner": "06_EDA",
+      "minimal_rework_scope": "None."
+    },
+    {
+      "defect_id": "V311-CLI-02",
+      "pinned_input": "EDA@559e12ecc35332fe2aa43de611537e917a9f1519 (halo_patch_engine_v3.py, legacy CLIs)",
+      "actual_test_entrypoint": "WSL2 KiCad 9.0.9 native execution of 19/19 security & entrypoint suite",
+      "criterion": "No legacy CLI may bypass signed authorization to mutate formal PCBs",
+      "result": "CLOSED (PASS)",
+      "evidence_path": "engineering/qa/IC01_R1D_M03_EDA_V321_SECURITY_AUDIT.json",
+      "severity": "BLOCKER (CLOSED)",
+      "owner": "06_EDA",
+      "minimal_rework_scope": "None."
+    },
+    {
+      "defect_id": "V320-PATH-01",
+      "pinned_input": "EDA@559e12ecc35332fe2aa43de611537e917a9f1519 (halo_trust_core.py, test_v321_path_api_and_boundary.py)",
+      "actual_test_entrypoint": "WSL2 KiCad 9.0.9 native execution of 7/7 v3.2.1 suite + QA-D-05 symlink-parent swap race",
+      "criterion": "Formal protected paths (including engineering/master_r5_r6_r3 & sibling worktrees) blocked from isolated-test-mode & harness writes on POSIX ext4",
+      "result": "CLOSED_POSIX_EXT4 (PASS; Windows/DrvFs case-folding tracked in V321-FS-01)",
+      "evidence_path": "engineering/qa/IC01_R1D_M03_EDA_V321_SECURITY_AUDIT.json",
+      "severity": "BLOCKER (CLOSED_POSIX)",
+      "owner": "06_EDA",
+      "minimal_rework_scope": "Case-folding fix tracked separately in V321-FS-01."
+    },
+    {
+      "defect_id": "V320-PATH-02",
+      "pinned_input": "EDA@559e12ecc35332fe2aa43de611537e917a9f1519 (halo_trust_core.py, halo_patch_engine_v3.py)",
+      "actual_test_entrypoint": "WSL2 KiCad 9.0.9 native execution of 7/7 v3.2.1 suite + QA-D-03",
+      "criterion": "Auxiliary outputs (--out, --report, --replay-ledger) blocked from formal trees & protected artifact filenames",
+      "result": "CLOSED_POSIX_EXT4 (PASS; lowercase basename gap tracked in V321-FS-01)",
+      "evidence_path": "engineering/qa/IC01_R1D_M03_EDA_V321_SECURITY_AUDIT.json",
+      "severity": "HIGH (CLOSED_POSIX)",
+      "owner": "06_EDA",
+      "minimal_rework_scope": "Case-insensitive basename fix tracked separately in V321-FS-01."
+    },
+    {
+      "defect_id": "V320-API-03",
+      "pinned_input": "EDA@559e12ecc35332fe2aa43de611537e917a9f1519 (halo_trust_core.py, router_6l_hdi.py, halo_v2_hybrid_router.py)",
+      "actual_test_entrypoint": "WSL2 KiCad 9.0.9 native execution of 7/7 v3.2.1 suite + QA-D-04",
+      "criterion": "StageTransactionContext cannot be forged via public constructor; execute_region_routing & run_halo_v2_hybrid enforce verified context",
+      "result": "CLOSED_ON_PRIMARY_APIS (PASS; 3 legacy helpers in halo_v2_hybrid_router.py tracked in V321-API-01)",
+      "evidence_path": "engineering/qa/IC01_R1D_M03_EDA_V321_SECURITY_AUDIT.json",
+      "severity": "MEDIUM (CLOSED_PRIMARY)",
+      "owner": "06_EDA",
+      "minimal_rework_scope": "Remaining 3 public helper functions tracked separately in V321-API-01."
+    }
+  ]
+}

@@ -1,0 +1,458 @@
+{
+  "task_id": "IC01-R1-N-01",
+  "window": "ZYD-HALO-01-QA",
+  "generated_utc": "2026-12-08T13:28:28Z",
+  "q01_offline_kit_runs": {
+    "path": "engineering/qa/ic01_r1n/offline_v327_verify_kit/",
+    "nested_zip_present": false,
+    "wsl2_posix_kicad909_run": {
+      "command": "python3 engineering/qa/ic01_r1n/offline_v327_verify_kit/verify_v327_offline.py",
+      "exit_code": 0,
+      "all_checks_passed": true,
+      "all_7_clis_blocked_rc3": true,
+      "zero_byte_target_write": true,
+      "elapsed_s": 16.06
+    },
+    "windows_11_ntfs_run": {
+      "command": "python engineering\\qa\\ic01_r1n\\offline_v327_verify_kit\\verify_v327_offline.py",
+      "exit_code": 0,
+      "all_checks_passed": true,
+      "windows_production_blocked_rc3": true,
+      "elapsed_s": 0.36
+    }
+  },
+  "q02_edge_audit_posix": {
+    "mode": "POSIX_WSL2_KICAD_9_0_9",
+    "engine_version": "3.2.7",
+    "python": "3.12.3",
+    "R1M_QA_EDGE_01": {
+      "injected_fault_return": {
+        "err": "REPLAY_LEDGER_PERSISTENCE_FAILED",
+        "rc": 1,
+        "failure_stage": "PRE_REPLACE_REPLACE_FAILED",
+        "proof_state_uncertain": false,
+        "recovery_required": false
+      },
+      "persisted_state": {
+        "target_ledger_unchanged": false,
+        "dangling_proof_exists": true,
+        "dangling_proof_phase": "PENDING_REPLACE_AND_DIR_FSYNC",
+        "barrier_exists": false
+      },
+      "direct_read_blocked": [
+        "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+        3
+      ],
+      "seven_clis_all_blocked_rc3": true,
+      "seven_clis_detail": {
+        "1_v3_apply": {
+          "rc": 3,
+          "blocked": true
+        },
+        "2_v2_apply": {
+          "rc": 3,
+          "blocked": true
+        },
+        "3_pe_apply": {
+          "rc": 3,
+          "blocked": true
+        },
+        "4_exec_place": {
+          "rc": 3,
+          "blocked": true
+        },
+        "5_exec_editsch": {
+          "rc": 3,
+          "blocked": true
+        },
+        "6_exec_routereg": {
+          "rc": 3,
+          "blocked": true
+        },
+        "7_sipi_router": {
+          "rc": 3,
+          "blocked": true
+        }
+      },
+      "zero_target_or_output_written_before_recovery": true,
+      "checkpoint_recovery_consumer_blocked": [
+        "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+        3
+      ],
+      "official_ledger_recovery": {
+        "err": null,
+        "rc": 0,
+        "return": {
+          "status": "RECOVERED",
+          "sync_status": "NO_CHECKPOINT",
+          "resolved": [
+            {
+              "action": "CONFIRMED_PENDING_LEDGER_DIR_FSYNC",
+              "recovered_state_kind": "PRIOR_STATE",
+              "ledger_file_sha256": "a6d158203a934e414bc4801d247dfbbbd7e38ddd55cfe7b30eb5b9acd6ba1b2b"
+            }
+          ],
+          "sequence_number": 1,
+          "checkpoint_ledger_sequence_number": null,
+          "checkpoint_seal_required": false,
+          "checkpoint_durability_recovery_required": false
+        }
+      },
+      "valid_cli_apply_after_recovery": {
+        "rc": 0,
+        "output_created": true
+      },
+      "production_missing_proof_precheck": {
+        "is_durable": false,
+        "state": "PROOF_MISSING"
+      }
+    },
+    "R1M_QA_EDGE_02": {
+      "no_pending_branch_keys": [
+        "checkpoint_durability_recovery_required",
+        "checkpoint_ledger_sequence_number",
+        "checkpoint_seal_required",
+        "resolved",
+        "sequence_number",
+        "status",
+        "sync_status"
+      ],
+      "with_pending_branch_keys": [
+        "checkpoint_ledger_sequence_number",
+        "checkpoint_seal_required",
+        "resolved",
+        "sequence_number",
+        "status",
+        "sync_status"
+      ],
+      "missing_keys_in_with_pending_branch": [
+        "checkpoint_durability_recovery_required"
+      ],
+      "no_pending_return": {
+        "status": "RECOVERED",
+        "sync_status": "SYNC_PENDING",
+        "resolved": [
+          {
+            "action": "CONFIRMED_PENDING_LEDGER_DIR_FSYNC",
+            "recovered_state_kind": "TARGET_STATE",
+            "ledger_file_sha256": "b22138441a13649ac0211dfe67296394a4c79014e8a2ffca8142c0537a0343c3"
+          }
+        ],
+        "sequence_number": 1,
+        "checkpoint_ledger_sequence_number": 1,
+        "checkpoint_seal_required": true,
+        "checkpoint_durability_recovery_required": true
+      },
+      "with_pending_return": {
+        "status": "RECOVERED",
+        "sync_status": "SYNC_PENDING",
+        "resolved": [
+          {
+            "action": "CONFIRMED_PENDING_LEDGER_DIR_FSYNC",
+            "recovered_state_kind": "TARGET_STATE",
+            "ledger_file_sha256": "193aa675b67db5355f627a94b47049544690c135f0504d4b62b32b34a41f9f44"
+          },
+          {
+            "tx_id": "tx_e2b_2",
+            "action": "PROMOTED_COMMITTED_GRANT_TO_CONSUMED",
+            "seq": 2
+          }
+        ],
+        "sequence_number": 2,
+        "checkpoint_ledger_sequence_number": 1,
+        "checkpoint_seal_required": true
+      },
+      "consume_after_with_pending_still_blocked": [
+        "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+        3
+      ],
+      "runtime_code_callers_of_recover_replay_ledger_crash_state": [],
+      "runtime_references_to_checkpoint_durability_recovery_required": [
+        "engineering/eda/EDA-03/tools/halo_trust_core.py:L5757: \"checkpoint_durability_recovery_required\": cp_dur_pending,",
+        "engineering/eda/EDA-03/tools/halo_trust_core.py:L5766: \"checkpoint_durability_recovery_required\": cp_dur_pending,"
+      ],
+      "any_runtime_cli_caller_affected": false
+    },
+    "elapsed_s": 8.52
+  },
+  "q02_edge_audit_windows": {
+    "mode": "WINDOWS_NATIVE_NTFS",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.6",
+    "err": [
+      "REPLAY_LEDGER_PERSISTENCE_FAILED",
+      1,
+      "PRE_REPLACE_REPLACE_FAILED"
+    ],
+    "reported_recovery_required": false,
+    "target_unchanged": true,
+    "dangling_proof_exists": true,
+    "read_blocked_fail_closed": [
+      "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+      3
+    ],
+    "recover_rc": 0,
+    "read_after_recovery": [
+      null,
+      0
+    ],
+    "elapsed_s": 0.33
+  },
+  "q03_power_ngspice42": {
+    "simulator": "** ngspice-42 : Circuit level simulation program",
+    "master_exact_repro": {
+      "m01_3_baseline_lp5907_500ms_sweep.cir": {
+        "netlist": "m01_3_baseline_lp5907_500ms_sweep.cir",
+        "rc": 0,
+        "elapsed_s": 71.67,
+        "meas": {}
+      },
+      "m01_4_candidates_1v8_buck_500ms.cir": {
+        "netlist": "m01_4_candidates_1v8_buck_500ms.cir",
+        "rc": 0,
+        "elapsed_s": 204.2,
+        "meas": {}
+      },
+      "m01_5_step_convergence_2us.cir": {
+        "netlist": "m01_5_step_convergence_2us.cir",
+        "rc": 0,
+        "elapsed_s": 98.29,
+        "meas": {}
+      },
+      "m02_tpd_sweep_all_candidates.cir": {
+        "netlist": "m02_tpd_sweep_all_candidates.cir",
+        "rc": 0,
+        "elapsed_s": 54.88,
+        "meas": {
+          "k03d_lb50_t150_pk": -0.0001975758,
+          "k03d_lb50_t250_pk": -0.02521063,
+          "k03d_lb50_t400_pk": -0.07388283,
+          "k03d_lb50_t600_pk": -0.1397372,
+          "m02a_lb50_t40_pk": -0.1964042,
+          "m02a_lb50_t100_pk": -0.2164703,
+          "m02a_lb50_t150_pk": -0.2330625,
+          "m02a_lb50_t250_pk": -0.2659862,
+          "m02a_lb50_t400_pk": -0.3151194,
+          "m02a_lb50_t600_pk": -0.3805608,
+          "m02b_tlv9041_lb50_t40_pk": -0.005184172,
+          "m02b_tlv9041_lb50_t80_pk": -0.0107515,
+          "m02b_tlv9041_lb50_t150_pk": -0.01981912,
+          "m02b_tlv9041_lb50_t250_pk": -0.03109997,
+          "m02b_tlv9041_lb50_t400_pk": -0.04321488,
+          "m02b_tlv9041_lb50_t600_pk": -0.04442427,
+          "m02b_tlv9061_lb50_t40_pk": -0.004365951,
+          "m02b_tlv9061_lb50_t80_pk": -0.009785698,
+          "m02b_tlv9061_lb50_t150_pk": -0.01844608,
+          "m02b_tlv9061_lb50_t250_pk": -0.02882706,
+          "m02b_tlv9061_lb50_t400_pk": -0.03779892,
+          "m02b_tlv9061_lb50_t600_pk": -0.03622319,
+          "ic_lm74700_typ450n_pk": -0.1750899,
+          "ic_lm74700_max750n_pk": -0.1768326,
+          "ic_lm73100_1us_pk": -0.07162977,
+          "ic_lm66100_2us_pk": -0.09107307,
+          "ic_ltc4412_13us_pk": -0.09160175
+        }
+      },
+      "m02_ramp_r50p0.cir": {
+        "netlist": "m02_ramp_r50p0.cir",
+        "rc": 0,
+        "elapsed_s": 2.04,
+        "meas": {
+          "k03d_pk": -0.05246403,
+          "m02a_pk": -0.1845475,
+          "m02b1_pk": -0.0441958,
+          "m02b2_pk": -0.01103206,
+          "m02b3_pk": -0.01244284,
+          "m02b3_80n_pk": -0.02467299
+        }
+      },
+      "m02_b_ss_h05_tb7_tb6_0C.cir": {
+        "netlist": "m02_b_ss_h05_tb7_tb6_0C.cir",
+        "rc": 0,
+        "elapsed_s": 2.79,
+        "meas": {
+          "m15_2v8_avg": 8.099204e-05,
+          "h05_2v8_pk": -0.003200894,
+          "m15_4v2_avg": 9.391179e-05,
+          "h05_4v2_pk": -0.0031873,
+          "m15_4v35_avg": 9.530078e-05,
+          "h05_4v35_pk": -0.003185843,
+          "tb7_pk": -7.73391e-07,
+          "tb6_lb_pk": -0.005051374,
+          "tb6_lr_pk": -0.005051374,
+          "tb6_rb_pk": -0.003179905,
+          "tb6_rr_pk": -0.003484516
+        }
+      },
+      "m02_b_ss_h05_tb7_tb6_60C.cir": {
+        "netlist": "m02_b_ss_h05_tb7_tb6_60C.cir",
+        "rc": 0,
+        "elapsed_s": 2.76,
+        "meas": {
+          "m15_2v8_avg": 8.337723e-05,
+          "h05_2v8_pk": -0.003226855,
+          "m15_4v2_avg": 9.624805e-05,
+          "h05_4v2_pk": -0.00321326,
+          "m15_4v35_avg": 9.763243e-05,
+          "h05_4v35_pk": -0.003211803,
+          "tb7_pk": -6.702254e-06,
+          "tb6_lb_pk": -0.004693802,
+          "tb6_lr_pk": -0.004693802,
+          "tb6_rb_pk": -0.002917899,
+          "tb6_rr_pk": -0.003220771
+        }
+      },
+      "m03_1_t01_repro_and_closure.cir": {
+        "netlist": "m03_1_t01_repro_and_closure.cir",
+        "rc": 0,
+        "elapsed_s": 4.36,
+        "meas": {
+          "t01a_k02b_trel": 0.09188106,
+          "t01a_m03_trel": 0.0711922,
+          "t01a_u40_trel": 0.05964325,
+          "t01b_k02b_min": 0.03241958,
+          "t01b_m03_10m": 3.091879,
+          "t01b_m03_6p5": 3.091879,
+          "t01b_m03_05p": 3.091879,
+          "t01b_m03_ext": 3.091879,
+          "t01c_m03_max": 0.02876677,
+          "t01d_repro_max": 2.866674,
+          "t01d_sync_max": 0.6577809,
+          "t01d_async_max": 0.7168329,
+          "t01d_async_opt": 0.740656,
+          "t01d_async_sdr": 0.3156471,
+          "t01d_async_sdl": 0.6332995,
+          "t01d_async_1m": 0.03241659,
+          "t01e_m03_max": 0.02876677
+        }
+      },
+      "m03_5_slow_droop_edge_audit.cir": {
+        "netlist": "m03_5_slow_droop_edge_audit.cir",
+        "rc": 0,
+        "elapsed_s": 0.42,
+        "meas": {
+          "d2_10u_max": 0.02928817,
+          "d2_100u_max": 2.675256,
+          "d2_1m_max": 2.810354,
+          "d2_5m_max": 2.810355
+        }
+      }
+    },
+    "static_joint_and_param_audit": {
+      "m01_4_uses_old_HALO_BRANCH_NTS4101": true,
+      "m01_4_integrates_M02_B2": false,
+      "m01_4_integrates_M03_supervisor": false,
+      "m01_4_uses_old_K02B_supervisor": true,
+      "m01_4_total_window_ms": 500.0,
+      "m01_4_disconnect_time_ms": 30.0,
+      "m01_4_actual_single_cell_dwell_ms": 470.0,
+      "m01_5_2us_step_total_window_ms": 100.0,
+      "m01_5_2us_step_actual_single_cell_dwell_ms": 70.0,
+      "m02_189k_vs_192k_split_across_netlists": {
+        "m02_b_ss_h05_tb7_tb6_0C.cir": {
+          "has_189k": false,
+          "has_192k": true
+        },
+        "m02_b_ss_h05_tb7_tb6_27C.cir": {
+          "has_189k": false,
+          "has_192k": true
+        },
+        "m02_b_ss_h05_tb7_tb6_60C.cir": {
+          "has_189k": false,
+          "has_192k": true
+        },
+        "m02_fwd_m02_b1_servo_tlv9041_tlv9021_100mA.cir": {
+          "has_189k": false,
+          "has_192k": true
+        },
+        "m02_fwd_m02_b1_servo_tlv9041_tlv9021_250mA.cir": {
+          "has_189k": false,
+          "has_192k": true
+        },
+        "m02_fwd_m02_b1_servo_tlv9041_tlv9021_40mA.cir": {
+          "has_189k": false,
+          "has_192k": true
+        },
+        "m02_fwd_m02_b2_servo_tlv9061_max9140_100mA.cir": {
+          "has_189k": false,
+          "has_192k": true
+        },
+        "m02_fwd_m02_b2_servo_tlv9061_max9140_250mA.cir": {
+          "has_189k": false,
+          "has_192k": true
+        },
+        "m02_fwd_m02_b2_servo_tlv9061_max9140_40mA.cir": {
+          "has_189k": false,
+          "has_192k": true
+        },
+        "m02_fwd_m02_b3_servo_tlv9041_max9140_100mA.cir": {
+          "has_189k": false,
+          "has_192k": true
+        },
+        "m02_fwd_m02_b3_servo_tlv9041_max9140_250mA.cir": {
+          "has_189k": false,
+          "has_192k": true
+        },
+        "m02_fwd_m02_b3_servo_tlv9041_max9140_40mA.cir": {
+          "has_189k": false,
+          "has_192k": true
+        },
+        "m02_step_m02_b1_servo_tlv9041_tlv9021.cir": {
+          "has_189k": false,
+          "has_192k": true
+        },
+        "m02_step_m02_b2_servo_tlv9061_max9140.cir": {
+          "has_189k": false,
+          "has_192k": true
+        },
+        "m02_step_m02_b3_servo_tlv9041_max9140.cir": {
+          "has_189k": false,
+          "has_192k": true
+        }
+      }
+    },
+    "qa_independent_probes": {
+      "QA_N_HW01_joint_m02_iq_530ms": {
+        "rc": 0,
+        "elapsed_s": 68.6,
+        "meas": {
+          "a2_100_530_vmin": 3.140648,
+          "a2_100_530_vend": 3.140648,
+          "a2_100_j10_vmin": -0.0130553,
+          "a2_100_j10_vend": -0.01283299,
+          "a2_100_j10_irb": -0.03810427,
+          "a2_100_j275_vmin": -0.01303387,
+          "a2_100_j275_vend": -0.01283299,
+          "b80_530_vmin": 3.143224,
+          "b80_530_vend": 3.143224,
+          "b80_j10_vmin": 3.138438,
+          "b80_j10_vend": 3.138438
+        }
+      },
+      "QA_N_HW03_m03_slow_droop_load_activation": {
+        "rc": 0,
+        "elapsed_s": 0.42,
+        "meas": {
+          "d2_10u_max": 0.02928817,
+          "d2_100u_max": 2.675256,
+          "d2_1m_max": 2.810354,
+          "d2_5m_max": 2.810355,
+          "d2_10u_opt_max": 0.2259035,
+          "d2_100u_opt_max": 2.722905,
+          "d2_100u_sdr_max": 0.006443476,
+          "d2_100u_sdl_max": 0.008188387,
+          "d2_1m_opt_max": 2.732544,
+          "d2_1m_sdr_max": 1.020346,
+          "d2_5m_opt_max": 2.732527,
+          "d2_5m_sdr_max": 1.020719
+        }
+      }
+    }
+  },
+  "platform_boundaries": {
+    "posix_wsl2_kicad909": "VERIFIED_ISOLATED_STAGE1_CANDIDATE",
+    "windows_11_ntfs": "VERIFIED_ISOLATED_NTFS_AND_PROD_BLOCKED",
+    "real_physical_power_loss": "NOT_RUN",
+    "stages_2_to_7": "BLOCKED"
+  }
+}

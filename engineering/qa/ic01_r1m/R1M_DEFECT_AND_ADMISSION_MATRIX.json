@@ -1,0 +1,93 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-M-01-DEFECT-AND-ADMISSION-MATRIX",
+  "task_id": "IC01-R1-M-01",
+  "window": "ZYD-HALO-01-QA",
+  "branch": "agent/qa-02",
+  "starting_head": "d2cd80bd231419ca82fb305e58c864b41020b3cf",
+  "tested_eda_v327_commit": "374018b7bfbea621a95bfebc5d33f70ca6fcb2b9",
+  "tested_eda_v327_signoff_blob": "1a3aed3c74c74a0af0d2c6c454a4946035298ca1",
+  "stage1_qa_recommendation": "RECOMMEND_STAGE1_SCOPED_ADMISSION_POSIX_ISOLATED_ONLY",
+  "qa_self_authorized_admission": false,
+  "central_and_owner_ruling_required": true,
+  "proof_item_verdicts": {
+    "R1K-EDA-PROOF-01": {
+      "verdict": "PASS_SCOPED",
+      "platform_scope": "POSIX/WSL2 ext4 + KiCad 9.0.9 (simulated fault injection + fresh subprocess restarts); real physical power-loss cutting is NOT_RUN",
+      "v326_reproduced": true,
+      "v327_verified_closed": true,
+      "summary": "0 os.ftruncate() calls verified statically; all 6 barrier-guarded proof-commit stages verified with fresh subprocess restarts; 0-byte proof deadlock eliminated; un-dir-fsynced DURABLY_COMMITTED behind .durability.committing barrier is never trusted."
+    },
+    "R1K-EDA-PROOF-02": {
+      "verdict": "PASS_SCOPED",
+      "platform_scope": "POSIX/WSL2 ext4 & Native Windows 11 NTFS",
+      "v326_reproduced": true,
+      "v327_verified_closed": true,
+      "summary": "Stage-2 os.replace EIO + stacked cleanup fsync/dir-fsync EIO never swallows errors (raises PRE_REPLACE_REPLACE_AND_PROOF_RESTORE_FAILED rc=3, proof_state_uncertain=True), verifies live old_sha drift, preserves intact PENDING_REPLACE_AND_DIR_FSYNC, and cleanly recovers PRIOR_STATE under lock."
+    },
+    "R1K-EDA-PROOF-03": {
+      "verdict": "PASS_SCOPED",
+      "platform_scope": "POSIX/WSL2 ext4 + KiCad 9.0.9 (7 CLI entrypoints)",
+      "v326_reproduced": true,
+      "v327_verified_closed": true,
+      "summary": "recover_external_checkpoint_durability blocks fail-closed when ledger durability is unproven or pending_commits is non-empty; canonical lock order (ledger.lock -> checkpoint.lock) prevents mutual-pending deadlocks; recover_replay_ledger_crash_state accurately emits checkpoint_seal_required=True and sync_status='SYNC_PENDING'; all 7 CLIs block consumption with 0-byte target write until checkpoint recovery & seal complete."
+    },
+    "R1K-EDA-PROOF-04": {
+      "verdict": "PASS_SCOPED",
+      "windows_production_verdict": "BLOCKED",
+      "platform_scope": "Native Windows 11 NTFS (Python 3.14.6, isolated test mode only); Windows production deployment unconditionally BLOCKED (rc=3); Windows native KiCad 9 CLI NOT_RUN",
+      "v326_reproduced": true,
+      "v327_verified_closed": true,
+      "summary": "Windows isolated proof commit uses atomic temp + Win32 FlushFileBuffers (r+b handle) + MoveFileExW replace; tmp_open/file_fsync/replace EIOs never leave trustable DURABLY_COMMITTED; recovery succeeds cleanly; case-insensitive NTFS guard blocks *.durability.json & *.durability.committing; Windows production blocked rc=3 across all 5 APIs."
+    }
+  },
+  "historical_regression_verdict": {
+    "verdict": "PASS_SCOPED",
+    "raw_unmodified_totals_preserved": {
+      "combined_raw": "36/38",
+      "posix_wsl2_kicad9_raw": "28/30 (v327 6/6 rc=0, v326 10/11 rc=1, v325 5/6 rc=1, v324 7/7 rc=0)",
+      "native_windows11_ntfs_raw": "8/8 (v327 4/4 rc=0, v326 1/1 rc=0, v325 1/1 rc=0, v324 2/2 rc=0)"
+    },
+    "two_hardcoded_version_literal_assertions": {
+      "test_v326_line_937": "and htc.ENGINE_VERSION == \"3.2.6\"",
+      "test_v325_lines_882_883": "htc.ENGINE_VERSION == \"3.2.5\" and live_digests[\"engine_version\"] == \"3.2.5\"",
+      "qa_isolated_copy_semantic_equivalence_results": {
+        "v326_version_aware_qa_copy": "11/11 PASS (rc=0)",
+        "v325_version_aware_qa_copy": "6/6 PASS (rc=0)",
+        "conclusion": "Both raw failures are pure hardcoded version-string literals completely independent of security behavior; original 06 tests remain 100% unmodified."
+      }
+    }
+  },
+  "new_qa_non_blocking_observations": [
+    {
+      "id": "R1M-QA-EDGE-01",
+      "severity": "P2_LOW_NON_BLOCKING_HYGIENE",
+      "security_posture": "FAIL_CLOSED_AND_RECOVERABLE (never trusts unproven state; cannot occur in production)",
+      "platforms_reproduced": [
+        "POSIX/WSL2",
+        "Windows 11 NTFS"
+      ],
+      "location": "engineering/eda/EDA-03/tools/halo_trust_core.py L1427-1490 (POSIX), L1626-1653 (Windows)",
+      "summary": "When upgrading an existing pre-v3.2.6 isolated file that lacks a prior .durability.json (old_sha != None and prev_proof_raw == None), if Stage-2 os.replace fails, rollback skips cleanup (neither branch matches) and returns PRE_REPLACE_REPLACE_FAILED (rc=1, proof_state_uncertain=False, recovery_required=False) while leaving Stage-1b's PENDING_REPLACE_AND_DIR_FSYNC on disk. Next read fails closed (rc=3) and official recovery recovers cleanly (rc=0).",
+      "repro_cmd": "PYTHONDONTWRITEBYTECODE=1 python3 engineering/qa/ic01_r1m/qa_r1m_q02_q04_adversarial.py posix /tmp/r1m_adv.json",
+      "recommended_fix_next_rev": "Add an `elif old_sha is not None and prev_proof_raw is None:` branch in Stage-2 rollback to unlink the newly created intent proof + dir_fd fsync (or explicitly mark proof_state_uncertain=True if cleanup fails)."
+    },
+    {
+      "id": "R1M-QA-EDGE-02",
+      "severity": "INFO_LOW_NON_BLOCKING_SCHEMA",
+      "security_posture": "FAIL_CLOSED (correctly returns sync_status='SYNC_PENDING', checkpoint_seal_required=True, and blocks consumption)",
+      "platforms_reproduced": [
+        "POSIX/WSL2"
+      ],
+      "location": "engineering/eda/EDA-03/tools/halo_trust_core.py L5853-5860 vs L5750-5767",
+      "summary": "recover_replay_ledger_crash_state() emits `checkpoint_durability_recovery_required` in the no-pending-commits branch (L5757/L5766) but omits that key when resolving non-empty pending_commits (L5853-5860). Fail-closed behavior is unaffected because `checkpoint_seal_required=True` and subsequent consumption blocks rc=3.",
+      "recommended_fix_next_rev": "Include `\"checkpoint_durability_recovery_required\": cp_dur_pending` in the L5853 return dict for schema consistency."
+    }
+  ],
+  "explicit_blocked_and_not_run_boundaries": {
+    "stages_2_to_7": "BLOCKED",
+    "production_deployment_and_dec11_infra": "BLOCKED",
+    "windows_production_deployment": "BLOCKED (unconditionally rejected rc=3)",
+    "real_physical_host_power_loss_testing": "NOT_RUN",
+    "native_windows_kicad9_cli": "NOT_RUN"
+  }
+}

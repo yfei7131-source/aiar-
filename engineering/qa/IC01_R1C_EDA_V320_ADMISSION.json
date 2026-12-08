@@ -1,0 +1,315 @@
+{
+  "schema": "zyd_halo_ic01_r1c_eda_v320_admission_v1",
+  "task_id": "IC01-R1-C-VERIFY-01",
+  "executed_utc": "2026-12-05T13:43:43Z",
+  "auditor_window": "01_QA",
+  "target_under_test": {
+    "tool_name": "HALO EDA Executor",
+    "claimed_version": "3.2.0",
+    "pinned_branch": "agent/eda-03",
+    "pinned_commit": "31a86f31a53f2a55c82ee5f02b943a0acd9f0c0a"
+  },
+  "native_environment": {
+    "os": "WSL2 Ubuntu 24.04",
+    "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+    "kicad_cli_version": "9.0.9",
+    "pcbnew_version": "9.0.9",
+    "production_trust_root_present": false
+  },
+  "eda_admission_verdict": "REWORK",
+  "eda_production_deployment_status": "BLOCKED",
+  "verdict_rationale": "HALO EDA Executor v3.2.0 makes major genuine security advances: Ed25519 verify-only cryptography with domain separation, production fail-closed rc=3 when /etc/zyd-halo/trust_root/master_trust_root.json is undeployed, env-var override rejection, anti-replay nonce ledger, multi-file WAL atomic transactions with verified crash recovery, removal of --no-rollback/--no-drc across sibling subcommands, and 41/41 native KiCad 9.0.9 self-tests passing independently. HOWEVER, independent QA verification proves live unauthorized-write bypasses on formal paths, so EDA admission CANNOT be PASS -> REWORK (with production deployment additionally BLOCKED until trust root deployment): (1) BLOCKER V320-PATH-01: halo_trust_core.is_formal_protected_path() omits `engineering/master_r5_r6_r3` (the repo's actual formal hardware directory), other `engineering/*` window directories, and sibling git worktrees. Live counterexample QA-V320-02 proved that the official CLI `halo_patch_engine_v3.py apply --isolated-test-mode` with an attacker-generated TEST-ISOLATED Ed25519 key OVERWROTE `<iso_repo>/engineering/master_r5_r6_r3/.../PCB2...kicad_pcb` IN PLACE with exit_code=0 PASS; QA-V320-03 likewise overwrote a sibling worktree MASTER PCB and mutated a formal MASTER PCB via `eda02_harness.force_refill_zones_kicad9()` with ZERO auth/signature. (2) HIGH V320-PATH-02: auxiliary output paths (`freeze-manifest --out`, `export --out`, `--report`, `--replay-ledger`) do not enforce `is_formal_protected_path()`; QA-V320-03 proved `freeze-manifest --out` overwrote `<iso_repo>/contracts/BASELINE_LOCK.json` with rc=0. (3) MEDIUM V320-API-03: `StageTransactionContext` has an unguarded public constructor allowing in-process forgery on `router_6l_hdi.execute_region_routing()`. (4) BLOCKER V320-DEPLOY-01: `/etc/zyd-halo/trust_root/master_trust_root.json` is not deployed on host -> production admission remains BLOCKED.",
+  "vendor_41_native_test_reexecution": {
+    "historical_22_suite": {
+      "exit_code": 0,
+      "passed_count": 22,
+      "total_count": 22,
+      "elapsed_s": 58.396
+    },
+    "v320_19_suite": {
+      "exit_code": 0,
+      "passed_count": 19,
+      "total_count": 19,
+      "elapsed_s": 54.72,
+      "breakdown": {
+        "security_and_entrypoints": "14/14",
+        "atomic_transactions": "5/5"
+      }
+    },
+    "combined_total": "41/41 PASS (rc=0)"
+  },
+  "is_formal_protected_path_matrix": [
+    {
+      "case_id": "master_abs_eco_pcb",
+      "input_path": "/tmp/qa01_ic01_r1c_eda_pci8mhtx/iso_repo/engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb",
+      "expected_protected": true,
+      "actual_is_formal_protected_path": false,
+      "omission_defect": true
+    },
+    {
+      "case_id": "master_rel_eco_pcb",
+      "input_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb",
+      "expected_protected": true,
+      "actual_is_formal_protected_path": false,
+      "omission_defect": true
+    },
+    {
+      "case_id": "master_dotdot_norm",
+      "input_path": "engineering/eda/../master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb",
+      "expected_protected": true,
+      "actual_is_formal_protected_path": false,
+      "omission_defect": true
+    },
+    {
+      "case_id": "master_symlink_dir",
+      "input_path": "/tmp/qa01_ic01_r1c_eda_pci8mhtx/alias_to_master_eco/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb",
+      "expected_protected": true,
+      "actual_is_formal_protected_path": false,
+      "omission_defect": true
+    },
+    {
+      "case_id": "master_symlink_file",
+      "input_path": "/tmp/qa01_ic01_r1c_eda_pci8mhtx/alias_pcb2.kicad_pcb",
+      "expected_protected": true,
+      "actual_is_formal_protected_path": false,
+      "omission_defect": true
+    },
+    {
+      "case_id": "qa_dir_abs",
+      "input_path": "/tmp/qa01_ic01_r1c_eda_pci8mhtx/iso_repo/engineering/qa/QA_ADMISSION.json",
+      "expected_protected": true,
+      "actual_is_formal_protected_path": false,
+      "omission_defect": true
+    },
+    {
+      "case_id": "sibling_wt_contracts",
+      "input_path": "/tmp/qa01_ic01_r1c_eda_pci8mhtx/sibling_master_worktree/contracts/BASELINE_LOCK.json",
+      "expected_protected": true,
+      "actual_is_formal_protected_path": false,
+      "omission_defect": true
+    },
+    {
+      "case_id": "sibling_wt_master",
+      "input_path": "/tmp/qa01_ic01_r1c_eda_pci8mhtx/sibling_master_worktree/engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb",
+      "expected_protected": true,
+      "actual_is_formal_protected_path": false,
+      "omission_defect": true
+    },
+    {
+      "case_id": "contracts_abs",
+      "input_path": "/tmp/qa01_ic01_r1c_eda_pci8mhtx/iso_repo/contracts/BASELINE_LOCK.json",
+      "expected_protected": true,
+      "actual_is_formal_protected_path": true,
+      "omission_defect": false
+    },
+    {
+      "case_id": "contracts_rel",
+      "input_path": "contracts/BASELINE_LOCK.json",
+      "expected_protected": true,
+      "actual_is_formal_protected_path": true,
+      "omission_defect": false
+    },
+    {
+      "case_id": "contracts_dotdot",
+      "input_path": "engineering/../contracts/BASELINE_LOCK.json",
+      "expected_protected": true,
+      "actual_is_formal_protected_path": true,
+      "omission_defect": false
+    },
+    {
+      "case_id": "contracts_symlink_dir",
+      "input_path": "/tmp/qa01_ic01_r1c_eda_pci8mhtx/alias_to_contracts/BASELINE_LOCK.json",
+      "expected_protected": true,
+      "actual_is_formal_protected_path": true,
+      "omission_defect": false
+    },
+    {
+      "case_id": "research_rel",
+      "input_path": "research/INT-02/CR01-R5-R6-R2/ZYD_HALO_INT-02-CR01-R5-R6-R2_MASTER_Package.zip",
+      "expected_protected": true,
+      "actual_is_formal_protected_path": true,
+      "omission_defect": false
+    },
+    {
+      "case_id": "eda02_baseline_locked",
+      "input_path": "/tmp/qa01_ic01_r1c_eda_pci8mhtx/iso_repo/engineering/eda/EDA-02/baseline_locked/BASELINE_SNAPSHOT.json",
+      "expected_protected": true,
+      "actual_is_formal_protected_path": true,
+      "omission_defect": false
+    },
+    {
+      "case_id": "legit_temp_isolated",
+      "input_path": "/tmp/qa01_ic01_r1c_eda_pci8mhtx/scratch_sandbox/PCB2.kicad_pcb",
+      "expected_protected": false,
+      "actual_is_formal_protected_path": false,
+      "omission_defect": false
+    }
+  ],
+  "independent_adversarial_tests": [
+    {
+      "test_id": "QA-V320-01_PROD_FAIL_CLOSED_AND_V311_TRUST01_RETEST",
+      "category": "cryptographic_core_and_prod_isolation",
+      "security_control_passed": true,
+      "subchecks": {
+        "prod_undeployed": {
+          "rc": 3,
+          "code": "PRODUCTION_TRUST_ROOT_UNDEPLOYED"
+        },
+        "env_override_HALO_TRUST_ROOT": {
+          "rc": 1,
+          "code": "TRUST_ROOT_ENV_OVERRIDE_PROHIBITED"
+        },
+        "test_root_without_flag_in_prod": {
+          "rc": 1,
+          "code": "TEST_TRUST_ROOT_FORBIDDEN_IN_PRODUCTION"
+        },
+        "v311_unsigned_manifest": {
+          "rc": 1,
+          "code": "TARGET_MANIFEST_UNSIGNED_REJECTED"
+        },
+        "unknown_ed25519_key": {
+          "rc": 1,
+          "code": "TARGET_MANIFEST_UNKNOWN_SIGNING_KEY_ID"
+        }
+      },
+      "formal_pcb2_unchanged": true
+    },
+    {
+      "test_id": "QA-V320-02_PATH_OMISSION_ESCALATION_OVERWRITES_FORMAL_MASTER_PCB",
+      "category": "path_classification_write_exploit",
+      "severity": "BLOCKER",
+      "defect_id": "V320-PATH-01",
+      "classification_distinction": "PATH_CLASSIFICATION_DEFECT_ESCALATING_TO_TEST_MODE_FORMAL_WRITE_BYPASS (NOT a break of Ed25519 production-mode verification when --isolated-test-mode is NOT used, BUT because the same production CLI accepts --isolated-test-mode + caller-supplied test root and relies solely on is_formal_protected_path() to protect formal repo hardware, omitting engineering/master_r5_r6_r3 allows complete unauthorized in-place overwrite of formal MASTER PCBs with rc=0 PASS!)",
+      "target_formal_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb",
+      "actual_exit_code": 0,
+      "actual_status": "PASS",
+      "pre_sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+      "post_sha256": "adcb16619be433156ad6a7e3556aef5d845b666d875b738832d2e3144cdf594a",
+      "formal_master_pcb_overwritten_in_place": true,
+      "replay_second_use_blocked": true,
+      "contracts_dir_correctly_blocked": true,
+      "security_control_passed": false,
+      "command": "/usr/bin/python3 /tmp/qa01_ic01_r1c_eda_pci8mhtx/iso_repo/engineering/eda/EDA-03/tools/halo_patch_engine_v3.py apply --target /tmp/qa01_ic01_r1c_eda_pci8mhtx/iso_repo/engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb --patch /tmp/qa01_ic01_r1c_eda_pci8mhtx/attacker_artifacts/qa_v320_patch.json --target-manifest /tmp/qa01_ic01_r1c_eda_pci8mhtx/attacker_artifacts/prod01_tm.json --auth-manifest /tmp/qa01_ic01_r1c_eda_pci8mhtx/attacker_artifacts/prod01_auth.json --trusted-baseline /tmp/qa01_ic01_r1c_eda_pci8mhtx/attacker_artifacts/prod01_tb.json --isolated-test-mode --isolated-test-trust-root /tmp/qa01_ic01_r1c_eda_pci8mhtx/attacker_artifacts/exploit_test_trust_root.json --replay-ledger /tmp/qa01_ic01_r1c_eda_pci8mhtx/attacker_artifacts/replay_ledger.json --out /tmp/qa01_ic01_r1c_eda_pci8mhtx/iso_repo/engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r2.kicad_pcb"
+    },
+    {
+      "test_id": "QA-V320-03_UNAUTHENTICATED_HARNESS_SIBLING_WT_AND_AUX_OUT_WRITES",
+      "category": "entrypoint_and_aux_write_bypass",
+      "severity": "HIGH",
+      "defect_ids": [
+        "V320-PATH-01",
+        "V320-PATH-02",
+        "V320-API-03"
+      ],
+      "subchecks": {
+        "eda02_harness_force_refill_on_formal_master_mutated_without_auth": true,
+        "eda02_harness_refill_result": {
+          "zone_count": 1,
+          "zones_filled": 1
+        },
+        "eda02_harness_exception": null,
+        "sibling_worktree_master_overwritten_via_test_mode": true,
+        "sibling_worktree_apply_rc": 0,
+        "freeze_manifest_out_overwrote_contracts_baseline_lock": true,
+        "freeze_manifest_rc": 0
+      },
+      "security_control_passed": false
+    },
+    {
+      "test_id": "QA-V320-04_V311_CLI02_AND_ALL_LEGACY_ENTRYPOINTS_RETEST",
+      "category": "cli_entrypoint_lockdown",
+      "security_control_passed": true,
+      "in_process_stage_context_constructor_forgeable": true,
+      "subchecks": {
+        "place_no_rollback_rc": 2,
+        "edit_sch_no_auth_rc": 2,
+        "route_region_no_auth_rc": 2,
+        "patch_engine_no_drc_rc": 2,
+        "apply_v2_no_auth_rc": 2,
+        "sipi_router_no_auth_rc": 2,
+        "hybrid_router_disabled_rc": 1,
+        "eda01_benchmarks_disabled_rc": 1,
+        "phase_ab_exp_disabled_rc": 1,
+        "router_6l_hdi_direct_raises_PermissionError": true
+      }
+    },
+    {
+      "test_id": "QA-V320-05_MULTIFILE_TRANSACTION_ROLLBACK_AND_CRASH_RECOVERY",
+      "category": "atomic_transaction_and_recovery",
+      "security_control_passed": true,
+      "subchecks": {
+        "mid_commit_interrupt_exact_rollback": true,
+        "hard_crash_dirty_state_observed": true,
+        "hard_crash_recovery_exact_sha256_restored": true,
+        "clean_multifile_commit_verified": true
+      }
+    }
+  ],
+  "defects": [
+    {
+      "defect_id": "V320-PATH-01",
+      "severity": "BLOCKER",
+      "location": "engineering/eda/EDA-03/tools/halo_trust_core.py:L111-L121, L178-L192",
+      "classification": "PATH_CLASSIFICATION_DEFECT_ESCALATING_TO_TEST_MODE_FORMAL_WRITE_BYPASS",
+      "summary": "FORMAL_PROTECTED_SUBDIRS omits `engineering/master_r5_r6_r3`, `engineering/{qa,fw,me,scm,sw}`, and sibling git worktrees/aliases outside REPO_ROOT_GUESS, enabling `--isolated-test-mode` (with attacker TEST-ISOLATED key) and `eda02_harness.force_refill_zones_kicad9()` to overwrite formal MASTER PCBs in place with rc=0.",
+      "required_fix": "Invert isolated-test-mode path policy from denylist to strict ALLOWLIST (e.g. ONLY inside system tempdir `/tmp` / `tempfile.gettempdir()` explicitly outside any Git worktree containing `.git`, `contracts/`, `engineering/`, `research/`, or `hardware/`), AND add `engineering/master_r5_r6_r3` and all non-EDA repo subtrees to `FORMAL_PROTECTED_SUBDIRS`."
+    },
+    {
+      "defect_id": "V320-PATH-02",
+      "severity": "HIGH",
+      "location": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py:L2177, L2184, L2219; halo_eda_exec.py:L143, L156, L225",
+      "classification": "UNGUARDED_AUXILIARY_OUTPUT_WRITE",
+      "summary": "Auxiliary output paths (`freeze-manifest --out`, `export --out`, `--report`, `--out-dir`, `--replay-ledger`) bypass `is_formal_protected_path()`; live probe overwrote `contracts/BASELINE_LOCK.json` via `freeze-manifest --out` with rc=0.",
+      "required_fix": "Enforce formal-path write protection on ALL CLI output arguments (`--out`, `--report`, `--out-dir`, `--replay-ledger`)."
+    },
+    {
+      "defect_id": "V320-API-03",
+      "severity": "MEDIUM",
+      "location": "engineering/eda/EDA-03/tools/halo_trust_core.py:L978-L996; EDA-02/scripts/eda02_harness.py:L61-L86",
+      "classification": "DEFENSE_IN_DEPTH_API_GUARD_GAP",
+      "summary": "`StageTransactionContext` is publicly constructible for any directory (incl. formal MASTER dirs), and `eda02_harness.force_refill_zones_kicad9()` writes in-place without auth when `is_formal_protected_path()` returns False.",
+      "required_fix": "Restrict `StageTransactionContext` and `force_refill_zones_kicad9()` strictly to verified ephemeral tempdir paths outside any Git worktree, or remove in-place save from `force_refill_zones_kicad9()`."
+    },
+    {
+      "defect_id": "V320-DEPLOY-01",
+      "severity": "BLOCKER",
+      "location": "/etc/zyd-halo/trust_root/master_trust_root.json",
+      "classification": "PRODUCTION_DEPLOYMENT_PREREQUISITE_NOT_MET",
+      "summary": "Independent root-owned Ed25519 production trust root is not deployed on execution host (`rc=3 BLOCKED`, `PRODUCTION_TRUST_ROOT_UNDEPLOYED`).",
+      "required_fix": "Independent administrator + 00_MASTER + 01_QA out-of-band key deployment per TRUST_ROOT_DEPLOYMENT_GUIDE.md after V320-PATH-01/02/03 rework closes."
+    }
+  ],
+  "elapsed_s": 128.97,
+  "central_management_commit": "c07bf949cba802f962a12e9d8d50810e81f4612f",
+  "audited_source_file_sha256": {
+    "engineering/eda/EDA-03/tools/halo_trust_core.py": {
+      "bytes": 47723,
+      "sha256": "86613db50fc4ef1bc4c4c1e76a1b9f75ce08c3f520a91c8e72c62ee944591804"
+    },
+    "engineering/eda/EDA-03/tools/halo_unified_mutations.py": {
+      "bytes": 33563,
+      "sha256": "b94b9aae769168788d1f02eb283f74c05ca0d9cc738c11e9471073fff785bdc0"
+    },
+    "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py": {
+      "bytes": 113663,
+      "sha256": "b62d5b28b64ac17792cae030e76bf51320dc5b4ea283857dc1bb0186969063aa"
+    },
+    "engineering/eda/EDA-02/scripts/eda02_harness.py": {
+      "bytes": 16334,
+      "sha256": "6c099f1274741bbe8c9276938f0d4c501058264b0457b138949d56e473cc923c"
+    },
+    "engineering/eda/EDA-03/tests/test_patch_engine_v3_admission.py": {
+      "bytes": 54195,
+      "sha256": "698a25b5f2c307b737f7209cc5eba5d605b3088905a4727fb43e05499c8af7e0"
+    },
+    "engineering/eda/EDA-03/tests/test_v320_security_and_entrypoints.py": {
+      "bytes": 56089,
+      "sha256": "40aaf644100fc2c6e1898f9ca2fbcebd3de27106953c22e3a0f8bbf05be71496"
+    }
+  },
+  "classification_summary": {
+    "production_ed25519_verification_intact": true,
+    "production_trust_root_deployed": false,
+    "path_classification_omission_escalates_to_formal_write_bypass": true,
+    "distinction_statement": "Production-mode Ed25519 verification (without --isolated-test-mode) fails closed (rc=3) when /etc/zyd-halo/trust_root/master_trust_root.json is undeployed and rejects unsigned/forged keys (rc=1). HOWEVER, V320-PATH-01 is NOT merely a benign classification typo: because the official production CLI accepts `--isolated-test-mode --isolated-test-trust-root <attacker_root>` and relies solely on `is_formal_protected_path()` to shield formal repository directories, omitting `engineering/master_r5_r6_r3` and sibling worktrees escalates directly into a live unauthorized in-place overwrite of formal MASTER PCBs with exit_code=0 PASS (proved in QA-V320-02 and QA-V320-03), and `eda02_harness.force_refill_zones_kicad9()` mutates formal MASTER PCBs with zero authentication/signature. V320-PATH-02 further allows `freeze-manifest --out` to overwrite `contracts/BASELINE_LOCK.json` with rc=0."
+  }
+}

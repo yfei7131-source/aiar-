@@ -1,0 +1,49 @@
+ZYD HALO IC01-R1-L-01 — 01_QA Independent Native ngspice-42 Verification Log
+==============================================================================
+Simulator : ** ngspice-42 : Circuit level simulation program
+Pinned MASTER commit : 1db37ef340f7be0386f54af3e274f8d554732c5b
+Starting QA HEAD     : cd3b0286058216b677f15274216e540a536da3e2
+
+[1] MASTER Exact Netlist Re-execution (7 non-hanging netlists, rc=0 all):
+  - k01_1_supervisor_tpd_calibration.cir          rc=0 elapsed=0.77s rows=610
+  - k01_2_original_d1_d7_exact_parity.cir         rc=0 elapsed=3.95s rows=4010
+  - k01_3_doublefault_matrix_real_tpd.cir         rc=0 elapsed=3.42s rows=16881
+  - k01_4_normal_thresholds_cmrr.cir              rc=0 elapsed=1.53s rows=4985
+  - k02_1_tb6_all4_under_10ma.cir                 rc=0 elapsed=0.94s rows=7314
+  - k03_1_affected_system_regressions.cir         rc=0 elapsed=8.25s rows=2021
+  - k03_2_latency_decomposition_10ns.cir          rc=0 elapsed=52.29s rows=2245
+  - k02_2_ss_m15mv_h05_fwd_tb7.cir: Full combined netlist stalls (>300s) due to forward-conduction chatter;
+    MASTER's own log confirmed 2,587,931 rows and 7,342.832 MB RAM warning.
+    QA split Part A (ss_50d/H05/TB7/ramps): rc=0, elapsed=0.71s.
+
+[2] T01 K02-B Adversarial Counterexamples (qa_t01_k02b_adversarial.cir, rc=0):
+  - QA-T01A (Real U40 10nF 40.04ms POR): HW_SHED_N release = 41.371 ms (vs MASTER 20 ms claim)
+  - QA-T01B (Ch2 normal 3.80V false-trip @ 10mV VOS + U12 +0.2%): HW_SHED_N min = 0.03241958 V -> FALSE TRIP = True
+  - QA-T01B (Ch2 normal 3.80V false-trip @ 5.04mV VOS + U12 +0.5%): HW_SHED_N min = 0.03241958 V -> FALSE TRIP = True
+  - QA-T01C (Partial droop + C_H12 -20% + 100us TPD): HW_SHED_N max = 0.02876677 V (SAFE)
+  - QA-T01D (Real V_POR=0.80V cold startup): sync max = 0.5113209 V, async 3V3 pre-bias max = 2.857171 V (GLITCH!)
+  - QA-T01E (Staggered 100us fail + C_H12 -20%): HW_SHED_N max = 0.02876677 V (SAFE)
+
+[3] T02 K03-D Forward Chatter, Step Convergence & Low-Overdrive t_PD Audit (rc=0 all):
+  - Forward chatter with real PCB caps (440mOhm + 10uF cell + 47uF bus, 50dB WC @ 4.2V):
+      250 mA: f = 1180.34 kHz, Vgate_pp = 1.906 V, Vsd = 31.90..35.69 mV
+      100 mA: f = 693.38 kHz, Vgate_pp = 2.446 V, Vsd = 28.56..38.28 mV
+       40 mA: f = 140.02 kHz, Vgate_pp = 3.644 V, Vsd = 11.69..39.81 mV
+  - Step convergence (500ns -> 50ns -> 5ns -> 2ns) on k02_1 @ fixed 150ns t_PD:
+      k03d_60d_rb_pk: -6.4499 -> -6.2347 -> -5.6445 -> -6.3303 mA (< 10 mA)
+  - Low-overdrive real TLV9021 t_PD sweep @ tmax=5ns:
+      t_PD=150ns: rb60=-3.983 mA, lb_nom=-7.705 mA (< 10 mA)
+      t_PD=250ns: rb60=-32.382 mA, lb50=-25.172 mA, lb_nom=-38.612 mA (FAIL > 10 mA!)
+      t_PD=400ns: rb60=-66.101 mA, lb50=-73.852 mA, lb_nom=-78.517 mA (FAIL > 10 mA!)
+      t_PD=600ns: lb60=-116.680 mA, lb50=-139.708 mA (FAIL > 10 mA!)
+  - Ramp-rate sweep @ 50 mV/us: lb50 = -51.812 mA (FAIL > 10 mA!)
+  - Fine 5ns H05 @ 0C / 60C: -3.303 mA / -3.327 mA (< 10 mA)
+
+[4] T03 R1K-HW-WINDOW-01 Extended Window (47ms vs 200ms vs 100ms@2us, rc=0 all):
+  - detl_10us     : 30-46.5ms=3.053107V | 47ms=3.053107V | 200ms_min=3.053107V @33.51ms, settled=3.118848V | 2us_min=3.053085V
+  - detr_10us     : 30-46.5ms=3.053107V | 47ms=3.053107V | 200ms_min=3.053107V @33.51ms, settled=3.118848V | 2us_min=3.053085V
+  - c1_100mw      : 30-46.5ms=3.117031V | 47ms=3.115689V | 100ms@2us=2.673004V | 200ms_min=-0.019037V @146.69ms (COLLAPSED! I_RB clamped 38.10 mA)
+  - c1_120mw      : 30-46.5ms=2.662076V | 47ms=2.639414V | 200ms_min=-0.022470V @73.85ms (COLLAPSED!)
+  - h04_m09_180mw : 30-46.5ms=0.361120V | 47ms=0.236592V | 200ms_min=-0.032675V @48.11ms (COLLAPSED!)
+
+OVERALL QA VERDICT: REWORK_REQUIRED_WITH_BLOCKERS

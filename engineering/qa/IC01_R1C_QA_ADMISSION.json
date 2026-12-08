@@ -1,0 +1,154 @@
+{
+  "schema": "zyd_halo_ic01_r1c_qa_admission_v1",
+  "task_id": "IC01-R1-C-VERIFY-01",
+  "generated_utc": "2026-12-05T14:01:15Z",
+  "window": "01_QA",
+  "branch": "agent/qa-02",
+  "pr_number": 11,
+  "pr_state_policy": "KEEP_OPEN_NO_AUTO_MERGE_NO_FORCE_PUSH",
+  "starting_head_commit": "4bd8abcdc814e5bc62783452b7a6b22d495df809",
+  "pinned_inputs": {
+    "central_management_main": "c07bf949cba802f962a12e9d8d50810e81f4612f",
+    "master_fixed_input": {
+      "branch": "agent/master-r5-r6-r3",
+      "commit": "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d",
+      "prior_baseline_commit": "ab28e60cec9fb773c69b2308f06a00530b010cae",
+      "pr": 14
+    },
+    "eda_fixed_input": {
+      "branch": "agent/eda-03",
+      "commit": "31a86f31a53f2a55c82ee5f02b943a0acd9f0c0a",
+      "claimed_version": "3.2.0",
+      "pr": 13
+    },
+    "r2_master_package_zip": {
+      "filename": "ZYD_HALO_INT-02-CR01-R5-R6-R2_MASTER_Package.zip",
+      "sha256": "9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df"
+    }
+  },
+  "explicit_acceptance_verdicts": {
+    "hardware_signoff_verdict": "REWORK",
+    "snap1_release_status": "BLOCKED",
+    "eda_admission_verdict": "REWORK",
+    "eda_production_deployment_status": "BLOCKED",
+    "allowed_verdict_enum": [
+      "PASS",
+      "REWORK",
+      "BLOCKED"
+    ]
+  },
+  "governance_preservation": {
+    "modified_master_formal_hardware": false,
+    "modified_eda_source_code": false,
+    "d08_b_approved": false,
+    "t02_closed": false,
+    "snap1_released": false,
+    "formal_pcb_routing_started": false,
+    "design_frozen_or_fab_released": false,
+    "historical_38_gates_preserved_unmodified": {
+      "total": 38,
+      "PASS": 6,
+      "OPEN": 29,
+      "CONDITIONAL": 1,
+      "FAIL": 1,
+      "BLOCKED": 1
+    }
+  },
+  "blocking_defect_register": [
+    {
+      "id": "V320-PATH-01",
+      "track": "EDA",
+      "severity": "BLOCKER",
+      "summary": "is_formal_protected_path() omits engineering/master_r5_r6_r3 & sibling worktrees -> live CLI --isolated-test-mode & eda02_harness overwrite formal MASTER PCBs (rc=0)."
+    },
+    {
+      "id": "V320-PATH-02",
+      "track": "EDA",
+      "severity": "HIGH",
+      "summary": "Auxiliary CLI outputs (freeze-manifest --out, export --out, --report, --replay-ledger) bypass formal-path guard -> overwrote contracts/BASELINE_LOCK.json (rc=0)."
+    },
+    {
+      "id": "V320-API-03",
+      "track": "EDA",
+      "severity": "MEDIUM",
+      "summary": "StageTransactionContext public constructor permits in-process bypass on router_6l_hdi.execute_region_routing()."
+    },
+    {
+      "id": "V320-DEPLOY-01",
+      "track": "EDA",
+      "severity": "BLOCKER",
+      "summary": "Production trust root /etc/zyd-halo/trust_root/master_trust_root.json undeployed -> production admission BLOCKED (rc=3)."
+    },
+    {
+      "id": "HW-PIN-01",
+      "track": "MASTER_HW",
+      "severity": "BLOCKER",
+      "summary": "U14/U17/U30/U33 TLV9041IDCKR (TI SBOS836 DCK) wired with fabricated pinout (V- on ERR_INM, IN- on GND, OUT on ERR_INP) -> all 4 current-limit loops dead on silicon."
+    },
+    {
+      "id": "HW-PIN-02",
+      "track": "MASTER_HW",
+      "severity": "BLOCKER",
+      "summary": "Q1/Q2/Q5/Q6 CSD85301Q2 (TI SLPS489) swapped Pin 4 (S2) & Pin 6 (D1) -> shorts FET2 D2-S2, bypassing G_DSG discharge protection on all 4 batteries."
+    },
+    {
+      "id": "HW-PIN-03",
+      "track": "MASTER_HW",
+      "severity": "BLOCKER",
+      "summary": "U7/U8/U22/U23 BQ25170DSGR (TI SLUSDU0) left Pin 4 (GND) floating and shorted Pin 6 (/PG) to GND on all 4 chargers."
+    },
+    {
+      "id": "HW-PIN-04",
+      "track": "MASTER_HW",
+      "severity": "BLOCKER",
+      "summary": "U35 TUSB320LAIRWBR (TI SLLSER1 RWB, no EPAD) left Pin 10 (sole GND) floating and shorted Pin 6 (INT_N/OUT3) to GND -> USB-C CC logic dead."
+    },
+    {
+      "id": "HW-PIN-05",
+      "track": "MASTER_HW",
+      "severity": "HIGH",
+      "summary": "U6/U21 BQ27427YZFR (TI SLUSEA5) shorted C2 (SRX) and C3 (BAT) both to VSYS -> bypasses 7 mOhm internal sense resistor (I_meas == 0 mA)."
+    },
+    {
+      "id": "HW-DRU-01",
+      "track": "MASTER_HW",
+      "severity": "HIGH",
+      "summary": "PCB1..PCB3 .kicad_dru stripped 3 error-severity rules & regressed power-net syntax, hiding 10 power track_width + 44 silk_overlap warnings (203 real vs 149 reported)."
+    },
+    {
+      "id": "HW-DOC-01",
+      "track": "MASTER_HW",
+      "severity": "MEDIUM",
+      "summary": "COMPONENT_DATASHEET_EVIDENCE.json:L13 U1 pin numbers contradict actual PCB1 QFN-56 schematic/PCB."
+    },
+    {
+      "id": "PWR-SOA-01",
+      "track": "MASTER_POWER",
+      "severity": "HIGH",
+      "summary": "T02 remains OPEN_EVT_PHYSICAL_BENCH: microsecond SPICE charge != cell pulse-SOA datasheet/EVT bench; HW-PIN-01/02 break SPICE-vs-PCB equivalence; PACK-142 requires <=400 mW@3.20V (450 mW fails 2.900 V); 0.5 ms 2-cell shed needs real FW+EVT timing."
+    }
+  ],
+  "deliverables_index": {
+    "IC01_R1C_EDA_V320_ADMISSION.json": {
+      "path": "engineering/qa/IC01_R1C_EDA_V320_ADMISSION.json",
+      "bytes": 17455,
+      "sha256": "84941897ab0bdcc29c6f9347273c4e5c90a20665dafcc567e1dd26c2805d16fc"
+    },
+    "IC01_R1C_MASTER_HARDWARE_AUDIT.json": {
+      "path": "engineering/qa/IC01_R1C_MASTER_HARDWARE_AUDIT.json",
+      "bytes": 56846,
+      "sha256": "21e0aa8eca6f3ee299e38d276ff80049ec92f5a07ccec48fd4e198c1b0d4ad8f"
+    },
+    "IC01_R1C_POWER_FOUR_BATTERY_REVIEW.json": {
+      "path": "engineering/qa/IC01_R1C_POWER_FOUR_BATTERY_REVIEW.json",
+      "bytes": 15390,
+      "sha256": "d658131f4818b7da152b8bb4c665c18e10f496e2dcb644bccf18e484ca642cb9"
+    },
+    "IC01_R1C_VERIFY_01_NATIVE_LOG.txt": {
+      "path": "engineering/qa/evidence/IC01_R1C_VERIFY_01_NATIVE_LOG.txt",
+      "bytes": 6698,
+      "sha256": "788fad62e0705484372d5508142203afb5850f9ee04ce3b83dc82a792fb1dd30"
+    }
+  },
+  "historical_r1_b01_preserved": true
+}

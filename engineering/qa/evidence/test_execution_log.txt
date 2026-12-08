@@ -1,0 +1,78 @@
+# ZYD HALO QA-01 Automated Test Execution & Defect-Fix Log
+
+## 1. Real Failures Caught & Fixed During Development / Live Execution
+
+1. **WSL UTF-16LE stderr decode crash (`UnicodeDecodeError`)**
+   - Failure observed: Running `examples/example_python_api.py` on Windows Python 3.14 raised `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc0` in `subprocess` reader thread because `wsl.exe` emits localized localhost-proxy warnings in UTF-16LE on stderr.
+   - Fix applied: Updated `zyd_qa/runner.py` (`_decode_output`, `_probe_wsl_cmd`, `_probe_native_cmd`, `run_isolated_task`) to capture raw bytes and detect/decode UTF-16LE safely.
+   - Regression test added: `TestOneClickRunnerAndCLI.test_wsl_utf16le_stderr_decode_regression`.
+
+2. **Integrated BOM parenthetical MPN token leakage (`U5-05I` false positive)**
+   - Failure observed: First live run on R5-R6-R1 MASTER flagged `U5-05I (RC0201FR/JR-07 (4.7k/22R/47k/100k/150k/2.2M/10M/22M))` as 56 vs 48 because splitting on `/` occurred before stripping parenthetical notes, leaking `150k` into matcher tokens and double-counting 8x `150k_0.1%` resistors (`U5-05F`). Also improved `-SET` and `SPK_PAD_2P` matching for `U5-18`/`U5-15`, and elevated non-bulk missing BOM items (`U5-22` 3 vs 2, `U5-26` 6 vs 0) to `ERROR`.
+   - Fix applied: Updated `_match_bom_row_to_footprints` and `check_bom_consistency` in `zyd_qa/checks/consistency.py`.
+   - Regression assertion added: `TestHistoricalRegressions.test_r6r1_master_static_real_defect_detection`.
+
+3. **JLCEDA missing file exception type**
+   - Failure observed: `parse_jlceda_project` raised `ValueError` instead of `FileNotFoundError` for nonexistent paths, returning `INVALID_INPUT` instead of `FILE_NOT_FOUND`.
+   - Fix applied: Added explicit `if not p.exists(): raise FileNotFoundError(...)` in `zyd_qa/parsers/jlceda.py`.
+
+---
+
+## 2. Final Automated Test Run (Windows Python 3.14.6, rc=0)
+
+test_clean_suite_all_pass (test_consistency_and_audit.TestAuditAndConsistency.test_clean_suite_all_pass) ... ok
+test_fault_copperless_net_and_dead_dru_rule (test_consistency_and_audit.TestAuditAndConsistency.test_fault_copperless_net_and_dead_dru_rule) ... ok
+test_fault_dangling_and_detached_labels (test_consistency_and_audit.TestAuditAndConsistency.test_fault_dangling_and_detached_labels) ... ok
+test_fault_empty_and_formal_schematic (test_consistency_and_audit.TestAuditAndConsistency.test_fault_empty_and_formal_schematic) ... ok
+test_fault_sch_pcb_bom_spice_inconsistencies (test_consistency_and_audit.TestAuditAndConsistency.test_fault_sch_pcb_bom_spice_inconsistencies) ... ok
+test_fault_wrong_pin_type_and_power_pinout_swap (test_consistency_and_audit.TestAuditAndConsistency.test_fault_wrong_pin_type_and_power_pinout_swap) ... ok
+test_jlceda_native_and_json_normal_and_fault (test_consistency_and_audit.TestAuditAndConsistency.test_jlceda_native_and_json_normal_and_fault) ... ok
+test_detects_changed_spice_stimulus_and_omitted_meas (test_diff_guard.TestDiffGuard.test_detects_changed_spice_stimulus_and_omitted_meas) ... ok
+test_detects_deleted_valid_traces_and_fake_drc_improvement (test_diff_guard.TestDiffGuard.test_detects_deleted_valid_traces_and_fake_drc_improvement) ... ok
+test_detects_omitted_board_omitted_spice_and_cad_exclusion_increase (test_diff_guard.TestDiffGuard.test_detects_omitted_board_omitted_spice_and_cad_exclusion_increase) ... ok
+test_detects_relaxed_pro_and_dru_thresholds_and_severity_downgrade (test_diff_guard.TestDiffGuard.test_detects_relaxed_pro_and_dru_thresholds_and_severity_downgrade) ... ok
+test_detects_wiped_pad_net_to_fake_lower_unconnected (test_diff_guard.TestDiffGuard.test_detects_wiped_pad_net_to_fake_lower_unconnected) ... ok
+test_identical_or_additive_change_passes (test_diff_guard.TestDiffGuard.test_identical_or_additive_change_passes) ... ok
+test_clean_native_suite_pass (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_clean_native_suite_pass) ... ok
+test_distinguish_not_run_vs_blocked_vs_fail_vs_unknown (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_distinguish_not_run_vs_blocked_vs_fail_vs_unknown) ... ok
+test_drc_categorization_shorts_rules_warnings_unconnected_coords (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_drc_categorization_shorts_rules_warnings_unconnected_coords) ... ok
+test_erc_categorization_errors_and_warnings (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_erc_categorization_errors_and_warnings) ... ok
+test_ngspice_failed_meas_is_fail_not_not_run (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_ngspice_failed_meas_is_fail_not_not_run) ... ok
+test_strict_rollup_never_emits_pass_on_any_mandatory_non_pass (test_drc_erc_and_native.TestDrcErcAndNativeResults.test_strict_rollup_never_emits_pass_on_any_mandatory_non_pass) ... ok
+test_historical_r5r5_to_r6r1_diffs_and_tb3_stimulus_change (test_historical_regressions.TestHistoricalRegressions.test_historical_r5r5_to_r6r1_diffs_and_tb3_stimulus_change)
+Detect real historical R5-R5 missing power parts and TB3-A vs TB3-B test condition change. ... ok
+test_portable_historical_u29_missing_pad6_and_sequential_pins (test_historical_regressions.TestHistoricalRegressions.test_portable_historical_u29_missing_pad6_and_sequential_pins)
+Historical R5-R5 bug: PCB2 U29 (SGM8199A2) lacked pad 6 and had wrong sequential net mapping. ... ok
+test_r6r1_master_exact_native_drc_erc_reproduction (test_historical_regressions.TestHistoricalRegressions.test_r6r1_master_exact_native_drc_erc_reproduction)
+Exact reproduction of R5-R6-R1 MASTER native KiCad 9.0.9 DRC/ERC & probe statistics. ... ok
+test_r6r1_master_native_spice_and_t03_freecad (test_historical_regressions.TestHistoricalRegressions.test_r6r1_master_native_spice_and_t03_freecad)
+Verify R5-R6-R1 native ngspice (16/16 + EXT1 e_sto_end FAIL) and T03 FreeCAD PASS. ... ok
+test_r6r1_master_static_real_defect_detection (test_historical_regressions.TestHistoricalRegressions.test_r6r1_master_static_real_defect_detection)
+Verify QA-01 catches real defects in R5-R6-R1 MASTER (dangling labels, passive IC pins, copperless nets, dead power DRU). ... ok
+test_cli_jlceda_and_audit_exit_codes (test_oneclick_runner.TestOneClickRunnerAndCLI.test_cli_jlceda_and_audit_exit_codes) ... {"error": "FILE_NOT_FOUND", "detail": "JLCEDA artifact not found: C:\\Users\\Admin\uff08\u65e0\u5bc6\u7801\uff09\\AppData\\Local\\Temp\\tmphfrmtroh\\nonexistent.json"}
+ok
+test_oneclick_clean_package_achieves_overall_pass_and_rejects_heuristic_only (test_oneclick_runner.TestOneClickRunnerAndCLI.test_oneclick_clean_package_achieves_overall_pass_and_rejects_heuristic_only) ... ok
+test_oneclick_clean_package_archiving_and_zip (test_oneclick_runner.TestOneClickRunnerAndCLI.test_oneclick_clean_package_archiving_and_zip) ... ok
+test_oneclick_tampered_manifest_blocks_pass (test_oneclick_runner.TestOneClickRunnerAndCLI.test_oneclick_tampered_manifest_blocks_pass) ... ok
+test_task_timeout_and_exception_isolation (test_oneclick_runner.TestOneClickRunnerAndCLI.test_task_timeout_and_exception_isolation) ... ok
+test_wsl_utf16le_stderr_decode_regression (test_oneclick_runner.TestOneClickRunnerAndCLI.test_wsl_utf16le_stderr_decode_regression) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 2.976s
+
+OK
+
+---
+
+## 3. Final Cross-Platform Automated Test Run (WSL2 Ubuntu 24.04 Python 3.12, rc=0)
+
+
+(WSL unittest stderr summary filtered for non-WSL-banner lines)
+整瑳损敬湡獟極整慟汬灟獡⁳琨獥彴潣獮獩整据役湡彤畡楤⹴敔瑳畁楤䅴摮潃獮獩整据⹹整瑳损敬湡獟極整慟汬灟獡⥳⸠⸮漠੫整瑳晟畡瑬损灯数汲獥彳敮彴湡彤敤摡摟畲牟汵⁥琨獥彴潣獮獩整据役湡彤畡楤⹴敔瑳畁楤䅴摮潃獮獩整据⹹整瑳晟畡瑬损灯数汲獥彳敮彴湡彤敤摡摟畲牟汵⥥⸠⸮漠੫整瑳晟畡瑬摟湡汧湩彧湡彤敤慴档摥江扡汥⁳琨獥彴潣獮獩整据役湡彤畡楤⹴敔瑳畁楤䅴摮潃獮獩整据⹹整瑳晟畡瑬摟湡汧湩彧湡彤敤慴档摥江扡汥⥳⸠⸮漠੫整瑳晟畡瑬敟灭祴慟摮晟牯慭彬捳敨慭楴⁣琨獥彴潣獮獩整据役湡彤畡楤⹴敔瑳畁楤䅴摮潃獮獩整据⹹整瑳晟畡瑬敟灭祴慟摮晟牯慭彬捳敨慭楴⥣⸠⸮漠੫整瑳晟畡瑬獟档灟扣扟浯獟楰散楟据湯楳瑳湥楣獥⠠整瑳损湯楳瑳湥祣慟摮慟摵瑩吮獥䅴摵瑩湁䍤湯楳瑳湥祣琮獥彴慦汵彴捳彨捰形潢彭灳捩彥湩潣獮獩整据敩⥳⸠⸮漠੫整瑳晟畡瑬睟潲杮灟湩瑟灹彥湡彤潰敷彲楰潮瑵獟慷⁰琨獥彴潣獮獩整据役湡彤畡楤⹴敔瑳畁楤䅴摮潃獮獩整据⹹整瑳晟畡瑬睟潲杮灟湩瑟灹彥湡彤潰敷彲楰潮瑵獟慷⥰⸠⸮漠੫整瑳機捬摥彡慮楴敶慟摮機潳彮潮浲污慟摮晟畡瑬⠠整瑳损湯楳瑳湥祣慟摮慟摵瑩吮獥䅴摵瑩湁䍤湯楳瑳湥祣琮獥彴汪散慤湟瑡癩彥湡彤獪湯湟牯慭彬湡彤慦汵⥴⸠⸮漠੫整瑳摟瑥捥獴损慨杮摥獟楰散獟楴畭畬彳湡彤浯瑩整彤敭獡⠠整瑳摟晩彦畧牡⹤敔瑳楄晦畇牡⹤整瑳摟瑥捥獴损慨杮摥獟楰散獟楴畭畬彳湡彤浯瑩整彤敭獡
+⸮‮歯琊獥彴敤整瑣彳敤敬整彤慶楬彤牴捡獥慟摮晟歡彥牤彣浩牰癯浥湥⁴琨獥彴楤晦束慵摲吮獥䑴晩䝦慵摲琮獥彴敤整瑣彳敤敬整彤慶楬彤牴捡獥慟摮晟歡彥牤彣浩牰癯浥湥⥴⸠⸮漠੫整瑳摟瑥捥獴潟業瑴摥扟慯摲潟業瑴摥獟楰散慟摮损摡敟捸畬楳湯楟据敲獡⁥琨獥彴楤晦束慵摲吮獥䑴晩䝦慵摲琮獥彴敤整瑣彳浯瑩整彤潢牡彤浯瑩整彤灳捩彥湡彤慣彤硥汣獵潩彮湩牣慥敳
+⸮‮歯琊獥彴敤整瑣彳敲慬數彤牰彯湡彤牤彵桴敲桳汯獤慟摮獟癥牥瑩役潤湷牧摡⁥琨獥彴楤晦束慵摲吮獥䑴晩䝦慵摲琮獥彴敤整瑣彳敲慬數彤牰彯湡彤牤彵桴敲桳汯獤慟摮獟癥牥瑩役潤湷牧摡⥥⸠⸮漠੫整瑳摟瑥捥獴睟灩摥灟摡湟瑥瑟彯慦敫江睯牥畟据湯敮瑣摥⠠整瑳摟晩彦畧牡⹤敔瑳楄晦畇牡⹤整瑳摟瑥捥獴睟灩摥灟摡湟瑥瑟彯慦敫江睯牥畟据湯敮瑣摥
+⸮‮歯琊獥彴摩湥楴慣彬牯慟摤瑩癩彥档湡敧灟獡敳⁳琨獥彴楤晦束慵摲吮獥䑴晩䝦慵摲琮獥彴摩湥楴慣彬牯慟摤瑩癩彥档湡敧灟獡敳⥳⸠⸮漠੫整瑳损敬湡湟瑡癩彥畳瑩彥慰獳⠠整瑳摟捲敟捲慟摮湟瑡癩⹥敔瑳牄䕣捲湁乤瑡癩剥獥汵獴琮獥彴汣慥彮慮楴敶獟極整灟獡⥳⸠⸮漠੫整瑳摟獩楴杮極桳湟瑯牟湵癟彳汢捯敫彤獶晟楡彬獶畟歮潮湷⠠整瑳摟捲敟捲慟摮湟瑡癩⹥敔瑳牄䕣捲湁乤瑡癩剥獥汵獴琮獥彴楤瑳湩畧獩彨潮彴畲彮獶扟潬正摥癟彳慦汩癟彳湵湫睯⥮⸠⸮漠੫整瑳摟捲损瑡来牯穩瑡潩彮桳牯獴牟汵獥睟牡楮杮彳湵潣湮捥整彤潣牯獤⠠整瑳摟捲敟捲慟摮湟瑡癩⹥敔瑳牄䕣捲湁乤瑡癩剥獥汵獴琮獥彴牤彣慣整潧楲慺楴湯獟潨瑲彳畲敬彳慷湲湩獧畟据湯敮瑣摥损潯摲⥳⸠⸮漠੫整瑳敟捲损瑡来牯穩瑡潩彮牥潲獲慟摮睟牡楮杮⁳琨獥彴牤彣牥彣湡彤慮楴敶吮獥䑴捲牅䅣摮慎楴敶敒畳瑬⹳整瑳敟捲损瑡来牯穩瑡潩彮牥潲獲慟摮睟牡楮杮⥳⸠⸮漠੫整瑳湟獧楰散晟楡敬彤敭獡楟彳慦汩湟瑯湟瑯牟湵⠠整瑳摟捲敟捲慟摮湟瑡癩⹥敔瑳牄䕣捲湁乤瑡癩剥獥汵獴琮獥彴杮灳捩彥慦汩摥浟慥彳獩晟楡彬潮彴潮彴畲⥮⸠⸮漠੫整瑳獟牴捩彴潲汬灵湟癥牥敟業獴灟獡彳湯慟祮浟湡慤潴祲湟湯灟獡⁳琨獥彴牤彣牥彣湡彤慮楴敶吮獥䑴捲牅䅣摮慎楴敶敒畳瑬⹳整瑳獟牴捩彴潲汬灵湟癥牥敟業獴灟獡彳湯慟祮浟湡慤潴祲湟湯灟獡⥳⸠⸮漠੫整瑳桟獩潴楲慣彬㕲㕲瑟彯㙲ㅲ摟晩獦慟摮瑟㍢獟楴畭畬彳档湡敧⠠整瑳桟獩潴楲慣彬敲牧獥楳湯⹳敔瑳楈瑳牯捩污敒牧獥楳湯⹳整瑳桟獩潴楲慣彬㕲㕲瑟彯㙲ㅲ摟晩獦慟摮瑟㍢獟楴畭畬彳档湡敧਩敄整瑣爠慥⁬楨瑳牯捩污删ⴵ㕒洠獩楳杮瀠睯牥瀠牡獴愠摮吠㍂䄭瘠⁳䉔ⴳ⁂整瑳挠湯楤楴湯挠慨杮⹥⸠⸮猠楫灰摥✠潌慣⁬㕒刭‵湡⁤㕒刭ⴶㅒ瀠捡慫敧⁳潮⁴潢桴瀠敲敳瑮漠⁮桴獩栠獯❴琊獥彴潰瑲扡敬桟獩潴楲慣彬㉵弹業獳湩彧慰㙤慟摮獟煥敵瑮慩彬楰獮⠠整瑳桟獩潴楲慣彬敲牧獥楳湯⹳敔瑳楈瑳牯捩污敒牧獥楳湯⹳整瑳灟牯慴汢彥楨瑳牯捩污畟㤲浟獩楳杮灟摡弶湡彤敳畱湥楴污灟湩⥳䠊獩潴楲慣⁬㕒刭‵畢㩧倠䉃′㉕‹匨䵇ㄸ㤹㉁
+慬正摥瀠摡㘠愠摮栠摡眠潲杮猠煥敵瑮慩⁬敮⁴慭灰湩⹧⸠⸮漠੫整瑳牟父弱慭瑳牥敟慸瑣湟瑡癩彥牤彣牥彣敲牰摯捵楴湯⠠整瑳桟獩潴楲慣彬敲牧獥楳湯⹳敔瑳楈瑳牯捩污敒牧獥楳湯⹳整瑳牟父弱慭瑳牥敟慸瑣湟瑡癩彥牤彣牥彣敲牰摯捵楴湯਩硅捡⁴敲牰摯捵楴湯漠⁦㕒刭ⴶㅒ䴠十䕔⁒慮楴敶䬠䍩摡㤠〮㤮䐠䍒䔯䍒☠瀠潲敢猠慴楴瑳捩⹳⸠⸮猠楫灰摥✠潌慣⁬㕒刭ⴶㅒ䴠十䕔⁒慰正条⁥潮⁴牰獥湥⁴湯琠楨⁳潨瑳ਧ整瑳牟父弱慭瑳牥湟瑡癩彥灳捩彥湡彤ぴ弳牦敥慣⁤琨獥彴楨瑳牯捩污牟来敲獳潩獮吮獥䡴獩潴楲慣剬来敲獳潩獮琮獥彴㙲ㅲ浟獡整彲慮楴敶獟楰散慟摮瑟㌰晟敲捥摡਩敖楲祦删ⴵ㙒刭‱慮楴敶渠獧楰散⠠㘱ㄯ‶‫塅ㅔ攠獟潴敟摮䘠䥁⥌愠摮吠㌰䘠敲䍥䑁倠十⹓⸠⸮猠楫灰摥✠潌慣⁬㕒刭ⴶㅒ䴠十䕔⁒慰正条⁥潮⁴牰獥湥⁴湯琠楨⁳潨瑳ਧ整瑳牟父弱慭瑳牥獟慴楴彣敲污摟晥捥彴敤整瑣潩⁮琨獥彴楨瑳牯捩污牟来敲獳潩獮吮獥䡴獩潴楲慣剬来敲獳潩獮琮獥彴㙲ㅲ浟獡整彲瑳瑡捩牟慥彬敤敦瑣摟瑥捥楴湯਩敖楲祦儠ⵁ㄰挠瑡档獥爠慥⁬敤敦瑣⁳湩删ⴵ㙒刭‱䅍呓剅⠠慤杮楬杮氠扡汥ⱳ瀠獡楳敶䤠⁃楰獮‬潣灰牥敬獳渠瑥ⱳ搠慥⁤潰敷⁲剄⥕‮⸮‮歳灩数⁤䰧捯污删ⴵ㙒刭‱䅍呓剅瀠捡慫敧渠瑯瀠敲敳瑮漠⁮桴獩栠獯❴琊獥彴汣彩汪散慤慟摮慟摵瑩敟楸彴潣敤⁳琨獥彴湯捥楬正牟湵敮⹲敔瑳湏䍥楬正畒湮牥湁䍤䥌琮獥彴汣彩汪散慤慟摮慟摵瑩敟楸彴潣敤⥳⸠⸮笠攢牲牯㨢∠䥆䕌也呏䙟問䑎Ⱒ∠敤慴汩㨢∠䱊䕃䅄愠瑲晩捡⁴潮⁴潦湵㩤⼠浴⽰浴煰にね礸⽤潮敮楸瑳湥⹴獪湯索漊੫整瑳潟敮汣捩彫汣慥彮慰正条彥捡楨癥獥潟敶慲汬灟獡彳湡彤敲敪瑣彳敨牵獩楴彣湯祬⠠整瑳潟敮汣捩彫畲湮牥吮獥佴敮汃捩剫湵敮䅲摮䱃⹉整瑳潟敮汣捩彫汣慥彮慰正条彥捡楨癥獥潟敶慲汬灟獡彳湡彤敲敪瑣彳敨牵獩楴彣湯祬
+⸮‮歯琊獥彴湯捥楬正损敬湡灟捡慫敧慟捲楨楶杮慟摮穟灩⠠整瑳潟敮汣捩彫畲湮牥吮獥佴敮汃捩剫湵敮䅲摮䱃⹉整瑳潟敮汣捩彫汣慥彮慰正条彥牡档癩湩彧湡彤楺⥰⸠⸮漠੫整瑳潟敮汣捩彫慴灭牥摥浟湡晩獥彴汢捯獫灟獡⁳琨獥彴湯捥楬正牟湵敮⹲敔瑳湏䍥楬正畒湮牥湁䍤䥌琮獥彴湯捥楬正瑟浡数敲彤慭楮敦瑳扟潬正彳慰獳
+⸮‮歯琊獥彴慴歳瑟浩潥瑵慟摮敟捸灥楴湯楟潳慬楴湯⠠整瑳潟敮汣捩彫畲湮牥吮獥佴敮汃捩剫湵敮䅲摮䱃⹉整瑳瑟獡彫楴敭畯彴湡彤硥散瑰潩彮獩汯瑡潩⥮⸠⸮漠੫整瑳睟汳畟晴㘱敬獟摴牥彲敤潣敤牟来敲獳潩⁮琨獥彴湯捥楬正牟湵敮⹲敔瑳湏䍥楬正畒湮牥湁䍤䥌琮獥彴獷彬瑵ㅦ氶彥瑳敤牲摟捥摯彥敲牧獥楳湯
+⸮‮歯ਊⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭⴭ刊湡㌠‰整瑳⁳湩㤠㌮㠳ੳ伊⁋猨楫灰摥㐽਩

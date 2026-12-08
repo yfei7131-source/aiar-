@@ -1,0 +1,54 @@
+================================================================================
+ZYD HALO IC01-R1-K-01 — 01_QA INDEPENDENT NATIVE VERIFICATION LOG (EDA v3.2.6)
+================================================================================
+Window                 : 01_QA (agent/qa-02, start HEAD 684702c7c579a6bedbdae02c00173506b032cdb8)
+Central R1-K Spec      : 743c3883c7eece845107400c30b06608f5452cda
+Tested EDA v3.2.6      : c51f9415c79f1afb8b3e1d0a0587782ad4c24cff
+Comparison EDA v3.2.5  : 2ea4779aef389d5b846d38280ea2cd12793d311e
+Environment WSL2       : Python 3.12.3, kicad-cli 9.0.9, ext4
+Environment Windows    : Windows-11-10.0.26200-SP0, Python 3.14.6, NTFS
+
+--- [QA-K01] v3.2.5 DIR_FD EIO REPRODUCTION vs v3.2.6 REMEDIATION ---
+v3.2.5 (2ea4779a) first_call=['REPLAY_CHECKPOINT_PERSISTENCE_FAILED', 1], mutated=True, retry_while_eio=[None, None], false_idempotent_reproduced=True
+v3.2.6 (c51f9415) first_call=['REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED', 3], proof_mid=PENDING_REPLACE_AND_DIR_FSYNC, retry=['REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED', 3], read=['REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED', 3], recover_eio=['REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED', 3], recover_after=RECOVERED, proof_after=DURABLY_COMMITTED, verified=True
+
+--- [QA-K02] SEPARATE FILE_FSYNC / REPLACE / DIR_FSYNC INJECTION (CHECKPOINT & LEDGER) ---
+Ledger file_fsync EIO  : {'err': ['REPLAY_LEDGER_PERSISTENCE_FAILED', 1], 'failure_stage': 'PRE_REPLACE_FILE_FSYNC', 'dest_unchanged': True, 'tmp_leftovers': [], 'still_readable_after_fault': True}
+Ledger replace EIO     : {'err': ['REPLAY_LEDGER_PERSISTENCE_FAILED', 1], 'failure_stage': 'PRE_REPLACE_REPLACE_FAILED', 'dest_unchanged': True, 'tmp_leftovers': [], 'still_readable_after_fault': True}
+Ledger dir_fsync EIO   : err=['REPLAY_LEDGER_DIR_FSYNC_UNPROVEN_BLOCKED', 3], proof_mid=PENDING_REPLACE_AND_DIR_FSYNC, read_blk=['REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED', 3], dup_blk=['REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED', 3], cp_blk=['REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED', 3], recovered_id=True
+Checkpoint pre-replace : {'file_fsync_eio': ['REPLAY_CHECKPOINT_PERSISTENCE_FAILED', 1, 'PRE_REPLACE_FILE_FSYNC'], 'replace_eio': ['REPLAY_CHECKPOINT_PERSISTENCE_FAILED', 1, 'PRE_REPLACE_REPLACE_FAILED'], 'cp_unchanged': True, 'cp_tmp_leftovers': [], 'cp_still_valid_and_readable': True}
+
+--- [QA-K03] FRESH SUBPROCESS RESTART (SIMULATED_CRASH; REAL POWER LOSS NOT_RUN) ---
+Before recovery (fresh proc): {'load_cp': ['REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED', 3], 'load_led_with_cp': ['REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED', 3], 'preflight_with_cp': ['REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED', 3]} (all_blocked=True)
+After recovery  (fresh proc): {'recover_status': 'RECOVERED', 'latest_seq_after_rec': 2, 'sealed3_seq': 3, 'proof_phase': 'DURABLY_COMMITTED'} (ok=True)
+
+--- [QA-K04] CONCURRENCY LOCK & HISTORY CHAIN INTEGRITY ---
+Duplicate consume           : ['AUTH_REPLAY_DETECTED', 1]
+Same-seq alt-chain seal     : ['REPLAY_CHECKPOINT_SAME_SEQ_HISTORY_CONFLICT', 1]
+Same-seq alt-chain verify   : ['REPLAY_CHECKPOINT_HISTORY_DISCONTINUITY_DETECTED', 1]
+History discontinuity       : ['REPLAY_CHECKPOINT_HISTORY_DISCONTINUITY_DETECTED', 1]
+Concurrent 4-thread race    : ok=1, rej=3, exact_single_winner=True
+
+--- [QA-K05] ADVERSARIAL DURABILITY-PROOF TRANSACTION & RECOVERY PROBES (NEW REWORK DEFECTS!) ---
+CE-PROOF-01 (Stage-4 proof fsync EIO -> 0B deadlock)     : reproduced=True
+  checkpoint: stage4=['REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED', 3, 'POST_REPLACE_PROOF_COMMIT_FAILED'], proof_bytes=0, recover_after_clear=['REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED', 3, 'PROOF_CORRUPT_OR_UNREADABLE']
+  ledger    : stage4=['REPLAY_LEDGER_DIR_FSYNC_UNPROVEN_BLOCKED', 3, 'POST_REPLACE_PROOF_COMMIT_FAILED'], proof_bytes=0, recover_after_clear=['REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED', 3, 'PROOF_CORRUPT_OR_UNREADABLE']
+CE-PROOF-02 (Stage-2 replace+fsync EIO destroys proof)   : reproduced=True, reported=['REPLAY_CHECKPOINT_PERSISTENCE_FAILED', 1, 'PRE_REPLACE_REPLACE_FAILED', False], proof_bytes=0, recover=['REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED', 3, 'PROOF_CORRUPT_OR_UNREADABLE']
+CE-PROOF-03A (recover_cp skips ledger durability check)  : bypassed=True (append_cp=['REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED', 3] vs recover_cp=[None, None])
+CE-PROOF-03B (recover_ledger checkpoint_seal_required)   : flag_inconsistency=True (returned=False, next_read=['REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED', 3])
+CE-PROOF-04 (missing/symlink/hardlink/hash-mismatch)     : all_rejected=True
+
+--- [QA-K06] DEC-09 DUAL TRUST ROOT, DIGESTS & VERIFY-ONLY RUNTIME ---
+Live executor_code_bundle_sha256 : 2bfcd1f7f4837c40772be360d8764435ed6cba7d144a8a615a97d979a142e1cd (matches_signoff=True)
+Live dependency_fingerprint      : d9b1e0d92218916fe9b695d5802da3c1f356ba5aa23318ae8c4746cf8f377b76 (matches_signoff=True)
+10/10 runtime modules match      : True; clean_verify_only=True (0 private-key primitives)
+DEC-09 dual roots                : {'disjoint_isolated_roots_ok': True, 'colluding_shared_key_rejected': True, 'colluding_error': ['DUAL_TRUST_ROOT_PUBLIC_KEY_REUSE_FORBIDDEN', 1], 'production_master_root_blocked': True, 'production_master_root_err': ['PRODUCTION_TRUST_ROOT_UNDEPLOYED', 3], 'production_qa_root_blocked': True, 'production_qa_root_err': ['PRODUCTION_QA_TRUST_ROOT_UNDEPLOYED', 3]}
+
+--- [NATIVE MATRICES] UNMODIFIED 06 SUITES IN ISOLATED WSL2 EXT4 (KICAD 9.0.9) & WINDOWS 11 NTFS ---
+WSL2 test_v326_dirfsync_durability_matrix.py     : rc=0 (11/11 PASS, 21.18s)
+WSL2 test_v325_checkpoint_continuity_matrix.py   : rc=1 (5/6 FAIL - SEC-I06 literal '3.2.5' vs '3.2.6' ONLY; raw 5/6 preserved verbatim, 34.69s)
+WSL2 test_v324_ledger_and_qa_root_matrix.py      : rc=0 (7/7 PASS, 31.04s)
+WIN  test_v326_windows_ntfs_matrix.py            : rc=0 (1/1 PASS, 0.72s)
+WIN  test_v325_windows_ntfs_matrix.py            : rc=0 (1/1 PASS, 0.58s)
+WIN  test_v324_windows_ntfs_matrix.py            : rc=0 (2/2 PASS, 0.47s)
+WIN  QA independent NTFS audit                   : prod_blocked_5of5=True, win_stage4_leaves_committed=True

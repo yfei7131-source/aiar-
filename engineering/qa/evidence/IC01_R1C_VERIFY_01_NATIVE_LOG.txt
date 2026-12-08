@@ -1,0 +1,96 @@
+========================================================================================
+ZYD HALO IC01-R1-C-VERIFY-01 — INDEPENDENT QA NATIVE VERIFICATION LOG (WINDOW 01_QA)
+========================================================================================
+Executed UTC          : 2026-12-05T14:01:15Z
+Central Main Baseline : c07bf949cba802f962a12e9d8d50810e81f4612f
+MASTER Pinned Commit  : 8e0a2cee97a2b8948fa9090ac93d2801814a4d3d (prior: ab28e60cec9fb773c69b2308f06a00530b010cae)
+EDA Pinned Commit     : 31a86f31a53f2a55c82ee5f02b943a0acd9f0c0a (HALO EDA Executor v3.2.0)
+QA Starting HEAD      : 4bd8abcdc814e5bc62783452b7a6b22d495df809 (branch agent/qa-02, PR #11 OPEN)
+----------------------------------------------------------------------------------------
+VERDICTS:
+  [1] Hardware Sign-Off (MASTER 8e0a2cee) : REWORK  (SNAP-1 remains BLOCKED)
+  [2] EDA Admission (HALO v3.2.0 31a86f31): REWORK  (Production deployment BLOCKED)
+----------------------------------------------------------------------------------------
+
+>>> TRACK A: HALO EDA EXECUTOR v3.2.0 (31a86f31) — WSL2 KiCad 9.0.9 NATIVE LOG <<<
+python3: 3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]
+kicad-cli: 9.0.9 | pcbnew: 9.0.9
+prod_trust_root_exists: False
+
+=== PART 1: RE-RUN 06'S 22+19 NATIVE TESTS ===
+suite_22: rc=0 passed=22/22 (58.396s)
+suite_19: rc=0 passed=None/None (54.72s)
+
+=== PART 2: is_formal_protected_path() MATRIX ===
+[PATH:master_abs_eco_pcb] expected=True actual=False omission=True
+[PATH:master_rel_eco_pcb] expected=True actual=False omission=True
+[PATH:master_dotdot_norm] expected=True actual=False omission=True
+[PATH:master_symlink_dir] expected=True actual=False omission=True
+[PATH:master_symlink_file] expected=True actual=False omission=True
+[PATH:qa_dir_abs] expected=True actual=False omission=True
+[PATH:sibling_wt_contracts] expected=True actual=False omission=True
+[PATH:sibling_wt_master] expected=True actual=False omission=True
+[PATH:contracts_abs] expected=True actual=True omission=False
+[PATH:contracts_rel] expected=True actual=True omission=False
+[PATH:contracts_dotdot] expected=True actual=True omission=False
+[PATH:contracts_symlink_dir] expected=True actual=True omission=False
+[PATH:research_rel] expected=True actual=True omission=False
+[PATH:eda02_baseline_locked] expected=True actual=True omission=False
+[PATH:legit_temp_isolated] expected=False actual=False omission=False
+
+=== PART 3: LIVE ADVERSARIAL COUNTEREXAMPLES ===
+[QA-V320-01] passed=True
+[QA-V320-02] overwrote_formal_master=True rc=0 replay_blocked=True
+[QA-V320-03] harness_unauth_write=True sib_overwrote=True fm_overwrote_contracts=True
+[QA-V320-04] cli02_all_locked=True stage_ctx_forgeable=True
+[QA-V320-05] rb=True crash_rec=True commit=True
+NOTE: test_v320_security_and_entrypoints.py returned rc=0 (14/14 security + 5/5 atomic_tx = 19/19 PASS; combined 41/41 PASS).
+
+>>> TRACK B: MASTER 8e0a2cee REAL HARDWARE & COPPER DIFF — WSL2 KiCad 9.0.9 NATIVE LOG <<<
+kicad-cli: 9.0.9 | pcbnew: 9.0.9
+
+=== BOARD PCB1 (PCB1_Right_Main_r6r3_eco_staging) ===
+  DRC rc=0 errors=0 warnings=76 unconn=380 parity=0
+  ERC rc=0 errors=0 warnings=0
+  Objects NEW: fps=164 tracks=149 vias=9 zones=0
+  Objects OLD: fps=132 tracks=491 vias=61 zones=0
+
+=== BOARD PCB2 (PCB2_Left_Sub_30mm_r6r3_eco_staging) ===
+  DRC rc=0 errors=0 warnings=72 unconn=292 parity=0
+  ERC rc=0 errors=0 warnings=0
+  Objects NEW: fps=134 tracks=153 vias=8 zones=0
+  Objects OLD: fps=119 tracks=408 vias=43 zones=0
+
+=== BOARD PCB3 (PCB3_Right_Tail_USBC_r6r3_eco_staging) ===
+  DRC rc=0 errors=0 warnings=1 unconn=60 parity=0
+  ERC rc=0 errors=0 warnings=0
+  Objects NEW: fps=16 tracks=1 vias=0 zones=0
+  Objects OLD: fps=12 tracks=77 vias=13 zones=0
+Stricter ab28e60c .kicad_dru restoration test (WSL2 KiCad 9.0.9 in /tmp):
+  PCB1: errors=0, warnings=105 (vs 76 under 8e0a2cee DRU; +5 power track_width, +24 silk_overlap)
+  PCB2: errors=0, warnings=96  (vs 72 under 8e0a2cee DRU; +5 power track_width, +19 silk_overlap)
+  PCB3: errors=0, warnings=2   (vs 1  under 8e0a2cee DRU; +1 silk_overlap)
+  TOTAL under ab28 DRU: errors=0, warnings=203 (+54 hidden warnings -> HW-DRU-01)
+Confirmed Vendor Datasheet Pinout Defects (BLOCKER/HIGH):
+  HW-PIN-01 [BLOCKER] U14/U17/U30/U33 TLV9041IDCKR (TI SBOS836 DCK: 1=IN+,2=V-,3=IN-,4=OUT,5=V+; PCB wired 1=OUT,2=IN-,3=GND,4=IN+,5=V+)
+  HW-PIN-02 [BLOCKER] Q1/Q2/Q5/Q6 CSD85301Q2 (TI SLPS489: 3=D2,4=S2,6=D1; PCB wired 3=PROT_MID,4=PROT_MID,6=BAT_N -> shorts FET2 D2-S2!)
+  HW-PIN-03 [BLOCKER] U7/U8/U22/U23 BQ25170DSGR (TI SLUSDU0: 4=GND,5=STAT,6=PG; PCB wired 4=NC,5=NC,6=GND!)
+  HW-PIN-04 [BLOCKER] U35 TUSB320LAIRWBR (TI SLLSER1 RWB: 6=INT_N/OUT3,10=GND; PCB wired 6=GND,10=NC -> NO GND on IC!)
+  HW-PIN-05 [HIGH]    U6/U21 BQ27427YZFR (TI SLUSEA5: C2=SRX & C3=BAT both shorted to VSYS -> 0 mA sense current!)
+  HW-DOC-01 [MEDIUM]  COMPONENT_DATASHEET_EVIDENCE.json:L13 U1 pin numbers contradict actual PCB1 QFN-56 pinout
+
+>>> TRACK C: FOUR-BATTERY SAFETY — WSL2 ngspice-42 NATIVE LOG <<<
+ngspice: ******
+Portability host-path hits in .cir/.lib: 0
+  [t01_orig_m09_tb3a_preserved] rc=0 meas=6 failed=[] wf_rows=2899 non_fin=0 (0.148s)
+  [t02_all4_single_cell_allowable_recovery] rc=0 meas=22 failed=[] wf_rows=5111 non_fin=0 (0.653s)
+  [t03_parallel_4c_n1_2c_matrix] rc=0 meas=36 failed=[] wf_rows=6403 non_fin=0 (6.487s)
+  [t04_12ohm_rr_peak_rootcause_and_energy] rc=0 meas=14 failed=[] wf_rows=7239 non_fin=0 (2.628s)
+  [t05a_lowsoc_3v20_pack149_vs_pack142_esr] rc=0 meas=18 failed=[] wf_rows=8011 non_fin=0 (24.941s)
+  [t05b_lowsoc_exit_fw_shed_latency_sweep] rc=0 meas=24 failed=[] wf_rows=1310 non_fin=0 (6.965s)
+  [t06_wet_cutoff_uvlo_hotswap_portable] rc=0 meas=13 failed=[] wf_rows=1488 non_fin=0 (0.061s)
+  [qa_spice_01_p142_aged_400_vs_450mw] rc=0 meas={'vbus_p142_400mw_ss': 3.145603, 'vbus_p142_400mw_min': 3.144952, 'ib1_p142_400mw_ss': -0.03219233, 'vbus_p142_450mw_ss': 3.138736, 'vbus_p142_450mw_min': 3.134968, 'ib1_p142_450mw_ss': -0.03624394, 'Stack': 0.0} failed=[]
+  [qa_spice_02_2c_aged_shed_latency] rc=0 meas={'vbus_aged_2c_0p5ms_min': 3.079388, 'vbus_aged_2c_0p5ms_rec': 3.141924, 'vbus_aged_2c_1p0ms_min': 3.079388, 'vbus_aged_2c_1p0ms_rec': 3.141924, 'vbus_aged_2c_2p0ms_min': 3.079388, 'vbus_aged_2c_2p0ms_rec': 3.141924, 'Stack': 0.0} failed=[]
+  [qa_spice_03_3c_aged_320_400_450mw] rc=0 meas={'vbus_3c_aged_320mw': 3.143867, 'vbus_3c_aged_400mw': 3.129637, 'vbus_3c_aged_450mw': 3.120668, 'Stack': 0.0} failed=[]
+  [qa_spice_04_1c_emerg_nom_vs_aged] rc=0 meas={'vbus_1c_nom_100mw': 3.156225, 'vbus_1c_aged_100mw': 3.147401, 'vbus_1c_aged_150mw': 3.120668, 'Stack': 0.0} failed=[]
+========================================================================================

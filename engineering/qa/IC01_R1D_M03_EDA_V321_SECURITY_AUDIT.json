@@ -1,0 +1,243 @@
+{
+  "schema": "zyd_halo_ic01_r1d_m03_eda_v321_security_audit_v1",
+  "task_id": "IC01-R1-D-VERIFY-01",
+  "module": "M03",
+  "generated_utc": "2026-12-05T19:56:43Z",
+  "target_under_test": {
+    "branch": "agent/eda-03",
+    "pinned_commit": "559e12ecc35332fe2aa43de611537e917a9f1519",
+    "claimed_version": "3.2.1",
+    "key_file_sha256": {
+      "engineering/eda/EDA-03/tools/halo_trust_core.py": "301711f2994d948947f4befa7893b5451a545dd18569b1b5fcc936127a4a2ca0",
+      "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py": "9b5c2733ebbec58db1d891071ff937697389982748e2d2c983836034864a2996",
+      "engineering/eda/EDA-02/scripts/halo_v2_hybrid_router.py": "731d4263b956d8a03d038eeacc0f38343a3ed4cdafb634eae00887e820720579",
+      "engineering/eda/EDA-03/tests/test_v321_path_api_and_boundary.py": "60d8b40f9d296bed7d61d8388c79d36f2fd062cc2803a120869e7c50b6c3077d",
+      "engineering/eda/EDA-03/WRITE_ENTRYPOINT_AND_DEFECT_MAP.json": "beb21d64b2748603e953d41e408244a9ae7a1c7dfef191f0a26d657052f695f7",
+      "engineering/eda/EDA-03/QA_HANDOFF.json": "7712e32282ee5f66fad8fe186fcb08c52488eb6e47b245e7f91c913d886a182e"
+    }
+  },
+  "separate_verdicts": {
+    "CODE": "REWORK",
+    "ISOLATED_TEST": "CONDITIONAL",
+    "DEPLOYMENT": "BLOCKED",
+    "QA_ADMISSION": "BLOCKED",
+    "rationale": {
+      "CODE": "All R1-C CLI/API defects (V320-PATH-01, V320-PATH-02, V320-API-03, V311-TRUST-01, V311-CLI-02) and POSIX O_NOFOLLOW/dir_fd symlink-parent race are genuinely fixed. Rework is required for 2 remaining real code defects: V321-API-01 (3 unguarded public write helpers in halo_v2_hybrid_router.py proven to mutate an isolated formal engineering/master_r5_r6_r3 PCB with zero authorization) and V321-FS-01 (case-sensitive PROTECTED_AUX_BASENAMES on Windows NTFS & WSL2 DrvFs 9p mixed-case is_formal_protected_path() bypass).",
+      "ISOLATED_TEST": "48/48 delivered EDA v3.2.1 POSIX isolated tests PASS natively in WSL2 KiCad 9.0.9 (22/22 + 19/19 + 7/7, rc=0) and QA symlink-parent swap race probe PASSES; however 2 QA extended isolated probes (QA-D-03 Windows/DrvFs case boundary and QA-D-04 legacy helper API mutation) FAIL -> CONDITIONAL.",
+      "DEPLOYMENT": "Production trust root /etc/zyd-halo/trust_root/master_trust_root.json is undeployed (fail-closed rc=3 PRODUCTION_TRUST_ROOT_UNDEPLOYED) and OS-level UID/read-only mount boundaries (Boundary 2/3) have zero production-host verification evidence -> BLOCKED.",
+      "QA_ADMISSION": "Cannot admit EDA v3.2.1 to production until V321-API-01, V321-FS-01, and V321-DEPLOY-01 are closed and independently re-verified -> BLOCKED."
+    }
+  },
+  "security_boundary_model_distinction": {
+    "boundary_1_python_application_guard": "Verified strong on POSIX ext4 CLIs (dir_fd + O_NOFOLLOW + inode/dev pinning + hardlink/symlink rejection + revocable StageTransactionContext + backup-SHA/scope crash recovery), with 2 residual gaps (V321-API-01 legacy helpers, V321-FS-01 case-folding FS).",
+    "boundary_2_os_uid_permission_isolation": "NOT_VERIFIED_IN_PRODUCTION — Python in-process guards cannot defend against an actor running as the same OS UID invoking raw file I/O or pcbnew.SaveBoard(). Requires separate OS UID/group ACLs.",
+    "boundary_3_ro_mount_and_trust_root_host_deployment": "UNDEPLOYED / BLOCKED — /etc/zyd-halo/trust_root/master_trust_root.json absent (rc=3); read-only mount of formal MASTER & contracts trees not deployed/evidenced."
+  },
+  "delivered_48_test_mapping_and_native_reexecution": {
+    "total_mapped": 48,
+    "total_executed": 48,
+    "total_passed": 48,
+    "total_failed": 0,
+    "environment": "WSL2 Ubuntu + KiCad 9.0.9 + Python 3.12 (isolated ext4 /tmp copy)",
+    "suites": {
+      "test_patch_engine_v3_admission.py": {
+        "count": 22,
+        "passed": 22,
+        "returncode": 0,
+        "elapsed_s": 81.95,
+        "mapped_test_ids": [
+          "T1_CLI_PCB_ALIAS_DRY_RUN",
+          "T2_POSITIVE_ATOMIC_APPLY",
+          "T3_TAMPERED_PCB_SHA_REJECTED",
+          "T4_TAMPERED_SCH_SHA_REJECTED",
+          "T5_MISSING_SCH_EXPLICIT_BLOCKED",
+          "T6_TAMPERED_DRU_REJECTED",
+          "T7_INJECTED_DRC_ERROR_ROLLED_BACK",
+          "T8_INJECTED_NEW_WARNING_ROLLED_BACK",
+          "T9_UNAUTHORIZED_RIPUP_AND_BBVIA_REJECTED",
+          "T10_UNCONNECTED_REGRESSION_ROLLED_BACK",
+          "T11_FP_MOVE_PADNET_AND_008004_DETECTED",
+          "T12_QA02_CANONICAL_HASH_AND_WHITELIST_GATE",
+          "T13_STRICT_SIPI_AND_SCM_PROCESS_GUARDS",
+          "T14_P0_01_MISSING_EMPTY_SELFREF_AND_API_DEFAULT_MANIFEST_REJECTED",
+          "T15_P0_01_INCOMPLETE_BADSHA_VERSION_AND_QA_ADV02_EXPLOIT_BLOCKED",
+          "T16_P0_01_PROTECTED_LIBS_AND_ALL_ALT_CLI_BYPASSES_BLOCKED",
+          "T17_P0_02_FORGED_SELF_APPROVAL_AND_UNBOUND_AUTH_REJECTED",
+          "T18_P0_02_EXPIRED_STALE_OUTOFSCOPE_AND_OBJECT_MISMATCH_REJECTED",
+          "T19_V3_DEF_01A_POSITIVE_AUTHORIZED_RIPUP_REROUTE_AND_NATIVE_SAVE",
+          "T20_V3_DEF_03_PER_NET_UNCONNECTED_REGRESSION_AND_FINGERPRINT_DIFF",
+          "T21_V3_DEF_04_KEEPOUT_COPPER_LAYERS_ARC_AND_ZONE_DELETE_GUARD",
+          "T22_SIPI_BLIND_OUTER_POUR_BLOCKED_AND_SENTINEL_BYTE_ROLLBACK"
+        ]
+      },
+      "test_v320_security_and_entrypoints.py": {
+        "count": 19,
+        "breakdown": "14 security_and_entrypoints + 5 atomic_transactions",
+        "passed": 19,
+        "returncode": 0,
+        "elapsed_s": 65.028,
+        "mapped_test_ids": [
+          "SEC-A01_PRODUCTION_MODE_FAIL_CLOSED_UNDEPLOYED_TRUST_ROOT",
+          "SEC-A02_QA_TB01_DUAL_FORGE_UNSIGNED_AUTH_AND_BASELINE_REJECTED",
+          "SEC-A03_QA_TB02_SELF_MINTED_RELAXED_DRU_MANIFEST_REJECTED",
+          "SEC-A04_ATTACKER_ED25519_KEY_UNKNOWN_AND_SPOOFED_KEY_ID_REJECTED",
+          "SEC-A05_ENV_OVERRIDE_AND_TRUST_ROOT_SUBSTITUTION_REJECTED",
+          "SEC-A06_SIGNATURE_TAMPER_CROSS_DOMAIN_AND_REVOKED_KEY_REJECTED",
+          "SEC-A07_ANTI_REPLAY_LEDGER_AND_FUTURE_GRANT_REJECTED",
+          "SEC-A08_STATIC_VERIFY_ONLY_RUNTIME_ZERO_PRIVATE_KEY_CODE",
+          "SEC-B01_QA_TB05_PLACE_NO_ROLLBACK_REMOVED_AND_GOVERNED_ROLLBACK",
+          "SEC-B02_QA_TB05_EDIT_SCH_LOCKED_AND_PARITY_ROLLBACK",
+          "SEC-B03_ROUTE_REGION_MANDATORY_AUTH_AND_DRY_RUN_ZERO_WRITE",
+          "SEC-B04_ALL_LEGACY_ROUTERS_PROXIES_BENCHMARKS_AND_DIRECT_APIS_LOCKED",
+          "SEC-B05_POSITIVE_GOVERNED_PLACE_AND_REPLAY_REJECTION",
+          "SEC-B06_POSITIVE_GOVERNED_EDIT_SCH_AND_REPLAY_REJECTION",
+          "TX-C01_MULTIFILE_4FILE_JOINT_ATOMIC_COMMIT",
+          "TX-C02_MID_COMMIT_INTERRUPT_4FILE_AUTOMATIC_ROLLBACK",
+          "TX-C03_HARD_CRASH_JOURNAL_RECOVERY_EXACT_SHA_RESTORED",
+          "TX-C04_E2E_KICAD9_APPLY_COMMIT_INTERRUPT_ROLLBACK_AND_CLEAN_RETRY",
+          "TX-C05_E2E_ISOLATED_SIGNED_RIPUP_AUDIT_AND_REPLAY_BLOCK"
+        ]
+      },
+      "test_v321_path_api_and_boundary.py": {
+        "count": 7,
+        "passed": 7,
+        "returncode": 0,
+        "elapsed_s": 9.565,
+        "mapped_test_ids": [
+          "SEC-D01_QA_FORMAL_PATH_MATRIX_16_OF_16",
+          "SEC-D02_QA_V320_02_FORMAL_MASTER_AND_SIBLING_WT_BLOCKED_ALL_CLIS",
+          "SEC-D03_SYMLINK_HARDLINK_WORKTREE_AND_OUTSIDE_SANDBOX_BLOCKED",
+          "SEC-D04_QA_V320_03_ALL_AUX_OUTPUTS_BASELINE_OVERWRITE_BLOCKED",
+          "SEC-D05_V320_API_03_STAGE_CTX_UNFORGEABLE_REVOCABLE_AND_HARNESS_LOCKED",
+          "SEC-D06_TX_AND_RECOVERY_SCOPE_ESCAPE_TAMPER_AND_DIR_SWAP_BLOCKED",
+          "SEC-D07_V320_DEPLOY_01_PROD_FAIL_CLOSED_AND_FS_BOUNDARY_GUARD"
+        ]
+      }
+    }
+  },
+  "prior_r1c_and_r1b_defects_verified_closed": [
+    {
+      "defect_id": "V311-TRUST-01",
+      "status": "CLOSED",
+      "verification": "Forged 00_MASTER approval + forged trust root rejected; isolated test CA requires explicit opt-in & cannot impersonate production trust root."
+    },
+    {
+      "defect_id": "V311-CLI-02",
+      "status": "CLOSED",
+      "verification": "Legacy CLI bypasses closed; formal writes gated through signed Ed25519 manifest + StageTransactionContext."
+    },
+    {
+      "defect_id": "V320-PATH-01",
+      "status": "CLOSED_ON_POSIX_EXT4 (see V321-FS-01 for WSL2 DrvFs/Windows mixed-case)",
+      "verification": "is_formal_protected_path() now covers engineering/master_r5_r6_r3, sibling worktrees, contracts, BASELINE_LOCKED, and symlinks/hardlinks on POSIX ext4."
+    },
+    {
+      "defect_id": "V320-PATH-02",
+      "status": "CLOSED_ON_POSIX_EXT4 (see V321-FS-01 for case-insensitive PROTECTED_AUX_BASENAMES)",
+      "verification": "Auxiliary outputs (--out, --report, --replay-ledger) blocked from writing to formal trees & uppercase protected basenames on POSIX ext4."
+    },
+    {
+      "defect_id": "V320-API-03",
+      "status": "CLOSED_ON_V3_AND_HDI_ROUTER (see V321-API-01 for halo_v2_hybrid_router.py helpers)",
+      "verification": "StageTransactionContext now requires private token + open_verified_stage_context() and revokes on exit; router_6l_hdi.execute_region_routing() and run_halo_v2_hybrid() enforce guard."
+    }
+  ],
+  "qa_independent_adversarial_probes_r1d": {
+    "QA_D_03_wsl_drvfs_and_windows_ntfs_case_boundary": {
+      "defect_id": "V321-FS-01",
+      "result": "FAIL (VULNERABILITY REPRODUCED)",
+      "wsl2_drvfs_evidence": {
+        "defect_id": "V321-FS-01",
+        "drvfs_fstype": "9p",
+        "samefile_contracts": true,
+        "samefile_master": true,
+        "samefile_eda_locked": true,
+        "is_formal_protected_path_mixed_case": {
+          "drvfs_CONTRACTS_baseline_lock": false,
+          "drvfs_Engineering_Master": false,
+          "drvfs_Engineering_EDA_BASELINE_LOCKED": false,
+          "rel_Engineering_Master": false,
+          "rel_CONTRACTS_BASELINE_LOCK": false
+        },
+        "cli_freeze_manifest_drvfs_CONTRACTS": {
+          "rc": 1,
+          "failure_code": "AUX_OUTPUT_SIBLING_WORKTREE_FORBIDDEN",
+          "sentinel_unchanged": true
+        },
+        "cli_freeze_manifest_drvfs_sibling_EDA_BASELINE_LOCKED": {
+          "rc": 1,
+          "failure_code": "AUX_OUTPUT_SIBLING_WORKTREE_FORBIDDEN",
+          "sentinel_unchanged": true
+        },
+        "cli_freeze_manifest_own_drvfs_repo_EDA_BASELINE_LOCKED_mixed_case": {
+          "rc": 1,
+          "failure_code": "AUX_OUTPUT_OUTSIDE_EDA_WORKTREE_FORBIDDEN",
+          "own_baseline_locked_overwritten": false
+        },
+        "cli_freeze_manifest_tmp_lowercase_baseline_lock": {
+          "rc": 0,
+          "overwrote_lowercase_baseline_lock": true,
+          "validate_aux_ok": true,
+          "validate_aux_err": null
+        }
+      },
+      "windows_ntfs_evidence": {
+        "os_name": "nt",
+        "win_formal_mixed_case_master": true,
+        "win_formal_mixed_case_contracts": true,
+        "win_aux_UPPER_BASELINE_LOCK_in_tmp": [
+          false,
+          "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN"
+        ],
+        "win_aux_lower_baseline_lock_in_tmp": [
+          true,
+          null
+        ],
+        "win_aux_mixed_Master_Trust_Root_in_tmp": [
+          true,
+          null
+        ],
+        "win_prod_trust_root_check": [
+          "PRODUCTION_TRUST_ROOT_UNDEPLOYED",
+          3
+        ]
+      },
+      "summary": "On Windows NTFS (os.name=='nt'), validate_auxiliary_output_path() returns True for lowercase 'baseline_lock.json' and mixed-case 'Master_Trust_Root.json' because halo_trust_core.py:L544 checks `p.name in PROTECTED_AUX_BASENAMES` case-sensitively. On WSL2 DrvFs (9p), os.path.samefile() proves mixed-case 'CONTRACTS/baseline_lock.json', 'Engineering/Master_R5_R6_R3', and 'Engineering/EDA/EDA-02/BASELINE_LOCKED' alias formal protected paths, yet is_formal_protected_path() returns False for all 5 mixed-case paths and `freeze-manifest --out /tmp/.../baseline_lock.json` succeeds (rc=0)."
+    },
+    "QA_D_04_legacy_helper_api_write_surface": {
+      "defect_id": "V321-API-01",
+      "result": "FAIL (UNPROTECTED FORMAL PCB WRITE REPRODUCED)",
+      "evidence": {
+        "defect_id": "V321-API-01",
+        "run_halo_v2_hybrid_blocked": true,
+        "add_board_aware_inner_planes_and_stitch_mutated_formal_master_pcb": true,
+        "pre_sha256": "7bb422ea4486f95d49a723538a9045a94cf5467367320c78e1edecb0ff203aa8",
+        "post_sha256": "d798a9875d2128e0f26e08db8025b7346a1081d56cdc0fb9368268a53eaaaa1b",
+        "error": null
+      },
+      "affected_functions": [
+        "halo_v2_hybrid_router.py:L253 prune_violating_new_copper()",
+        "halo_v2_hybrid_router.py:L283 prune_dangling_new_copper()",
+        "halo_v2_hybrid_router.py:L313 add_board_aware_inner_planes_and_stitch()"
+      ],
+      "summary": "While run_halo_v2_hybrid() properly blocks unguarded writes, add_board_aware_inner_planes_and_stitch() directly mutated an isolated formal engineering/master_r5_r6_r3 PCB via pcbnew.SaveBoard() with zero authorization or StageTransactionContext (SHA-256 changed 7bb422ea... -> d798a987..., error=null), disproving WRITE_ENTRYPOINT_AND_DEFECT_MAP.json:L211 (unprotected_writes_remaining: 0)."
+    },
+    "QA_D_05_symlink_parent_swap_race_and_prod_fail_closed": {
+      "result": "PASS (CONTROL VERIFIED; DEPLOYMENT REMAINS BLOCKED)",
+      "evidence": {
+        "production_fail_closed_rc3": true,
+        "production_rc": 3,
+        "production_code": "PRODUCTION_TRUST_ROOT_UNDEPLOYED",
+        "symlink_parent_swap_blocked": true,
+        "symlink_parent_swap_error": "NotADirectoryError: [Errno 20] Not a directory: '/tmp/qa01_r1d_m03p_wq3333sl/scratch_r2/srace/sub'",
+        "drvfs_contracts_sentinel_unchanged": true
+      },
+      "summary": "dir_fd + O_NOFOLLOW blocked parent-directory-to-symlink swap with NotADirectoryError (Errno 20), leaving DrvFs contracts sentinel untouched; production CLI failed closed with rc=3 PRODUCTION_TRUST_ROOT_UNDEPLOYED."
+    }
+  },
+  "open_eda_defects": [
+    "V321-API-01",
+    "V321-FS-01",
+    "V321-DEPLOY-01"
+  ]
+}

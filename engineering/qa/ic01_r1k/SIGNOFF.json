@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "IC01-R1-K-01",
+  "window": "01_QA",
+  "role": "Independent Engineering Quality Verification (QA)",
+  "branch": "agent/qa-02",
+  "pr_url": "https://github.com/yfei7131-source/aiar-/pull/11",
+  "starting_head": "684702c7c579a6bedbdae02c00173506b032cdb8",
+  "tested_eda_candidate_commit": "c51f9415c79f1afb8b3e1d0a0587782ad4c24cff",
+  "tested_eda_candidate_version": "3.2.6",
+  "comparison_v325_commit": "2ea4779aef389d5b846d38280ea2cd12793d311e",
+  "overall_r1k_verdict": "REWORK",
+  "stage1_technical_admission_recommendation": "REWORK_REQUIRED_BEFORE_STAGE1_ADMISSION",
+  "stage1_authority_note": "01_QA provides independent technical verification and admission recommendation only; formal Stage 1 admission remains Central's authority. Do NOT admit v3.2.6 (c51f9415) to Stage 1 until R1K-EDA-PROOF-01..03 are closed.",
+  "overall_summary": "Original R1I-EDA-DIRFSYNC-01 dir_fd-EIO defect independently reproduced on v3.2.5 (2ea4779a) and closed on v3.2.6 (c51f9415) [PASS_SCOPED]; native KiCad 9.0.9 WSL2 suites verified (v3.2.6 11/11 PASS, v3.2.4 7/7 PASS, unmodified v3.2.5 5/6 rc=1 preserved verbatim and confirmed version-literal-only in SEC-I06); native Windows 11 NTFS production unconditionally BLOCKED rc=3 (1/1 + 1/1 + 2/2 PASS); DEC-09 dual roots, 10/10 module hashes, live bundle digest (2bfcd1f7...), and verify-only runtime verified [PASS_SCOPED]. HOWEVER, adversarial audit of v3.2.6's new durability proof transaction & recovery state machine natively reproduced 3 concrete REWORK defects on POSIX (plus 1 minor Windows isolated defect): R1K-EDA-PROOF-01 (Stage-4 proof fsync EIO truncates .durability.json to 0B -> permanent recovery deadlock on BOTH checkpoint & ledger), R1K-EDA-PROOF-02 (Stage-2 os.replace EIO + concurrent fsync EIO silently destroys valid prior DURABLY_COMMITTED proof to 0B while reporting clean pre-replace failure), and R1K-EDA-PROOF-03 (recover_external_checkpoint_durability skips ledger durability & pending_commits checks; recover_replay_ledger_crash_state returns checkpoint_seal_required=False when ledger>checkpoint). Real physical power-loss cutting, DEC-11 host, offline DEC-09 key ceremonies, and Stages 2-7 remain BLOCKED; formal_routing_authorized=false.",
+  "item_verdicts": {
+    "R1I-EDA-DIRFSYNC-01_dir_fd_eio_remediation": "PASS_SCOPED",
+    "R1K-EDA-PROOF-01_stage4_proof_fsync_deadlock": "REWORK",
+    "R1K-EDA-PROOF-02_stage2_cleanup_destroys_prior_proof": "REWORK",
+    "R1K-EDA-PROOF-03_recovery_asymmetry_and_seal_flag": "REWORK",
+    "R1K-EDA-PROOF-04_windows_isolated_stage4_proof_fidelity": "REWORK",
+    "V325_5of6_rc1_version_literal_distinction": "PASS_SCOPED",
+    "DEC09_dual_root_digests_and_verify_only": "PASS_SCOPED",
+    "KiCad9_WSL2_and_Windows_NTFS_affected_matrices": "PASS_SCOPED",
+    "Real_power_loss_and_DEC11_host_custody": "BLOCKED",
+    "Stages_2_to_7_and_formal_routing": "BLOCKED"
+  },
+  "explicit_decisions": {
+    "recommend_stage1_admission_for_c51f9415": false,
+    "formal_routing_authorized": false,
+    "stages_2_to_7_blocked": true,
+    "snap1_blocked": true,
+    "v325_historical_5of6_failure_record_preserved": true,
+    "jlc_cli_research_branch_excluded": true
+  },
+  "pinned_inputs": {
+    "central_r1k_commit": "743c3883c7eece845107400c30b06608f5452cda",
+    "tested_eda_v326_commit": "c51f9415c79f1afb8b3e1d0a0587782ad4c24cff",
+    "comparison_eda_v325_commit": "2ea4779aef389d5b846d38280ea2cd12793d311e",
+    "hashes": {
+      "central_r1k_task_plan_sha256": "6c2121bba4034a485c7b3ed3aa3348625093bf32a6c7054356238e05fa6dc3fb",
+      "central_r1j_review_sha256": "b0524357cd72b29bce35f86e7cc8dd687806ef1e7b9bd6cc4337169f750b91b3",
+      "eda_v326_halo_trust_core_sha256": "685c9edea24af06c915c43dcc33412f4bdc0899c6817e94c064866076016c768",
+      "eda_v326_halo_patch_engine_v3_sha256": "2577b91cb6c1cee3e7ab49d93e0b53dd8931f7ecb96a969799493e5ab143c891",
+      "eda_v326_test_dirfsync_matrix_sha256": "8ca65bf63aeb8307e25d6a0b2394f056a3d262dd7423dd366dc350be7b575412",
+      "eda_v326_test_win_ntfs_matrix_sha256": "c0d9d9423f1eec43e919724923c8d9bd97512e85305b9f3a478a7768c1c7f817",
+      "eda_v326_signoff_sha256": "b4c95ba26b15763e7d5ff890ad9f7d8b1ac491444c7ec9451a9b2fcac7111043",
+      "eda_v325_halo_trust_core_sha256": "5b0094c3dd6fd492f297b0360427bb82026a85affc290a2ab466d4cd633ea379",
+      "eda_v325_test_checkpoint_matrix_sha256": "ac45d9f4bd6feb2747c784ad66af667b8ca318303bf74952b9ddb400e31fed37",
+      "r2_synthetic_fixture_zip_sha256": "9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df"
+    }
+  },
+  "remaining_blockers": [
+    "R1K-EDA-PROOF-01 (REWORK): Replace non-atomic ftruncate(0) in _overwrite_proof_inode_in_dir_fd() with atomic temp+fsync+replace+dir_fsync so Stage-4 proof fsync EIO or crash never permanently bricks recovery (0B PROOF_CORRUPT_OR_UNREADABLE).",
+    "R1K-EDA-PROOF-02 (REWORK): Never silently destroy prior DURABLY_COMMITTED proof to 0B in Stage-2 PRE_REPLACE_REPLACE_FAILED cleanup when secondary fsync EIO occurs.",
+    "R1K-EDA-PROOF-03 (REWORK): Enforce _assert_ledger_durable() and empty pending_commits inside recover_external_checkpoint_durability(); fix checkpoint_seal_required return flag in recover_replay_ledger_crash_state().",
+    "R1K-EDA-PROOF-04 (REWORK, minor isolated-Windows): Avoid leaving DURABLY_COMMITTED visibly on disk when Windows isolated Stage-4 proof fsync raises EIO.",
+    "REAL-POWERLOSS-AND-DEC11 (BLOCKED): Physical power-loss cutting is NOT_RUN (all crash tests are SIMULATED_CRASH); DEC-11 host unselected; unsigned .durability.json tampering defense requires OS root/audit directory custody.",
+    "DEC-09-PROD-CEREMONY & STAGES 2-7 (BLOCKED): Offline MASTER/QA Ed25519 key ceremonies, root:root 0444 trust roots, Stages 2-7, SNAP-1, and formal_routing_authorized=false remain strictly BLOCKED."
+  ],
+  "preserved_governance": {
+    "formal_gates_total": 38,
+    "formal_gates_breakdown": {
+      "PASS": 6,
+      "OPEN": 29,
+      "CONDITIONAL": 1,
+      "FAIL": 1,
+      "BLOCKED": 1
+    },
+    "formal_gates_modified_by_qa": false,
+    "ar_readiness_pct": 40,
+    "a0_readiness_pct": 75,
+    "formal_closure_ratio": "2/11 (18.2%)",
+    "historical_score_reference": "82/100",
+    "snap1_status": "BLOCKED",
+    "final_generated": false,
+    "manufacturing_release_status": "NOT FROZEN / NOT FOR FAB",
+    "formal_routing_authorized": false,
+    "stages_2_to_7_status": "BLOCKED",
+    "dec11_host_selected": false,
+    "d08_b_status": "UNAPPROVED",
+    "jlc_cli_research_branch_treated_as_tested_version": false,
+    "production_ledger_or_keys_touched": false,
+    "eda06_source_modified_by_qa": false
+  },
+  "deliverable_files": [
+    "engineering/qa/ic01_r1k/SIGNOFF.json",
+    "engineering/qa/ic01_r1k/R1K_DEFECT_AND_ADMISSION_MATRIX.json",
+    "engineering/qa/ic01_r1k/R1K_VERIFICATION_EVIDENCE.json",
+    "engineering/qa/ic01_r1k/R1K_NATIVE_TEST_LOG.txt",
+    "engineering/qa/ic01_r1k/qa_r1k_eda_v326_independent_audit.py",
+    "engineering/qa/ic01_r1k/qa_r1k_windows_ntfs_audit.py",
+    "engineering/qa/ic01_r1k/test_ic01_r1k_deliverables.py"
+  ]
+}

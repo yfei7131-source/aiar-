@@ -1,0 +1,109 @@
+{
+  "schema": "zyd_halo_ic01_r1g_qa_signoff_v1",
+  "task_id": "IC01-R1-G-01",
+  "window": "01_QA",
+  "branch": "agent/qa-02",
+  "pr_url": "https://github.com/yfei7131-source/aiar-/pull/11",
+  "executed_date": "2026-12-07",
+  "input_commits": {
+    "repository": "https://github.com/yfei7131-source/aiar-",
+    "central_task_plan": "416883f0c920d648fd0afc3ff4f391437473041a",
+    "central_r1f_review": "d22129ca7142799cec3e318adcb7e4975ddd4ba1",
+    "fixed_master": "32aa4c89694ee1cde41ece02cd264523a6ecfe06",
+    "fixed_fw": "329b4a60ae3851d9345cb4744887153e38ed91ac",
+    "qa_starting_head": "bbb89bd6053854618cdcb22d39d3e9f0dfaeba95"
+  },
+  "input_sha256": {
+    "central_r1g_task_plan": "d984b22e535974c68a81aed02eddf01f34a4f46726536f8f066612bb5fc7bd1c",
+    "central_r1f_review": "1f257e61fb5c35febfac329ff5f10aefe81f9e41d71e72ce83b62a2a4821ac5d",
+    "master_signoff": "bea1c651b0dfbff27707a8ba29a2144673c6037d4f29f1f44c34042f5943e59f",
+    "master_comparator_results": "0568cd07defa696e03487b6ab5f7314803ca9aa14a7b11762a0d524df6623463",
+    "master_copper_whitelist": "247439d3c0d65c5a3ee334cc43279f15fbdc874d082571be677719c9611280fd",
+    "master_eco_matrix": "656df6dce61df4f04567a0c27889eae5b24e76a29317483562c047e239c3ac2b",
+    "master_hw_interface_v160": "6a28cdaf757fe0385388d130cf2cba0cf82e1026c5ee0af5a013431c07a964cf",
+    "master_pcb1": "abed0ebf47b8d891922ed7cb42e1b18c27c5a78d0ee14041ad258e8ad21ab82a",
+    "master_pcb2": "77a64da48157af348d54e1c003367c4d295fc9e6e3d46d2754e649162c859f9f",
+    "master_pcb3": "86c5c84f3a42c59dab76a3557afff309b4793eb9af85261aef14b4e9c2281ab1",
+    "master_f01_cir": "1b442d0d21d60a33c8ca9867527711fe866a88893eceb22295ddabab0793e2f2",
+    "master_f01b_cir": "c70efafb9bb05336300474ad0cd33937af16290099877a4c92884bd8d78a0ff2",
+    "master_r1f_lib": "6825e733921403055bbaa2521a56a76fc59d2d9701cc29c16b47409e5b3a0c9d",
+    "fw_signoff": "1e3f57b7c5126275c3bec1c36d03bfb6e95b3369980cc3057180058790326186",
+    "fw_impl_delta": "bb7be280dd8298f0feeb86238e6278042d8d0f4b502ca7ddab5372950da7d96b",
+    "fw_esp32s3_hal_adapter_c": "ab3868a4a2a95164426e2f8786e30e9412af73f1aab5df704b19e5f9bec005a1",
+    "fw_battery_mgr_c": "9dd051352235010ede3a0b2ece05ffa8d55eca49ff691495d0f4ccfa8e367c5b",
+    "fw_app_c": "bbb12935e1886e39daee82bfabb6f75062bb0ba3cc52426bf19fae17d24a0411",
+    "fw_hal_mock_c": "4175f3b48ed753d01613bfec4d14101f5b8dabfd59345dc933ff13eed278cdcf",
+    "fw_r1f_test_c": "535b0ec2d27174f1e41c675fca0c388add455ddf30f978de31637b50ed935b68"
+  },
+  "verified_items": [
+    {
+      "item_id": "R1G-QA-T1-CMRR-01",
+      "scope": "R1F-HW-CMRR-01 TI TLV9022DSGR guaranteed tolerance counterexample, comparator gain artifact & startup boundary verification (ngspice-42)",
+      "expected": "Guaranteed datasheet specs exclude 3.100784 V counterexample and maintain V_fall > 3.05 V, V_rise <= 3.10 V, and reliable 3.12 V release without using typical curves.",
+      "actual": "REWORK: TI SNOSDA3H guarantees V_OS (+-2.0 mV) at V_CM = V- = 0 V and specifies NO guaranteed P-ch sub-range CMRR (only 60 dB min @ 5 V, 50 dB min @ 1.8 V). 3.100784 V counterexample is NOT excluded; adding REF3312 line reg + 3V3 +3% fails BOTH bounds (3.049667..3.101076 V); supply-interpolated 54 dB fails BOTH bounds (3.046585..3.104145 V); realistic 100 dB SPICE gain reveals +2.08 mV tanh(5000) artifact (true 60 dB DC = 3.047966..3.100598 V). 3.12 V release PASS verified across all corners; REF3312 startup lag glitch boundary documented.",
+      "status": "REWORK",
+      "evidence": "engineering/qa/ic01_r1g/R1G_VERIFICATION_EVIDENCE.json; engineering/qa/ic01_r1g/R1G_DEFECT_MATRIX.json"
+    },
+    {
+      "item_id": "R1G-QA-T2-COPPER-WHITELIST",
+      "scope": "3-via + 9-stub (12-object) copper cleanup whitelist UUID/hash/topology audit & isolated KiCad 9.0.9 DRC + negative counterexample verification",
+      "expected": "All 12 objects match formal PCB1/PCB2 UUID/coords/SHA-256/unlocked=False; isolated deletion yields 0 DRC errors/shorts/dangling/parity and 0 drift on non-whitelisted objects; zero formal copper modification.",
+      "actual": "PASS (technical whitelist) / BLOCKED (formal execution pending Owner DEC-06): 12/12 exact match; isolated KiCad 9.0.9 DRC clean (PCB1 warn 106->104 unconn 442->442; PCB2 warn 85->81 unconn 315->313; 0 non-whitelist drift); negative 3-via-only counterexample proved 2+5 dangling tracks (atomic 12-object execution mandatory); dog-bone (30.425, 0.950) PROHIBITED; XTAL_P e9140517 historical record only (no retroactive auth); formal PCBs 100% untouched.",
+      "status": "PASS_TECHNICAL_BLOCKED_EXECUTION",
+      "evidence": "engineering/qa/ic01_r1g/R1G_COPPER_WHITELIST_APPROVAL_MATRIX.json; engineering/qa/ic01_r1g/R1G_VERIFICATION_EVIDENCE.json"
+    },
+    {
+      "item_id": "R1G-QA-T3-FW-BQ27427-PERSIST",
+      "scope": "02_FW BQ27427 OCVTAKEN freshness, SOFT_RESET (0x0042) async completion/timeout/retry & M02 power-loss protection incremental C11 verification",
+      "expected": "Production C code guarantees fresh post-charge OCV measurement, non-blocking async SOFT_RESET handling with bounded retries/timeout, and reliable cross-reset/power-loss emergency persistence.",
+      "actual": "REWORK (6/6 C11 adversarial counterexamples reproduced on unmodified 329b4a60 sources; upstream 6/6 R1-F tests reproduced & central 25/25 preserved): CE-FW-01 stale pre-charge OCVTAKEN==1 falsely promotes stale 50% SOC to MEASURED; CE-FW-02 large-delta stale OCVTAKEN==1 permanently deadlocks in STALE; CE-FW-03 realistic 1000 ms async SOFT_RESET causes infinite 100 ms reset storm (30/30 writes, 0 completions); CE-FW-04 SEALED gauge causes unbounded retries; CE-FW-05 real-time IRQ emergency shutdown NEVER persists to RTC or NV; CE-FW-06 low-V (<3050 mV) power-loss crash masked by prior REC_CLEARED; plus zero #ifdef ESP_PLATFORM persist binding & SLUUCF6 vs SLUUCD5B TRM mismatch.",
+      "status": "REWORK",
+      "evidence": "engineering/qa/ic01_r1g/qa_r1g_bq27427_persist_counterexamples.c; engineering/qa/ic01_r1g/R1G_DEFECT_MATRIX.json; engineering/qa/ic01_r1g/R1G_VERIFICATION_EVIDENCE.json"
+    }
+  ],
+  "defect_verdicts": {
+    "R1F-HW-CMRR-01": "REWORK",
+    "DEC-01-COPPER-WHITELIST-TECH-VERIFY": "PASS",
+    "DEC-06-FORMAL-COPPER-CLEANUP-EXECUTION": "BLOCKED",
+    "R1G-FW-OCV-01": "REWORK",
+    "R1G-FW-OCV-02": "REWORK",
+    "R1G-FW-PERSIST-01": "REWORK",
+    "R1G-FW-DOC-01": "REWORK",
+    "PHYSICAL-AND-GOVERNANCE-BLOCKERS": "BLOCKED"
+  },
+  "preserved_formal_governance_baseline": {
+    "formal_38_gates": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED (UNMODIFIED)",
+    "snap1_status": "BLOCKED",
+    "release_guard": "NOT FROZEN / NOT FOR FAB",
+    "preserved_records": [
+      "D01-D09 & D09-W01 unchanged",
+      "DEC-01..04 unchanged",
+      "D08-B remains UNAPPROVED",
+      "Original M09 = 2.330011 V FAIL preserved",
+      "T02 physical power bench remains OPEN",
+      "F03 worst 3.007363 V (+7.36 mV margin) & 1c 100 mW PASS vs 120 mW FAIL preserved",
+      "Historical XTAL_P e9140517 deletion recorded only (NO retroactive authorization)",
+      "06_EDA production admission & offline trust root remain BLOCKED",
+      "02_FW ESP-IDF flashable image & EVT physical t1..t5 remain BLOCKED / NOT_RUN"
+    ]
+  },
+  "remaining_blockers": [
+    "R1F-HW-CMRR-01 (REWORK — 00_MASTER): Resolve TLV9022DSGR guaranteed CMRR + comparator tolerance window (>3.05 V, <=3.10 V) without typical curves.",
+    "R1G-FW-OCV-01 (REWORK — 02_FW): Fix stale pre-charge OCVTAKEN==1 bypass causing false MEASURED promotion & STALE deadlock.",
+    "R1G-FW-OCV-02 (REWORK — 02_FW): Implement async SOFT_RESET (0x0042) state machine with settle polling, timeout, retry cap & UNSEALED guard.",
+    "R1G-FW-PERSIST-01 (REWORK — 02_FW): Fix RT-IRQ emergency non-persistence bug, low-V power-loss stale-CLEAR masking, and missing ESP32-S3 persist binding.",
+    "R1G-FW-DOC-01 (REWORK — 02_FW): Correct TI TRM ID SLUUCF6 -> SLUUCD5B and align HARDWARE_INTERFACE.json baseline once U19 ECO closes.",
+    "DEC-06 (BLOCKED — OWNER): Owner secondary approval required before applying the QA-verified 12-object atomic copper cleanup whitelist onto formal PCB1/PCB2.",
+    "PHYSICAL & INFRA BLOCKERS (BLOCKED): T02 physical bench, 0/5 supplier RFQs, EVT board + ESP-IDF SDK, offline Ed25519 trust root & INFRA POSIX deployment."
+  ],
+  "evidence_paths": [
+    "engineering/qa/ic01_r1g/SIGNOFF.json",
+    "engineering/qa/ic01_r1g/R1G_DEFECT_MATRIX.json",
+    "engineering/qa/ic01_r1g/R1G_COPPER_WHITELIST_APPROVAL_MATRIX.json",
+    "engineering/qa/ic01_r1g/R1G_VERIFICATION_EVIDENCE.json",
+    "engineering/qa/ic01_r1g/R1G_NATIVE_TEST_LOG.txt",
+    "engineering/qa/ic01_r1g/qa_r1g_bq27427_persist_counterexamples.c",
+    "engineering/qa/ic01_r1g/test_ic01_r1g_deliverables.py"
+  ],
+  "verdict": "REWORK_REQUIRED_SNAP1_REMAINS_BLOCKED"
+}

@@ -1,0 +1,42 @@
+ZYD HALO | IC01-R1-N-01 | ZYD-HALO-01-QA | Native Execution Log
+Generated UTC: 2026-12-08T13:28:28Z
+Branch: agent/qa-02 | Starting HEAD: 470596aae272e0e285464fc4db987b8e3be90009
+Writable Scope: engineering/qa/ic01_r1n/ ONLY
+
+[PREFLIGHT]
+- Pinned commits verified: 470596aa (R1-M QA), 374018b7 (EDA v3.2.7), c51f9415 (v3.2.6), 933497ba (R1-M Power MASTER), d2cd80bd (R1-L QA), 96ea4386 (Central R1-M Review), 98622a5b (Frozen PROMPT-QA V1.0)
+- Pinned SIGNOFF blobs verified: c44c881e (R1-M QA), 1a3aed3c (06 v3.2.7), 736c9242 (R1-M Power MASTER)
+- Native tools: Win Python 3.14.6, WSL2 Python 3.12.3, WSL2 KiCad 9.0.9 (pcbnew 9.0.9), WSL2 ngspice-42
+
+[Q01] Offline Self-Contained Verification Kit (engineering/qa/ic01_r1n/offline_v327_verify_kit/)
+- WSL2 POSIX + KiCad 9.0.9: python3 verify_v327_offline.py -> rc=0, all_checks_passed=true (16.06s)
+  * 10/10 module SHA-256 match, bundle SHA-256 6cedf862... match, dep fingerprint d1cd846e... match
+  * os.ftruncate=0, private_key_primitives=0
+  * PROOF_01=PASS, PROOF_02=PASS, PROOF_03=PASS
+  * ALL_7_KICAD9_CLIS_BARRIER_BLOCK=PASS (all 7 CLIs rc=3, REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED, 0-byte write)
+- Windows 11 NTFS: python verify_v327_offline.py -> rc=0, all_checks_passed=true (0.36s)
+  * PROOF_04_windows_ntfs_isolated_and_prod_block=PASS (prod block rc=3, REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED)
+
+[Q02] R1M-QA-EDGE-01 & R1M-QA-EDGE-02 Deep Audit
+- POSIX/WSL2 + KiCad 9.0.9: qa_r1n_edge01_edge02_audit.py -> rc=0
+  * EDGE-01: target ledger byte-unchanged, dangling PENDING_REPLACE_AND_DIR_FSYNC left, ALL 7 real KiCad 9.0.9 CLIs block rc=3 (0-byte write), checkpoint recovery blocks rc=3, official recover_replay_ledger_crash_state() recovers rc=0 (PRIOR_STATE), post-recovery CLI apply succeeds rc=0, prod mode precheck PROOF_MISSING -> Re-evaluated P2_LOW (Non-blocking for Stage 1 POSIX isolated)
+  * EDGE-02: 0 runtime CLI callers across all 10 modules / 7 CLIs, sync_status=SYNC_PENDING & fail-closed rc=3 unaffected -> Re-evaluated INFO_LOW (Non-blocking)
+- Windows 11 NTFS: qa_r1n_edge01_edge02_audit.py -> rc=0 (same fail-closed + recoverable behavior confirmed)
+
+[Q03] Independent Native ngspice-42 Verification of Fixed R1-M Power Candidate (933497ba)
+- Exact repro of 9 MASTER R1-M netlists: all rc=0
+  * m02_ramp_r50p0.cir: m02b2_pk = -11.0321 mA (FAIL > 10 mA @ 192 kOhm, 50 mV/us)
+  * m02_tpd_sweep_all_candidates.cir: 40ns=-4.366 mA, 80ns=-9.786 mA, 150ns=-18.446 mA
+  * m02_b_ss_h05_tb7_tb6_0C/60C: 4-branch TB6 < 10 mA (-5.051 mA max @ 0C) but ALL 15 netlists still use 192 kOhm (R1M-GPT-HW-05 CONFIRMED)
+  * m03_1_t01_repro_and_closure.cir: fast-step T01 fixes confirmed; m03_5 slow droop confirmed
+- QA-N-HW01 (True 500 ms single-cell dwell 30..530 ms + M02-B2 quiescent load):
+  * Standalone M01-A2 100 mW (530 ms): V3V3_min = 3.140648 V
+  * Joint M01-A2 100 mW + M02-B2 10.2 mW: V3V3_min = -0.013055 V, I_RB = -0.038104 A -> TOTAL COLLAPSE (R1M-GPT-HW-01 P0 CONFIRMED)
+  * Joint M01-A2 100 mW + M02-B2 2.75 mA: V3V3_min = -0.013034 V -> TOTAL COLLAPSE (R1M-GPT-HW-01 P0 CONFIRMED)
+  * Standalone M01-B 80 mW (530 ms): V3V3_min = 3.143224 V
+  * Joint M01-B 80 mW + M02-B2 10.2 mW (530 ms): V3V3_min = 3.138438 V (HOLDS)
+- QA-N-HW03 (M03 slow-droop load activation @ 3.00 V):
+  * 10 us: release=0.0293 V, OPT_EN=0.2259 V (SAFE)
+  * 100 us: release=2.6753 V, OPT_EN=2.7229 V (HAZARD)
+  * 1 ms: release=2.8104 V, OPT_EN=2.7325 V, SDMODE_R=1.0203 V (HAZARD)
+  * 5 ms: release=2.8104 V, OPT_EN=2.7325 V, SDMODE_R=1.0207 V (HAZARD - R1M-GPT-HW-03 P0 CONFIRMED)

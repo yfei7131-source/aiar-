@@ -1,0 +1,46 @@
+========================================================================
+ZYD HALO IC01-R1-G-01 | 01_QA INDEPENDENT INCREMENTAL VERIFICATION LOG
+Date: 2026-12-07 | Branch: agent/qa-02 | Starting HEAD: bbb89bd6053854618cdcb22d39d3e9f0dfaeba95
+Pinned MASTER: 32aa4c89694ee1cde41ece02cd264523a6ecfe06
+Pinned FW:     329b4a60ae3851d9345cb4744887153e38ed91ac
+Pinned Plan:   416883f0c920d648fd0afc3ff4f391437473041a
+========================================================================
+
+[TRACK 1] R1F-HW-CMRR-01 — TI TLV9022DSGR Guaranteed Tolerance & CMRR Counterexample
+Simulator: ** ngspice-42 : Circuit level simulation program
+  MASTER F01 repro (rc=0): guar_0_60c=3.053121..3.0977 V | stress_cmrr=3.05005..3.100784 V (3.100784 V FAIL > 3.10 V)
+  MASTER F01b repro (rc=0): sub1v65 <= 12 uV, 3.12 V rec HWS = 2.9216 V (4/4 PASS)
+  QA CMRR 60 dB + REF3312 50ppm/V LR + 3V3 3.40 V: V_fall=3.049667 V (<3.05 FAIL), V_rise=3.101076 V (>3.10 FAIL)
+  QA CMRR 54 dB (interp @ 3.08 V): V_fall=3.046612 V (<3.05 FAIL), V_rise=3.104145 V (>3.10 FAIL)
+  QA CMRR 50 dB (1.8 V bound):     V_fall=3.043028 V (<3.05 FAIL), V_rise=3.107745 V (>3.10 FAIL); 3.12 V release PASS (2.7624 V)
+  QA 100 dB gain (tanh 5e5) audit: guar_0_60c_lo V_fall=3.051113 V; stress_cmrr60=3.047966..3.100598 V (BOTH FAIL!)
+  QA Startup REF3312 lag counterexample: HWS glitch=2.762368 V, SDMODE_R=1.021016 V, SDMODE_L=2.088967 V while VSYS <= 2.95 V
+  VERDICT: REWORK (guaranteed specs do NOT exclude 3.100784 V counterexample; 3.12 V release PASS)
+
+[TRACK 2] 3-Via + 9-Stub (12-Object) Copper Whitelist Independent Verification
+Tool: KiCad 9.0.9 (isolated /tmp copy ONLY; formal PCBs byte-identical before & after)
+  Formal integrity: 338 FPs, 95 tracks, 3 vias; PCB1/PCB2/PCB3 SHA-256 exact match = True
+  12-Object audit: 12/12 UUID, board, net, coords, locked=False, canonical object_sha256 MATCH
+  Exp A (atomic 12-object delete): PCB1 err=0 warn 106->104 unconn 442->442; PCB2 err=0 warn 85->81 unconn 315->313; 0 non-whitelist drift
+  Exp B (negative 3-via-only delete): PCB1 +2 warning:track_dangling (unconn 442->443); PCB2 +5 warning:track_dangling (unconn 315->317)
+  Dog-bone (30.425, 0.950): PROHIBITED (0.3509 mm to R_HYS_RB.2, 0.4158 mm to R_S1.1)
+  Historical XTAL_P e9140517: absent from PCB1, recorded historically ONLY (NO retroactive authorization)
+  VERDICT: PASS (technical whitelist) / BLOCKED (formal execution pending Owner DEC-06)
+
+[TRACK 3] 02_FW BQ27427 OCV Freshness, Async Re-Sync & Power-Loss Protection
+Compiler: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (-std=c11 -Wall -Wextra -Werror -Wpedantic)
+  Upstream affected test repro (test_ic01_r1e_regression.c): 6/6 PASS (central 25/25 preserved)
+  QA adversarial C11 counterexamples (qa_r1g_bq27427_persist_counterexamples.c): 6/6 REPRODUCED:
+    CE-FW-01_STALE_OCVTAKEN_FALSE_MEASURED: reproduced=1 sr0=0 sr1=0 pending=0 prov=measured soc_pct=50 adc_ocv_soc=62
+    CE-FW-02_STALE_OCVTAKEN_DEADLOCK: reproduced=1 sr0=0 sr1=0 pending=1 prov=stale err_cnt=20
+    CE-FW-03_ASYNC_SOFT_RESET_STORM: reproduced=1 sr_writes=30/30 completed=0/0 pending=1 prov=invalid err_cnt=30
+    CE-FW-04_SEALED_UNBOUNDED_RETRY: reproduced=1 sr_writes=20/20 err_cnt=20
+    CE-FW-05_RT_IRQ_EMERGENCY_NEVER_PERSISTED: reproduced=1 emerg_was=1 persisted=0 restored=0 post_boot_state=0
+    CE-FW-06_LOWV_POWERLOSS_MASKED_BY_PRIOR_CLEAR: reproduced=1 nv_skipped=1 restored_nv=1 unrecorded_flag=0 emerg_restored=0 state=0
+    QA_R1G_TRACK3_COUNTEREXAMPLES_REPRODUCED: 6/6
+  ESP32-S3 real persist driver binding present: False
+  TI TRM ID mismatch: FW cites SLUUCF6 vs official TI BQ27427 TRM SLUUCD5B
+  HARDWARE_INTERFACE.json lag: FW pinned v1.5.0 (6467a3b3) vs MASTER R1-F v1.6.0 (6a28cdaf), 0 pin breaks
+  VERDICT: REWORK (R1G-FW-OCV-01, R1G-FW-OCV-02, R1G-FW-PERSIST-01, R1G-FW-DOC-01); PHYSICAL = BLOCKED
+
+FINAL 01_QA VERDICT: REWORK_REQUIRED_SNAP1_REMAINS_BLOCKED (NOT FROZEN / NOT FOR FAB)

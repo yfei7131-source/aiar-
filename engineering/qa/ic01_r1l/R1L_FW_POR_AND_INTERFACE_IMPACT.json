@@ -1,0 +1,51 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-L-01-FW-POR-IMPACT",
+  "task_id": "IC01-R1-L-01",
+  "audit_mode": "READ_ONLY_CHECKLIST_ONLY",
+  "fw_window_02_started": false,
+  "fw_files_modified": false,
+  "por_timing_discrepancy": {
+    "master_claimed_por_hold_ms": {
+      "typ": 20.0,
+      "max_u39_est": 28.0,
+      "basis": "U39 TPS3808G25 CT=NC (assumed U40=12ms)"
+    },
+    "qa_verified_real_u40_10nf_por_hold_ms": {
+      "typ_formula": 40.04,
+      "ngspice_measured": 41.371,
+      "worst_case_over_cap_temp_est": 60.0,
+      "basis": "TI TPS3897A SLVSB08 t_pd(r) = C_CT(uF)*4s + 40us @ C_CT=10nF"
+    },
+    "hardware_resolution_options": [
+      "Option 1 (Recommended): Change U40 C_CT from 10 nF to 3.3 nF (~13.2 ms typ) so U39 (20 ms typ / 28 ms max) truly governs HW_SHED_N POR.",
+      "Option 2: Retain 10 nF and formally update FW/HW interface contract to 40 ms typ / 60 ms max HW_SHED_N cold-boot & fault-recovery hold."
+    ]
+  },
+  "fw_interface_impact_items": [
+    {
+      "id": "FW-IF-01",
+      "signal": "HW_SHED_N",
+      "impact": "Held LOW throughout POR (20-28 ms if C_CT fixed to 3.3 nF; 40-60 ms as currently drafted with 10 nF). MCU must mask/ignore HW_SHED_N=LOW during initial boot hold-off (>= 80 ms guard if 10 nF kept, or >= 40 ms if C_CT=3.3 nF) before latching a brownout/reference fault."
+    },
+    {
+      "id": "FW-IF-02",
+      "signal": "SDMODE_R / SDMODE_L / OPT_EN",
+      "impact": "Hardware forces audio amps and optics OFF while HW_SHED_N=LOW. FW must delay codec/amplifier unmute and optics rail enable self-checks until HW_SHED_N reads HIGH."
+    },
+    {
+      "id": "FW-IF-03",
+      "signal": "U19 Ch2 false-trip hazard (R1L-HW-K02B-CH2-01)",
+      "impact": "Until MASTER fixes R_VM1/R_VM2 margin (+14.85 mV -> >= +50 mV), healthy units near tolerance corners will keep HW_SHED_N permanently LOW, deadlocking audio/optics bring-up even at 3.80 V."
+    },
+    {
+      "id": "FW-IF-04",
+      "signal": "1-cell emergency power budget (R1L-HW-WINDOW-100MW-01)",
+      "impact": "Current 1c 100 mW emergency budget (77 mW @ 3V3 + 20 mW @ 1V8 via LP5907 LDO) exceeds the 38.1 mA RB hardware current limit and collapses 3V3 at 146.7 ms. Pending D08-B approval, FW 1-cell emergency shed profile must stay strictly below ~70-80 mW total delivered load (with minimal 1V8 linear-LDO current)."
+    },
+    {
+      "id": "FW-IF-05",
+      "signal": "V_SYS cold startup vs 3V3 back-power (R1L-HW-K02B-VPOR-01)",
+      "impact": "Below TPS3808 V_POR = 0.80 V, HW_SHED_N is not factory-guaranteed LOW if 3V3 is externally back-powered (e.g. SWD/USB bring-up); lab/FW bring-up procedures must sequence VSYS before 3V3."
+    }
+  ]
+}

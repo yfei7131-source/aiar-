@@ -1,0 +1,46 @@
+# ZYD HALO IC01-R1-E-VERIFY-01 — Native Execution Log (Commands, Exit Codes & Results)
+Generated UTC : 2026-12-06T14:06:38Z
+Window / Head : 01_QA | branch agent/qa-02 | start HEAD 47e51214bded746686ca99fea149daf475e7f7f5
+Pinned Inputs : Central de52b85c692e99032b35f07d925fa1a0b67c61f8 | MASTER 67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4 (vs 3d4ce32749dae698642bde1d545bfbd4ad7fc2ce) | EDA 215e90f86ca5869c6278d7cc8cea434b7d8d9e04
+
+========================================================================
+[M01] ngspice-42 Independent Power & Fast-Shed Verification (WSL2 Ubuntu)
+========================================================================
+Simulator: ** ngspice-42 : Circuit level simulation program | Portability: 7 files, 0 host-path hits
+CMD 1: ngspice -b e01_u19_threshold_hysteresis_and_tolerance.cir -> rc=0 (0.448s, 64/64 meas, 0 failed, wf 3739x64 0 NaN)
+  nom=3.0717/3.0834V | typ_lo=3.0560V | typ_hi=3.0991V | vos5=3.0600..3.0958V | max10_lo=3.0470V (<3.05V!) | max10_hi=3.1077V (>3.10V!)
+CMD 2: ngspice -b e02_six_state_hardware_truth_table.cir -> rc=0 (0.27s, 64/64 meas, 0 failed, wf 3051x64 0 NaN)
+  8 tests map to 6 states (s1, s2 DET_L <5.91us, s3 DET_R <5.91us, s4 UVLO, s5a brow FPC open, s5b shed pin open -> PCB2 muted 0.0077V, s5c 3V3 fault, s6 recovery @ 3.12V)
+CMD 3: ngspice -b e03_distributed_inc02_boundary_and_modes.cir -> rc=0 (11.353s, 120/120 meas, 0 failed, wf 1666x120 0 NaN, uic=False)
+  INC-02 L/R symmetric: 3.0ms=3.0794V, 3.5ms=3.0659V, 3.5ms+30%ESR=3.0528V | 1c 100mW=3.1256/3.1160V PASS | 1c 120mW=2.6709/2.6595V FAIL
+CMD 4: ngspice -b qa_r1e_m01_corners.cir (25C & 85C) -> rc=0 / 0
+  25C stacked guaranteed (VOS+-10mV + VHYST 5mV + R+-0.1% + REF+-0.15% + 3V3 3.10/3.30V): 3.0374V fall .. 3.1182V rise
+  0..60C stacked guaranteed (R+-0.2% + REF+-0.27%): 3.0301V fall .. 3.1256V rise -> s6_recovery(3.12V) LATCHES LOW at 0.0115V (FAIL!)
+  +85C thermal BJT check (s1_normal): hws=3.0912V, sdr=1.0312V (Right ch), sdl=2.2449V (Left ch) -> 0 false-mute
+CMD 5: ngspice -b qa_r1e_m01_uic_coldstart.cir -> rc=0 | proves E03 ran DC-OP pre-charged (NO uic), contradicting L23 0.85..1.04V cold-start ramp description
+CMD 6: ngspice -b qa_r1e_m01_false_trip_check.cir -> rc=0 | 3c N-1 +30%ESR VBUS=3.1294V (only 19.6mV above gt_hi_vfall 3.1098V)
+
+========================================================================
+[M02] KiCad 9.0.9 Independent PCB Diff, XTAL_P, 3-Via & Dog-Bone Audit
+========================================================================
+KiCad Version: 9.0.9
+CMD 7-9: kicad-cli pcb drc --format json --severity-all --all-track-errors --schematic-parity --units mm (PCB1/PCB2/PCB3) -> rc=0/0/0
+CMD 10-12: kicad-cli sch erc --format json --severity-all (PCB1/PCB2/PCB3) -> rc=0/0/0 (0 errors, 0 warnings)
+CMD 13-15: kicad-cli sch export netlist (PCB1/PCB2/PCB3) -> rc=0/0/0 (100% live PCB pad vs netlist match on all fast-shed/DET parts)
+Totals (67e2): footprints=337 (182/139/16), tracks=95 (47/47/1), vias=3 (1/2/0), DRC_err=0, DRC_warn=196 (107/85/4), unconnected=812 (437/315/60), parity=0, ERC=0/0, DRU=100% identical to 3d4c
+XTAL_P Forensics: Deleted 1 track UUID e9140517-3bd9-47d8-b74c-8d4c3526cb41 (XTAL_P, F.Cu, (3.95,4.90)->(4.10,5.05), 0.2121mm, locked=False) on UNCHANGED net (dead stub off C_X1.1, unconnected 2->2). Contradicts COPPER_AUDIT L92-93 prose claiming authorized changed ECO net.
+3 Surviving Vias: 100% UUID-preserved (PCB1 0f940fa3 VIP on B.Cu R_HYS_RB.2; PCB2 913d34af & 371cd670 isolated legacy stub islands >2.2mm from pads).
+CMD 16 (Isolated Dog-Bone PCB1 literal (30.425,0.950) F.Cu stub): rc=0 -> 3 HARD DRC ERRORS (clearance 0.059mm & 2x hole_clearance 0.159mm vs B.Cu R_S1.1), 2 dangling, unconnected 437->438 (R_HYS_RB is on B.Cu!).
+CMD 17 (Isolated Dog-Bone PCB1 B.Cu+F.Cu sweep): (29.95, 1.05) -> 0 DRC errors, 437 unconnected, 1 via_dangling; removing orphaned VIP + 2 dead stubs -> 0 DRC errors, 0 dangling, 437 unconnected, warnings 107->105.
+CMD 18 (Isolated PCB2 2-via 0.40/0.20mm in-place): rc=0 -> 0 DRC errors, 0 dangling, 315 unconnected, warnings 85->81.
+
+========================================================================
+[M03] EDA v3.2.2 (215e90f8) Independent Tri-FS Security Audit
+========================================================================
+Source Integrity: 12/12 canonical git blob SHA-256 match QA_HANDOFF.json | Runtime private-key static hits: 0
+CMD 19 [WSL2 Ext4 + DrvFs]: python3 test_v322_api_and_fs_security.py -> rc=0 (13.893s, 4/4 PASS: SEC-E01..E04)
+CMD 20 [WSL2 Ext4 Hist 7] : python3 test_v321_path_api_and_boundary.py -> rc=0 (7.683s, 7/7 PASS)
+CMD 21 [WSL2 Win Guard]   : python3 test_v322_windows_ntfs_security.py -> rc=3 (HONEST BLOCKED, refuses POSIX substitution)
+CMD 22 [WSL2 QA Probes]   : Ext4 (6/6 forged/legacy API blocked, 0-byte drift, prod rc=3) + Real DrvFs 9p (ci=True, ext4 symlink->DrvFs blocked, nonexistent CONTRACTS/ blocked, legit DrvFs write OK, 0-byte drift) -> PASS
+CMD 23 [Native Win NTFS]  : python test_v322_windows_ntfs_security.py -> rc=0 (2/2 PASS: SEC-E05A, SEC-E05B) + QA NTFS probes (drive-flip, ..\CONTRACTS, 7 mixed-case basenames, legit write, 0-byte drift, prod rc=3) -> PASS
+Four-Axis EDA Verdicts: CODE=PASS | ISOLATED_TEST=PASS | DEPLOYMENT=BLOCKED (V321-DEPLOY-01 rc=3) | FORMAL_TARGET_AUTH/QA_ADMISSION=BLOCKED
