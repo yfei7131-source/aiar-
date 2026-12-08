@@ -1,0 +1,228 @@
+{
+  "task_id": "IC01-R1-O-01",
+  "deliverable": "OQ2_OQ3_QA_ENTRY_REGRESSION_MATRIX",
+  "window": "ZYD-HALO-01-QA",
+  "generated_utc": "2026-12-08T17:15:41Z",
+  "R1N-GPT-QA-01": {
+    "severity": "P1",
+    "verdict": "CLOSED_VERIFIED_PASS",
+    "fix_location": "engineering/qa/ic01_r1o/offline_v327_verify_kit/verify_v327_offline.py",
+    "v327_runtime_source_and_10_module_hashes_untouched": true,
+    "exit_code_contract": {
+      "PASS": 0,
+      "FAIL": 1,
+      "PARTIAL": 2,
+      "BLOCKED": 3
+    },
+    "default_true_aggregation_removed": true,
+    "regression_test_results": {
+      "windows_11_ntfs_python_3_14_6": {
+        "suite": "test_offline_kit_contract.py",
+        "passed": 7,
+        "total": 7,
+        "exit_code": 0
+      },
+      "wsl2_posix_kicad_9_0_9_python_3_12_3": {
+        "suite": "test_offline_kit_contract.py",
+        "passed": 7,
+        "total": 7,
+        "exit_code": 0
+      }
+    },
+    "verified_cases": [
+      "missing_pass_field -> FAIL (rc=1, all_checks_passed=False)",
+      "missing_required_check -> FAIL (rc=1, all_checks_passed=False)",
+      "missing_pcbnew_or_not_run -> PARTIAL (rc=2, all_checks_passed=False)",
+      "blocked_prerequisite_or_wrong_os -> BLOCKED (rc=3, all_checks_passed=False)",
+      "wrong_dependency_fingerprint -> FAIL (rc=1, all_checks_passed=False)",
+      "real_wsl2_kicad909_native -> PASS (rc=0, all_checks_passed=True, all 7 CLIs rc=3, 0-byte write)",
+      "real_windows_ntfs_native -> PASS (rc=0, all_checks_passed=True, PROOF-04 + Windows prod block rc=3)"
+    ]
+  },
+  "R1N-GPT-QA-02": {
+    "severity": "P2",
+    "verdict": "CLOSED_VERIFIED_PASS",
+    "fix_location": "engineering/qa/ic01_r1o/qa_r1o_edge01_edge02_audit.py",
+    "posix_wsl2_kicad909_5_timepoint_audit": {
+      "injected_fault_return": {
+        "err": "REPLAY_LEDGER_PERSISTENCE_FAILED",
+        "rc": 1,
+        "failure_stage": "PRE_REPLACE_REPLACE_FAILED",
+        "proof_state_uncertain": false,
+        "recovery_required": false
+      },
+      "hash_timeline_strict_separation": {
+        "t0_pre_fault": {
+          "target_pcb_sha256": "f2d4b2dc132d814e2948bb8ab33db4297ae7eeed941bc3109d52cd8fa75caf98",
+          "replay_ledger_sha256": "7b84a0135ba786ad700a0c65f94d535e9856ab7335c636699a43f72ab25d36b7",
+          "checkpoint_sha256": "630ad282e9d95aa00caedfd929078adca64308a09fb1c2394586962c4d09a888",
+          "ledger_proof_exists": false
+        },
+        "t1_immediately_after_fault_before_recovery": {
+          "target_pcb_sha256": "f2d4b2dc132d814e2948bb8ab33db4297ae7eeed941bc3109d52cd8fa75caf98",
+          "replay_ledger_sha256": "7b84a0135ba786ad700a0c65f94d535e9856ab7335c636699a43f72ab25d36b7",
+          "checkpoint_sha256": "630ad282e9d95aa00caedfd929078adca64308a09fb1c2394586962c4d09a888",
+          "ledger_proof_exists": true,
+          "ledger_proof_phase": "PENDING_REPLACE_AND_DIR_FSYNC"
+        },
+        "t1b_after_7_cli_blocked_attempts_before_recovery": {
+          "target_pcb_sha256": "f2d4b2dc132d814e2948bb8ab33db4297ae7eeed941bc3109d52cd8fa75caf98",
+          "replay_ledger_sha256": "7b84a0135ba786ad700a0c65f94d535e9856ab7335c636699a43f72ab25d36b7",
+          "checkpoint_sha256": "630ad282e9d95aa00caedfd929078adca64308a09fb1c2394586962c4d09a888",
+          "output_files_created_count": 0
+        },
+        "t2_after_official_recovery_before_valid_tx": {
+          "target_pcb_sha256": "f2d4b2dc132d814e2948bb8ab33db4297ae7eeed941bc3109d52cd8fa75caf98",
+          "replay_ledger_sha256": "7b84a0135ba786ad700a0c65f94d535e9856ab7335c636699a43f72ab25d36b7",
+          "checkpoint_sha256": "630ad282e9d95aa00caedfd929078adca64308a09fb1c2394586962c4d09a888",
+          "ledger_proof_exists": true,
+          "ledger_proof_phase": "DURABLY_COMMITTED"
+        },
+        "t3_after_post_recovery_valid_cli_apply": {
+          "target_pcb_sha256": "f2d4b2dc132d814e2948bb8ab33db4297ae7eeed941bc3109d52cd8fa75caf98",
+          "replay_ledger_sha256": "3eebfa9d9c5e2b9ff98beea1cdfd01950e33ac9d94a597c7c6221306b6d3cc88",
+          "checkpoint_sha256": "630ad282e9d95aa00caedfd929078adca64308a09fb1c2394586962c4d09a888",
+          "valid_tx_output_created": true,
+          "valid_tx_output_sha256": "17ab24442736cfb3f61d20d6974046c022146b80097b4462662fc5e3ae232c6b"
+        }
+      },
+      "invariants": {
+        "t1_ledger_byte_identical_to_t0": true,
+        "t1_target_pcb_byte_identical_to_t0": true,
+        "t1b_ledger_still_identical_after_7_clis": true,
+        "t1b_zero_output_files_before_recovery": true,
+        "t2_ledger_content_preserved_after_recovery": true,
+        "t3_ledger_mutated_only_on_valid_post_recovery_tx": true,
+        "t3_source_target_pcb_never_mutated": true
+      },
+      "direct_read_blocked_at_t1": [
+        "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+        3
+      ],
+      "seven_clis_all_blocked_rc3": true,
+      "seven_clis_detail": {
+        "1_v3_apply": {
+          "rc": 3,
+          "blocked": true
+        },
+        "2_v2_apply": {
+          "rc": 3,
+          "blocked": true
+        },
+        "3_pe_apply": {
+          "rc": 3,
+          "blocked": true
+        },
+        "4_exec_place": {
+          "rc": 3,
+          "blocked": true
+        },
+        "5_exec_editsch": {
+          "rc": 3,
+          "blocked": true
+        },
+        "6_exec_routereg": {
+          "rc": 3,
+          "blocked": true
+        },
+        "7_sipi_router": {
+          "rc": 3,
+          "blocked": true
+        }
+      },
+      "checkpoint_recovery_consumer_blocked_at_t1b": [
+        "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+        3
+      ],
+      "official_ledger_recovery": {
+        "err": null,
+        "rc": 0,
+        "return": {
+          "status": "RECOVERED",
+          "sync_status": "NO_CHECKPOINT",
+          "resolved": [
+            {
+              "action": "CONFIRMED_PENDING_LEDGER_DIR_FSYNC",
+              "recovered_state_kind": "PRIOR_STATE",
+              "ledger_file_sha256": "7b84a0135ba786ad700a0c65f94d535e9856ab7335c636699a43f72ab25d36b7"
+            }
+          ],
+          "sequence_number": 1,
+          "checkpoint_ledger_sequence_number": null,
+          "checkpoint_seal_required": false,
+          "checkpoint_durability_recovery_required": false
+        }
+      },
+      "valid_cli_apply_after_recovery_rc": 0
+    },
+    "windows_11_ntfs_4_timepoint_audit": {
+      "injected_fault_return": {
+        "err": "REPLAY_LEDGER_PERSISTENCE_FAILED",
+        "rc": 1,
+        "recovery_required": false
+      },
+      "hash_timeline_strict_separation": {
+        "t0_pre_fault": {
+          "replay_ledger_sha256": "0dde9a8669c1fb5981de522e73d45fa7b9d1ba50b7124da08d64f83dc5321e56",
+          "checkpoint_sha256": "ea09c0e0eccd49318ed6f41756b05294f74adbfbdf55e55aade4b41d2765e8d8"
+        },
+        "t1_immediately_after_fault_before_recovery": {
+          "replay_ledger_sha256": "0dde9a8669c1fb5981de522e73d45fa7b9d1ba50b7124da08d64f83dc5321e56",
+          "checkpoint_sha256": "ea09c0e0eccd49318ed6f41756b05294f74adbfbdf55e55aade4b41d2765e8d8",
+          "dangling_proof_exists": true
+        },
+        "t2_after_official_recovery_before_valid_tx": {
+          "replay_ledger_sha256": "0dde9a8669c1fb5981de522e73d45fa7b9d1ba50b7124da08d64f83dc5321e56",
+          "checkpoint_sha256": "ea09c0e0eccd49318ed6f41756b05294f74adbfbdf55e55aade4b41d2765e8d8"
+        },
+        "t3_after_post_recovery_valid_tx": {
+          "replay_ledger_sha256": "89573c9f033dcb5ac4a910f8a62bc57235c51a7961e0bee94c89b79191d0a0c8",
+          "checkpoint_sha256": "ea09c0e0eccd49318ed6f41756b05294f74adbfbdf55e55aade4b41d2765e8d8"
+        }
+      },
+      "invariants": {
+        "t1_ledger_byte_identical_to_t0": true,
+        "t2_ledger_content_preserved_after_recovery": true,
+        "t3_ledger_mutated_only_on_valid_post_recovery_tx": true
+      },
+      "direct_read_blocked_at_t1": [
+        "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+        3
+      ],
+      "official_ledger_recovery_rc": 0
+    },
+    "edge02_retained_as_info_low": {
+      "no_pending_branch_keys": [
+        "checkpoint_durability_recovery_required",
+        "checkpoint_ledger_sequence_number",
+        "checkpoint_seal_required",
+        "resolved",
+        "sequence_number",
+        "status",
+        "sync_status"
+      ],
+      "with_pending_branch_keys": [
+        "checkpoint_durability_recovery_required",
+        "checkpoint_ledger_sequence_number",
+        "checkpoint_seal_required",
+        "resolved",
+        "sequence_number",
+        "status",
+        "sync_status"
+      ],
+      "missing_keys_in_with_pending_branch": [],
+      "runtime_cli_callers": [
+        "engineering/eda/EDA-03/tools/halo_trust_core.py:4289",
+        "engineering/eda/EDA-03/tools/halo_trust_core.py:4506",
+        "engineering/eda/EDA-03/tools/halo_trust_core.py:4529",
+        "engineering/eda/EDA-03/tools/halo_trust_core.py:5056",
+        "engineering/eda/EDA-03/tools/halo_trust_core.py:5087"
+      ],
+      "runtime_key_references": [
+        "engineering/eda/EDA-03/tools/halo_trust_core.py:5757",
+        "engineering/eda/EDA-03/tools/halo_trust_core.py:5766"
+      ],
+      "any_runtime_cli_caller_affected": true
+    }
+  }
+}

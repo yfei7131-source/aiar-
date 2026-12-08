@@ -1,0 +1,28 @@
+ZYD HALO | IC01-R1-O-01 | ZYD-HALO-01-QA | Native Execution Log
+Generated UTC: 2026-12-08T17:15:41Z
+Branch: agent/qa-02 | Starting HEAD: aa49b3759d5e4f5985be80006675805235f751ff
+Writable Scope: engineering/qa/ic01_r1o/ ONLY
+
+[PREFLIGHT]
+- All pinned commits & blobs verified: d249bea4 (task blob e60d9baf), 26654c3e (central review blob 71d33c49), 4fae4ff9 (R1-N MASTER signoff blob 0e515d20), aa49b375 (R1-N QA signoff blob 441c0e33), 374018b7 (EDA v3.2.7 signoff blob 1a3aed3c)
+- Native tools: Win Python 3.14.6, WSL2 Python 3.12.3, WSL2 KiCad 9.0.9, WSL2 ** ngspice-42 : Circuit level simulation program
+
+[OQ1] Independent Native ngspice-42 Verification of Fixed R1-N Power (4fae4ff9)
+- 21/21 fixed R1-N MASTER netlists reproduced natively with rc=0
+- Route A 100mW (520ms dwell): 20us=3.108496V, 5us=3.108496V, QA 2us diag (30..130ms)=3.108106V (delta=0.39 mV)
+- Route B  80mW (520ms dwell): 20us=3.11099V, 5us=3.11099V, QA 2us diag (30..130ms)=3.11099V (delta=0.000 mV)
+- OQ1-A Full Energy Ledger Audit (R1N-GPT-HW-01 CONFIRMED OPEN):
+  * Uncounted ideal reference/battery sources = +0.19177 mW (V_ref1=0.064515 mW, V_ref2=0.125258 mW)
+  * MASTER 4-branch/3V3/1V8 losses defined by subtraction -> tautological residual=0.0 mW
+- OQ1-B 80ns vs 40ns @ 50 mV/us: 40ns=-5.9138 mA (PASS), 80ns=-14.9661 mA (FAIL > 10 mA), 150ns=-27.0179 mA (FAIL)
+- OQ1-D N03 slow droop: 10u..50m..DC all <= 0.02930 V; U40 TPS3897A SLVSB08 typ-only remains BLOCKED
+
+[OQ2] R1N-GPT-QA-01 Closure (offline_v327_verify_kit Contract v2.0)
+- Windows 11 NTFS test_offline_kit_contract.py: 7/7 OK (rc=0, 0.443s)
+- WSL2 POSIX + KiCad 9.0.9 test_offline_kit_contract.py: 7/7 OK (rc=0, 42.453s)
+- Confirmed: missing pass field -> FAIL (rc=1); missing pcbnew -> PARTIAL (rc=2); wrong fingerprint -> FAIL (rc=1); blocked OS -> BLOCKED (rc=3); genuine native -> PASS (rc=0)
+
+[OQ3] R1N-GPT-QA-02 Closure (qa_r1o_edge01_edge02_audit.py)
+- WSL2 POSIX + KiCad 9.0.9: rc=0; 5-timepoint invariants all TRUE (t1==t0, t1b==t0, 7/7 CLIs rc=3, 0-byte write, t2==t0, t3 mutated only after valid post-recovery tx)
+- Windows 11 NTFS: rc=0; 4-timepoint invariants all TRUE
+- EDGE-02 preserved (0 runtime CLI callers)
