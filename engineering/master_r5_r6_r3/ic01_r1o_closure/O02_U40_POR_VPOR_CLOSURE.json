@@ -1,0 +1,136 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-O-00-O02-U40-POR-VPOR",
+  "por_vpor_slow_droop_verification": {
+    "rc": 0,
+    "elapsed_s": 4.95,
+    "u40_min_hold_ms": 12.409,
+    "u40_typ_hold_ms": 20.682,
+    "u40_max_hold_ms": 28.955,
+    "dual_max_hold_ms": 29.1,
+    "healthy_3v80_min_V": 3.0919,
+    "vpor_sync_max_V": 0.6566,
+    "vpor_async_max_V": 0.7151,
+    "vpor_async_after_0p5ms_V": 0.0324,
+    "slow_droop_max_V": {
+      "10us": 0.02929,
+      "100us": 0.0293,
+      "1ms": 0.0293,
+      "5ms": 0.02929,
+      "50ms": 0.02929,
+      "DC_2p438V": 0.01422
+    }
+  },
+  "affected_regressions": {
+    "o02_2_d1_d7_regression.cir": {
+      "rc": 0,
+      "elapsed_s": 4.77,
+      "meas": {
+        "h00b_d1_max": 2.763482,
+        "k02b_d1_max": 0.02876677,
+        "h00b_d2_max": 3.091307,
+        "k02b_d2_max": 0.03241677,
+        "h00b_d3_max": 2.763482,
+        "k02b_d3_max": 0.02876677,
+        "h00b_d4_max": 2.763489,
+        "k02b_d4_max": 0.02876678,
+        "h00b_d5_pre": 3.091912,
+        "k02b_d5_pre": 3.091895,
+        "h00b_d5_brn_max": 2.763921,
+        "k02b_d5_t_fall": 0.05000062,
+        "k02b_d5_brn_max": 0.01536001,
+        "h00b_d6_min": 0.0359151,
+        "k02b_d6_min": 3.091879,
+        "h00b_d7_max": 2.715942,
+        "k02b_d7_max": 0.01323065
+      }
+    },
+    "o02_3_df1_df9_regression.cir": {
+      "rc": 0,
+      "elapsed_s": 5.14,
+      "meas": {
+        "df1_max": 0.02876677,
+        "df2_max": 0.03244286,
+        "df3_max": 0.02876677,
+        "df4_max": 0.02876677,
+        "df5_max": 0.02876677,
+        "df6_max": 0.02876677,
+        "df7_max": 0.02876677,
+        "df8_pre": 3.091895,
+        "df8_during_min": 0.008529777,
+        "df8_t_release": 0.07129453,
+        "df8_post_avg": 3.091895,
+        "df9_cold_max": 0.7365108
+      }
+    },
+    "o02_4_cmrr_regression.cir": {
+      "rc": 0,
+      "elapsed_s": 2.23,
+      "meas": {
+        "nom_v_fall": 3.075627,
+        "nom_v_rise": 3.079011,
+        "nom_hws_3v12": 3.091379,
+        "c60_lo_v_fall": 3.064143,
+        "c60_lo_v_rise": 3.067598,
+        "c60_lo_hws_3v12": 3.091381,
+        "c60_hi_v_fall": 3.08711,
+        "c60_hi_v_rise": 3.09041,
+        "c60_hi_hws_3v12": 3.091377,
+        "c54_lo_v_fall": 3.06301,
+        "c54_lo_v_rise": 3.066424,
+        "c54_lo_hws_3v12": 3.091381,
+        "c54_hi_v_fall": 3.088244,
+        "c54_hi_v_rise": 3.091584,
+        "c54_hi_hws_3v12": 3.091377,
+        "c50_lo_v_fall": 3.061651,
+        "c50_lo_v_rise": 3.065045,
+        "c50_lo_hws_3v12": 3.091381,
+        "c50_hi_v_fall": 3.089602,
+        "c50_hi_v_rise": 3.092912,
+        "c50_hi_hws_3v12": 3.091377
+      }
+    }
+  },
+  "manufacturer_datasheet_citations": {
+    "U39_TI_TPS3808G25DRVR": {
+      "literature_number_and_revision": "Texas Instruments SBVS050, Rev. N (TPS3808 Low-Quiescent-Current, Programmable-Delay Supervisory Circuit)",
+      "section_and_pages": "Electrical Characteristics & Timing Requirements, pp. 7-9",
+      "reset_delay_CT_open": {
+        "min_ms": 12.0,
+        "typ_ms": 20.0,
+        "max_ms": 28.0,
+        "conditions": "CT floating/open, T_J = -40C to +125C, V_DD >= 1.8V",
+        "guaranteed": true
+      },
+      "v_por": {
+        "max_V": 0.8,
+        "conditions": "t_rise(VDD) >= 15 us/V; output undefined below 0.80V",
+        "guaranteed_above_vpor": true
+      },
+      "sense_to_reset_t_pd": {
+        "typ_us": 20.0,
+        "max_specified": "NOT SPECIFIED in SBVS050 (typical only -> mitigated by 100ns U19 Ch2 + 4.7ms C_H12 + U41 TLV333)"
+      }
+    },
+    "U40_TI_TPS3808G12DRVR_NEW_R1O": {
+      "literature_number_and_revision": "Texas Instruments SBVS050, Rev. N (same datasheet & family as U39!)",
+      "section_and_pages": "Electrical Characteristics & Timing Requirements, pp. 7-9",
+      "fixed_threshold_V_IT": "1.12 V nominal (+/-0.5% typ, +/-1.25% max over -40..+125C => 1.106..1.134V; monitors U12 1.250V directly with >110mV healthy margin and ZERO external R_u40_1/R_u40_2 divider!)",
+      "reset_delay_CT_open": {
+        "min_ms": 12.0,
+        "typ_ms": 20.0,
+        "max_ms": 28.0,
+        "conditions": "CT floating/open (ZERO external C_CT!), T_J = -40C to +125C, V_DD >= 1.8V",
+        "guaranteed": true
+      },
+      "v_por": {
+        "max_V": 0.8,
+        "conditions": "t_rise(VDD) >= 15 us/V; output undefined below 0.80V",
+        "guaranteed_above_vpor": true
+      },
+      "package_and_fp_savings": "6-WSON 2.0x2.0x0.80mm MAX; eliminates R_u40_1 (130k), R_u40_2 (100k), and C_CT (2.2nF) = -3 FPs on PCB1!",
+      "supply_watch_for_05_scm": "DigiKey stock for TPS3808G12DRVR is limited/variable ($1.30-$2.36); 05_SCM must verify live distributor availability (SOT-23-6 DBVR alt is taller at 1.45mm; TPS3897ADRYR stays BLOCKED if retained)."
+    },
+    "fw_35ms_unmask_interface_proposal": "READ-ONLY PROPOSAL ONLY (NOT frozen; 02_FW untouched): both U39 & U40 guaranteed <= 28.0ms max under SBVS050 CT=open -> >= 35ms FW unmask gives +25% margin above guaranteed max."
+  },
+  "r1m_gpt_hw_04_ruling": "MODEL_AND_DATASHEET_CLOSED_VIA_TPS3808G12_SBVS050 (U39 & U40 both guaranteed 12..28ms CT=open; residual supply check owned by 05_SCM; SENSE->RESET t_pd typ-only & sub-0.80V V_POR non-guarantee explicitly retained)"
+}
