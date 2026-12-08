@@ -1,0 +1,61 @@
+* N03-2: Healthy 3.80V Full Tolerance (U19 Ch2 + U41 TLV333), POR & VPOR Async Back-Power
+.include ../lib/halo_ic01_r1n_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_dl dl_hi 0 DC 3.3
+V_dr dr_hi 0 DC 3.3
+
+* T01A: POR release (U39 20ms typ governs dual recovery; U40 2.2nF 8.84ms typ standalone)
+V_vsys_a vsys_a 0 DC 3.80
+V_3v3_a  v3v3_a 0 DC 3.30
+V_r25_a  r25_a  0 PWL(0 2.50 49.999m 2.50 50.000m 0.0 50.500m 0.0 50.510m 2.50 110.0m 2.50)
+V_r12_a  r12_a  0 PWL(0 1.25 49.999m 1.25 50.000m 0.0 50.500m 0.0 50.510m 1.25 110.0m 1.25)
+V_r25_ok r25_ok 0 DC 2.50
+X_t01a_dual vsys_a v3v3_a r25_a  r12_a dl_hi dr_hi hws_ad hwl_ad sdr_ad sdl_ad opt_ad dl_ad dr_ad 0 HALO_HW_FAST_SHED_N03 PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TD_U39=20.0 TPD_U40=50.0 TD_U40=8.84
+X_t01a_u40  vsys_a v3v3_a r25_ok r12_a dl_hi dr_hi hws_a4 hwl_a4 sdr_a4 sdl_a4 opt_a4 dl_a4 dr_a4 0 HALO_HW_FAST_SHED_N03 PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TD_U39=20.0 TPD_U40=50.0 TD_U40=8.84
+
+* T01B: Healthy 3.80V EXTREME false-trip corner for BOTH U19 Ch2 & U41 TLV333:
+*   U38=-0.1634% (2.495915V), U12=+0.50% (1.25625V), R_VM1=+0.2375% (47612.81), R_VM2=-0.2375% (52175.79),
+*   R_P1=+0.2375% (49417.09), R_P2=-0.2375% (50380.06), VOS_CH2=-10mV, VOS_U41=+50uV (hardest healthy corner!), 3V3 step 3.30->3.65V!
+V_vsys_b vsys_b 0 DC 3.80
+V_3v3_b  v3v3_b 0 PWL(0 3.30 50.0m 3.30 50.05m 3.65 52.0m 3.65 52.05m 3.30 110.0m 3.30)
+V_r25_b  r25_b  0 DC 2.495915
+V_r12_b2 r12_b2 0 DC 1.25625
+X_t01b_ext vsys_b v3v3_b r25_b r12_b2 dl_hi dr_hi hws_bex hwl_bex sdr_bex sdl_bex opt_bex dl_bex dr_bex 0 HALO_HW_FAST_SHED_N03 PARAMS: RVM1_VAL=47612.81 RVM2_VAL=52175.79 RP1_VAL=49417.09 RP2_VAL=50380.06 VOS_CH2=-0.010 VOS_U41=0.00005 TPD_U39=50.0 TPD_U40=50.0
+
+* T01D: Cold startup 5ms VSYS ramp + Sync vs Async 1ms 3V3 USB/debugger back-power, REAL V_POR=0.80V
+V_vsys_d vsys_d 0 PWL(0 0.0 5.0m 2.95 110.0m 2.95)
+V_3v3_ds v3v3_ds 0 PWL(0 0.0 5.0m 2.95 110.0m 2.95)
+V_3v3_da v3v3_da 0 PWL(0 0.0 1.0m 3.30 110.0m 3.30)
+V_r25_d  r25_d  0 PWL(0 0.0 10.0m 0.0 10.5m 2.50 110.0m 2.50)
+V_r12_d  r12_d  0 PWL(0 0.0 10.0m 0.0 10.5m 1.25 110.0m 1.25)
+X_t01d_sync  vsys_d v3v3_ds r25_d r12_d dl_hi dr_hi hws_ds hwl_ds sdr_ds sdl_ds opt_ds dl_ds dr_ds 0 HALO_HW_FAST_SHED_N03 PARAMS: USE_VDD_OR=1 VDD_RST_MIN_SUP=0.80 VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+X_t01d_async vsys_d v3v3_da r25_d r12_d dl_hi dr_hi hws_da hwl_da sdr_da sdl_da opt_da dl_da dr_da 0 HALO_HW_FAST_SHED_N03 PARAMS: USE_VDD_OR=1 VDD_RST_MIN_SUP=0.80 VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+* T01C & T01E
+V_vsys_c vsys_c 0 DC 2.95
+V_3v3_c  v3v3_c 0 DC 2.95
+V_r25_c  r25_c  0 PWL(0 2.50 49.999m 2.50 50.000m 2.15 110.0m 2.15)
+V_r12_c  r12_c  0 PWL(0 1.25 49.999m 1.25 50.000m 1.00 110.0m 1.00)
+X_t01c vsys_c v3v3_c r25_c r12_c dl_hi dr_hi hws_c hwl_c sdr_c sdl_c opt_c dl_c dr_c 0 HALO_HW_FAST_SHED_N03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 RP1_VAL=49182.91 RP2_VAL=50619.94 RH12_VAL=4.465k CH12_VAL=0.8u VOS_CH2=0.010 VOS_U41=-0.00005 TPD_U39=100.0 TPD_U40=100.0
+
+V_r12_e r12_e 0 PWL(0 1.25 49.999m 1.25 50.000m 0.0 110.0m 0.0)
+V_r25_e r25_e 0 PWL(0 2.50 50.099m 2.50 50.100m 0.0 110.0m 0.0)
+X_t01e vsys_c v3v3_c r25_e r12_e dl_hi dr_hi hws_e hwl_e sdr_e sdl_e opt_e dl_e dr_e 0 HALO_HW_FAST_SHED_N03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 RP1_VAL=49182.91 RP2_VAL=50619.94 RH12_VAL=4.465k CH12_VAL=0.8u VOS_CH2=0.010 VOS_U41=-0.00005 TPD_U39=100.0 TPD_U40=100.0
+
+.tran 5u 110m 0 10u
+.control
+run
+set wr_vecnames
+meas tran por_dual_trel WHEN v(hws_ad)=1.65 RISE=1 TD=50.5m
+meas tran por_u40_trel  WHEN v(hws_a4)=1.65 RISE=1 TD=50.5m
+meas tran healthy_3v80_ext_min MIN v(hws_bex) from=45.0m to=60.0m
+meas tran vpor_sync_max  MAX v(hws_ds) from=0.0m to=109.0m
+meas tran vpor_async_max MAX v(hws_da) from=0.0m to=109.0m
+meas tran vpor_async_0p5 MAX v(hws_da) from=0.5m to=109.0m
+meas tran vpor_async_opt MAX v(opt_da) from=0.0m to=109.0m
+meas tran t01c_max MAX v(hws_c) from=49.5m to=109.0m
+meas tran t01e_max MAX v(hws_e) from=49.5m to=109.0m
+wrdata /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1n_closure/power_validation/waveforms/n03_2_t01.dat v(hws_ad) v(hws_bex) v(hws_ds) v(hws_da) v(hws_c) v(hws_e)
+quit
+.endc
+.end

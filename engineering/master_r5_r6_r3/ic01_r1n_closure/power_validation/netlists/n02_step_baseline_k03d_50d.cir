@@ -1,0 +1,24 @@
+* N02 Dynamic Load-Step Stability (40->250->40mA, 10uF + 47uF): baseline_k03d_50d
+.include ../lib/halo_ic01_r1n_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_cell n_c0 0 DC 3.600
+R_cell n_c0 vin 0.440
+C_in   vin 0 10u
+X_id   vin vbus 0 FAST_IDEAL_DIODE_R1K PARAMS: R_INPT=19962 R_INPB=200380 R_INMT=20038 R_INMB=186644.7 R_HYS_D=10100000 VOS_CMP=0.007782 VHYST=0.0 TPD_NS=150.0 V_UVLO=1.65 IQ_UA=18.0 CINP_T_PF=220.0 CINM_T_PF=47.0
+C_bus  vbus 0 47u
+I_load vbus 0 PWL(0 0.040 400u 0.040 405u 0.250 900u 0.250 905u 0.040 1600u 0.040)
+.tran 200n 1600u 300u 200n
+.control
+run
+set wr_vecnames
+let vsd = v(vin) - v(vbus)
+let vgate = v(x_id.gate_rev)
+meas tran vsd_step_up_max MAX vsd from=395u to=600u
+meas tran vsd_step_dn_min MIN vsd from=895u to=1200u
+meas tran vg_tail_min MIN vgate from=1300u to=1600u
+meas tran vg_tail_max MAX vgate from=1300u to=1600u
+meas tran vsd_tail_avg AVG vsd from=1300u to=1600u
+wrdata /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1n_closure/power_validation/waveforms/n02_step_baseline_k03d_50d.dat vsd vgate
+quit
+.endc
+.end

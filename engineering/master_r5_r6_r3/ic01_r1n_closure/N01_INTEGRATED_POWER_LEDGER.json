@@ -1,0 +1,972 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-N-00-N01-INTEGRATED-POWER-LEDGER",
+  "targets": [
+    "R1M-GPT-HW-01 (P0 — True integrated 4-branch + supervisor model & Iq conflict)",
+    "R1M-GPT-HW-02 (P1 — Actual single-cell dwell >= 500ms & full-dwell fine step check)",
+    "R1L-HW-WINDOW-100MW-01 (P0)"
+  ],
+  "simulation_timing_contract": {
+    "t_switch_ms": 30.0,
+    "t_end_ms": 550.0,
+    "actual_single_cell_dwell_ms": 520.0,
+    "steady_state_criterion": "|V(550ms) - V(540ms)| < 0.5 mV AND trailing 10ms pk-pk < 1.0 mV",
+    "fine_step_full_dwell_verified": "tmax=5us across ENTIRE 30.0..550.0ms (520.0ms actual single-cell dwell)",
+    "constraints_preserved": {
+      "RB_I_CL_mA": 38.1,
+      "bus_capacitance_uF": 264.0,
+      "no_legacy_branch_surrogates": true,
+      "no_ideal_efficiency_substituted": true,
+      "no_load_reduction_fabrication": true
+    }
+  },
+  "historical_m09_failures_preserved": {
+    "r5_r6_m09_180mw_V": 2.330011,
+    "h00b_m09_180mw_V": 0.327858,
+    "r1j_m09_180mw_V": 0.361824,
+    "r1k_47ms_m09_180mw_V": 0.36112,
+    "r1l_qa_200ms_100_120_180mw_V": [
+      -0.019037,
+      -0.02247,
+      -0.032675
+    ],
+    "r1m_500ms_m09_180mw_V": -0.026652,
+    "r1n_550ms_integrated_route_a_m09_180mw_V": -0.026555,
+    "r1n_550ms_integrated_route_b_m09_180mw_V": -0.03265
+  },
+  "cases": {
+    "base_a_100mw_m02b2_20u": {
+      "spec": {
+        "tag": "base_a_100mw_m02b2_20u",
+        "p_total_mw": 100.0,
+        "conv_1v8": "TPS62A01",
+        "branch_sub": "HALO_BRANCH_M02_B2",
+        "step": "20u"
+      },
+      "rc": 0,
+      "elapsed_s": 19.21,
+      "waveform_analysis": {
+        "samples": 26221,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "steady_state_window_ms": [
+          540.0,
+          550.0
+        ],
+        "v3v3_min_V": 3.111111,
+        "t_at_min_ms": 96.9126,
+        "v3v3_end_V": 3.111111,
+        "vbus_end_V": 3.118989,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": true
+      },
+      "ledger_early_40_50ms": {
+        "i_rb_mA": 36.234,
+        "v_bus_V": 3.119,
+        "v_3v3_V": 3.1111,
+        "P_in_cell_mW": 115.949,
+        "P_load_effective_mW": 100.0,
+        "P_loss_4branch_and_cell_mW": 6.994,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.419,
+        "P_loss_3v3_buck_mW": 0.269,
+        "P_loss_1v8_conv_mW": 3.583,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.103,
+        "P_loss_total_mW": 15.949,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 115.949,
+        "conservation_residual_mW": 0.0
+      },
+      "ledger_late_530_545ms": {
+        "i_rb_mA": 36.234,
+        "v_bus_V": 3.119,
+        "v_3v3_V": 3.1111,
+        "P_in_cell_mW": 115.949,
+        "P_load_effective_mW": 100.0,
+        "P_loss_4branch_and_cell_mW": 6.994,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.419,
+        "P_loss_3v3_buck_mW": 0.269,
+        "P_loss_1v8_conv_mW": 3.583,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.103,
+        "P_loss_total_mW": 15.949,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 115.949,
+        "conservation_residual_mW": -0.0
+      }
+    },
+    "base_b_80mw_m02b2_20u": {
+      "spec": {
+        "tag": "base_b_80mw_m02b2_20u",
+        "p_total_mw": 80.0,
+        "conv_1v8": "LP5907",
+        "branch_sub": "HALO_BRANCH_M02_B2",
+        "step": "20u"
+      },
+      "rc": 0,
+      "elapsed_s": 16.22,
+      "waveform_analysis": {
+        "samples": 26217,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "steady_state_window_ms": [
+          540.0,
+          550.0
+        ],
+        "v3v3_min_V": 3.113592,
+        "t_at_min_ms": 119.6101,
+        "v3v3_end_V": 3.113592,
+        "vbus_end_V": 3.122878,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": true
+      },
+      "ledger_early_40_50ms": {
+        "i_rb_mA": 33.366,
+        "v_bus_V": 3.1229,
+        "v_3v3_V": 3.1136,
+        "P_in_cell_mW": 106.773,
+        "P_load_effective_mW": 80.0,
+        "P_loss_4branch_and_cell_mW": 6.635,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.42,
+        "P_loss_3v3_buck_mW": 0.35,
+        "P_loss_1v8_conv_mW": 14.676,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.112,
+        "P_loss_total_mW": 26.773,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 106.773,
+        "conservation_residual_mW": -0.0
+      },
+      "ledger_late_530_545ms": {
+        "i_rb_mA": 33.366,
+        "v_bus_V": 3.1229,
+        "v_3v3_V": 3.1136,
+        "P_in_cell_mW": 106.773,
+        "P_load_effective_mW": 80.0,
+        "P_loss_4branch_and_cell_mW": 6.635,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.42,
+        "P_loss_3v3_buck_mW": 0.35,
+        "P_loss_1v8_conv_mW": 14.676,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.112,
+        "P_loss_total_mW": 26.773,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 106.773,
+        "conservation_residual_mW": -0.0
+      }
+    },
+    "route_a_80mw_n02c1_20u": {
+      "spec": {
+        "tag": "route_a_80mw_n02c1_20u",
+        "p_total_mw": 80.0,
+        "conv_1v8": "TPS62A01",
+        "branch_sub": "HALO_BRANCH_N02_C1",
+        "step": "20u"
+      },
+      "rc": 0,
+      "elapsed_s": 18.09,
+      "waveform_analysis": {
+        "samples": 26196,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "steady_state_window_ms": [
+          540.0,
+          550.0
+        ],
+        "v3v3_min_V": 3.11927,
+        "t_at_min_ms": 35.9251,
+        "v3v3_end_V": 3.119272,
+        "vbus_end_V": 3.125208,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": true
+      },
+      "ledger_early_40_50ms": {
+        "i_rb_mA": 29.099,
+        "v_bus_V": 3.1252,
+        "v_3v3_V": 3.1193,
+        "P_in_cell_mW": 93.117,
+        "P_load_effective_mW": 80.0,
+        "P_loss_4branch_and_cell_mW": 4.223,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.179,
+        "P_loss_3v3_buck_mW": 0.18,
+        "P_loss_1v8_conv_mW": 3.583,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.131,
+        "P_loss_total_mW": 13.117,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 93.117,
+        "conservation_residual_mW": -0.0
+      },
+      "ledger_late_530_545ms": {
+        "i_rb_mA": 29.098,
+        "v_bus_V": 3.1252,
+        "v_3v3_V": 3.1193,
+        "P_in_cell_mW": 93.113,
+        "P_load_effective_mW": 80.0,
+        "P_loss_4branch_and_cell_mW": 4.219,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.176,
+        "P_loss_3v3_buck_mW": 0.18,
+        "P_loss_1v8_conv_mW": 3.583,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.131,
+        "P_loss_total_mW": 13.113,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 93.113,
+        "conservation_residual_mW": -0.0
+      }
+    },
+    "route_a_100mw_n02c1_20u": {
+      "spec": {
+        "tag": "route_a_100mw_n02c1_20u",
+        "p_total_mw": 100.0,
+        "conv_1v8": "TPS62A01",
+        "branch_sub": "HALO_BRANCH_N02_C1",
+        "step": "20u"
+      },
+      "rc": 0,
+      "elapsed_s": 18.01,
+      "waveform_analysis": {
+        "samples": 26236,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "steady_state_window_ms": [
+          540.0,
+          550.0
+        ],
+        "v3v3_min_V": 3.108496,
+        "t_at_min_ms": 36.2188,
+        "v3v3_end_V": 3.108498,
+        "vbus_end_V": 3.116382,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": true
+      },
+      "ledger_early_40_50ms": {
+        "i_rb_mA": 35.615,
+        "v_bus_V": 3.1164,
+        "v_3v3_V": 3.1085,
+        "P_in_cell_mW": 113.969,
+        "P_load_effective_mW": 100.0,
+        "P_loss_4branch_and_cell_mW": 5.023,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.178,
+        "P_loss_3v3_buck_mW": 0.269,
+        "P_loss_1v8_conv_mW": 3.583,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.094,
+        "P_loss_total_mW": 13.969,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 113.969,
+        "conservation_residual_mW": 0.0
+      },
+      "ledger_late_530_545ms": {
+        "i_rb_mA": 35.614,
+        "v_bus_V": 3.1164,
+        "v_3v3_V": 3.1085,
+        "P_in_cell_mW": 113.965,
+        "P_load_effective_mW": 100.0,
+        "P_loss_4branch_and_cell_mW": 5.019,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.175,
+        "P_loss_3v3_buck_mW": 0.269,
+        "P_loss_1v8_conv_mW": 3.583,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.094,
+        "P_loss_total_mW": 13.965,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 113.965,
+        "conservation_residual_mW": 0.0
+      }
+    },
+    "route_a_120mw_n02c1_20u": {
+      "spec": {
+        "tag": "route_a_120mw_n02c1_20u",
+        "p_total_mw": 120.0,
+        "conv_1v8": "TPS62A01",
+        "branch_sub": "HALO_BRANCH_N02_C1",
+        "step": "20u"
+      },
+      "rc": 0,
+      "elapsed_s": 19.21,
+      "waveform_analysis": {
+        "samples": 26248,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "steady_state_window_ms": [
+          540.0,
+          550.0
+        ],
+        "v3v3_min_V": -0.016405,
+        "t_at_min_ms": 81.8046,
+        "v3v3_end_V": -0.016166,
+        "vbus_end_V": -1.271717,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": false
+      },
+      "ledger_early_40_50ms": {
+        "i_rb_mA": 38.103,
+        "v_bus_V": 2.9122,
+        "v_3v3_V": 2.9019,
+        "P_in_cell_mW": 121.93,
+        "P_load_effective_mW": 120.0,
+        "P_loss_4branch_and_cell_mW": 12.762,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.155,
+        "P_loss_3v3_buck_mW": -1.067,
+        "P_loss_1v8_conv_mW": 3.572,
+        "P_loss_n03_supervisor_and_bleed_mW": 4.419,
+        "P_loss_total_mW": 19.685,
+        "dE_cap_dt_mW": -19.239,
+        "P_rhs_load_plus_loss_plus_dE_mW": 120.446,
+        "conservation_residual_mW": 1.484
+      },
+      "ledger_late_530_545ms": {
+        "i_rb_mA": 38.103,
+        "v_bus_V": -1.2717,
+        "v_3v3_V": -0.0162,
+        "P_in_cell_mW": 121.929,
+        "P_load_effective_mW": -3.111,
+        "P_loss_4branch_and_cell_mW": 170.822,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.292,
+        "P_loss_3v3_buck_mW": -67.658,
+        "P_loss_1v8_conv_mW": -25.314,
+        "P_loss_n03_supervisor_and_bleed_mW": 47.19,
+        "P_loss_total_mW": 125.04,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 121.929,
+        "conservation_residual_mW": -0.0
+      }
+    },
+    "route_a_180mw_m09_20u": {
+      "spec": {
+        "tag": "route_a_180mw_m09_20u",
+        "p_total_mw": 180.0,
+        "conv_1v8": "TPS62A01",
+        "branch_sub": "HALO_BRANCH_N02_C1",
+        "step": "20u",
+        "r_rb": 0.67,
+        "r_rr": 0.62
+      },
+      "rc": 0,
+      "elapsed_s": 19.55,
+      "waveform_analysis": {
+        "samples": 26254,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "steady_state_window_ms": [
+          540.0,
+          550.0
+        ],
+        "v3v3_min_V": -0.026555,
+        "t_at_min_ms": 48.559,
+        "v3v3_end_V": -0.026166,
+        "vbus_end_V": -1.655573,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": false
+      },
+      "ledger_early_40_50ms": {
+        "i_rb_mA": 38.105,
+        "v_bus_V": 0.8509,
+        "v_3v3_V": 0.8546,
+        "P_in_cell_mW": 121.937,
+        "P_load_effective_mW": 88.097,
+        "P_loss_4branch_and_cell_mW": 89.872,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.022,
+        "P_loss_3v3_buck_mW": -4.773,
+        "P_loss_1v8_conv_mW": -0.308,
+        "P_loss_n03_supervisor_and_bleed_mW": 0.479,
+        "P_loss_total_mW": 85.27,
+        "dE_cap_dt_mW": -55.781,
+        "P_rhs_load_plus_loss_plus_dE_mW": 117.586,
+        "conservation_residual_mW": 4.351
+      },
+      "ledger_late_530_545ms": {
+        "i_rb_mA": 38.104,
+        "v_bus_V": -1.6556,
+        "v_3v3_V": -0.0262,
+        "P_in_cell_mW": 121.933,
+        "P_load_effective_mW": -5.162,
+        "P_loss_4branch_and_cell_mW": 186.004,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.589,
+        "P_loss_3v3_buck_mW": -142.116,
+        "P_loss_1v8_conv_mW": -32.991,
+        "P_loss_n03_supervisor_and_bleed_mW": 116.199,
+        "P_loss_total_mW": 127.094,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 121.933,
+        "conservation_residual_mW": -0.0
+      }
+    },
+    "route_b_80mw_n02c1_20u": {
+      "spec": {
+        "tag": "route_b_80mw_n02c1_20u",
+        "p_total_mw": 80.0,
+        "conv_1v8": "LP5907",
+        "branch_sub": "HALO_BRANCH_N02_C1",
+        "step": "20u"
+      },
+      "rc": 0,
+      "elapsed_s": 18.21,
+      "waveform_analysis": {
+        "samples": 26220,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "steady_state_window_ms": [
+          540.0,
+          550.0
+        ],
+        "v3v3_min_V": 3.11099,
+        "t_at_min_ms": 35.8907,
+        "v3v3_end_V": 3.110992,
+        "vbus_end_V": 3.120282,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": true
+      },
+      "ledger_early_40_50ms": {
+        "i_rb_mA": 32.736,
+        "v_bus_V": 3.1203,
+        "v_3v3_V": 3.111,
+        "P_in_cell_mW": 104.755,
+        "P_load_effective_mW": 80.0,
+        "P_loss_4branch_and_cell_mW": 4.655,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.178,
+        "P_loss_3v3_buck_mW": 0.35,
+        "P_loss_1v8_conv_mW": 14.647,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.103,
+        "P_loss_total_mW": 24.755,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 104.755,
+        "conservation_residual_mW": -0.0
+      },
+      "ledger_late_530_545ms": {
+        "i_rb_mA": 32.734,
+        "v_bus_V": 3.1203,
+        "v_3v3_V": 3.111,
+        "P_in_cell_mW": 104.751,
+        "P_load_effective_mW": 80.0,
+        "P_loss_4branch_and_cell_mW": 4.651,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.176,
+        "P_loss_3v3_buck_mW": 0.35,
+        "P_loss_1v8_conv_mW": 14.647,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.103,
+        "P_loss_total_mW": 24.751,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 104.751,
+        "conservation_residual_mW": -0.0
+      }
+    },
+    "route_b_100mw_n02c1_20u": {
+      "spec": {
+        "tag": "route_b_100mw_n02c1_20u",
+        "p_total_mw": 100.0,
+        "conv_1v8": "LP5907",
+        "branch_sub": "HALO_BRANCH_N02_C1",
+        "step": "20u"
+      },
+      "rc": 0,
+      "elapsed_s": 17.32,
+      "waveform_analysis": {
+        "samples": 26254,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "steady_state_window_ms": [
+          540.0,
+          550.0
+        ],
+        "v3v3_min_V": -0.019008,
+        "t_at_min_ms": 137.5611,
+        "v3v3_end_V": -0.018833,
+        "vbus_end_V": -1.113854,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": false
+      },
+      "ledger_early_40_50ms": {
+        "i_rb_mA": 38.447,
+        "v_bus_V": 3.0924,
+        "v_3v3_V": 3.0811,
+        "P_in_cell_mW": 123.032,
+        "P_load_effective_mW": 100.0,
+        "P_loss_4branch_and_cell_mW": 6.106,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.175,
+        "P_loss_3v3_buck_mW": 0.264,
+        "P_loss_1v8_conv_mW": 14.314,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.002,
+        "P_loss_total_mW": 25.686,
+        "dE_cap_dt_mW": -2.877,
+        "P_rhs_load_plus_loss_plus_dE_mW": 122.809,
+        "conservation_residual_mW": 0.223
+      },
+      "ledger_late_530_545ms": {
+        "i_rb_mA": 38.103,
+        "v_bus_V": -1.1139,
+        "v_3v3_V": -0.0188,
+        "P_in_cell_mW": 121.929,
+        "P_load_effective_mW": -2.742,
+        "P_loss_4branch_and_cell_mW": 164.642,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.2,
+        "P_loss_3v3_buck_mW": -68.741,
+        "P_loss_1v8_conv_mW": -0.297,
+        "P_loss_n03_supervisor_and_bleed_mW": 29.067,
+        "P_loss_total_mW": 124.671,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 121.929,
+        "conservation_residual_mW": -0.0
+      }
+    },
+    "route_b_120mw_n02c1_20u": {
+      "spec": {
+        "tag": "route_b_120mw_n02c1_20u",
+        "p_total_mw": 120.0,
+        "conv_1v8": "LP5907",
+        "branch_sub": "HALO_BRANCH_N02_C1",
+        "step": "20u"
+      },
+      "rc": 0,
+      "elapsed_s": 15.96,
+      "waveform_analysis": {
+        "samples": 26251,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "steady_state_window_ms": [
+          540.0,
+          550.0
+        ],
+        "v3v3_min_V": -0.022417,
+        "t_at_min_ms": 72.7091,
+        "v3v3_end_V": -0.022166,
+        "vbus_end_V": -1.27171,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": false
+      },
+      "ledger_early_40_50ms": {
+        "i_rb_mA": 38.102,
+        "v_bus_V": 2.6776,
+        "v_3v3_V": 2.6632,
+        "P_in_cell_mW": 121.928,
+        "P_load_effective_mW": 120.0,
+        "P_loss_4branch_and_cell_mW": 21.498,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.132,
+        "P_loss_3v3_buck_mW": -1.842,
+        "P_loss_1v8_conv_mW": 9.66,
+        "P_loss_n03_supervisor_and_bleed_mW": 3.687,
+        "P_loss_total_mW": 33.002,
+        "dE_cap_dt_mW": -33.669,
+        "P_rhs_load_plus_loss_plus_dE_mW": 119.333,
+        "conservation_residual_mW": 2.595
+      },
+      "ledger_late_530_545ms": {
+        "i_rb_mA": 38.103,
+        "v_bus_V": -1.2717,
+        "v_3v3_V": -0.0222,
+        "P_in_cell_mW": 121.929,
+        "P_load_effective_mW": -3.394,
+        "P_loss_4branch_and_cell_mW": 170.822,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.292,
+        "P_loss_3v3_buck_mW": -92.325,
+        "P_loss_1v8_conv_mW": -0.363,
+        "P_loss_n03_supervisor_and_bleed_mW": 47.189,
+        "P_loss_total_mW": 125.323,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 121.929,
+        "conservation_residual_mW": 0.0
+      }
+    },
+    "route_b_180mw_m09_20u": {
+      "spec": {
+        "tag": "route_b_180mw_m09_20u",
+        "p_total_mw": 180.0,
+        "conv_1v8": "LP5907",
+        "branch_sub": "HALO_BRANCH_N02_C1",
+        "step": "20u",
+        "r_rb": 0.67,
+        "r_rr": 0.62
+      },
+      "rc": 0,
+      "elapsed_s": 16.5,
+      "waveform_analysis": {
+        "samples": 26257,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "steady_state_window_ms": [
+          540.0,
+          550.0
+        ],
+        "v3v3_min_V": -0.03265,
+        "t_at_min_ms": 47.7759,
+        "v3v3_end_V": -0.032166,
+        "vbus_end_V": -1.655567,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": false
+      },
+      "ledger_early_40_50ms": {
+        "i_rb_mA": 38.105,
+        "v_bus_V": 0.6656,
+        "v_3v3_V": 0.7027,
+        "P_in_cell_mW": 121.937,
+        "P_load_effective_mW": 72.517,
+        "P_loss_4branch_and_cell_mW": 96.858,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.018,
+        "P_loss_3v3_buck_mW": -7.845,
+        "P_loss_1v8_conv_mW": 1.146,
+        "P_loss_n03_supervisor_and_bleed_mW": 0.39,
+        "P_loss_total_mW": 90.548,
+        "dE_cap_dt_mW": -44.879,
+        "P_rhs_load_plus_loss_plus_dE_mW": 118.186,
+        "conservation_residual_mW": 3.751
+      },
+      "ledger_late_530_545ms": {
+        "i_rb_mA": 38.104,
+        "v_bus_V": -1.6556,
+        "v_3v3_V": -0.0322,
+        "P_in_cell_mW": 121.933,
+        "P_load_effective_mW": -5.645,
+        "P_loss_4branch_and_cell_mW": 186.003,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.589,
+        "P_loss_3v3_buck_mW": -174.06,
+        "P_loss_1v8_conv_mW": -0.563,
+        "P_loss_n03_supervisor_and_bleed_mW": 116.197,
+        "P_loss_total_mW": 127.578,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 121.933,
+        "conservation_residual_mW": 0.0
+      }
+    },
+    "reg_detl_10us_route_a": {
+      "spec": {
+        "tag": "reg_detl_10us_route_a",
+        "p_total_mw": 215.0,
+        "conv_1v8": "TPS62A01",
+        "branch_sub": "HALO_BRANCH_N02_C1",
+        "mode": "2c_detl",
+        "step": "20u"
+      },
+      "rc": 0,
+      "elapsed_s": 17.51,
+      "waveform_analysis": {
+        "samples": 26258,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "steady_state_window_ms": [
+          540.0,
+          550.0
+        ],
+        "v3v3_min_V": 3.064319,
+        "t_at_min_ms": 33.5,
+        "v3v3_end_V": 3.099925,
+        "vbus_end_V": 3.117403,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": true
+      },
+      "ledger_early_40_50ms": {
+        "i_rb_mA": 34.657,
+        "v_bus_V": 3.1174,
+        "v_3v3_V": 3.0999,
+        "P_in_cell_mW": 238.676,
+        "P_load_effective_mW": 218.0,
+        "P_loss_4branch_and_cell_mW": 9.897,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.178,
+        "P_loss_3v3_buck_mW": 1.081,
+        "P_loss_1v8_conv_mW": 3.684,
+        "P_loss_n03_supervisor_and_bleed_mW": 6.013,
+        "P_loss_total_mW": 20.676,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 238.676,
+        "conservation_residual_mW": 0.0
+      },
+      "ledger_late_530_545ms": {
+        "i_rb_mA": 34.656,
+        "v_bus_V": 3.1174,
+        "v_3v3_V": 3.0999,
+        "P_in_cell_mW": 238.673,
+        "P_load_effective_mW": 218.0,
+        "P_loss_4branch_and_cell_mW": 9.894,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.176,
+        "P_loss_3v3_buck_mW": 1.081,
+        "P_loss_1v8_conv_mW": 3.684,
+        "P_loss_n03_supervisor_and_bleed_mW": 6.014,
+        "P_loss_total_mW": 20.673,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 238.673,
+        "conservation_residual_mW": -0.0
+      }
+    },
+    "reg_detl_10us_route_b": {
+      "spec": {
+        "tag": "reg_detl_10us_route_b",
+        "p_total_mw": 215.0,
+        "conv_1v8": "LP5907",
+        "branch_sub": "HALO_BRANCH_N02_C1",
+        "mode": "2c_detl",
+        "step": "20u"
+      },
+      "rc": 0,
+      "elapsed_s": 16.73,
+      "waveform_analysis": {
+        "samples": 26269,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "steady_state_window_ms": [
+          540.0,
+          550.0
+        ],
+        "v3v3_min_V": 3.013075,
+        "t_at_min_ms": 33.506,
+        "v3v3_end_V": 3.086978,
+        "vbus_end_V": 3.111212,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": true
+      },
+      "ledger_early_40_50ms": {
+        "i_rb_mA": 37.759,
+        "v_bus_V": 3.111,
+        "v_3v3_V": 3.0868,
+        "P_in_cell_mW": 265.938,
+        "P_load_effective_mW": 218.0,
+        "P_loss_4branch_and_cell_mW": 11.104,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.177,
+        "P_loss_3v3_buck_mW": 2.024,
+        "P_loss_1v8_conv_mW": 28.802,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.962,
+        "P_loss_total_mW": 47.892,
+        "dE_cap_dt_mW": 0.05,
+        "P_rhs_load_plus_loss_plus_dE_mW": 265.942,
+        "conservation_residual_mW": -0.004
+      },
+      "ledger_late_530_545ms": {
+        "i_rb_mA": 37.916,
+        "v_bus_V": 3.1112,
+        "v_3v3_V": 3.087,
+        "P_in_cell_mW": 265.875,
+        "P_load_effective_mW": 218.0,
+        "P_loss_4branch_and_cell_mW": 11.086,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.175,
+        "P_loss_3v3_buck_mW": 2.02,
+        "P_loss_1v8_conv_mW": 28.807,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.963,
+        "P_loss_total_mW": 47.875,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 265.875,
+        "conservation_residual_mW": 0.0
+      }
+    },
+    "fine5u_route_a_100mw_full520": {
+      "spec": {
+        "tag": "fine5u_route_a_100mw_full520",
+        "p_total_mw": 100.0,
+        "conv_1v8": "TPS62A01",
+        "branch_sub": "HALO_BRANCH_N02_C1",
+        "step": "5u"
+      },
+      "rc": 0,
+      "elapsed_s": 50.95,
+      "waveform_analysis": {
+        "samples": 104301,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "steady_state_window_ms": [
+          540.0,
+          550.0
+        ],
+        "v3v3_min_V": 3.108496,
+        "t_at_min_ms": 36.2115,
+        "v3v3_end_V": 3.108498,
+        "vbus_end_V": 3.116382,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": true
+      },
+      "ledger_early_40_50ms": {
+        "i_rb_mA": 35.615,
+        "v_bus_V": 3.1164,
+        "v_3v3_V": 3.1085,
+        "P_in_cell_mW": 113.969,
+        "P_load_effective_mW": 100.0,
+        "P_loss_4branch_and_cell_mW": 5.023,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.178,
+        "P_loss_3v3_buck_mW": 0.269,
+        "P_loss_1v8_conv_mW": 3.583,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.094,
+        "P_loss_total_mW": 13.969,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 113.969,
+        "conservation_residual_mW": 0.0
+      },
+      "ledger_late_530_545ms": {
+        "i_rb_mA": 35.614,
+        "v_bus_V": 3.1164,
+        "v_3v3_V": 3.1085,
+        "P_in_cell_mW": 113.965,
+        "P_load_effective_mW": 100.0,
+        "P_loss_4branch_and_cell_mW": 5.019,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.175,
+        "P_loss_3v3_buck_mW": 0.269,
+        "P_loss_1v8_conv_mW": 3.583,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.094,
+        "P_loss_total_mW": 13.965,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 113.965,
+        "conservation_residual_mW": 0.0
+      }
+    },
+    "fine5u_route_b_80mw_full520": {
+      "spec": {
+        "tag": "fine5u_route_b_80mw_full520",
+        "p_total_mw": 80.0,
+        "conv_1v8": "LP5907",
+        "branch_sub": "HALO_BRANCH_N02_C1",
+        "step": "5u"
+      },
+      "rc": 0,
+      "elapsed_s": 45.81,
+      "waveform_analysis": {
+        "samples": 104306,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "steady_state_window_ms": [
+          540.0,
+          550.0
+        ],
+        "v3v3_min_V": 3.11099,
+        "t_at_min_ms": 35.8844,
+        "v3v3_end_V": 3.110992,
+        "vbus_end_V": 3.120282,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": true
+      },
+      "ledger_early_40_50ms": {
+        "i_rb_mA": 32.736,
+        "v_bus_V": 3.1203,
+        "v_3v3_V": 3.111,
+        "P_in_cell_mW": 104.755,
+        "P_load_effective_mW": 80.0,
+        "P_loss_4branch_and_cell_mW": 4.655,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.178,
+        "P_loss_3v3_buck_mW": 0.35,
+        "P_loss_1v8_conv_mW": 14.647,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.103,
+        "P_loss_total_mW": 24.755,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 104.755,
+        "conservation_residual_mW": -0.0
+      },
+      "ledger_late_530_545ms": {
+        "i_rb_mA": 32.734,
+        "v_bus_V": 3.1203,
+        "v_3v3_V": 3.111,
+        "P_in_cell_mW": 104.751,
+        "P_load_effective_mW": 80.0,
+        "P_loss_4branch_and_cell_mW": 4.651,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.176,
+        "P_loss_3v3_buck_mW": 0.35,
+        "P_loss_1v8_conv_mW": 14.647,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.103,
+        "P_loss_total_mW": 24.751,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 104.751,
+        "conservation_residual_mW": -0.0
+      }
+    },
+    "fine5u_base_a_100mw_m02b2": {
+      "spec": {
+        "tag": "fine5u_base_a_100mw_m02b2",
+        "p_total_mw": 100.0,
+        "conv_1v8": "TPS62A01",
+        "branch_sub": "HALO_BRANCH_M02_B2",
+        "step": "5u"
+      },
+      "rc": 0,
+      "elapsed_s": 51.23,
+      "waveform_analysis": {
+        "samples": 104299,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "steady_state_window_ms": [
+          540.0,
+          550.0
+        ],
+        "v3v3_min_V": 3.111111,
+        "t_at_min_ms": 96.9147,
+        "v3v3_end_V": 3.111111,
+        "vbus_end_V": 3.118989,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": true
+      },
+      "ledger_early_40_50ms": {
+        "i_rb_mA": 36.234,
+        "v_bus_V": 3.119,
+        "v_3v3_V": 3.1111,
+        "P_in_cell_mW": 115.949,
+        "P_load_effective_mW": 100.0,
+        "P_loss_4branch_and_cell_mW": 6.994,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.419,
+        "P_loss_3v3_buck_mW": 0.269,
+        "P_loss_1v8_conv_mW": 3.583,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.103,
+        "P_loss_total_mW": 15.949,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 115.949,
+        "conservation_residual_mW": 0.0
+      },
+      "ledger_late_530_545ms": {
+        "i_rb_mA": 36.234,
+        "v_bus_V": 3.119,
+        "v_3v3_V": 3.1111,
+        "P_in_cell_mW": 115.949,
+        "P_load_effective_mW": 100.0,
+        "P_loss_4branch_and_cell_mW": 6.994,
+        "P_ejected_left_2branch_vbus_draw_mW": 0.419,
+        "P_loss_3v3_buck_mW": 0.269,
+        "P_loss_1v8_conv_mW": 3.583,
+        "P_loss_n03_supervisor_and_bleed_mW": 5.103,
+        "P_loss_total_mW": 15.949,
+        "dE_cap_dt_mW": 0.0,
+        "P_rhs_load_plus_loss_plus_dE_mW": 115.949,
+        "conservation_residual_mW": -0.0
+      }
+    }
+  },
+  "summary_findings": {
+    "m02b2_iq_conflict_proven_on_100mw": false,
+    "route_a_100mw_n02c1_n03_520ms_pass": true,
+    "route_a_100mw_fine5us_full520ms_pass": true,
+    "route_b_80mw_n02c1_n03_520ms_pass": true,
+    "route_b_80mw_fine5us_full520ms_pass": true,
+    "route_b_100mw_honest_fail": true,
+    "all_120mw_and_180mw_honest_fail": true,
+    "d08_b_80mw_min_function_proposal_read_only": {
+      "status": "PROPOSAL_ONLY_D08B_UNAPPROVED_02FW_UNTOUCHED",
+      "allocation_mW": "57mW @ 3V3 (MCU sleep/BLE beacon + essential PMIC/IMU) + 20mW @ 1V8 (core/memory) + 3mW VBUS idle = 80mW delivered (optics & dual audio amplifiers hard-shed by HW_SHED_N)"
+    }
+  }
+}

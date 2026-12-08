@@ -1,0 +1,122 @@
+* N01 Integrated System: route_a_80mw_n02c1_20u (branch=HALO_BRANCH_N02_C1, 1V8=TPS62A01, P=80.0mW, step=20u, dwell=520ms)
+.include ../lib/halo_ic01_r1n_portable.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+.model SW_EX_N1 SW(Ron=0.01 Roff=10Meg Vt=2.5 Vh=0.2)
+
+V_ex c_ex 0 PWL(0 5 0.0299900 5 0.0300100 0 0.5500 0)
+V_ref1 n_ref1 0 DC 1.250
+V_ref2 n_ref2 0 DC 2.500000
+V_rb n_rbo 0 DC 3.20
+R_rb n_rbo n_rbp 0.8710
+V_lb n_lbo 0 DC 3.20
+R_lb n_lbo n_lbp 0.8710
+V_rr n_rro 0 DC 3.20
+R_rr n_rro n_rrp 0.8060
+V_lr n_lro 0 DC 3.20
+R_lr n_lro n_lrp 0.8060
+R_ex_rb n_rbp n_rbsw 1m
+S_ex_rr n_rrp n_rrsw c_ex 0 SW_EX_N1
+S_ex_lb n_lbp n_lbsw c_ex 0 SW_EX_N1
+S_ex_lr n_lrp n_lrsw c_ex 0 SW_EX_N1
+V_dl dlsw 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5500 0)
+V_dr drsw 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5500 0)
+V_p3 np3 0 PWL(0 0.050 27.8m 0.057000 0.5500 0.057000)
+V_p1 np1 0 PWL(0 0.015 27.8m 0.020000 0.5500 0.020000)
+B_audr vbus 0 I={0.001000 / max(1.8, V(vbus))}
+B_audl vbus 0 I={0.001000 / max(1.8, V(vbus))}
+B_opt  vbus 0 I={0.001000 / max(1.8, V(vbus))}
+
+* ACTUAL 4 Candidate Ideal-Diode Branches (ZERO legacy surrogates!)
+X_rb n_rbsw vsrc_r n_ref1 0 HALO_BRANCH_N02_C1 PARAMS: RSENSE=0.330
+X_rr n_rrsw vsrc_r n_ref1 0 HALO_BRANCH_N02_C1 PARAMS: RSENSE=0.215
+V_ifgr vsrc_r vsrc_r2 DC 0
+R_fgr vsrc_r2 vbus 0.007
+X_lb n_lbsw vsrc_l n_ref1 0 HALO_BRANCH_N02_C1 PARAMS: RSENSE=0.330
+X_lr n_lrsw vsrc_l n_ref1 0 HALO_BRANCH_N02_C1 PARAMS: RSENSE=0.215
+V_ifgl vsrc_l vsrc_l2 DC 0
+R_fgl vsrc_l2 vbus 0.007
+
+* UNCHANGED 264uF Bus Capacitor Bank (200uF + 64uF)
+R_po vbus ncp 0.050
+C_po ncp 0 200u
+C_ml vbus 0 64u
+R_bl vbus 0 100k
+
+* 3V3 Sync Buck (TPS62A01) + 1V8 Stage (TPS62A01)
+V_ibk3 vbus vbk3in DC 0
+X_bk vbk3in sw dm 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1 sw l1 0.120
+L_1 l1 v3v3 2.2u
+C_3v v3v3 0 22u
+V_i18in vbus v18in DC 0
+X_bk18 v18in sw18 dm18 0 TPS62A01_1V8_R1M PARAMS: R_L_DCR_EST=0.120 P_SW_MW=3.50 IQ_UA=20.0
+R_l18 sw18 l18 0.120
+L_18 l18 v1v8 2.2u
+C_1v v1v8 0 10u
+
+* Effective Loads
+V_il3 v3v3 v3v3_ld DC 0
+B_l3 v3v3_ld 0 I={V(np3) / max(1.8, V(v3v3))}
+V_il1 v1v8 v1v8_ld DC 0
+B_l1 v1v8_ld 0 I={V(np1) / max(1.0, V(v1v8))}
+
+* ACTUAL N03 Supervisor & Fast-Shed (U19 + U39 + U40 + U41 TLV333 + BAT54CW)
+V_ishv vbus vbus_sh DC 0
+V_ish3 v3v3 v3v3_sh DC 0
+X_sh vbus_sh v3v3_sh n_ref2 n_ref1 dlsw drsw hws hwl sdr sdl opt detl detr 0 HALO_HW_FAST_SHED_N03 PARAMS: VOS_CMP=0.0 R1_VAL=11500.0 R2_VAL=49900.0 RHYS_VAL=9830000.0 TPD_U39=50.0 TPD_U40=50.0
+
+.tran 20u 550.0m 29.5m 20u
+.control
+run
+set wr_vecnames
+let i_rb = -i(V_rb)
+let i_rr = -i(V_rr)
+let p_cell = v(n_rbo)*i_rb + v(n_rro)*i_rr
+let p_vbus_net = v(vbus)*(i(V_ifgr) + i(V_ifgl))
+let p_eject_l_draw = -v(vbus)*i(V_ifgl)
+let p_l3 = v(v3v3)*i(V_il3)
+let p_l1 = v(v1v8)*i(V_il1)
+let p_bk3_in = v(vbus)*i(V_ibk3)
+let p_18_in = v(v18in)*i(V_i18in)
+let p_sh_v = v(vbus)*i(V_ishv)
+let p_sh_3 = v(v3v3)*i(V_ish3)
+
+* Early dwell (40..50ms) and Late steady-state (530..545ms) power/energy conservation measurements
+meas tran w50_irb AVG i_rb from=40.0m to=50.0m
+meas tran w50_vbus AVG v(vbus) from=40.0m to=50.0m
+meas tran w50_v3v3 AVG v(v3v3) from=40.0m to=50.0m
+meas tran w50_pcell AVG p_cell from=40.0m to=50.0m
+meas tran w50_pvbus AVG p_vbus_net from=40.0m to=50.0m
+meas tran w50_pej_l AVG p_eject_l_draw from=40.0m to=50.0m
+meas tran w50_pl3 AVG p_l3 from=40.0m to=50.0m
+meas tran w50_pl1 AVG p_l1 from=40.0m to=50.0m
+meas tran w50_pbk3in AVG p_bk3_in from=40.0m to=50.0m
+meas tran w50_p18in AVG p_18_in from=40.0m to=50.0m
+meas tran w50_pshv AVG p_sh_v from=40.0m to=50.0m
+meas tran w50_psh3 AVG p_sh_3 from=40.0m to=50.0m
+meas tran w50_vb0 FIND v(vbus) AT=40.0m
+meas tran w50_vb1 FIND v(vbus) AT=50.0m
+meas tran w50_v30 FIND v(v3v3) AT=40.0m
+meas tran w50_v31 FIND v(v3v3) AT=50.0m
+
+meas tran w540_irb AVG i_rb from=530.0m to=545.0m
+meas tran w540_vbus AVG v(vbus) from=530.0m to=545.0m
+meas tran w540_v3v3 AVG v(v3v3) from=530.0m to=545.0m
+meas tran w540_pcell AVG p_cell from=530.0m to=545.0m
+meas tran w540_pvbus AVG p_vbus_net from=530.0m to=545.0m
+meas tran w540_pej_l AVG p_eject_l_draw from=530.0m to=545.0m
+meas tran w540_pl3 AVG p_l3 from=530.0m to=545.0m
+meas tran w540_pl1 AVG p_l1 from=530.0m to=545.0m
+meas tran w540_pbk3in AVG p_bk3_in from=530.0m to=545.0m
+meas tran w540_p18in AVG p_18_in from=530.0m to=545.0m
+meas tran w540_pshv AVG p_sh_v from=530.0m to=545.0m
+meas tran w540_psh3 AVG p_sh_3 from=530.0m to=545.0m
+meas tran w540_vb0 FIND v(vbus) AT=530.0m
+meas tran w540_vb1 FIND v(vbus) AT=545.0m
+meas tran w540_v30 FIND v(v3v3) AT=530.0m
+meas tran w540_v31 FIND v(v3v3) AT=545.0m
+
+wrdata /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1n_closure/power_validation/waveforms/n01_route_a_80mw_n02c1_20u.dat v(v3v3) v(vbus)
+quit
+.endc
+.end
