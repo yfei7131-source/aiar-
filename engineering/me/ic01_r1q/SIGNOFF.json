@@ -1,0 +1,183 @@
+{
+  "schema_version": "ME_SIGNOFF_v2.0",
+  "task_id": "IC01-R1-Q-04",
+  "window": "ZYD-HALO-04-ME",
+  "branch": "agent/me-02",
+  "parent_commit": "5e464d9bf30d53208c065cbed02e17a57c80ba64",
+  "fixed_r1p_master_commit": "13c8d364d962dbe37cff7a5887899bc1a93ff032",
+  "fixed_task_commit": "9fc56230c88d98f1362ff4b31528d1cef7e6cdcf",
+  "verdict": "REWORK",
+  "verdict_reason": "Native FreeCAD 1.1.3 3D B-Rep verification independently proves MAJOR progress on PCB2 (Option 1 achieves 13/13 = 100% zero-clash placement on PCB2 for the first time!), BUT ALL FOUR fixed R1-P P01 candidates still FAIL spatial integration on PCB1 (existing 42.0x7.8mm outline, no board expansion, no APG cut): Option 1 Route A=19/27 (8 FAIL, 2 impossible w/o 0201: U40_G12 & U41_OPA2333) + U5 swap; Option 1 Route B=18/23 (5 FAIL, 2 impossible w/o 0201: U40_G12 & U41_OPA2333); Option 2 Route A=13/26 (13 FAIL, 4 impossible) + PCB2 11/12 (U_SRV_L FAIL); Option 2 Route B=13/22 (9 FAIL, 3 impossible) + PCB2 11/12 (U_SRV_L FAIL). Even though PCB1 Z2 raw occupancy drops below 100% (86.3-94.3%), fixed-IC fragmentation leaves 0 continuous 2.50x2.50mm slots for 0.80mm WSON U40_G12 & U41_OPA2333. Mass & thermal models pass <=50g gate but do NOT override spatial FAIL.",
+  "governance_boundaries": {
+    "status": "NOT FROZEN / NOT FOR FAB",
+    "formal_routing_authorized": false,
+    "board_expansion_performed": false,
+    "apg_cutout_approved": false,
+    "formal_338fp_pcb_unmodified": true,
+    "model_is_not_physical_test": true,
+    "pr9_status_required": "OPEN (DO NOT MERGE)"
+  },
+  "evidence_provenance_classification": {
+    "native_tool_verified": "FreeCAD 1.1.3 (OCC 7.9.3) 3D B-Rep probes, exact 2D/3D placement solver across complete gross denominators (40/36/38/34 + 4 in-place D_PD), 4x isolated FCStd + STEP exports with 4/4 STEP solid/volume reload verification",
+    "vendor_guaranteed_max": "TI SBOS833 TLV9002SIRUGR (0.40mm MAX), TI TLV9022DSGR (0.80mm MAX), TI SBOS351/908 OPA2333PIDSGR (0.80mm MAX), TI SBVS050 TPS3808G12DRVR (0.80mm MAX), Diodes Inc BAS16LP-7 & MMBT3904LP-7 (true 0.53mm MAX, corrected from 0.50mm typ!), Diodes Inc BAT54CT-7-F (0.85mm MAX, JEDEC upper 0.90mm), Murata DFE201610E (1.00mm MAX)",
+    "model_only_not_physical": "CAD/BOM whole-glasses mass ledger (+8% ONCE) and P02/P04 steady-state power-loss thermal boundary audit",
+    "physical_gates_not_run": [
+      "G13_physical_weighing",
+      "G16_optical_assembly_weighing",
+      "G26_skin_41C_wear_test",
+      "G17_drop_reliability",
+      "G29_hinge_fatigue",
+      "G32_environmental",
+      "G33_physical_EVT_assembly"
+    ]
+  },
+  "four_option_feasibility_verdicts": {
+    "Opt1_RouteA": {
+      "p01_headline_net": "+16 (+13/+3)",
+      "exact_ledger_net": "+20 (+15/+5)",
+      "PCB1": "19/27 placed (8 FAIL; 2 impossible w/o 0201: U40_G12, U41_OPA2333; 14 clashes 10.305mm3) + U5 swap",
+      "PCB2": "13/13 placed (0 FAIL, 0.000mm3) — PASS_ISOLATED_PCB2",
+      "PCB1_Z2_pct": 90.1,
+      "verdict": "FAIL_PCB1_PASS_PCB2 -> REWORK"
+    },
+    "Opt1_RouteB": {
+      "p01_headline_net": "+12 (+9/+3)",
+      "exact_ledger_net": "+16 (+11/+5)",
+      "PCB1": "18/23 placed (5 FAIL; 2 impossible w/o 0201: U40_G12, U41_OPA2333; 7 clashes 7.423mm3)",
+      "PCB2": "13/13 placed (0 FAIL, 0.000mm3) — PASS_ISOLATED_PCB2",
+      "PCB1_Z2_pct": 86.3,
+      "verdict": "FAIL_PCB1_PASS_PCB2 -> REWORK (closest to feasible: only U40_G12 & U41_OPA2333 >0.74mm block PCB1!)"
+    },
+    "Opt2_RouteA": {
+      "p01_headline_net": "+18 (+14/+4)",
+      "exact_ledger_net": "+22 (+16/+6)",
+      "PCB1": "13/26 placed (13 FAIL; 4 impossible w/o 0201: L_1V8, D_VDD_OR, U40_G12, U41_OPA2333; 28 clashes 8.407mm3) + U5 swap",
+      "PCB2": "11/12 placed (1 FAIL: U_SRV_L; 2 clashes 0.934mm3)",
+      "PCB1_Z2_pct": 94.3,
+      "verdict": "FAIL_BOTH_BOARDS -> REWORK"
+    },
+    "Opt2_RouteB": {
+      "p01_headline_net": "+14 (+10/+4)",
+      "exact_ledger_net": "+18 (+12/+6)",
+      "PCB1": "13/22 placed (9 FAIL; 3 impossible w/o 0201: D_VDD_OR, U40_G12, U41_OPA2333; 17 clashes 8.125mm3)",
+      "PCB2": "11/12 placed (1 FAIL: U_SRV_L; 2 clashes 0.934mm3)",
+      "PCB1_Z2_pct": 90.5,
+      "verdict": "FAIL_BOTH_BOARDS -> REWORK"
+    }
+  },
+  "gate_matrix": [
+    {
+      "gate_id": "QM1-BASE-SEP",
+      "category": "NATIVE_AUDIT",
+      "status": "PASS",
+      "evidence": "Formal PCB 1db37ef3 untouched (183/139/16=338 FPs); R1-L=351; complete gross placement denominators (40/36/38/34 + 4 in-place D_PD) strictly separated from headline net deltas (+16/+12/+18/+14)."
+    },
+    {
+      "gate_id": "QM1-MPN-ENV-CNT",
+      "category": "VENDOR_SPEC_AUDIT",
+      "status": "CONDITIONAL_REWORK",
+      "evidence": "All P01 MPNs verified real orderable SKUs (closes R1P-ME-PKG-01 invalid MCP6567T-E/MF & R1O-ME-PKG-01 BAT54CW/Q_U41); logged R1Q-ME-CNT-01 (-4 FP internal P01 summary vs ledger mismatch), R1Q-ME-AREA-01 (4.18 vs 9.5mm2 & 0 vs -16mm2), R1Q-ME-PKG-01 (BAS16LP/MMBT3904LP true 0.53mm MAX), R1Q-ME-DFM-01 (0.35/0.40mm ultra-fine pitch + BTC rework), R1P-ME-PKG-03 (U40 Z3 clash)."
+    },
+    {
+      "gate_id": "QM2-OPT1-ROUTEA",
+      "category": "NATIVE_FREECAD_3D",
+      "status": "FAIL",
+      "evidence": "PCB2 13/13 PASS (0 clashes); PCB1 19/27 FAIL (8 FAIL; 2 impossible w/o 0201: U40_G12, U41_OPA2333; 14 clashes 10.305mm3 + U5 swap; Z2=90.1% proves <100% != feasible)."
+    },
+    {
+      "gate_id": "QM2-OPT1-ROUTEB",
+      "category": "NATIVE_FREECAD_3D",
+      "status": "FAIL",
+      "evidence": "PCB2 13/13 PASS (0 clashes); PCB1 18/23 FAIL (5 FAIL; 2 impossible w/o 0201: U40_G12, U41_OPA2333; 7 clashes 7.423mm3; Z2=86.3% proves <100% != feasible)."
+    },
+    {
+      "gate_id": "QM2-OPT2-ROUTEA",
+      "category": "NATIVE_FREECAD_3D",
+      "status": "FAIL",
+      "evidence": "PCB1 13/26 FAIL (13 FAIL; 4 impossible w/o 0201; 28 clashes 8.407mm3 + U5 swap); PCB2 11/12 FAIL (U_SRV_L; 2 clashes 0.934mm3)."
+    },
+    {
+      "gate_id": "QM2-OPT2-ROUTEB",
+      "category": "NATIVE_FREECAD_3D",
+      "status": "FAIL",
+      "evidence": "PCB1 13/22 FAIL (9 FAIL; 3 impossible w/o 0201; 17 clashes 8.125mm3); PCB2 11/12 FAIL (U_SRV_L; 2 clashes 0.934mm3)."
+    },
+    {
+      "gate_id": "QM2-STEP-RELOAD",
+      "category": "NATIVE_FREECAD_3D",
+      "status": "PASS",
+      "evidence": "4/4 isolated STEP files exported & reloaded cleanly in FreeCAD 1.1.3 (79/74/81/76 solids, 1779.405/1774.081/1793.469/1788.145 mm3)."
+    },
+    {
+      "gate_id": "QM3-MASS-MODEL",
+      "category": "MODEL_ONLY",
+      "status": "PASS_MODEL_DOES_NOT_OVERRIDE_SPATIAL_FAIL",
+      "evidence": "Deltas vs R1-L: Opt1-A +0.0417g (+0.0371g vend), Opt1-B +0.0225g, Opt2-A +0.0497g, Opt2-B +0.0305g. W1-TR90 PACK-142 A0 (+8% ONCE) = 39.1104g (Opt1-A) / 39.0896g (Opt1-B) <40g; all configs <=50g."
+    },
+    {
+      "gate_id": "QM3-THERMAL-MODEL",
+      "category": "MODEL_ONLY",
+      "status": "CONDITIONAL_MODEL_ONLY",
+      "evidence": "P02-C2 4-branch 3.80V quiescent drops sharply to 2.5759mW (Opt1 TLV9022, -64.3% vs R1-O) / 3.8528mW (Opt2 MCP6566, -46.6%). Steady 530-550ms 5us: Route A P_loss=15.498mW (conv 3.754mW), Route B P_loss=26.273mW (conv 14.872mW = 3.96x hotter in 1x1mm LP5907). APG_R intact; G26 NOT_RUN."
+    },
+    {
+      "gate_id": "G13_G16_PHYSICAL_MASS",
+      "category": "PHYSICAL_TEST",
+      "status": "NOT_RUN",
+      "evidence": "Model != physical weighing."
+    },
+    {
+      "gate_id": "G26_SKIN_41C_WEAR",
+      "category": "PHYSICAL_TEST",
+      "status": "NOT_RUN",
+      "evidence": "Model != physical <=41C wear test."
+    }
+  ],
+  "defects_registered_and_inherited": {
+    "new_r1q_defects": [
+      "R1Q-ME-CNT-01",
+      "R1Q-ME-AREA-01",
+      "R1Q-ME-PKG-01",
+      "R1Q-ME-DFM-01"
+    ],
+    "closed_in_p01_with_observation_retained": [
+      "R1P-ME-PKG-01 (invalid MCP6567T-E/MF replaced by real TLV9022DSGR)",
+      "R1O-ME-PKG-01 (BAT54CW->BAT54CT-7-F & Q_U41->MMBT3904LP-7)",
+      "R1O-ME-PIN-01 (single RUG0010A pinout locked)"
+    ],
+    "inherited_open_defects": [
+      "R1P-ME-PKG-03",
+      "R1P-ME-DUAL-01",
+      "R1P-ME-RWK-01",
+      "R1L-ME-SAT-01",
+      "R1L-ME-ROUTE-01",
+      "R1L-ME-PIN-01",
+      "R1L-ME-RWK-01",
+      "R1I-ME-DSBGA-01",
+      "R1I-ME-APG-01",
+      "R1I-ME-APG-02",
+      "R1G-ME-TOL-01A",
+      "ECO-ME-R1D-01",
+      "ECO-ME-R1D-02",
+      "UNAPPROVED_B2"
+    ]
+  },
+  "deliverables": {
+    "verification_json": "engineering/me/ic01_r1q/ME_R1Q_QM1_QM2_QM3_VERIFICATION.json",
+    "machine_constraints_json": "engineering/me/ic01_r1q/ME_R1Q_MACHINE_CONSTRAINTS.json",
+    "collision_rework_csv": "engineering/me/ic01_r1q/R1Q_P01_COMPONENT_COLLISION_AND_REWORK_MATRIX.csv",
+    "mass_thermal_csv": "engineering/me/ic01_r1q/ME_R1Q_MASS_AND_THERMAL_LEDGER.csv",
+    "cad_view_png": "engineering/me/ic01_r1q/CAD_VIEW_R1Q_P01_FOUR_OPTIONS_FEASIBILITY.png",
+    "native_log": "engineering/me/ic01_r1q/FREECAD_NATIVE_R1Q.log",
+    "fcstd_and_step": [
+      "engineering/me/ic01_r1q/HALO_R1Q_Opt1_RouteA_Isolated.FCStd",
+      "engineering/me/ic01_r1q/HALO_R1Q_Opt1_RouteA_Isolated.step",
+      "engineering/me/ic01_r1q/HALO_R1Q_Opt1_RouteB_Isolated.FCStd",
+      "engineering/me/ic01_r1q/HALO_R1Q_Opt1_RouteB_Isolated.step",
+      "engineering/me/ic01_r1q/HALO_R1Q_Opt2_RouteA_Isolated.FCStd",
+      "engineering/me/ic01_r1q/HALO_R1Q_Opt2_RouteA_Isolated.step",
+      "engineering/me/ic01_r1q/HALO_R1Q_Opt2_RouteB_Isolated.FCStd",
+      "engineering/me/ic01_r1q/HALO_R1Q_Opt2_RouteB_Isolated.step"
+    ]
+  }
+}
