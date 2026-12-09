@@ -1,0 +1,95 @@
+{
+  "task_id": "IC01-R1-Q-02",
+  "window": "02_FW",
+  "branch": "agent/fw-02",
+  "parent_head": "be07d18d8ea89ed3f55f90fbb08a9d7c74c0ff42",
+  "authorized_write_dir": "firmware/docs/ic01_r1q/",
+  "read_only_production_fw_verified": true,
+  "governance_status": "NOT_FROZEN_NOT_FOR_FAB / ISOLATED_CANDIDATE_NOT_DEPLOYED",
+  "d08_b_frozen": false,
+  "por_35ms_unmask_frozen": false,
+  "candidate_thresholds_frozen": false,
+  "input_commits": {
+    "central_r1q_management": "9fc56230c88d98f1362ff4b31528d1cef7e6cdcf",
+    "prompt_qa_frozen": "98622a5ba2def0882f2a435cea3d8b994c524ea1",
+    "central_r1p_plan": "94f1c48c79a41dda8efa57392e51a25867458402",
+    "fw_r1p_isolated_parent": "be07d18d8ea89ed3f55f90fbb08a9d7c74c0ff42",
+    "fw_production_fixed": "0ca5e6a92f374685f47fc159b5b1de563b187904",
+    "master_r1p_fixed_power": "13c8d364d962dbe37cff7a5887899bc1a93ff032"
+  },
+  "input_blobs": {
+    "r1q_task_plan_and_prompts_md": "881881a7b13077cf96f0090c945ea43628fe79f3",
+    "r1p_central_review_md": "29871166f47a44c31764b87657426632da362474",
+    "prompt_qa_v1_0_md": "dd034304425696daa5f3883c36d4a04ef03fffae",
+    "r1p_task_plan_and_prompts_md": "567f1ae1fc5953a6a77b16cb8f738002883f964f",
+    "r1p_fw_signoff_json": "3d8d07be66fd4eb743687fabe94dc8f9f1332dc1",
+    "r1p_minimal_patch": "1481744fc926e1a29b0511171505279cd33a1e5a",
+    "r1p_pf3_power_matrix_json": "42da348dbfd9ae423d3560be05fd605592fedd40",
+    "fixed_prod_fw_app_c": "692817ccd7fe08f419eca0bf096740ee151defe9",
+    "master_r1p_integrated_matrix_json": "7a97158e29986d7559222680eefd812fa4370801",
+    "master_r1p_p04_energy_ledger_json": "14d9e993765dd9cadf33357b4b27812624a20972",
+    "fixed_prod_fw02_manifest_json_untouched": "3cc6da44839e2ab8ec55ffbba1818849e0e53856"
+  },
+  "input_sha256": {
+    "r1q_task_plan_and_prompts_md": "41aefea01be6528f1fbffeae9d95b9372fc93571032801f4c7415c57c1cef546",
+    "r1p_central_review_md": "50ec5f99549aa22ca958a2a8ec9931302da7922dd7877bf7d5fa88ec1f69e228",
+    "r1p_minimal_patch": "887fffdac2f109b40d034d01f019f6e31a8b8c35d39e14a72b3f8c06b5699d74",
+    "fixed_prod_fw_app_c": "3347a92a58522cf4d176f8a9ca29134e2aa83cca966815931d38fada28738df6",
+    "master_r1p_integrated_matrix_json": "c6f000bd25a277bc81d0a0c2a80e628496c1f20b9f950f4b6e35c694a44825cc",
+    "master_r1p_p04_energy_ledger_json": "13c637e9c7d6d51b09bc5dc18e897647182db060c5e9326776395111b20e4e83"
+  },
+  "evidence_tiers": {
+    "QF1_COUNTEREXAMPLE_REPRO_ON_R1P": "PASS_SCOPED (6/6 real R1P-GPT-FW-01 counterexamples CE-R1Q-01..06 reproduced on reconstructed unmodified R1-P)",
+    "QF1_ISOLATED_PATCH_AND_PARITY": "PASS_SCOPED (both 0ca5e6a9->R1-Q full patch & R1-P->R1-Q incremental patch pass git apply --check with 100% byte parity)",
+    "QF1_HOST_LOGIC_REGRESSION": "CONDITIONAL (6/6 QF1 PASS + 19/19 core PASS; unmodified R1-P PF2 8/9 PASS with expected 1-line delta at PF2-T04:319 proving CE-R1Q-06 fix; historical R1F-T06:318 & R1H-T04:333 failures preserved honestly; host logic ONLY)",
+    "QF2_OTA_BOUNDARY_STUDY": "PASS_SCOPED (read-only audit of all 4 OTA Flash write paths + 5/5 real GAP-R1P-OTA-01 bypasses reproduced on unmodified 0ca5e6a9)",
+    "QF3_POWER_AND_SLEEP_STUDY": "CONDITIONAL (updated against fixed R1-P 13c8d364 P02/P04 SPICE ledgers; 215 mW dual-cell risk separated; S1/S3 prioritized; D08-B/35ms/thresholds unfrozen)",
+    "TARGET_CORE_ELF_COMPILE": "PASS_SCOPED (xtensa-esp32s3-elf-gcc 16.2.0 ESP32-S3 little-endian LX7 core ELF exit_code=0, fw_app.o .text 3981->5458->6101 B, .data 0 B, .bss 0 B)",
+    "FULL_ESP_IDF_IMAGE": "BLOCKED (idf.py ABSENT locally; real NVS/OTA/FreeRTOS/Deep-Sleep image not built)",
+    "PHYSICAL_FLASH_AND_EVT": "NOT_RUN (no physical EVT board; physical Flash brownout, VDD=0V power-loss, FH4R2 PSRAM wake peak, 1V8 PWDN leakage, t0..t5, USB-C, and cell SOA unverified)"
+  },
+  "item_verdicts": {
+    "QF1_SUPPLY_SWITCH_AND_ISOLATED_FIX": "CONDITIONAL",
+    "QF2_OTA_FLASH_BOUNDARY_STUDY": "PASS_SCOPED",
+    "QF3_SINGLE_CELL_S1_S3_STUDY_AND_TARGET_CORE_BUILD": "CONDITIONAL",
+    "PRODUCTION_FW_AND_R1P_READ_ONLY_INVARIANT": "PASS_SCOPED",
+    "FULL_ESP_IDF_IMAGE_LINKAGE": "BLOCKED",
+    "PHYSICAL_FLASH_AND_EVT_VALIDATION": "NOT_RUN"
+  },
+  "remaining_blockers": [
+    "BLK-R1Q-IDF-01: Local ESP-IDF v5.x SDK (idf.py) is absent; full NVS/OTA/RTC/FreeRTOS/Deep-Sleep flashable image compilation is BLOCKED.",
+    "BLK-R1Q-EVT-01: No physical EVT ESP32-S3FH4R2 PCB1/2/3 board; physical Flash write droop, VDD=0V RTC loss vs NVS recovery, FH4R2 Quad PSRAM wake inrush, nosebridge 1V8 CAM_PWDN leakage, t0..t5, USB-C PD, and cell SOA are NOT_RUN.",
+    "BLK-R1Q-THRESH-01: All candidate NV safety thresholds (3450 mV, 500 mA, 200 ms, 250 ms poll age, >=2 polls, 215 mW Flash surge, base 38 mA I_CL), D08-B (80 mW vs 100 mW), and historical 35 ms POR interface remain UNAPPROVED / UNFROZEN.",
+    "BLK-R1Q-OTA-01: GAP-R1P-OTA-01 (5 reproduced OTA Flash write bypasses in 0ca5e6a9 dfu_mgr.c/battery_mgr.c) remains OPEN in production pending future authorized production FW round.",
+    "BLK-R1Q-HW-215MW: R1P-GPT-HW-01 (215 mW dual-cell DET_L Route B 1.055149 V collapse & Route A 3.01824 V unverified) remains pending 01_QA independent audit."
+  ],
+  "owner_approval_required": [
+    "Central independent review of IC01-R1-Q-02 isolated candidate patch, QF2 OTA boundary proposals, and QF3 S1/S3 power study",
+    "Owner decision on D08-B, formal NV/OTA safety thresholds, Route A vs Route B, and future authorization of production FW merge",
+    "Preservation of all historical open gates: M09 FAIL, T02 OPEN, CMRR/DET/cell/SOA BLOCKED, 38 gates (6 PASS/29 OPEN/1 CONDITIONAL/1 FAIL/1 BLOCKED), SNAP-1 BLOCKED / NOT FROZEN / NOT FOR FAB"
+  ],
+  "evidence_paths": [
+    "firmware/docs/ic01_r1q/FIXED_INPUT_INDEX.json",
+    "firmware/docs/ic01_r1q/QF1_SUPPLY_SWITCH_AND_ISOLATED_FIX.md",
+    "firmware/docs/ic01_r1q/QF2_OTA_FLASH_BOUNDARY_STUDY.md",
+    "firmware/docs/ic01_r1q/QF3_SINGLE_CELL_EMERGENCY_POWER_AND_SLEEP_STUDY.md",
+    "firmware/docs/ic01_r1q/QF3_POWER_AND_STATE_MATRIX.json",
+    "firmware/docs/ic01_r1q/GATE_AND_DEFECT_MATRIX.json",
+    "firmware/docs/ic01_r1q/README.md",
+    "firmware/docs/ic01_r1q/SIGNOFF.json",
+    "firmware/docs/ic01_r1q/isolated_candidate/patches/r1q_fw_nv_safety_minimal.patch",
+    "firmware/docs/ic01_r1q/isolated_candidate/patches/r1p_to_r1q_incremental.patch",
+    "firmware/docs/ic01_r1q/isolated_candidate/include/halo/core/fw_app.h",
+    "firmware/docs/ic01_r1q/isolated_candidate/src/core/fw_app.c",
+    "firmware/docs/ic01_r1q/isolated_candidate/tests/test_qf1_r1p_counterexamples.c",
+    "firmware/docs/ic01_r1q/isolated_candidate/tests/test_qf1_r1q_regression.c",
+    "firmware/docs/ic01_r1q/isolated_candidate/tests/test_qf2_ota_0ca5e6a9_counterexamples.c",
+    "firmware/docs/ic01_r1q/isolated_candidate/build_and_verify_r1q.sh",
+    "firmware/docs/ic01_r1q/logs/qf1_patch_and_parity_check.log",
+    "firmware/docs/ic01_r1q/logs/qf1_r1p_counterexamples.log",
+    "firmware/docs/ic01_r1q/logs/qf1_r1q_host_regression.log",
+    "firmware/docs/ic01_r1q/logs/qf2_ota_0ca5e6a9_counterexamples.log",
+    "firmware/docs/ic01_r1q/logs/qf3_esp32s3_target_compile.log"
+  ],
+  "verdict": "CONDITIONAL"
+}

@@ -1,0 +1,103 @@
+{
+  "schema": "zyd_halo_ic01_r1q_qf3_power_and_state_matrix_v1",
+  "task_id": "IC01-R1-Q-02",
+  "window": "02_FW",
+  "governance_status": "RESEARCH_STUDY_ONLY / NOT_FROZEN / NOT_IMPLEMENTED_IN_PRODUCTION",
+  "d08_b_frozen": false,
+  "por_35ms_unmask_frozen": false,
+  "candidate_thresholds_frozen": false,
+  "fixed_power_source_commit": "13c8d364d962dbe37cff7a5887899bc1a93ff032",
+  "accounting_rule": "Plane A (Effective Load) + Plane B (Complete Power-Tree Static + Conversion Losses) == Plane C (Battery Input). NEVER mix load power with battery input power, NEVER equate 3 mW muted-peripheral idle with full power-tree static loss, and NEVER mask instantaneous peaks with average power.",
+  "single_cell_power_ledger_r1p_vs_r1o_vs_r1n": {
+    "r1p_13c8d364_route_a_100mw_model": {
+      "evidence_tier": "SPICE_MODEL_UNVERIFIED_BY_01QA_EVT_NOT_RUN",
+      "options_4branch_iq_3v8_mW": { "Option_1_TLV9022": 2.5759, "Option_2_MCP6566": 3.8528 },
+      "plane_a_load_mW": { "rail_3v3": 77.0, "rail_1v8": 20.0, "vsys_muted_idle": 3.0, "total": 100.001 },
+      "plane_b_complete_power_tree_loss_mW": 15.462,
+      "plane_c_battery_input": { "avg_P_in_mW": 115.463, "avg_I_rb_mA": 36.024, "i_cl_hard_limit_mA": 38.1, "remaining_i_headroom_mA": 2.076, "remaining_p_headroom_mW": 6.643, "v3v3_min_5us_2us_V": 3.107607 }
+    },
+    "r1p_13c8d364_route_b_80mw_model": {
+      "evidence_tier": "SPICE_MODEL_UNVERIFIED_BY_01QA_EVT_NOT_RUN",
+      "options_4branch_iq_3v8_mW": { "Option_1_TLV9022": 2.5759, "Option_2_MCP6566": 3.8528 },
+      "plane_a_load_mW": { "rail_3v3": 57.0, "rail_1v8": 20.0, "vsys_muted_idle": 3.0, "total": 80.001 },
+      "plane_b_complete_power_tree_loss_mW": 26.247,
+      "plane_c_battery_input": { "avg_P_in_mW": 106.248, "avg_I_rb_mA": 33.144, "i_cl_hard_limit_mA": 38.1, "remaining_i_headroom_mA": 4.956, "remaining_p_headroom_mW": 15.859, "v3v3_min_5us_2us_V": 3.110132 }
+    },
+    "historical_r1o_de4ac840_reference": {
+      "route_a_avg_P_in_mW": 115.721, "route_a_I_rb_mA": 36.105, "route_a_headroom_mA": 1.995,
+      "route_b_avg_P_in_mW": 106.497, "route_b_I_rb_mA": 33.222, "route_b_headroom_mA": 4.878,
+      "r1o_4branch_iq_3v8_mW": 7.2136
+    },
+    "historical_r1n_4fae4ff9_reference": {
+      "route_b_avg_P_in_mW": 104.751, "route_b_I_rb_mA": 32.734, "route_b_headroom_mA": 5.366,
+      "r1n_4branch_iq_3v8_mW": 3.169
+    }
+  },
+  "dual_cell_215mw_risk_r1p_gpt_hw_01": {
+    "defect_ref": "R1P-GPT-HW-01 (P1 observation under independent 01_QA verification in R1-Q)",
+    "source_case_route_a": "13c8d364 P04 reg_detl_10us_route_a: v3v3_min=3.01824 V, avg_P_load=215.352 mW, avg_P_in=235.468 mW, avg_I_rb=36.766 mA (ONLY 1.334 mA below 38.1 mA I_CL; NOT formally passed!)",
+    "source_case_route_b": "13c8d364 P04 reg_detl_10us_route_b: v3v3_min=1.055149 V COLLAPSE, vbus_end=2.004444 V, avg_P_in=244.192 mW, avg_I_rb=38.129 mA (I_CL saturated!)",
+    "fw_safety_implication": "On Route B (LP5907 1.8V LDO), 215 mW on 2 current-limited base branches collapses 3V3 to 1.055 V! Therefore: (1) 2 base-only cells (RB+LB = 76 mA) MUST NEVER execute a 215 mW Flash write surge (blocked by QF1 actual-branch-capacity gate); (2) even on Route A, 215 mW dual-cell has only 1.33 mA model margin and is NOT EVT-verified; (3) OTA or high-load Flash writes should require >=3 healthy cells or verified multi-branch margin."
+  },
+  "priority_candidates_s1_s3_vs_historical_s2": [
+    {
+      "candidate_id": "S1_PRIORITY_1",
+      "name": "Controlled Emergency Deep-Sleep Hold (Event Wake + RTC_NOINIT + RTC WDT)",
+      "priority_rank": "PRIMARY_RECOMMENDED_CANDIDATE",
+      "rail_breakdown_model_only": {
+        "3v3_mcu_sleep_mW": "0.025..0.066 (ESP32-S3 Deep-sleep 8..20 uA typ)",
+        "1v8_nosebridge_pwdn_mW": "UNKNOWN_EVT_BLOCKED (0..20 mW budget; LP5907 adds 1.728x heat on Route B)",
+        "vsys_muted_peripherals_mW": "<= 3.0 (MAX98357A <1 uA SD, mics 5 uA sleep, BMI270 3.5..5 uA Suspend, opt OFF)",
+        "complete_power_tree_static_mW": "R1-P Opt1 2.576 / Opt2 3.853 (4-br) + ~5.1 (sup/bleed) + LDO/buck loss = ~8..26 mW"
+      },
+      "peak_burst_duty_cycle": {
+        "periodic_wake_duty_cycle": "0% (event-driven wake ONLY: VBUS/U2_INT_N, DET_L/R, BTN_MAIN)",
+        "wake_inrush_peak_mA": "UNKNOWN_EVT_BLOCKED (ESP32-S3FH4R2 internal Quad PSRAM + RF/crystal boot peak unmeasured on 264 uF bus)",
+        "flash_nv_calls": "0 (strictly forbidden; <1 us RTC_NOINIT latch only; honestly lost on VDD=0V)"
+      },
+      "watchdog_and_safety_inspection": "Hardware fast-shed + ideal diodes + wet/BQ2970x autonomous 100% ON; RTC WDT guards hang; pre-Wi-Fi cold-boot ADC1 probe + CE-FW-06 RECOVERY_HOLD runs on every wake/boot.",
+      "evt_blockers": ["FH4R2 Quad PSRAM wake inrush on 264 uF bus", "J_FPC_R1.10 1V8 CAM_PWDN leakage", "Real power-tree static draw"]
+    },
+    {
+      "candidate_id": "S3_PRIORITY_2",
+      "name": "Controlled Safe Shutdown (RTC Latch -> Immediate Halt, Zero Timer Wake)",
+      "priority_rank": "SAFEST_FALLBACK_CANDIDATE",
+      "rail_breakdown_model_only": {
+        "3v3_mcu_off_mW": "< 0.05 (7..15 uA deep off; zero periodic wake)",
+        "1v8_nosebridge_pwdn_mW": "UNKNOWN_EVT_BLOCKED",
+        "vsys_muted_peripherals_mW": "<= 3.0",
+        "complete_power_tree_static_mW": "Still ~8..26 mW while RB cell connected until BQ2970x UV cutoff or recovery"
+      },
+      "peak_burst_duty_cycle": {
+        "periodic_wake_duty_cycle": "0%",
+        "wake_inrush_peak_mA": "0 mA during shutdown; single cold-boot wake ONLY after VBUS/DET/BTN recovery",
+        "flash_nv_calls": "0"
+      },
+      "watchdog_and_safety_inspection": "Zero active MCU polling; relies on autonomous HW protection + mandatory pre-Wi-Fi cold-boot safety probe upon next power-up.",
+      "evt_blockers": ["Verify clean cold-boot probe current under 1-cell vs multi-cell recovery"]
+    },
+    {
+      "candidate_id": "S2_HISTORICAL_COMPARISON_ONLY",
+      "name": "Duty-Cycled Light-Sleep + 40 MHz XTAL Safety Poll (Historical R1-O/R1-P Comparison)",
+      "priority_rank": "DEPRIORITIZED_HIGH_RISK_COMPARISON_ONLY",
+      "rail_breakdown_model_only": {
+        "3v3_sleep_and_burst": "0.24..0.50 mA sleep; 18..25 mA typ burst @ 40 MHz XTAL (EXCEEDS Route B 18.3 mA 3V3 cap if 1V8=20 mW!)",
+        "1v8_nosebridge_pwdn_mW": "UNKNOWN_EVT_BLOCKED",
+        "complete_power_tree_static_mW": "~15.5 mW (Route A) / ~26.2 mW (Route B)"
+      },
+      "peak_burst_duty_cycle": {
+        "periodic_wake_duty_cycle": "0.2% (<=2 ms per 1000 ms) — WARNING: low average power (~1..2 mW) MUST NOT mask 18..25+ mA instantaneous burst!",
+        "wake_inrush_peak_mA": "UNKNOWN_EVT_BLOCKED (high collapse risk under R1-P 2.08 mA / 4.96 mA RB headroom!)",
+        "flash_nv_calls": "0"
+      },
+      "reason_deprioritized": "R1-P single-cell RB headroom is only 2.076 mA (Route A) / 4.956 mA (Route B); periodic 1 s wake bursts risk repeated 264 uF droop if 1V8 leakage > 1 mW or FH4R2 PSRAM adds wake inrush."
+    }
+  ],
+  "forbidden_single_cell_workloads": [
+    "Wi-Fi TX/RX (280..350 mA -> >2400 mV droop)",
+    "BLE TX/RX (93..202 mA -> 394..928 mV droop)",
+    "Flash / NVS / OTA erase-write (45..65 mA for 5..50 ms -> >800 mV droop)",
+    "Continuous 80/160/240 MHz CPU (30..97 mA)",
+    "Class-D speakers, I2S mics, camera capture, optical display"
+  ]
+}

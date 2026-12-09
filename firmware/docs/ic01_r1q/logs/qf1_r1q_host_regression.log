@@ -1,0 +1,68 @@
+=== QF1 HOST LOGIC REGRESSION ON R1-Q ISOLATED CANDIDATE (HOST MOCK ONLY; EVT NOT_RUN) ===
+Compiler: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+--- [3.1] QF1 Hardened R1-Q Suite (6/6 groups) ---
+=== IC01-R1-Q QF1 Hardened Source-Bound NV Safety Regression Suite ===
+[PASS] test_qf1_t01_source_switch_resets_stability_timer
+[PASS] test_qf1_t02_usb_renegotiation_and_cell_drop_reset_timer
+[PASS] test_qf1_t03_clock_regression_and_stale_poll_fail_closed
+[PASS] test_qf1_t04_usb_effective_power_path_and_positive_control
+[PASS] test_qf1_t05_full_safety_matrix_jitter_and_isrs
+[PASS] test_qf1_t06_clear_retry_dual_slot_crc_and_rtc_power_loss
+=== SUMMARY: 6/6 PASS, 0 FAIL (Host logic only; physical Flash/EVT NOT_RUN) ===
+QF1_REGRESSION_EXIT_CODE=0
+
+--- [3.2] Unmodified R1-P PF2 Suite (9 groups) — Expected Delta Check on PF2-T04:319 ---
+  [FAIL] test_pf2_t04_usb_none_unsafe_and_qualified_matrix:319: halo_fw_app_eval_nv_write_safety(&app, &deny) == true && deny == HALO_NV_DENY_NONE
+=== IC01-R1-P PF2 Unified NV Safety Admission Regression Suite ===
+[PASS] test_pf2_t01_zero_and_one_cell_never_write_nv
+[PASS] test_pf2_t02_two_cell_not_sufficient_and_positive_control
+[PASS] test_pf2_t03_three_and_four_cell_margin_and_positive_controls
+[FAIL] test_pf2_t04_usb_none_unsafe_and_qualified_matrix
+[PASS] test_pf2_t05_boundary_and_jitter_rejection
+[PASS] test_pf2_t06_unknown_telemetry_fail_closed
+[PASS] test_pf2_t07_all_isr_paths_zero_nv_rtc_latch_and_task_flush
+[PASS] test_pf2_t08_clear_path_and_anti_false_release
+[PASS] test_pf2_t09_retry_dual_slot_crc_power_loss_and_honesty
+=== SUMMARY: 8/9 PASS, 1 FAIL (Host logic only; EVT/physical Flash NOT_RUN) ===
+UNMODIFIED_R1P_PF2_EXIT_CODE=1 (Expected 1-line delta at PF2-T04:319: R1-P test assumed 1 base cell + 500 mA USB gave 1500 mW direct VSYS path, now closed by CE-R1Q-06 fix; 8/9 other PF2 groups PASS!)
+
+--- [3.3] Inherited Core Host Suite (test_fw_core.c, 19/19) ---
+[PASS] test_sha256_and_hmac_kat
+[PASS] test_bsp_unfrozen_profiles_and_esp32_guard
+[PASS] test_i2c_router_dual_bus_mux_and_0x55_conflict_guard
+[PASS] test_r6r3_eco_candidate_bsp_and_router_alignment
+[PASS] test_ic01_r1_eco_adc_ntc_and_d09_power_adaptation
+[PASS] test_ic01_r1c_real_pinout_bsp_and_pack142_400mw_conservative_cap
+[PASS] test_ic01_r1c_four_battery_tiered_rt_shedding_and_wet_irq
+[PASS] test_ic01_r1c_comm_sensor_and_watchdog_fault_failsafe
+[PASS] test_ic01_r1d_bsp_sku_lock_u2_int_hw_shed_and_100mw_unification
+[PASS] test_ic01_r1d_hw_shed_n_priority_safe_recovery_and_no_bypass
+[PASS] test_ic01_r1d_real_drivers_dual_bq27427_series_and_tca6408a_lockout
+[PASS] test_event_queue_priority_and_bounds
+[PASS] test_scheduler_and_watchdog
+[PASS] test_fsm_lifecycle_and_fault_latch
+[PASS] test_4battery_hotswap_and_3p20v_hysteresis
+[PASS] test_4battery_observability_honesty_and_fault_codes
+[PASS] test_thermal_governor_and_a1_power_gating
+[PASS] test_dfu_state_machine_sha256_and_rollback_recovery
+[PASS] test_fault_injection_hw_prot_wet_i2c_and_ble_drop
+ALL C11 FIRMWARE CORE & FAULT INJECTION TESTS PASSED (19/19)
+FW_CORE_EXIT_CODE=0
+
+--- [3.4] Unmodified Historical R1-E/R1-F Suite (test_ic01_r1e_regression.c) — Preserved Failure Check ---
+FAIL tests/test_ic01_r1e_regression.c:318: app.pwr.emergency_shutdown_initiated && hw.mock_rtc_present && (hw.mock_nv_present[0] || hw.mock_nv_present[1])
+[PASS] test_r1f_t01_symmetric_detach_simultaneous_and_fpc_faults
+[PASS] test_r1f_t02_four_to_one_cell_transitions_and_100mw_ceiling
+[PASS] test_r1f_t03_hw_irq_wifi_abort_and_safe_recovery
+[PASS] test_r1f_t04_m01_charge_blind_provenance_and_ti_ocv_resync
+[PASS] test_r1f_t05_m01_i2c_fail_abnormal_volt_dual_desync_and_recovery
+[FAIL] test_r1f_t06_m02_cross_reset_power_loss_corruption_and_recovery
+LEGACY_R1E_EXIT_CODE=1 (Preserved failure at R1F-T06:318: pre-GAP-R1O-02 assertion expected 1-cell 3150 mV NV write; NOT deleted or smoothed!)
+
+--- [3.5] Unmodified Historical R1-H Suite (test_ic01_r1h_remediation.c) — Preserved Failure Check ---
+FAIL tests/test_ic01_r1h_remediation.c:333: hw.mock_nv_write_count >= 1u && app.persist_nv_flush_pending == false
+[PASS] test_r1h_t01_ce01_ce02_freshness_sessions_and_natural_relearn
+[PASS] test_r1h_t02_ce03_async_dual_delay_and_load_cancel
+[PASS] test_r1h_t03_ce04_sealed_and_bounded_retry_backoff
+[FAIL] test_r1h_t04_ce05_irq_rtc_latch_zero_flash_in_isr_and_task_nv
+LEGACY_R1H_EXIT_CODE=1 (Preserved failure at R1H-T04:333: pre-GAP-R1O-02 assertion expected 1-cell 3150 mV NV flush; NOT deleted or smoothed!)
