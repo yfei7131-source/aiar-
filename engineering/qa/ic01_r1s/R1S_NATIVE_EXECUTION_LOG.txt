@@ -1,0 +1,31 @@
+ZYD HALO | IC01-R1-S-01 | 01 QA NATIVE EXECUTION LOG
+Generated UTC: 2026-12-09T15:36:33Z
+Worktree: D:\AI-AR眼镜\产品设计\AI眼镜\_qa02_worktree
+Branch: agent/qa-02 | Parent HEAD: 7115e0c3645c9db8655212e9e5c0e250a6530baa
+Pinned Inputs Verified: True (14/14 exact matches)
+
+[1] Live Reproduction & Before-vs-After Verification of CE-01..CE-04 (Pinned R1-R v4.1 160c1fdd vs R1-S Contract v4.2)
+  Command: python engineering/qa/ic01_r1s/qa_r1s_ce01_ce04_before_after.py
+  Exit Code: 0
+  Results:
+    - NORMAL_CONTROL: R1-R v4.1 PASS -> R1-S v4.2 PASS
+    - CE-01 (R1R-GPT-QA-01 duplicated legal frame):  R1-R v4.1 PASS (repro=True) -> R1-S v4.2 FAIL (TRACE_DUPLICATE_CALL_FRAME + EXACT_CALL_CHAIN_MISMATCH)
+    - CE-02 (R1R-GPT-QA-01 inserted unrelated frame): R1-R v4.1 PASS (repro=True) -> R1-S v4.2 FAIL (TRACE_UNRELATED_OR_UNEXPECTED_FRAME + EXACT_CALL_CHAIN_MISMATCH)
+    - CE-03 (R1R-GPT-QA-02 missing independent ctx):  R1-R v4.1 PASS (repro=True) -> R1-S v4.2 FAIL (MISSING_INDEPENDENT_FAULT_INJECTION_CONTEXT)
+    - CE-04 (R1R-GPT-QA-02 missing ctx + /tmp/forged): R1-R v4.1 PASS (repro=True) -> R1-S v4.2 FAIL (MISSING_INDEPENDENT_FAULT_INJECTION_CONTEXT)
+
+[2] Native Windows 11 NTFS Contract v4.2 Verification, 36 Unit Tests & EDGE-01/02 Audit
+  Command: python engineering\qa\ic01_r1s\offline_v327_verify_kit\verify_v327_offline.py --profile windows_ntfs
+  Exit Code: 0 | overall_status=PASS | elapsed=0.67s
+  Command: python -m unittest discover -s engineering\qa\ic01_r1s\offline_v327_verify_kit -p test_offline_kit_contract.py -v
+  Exit Code: 0 | Ran 36 tests -> OK
+  Command: python engineering\qa\ic01_r1s\qa_r1s_edge01_edge02_audit.py
+  Exit Code: 0
+
+[3] Native WSL2 POSIX + KiCad 9.0.9 Contract v4.2 Verification, 35 Unit Tests & EDGE-01/02 Audit
+  Command: PYTHONDONTWRITEBYTECODE=1 python3 engineering/qa/ic01_r1s/offline_v327_verify_kit/verify_v327_offline.py --profile posix_kicad9
+  Exit Code: 0 | overall_status=PASS | elapsed=164.76s | verify_on_disk=True
+  Command: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest test_offline_kit_contract.TestOfflineKitContractV42 (test_01..test_35) -v
+  Exit Code: 0 | Ran 35 tests -> OK (+ live posix_kicad9 full run = 36/36)
+  Command: PYTHONDONTWRITEBYTECODE=1 python3 engineering/qa/ic01_r1s/qa_r1s_edge01_edge02_audit.py
+  Exit Code: 0 | EDGE-01 all_invariants_true=True | EDGE-02 runtime callers=0

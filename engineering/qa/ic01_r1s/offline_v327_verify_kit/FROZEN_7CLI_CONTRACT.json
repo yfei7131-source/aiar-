@@ -1,0 +1,97 @@
+{
+  "schema": "zyd_halo_7cli_frozen_contract_v1",
+  "fixes_defect": "R1O-GPT-QA-01",
+  "pinned_eda_v327_commit": "374018b7bfbea621a95bfebc5d33f70ca6fcb2b9",
+  "pinned_eda_v327_signoff_blob": "1a3aed3c74c74a0af0d2c6c454a4946035298ca1",
+  "injected_fault_specification": {
+    "fault_id": "PROOF_01_CHECKPOINT_COMMIT_BARRIER",
+    "fault_location": "checkpoint durability barrier file (<checkpoint>.durability.committing) with phase=PROOF_COMMIT_DIR_FSYNC_PENDING",
+    "source_enforcement_site": "halo_trust_core.py:load_and_verify_external_checkpoint() / ReplayLedger._verify_against_checkpoint()",
+    "required_exit_code": 3,
+    "required_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+    "forbidden_shortcuts": [
+      "Passing solely on returncode == 3 without verifying structured JSON failure_code",
+      "Accepting JSON parse failure or empty stdout",
+      "Accepting auth/permission/manifest/CLI-arg errors as durability barrier rejection"
+    ]
+  },
+  "clis": [
+    {
+      "cli_id": "1_v3_apply",
+      "script": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py",
+      "subcommand": "apply",
+      "authorized_operation": "apply_patch",
+      "expected_negative_exit_code": 3,
+      "expected_negative_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+      "expected_fault_path": "halo_patch_engine_v3.apply -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+      "expected_positive_exit_code": 0,
+      "expected_positive_artifact": "output PCB created (non-empty), zones increased 0->1, ledger mutated, source PCB unchanged"
+    },
+    {
+      "cli_id": "2_v2_apply",
+      "script": "engineering/eda/EDA-02/scripts/apply_halo_v2_patch.py",
+      "subcommand": "apply",
+      "authorized_operation": "apply_patch",
+      "expected_negative_exit_code": 3,
+      "expected_negative_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+      "expected_fault_path": "apply_halo_v2_patch.apply -> halo_patch_engine_v3 -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+      "expected_positive_exit_code": 0,
+      "expected_positive_artifact": "output PCB created (non-empty), zones increased 0->1, ledger mutated, source PCB unchanged"
+    },
+    {
+      "cli_id": "3_pe_apply",
+      "script": "engineering/eda/tools/patch_engine.py",
+      "subcommand": "apply",
+      "authorized_operation": "apply_patch",
+      "expected_negative_exit_code": 3,
+      "expected_negative_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+      "expected_fault_path": "patch_engine.apply -> halo_patch_engine_v3 -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+      "expected_positive_exit_code": 0,
+      "expected_positive_artifact": "output PCB created (non-empty), zones increased 0->1, ledger mutated, source PCB unchanged"
+    },
+    {
+      "cli_id": "4_exec_place",
+      "script": "engineering/eda/tools/halo_eda_exec.py",
+      "subcommand": "place",
+      "authorized_operation": "place_footprint",
+      "expected_negative_exit_code": 3,
+      "expected_negative_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+      "expected_fault_path": "halo_eda_exec.place -> halo_unified_mutations -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+      "expected_positive_exit_code": 0,
+      "expected_positive_artifact": "output PCB created (non-empty), MK2 shifted within <=0.1mm scope, ledger mutated, source PCB unchanged"
+    },
+    {
+      "cli_id": "5_exec_editsch",
+      "script": "engineering/eda/tools/halo_eda_exec.py",
+      "subcommand": "edit-sch",
+      "authorized_operation": "edit_schematic",
+      "expected_negative_exit_code": 3,
+      "expected_negative_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+      "expected_fault_path": "halo_eda_exec.edit-sch -> halo_unified_mutations -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+      "expected_positive_exit_code": 0,
+      "expected_positive_artifact": "output SCH created (non-empty), authorized label scope applied, ledger mutated, source SCH unchanged"
+    },
+    {
+      "cli_id": "6_exec_routereg",
+      "script": "engineering/eda/tools/halo_eda_exec.py",
+      "subcommand": "route-region",
+      "authorized_operation": "route_region",
+      "expected_negative_exit_code": 3,
+      "expected_negative_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+      "expected_fault_path": "halo_eda_exec.route-region -> halo_unified_mutations -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+      "expected_positive_exit_code": 0,
+      "expected_positive_artifact": "output PCB created (non-empty), SI/PI audit clean, ledger mutated, source PCB unchanged"
+    },
+    {
+      "cli_id": "7_sipi_router",
+      "script": "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py",
+      "subcommand": "main",
+      "authorized_operation": "route_region",
+      "expected_negative_exit_code": 3,
+      "expected_negative_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+      "expected_fault_path": "halo_v3_sipi_router.run_halo_v3_sipi -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+      "expected_positive_exit_code": 0,
+      "expected_positive_artifact": "output PCB created (non-empty) OR honest gate verdict reported with zero silent bypass, ledger mutated on PASS, source PCB unchanged"
+    }
+  ]
+}

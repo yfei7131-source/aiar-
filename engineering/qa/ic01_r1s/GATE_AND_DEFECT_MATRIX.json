@@ -1,0 +1,61 @@
+{
+  "task_id": "IC01-R1-S-01",
+  "window": "ZYD-HALO-01-QA",
+  "generated_utc": "2026-12-09T15:36:33Z",
+  "central_qa_defects_addressed": [
+    {
+      "defect_id": "R1R-GPT-QA-01",
+      "counterexamples": [
+        "CE-01 (duplicated legal call frames)",
+        "CE-02 (inserted unrelated call frames)"
+      ],
+      "severity": "P1",
+      "before_status": "OPEN (R1-R v4.1 subsequence check allowed duplicated legal frames & inserted unrelated frames -> false PASS)",
+      "after_status": "CLOSED_VERIFIED_PASS (Contract v4.2 enforces exact complete legal call-chain equality empirically verified on native WSL2 KiCad 9.0.9, allowing at most one exact 4-frame runpy bootstrap prefix at index 0; zero duplicates, zero unrelated frames)",
+      "evidence_path": "engineering/qa/ic01_r1s/R1S_CE01_CE04_BEFORE_AFTER_MATRIX.json"
+    },
+    {
+      "defect_id": "R1R-GPT-QA-02",
+      "counterexamples": [
+        "CE-03 (missing independent expected_fault_injection)",
+        "CE-04 (missing context + all-7 /tmp/forged replacement)"
+      ],
+      "severity": "P1",
+      "before_status": "OPEN (R1-R v4.1 treated expected_fault_injection as optional -> None & all-7 /tmp/forged falsely passed)",
+      "after_status": "CLOSED_VERIFIED_PASS (Contract v4.2 mandates complete independent expected_fault_injection with injection_source, run_tx_id anti-replay, ledger/checkpoint/barrier/target SHA-256 bindings, plus verify_on_disk=True in live runs)",
+      "evidence_path": "engineering/qa/ic01_r1s/R1S_CE01_CE04_BEFORE_AFTER_MATRIX.json"
+    }
+  ],
+  "historical_qa_defects_retained_verified": [
+    "R1Q-GPT-QA-01 (old CE-01 missing subcommand -> FAIL, zero auto-fill)",
+    "R1Q-GPT-QA-02 (old CE-02/03 unrelated/missing checkpoint path -> FAIL)",
+    "R1Q-GPT-QA-03 (old CE-04/05 reversed call stack & unhashable dict/list -> structured FAIL, zero TypeError)",
+    "R1P-GPT-QA-01 (7-CLI uniqueness + external authoritative FROZEN_7CLI_CONTRACT.json SHA-256 & Git blob)",
+    "R1P-GPT-QA-02 (independent traceable actual fault-path binding, zero contract echo)",
+    "R1O-GPT-QA-01 (7-CLI failure_code binding, wrong-permission distinct error, 7/7 legitimate positive controls)",
+    "R1N-GPT-QA-01 (PASS=0/FAIL=1/PARTIAL=2/BLOCKED=3, zero default-True)",
+    "R1N-GPT-QA-02 (EDGE-01 5-timepoint strict hash separation & EDGE-02 AST 0 runtime callers)"
+  ],
+  "inherited_historical_records_preserved_unmodified": {
+    "original_06_raw_regression": "36/38 (2 historical hardcoded v3.2.4/v3.2.5 engine_version assertions retained)",
+    "qa_isolated_semantic_regression": "38/38",
+    "central_r1r_partial_replay_record": "28/30 PARTIAL rc=2 (retained unmodified)",
+    "central_r1q_partial_replay_record": "18/20 PARTIAL rc=2 (retained unmodified)",
+    "r1q_power_suite_not_rerun": "Per IC01-R1-S-01 boundary, full power simulation is NOT repeated"
+  },
+  "remaining_gates_and_blockers": {
+    "formal_38_gates": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED",
+    "cost_gate_dec77": "Single-set cash <= 2000 CNY, optimization target 1500 CNY (old 3000/2000 historical only)",
+    "stage_1_eda_v327": "QA_RECOMMENDED_SCOPED_POSIX_WSL2_KICAD909_NOT_SELF_ACTIVATED",
+    "stages_2_to_7": "BLOCKED",
+    "infra_production_deployment": "BLOCKED",
+    "windows_production": "BLOCKED",
+    "real_physical_power_loss": "NOT_RUN",
+    "formal_routing_authorized": false,
+    "snap_1": "BLOCKED",
+    "m09_historical_failure": "FAIL_RETAINED",
+    "t02_four_cell_safety": "OPEN_RETAINED",
+    "d08_b_and_35ms": "UNAPPROVED_UNFROZEN",
+    "cmrr_physical_det_low_od_cell_soa": "BLOCKED"
+  }
+}
