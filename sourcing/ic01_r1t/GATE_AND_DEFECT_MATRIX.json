@@ -1,0 +1,79 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1T_GATE_AND_DEFECT_MATRIX_v1.0",
+  "task_id": "IC01-R1-T-05",
+  "audit_date": "2026-12-10",
+  "central_review_defects_addressed": [
+    {
+      "defect_id": "R1S-GPT-SCM-01",
+      "severity": "P2",
+      "title": "Category (¥81: SIGNOFF ¥304 vs Report ¥385) and Tier 1 Optimistic (¥10: ¥2,053.52 vs ¥2,043.52) inconsistencies",
+      "status": "CLOSED_FIXED_IN_R1T",
+      "evidence": "sourcing/ic01_r1t/T0_COST_RECONCILIATION.json; sourcing/ic01_r1t/SIGNOFF.json; sourcing/ic01_r1t/SCM_R1T_EXECUTIVE_REPORT.md; sourcing/ic01_r1t/test_scm02_r1t_verify.py",
+      "resolution": "Recomputed all 95 raw lines (¥3,105.42 + ¥180.00 = ¥3,285.42), traced ¥81.00 exactly to U5-33 (¥45) + U5-34 (¥14) + U5-13 (¥22) inside DOMESTIC_SZ_1688, fixed Tier 1 Optimistic to ¥2,043.52, and enforced cross-file prose-vs-JSON assertions in unit tests."
+    },
+    {
+      "defect_id": "R1S-GPT-SCM-02",
+      "severity": "P1",
+      "title": "Overbroad global impossibility claim for <=¥1,500 target (and incremental route <=¥2,000) based on finite candidate set",
+      "status": "CLOSED_RETRACTED_IN_R1T",
+      "evidence": "sourcing/ic01_r1t/T0_COST_RECONCILIATION.json; sourcing/ic01_r1t/T1_CANDIDATE_COST_COMPATIBILITY.json; sourcing/ic01_r1t/SIGNOFF.json",
+      "resolution": "Formally retracted both global impossibility assertions; scoped strictly to 'unreached within the currently modeled finite candidate scenarios under frozen constraints'."
+    }
+  ],
+  "inherited_and_active_open_defects": [
+    {
+      "defect_id": "R1S-SCM-COSTV2-2000-01",
+      "severity": "P0",
+      "status": "FAIL",
+      "summary": "Executable A0 single-set cash ¥3,285.42 Lab (¥3,363.12 AXI) FAILS COST_GATE_V2.0 <=¥2,000 hard gate (+¥1,285.42)."
+    },
+    {
+      "defect_id": "R1S-SCM-COSTV2-1500-01",
+      "severity": "P1",
+      "status": "FAIL",
+      "summary": "COST_GATE_V2.0 <=¥1,500 optimization target UNREACHED in all currently modeled QTY=1 scenarios (lowest modeled Tier 2b optimistic = ¥1,561.42 Lab, +¥61.42 gap; global impossibility NOT claimed)."
+    },
+    {
+      "defect_id": "R1T-SCM-IDEAL-DIODE-TB6-01",
+      "severity": "P0",
+      "status": "BLOCKED",
+      "summary": "All 5 primary-PDF audited integrated ideal diodes (LM66200DRLR SLVSG04, TPS2116DRLR SLVSFG1A, LM66100DCKR SLVSEZ8A, TPS2121RUXR SLVSEA3F, MAX40200 Rev 4) lack a manufacturer guarantee meeting TB6 < 10 mA (LM66200/TPS2116 I_RCB=1.4 A typ / 4 A MAX, t_RCB=2 us typ with NO MAX!)."
+    },
+    {
+      "defect_id": "R1T-SCM-SGM40561-OOS-01",
+      "severity": "P1",
+      "status": "BLOCKED",
+      "summary": "SGMICRO SGM40561-4.3YTDE8G/TR is OUT_OF_STOCK on LCSC (2026-12-10); fallback to IN_STOCK TI BQ25170DSGR adds +¥43.78 (Tier 2a Base Lab ¥1,823.64)."
+    },
+    {
+      "defect_id": "R1T-SCM-TPS3808-WSON-STOCK-01",
+      "severity": "P1",
+      "status": "CONDITIONAL",
+      "summary": "LCSC primary stock for TPS3808G12 is DBVR (SOT-23-6 1.45mm, TOO TALL); 6-WSON DRVR/DRVT (0.80mm) domestic stock must be locked to truly achieve ¥0 DigiKey freight."
+    },
+    {
+      "defect_id": "R1S-SCM-4L-ROUTING-01",
+      "severity": "P1",
+      "status": "BLOCKED",
+      "summary": "4L 0.8mm 3-in-1 panel coupled to integrated ideal-diode FP reduction; DEC-93 holds 4L/PDM approval pending 00_MASTER closure."
+    },
+    {
+      "defect_id": "R1O-SCM-RFQ-01",
+      "severity": "P0",
+      "status": "BLOCKED",
+      "summary": "RFQ-01..05 remain 0/5 sent, 0/5 replied, 0/5 valid formal quotes (0 connected outbound channels -> WAIT_SEND)."
+    },
+    {
+      "defect_id": "R1Q-SCM-RES-0201-01",
+      "severity": "P1",
+      "status": "BLOCKED",
+      "summary": "Inherited discrete-topology 0201 0.1% thin-film 178k/200k (0/6 audited catalogs stocked) & low-OD 10/20mV t_PD comparator blockers (R1O-SCM-OS2-TPD-01)."
+    },
+    {
+      "defect_id": "INHERITED-PROJECT-GATES",
+      "severity": "P0",
+      "status": "BLOCKED",
+      "summary": "Inherited M09 FAIL, T02 OPEN, Battery DCIR/SOA BLOCKED, DET/CMRR BLOCKED, SNAP-1 BLOCKED, 48/95 UNDER_REWORK BOM lines hard-locked."
+    }
+  ]
+}
