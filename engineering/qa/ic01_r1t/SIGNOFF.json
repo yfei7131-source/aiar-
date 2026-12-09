@@ -1,0 +1,111 @@
+{
+  "task_id": "IC01-R1-T-01",
+  "window": "ZYD-HALO-01-QA",
+  "generated_utc": "2026-12-09T22:18:47Z",
+  "branch": "agent/qa-02",
+  "parent_head": "436d6822a3a571aeaa5f99ed91bae4cd85f9601b",
+  "writable_directory": "engineering/qa/ic01_r1t/",
+  "contract_version": "5.0",
+  "exit_code_contract": {
+    "PASS": 0,
+    "FAIL": 1,
+    "PARTIAL": 2,
+    "BLOCKED": 3
+  },
+  "input_commits": {
+    "central_r1t_commit": "9e4df9cac8dbc7ca5c6e6c6641818dcfdbd963a4",
+    "central_r1s_task_commit": "b519e93d2c0675047263241965c16aa751276254",
+    "qa_parent_head": "436d6822a3a571aeaa5f99ed91bae4cd85f9601b",
+    "eda_v327_commit": "374018b7bfbea621a95bfebc5d33f70ca6fcb2b9",
+    "prompt_qa_v10_commit": "98622a5ba2def0882f2a435cea3d8b994c524ea1",
+    "perf_contract_v10_commit": "c0c1923bcfc02fe28463305780243b0fe7e6810a"
+  },
+  "input_sha256": {
+    "frozen_7cli_contract_sha256": "aa8eb9698366eb622805000fa7cc54caf047ea7531fa4a6ad7231f5fd355782c",
+    "eda_v327_10_module_bundle_sha256_actual": "6cedf862be5d0080077dcbe9c93b5243acf61c0770fbbae302324672bcb4ab2c",
+    "r1t_verify_v327_offline_py_sha256": "224084168952662b310163f0d6690237d567481a934c8f133237ba7e60398b45",
+    "r1t_test_offline_kit_contract_py_sha256": "16c04956af2d6769ae1ccb4becfa6414059396873686f05d8ab049496362efa0"
+  },
+  "verified_items": [
+    {
+      "item_id": "T0_REPRO_CE_T1_TO_T3",
+      "expected": "Reproduce all 3 Central CEs on pinned R1-S v4.2 (blob 723aad63) and confirm all 3 rejected + normal control PASS on v5.0",
+      "actual": "all_3_before_reproduced=True, all_4_after_verified=True (CE-T1 PASS->FAIL, CE-T2 PASS/PASS->PASS/FAIL, CE-T3 PASS->FAIL, NORMAL_CONTROL PASS)",
+      "status": "PASS",
+      "evidence": "engineering/qa/ic01_r1t/T0_BEFORE_AFTER_COUNTEREXAMPLES.json"
+    },
+    {
+      "item_id": "T1_TRUSTED_ORIGIN_AND_REPLAY_GUARD",
+      "expected": "Ephemeral Ed25519 TrustedHarnessAuthority + allowlisted injection_source + 128-bit run_nonce + atomic OS-locked hash-chained IsolatedRunReplayStore + strict FRESH_RUN_ATTESTATION vs HISTORICAL_ARCHIVE_READONLY separation + BLOCKED on missing trusted root",
+      "actual": "Implemented in Contract v5.0; verified across 45/45 tests on WSL2 and Windows NTFS including 8-thread concurrency race, corrupted/tampered/missing store fail-closed, rogue key rejection, and archive read-only separation",
+      "status": "PASS",
+      "evidence": "engineering/qa/ic01_r1t/T1_TRUST_AND_REPLAY_CONTRACT.json"
+    },
+    {
+      "item_id": "T1_SEMANTIC_ON_DISK_VERIFICATION",
+      "expected": "Reuse untouched halo_trust_core v3.2.7 to validate halo_replay_ledger_v4, halo_replay_checkpoint_v1 hash chain + ledger cross-binding, halo_durability_proof_v1 barrier, and live fail-closed rc=3",
+      "actual": "Implemented and verified live on WSL2 KiCad 9.0.9 (semantic_verified=True) and Windows NTFS; rejects garbage files (CE-T3) and cross-mismatched valid ledger/checkpoint pairs (test_40)",
+      "status": "PASS",
+      "evidence": "engineering/qa/ic01_r1t/T1_TRUST_AND_REPLAY_CONTRACT.json"
+    },
+    {
+      "item_id": "T2_WSL2_KICAD909_NATIVE_REGRESSION",
+      "expected": "Native WSL2 POSIX + KiCad 9.0.9 full verification (7 unique CLIs negative + positive + wrong-permission, PROOF-01..03, EDGE-01 5-timepoint, EDGE-02 AST, 45/45 tests)",
+      "actual": "PASS rc=0 on verify_v327_offline.py --profile posix_kicad9 (KiCad 9.0.9), 44/44 unit tests + live run = 45/45 PASS, EDGE-01 5/5 invariants True, EDGE-02 0 runtime callers",
+      "status": "PASS",
+      "evidence": "engineering/qa/ic01_r1t/T2_NATIVE_REGRESSION_EVIDENCE.json"
+    },
+    {
+      "item_id": "T2_WINDOWS_NTFS_NATIVE_REGRESSION",
+      "expected": "Native Windows 11 NTFS isolated PROOF-04 + prod block + EDGE-01 + 45/45 Contract v5.0 tests (strictly separated from POSIX)",
+      "actual": "PASS rc=0 on verify_v327_offline.py --profile windows_ntfs, 45/45 unit tests PASS rc=0, Windows production remains BLOCKED",
+      "status": "PASS",
+      "evidence": "engineering/qa/ic01_r1t/T2_NATIVE_REGRESSION_EVIDENCE.json"
+    },
+    {
+      "item_id": "T2_STAGE2_TO_7_AND_PHYSICAL_POWER_LOSS",
+      "expected": "Preserve Stages 2-7, INFRA, Windows production as BLOCKED and real physical power-loss as NOT_RUN",
+      "actual": "All preserved verbatim; Stage 1 NOT self-activated",
+      "status": "BLOCKED",
+      "evidence": "engineering/qa/ic01_r1t/GATE_AND_DEFECT_MATRIX.json"
+    }
+  ],
+  "closed_defects": [
+    "R1S-GPT-QA-01 (scoped to isolated QA Contract v5.0 verifier: trusted Ed25519 injection origin + atomic anti-replay + mode separation)",
+    "R1S-GPT-QA-02 (scoped to isolated QA Contract v5.0 verifier: real halo_trust_core v3.2.7 semantic on-disk ledger/checkpoint/barrier verification)"
+  ],
+  "remaining_defects": [
+    "R1M-QA-EDGE-01 (06 v3.2.7 runtime untouched; 5-timepoint evidence retained)",
+    "R1M-QA-EDGE-02 (06 v3.2.7 runtime untouched; 0 runtime CLI callers retained)",
+    "2 historical hardcoded v3.2.4/v3.2.5 engine_version assertions in original 06 raw 36/38 suite (preserved unmodified; QA isolated semantic 38/38 separated)"
+  ],
+  "owner_approval_required": [
+    "Central independent replay of Contract v5.0 offline kit and owner approval before any Stage 1 activation",
+    "INFRA independent deployment and Stage 2-7 admission remain BLOCKED pending future decisions"
+  ],
+  "physical_blockers": [
+    "Real physical power-loss verification: NOT_RUN",
+    "Windows production deployment: BLOCKED",
+    "INFRA production root-of-trust deployment: BLOCKED",
+    "Hardware physical SOA / DET / CMRR / M09 / T02 / SNAP-1: BLOCKED/OPEN/FAIL retained"
+  ],
+  "evidence_paths": [
+    "engineering/qa/ic01_r1t/FIXED_INPUT_INDEX.json",
+    "engineering/qa/ic01_r1t/T0_BEFORE_AFTER_COUNTEREXAMPLES.json",
+    "engineering/qa/ic01_r1t/T1_TRUST_AND_REPLAY_CONTRACT.json",
+    "engineering/qa/ic01_r1t/T2_NATIVE_REGRESSION_EVIDENCE.json",
+    "engineering/qa/ic01_r1t/GATE_AND_DEFECT_MATRIX.json",
+    "engineering/qa/ic01_r1t/R1T_NATIVE_EXECUTION_LOG.txt",
+    "engineering/qa/ic01_r1t/qa_r1t_t0_before_after.py",
+    "engineering/qa/ic01_r1t/qa_r1t_edge01_edge02_audit.py",
+    "engineering/qa/ic01_r1t/test_ic01_r1t_deliverables.py",
+    "engineering/qa/ic01_r1t/offline_v327_verify_kit/verify_v327_offline.py",
+    "engineering/qa/ic01_r1t/offline_v327_verify_kit/test_offline_kit_contract.py"
+  ],
+  "stage1_recommendation": {
+    "recommendation": "RECOMMEND_STAGE1_ADMISSION_SCOPED_POSIX_WSL2_KICAD909",
+    "self_activated": false,
+    "formal_routing_authorized": false
+  },
+  "verdict": "PASS_SCOPED_PENDING_CENTRAL_REPLAY_AND_OWNER_APPROVAL"
+}

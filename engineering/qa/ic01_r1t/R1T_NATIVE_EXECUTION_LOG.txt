@@ -1,0 +1,245 @@
+=== IC01-R1-T-01 NATIVE EXECUTION LOG ===
+Generated UTC: 2026-12-09T22:18:47Z
+Parent HEAD Verified: 436d6822a3a571aeaa5f99ed91bae4cd85f9601b
+Pinned 06 EDA v3.2.7: 374018b7bfbea621a95bfebc5d33f70ca6fcb2b9 (SIGNOFF blob 1a3aed3c74c74a0af0d2c6c454a4946035298ca1)
+
+--- [1] T0 Before-vs-After Live Reproduction (Windows Python 3.14.6) ---
+CMD: python engineering\qa\ic01_r1t\qa_r1t_t0_before_after.py
+RC: 0
+RESULT: all_3_before_reproduced=True (CE-T1 PASS->FAIL, CE-T2 PASS/PASS->PASS/FAIL, CE-T3 PASS->FAIL), all_4_after_verified=True (NORMAL_CONTROL PASS)
+
+--- [2] Native WSL2 POSIX + KiCad 9.0.9 Full Contract v5.0 Verifier ---
+CMD: PYTHONDONTWRITEBYTECODE=1 python3 engineering/qa/ic01_r1t/offline_v327_verify_kit/verify_v327_offline.py --profile posix_kicad9
+RC: 0 | STATUS: PASS | KICAD: 9.0.9
+7-CLI NEGATIVE BINDING: PASS | fresh_execution_attested=True | semantic_verified=True
+7-CLI POSITIVE CONTROL: PASS
+WRONG PERMISSION CE: PASS
+PROOF-01/02/03: PASS / PASS / PASS
+
+--- [3] Native WSL2 POSIX + KiCad 9.0.9 Contract v5.0 Unit Tests (test_01..test_44) ---
+CMD: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest <test_01..test_44> -v
+RC: 0 (Ran 44 tests -> OK; combined with live posix_kicad9 run = 45/45 PASS)
+test_01_missing_pass_field_fails_rc1 (test_offline_kit_contract.TestOfflineKitContractV50.test_01_missing_pass_field_fails_rc1) ... ok
+test_02_missing_required_check_fails_rc1 (test_offline_kit_contract.TestOfflineKitContractV50.test_02_missing_required_check_fails_rc1) ... ok
+test_03_not_run_returns_partial_rc2 (test_offline_kit_contract.TestOfflineKitContractV50.test_03_not_run_returns_partial_rc2) ... ok
+test_04_blocked_returns_blocked_rc3 (test_offline_kit_contract.TestOfflineKitContractV50.test_04_blocked_returns_blocked_rc3) ... ok
+test_05_rc3_with_wrong_failure_code_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_05_rc3_with_wrong_failure_code_rejected) ... ok
+test_06_rc3_with_unparsed_json_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_06_rc3_with_unparsed_json_rejected) ... ok
+test_07_wrong_auth_or_permission_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_07_wrong_auth_or_permission_rejected) ... ok
+test_08_no_fault_injected_rc0_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_08_no_fault_injected_rc0_rejected) ... ok
+test_09_clean_signed_fresh_bundle_passes (test_offline_kit_contract.TestOfflineKitContractV50.test_09_clean_signed_fresh_bundle_passes) ... ok
+test_10_r1p_duplicate_clis_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_10_r1p_duplicate_clis_rejected) ... ok
+test_11_r1p_unknown_extra_cli_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_11_r1p_unknown_extra_cli_rejected) ... ok
+test_12_r1p_tampered_contract_digest_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_12_r1p_tampered_contract_digest_rejected) ... ok
+test_13_r1p_live_tampered_contract_file_fails_rc1 (test_offline_kit_contract.TestOfflineKitContractV50.test_13_r1p_live_tampered_contract_file_fails_rc1) ... 06:16:17: Debug: Adding duplicate image handler for 'PNG file'
+06:16:17: Debug: Adding duplicate image handler for 'JPEG file'
+06:16:17: Debug: Adding duplicate image handler for 'TIFF file'
+06:16:17: Debug: Adding duplicate image handler for 'GIF file'
+06:16:17: Debug: Adding duplicate image handler for 'PNM file'
+06:16:17: Debug: Adding duplicate image handler for 'PCX file'
+06:16:17: Debug: Adding duplicate image handler for 'IFF file'
+06:16:17: Debug: Adding duplicate image handler for 'Windows icon file'
+06:16:17: Debug: Adding duplicate image handler for 'Windows cursor file'
+06:16:17: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+06:16:17: Debug: Adding duplicate image handler for 'TGA file'
+06:16:17: Debug: Adding duplicate image handler for 'XPM file'
+06:16:17: Debug: Adding duplicate image handler for 'PNG file'
+06:16:17: Debug: Adding duplicate image handler for 'JPEG file'
+06:16:17: Debug: Adding duplicate image handler for 'TIFF file'
+06:16:17: Debug: Adding duplicate image handler for 'GIF file'
+06:16:17: Debug: Adding duplicate image handler for 'PNM file'
+06:16:17: Debug: Adding duplicate image handler for 'PCX file'
+06:16:17: Debug: Adding duplicate image handler for 'IFF file'
+06:16:17: Debug: Adding duplicate image handler for 'Windows icon file'
+06:16:17: Debug: Adding duplicate image handler for 'Windows cursor file'
+06:16:17: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+06:16:17: Debug: Adding duplicate image handler for 'TGA file'
+06:16:17: Debug: Adding duplicate image handler for 'XPM file'
+ok
+test_14_r1p_wrong_observed_fault_path_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_14_r1p_wrong_observed_fault_path_rejected) ... ok
+test_15_r1p_missing_observed_fault_path_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_15_r1p_missing_observed_fault_path_rejected) ... ok
+test_16_r1p_mismatched_commit_id_or_missing_trace_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_16_r1p_mismatched_commit_id_or_missing_trace_rejected) ... ok
+test_17_r1p_forged_path_contradicting_frames_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_17_r1p_forged_path_contradicting_frames_rejected) ... ok
+test_18_old_r1r_ce01_missing_subcommand_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_18_old_r1r_ce01_missing_subcommand_rejected) ... ok
+test_19_old_r1r_ce02_unrelated_checkpoint_path_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_19_old_r1r_ce02_unrelated_checkpoint_path_rejected) ... ok
+test_20_old_r1r_ce03_missing_checkpoint_path_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_20_old_r1r_ce03_missing_checkpoint_path_rejected) ... ok
+test_21_old_r1r_ce04_reversed_call_stack_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_21_old_r1r_ce04_reversed_call_stack_rejected) ... ok
+test_22_old_r1r_ce05_unhashable_call_stack_structured_fail (test_offline_kit_contract.TestOfflineKitContractV50.test_22_old_r1r_ce05_unhashable_call_stack_structured_fail) ... ok
+test_23_old_r1s_ce01_duplicated_legal_frame_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_23_old_r1s_ce01_duplicated_legal_frame_rejected) ... ok
+test_24_old_r1s_ce02_inserted_unrelated_frame_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_24_old_r1s_ce02_inserted_unrelated_frame_rejected) ... ok
+test_25_old_r1s_ce03_missing_injection_context_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_25_old_r1s_ce03_missing_injection_context_rejected) ... ok
+test_26_old_r1s_ce04_missing_context_plus_tmp_forged_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_26_old_r1s_ce04_missing_context_plus_tmp_forged_rejected) ... ok
+test_27_new_ce_t1_arbitrary_injection_source_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_27_new_ce_t1_arbitrary_injection_source_rejected) ... ok
+test_28_new_ce_t2_full_transaction_and_7cli_replay_rejected_on_second_submit (test_offline_kit_contract.TestOfflineKitContractV50.test_28_new_ce_t2_full_transaction_and_7cli_replay_rejected_on_second_submit) ... ok
+test_29_new_ce_t3_garbage_ledger_and_checkpoint_with_real_sha_and_verify_on_disk_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_29_new_ce_t3_garbage_ledger_and_checkpoint_with_real_sha_and_verify_on_disk_rejected) ... ok
+test_30_missing_trusted_verifier_returns_blocked_no_self_attestation (test_offline_kit_contract.TestOfflineKitContractV50.test_30_missing_trusted_verifier_returns_blocked_no_self_attestation) ... ok
+test_31_missing_replay_guard_store_in_fresh_mode_returns_blocked (test_offline_kit_contract.TestOfflineKitContractV50.test_31_missing_replay_guard_store_in_fresh_mode_returns_blocked) ... ok
+test_32_signed_by_rogue_untrusted_ed25519_key_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_32_signed_by_rogue_untrusted_ed25519_key_rejected) ... ok
+test_33_missing_or_mismatched_run_nonce_in_trace_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_33_missing_or_mismatched_run_nonce_in_trace_rejected) ... ok
+test_34_concurrent_8_threads_same_fresh_bundle_exactly_one_passes (test_offline_kit_contract.TestOfflineKitContractV50.test_34_concurrent_8_threads_same_fresh_bundle_exactly_one_passes) ... ok
+test_35_corrupted_replay_guard_store_fails_closed (test_offline_kit_contract.TestOfflineKitContractV50.test_35_corrupted_replay_guard_store_fails_closed) ... ok
+test_36_broken_replay_store_hash_chain_fails_closed (test_offline_kit_contract.TestOfflineKitContractV50.test_36_broken_replay_store_hash_chain_fails_closed) ... ok
+test_37_missing_replay_store_when_require_existing_fails_closed (test_offline_kit_contract.TestOfflineKitContractV50.test_37_missing_replay_store_when_require_existing_fails_closed) ... ok
+test_38_historical_archive_readonly_allows_repeat_reads_but_never_attests_fresh_pass (test_offline_kit_contract.TestOfflineKitContractV50.test_38_historical_archive_readonly_allows_repeat_reads_but_never_attests_fresh_pass) ... ok
+test_39_real_semantic_halo_ledger_checkpoint_barrier_on_disk_passes (test_offline_kit_contract.TestOfflineKitContractV50.test_39_real_semantic_halo_ledger_checkpoint_barrier_on_disk_passes) ... ok
+test_40_valid_ledger_paired_with_mismatched_other_checkpoint_rejected_semantically (test_offline_kit_contract.TestOfflineKitContractV50.test_40_valid_ledger_paired_with_mismatched_other_checkpoint_rejected_semantically) ... ok
+test_41_invalid_evaluation_mode_and_wrong_types_structured_fail (test_offline_kit_contract.TestOfflineKitContractV50.test_41_invalid_evaluation_mode_and_wrong_types_structured_fail) ... ok
+test_42_bool_as_int_exit_code_and_mutated_target_hash_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_42_bool_as_int_exit_code_and_mutated_target_hash_rejected) ... ok
+test_43_wrong_dependency_fingerprint_or_wrong_os (test_offline_kit_contract.TestOfflineKitContractV50.test_43_wrong_dependency_fingerprint_or_wrong_os) ... 06:16:36: Debug: Adding duplicate image handler for 'PNG file'
+06:16:36: Debug: Adding duplicate image handler for 'JPEG file'
+06:16:36: Debug: Adding duplicate image handler for 'TIFF file'
+06:16:36: Debug: Adding duplicate image handler for 'GIF file'
+06:16:36: Debug: Adding duplicate image handler for 'PNM file'
+06:16:36: Debug: Adding duplicate image handler for 'PCX file'
+06:16:36: Debug: Adding duplicate image handler for 'IFF file'
+06:16:36: Debug: Adding duplicate image handler for 'Windows icon file'
+06:16:36: Debug: Adding duplicate image handler for 'Windows cursor file'
+06:16:36: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+06:16:36: Debug: Adding duplicate image handler for 'TGA file'
+06:16:36: Debug: Adding duplicate image handler for 'XPM file'
+06:16:36: Debug: Adding duplicate image handler for 'PNG file'
+06:16:36: Debug: Adding duplicate image handler for 'JPEG file'
+06:16:36: Debug: Adding duplicate image handler for 'TIFF file'
+06:16:36: Debug: Adding duplicate image handler for 'GIF file'
+06:16:36: Debug: Adding duplicate image handler for 'PNM file'
+06:16:36: Debug: Adding duplicate image handler for 'PCX file'
+06:16:36: Debug: Adding duplicate image handler for 'IFF file'
+06:16:36: Debug: Adding duplicate image handler for 'Windows icon file'
+06:16:36: Debug: Adding duplicate image handler for 'Windows cursor file'
+06:16:36: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+06:16:36: Debug: Adding duplicate image handler for 'TGA file'
+06:16:36: Debug: Adding duplicate image handler for 'XPM file'
+06:16:36: Debug: Adding duplicate image handler for 'PNG file'
+06:16:36: Debug: Adding duplicate image handler for 'JPEG file'
+06:16:36: Debug: Adding duplicate image handler for 'TIFF file'
+06:16:36: Debug: Adding duplicate image handler for 'GIF file'
+06:16:36: Debug: Adding duplicate image handler for 'PNM file'
+06:16:36: Debug: Adding duplicate image handler for 'PCX file'
+06:16:36: Debug: Adding duplicate image handler for 'IFF file'
+06:16:36: Debug: Adding duplicate image handler for 'Windows icon file'
+06:16:36: Debug: Adding duplicate image handler for 'Windows cursor file'
+06:16:36: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+06:16:36: Debug: Adding duplicate image handler for 'TGA file'
+06:16:36: Debug: Adding duplicate image handler for 'XPM file'
+ok
+test_44_simulated_missing_pcbnew_on_posix_returns_partial_rc2 (test_offline_kit_contract.TestOfflineKitContractV50.test_44_simulated_missing_pcbnew_on_posix_returns_partial_rc2) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 40.405s
+
+OK
+
+--- [4] Native Windows 11 NTFS Full Contract v5.0 Verifier ---
+CMD: python engineering\qa\ic01_r1t\offline_v327_verify_kit\verify_v327_offline.py --profile windows_ntfs
+RC: 0 | STATUS: PASS | PROOF-04: PASS
+
+--- [5] Native Windows 11 NTFS Full 45-Test Contract v5.0 Suite ---
+CMD: python -m unittest discover -s engineering\qa\ic01_r1t\offline_v327_verify_kit -p test_offline_kit_contract.py -v
+RC: 0 (Ran 45 tests -> OK)
+python : test_01_missing_pass_field_fails_rc1 (test_offline_kit_contract.TestOfflineKitContractV50.test_01_missing_pass
+_field_fails_rc1) ... ok
+At line:1 char:517
++ ... Suite ==="; python -m unittest discover -s engineering\qa\ic01_r1t\of ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_01_missing...ils_rc1) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_02_missing_required_check_fails_rc1 (test_offline_kit_contract.TestOfflineKitContractV50.test_02_missing_required_
+check_fails_rc1) ... ok
+test_03_not_run_returns_partial_rc2 (test_offline_kit_contract.TestOfflineKitContractV50.test_03_not_run_returns_partia
+l_rc2) ... ok
+test_04_blocked_returns_blocked_rc3 (test_offline_kit_contract.TestOfflineKitContractV50.test_04_blocked_returns_blocke
+d_rc3) ... ok
+test_05_rc3_with_wrong_failure_code_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_05_rc3_with_wron
+g_failure_code_rejected) ... ok
+test_06_rc3_with_unparsed_json_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_06_rc3_with_unparsed_
+json_rejected) ... ok
+test_07_wrong_auth_or_permission_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_07_wrong_auth_or_pe
+rmission_rejected) ... ok
+test_08_no_fault_injected_rc0_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_08_no_fault_injected_r
+c0_rejected) ... ok
+test_09_clean_signed_fresh_bundle_passes (test_offline_kit_contract.TestOfflineKitContractV50.test_09_clean_signed_fres
+h_bundle_passes) ... ok
+test_10_r1p_duplicate_clis_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_10_r1p_duplicate_clis_rej
+ected) ... ok
+test_11_r1p_unknown_extra_cli_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_11_r1p_unknown_extra_c
+li_rejected) ... ok
+test_12_r1p_tampered_contract_digest_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_12_r1p_tampered
+_contract_digest_rejected) ... ok
+test_13_r1p_live_tampered_contract_file_fails_rc1 (test_offline_kit_contract.TestOfflineKitContractV50.test_13_r1p_live
+_tampered_contract_file_fails_rc1) ... ok
+test_14_r1p_wrong_observed_fault_path_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_14_r1p_wrong_o
+bserved_fault_path_rejected) ... ok
+test_15_r1p_missing_observed_fault_path_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_15_r1p_missi
+ng_observed_fault_path_rejected) ... ok
+test_16_r1p_mismatched_commit_id_or_missing_trace_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_16
+_r1p_mismatched_commit_id_or_missing_trace_rejected) ... ok
+test_17_r1p_forged_path_contradicting_frames_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_17_r1p_
+forged_path_contradicting_frames_rejected) ... ok
+test_18_old_r1r_ce01_missing_subcommand_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_18_old_r1r_c
+e01_missing_subcommand_rejected) ... ok
+test_19_old_r1r_ce02_unrelated_checkpoint_path_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_19_ol
+d_r1r_ce02_unrelated_checkpoint_path_rejected) ... ok
+test_20_old_r1r_ce03_missing_checkpoint_path_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_20_old_
+r1r_ce03_missing_checkpoint_path_rejected) ... ok
+test_21_old_r1r_ce04_reversed_call_stack_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_21_old_r1r_
+ce04_reversed_call_stack_rejected) ... ok
+test_22_old_r1r_ce05_unhashable_call_stack_structured_fail (test_offline_kit_contract.TestOfflineKitContractV50.test_22
+_old_r1r_ce05_unhashable_call_stack_structured_fail) ... ok
+test_23_old_r1s_ce01_duplicated_legal_frame_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_23_old_r
+1s_ce01_duplicated_legal_frame_rejected) ... ok
+test_24_old_r1s_ce02_inserted_unrelated_frame_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_24_old
+_r1s_ce02_inserted_unrelated_frame_rejected) ... ok
+test_25_old_r1s_ce03_missing_injection_context_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_25_ol
+d_r1s_ce03_missing_injection_context_rejected) ... ok
+test_26_old_r1s_ce04_missing_context_plus_tmp_forged_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test
+_26_old_r1s_ce04_missing_context_plus_tmp_forged_rejected) ... ok
+test_27_new_ce_t1_arbitrary_injection_source_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_27_new_
+ce_t1_arbitrary_injection_source_rejected) ... ok
+test_28_new_ce_t2_full_transaction_and_7cli_replay_rejected_on_second_submit (test_offline_kit_contract.TestOfflineKitC
+ontractV50.test_28_new_ce_t2_full_transaction_and_7cli_replay_rejected_on_second_submit) ... ok
+test_29_new_ce_t3_garbage_ledger_and_checkpoint_with_real_sha_and_verify_on_disk_rejected (test_offline_kit_contract.Te
+stOfflineKitContractV50.test_29_new_ce_t3_garbage_ledger_and_checkpoint_with_real_sha_and_verify_on_disk_rejected) ... 
+ok
+test_30_missing_trusted_verifier_returns_blocked_no_self_attestation (test_offline_kit_contract.TestOfflineKitContractV
+50.test_30_missing_trusted_verifier_returns_blocked_no_self_attestation) ... ok
+test_31_missing_replay_guard_store_in_fresh_mode_returns_blocked (test_offline_kit_contract.TestOfflineKitContractV50.t
+est_31_missing_replay_guard_store_in_fresh_mode_returns_blocked) ... ok
+test_32_signed_by_rogue_untrusted_ed25519_key_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_32_sig
+ned_by_rogue_untrusted_ed25519_key_rejected) ... ok
+test_33_missing_or_mismatched_run_nonce_in_trace_rejected (test_offline_kit_contract.TestOfflineKitContractV50.test_33_
+missing_or_mismatched_run_nonce_in_trace_rejected) ... ok
+test_34_concurrent_8_threads_same_fresh_bundle_exactly_one_passes (test_offline_kit_contract.TestOfflineKitContractV50.
+test_34_concurrent_8_threads_same_fresh_bundle_exactly_one_passes) ... ok
+test_35_corrupted_replay_guard_store_fails_closed (test_offline_kit_contract.TestOfflineKitContractV50.test_35_corrupte
+d_replay_guard_store_fails_closed) ... ok
+test_36_broken_replay_store_hash_chain_fails_closed (test_offline_kit_contract.TestOfflineKitContractV50.test_36_broken
+_replay_store_hash_chain_fails_closed) ... ok
+test_37_missing_replay_store_when_require_existing_fails_closed (test_offline_kit_contract.TestOfflineKitContractV50.te
+st_37_missing_replay_store_when_require_existing_fails_closed) ... ok
+test_38_historical_archive_readonly_allows_repeat_reads_but_never_attests_fresh_pass (test_offline_kit_contract.TestOff
+lineKitContractV50.test_38_historical_archive_readonly_allows_repeat_reads_but_never_attests_fresh_pass) ... ok
+test_39_real_semantic_halo_ledger_checkpoint_barrier_on_disk_passes (test_offline_kit_contract.TestOfflineKitContractV5
+0.test_39_real_semantic_halo_ledger_checkpoint_barrier_on_disk_passes) ... ok
+test_40_valid_ledger_paired_with_mismatched_other_checkpoint_rejected_semantically (test_offline_kit_contract.TestOffli
+neKitContractV50.test_40_valid_ledger_paired_with_mismatched_other_checkpoint_rejected_semantically) ... ok
+test_41_invalid_evaluation_mode_and_wrong_types_structured_fail (test_offline_kit_contract.TestOfflineKitContractV50.te
+st_41_invalid_evaluation_mode_and_wrong_types_structured_fail) ... ok
+test_42_bool_as_int_exit_code_and_mutated_target_hash_rejected (test_offline_kit_contract.TestOfflineKitContractV50.tes
+t_42_bool_as_int_exit_code_and_mutated_target_hash_rejected) ... ok
+test_43_wrong_dependency_fingerprint_or_wrong_os (test_offline_kit_contract.TestOfflineKitContractV50.test_43_wrong_dep
+endency_fingerprint_or_wrong_os) ... ok
+test_44_simulated_missing_pcbnew_on_posix_returns_partial_rc2 (test_offline_kit_contract.TestOfflineKitContractV50.test
+_44_simulated_missing_pcbnew_on_posix_returns_partial_rc2) ... ok
+test_45_real_native_platform_genuine_pass_rc0 (test_offline_kit_contract.TestOfflineKitContractV50.test_45_real_native_
+platform_genuine_pass_rc0) ... ok
+
+----------------------------------------------------------------------
+Ran 45 tests in 1.070s
+
+OK
+
+--- [6] Native EDGE-01 (5-Timepoint) & EDGE-02 Audit ---
+WSL2 CMD: PYTHONDONTWRITEBYTECODE=1 python3 engineering/qa/ic01_r1t/qa_r1t_edge01_edge02_audit.py -> RC: 0 | all_5_invariants=True | edge02_callers=0
+WIN  CMD: python engineering\qa\ic01_r1t\qa_r1t_edge01_edge02_audit.py -> RC: 0 | all_5_invariants=True
+

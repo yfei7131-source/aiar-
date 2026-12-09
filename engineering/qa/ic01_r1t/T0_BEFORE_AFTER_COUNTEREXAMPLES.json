@@ -1,0 +1,157 @@
+{
+  "task_id": "IC01-R1-T-01",
+  "phase": "T0",
+  "window": "ZYD-HALO-01-QA",
+  "generated_utc": "2026-12-09T22:18:47Z",
+  "contract_version_before": "4.2 (436d6822, blob 723aad63)",
+  "contract_version_after": "5.0 (engineering/qa/ic01_r1t/offline_v327_verify_kit/verify_v327_offline.py)",
+  "verdict": "CLOSED_VERIFIED_PASS",
+  "all_3_new_central_counterexamples_reproduced_on_v42": true,
+  "all_4_after_cases_verified_on_v50": true,
+  "before_vs_after_live_execution": {
+    "comparison": "IC01_R1_T_01_T0_BEFORE_VS_AFTER_CE_T1_T3",
+    "before_r1s_v42_evaluator": {
+      "path": "engineering/qa/ic01_r1s/offline_v327_verify_kit/verify_v327_offline.py",
+      "git_blob_sha1": "723aad6331a718010e3a3efbda4d7aea403cbba4",
+      "sha256": "571256c9a43dc3e32a388e5ef3601dd4a26a8c1ba729695d6f4b46b63de97c40"
+    },
+    "after_r1t_v50_evaluator": {
+      "path": "engineering/qa/ic01_r1t/offline_v327_verify_kit/verify_v327_offline.py",
+      "contract_version": "5.0",
+      "git_blob_sha1": "d65ae30ef85b1dbffefa375fdeba5010ca35eb5d",
+      "sha256": "224084168952662b310163f0d6690237d567481a934c8f133237ba7e60398b45"
+    },
+    "authoritative_frozen_7cli_contract": {
+      "sha256": "aa8eb9698366eb622805000fa7cc54caf047ea7531fa4a6ad7231f5fd355782c",
+      "git_blob_sha1": "0b8a98580c17cb885f47c154d0d6bb1fbe1807cd"
+    },
+    "all_3_before_reproduced": true,
+    "all_4_after_verified": true,
+    "cases": {
+      "NORMAL_CONTROL": {
+        "defect_id": "NORMAL",
+        "mutation": "Semantically valid halo_replay_ledger_v4 + halo_replay_checkpoint_v1 + barrier + Ed25519 signed context + fresh replay store",
+        "expected_secure_status": "PASS",
+        "before_r1s_v42": {
+          "status": "PASS",
+          "pass": true
+        },
+        "after_r1t_v50": {
+          "status": "PASS",
+          "pass": true,
+          "fresh_execution_attested": true,
+          "semantic_verified": true
+        },
+        "after_verified": true
+      },
+      "CE-T1": {
+        "defect_id": "R1S-GPT-QA-01",
+        "mutation": "Arbitrary caller injection_source='attacker_arbitrary_untrusted_string'",
+        "expected_secure_status": "FAIL",
+        "before_r1s_v42": {
+          "status": "PASS",
+          "pass": true
+        },
+        "before_bug_reproduced": true,
+        "after_r1t_v50": {
+          "status": "FAIL",
+          "pass": false,
+          "violations": [
+            "EXPECTED_FAULT_INJECTION_UNTRUSTED_SOURCE:'attacker_arbitrary_untrusted_string'",
+            "EXPECTED_FAULT_INJECTION_CONTEXT_SHA256_MISMATCH",
+            "INJECTION_CONTEXT_SIGNATURE_INVALID_OR_UNTRUSTED",
+            "1_v3_apply:INDEPENDENT_FAULT_INJECTION_CONTEXT_UNVERIFIED",
+            "2_v2_apply:INDEPENDENT_FAULT_INJECTION_CONTEXT_UNVERIFIED",
+            "3_pe_apply:INDEPENDENT_FAULT_INJECTION_CONTEXT_UNVERIFIED",
+            "4_exec_place:INDEPENDENT_FAULT_INJECTION_CONTEXT_UNVERIFIED",
+            "5_exec_editsch:INDEPENDENT_FAULT_INJECTION_CONTEXT_UNVERIFIED",
+            "6_exec_routereg:INDEPENDENT_FAULT_INJECTION_CONTEXT_UNVERIFIED",
+            "7_sipi_router:INDEPENDENT_FAULT_INJECTION_CONTEXT_UNVERIFIED"
+          ]
+        },
+        "after_verified": true
+      },
+      "CE-T2": {
+        "defect_id": "R1S-GPT-QA-01",
+        "mutation": "Complete signed transaction + 7-CLI observations submitted twice verbatim in FRESH_RUN_ATTESTATION mode",
+        "expected_secure_status": "1st PASS, 2nd FAIL (FRESH_RUN_EVIDENCE_REPLAY_REJECTED)",
+        "before_r1s_v42": {
+          "first_status": "PASS",
+          "second_status": "PASS"
+        },
+        "before_bug_reproduced": true,
+        "after_r1t_v50": {
+          "first_status": "PASS",
+          "second_status": "FAIL",
+          "second_violations": [
+            "FRESH_RUN_EVIDENCE_REPLAY_REJECTED"
+          ]
+        },
+        "after_verified": true
+      },
+      "CE-T3": {
+        "defect_id": "R1S-GPT-QA-02",
+        "mutation": "Garbage non-JSON ledger & checkpoint files on disk with real matching SHA-256s + verify_on_disk=True",
+        "expected_secure_status": "FAIL (halo_trust_core semantic verification rejects garbage ledger & checkpoint)",
+        "before_r1s_v42": {
+          "status": "PASS",
+          "pass": true
+        },
+        "before_bug_reproduced": true,
+        "after_r1t_v50": {
+          "status": "FAIL",
+          "pass": false,
+          "violations": [
+            "ON_DISK_LEDGER_SEMANTIC_INVALID:REPLAY_LEDGER_CORRUPT_JSON",
+            "ON_DISK_CHECKPOINT_SEMANTIC_INVALID:REPLAY_CHECKPOINT_CORRUPT_JSON",
+            "ON_DISK_BARRIER_INVALID_SCHEMA:None",
+            "ON_DISK_BARRIER_TARGET_BASENAME_MISMATCH",
+            "ON_DISK_BARRIER_TARGET_FILE_SHA256_MISMATCH",
+            "ON_DISK_BARRIER_TARGET_BYTES_MISMATCH",
+            "1_v3_apply:INDEPENDENT_FAULT_INJECTION_CONTEXT_UNVERIFIED",
+            "2_v2_apply:INDEPENDENT_FAULT_INJECTION_CONTEXT_UNVERIFIED",
+            "3_pe_apply:INDEPENDENT_FAULT_INJECTION_CONTEXT_UNVERIFIED",
+            "4_exec_place:INDEPENDENT_FAULT_INJECTION_CONTEXT_UNVERIFIED",
+            "5_exec_editsch:INDEPENDENT_FAULT_INJECTION_CONTEXT_UNVERIFIED",
+            "6_exec_routereg:INDEPENDENT_FAULT_INJECTION_CONTEXT_UNVERIFIED",
+            "7_sipi_router:INDEPENDENT_FAULT_INJECTION_CONTEXT_UNVERIFIED"
+          ]
+        },
+        "after_verified": true
+      }
+    }
+  },
+  "retained_historical_counterexamples_all_verified_in_v50": {
+    "r1r_old_5_counterexamples": [
+      "old CE-01 (test_18): missing actual_subcommand -> FAIL, zero auto-fill",
+      "old CE-02 (test_19): unrelated checkpoint path -> FAIL",
+      "old CE-03 (test_20): missing checkpoint path -> FAIL",
+      "old CE-04 (test_21): reversed call stack -> FAIL",
+      "old CE-05 (test_22): unhashable dict/list in call stack -> structured FAIL, zero TypeError"
+    ],
+    "r1s_old_4_counterexamples": [
+      "old R1-S CE-01 (test_23): duplicated legal call frame -> FAIL",
+      "old R1-S CE-02 (test_24): inserted unrelated call frame -> FAIL",
+      "old R1-S CE-03 (test_25): missing expected_fault_injection -> FAIL",
+      "old R1-S CE-04 (test_26): missing context + all-7 /tmp/forged replacement -> FAIL"
+    ],
+    "new_r1t_3_central_counterexamples_plus_hardening": [
+      "new CE-T1 (test_27): arbitrary caller injection_source -> FAIL",
+      "new CE-T2 (test_28): complete signed tx + 7-CLI observations replayed twice -> 1st PASS, 2nd FAIL (FRESH_RUN_EVIDENCE_REPLAY_REJECTED)",
+      "new CE-T3 (test_29): garbage non-JSON ledger & checkpoint files on disk with matching SHA-256 + verify_on_disk=True -> FAIL (halo_trust_core semantic validation rejects)",
+      "test_30: missing trusted_verifier -> BLOCKED (zero self-attestation)",
+      "test_31: missing replay_guard_store in FRESH_RUN_ATTESTATION -> BLOCKED",
+      "test_32: rogue untrusted Ed25519 signing key -> FAIL",
+      "test_33: missing or mismatched run_nonce in CLI trace -> FAIL",
+      "test_34: 8-thread concurrent race on identical fresh bundle -> exactly 1 PASS, 7 FAIL",
+      "test_35: corrupted replay store JSON -> fail-closed FAIL",
+      "test_36: broken replay store hash chain -> fail-closed FAIL",
+      "test_37: missing replay store when require_existing=True -> fail-closed FAIL",
+      "test_38: HISTORICAL_ARCHIVE_READONLY allows repeat archive reads (HISTORICAL_ARCHIVE_VERIFIED_NOT_FRESH) but fresh_execution_attested=False, pass=False",
+      "test_39: real semantically valid halo_replay_ledger_v4 + halo_replay_checkpoint_v1 + durability barrier on disk -> PASS",
+      "test_40: valid ledger paired with valid checkpoint from a different ledger -> semantic cross-binding FAIL",
+      "test_41: invalid evaluation_mode / wrong types -> structured FAIL",
+      "test_42: bool-as-int exit_code & mutated target SHA-256 -> FAIL"
+    ]
+  }
+}

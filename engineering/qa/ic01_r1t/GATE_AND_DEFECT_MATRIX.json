@@ -1,0 +1,65 @@
+{
+  "task_id": "IC01-R1-T-01",
+  "window": "ZYD-HALO-01-QA",
+  "generated_utc": "2026-12-09T22:18:47Z",
+  "central_qa_defects_addressed_in_r1t": [
+    {
+      "defect_id": "R1S-GPT-QA-01",
+      "counterexamples": [
+        "CE-T1 (arbitrary caller injection_source string still PASS in v4.2)",
+        "CE-T2 (complete transaction + 7-CLI observations replayed twice still PASS in v4.2)"
+      ],
+      "severity": "P1",
+      "before_status": "OPEN (R1-S v4.2 accepted any non-empty injection_source != 'self_reported' and had no persistent anti-replay store)",
+      "after_status": "CLOSED_VERIFIED_PASS (Contract v5.0 requires ephemeral Ed25519 TrustedHarnessAuthority signature + exact injection_source='ISOLATED_QA_HARNESS_SIGNED_CONTEXT' + 128-bit run_nonce + atomic OS-locked hash-chained IsolatedRunReplayStore in FRESH_RUN_ATTESTATION mode; explicit HISTORICAL_ARCHIVE_READONLY mode cannot attest fresh execution; missing trusted root returns BLOCKED)",
+      "evidence_path": "engineering/qa/ic01_r1t/T0_BEFORE_AFTER_COUNTEREXAMPLES.json"
+    },
+    {
+      "defect_id": "R1S-GPT-QA-02",
+      "counterexamples": [
+        "CE-T3 (garbage non-JSON ledger & checkpoint files on disk with matching real SHA-256 + verify_on_disk=True still PASS in v4.2)"
+      ],
+      "severity": "P1",
+      "before_status": "OPEN (R1-S v4.2 verify_on_disk=True only checked file existence and SHA-256 equality without semantic schema/hash-chain/cross-binding validation)",
+      "after_status": "CLOSED_VERIFIED_PASS (Contract v5.0 reuses untouched halo_trust_core v3.2.7 ReplayLedger.validate_and_load(), _load_and_verify_external_checkpoint_full(), halo_durability_proof_v1 barrier verification, and live load_and_verify_external_checkpoint fail-closed rc=3 check)",
+      "evidence_path": "engineering/qa/ic01_r1t/T0_BEFORE_AFTER_COUNTEREXAMPLES.json"
+    }
+  ],
+  "historical_qa_defects_retained_verified": [
+    "R1R-GPT-QA-01 (old R1-S CE-01/02 duplicated/unrelated call frames -> FAIL)",
+    "R1R-GPT-QA-02 (old R1-S CE-03/04 missing context & /tmp/forged replacement -> FAIL)",
+    "R1Q-GPT-QA-01 (old R1-R CE-01 missing subcommand -> FAIL, zero auto-fill)",
+    "R1Q-GPT-QA-02 (old R1-R CE-02/03 unrelated/missing checkpoint path -> FAIL)",
+    "R1Q-GPT-QA-03 (old R1-R CE-04/05 reversed call stack & unhashable dict/list -> structured FAIL, zero TypeError)",
+    "R1P-GPT-QA-01 (7-CLI uniqueness + external authoritative FROZEN_7CLI_CONTRACT.json SHA-256 & Git blob)",
+    "R1P-GPT-QA-02 (independent traceable actual fault-path binding, zero contract echo)",
+    "R1O-GPT-QA-01 (7-CLI failure_code binding, wrong-permission distinct error, 7/7 legitimate positive controls)",
+    "R1N-GPT-QA-01 (PASS=0/FAIL=1/PARTIAL=2/BLOCKED=3, zero default-True)",
+    "R1N-GPT-QA-02 (EDGE-01 5-timepoint strict hash separation & EDGE-02 AST 0 runtime callers)"
+  ],
+  "inherited_historical_records_preserved_unmodified": {
+    "original_06_raw_regression": "36/38 (2 historical hardcoded v3.2.4/v3.2.5 engine_version assertions retained)",
+    "qa_isolated_semantic_regression": "38/38",
+    "central_r1s_partial_replay_record": "34/36 PARTIAL rc=2 (retained unmodified)",
+    "central_r1r_partial_replay_record": "28/30 PARTIAL rc=2 (retained unmodified)",
+    "central_r1q_partial_replay_record": "18/20 PARTIAL rc=2 (retained unmodified)"
+  },
+  "remaining_gates_and_blockers": {
+    "formal_38_gates": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED",
+    "project_metrics_unchanged": "AR40%, A0 75%, formal 2/11=18.2%, historical 82/100",
+    "cost_gate_v20": "Single-set cash <= 2000 CNY, optimization target 1500 CNY",
+    "stage_1_eda_v327": "QA_RECOMMENDED_SCOPED_POSIX_WSL2_KICAD909_NOT_SELF_ACTIVATED",
+    "stages_2_to_7": "BLOCKED",
+    "infra_production_deployment": "BLOCKED",
+    "windows_production": "BLOCKED",
+    "real_physical_power_loss": "NOT_RUN",
+    "formal_routing_authorized": false,
+    "snap_1": "BLOCKED",
+    "final_generated": false,
+    "freeze_and_fab_status": "NOT FROZEN / NOT FOR FAB",
+    "m09_historical_failure": "FAIL_RETAINED",
+    "t02_four_cell_safety": "OPEN_RETAINED",
+    "d08_b_and_35ms": "UNAPPROVED_UNFROZEN",
+    "cmrr_physical_det_low_od_cell_soa": "BLOCKED"
+  }
+}

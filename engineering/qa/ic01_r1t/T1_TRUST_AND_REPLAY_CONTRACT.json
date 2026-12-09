@@ -1,0 +1,78 @@
+{
+  "task_id": "IC01-R1-T-01",
+  "phase": "T1",
+  "window": "ZYD-HALO-01-QA",
+  "generated_utc": "2026-12-09T22:18:47Z",
+  "contract_version": "5.0",
+  "evaluator_path": "engineering/qa/ic01_r1t/offline_v327_verify_kit/verify_v327_offline.py",
+  "evaluator_sha256": "224084168952662b310163f0d6690237d567481a934c8f133237ba7e60398b45",
+  "evaluator_git_blob_sha1": "d65ae30ef85b1dbffefa375fdeba5010ca35eb5d",
+  "exit_code_contract": {
+    "PASS": 0,
+    "FAIL": 1,
+    "PARTIAL": 2,
+    "BLOCKED": 3
+  },
+  "trusted_injection_origin": {
+    "mechanism": "Ephemeral Ed25519 TrustedHarnessAuthority created exclusively inside isolated test runner (never uses production keys or real ledgers)",
+    "strict_allowlisted_injection_source": "ISOLATED_QA_HARNESS_SIGNED_CONTEXT",
+    "signed_context_fields": [
+      "schema (qa_trusted_fault_injection_context_v5)",
+      "injection_source",
+      "harness_key_id",
+      "run_tx_id",
+      "run_nonce (128-bit cryptographic nonce)",
+      "commit_id",
+      "ledger_path",
+      "checkpoint_path",
+      "barrier_path",
+      "ledger_sha256_before_cli",
+      "checkpoint_sha256_before_cli",
+      "barrier_sha256_before_cli",
+      "target_sha256_before_cli",
+      "issued_utc"
+    ],
+    "signature_binding": "Ed25519 detached signature over canonical context_sha256 verified against independently supplied TrustedHarnessVerifier public key",
+    "zero_self_attestation_rule": "If trusted_verifier is missing or invalid, evaluator returns status=BLOCKED (pass=False, fresh_execution_attested=False); never trusts caller-supplied string or same-report echo"
+  },
+  "anti_replay_and_mode_separation": {
+    "store_class": "IsolatedRunReplayStore",
+    "store_schema": "qa_isolated_replay_guard_store_v1",
+    "store_isolation": "Strictly isolated temporary/test state file — NEVER touches production ledgers or production keys",
+    "atomic_concurrency_control": "OS-level exclusive lock (fcntl.flock on POSIX / msvcrt.locking on Windows) + temp write + fsync + os.replace atomic commit",
+    "hash_chain_integrity": "Every consumed entry records prev_chain_sha256 -> entry_sha256 -> store chain_tip_sha256; any JSON corruption, tampered hash chain, or missing store under require_existing=True fails closed",
+    "consumed_freshness_tuple": [
+      "run_tx_id",
+      "run_nonce",
+      "commit_id",
+      "context_sha256"
+    ],
+    "evaluation_modes": {
+      "FRESH_RUN_ATTESTATION": {
+        "requires_trusted_verifier": true,
+        "requires_replay_guard_store": true,
+        "consumes_tuple_atomically": true,
+        "second_submission_result": "FAIL (FRESH_RUN_EVIDENCE_REPLAY_REJECTED)",
+        "can_issue_fresh_pass": true
+      },
+      "HISTORICAL_ARCHIVE_READONLY": {
+        "allows_repeated_offline_review": true,
+        "mutates_replay_store": false,
+        "status_when_archive_intact": "HISTORICAL_ARCHIVE_VERIFIED_NOT_FRESH",
+        "pass_boolean": false,
+        "fresh_execution_attested": false,
+        "cannot_masquerade_as_fresh_execution": true
+      }
+    }
+  },
+  "semantic_on_disk_verification": {
+    "reused_untouched_runtime_module": "halo_trust_core (pinned v3.2.7 commit 374018b7, 10 modules & bundle untouched)",
+    "checks_performed_when_verify_on_disk_true": [
+      "1. Ledger semantic validation via ReplayLedger(led, isolated_test_mode=True).validate_and_load(): schema == 'halo_replay_ledger_v4', valid hash chain tip, sequence_number >= 1, ledger_file_sha256 matches context",
+      "2. Checkpoint semantic validation via _load_and_verify_external_checkpoint_full(..., require_durability_proof=False): schema == 'halo_replay_checkpoint_v1', non-empty JSONL hash chain, exact cross-binding to ledger_id, ledger_file_sha256, ledger_chain_tip_sha256, and ledger_sequence_number",
+      "3. Durability barrier semantic validation: schema == 'halo_durability_proof_v1', phase == 'PROOF_COMMIT_DIR_FSYNC_PENDING', commit_id matches context, target_basename == checkpoint.name, target_file_sha256 == checkpoint_sha256, target_bytes == checkpoint size",
+      "4. Live fail-closed verification via load_and_verify_external_checkpoint(..., require_durability_proof=True): must raise GovernanceViolationError(REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED, exit_code=3)"
+    ],
+    "file_existence_and_sha256_not_sufficient": true
+  }
+}
