@@ -1,0 +1,35 @@
+ZYD HALO | IC01-R1-Q-01 | 01 QA NATIVE EXECUTION LOG
+Generated UTC: 2026-12-09T09:46:19Z
+Worktree: D:\AI-AR眼镜\产品设计\AI眼镜\_qa02_worktree
+Branch: agent/qa-02 | Parent HEAD: 0a916174ff429af057d86a3bc305a58a90b847d8
+Pinned Inputs Verified: True (14/14 exact matches)
+
+[1] QQ1 Native WSL2 ngspice-42 Independent Power Verification (R1-P MASTER 13c8d364)
+  Command: wsl -e bash -lc "python3 -u engineering/qa/ic01_r1q/qa_r1q_qq1_power_verify.py"
+  Exit Code: 0
+  Results: 11/11 P02 + 4/4 P03 + 11/11 P04 + 3/3 QA 215mW DET_L probe = 29/29 rc=0
+    - A100 5us 520ms: Vmin=3.107607V, full-res res=0.0007uJ, archived-cadence res=0.0007uJ
+    - A100 2us 520ms: Vmin=3.107607V, full-res res=0.0002uJ
+    - B80  5us 520ms: Vmin=3.110132V, full-res res=0.0015uJ
+    - R1P-GPT-HW-01 215mW Probe: RouteA RB+LB(76.2mA)=3.01824V (75.18mA); RouteB RB+LB(76.2mA)=1.055149V (76.21mA clamped); RouteB true DET_L RB+RR(96.6mA)=3.065757V (80.20mA)
+
+[2] QQ2 Live Reproduction of R1P-GPT-QA-01 & R1P-GPT-QA-02 on Pinned R1-P Evaluator (0a916174)
+  Command: python engineering/qa/ic01_r1q/qa_r1q_repro_r1p_bugs.py
+  Exit Code: 0
+  Results: Case 1A (7 duplicate 1_v3_apply + 1 obs -> R1-P PASS): True | Case 1B (tampered fake 7 CLIs -> R1-P PASS): True | Case 2A (wrong observed_fault_path -> R1-P PASS): True | Case 2B (missing observed_fault_path -> R1-P PASS): True
+
+[3] QQ2/QQ3 Native Windows 11 NTFS Contract v4.0 Verification & 20 Unit Tests
+  Command: python engineering\qa\ic01_r1q\offline_v327_verify_kit\verify_v327_offline.py --profile windows_ntfs
+  Exit Code: 0 | overall_status=PASS | elapsed=0.4s
+  Command: python -m unittest discover -s engineering\qa\ic01_r1q\offline_v327_verify_kit -p test_offline_kit_contract.py -v
+  Exit Code: 0 | Ran 20 tests -> OK
+  Command: python engineering\qa\ic01_r1q\qa_r1q_edge01_edge02_audit.py
+  Exit Code: 0
+
+[4] QQ2/QQ3 Native WSL2 POSIX + KiCad 9.0.9 Contract v4.0 Verification, 19 Unit Tests & EDGE-01/02 Audit
+  Command: PYTHONDONTWRITEBYTECODE=1 python3 engineering/qa/ic01_r1q/offline_v327_verify_kit/verify_v327_offline.py --profile posix_kicad9
+  Exit Code: 0 | overall_status=PASS | elapsed=127.31s
+  Command: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest test_offline_kit_contract.TestOfflineKitContractV4 (test_01..test_19) -v
+  Exit Code: 0 | Ran 19 tests -> OK (+ live posix_kicad9 full run = 20/20)
+  Command: PYTHONDONTWRITEBYTECODE=1 python3 engineering/qa/ic01_r1q/qa_r1q_edge01_edge02_audit.py
+  Exit Code: 0 | EDGE-01 all_invariants_true=True | EDGE-02 runtime callers=0

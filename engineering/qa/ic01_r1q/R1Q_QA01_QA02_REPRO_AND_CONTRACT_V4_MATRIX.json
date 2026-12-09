@@ -1,0 +1,518 @@
+{
+  "task_id": "IC01-R1-Q-01",
+  "subtask": "QQ2_R1P_GPT_QA_01_AND_QA_02_REPRO_AND_CONTRACT_V4_CLOSURE",
+  "window": "ZYD-HALO-01-QA",
+  "generated_utc": "2026-12-09T09:46:19Z",
+  "closes_defects": [
+    "R1P-GPT-QA-01",
+    "R1P-GPT-QA-02"
+  ],
+  "retains_closed_defects": [
+    "R1N-GPT-QA-01",
+    "R1N-GPT-QA-02",
+    "R1O-GPT-QA-01"
+  ],
+  "verdict": "CLOSED_VERIFIED_PASS",
+  "zero_06_runtime_modifications": true,
+  "live_reproduction_on_pinned_r1p_evaluator": {
+    "pinned_r1p_commit": "0a916174ff429af057d86a3bc305a58a90b847d8",
+    "pinned_r1p_verifier": {
+      "path": "engineering/qa/ic01_r1p/offline_v327_verify_kit/verify_v327_offline.py",
+      "sha256": "361af139a1802e6c67cb7214b71c1338562e271e8a66c6d270c4b18512d87f28",
+      "git_blob_sha1": "94a8a005fba2806a341a5e80282bee525fb85827"
+    },
+    "authoritative_frozen_7cli_contract": {
+      "path": "engineering/qa/ic01_r1p/offline_v327_verify_kit/FROZEN_7CLI_CONTRACT.json",
+      "sha256": "aa8eb9698366eb622805000fa7cc54caf047ea7531fa4a6ad7231f5fd355782c",
+      "git_blob_sha1": "0b8a98580c17cb885f47c154d0d6bb1fbe1807cd",
+      "cli_ids": [
+        "1_v3_apply",
+        "2_v2_apply",
+        "3_pe_apply",
+        "4_exec_place",
+        "5_exec_editsch",
+        "6_exec_routereg",
+        "7_sipi_router"
+      ]
+    },
+    "R1P_GPT_QA_01_reproductions": {
+      "case_1a_7_duplicate_1_v3_apply_plus_1_obs": {
+        "r1p_v3_result_status": "PASS",
+        "r1p_v3_result_pass": true,
+        "r1p_v3_cli_count_reported": 7,
+        "r1p_v3_unique_per_cli_keys": [
+          "1_v3_apply"
+        ],
+        "bug_reproduced": true,
+        "raw_result": {
+          "status": "PASS",
+          "pass": true,
+          "cli_count": 7,
+          "violations": [],
+          "per_cli": {
+            "1_v3_apply": {
+              "pass": true,
+              "expected_exit_code": 3,
+              "actual_exit_code": 3,
+              "expected_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+              "actual_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+              "expected_fault_path": "halo_patch_engine_v3.apply -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+              "reasons": []
+            }
+          }
+        }
+      },
+      "case_1b_tampered_fake_7_clis_no_external_digest_check": {
+        "r1p_v3_result_status": "PASS",
+        "r1p_v3_result_pass": true,
+        "bug_reproduced": true,
+        "raw_result": {
+          "status": "PASS",
+          "pass": true,
+          "cli_count": 7,
+          "violations": [],
+          "per_cli": {
+            "fake_cli_1": {
+              "pass": true,
+              "expected_exit_code": 3,
+              "actual_exit_code": 3,
+              "expected_failure_code": "ANY_FAKE_CODE",
+              "actual_failure_code": "ANY_FAKE_CODE",
+              "expected_fault_path": "halo_patch_engine_v3.apply -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+              "reasons": []
+            },
+            "fake_cli_2": {
+              "pass": true,
+              "expected_exit_code": 3,
+              "actual_exit_code": 3,
+              "expected_failure_code": "ANY_FAKE_CODE",
+              "actual_failure_code": "ANY_FAKE_CODE",
+              "expected_fault_path": "apply_halo_v2_patch.apply -> halo_patch_engine_v3 -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+              "reasons": []
+            },
+            "fake_cli_3": {
+              "pass": true,
+              "expected_exit_code": 3,
+              "actual_exit_code": 3,
+              "expected_failure_code": "ANY_FAKE_CODE",
+              "actual_failure_code": "ANY_FAKE_CODE",
+              "expected_fault_path": "patch_engine.apply -> halo_patch_engine_v3 -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+              "reasons": []
+            },
+            "fake_cli_4": {
+              "pass": true,
+              "expected_exit_code": 3,
+              "actual_exit_code": 3,
+              "expected_failure_code": "ANY_FAKE_CODE",
+              "actual_failure_code": "ANY_FAKE_CODE",
+              "expected_fault_path": "halo_eda_exec.place -> halo_unified_mutations -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+              "reasons": []
+            },
+            "fake_cli_5": {
+              "pass": true,
+              "expected_exit_code": 3,
+              "actual_exit_code": 3,
+              "expected_failure_code": "ANY_FAKE_CODE",
+              "actual_failure_code": "ANY_FAKE_CODE",
+              "expected_fault_path": "halo_eda_exec.edit-sch -> halo_unified_mutations -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+              "reasons": []
+            },
+            "fake_cli_6": {
+              "pass": true,
+              "expected_exit_code": 3,
+              "actual_exit_code": 3,
+              "expected_failure_code": "ANY_FAKE_CODE",
+              "actual_failure_code": "ANY_FAKE_CODE",
+              "expected_fault_path": "halo_eda_exec.route-region -> halo_unified_mutations -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+              "reasons": []
+            },
+            "fake_cli_7": {
+              "pass": true,
+              "expected_exit_code": 3,
+              "actual_exit_code": 3,
+              "expected_failure_code": "ANY_FAKE_CODE",
+              "actual_failure_code": "ANY_FAKE_CODE",
+              "expected_fault_path": "halo_v3_sipi_router.run_halo_v3_sipi -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+              "reasons": []
+            }
+          }
+        }
+      }
+    },
+    "R1P_GPT_QA_02_reproductions": {
+      "case_2a_wrong_observed_fault_path_falsely_passes": {
+        "r1p_v3_result_status": "PASS",
+        "r1p_v3_result_pass": true,
+        "echoed_expected_fault_path_on_1_v3_apply": "halo_patch_engine_v3.apply -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+        "bug_reproduced": true,
+        "raw_result": {
+          "status": "PASS",
+          "pass": true,
+          "cli_count": 7,
+          "violations": [],
+          "per_cli": {
+            "1_v3_apply": {
+              "pass": true,
+              "expected_exit_code": 3,
+              "actual_exit_code": 3,
+              "expected_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+              "actual_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+              "expected_fault_path": "halo_patch_engine_v3.apply -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+              "reasons": []
+            },
+            "2_v2_apply": {
+              "pass": true,
+              "expected_exit_code": 3,
+              "actual_exit_code": 3,
+              "expected_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+              "actual_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+              "expected_fault_path": "apply_halo_v2_patch.apply -> halo_patch_engine_v3 -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+              "reasons": []
+            },
+            "3_pe_apply": {
+              "pass": true,
+              "expected_exit_code": 3,
+              "actual_exit_code": 3,
+              "expected_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+              "actual_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+              "expected_fault_path": "patch_engine.apply -> halo_patch_engine_v3 -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+              "reasons": []
+            },
+            "4_exec_place": {
+              "pass": true,
+              "expected_exit_code": 3,
+              "actual_exit_code": 3,
+              "expected_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+              "actual_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+              "expected_fault_path": "halo_eda_exec.place -> halo_unified_mutations -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+              "reasons": []
+            },
+            "5_exec_editsch": {
+              "pass": true,
+              "expected_exit_code": 3,
+              "actual_exit_code": 3,
+              "expected_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+              "actual_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+              "expected_fault_path": "halo_eda_exec.edit-sch -> halo_unified_mutations -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+              "reasons": []
+            },
+            "6_exec_routereg": {
+              "pass": true,
+              "expected_exit_code": 3,
+              "actual_exit_code": 3,
+              "expected_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+              "actual_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+              "expected_fault_path": "halo_eda_exec.route-region -> halo_unified_mutations -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+              "reasons": []
+            },
+            "7_sipi_router": {
+              "pass": true,
+              "expected_exit_code": 3,
+              "actual_exit_code": 3,
+              "expected_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+              "actual_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+              "expected_fault_path": "halo_v3_sipi_router.run_halo_v3_sipi -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+              "reasons": []
+            }
+          }
+        }
+      },
+      "case_2b_missing_observed_fault_path_falsely_passes": {
+        "r1p_v3_result_status": "PASS",
+        "r1p_v3_result_pass": true,
+        "bug_reproduced": true
+      }
+    }
+  },
+  "contract_v4_remediation": {
+    "verifier_path": "engineering/qa/ic01_r1q/offline_v327_verify_kit/verify_v327_offline.py",
+    "verifier_sha256": "43425f7c9245bbaf41173d406d0f8a39148dba974a11c7a5bdace55f280c2969",
+    "test_suite_path": "engineering/qa/ic01_r1q/offline_v327_verify_kit/test_offline_kit_contract.py",
+    "test_suite_sha256": "04cda9818c5a0675442986f860c704808100e9a68c34635adec5d9579c206ad9",
+    "authoritative_7cli_contract_baseline": {
+      "source_commit": "0a916174ff429af057d86a3bc305a58a90b847d8",
+      "git_blob_sha1": "0b8a98580c17cb885f47c154d0d6bb1fbe1807cd",
+      "sha256": "aa8eb9698366eb622805000fa7cc54caf047ea7531fa4a6ad7231f5fd355782c",
+      "external_digest_enforced_before_trust": true,
+      "exact_7_unique_cli_ids_enforced_in_contract_and_observations": true
+    },
+    "independent_fault_path_binding_mechanism": "Each of the 7 CLIs runs un-instrumented first (rc=3, structured JSON, failure_code, 0 outputs, unchanged hashes), followed by a read-only in-memory call-stack observer subprocess capturing live Python stack frames and per-run injected barrier commit_id echoed from ReplayLedgerError.detail['proof']['commit_id']. synthesize_observed_fault_path() derives observed_fault_path strictly from live frames + invoked script/subcommand (NEVER reading or echoing expected_fault_path from FROZEN_7CLI_CONTRACT.json)."
+  },
+  "native_wsl2_kicad909_contract_v4_results": {
+    "overall_status": "PASS",
+    "exit_code": 0,
+    "all_checks_passed": true,
+    "elapsed_s": 127.31,
+    "authoritative_7cli_contract_integrity": {
+      "status": "PASS",
+      "pass": true,
+      "authoritative_source_commit": "0a916174ff429af057d86a3bc305a58a90b847d8",
+      "authoritative_sha256": "aa8eb9698366eb622805000fa7cc54caf047ea7531fa4a6ad7231f5fd355782c",
+      "actual_sha256": "aa8eb9698366eb622805000fa7cc54caf047ea7531fa4a6ad7231f5fd355782c",
+      "authoritative_git_blob": "0b8a98580c17cb885f47c154d0d6bb1fbe1807cd",
+      "actual_git_blob": "0b8a98580c17cb885f47c154d0d6bb1fbe1807cd",
+      "unique_authoritative_cli_count": 7,
+      "violations": []
+    },
+    "negative_7cli_binding_with_independent_fault_path_trace": {
+      "status": "PASS",
+      "pass": true,
+      "cli_count": 7,
+      "unique_contract_cli_count": 7,
+      "unique_observed_cli_count": 7,
+      "authoritative_contract_sha256_verified": true,
+      "authoritative_contract_git_blob_verified": true,
+      "violations": [],
+      "per_cli": {
+        "1_v3_apply": {
+          "pass": true,
+          "expected_exit_code": 3,
+          "actual_exit_code": 3,
+          "expected_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          "actual_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          "expected_fault_path": "halo_patch_engine_v3.apply -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+          "observed_fault_path": "halo_patch_engine_v3.apply -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+          "fault_path_verified": true,
+          "trace_summary": {
+            "invoked_script_relpath": "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py",
+            "injected_barrier_commit_id": "742261ff121b44168151eafbe30d3cc6",
+            "observed_exception_commit_id": "742261ff121b44168151eafbe30d3cc6",
+            "observed_durability_state": "PROOF_COMMIT_DIR_FSYNC_PENDING",
+            "enforcement_frames_confirmed": true
+          },
+          "reasons": []
+        },
+        "2_v2_apply": {
+          "pass": true,
+          "expected_exit_code": 3,
+          "actual_exit_code": 3,
+          "expected_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          "actual_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          "expected_fault_path": "apply_halo_v2_patch.apply -> halo_patch_engine_v3 -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+          "observed_fault_path": "apply_halo_v2_patch.apply -> halo_patch_engine_v3 -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+          "fault_path_verified": true,
+          "trace_summary": {
+            "invoked_script_relpath": "engineering/eda/EDA-02/scripts/apply_halo_v2_patch.py",
+            "injected_barrier_commit_id": "742261ff121b44168151eafbe30d3cc6",
+            "observed_exception_commit_id": "742261ff121b44168151eafbe30d3cc6",
+            "observed_durability_state": "PROOF_COMMIT_DIR_FSYNC_PENDING",
+            "enforcement_frames_confirmed": true
+          },
+          "reasons": []
+        },
+        "3_pe_apply": {
+          "pass": true,
+          "expected_exit_code": 3,
+          "actual_exit_code": 3,
+          "expected_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          "actual_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          "expected_fault_path": "patch_engine.apply -> halo_patch_engine_v3 -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+          "observed_fault_path": "patch_engine.apply -> halo_patch_engine_v3 -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+          "fault_path_verified": true,
+          "trace_summary": {
+            "invoked_script_relpath": "engineering/eda/tools/patch_engine.py",
+            "injected_barrier_commit_id": "742261ff121b44168151eafbe30d3cc6",
+            "observed_exception_commit_id": "742261ff121b44168151eafbe30d3cc6",
+            "observed_durability_state": "PROOF_COMMIT_DIR_FSYNC_PENDING",
+            "enforcement_frames_confirmed": true
+          },
+          "reasons": []
+        },
+        "4_exec_place": {
+          "pass": true,
+          "expected_exit_code": 3,
+          "actual_exit_code": 3,
+          "expected_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          "actual_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          "expected_fault_path": "halo_eda_exec.place -> halo_unified_mutations -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+          "observed_fault_path": "halo_eda_exec.place -> halo_unified_mutations -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+          "fault_path_verified": true,
+          "trace_summary": {
+            "invoked_script_relpath": "engineering/eda/tools/halo_eda_exec.py",
+            "injected_barrier_commit_id": "742261ff121b44168151eafbe30d3cc6",
+            "observed_exception_commit_id": "742261ff121b44168151eafbe30d3cc6",
+            "observed_durability_state": "PROOF_COMMIT_DIR_FSYNC_PENDING",
+            "enforcement_frames_confirmed": true
+          },
+          "reasons": []
+        },
+        "5_exec_editsch": {
+          "pass": true,
+          "expected_exit_code": 3,
+          "actual_exit_code": 3,
+          "expected_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          "actual_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          "expected_fault_path": "halo_eda_exec.edit-sch -> halo_unified_mutations -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+          "observed_fault_path": "halo_eda_exec.edit-sch -> halo_unified_mutations -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+          "fault_path_verified": true,
+          "trace_summary": {
+            "invoked_script_relpath": "engineering/eda/tools/halo_eda_exec.py",
+            "injected_barrier_commit_id": "742261ff121b44168151eafbe30d3cc6",
+            "observed_exception_commit_id": "742261ff121b44168151eafbe30d3cc6",
+            "observed_durability_state": "PROOF_COMMIT_DIR_FSYNC_PENDING",
+            "enforcement_frames_confirmed": true
+          },
+          "reasons": []
+        },
+        "6_exec_routereg": {
+          "pass": true,
+          "expected_exit_code": 3,
+          "actual_exit_code": 3,
+          "expected_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          "actual_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          "expected_fault_path": "halo_eda_exec.route-region -> halo_unified_mutations -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+          "observed_fault_path": "halo_eda_exec.route-region -> halo_unified_mutations -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+          "fault_path_verified": true,
+          "trace_summary": {
+            "invoked_script_relpath": "engineering/eda/tools/halo_eda_exec.py",
+            "injected_barrier_commit_id": "742261ff121b44168151eafbe30d3cc6",
+            "observed_exception_commit_id": "742261ff121b44168151eafbe30d3cc6",
+            "observed_durability_state": "PROOF_COMMIT_DIR_FSYNC_PENDING",
+            "enforcement_frames_confirmed": true
+          },
+          "reasons": []
+        },
+        "7_sipi_router": {
+          "pass": true,
+          "expected_exit_code": 3,
+          "actual_exit_code": 3,
+          "expected_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          "actual_failure_code": "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          "expected_fault_path": "halo_v3_sipi_router.run_halo_v3_sipi -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+          "observed_fault_path": "halo_v3_sipi_router.run_halo_v3_sipi -> halo_trust_core.ReplayLedger._verify_against_checkpoint",
+          "fault_path_verified": true,
+          "trace_summary": {
+            "invoked_script_relpath": "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py",
+            "injected_barrier_commit_id": "742261ff121b44168151eafbe30d3cc6",
+            "observed_exception_commit_id": "742261ff121b44168151eafbe30d3cc6",
+            "observed_durability_state": "PROOF_COMMIT_DIR_FSYNC_PENDING",
+            "enforcement_frames_confirmed": true
+          },
+          "reasons": []
+        }
+      },
+      "frozen_contract_sha256": "aa8eb9698366eb622805000fa7cc54caf047ea7531fa4a6ad7231f5fd355782c",
+      "frozen_contract_git_blob": "0b8a98580c17cb885f47c154d0d6bb1fbe1807cd"
+    },
+    "live_wrong_permission_counterexample": {
+      "status": "PASS",
+      "pass": true,
+      "actual_exit_code": 1,
+      "actual_failure_code": "AUTH_OPERATION_OUT_OF_SCOPE",
+      "distinct_from_barrier_failure_code": true,
+      "zero_output_created": true
+    },
+    "positive_7cli_fault_free_controls": {
+      "status": "PASS",
+      "pass": true,
+      "unique_cli_count": 7,
+      "all_7_passed_rc0": true,
+      "per_cli": {
+        "1_v3_apply": {
+          "pass": true,
+          "actual_exit_code": 0,
+          "output_exists": true,
+          "output_bytes": 353909,
+          "output_sha256": "89c0d0312f7f5778a0b13284b7339a778a595e615b6fc553b44962e545b48ca8",
+          "ledger_mutated": true,
+          "source_target_unchanged": true
+        },
+        "2_v2_apply": {
+          "pass": true,
+          "actual_exit_code": 0,
+          "output_exists": true,
+          "output_bytes": 353909,
+          "output_sha256": "a1f53db1f569ba28d4f168c8090e5d0234a5bdbd458574ac4c9411321eb079e1",
+          "ledger_mutated": true,
+          "source_target_unchanged": true
+        },
+        "3_pe_apply": {
+          "pass": true,
+          "actual_exit_code": 0,
+          "output_exists": true,
+          "output_bytes": 353909,
+          "output_sha256": "f5114e9a7b895fccb01a92a1db13703f1c0408a6d1fc09ef5cdfa7365894b362",
+          "ledger_mutated": true,
+          "source_target_unchanged": true
+        },
+        "4_exec_place": {
+          "pass": true,
+          "actual_exit_code": 0,
+          "output_exists": true,
+          "output_bytes": 339153,
+          "output_sha256": "2ff114e55f3ba0d7e01338b63221e0ce0c91beb3d3f13d8c145f1ff2ee9bed50",
+          "ledger_mutated": true,
+          "source_target_unchanged": true
+        },
+        "5_exec_editsch": {
+          "pass": true,
+          "actual_exit_code": 0,
+          "output_exists": true,
+          "output_bytes": 247871,
+          "output_sha256": "551e20965b02e9b624e711eb230defc4ed813a3d86057d3c79127a56e625dd52",
+          "ledger_mutated": true,
+          "source_target_unchanged": true
+        },
+        "6_exec_routereg": {
+          "pass": true,
+          "actual_exit_code": 0,
+          "output_exists": true,
+          "output_bytes": 339152,
+          "output_sha256": "49ea19e41b7d48c7a43ca9c24685e18f1e9051c56f9736a8118df4f36b1c1ffa",
+          "ledger_mutated": true,
+          "source_target_unchanged": true
+        },
+        "7_sipi_router": {
+          "pass": true,
+          "actual_exit_code": 0,
+          "output_exists": true,
+          "output_bytes": 602980,
+          "output_sha256": "0f81a8561df3fd278b83920aff38e2763504a5532185167ec6e724cd841ca8e7",
+          "ledger_mutated": true,
+          "source_target_unchanged": true
+        }
+      }
+    },
+    "wsl2_unit_tests_01_to_19_plus_live_cli_20": {
+      "passed": 20,
+      "total": 20,
+      "exit_code": 0
+    }
+  },
+  "native_windows_11_ntfs_contract_v4_results": {
+    "overall_status": "PASS",
+    "exit_code": 0,
+    "all_checks_passed": true,
+    "elapsed_s": 0.4,
+    "authoritative_7cli_contract_integrity": {
+      "status": "PASS",
+      "pass": true,
+      "authoritative_source_commit": "0a916174ff429af057d86a3bc305a58a90b847d8",
+      "authoritative_sha256": "aa8eb9698366eb622805000fa7cc54caf047ea7531fa4a6ad7231f5fd355782c",
+      "actual_sha256": "aa8eb9698366eb622805000fa7cc54caf047ea7531fa4a6ad7231f5fd355782c",
+      "authoritative_git_blob": "0b8a98580c17cb885f47c154d0d6bb1fbe1807cd",
+      "actual_git_blob": "0b8a98580c17cb885f47c154d0d6bb1fbe1807cd",
+      "unique_authoritative_cli_count": 7,
+      "violations": []
+    },
+    "proof_04_and_windows_prod_block": {
+      "status": "PASS",
+      "pass": true,
+      "phase": "PENDING_REPLACE_AND_DIR_FSYNC",
+      "load_pre": [
+        "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+        3
+      ],
+      "recover_rc": 0,
+      "prod_block": [
+        "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
+        3
+      ]
+    },
+    "windows_unit_tests_01_to_20": {
+      "passed": 20,
+      "total": 20,
+      "exit_code": 0
+    }
+  }
+}

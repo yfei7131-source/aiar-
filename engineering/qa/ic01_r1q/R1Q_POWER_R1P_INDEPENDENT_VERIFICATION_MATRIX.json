@@ -1,0 +1,229 @@
+{
+  "task_id": "IC01-R1-Q-01",
+  "subtask": "QQ1_R1P_POWER_INDEPENDENT_NATIVE_NGSPICE_VERIFICATION",
+  "window": "ZYD-HALO-01-QA",
+  "generated_utc": "2026-12-09T09:46:19Z",
+  "simulator": "** ngspice-42 : Circuit level simulation program",
+  "pinned_master_r1p_commit": "13c8d364d962dbe37cff7a5887899bc1a93ff032",
+  "pinned_master_r1p_signoff_blob": "025e95fbabb8e1fcb495d54435b4fb0420aff6c9",
+  "total_native_ngspice_runs": 29,
+  "all_runs_exit_code_zero": true,
+  "separated_ruling_layers": {
+    "model_and_simulation_layer": {
+      "P01_P04_same_version_A100_B80_520ms_5us_and_2us_energy_ledger": "PASS_MODEL_SCOPED",
+      "P02_C2_active_low_reverse_current_40_to_600ns_and_Iq_and_CCF_TB7": "PASS_MODEL_SCOPED",
+      "P03_U40_POR_VPOR_slow_droop_DET_D1_D7_DF1_DF9_CMRR_corners": "PASS_MODEL_SCOPED",
+      "P04_R1O_276uJ_rootcause_fix_and_physical_vs_historical_collapse_separation": "PASS_MODEL_SCOPED",
+      "R1P_GPT_HW_01_215mW_dual_battery_DET_L_Route_B_anomaly": "REWORK_REQUIRED_NETLIST_WIRING_AND_DUAL_CELL_ENVELOPE_SPLIT"
+    },
+    "manufacturer_guarantee_layer": {
+      "TLV9021_9022_low_overdrive_10_20mV_tpd_max_guarantee": "BLOCKED_NOT_GUARANTEED_BY_TI_DATASHEET_SBOS966",
+      "U40_TPS3840PL30DBVR_POR_delay_12p4_to_29p0ms_SBVS050": "PASS_DATASHEET_GUARANTEED_BOUNDARY_35MS_FW_WINDOW_UNFROZEN",
+      "TLV9022_CMRR_guarantee_R1F_HW_CMRR_01": "BLOCKED_PENDING_PHYSICAL_BENCH",
+      "typical_never_upgraded_to_max": true
+    },
+    "physical_hardware_and_gate_layer": {
+      "D08_B_candidate_criteria": "UNAPPROVED_CANDIDATE_ONLY",
+      "35ms_FW_startup_budget": "UNFROZEN_OPEN_PENDING_02_FW",
+      "M09_historical_180mW_failure": "FAIL_RETAINED",
+      "T02_four_cell_safety_gate": "OPEN_RETAINED",
+      "physical_DET_timing_and_real_cell_SOA_and_sub_VPOR_bench": "BLOCKED_PENDING_PHYSICAL_SILICON"
+    }
+  },
+  "track_verdict": "REWORK_SCOPED_R1P_GPT_HW_01_MODEL_PASS_OTHERS_GUARANTEE_AND_PHYSICAL_BLOCKED",
+  "key_independent_verifications": {
+    "1_same_version_A100_B80_520ms_energy_convergence": {
+      "route_a_100mw_5us_520ms": {
+        "actual_dwell_ms": 520.0,
+        "v3v3_min_V": 3.107607,
+        "v3v3_end_V": 3.107607,
+        "settled": true,
+        "avg_I_rb_mA": 36.024,
+        "full_res_samples": 104354,
+        "full_res_residual_uJ": 0.0007,
+        "archived_cadence_samples": 27104,
+        "archived_cadence_residual_uJ": 0.0007,
+        "full_res_vs_archived_diff_uJ": 0.0
+      },
+      "route_a_100mw_2us_520ms_convergence_diag": {
+        "v3v3_min_V": 3.107607,
+        "delta_vmin_vs_5us_mV": 0.0,
+        "full_res_samples": 260518,
+        "full_res_residual_uJ": 0.0002,
+        "archived_cadence_residual_uJ": 0.0002
+      },
+      "route_b_80mw_5us_520ms": {
+        "actual_dwell_ms": 520.0,
+        "v3v3_min_V": 3.110132,
+        "v3v3_end_V": 3.110132,
+        "settled": true,
+        "avg_I_rb_mA": 33.144,
+        "full_res_samples": 104367,
+        "full_res_residual_uJ": 0.0015,
+        "archived_cadence_residual_uJ": 0.0015
+      },
+      "r1o_276uJ_rootcause_confirmed": {
+        "old_model_pclip_avg_mW": 0.5277,
+        "old_model_520ms_unledgered_uJ": 274.42,
+        "old_model_v18_pp_mV": 12.6427,
+        "new_model_v18_pp_V": 5.551115e-15,
+        "verdict": "PASS_ROOTCAUSE_CLOSED"
+      }
+    },
+    "2_R1P_GPT_HW_01_215mW_dual_battery_DET_L_anomaly_diagnosis": {
+      "defect_id": "R1P-GPT-HW-01",
+      "verdict": "REWORK_REQUIRED_NETLIST_WIRING_AND_DUAL_CELL_ENVELOPE_SPLIT",
+      "finding_summary": "Independent native ngspice-42 3-way probe confirms BOTH a netlist scenario-wiring error AND a real physical Route B dual-small-cell capacity boundary: (1) p04_reg_detl_10us_route_a/b.cir are named DET_L (left-arm detach), yet actually open BOTH front cells (S_rr + S_lr) leaving the two small back cells RB+LB (2*38.1 = 76.2 mA) and pull BOTH V_dl & V_dr low; (2) Under RB+LB (76.2 mA) at 215 mW, Route B (LP5907 LDO, +23.08 mW dropout loss -> 80.20 mA demand > 76.2 mA clamp) physically collapses to 1.055149 V, while Route A (TPS62A01 buck, 3.60 mW loss -> 75.18 mA) holds 3.01824 V with only 1.02 mA (1.3%) current-limit margin; (3) Under true single-arm DET_L (S_lb + S_lr open -> intact right arm RB+RR = 38.1 + 58.5 = 96.6 mA) at 215 mW, Route B holds Vmin=3.065757 V (Vend=3.090127 V, Itot=80.20 mA < 96.6 mA).",
+      "native_3way_probe_measurements": {
+        "route_a_as_written_RB_LB_76p2mA": {
+          "rc": 0,
+          "elapsed_s": 36.39,
+          "meas": {
+            "q_v3_min": 3.01824,
+            "q_v3_end": 3.096706,
+            "q_vbus_min": 3.036964,
+            "q_vbus_end": 3.114594,
+            "q_irb_50": 0.03758922,
+            "q_ilb_50": 0.03758922,
+            "q_irr_50": 3.121179e-07,
+            "q_itot_50": 0.07517907,
+            "q_irb_540": 0.03669382,
+            "q_ilb_540": 0.03669382,
+            "q_irr_540": 3.121179e-07,
+            "q_itot_540": 0.07338826,
+            "q_hws_35": 0.02237094,
+            "q_opt_35": 0.219284,
+            "q_sdr_35": 0.006346505,
+            "q_p18loss": 0.003596355
+          }
+        },
+        "route_b_as_written_RB_LB_76p2mA": {
+          "rc": 0,
+          "elapsed_s": 43.94,
+          "meas": {
+            "q_v3_min": 1.055149,
+            "q_v3_end": 1.055149,
+            "q_vbus_min": 2.004444,
+            "q_vbus_end": 2.004444,
+            "q_irb_50": 0.03810255,
+            "q_ilb_50": 0.03810255,
+            "q_irr_50": 3.121183e-07,
+            "q_itot_50": 0.07620572,
+            "q_irb_540": 0.03810196,
+            "q_ilb_540": 0.03810196,
+            "q_irr_540": 3.121184e-07,
+            "q_itot_540": 0.07620454,
+            "q_hws_35": 0.02166836,
+            "q_opt_35": 0.2171119,
+            "q_sdr_35": 0.006338821,
+            "q_p18loss": 0.01086192
+          }
+        },
+        "route_b_true_left_arm_detach_RB_RR_96p6mA": {
+          "rc": 0,
+          "elapsed_s": 40.59,
+          "meas": {
+            "q_v3_min": 3.065757,
+            "q_v3_end": 3.090127,
+            "q_vbus_min": 3.095539,
+            "q_vbus_end": 3.11349,
+            "q_irb_50": 0.03725657,
+            "q_ilb_50": 3.121179e-07,
+            "q_irr_50": 0.0429478,
+            "q_itot_50": 0.08020499,
+            "q_irb_540": 0.03728344,
+            "q_ilb_540": 3.121179e-07,
+            "q_irr_540": 0.04291321,
+            "q_itot_540": 0.08019728,
+            "q_hws_35": 0.05048522,
+            "q_opt_35": 0.2477346,
+            "q_sdr_35": 0.006350135,
+            "q_p18loss": 0.0230809
+          }
+        }
+      },
+      "required_00_master_minimal_rework": [
+        "Fix DET_L switch wiring in p04_reg_detl_10us_route_a/b.cir so DET_L tests true left-arm detach (RB+RR = 96.6 mA, only V_dl=0).",
+        "Explicitly add & document separate dual_back_cells_RB_LB (76.2 mA) envelope: record Route B 215 mW collapse (1.055149 V) as physical unsupported/derate point (< ~195 mW for Route B) and highlight Route A's thin 1.02 mA margin at 215 mW."
+      ]
+    },
+    "3_P02_C2_reverse_blocking_tpd_Iq_CCF": {
+      "tpd_sweep_24mV_us_40_to_600ns_max_abs_mA": 2.412,
+      "tpd_sweep_50mV_us_40_to_600ns_max_abs_mA": 9.6593,
+      "tpd_600ns_50mV_us_abs_mA": 9.6593,
+      "historical_r1n_80ns_50mV_us_abs_mA_fail_retained": 15.0006,
+      "historical_r1o_150ns_50mV_us_abs_mA_fail_retained": 22.4482,
+      "all_4_branches_0_27_60C_24_50mV_us_worst_abs_mA": 2.7142,
+      "quiescent_power_3p80V_mW": {
+        "P02_C2_Option1_100k_idle_mW": 2.5759,
+        "P02_C2_Option2_47k_idle_mW": 3.8528,
+        "R1O_O01_C1_baseline_idle_mW": 7.2136
+      },
+      "dual_shared_vcc_ccf_tb7": {
+        "vbus1_avg": 3.493501,
+        "vcc_sh1_avg": 3.310708,
+        "irb_fwd_avg": 0.1004781,
+        "irr_short_leak_min": -4.30816e-07,
+        "tb7_rb_min": -5.168237e-07,
+        "tb7_rr_min": -5.16824e-07
+      },
+      "forward_regulation_40_100_250mA_mV": {
+        "40mA": 47.623,
+        "100mA": 47.318,
+        "250mA": 46.557
+      },
+      "manufacturer_low_od_guarantee_status": "BLOCKED_TI_SBOS966_DOES_NOT_GUARANTEE_MAX_TPD_AT_10_20mV"
+    },
+    "4_P03_U40_POR_VPOR_DET_D1_D7_DF1_DF9_CMRR": {
+      "u40_por_from0_ms": {
+        "min": 13.3197,
+        "typ": 21.6231,
+        "max": 29.9259,
+        "dual_max": 30.0832
+      },
+      "vpor_and_sub_vpor": {
+        "vpor_as_pk_V": 0.7150254,
+        "sub_vpor_vdd_V": 0.6809858,
+        "sub_vpor_hws_V": 0.1944902
+      },
+      "slow_droop_10us_to_dc_max_V": 0.02955477,
+      "det_fast_shed_delay_us": {
+        "det_l_us": 0.3,
+        "det_r_us": 0.3
+      },
+      "d1_d7_k02b_max_fault_V": 0.03241677,
+      "df1_df7_max_fault_V": 0.03244286,
+      "cmrr_50dB_worst_corners_V": {
+        "v_fall_min": 3.061651,
+        "v_rise_max": 3.092912,
+        "hws_at_3p12V": 3.091377
+      }
+    },
+    "5_physical_vs_historical_collapse_separation": {
+      "physical_collapse_retained_FAIL": {
+        "route_a_120mw": {
+          "v3v3_min_V": 0.938504,
+          "residual_uJ": 0.016
+        },
+        "route_a_180mw_M09": {
+          "v3v3_min_V": 0.837587,
+          "residual_uJ": 0.0338
+        },
+        "route_b_100mw": {
+          "v3v3_min_V": 1.057323,
+          "residual_uJ": -0.2195
+        },
+        "route_b_180mw_M09": {
+          "v3v3_min_V": 0.838883,
+          "residual_uJ": -0.2595
+        }
+      },
+      "historical_r1o_unfloored_180mw_FAIL_retained": {
+        "v3v3_min_V": -0.026706,
+        "vbus_end_V": -2.748122,
+        "residual_uJ": -145769.1763,
+        "residual_pct": -228.03309
+      }
+    }
+  }
+}
