@@ -1,0 +1,102 @@
+{
+  "task_id": "IC01-R1-R-05",
+  "window": "05_SCM",
+  "input_commits": {
+    "central_r1r_main": "c0c1923bcfc02fe28463305780243b0fe7e6810a",
+    "scm_r1q_head": "6d60306845c8e6fa84b16c3ff779da9f82477dc3",
+    "master_r1p": "13c8d364d962dbe37cff7a5887899bc1a93ff032",
+    "me_r1q": "b54a45ed21193ff29a3e6ce09d01eac3d0c71288",
+    "historical_r1q_main": "9fc56230c88d98f1362ff4b31528d1cef7e6cdcf",
+    "prompt_qa_v1": "98622a5ba2def0882f2a435cea3d8b994c524ea1"
+  },
+  "input_sha256": {
+    "central_r1r_task_plan": "6285b7a0911fc5800af1fe3ee6a35291d2cf26d080bafc6d7d37396f583777a3",
+    "central_r1q_review": "7d10aef292098347f563e75a0922b98e13a930d0590633863274c3f348481d69",
+    "central_perf_contract": "363ea776a2b27ee9e964998f88f24d4e15f7b4c24557941a64a2232c19b1e104",
+    "central_state_md": "55f28df147a298ddfa7f31df34194a595a93b93ec7e9f1b4d8e5f9c0f384e01c",
+    "historical_r1q_task_plan": "41aefea01be6528f1fbffeae9d95b9372fc93571032801f4c7415c57c1cef546",
+    "frozen_prompt_qa_v1": "29f64377778e9baeb8e079366b3e31b0655dbdd12b2bc727ffffb0d0015f52f2",
+    "scm_r1q_qs2_evidence": "78951d884c187f8c30a0a8751f60f952052d43295f6f8368fc3a701e976a97dc",
+    "scm_r1q_4group_ledger": "1dcd8772fc7c750f39e8513c88b2cc58e4c5130f0110bb3f28dc41bf3bb62a2a",
+    "scm_r1q_recompute_py": "cc5a63c71a283936c31c50760c324a20e889cf8a79706a0fc4ef1a39c2b3a99a",
+    "master_r1p_p01_delta": "b6cf5b9017ed4759bb86fc54a02aaf83dac21443e3cddcbfbc2b85529be41732",
+    "me_r1q_qm1_qm2_qm3": "b627b2c0103cbf4955e7d5d2d2914084c4cf0098878e9b5c341d86424d57cf3a"
+  },
+  "verified_items": [
+    {
+      "item_id": "R1R-PREFLIGHT-15-FIXED-BLOBS",
+      "expected": "Verify parent HEAD 6d603068, central commit c0c1923b & all fixed blobs, outbound channels, and exclusive sourcing/ic01_r1r/ write scope",
+      "actual": "PASS: 15/15 fixed git blobs matched 100%, parent HEAD=origin/agent/scm-02=6d603068, list_plugin_accounts=0 connected outbound accounts, writes strictly confined to sourcing/ic01_r1r/.",
+      "status": "PASS",
+      "evidence": "sourcing/ic01_r1r/FIXED_INPUT_INDEX.json; sourcing/ic01_r1r/VERIFICATION_LOG.json"
+    },
+    {
+      "item_id": "S0-BAS16LP7-PRIMARY-PDF-CORRECTION",
+      "expected": "Verify primary Diodes DS30505 Rev14-2 p.1 Pin1=K/Pin2=A, package view & max XYZ, retract erroneous R1-Q reversal without erasing history",
+      "actual": "PASS_SCOPED: Official Diodes DS30505 Rev.14-2 (May 2015, SHA256 eae81ba3...) verified visually & via OCR -> p.1 Pin 1=Cathode (K), Pin 2=Anode (A) (matches P01!), p.4 X1-DFN1006-2 max XYZ=1.075x0.675x0.53mm MAX (confirms 04_ME R1Q-ME-PKG-01!). Erroneous R1Q-SCM-PIN-BAS16-01 retracted; R1Q-GPT-SCM-01 closed scoped with KiCad pad/symbol mapping checklist.",
+      "status": "PASS_SCOPED",
+      "evidence": "sourcing/ic01_r1r/SCM_R1R_S0_PRIMARY_DATASHEET_AND_COMPONENT_MATRIX.json"
+    },
+    {
+      "item_id": "S0-0201-0P1PCT-RESISTOR-AND-IC-PRIMARY-AUDIT",
+      "expected": "Audit 178k/200k 0201 0.1% MPN/tech/TCR/noise/stability/supply (no auto-swap thick-film, no global non-existence claim) + primary PDF max XYZ/guarantees for U40/U41/MMBT3904LP/BAT54CT/TLV9002/TLV9022/MCP6566",
+      "actual": "BLOCKED: Retracted overbroad global claim (R1Q-GPT-SCM-02 closed scoped). Thick-film RE0201BRE07200KL (200k, +-50ppm/C, unspec noise, +-3% endurance, DK stocked $0.319/10+) is research-only and NOT auto-substitutable for thin-film; RE0201BRE07178KL stock unverified; 6 thin-film 0201 0.1% series cap <=75-150k -> qualified thin-film supply BLOCKED. Primary PDFs hashed for MMBT3904LP (DS31835 Rev7-2, 0.53mm MAX, 0.35mm pitch), BAT54CT (DS30259 Rev17-2, 0.90mm WC), U40 TPS3808G12DRVR (SBVS050 2.1x2.1x0.80mm, CT=Open 12..28ms, V_POR<=0.80V, limited stock ~174), U41 OPA2333PIDSGR (SBOS908A 2.1x2.1x0.80mm), TLV9002SIRUGR (0.40mm MAX), TLV9022DSGR/MCP6566 (low-OD 10/20mV BLOCKED).",
+      "status": "BLOCKED",
+      "evidence": "sourcing/ic01_r1r/SCM_R1R_S0_PRIMARY_DATASHEET_AND_COMPONENT_MATRIX.json; sourcing/ic01_r1r/GATE_AND_DEFECT_MATRIX.json"
+    },
+    {
+      "item_id": "S1-380ROW-DELTA-BOM-COST-LOWER-BOUND-AND-BUDGET-GATE",
+      "expected": "Recompute affected deltas only on fixed 380-row R1-Q BOM (88 common + 7 varying); evaluate compatible public lower bound & budget gap; preserve ¥240 consumables & ¥71.11 exclusion; isolate QTY=5",
+      "actual": "FAIL (A0 <= ¥3,000 HARD GATE): Fixed 380-row anchor verified (lowest Opt Lab=¥3,285.42, gap +¥285.42; AXI ¥3,363.12, gap +¥363.12). D1 thick-film 200k sensitivity adds +¥16.30 (unapproved). Freight-neutral zero-MPN LCSC cap consolidation (D2=-¥11.47) + approval-required compatible engineering levers (D3=-¥67.53: E192->E96 -¥33.20, Yageo U5-05Q -¥8.11, pending CD-ECO-02 -¥26.22) yield compatible public-price cash lower bound of ¥3,206.42 Lab (+¥206.42 gap) / ¥3,284.12 AXI (+¥284.12 gap) — STILL FAILING <=¥3,000 even if combined with unrealized -¥178 RFQ (¥3,028.42 Lab / ¥3,106.12 AXI)! QTY=5 isolated (¥1,898.92..¥1,906.68/set).",
+      "status": "FAIL",
+      "evidence": "sourcing/ic01_r1r/SCM_R1R_S1_AFFECTED_DELTA_BOM.csv; sourcing/ic01_r1r/SCM_R1R_S1_DELTA_COST_AND_LOWER_BOUND_LEDGER.json"
+    },
+    {
+      "item_id": "S1-RFQ-HONESTY-AND-GOVERNANCE",
+      "expected": "Record honest RFQ sent/replied/valid counts (BLOCKED if no channel); no purchasing/payment/freeze/waiver/private CAD leak; exclusive sourcing/ic01_r1r/ scope",
+      "actual": "BLOCKED: 0 connected outbound channels -> RFQ-01..05 sent=0, replied=0, valid_quotes=0 (0.0% formal coverage, 0 private CAD shared, 0 POs/payments/freezes/waivers); 48/95 UNDER_REWORK locks preserved; CD-ECO-03 strictly prohibited.",
+      "status": "BLOCKED",
+      "evidence": "sourcing/ic01_r1r/SCM_R1R_RFQ_STATUS_AND_COMPATIBILITY.json; sourcing/ic01_r1r/IC01_R1R_RFQ_01_TO_05_DISPATCH_PACK.md"
+    }
+  ],
+  "closed_defects": [
+    "R1Q-GPT-SCM-01 (CLOSED SCOPED): Primary Diodes DS30505 Rev14-2 p.1 (SHA256 eae81ba3...) verified Pin 1=K, Pin 2=A & p.4 A_max=0.53mm; erroneous R1Q-SCM-PIN-BAS16-01 retracted with history preserved.",
+    "R1Q-GPT-SCM-02 (CLOSED SCOPED): Overbroad 'globally nonexistent' claim retracted; thick-film RE0201BRE07200KL documented as non-auto-substitutable candidate, and 6 thin-film 0201 0.1% series ceilings (<=75-150k) verified."
+  ],
+  "remaining_defects": [
+    "R1Q-SCM-RES-0201-01 (P1 BLOCKED): No stocked qualified thin-film 0201 +/-0.1% 178k/200k MPN confirmed; RE0201BRE07178KL stock unverified; thick-film RE0201BRE07200KL unapproved for thin-film substitution.",
+    "R1O-SCM-BUDGET-01 (P1 FAIL): A0 <= ¥3,000 hard gate FAILS (fixed Opt Lab ¥3,285.42 +¥285.42; compatible public lower bound ¥3,206.42 Lab +¥206.42 / ¥3,284.12 AXI +¥284.12; STILL >¥3,000 even with unrealized -¥178 RFQ!).",
+    "R1O-SCM-RFQ-01 (P0 BLOCKED): RFQ-01..05 sent=0, replied=0, valid_quotes=0 (0.0% formal coverage).",
+    "R1P-SCM-U40-STOCK-01 (P1 CONDITIONAL): TPS3808G12DRVR 6-WSON limited stock (~174 DK @ $2.03).",
+    "R1Q-SCM-STOCK-3904LP-01 (P1 CONDITIONAL): MMBT3904LP-7 (DS31835 Rev7-2, 0.53mm MAX, 0.35mm pitch) CT stock fluctuates.",
+    "R1O-SCM-N02N03-RES-01 (P1 OPEN): 189k/49.3k/50.5k E192, 178k 0402 backorder, 15M 0201 non-std.",
+    "R1O-SCM-OS2-TPD-01 (P1 BLOCKED): Low-OD 10/20mV t_PD max unguaranteed for TLV9022DSGR & MCP6566T-E/LT."
+  ],
+  "owner_approval_required": [
+    "OWNER-RFQ-CHANNEL: Provide authorized outbound channel & verified supplier contacts to unlock RFQ-01..05 (necessary to close structural ¥206-¥284 cash gap).",
+    "OWNER-ENGINEERING-COST-DOWN: 00_MASTER/01_QA/04_ME/Owner decision required on 0402 thin-film vs <=75k divider rescale, E192->E96 (-¥33.20), Yageo U5-05Q (-¥8.11), pending CD-ECO-02 (-¥26.22), overseas freight consolidation (¥180), and custom battery MOQ negotiation.",
+    "OWNER-PROCUREMENT-LOCK: Formal PO placement, payment, formal BOM freeze, and budget waiver remain strictly prohibited."
+  ],
+  "physical_blockers": [
+    "RFQ-01..05: 0/5 sent, 0/5 replied, 0/5 valid formal quotes.",
+    "Qualified thin-film 0201 +/-0.1% 178k/200k unconfirmed; low-OD 10/20mV max t_PD unguaranteed.",
+    "Battery signed DCIR & 3-10ms transient SOA curves BLOCKED; M09 FAIL, T02 OPEN, CMRR/DET/SOA BLOCKED, SNAP-1 BLOCKED.",
+    "48/95 UNDER_REWORK BOM lines remain hard-locked."
+  ],
+  "evidence_paths": [
+    "sourcing/ic01_r1r/FIXED_INPUT_INDEX.json",
+    "sourcing/ic01_r1r/SCM_R1R_EXECUTIVE_REPORT.md",
+    "sourcing/ic01_r1r/SCM_R1R_S0_PRIMARY_DATASHEET_AND_COMPONENT_MATRIX.json",
+    "sourcing/ic01_r1r/SCM_R1R_S1_AFFECTED_DELTA_BOM.csv",
+    "sourcing/ic01_r1r/SCM_R1R_S1_DELTA_COST_AND_LOWER_BOUND_LEDGER.json",
+    "sourcing/ic01_r1r/SCM_R1R_RFQ_STATUS_AND_COMPATIBILITY.json",
+    "sourcing/ic01_r1r/IC01_R1R_RFQ_01_TO_05_DISPATCH_PACK.md",
+    "sourcing/ic01_r1r/GATE_AND_DEFECT_MATRIX.json",
+    "sourcing/ic01_r1r/VERIFICATION_LOG.json",
+    "sourcing/ic01_r1r/README.md",
+    "sourcing/ic01_r1r/SIGNOFF.json",
+    "sourcing/ic01_r1r/scm02_r1r_delta_recompute.py",
+    "sourcing/ic01_r1r/test_scm02_r1r_verify.py"
+  ],
+  "verdict": "CONDITIONAL"
+}

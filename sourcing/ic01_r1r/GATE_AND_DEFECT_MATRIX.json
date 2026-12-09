@@ -1,0 +1,107 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1R_GATE_AND_DEFECT_MATRIX_v1.0",
+  "task_id": "IC01-R1-R-05",
+  "audit_date": "2026-12-09",
+  "gates": [
+    {
+      "gate_id": "G-R1R-PREFLIGHT",
+      "status": "PASS",
+      "detail": "15/15 fixed git blobs verified MATCH=True; parent HEAD=6d603068; exclusive write scope sourcing/ic01_r1r/."
+    },
+    {
+      "gate_id": "G-R1R-S0-BAS16LP7-RETRACTION",
+      "status": "PASS_SCOPED",
+      "detail": "Primary Diodes DS30505 Rev14-2 p.1 (SHA256 eae81ba3...) verified Pin 1=K, Pin 2=A & p.4 A_max=0.53mm; erroneous R1Q-SCM-PIN-BAS16-01 retracted with history preserved."
+    },
+    {
+      "gate_id": "G-R1R-S0-0201-0P1PCT-RESISTOR",
+      "status": "BLOCKED",
+      "detail": "Overbroad 'globally nonexistent' retracted: thick-film RE0201BRE07200KL (200k, +-50ppm/C, unspec noise, +-3% endurance) exists & stocked, NOT auto-substitutable for thin-film; RE0201BRE07178KL stock unverified; 6 thin-film 0201 0.1% lines cap <=75-150k."
+    },
+    {
+      "gate_id": "G-R1R-S0-LOW-OD-AND-POR-BOUNDS",
+      "status": "BLOCKED",
+      "detail": "TLV9022DSGR (100ns TYP) & MCP6566T-E/LT (80ns max @100mV +25C only) remain BLOCKED for 10/20mV low-OD; TPS3808G12DRVR CT=Open 12..28ms guaranteed (>=1.8V, V_POR<=0.80V, undefined <0.80V, SENSE->RESET 20us TYP)."
+    },
+    {
+      "gate_id": "G-R1R-S1-A0-BUDGET-3000",
+      "status": "FAIL",
+      "detail": "Fixed R1-Q lowest Opt Lab=¥3,285.42 (+¥285.42 gap; AXI ¥3,363.12 +¥363.12). Even at full compatible public-price lower bound (D2+D3=-¥79.00), Lab=¥3,206.42 (+¥206.42) / AXI=¥3,284.12 (+¥284.12) STILL FAIL <=¥3,000 (and STILL ¥3,028.42/¥3,106.12 even with unrealized -¥178 RFQ!)."
+    },
+    {
+      "gate_id": "G-R1R-S1-RFQ-01-TO-05",
+      "status": "BLOCKED",
+      "detail": "0 connected outbound channels -> sent=0, replied=0, valid_quotes=0 (0.0% formal quote coverage, 0 private CAD shared)."
+    },
+    {
+      "gate_id": "G-R1R-GOVERNANCE",
+      "status": "PASS",
+      "detail": "Zero edits outside sourcing/ic01_r1r/; 48/95 UNDER_REWORK locks preserved; ¥240 consumables intact; ¥71.11 excluded; CD-ECO-03 prohibited; 0 POs/payments/waivers."
+    }
+  ],
+  "defects": [
+    {
+      "defect_id": "R1Q-GPT-SCM-01",
+      "severity": "P1",
+      "status": "CLOSED_SCOPED_BY_PRIMARY_DS30505",
+      "owner": "05_SCM",
+      "description": "Erroneous R1-Q polarity reversal (R1Q-SCM-PIN-BAS16-01) formally retracted via primary Diodes DS30505 Rev14-2 p.1 (SHA256 eae81ba3...): Pin 1=K, Pin 2=A; history preserved; KiCad pad/symbol mapping checklist issued."
+    },
+    {
+      "defect_id": "R1Q-GPT-SCM-02",
+      "severity": "P1",
+      "status": "CLOSED_SCOPED_REFINED_TO_QUALIFIED_THIN_FILM_GAP",
+      "owner": "05_SCM / 00_MASTER / 01_QA",
+      "description": "Overbroad 'globally nonexistent' retracted; thick-film RE0201BRE07200KL (200k, +-50ppm/C) documented as non-auto-substitutable research candidate; RE0201BRE07178KL stock unverified; 6 thin-film 0201 0.1% series cap <=75-150k -> qualified thin-film supply remains BLOCKED."
+    },
+    {
+      "defect_id": "R1Q-SCM-RES-0201-01",
+      "severity": "P1",
+      "status": "OPEN_BLOCKED_QUALIFIED_THIN_FILM_UNCONFIRMED",
+      "owner": "00_MASTER / 04_ME / 05_SCM",
+      "description": "Qualified thin-film 0201 +/-0.1% 178k/200k MPN & stock unconfirmed; requires either 0402 thin-film retention or <=75k divider rescale."
+    },
+    {
+      "defect_id": "R1O-SCM-BUDGET-01",
+      "severity": "P1_BUDGET_GATE",
+      "status": "INHERITED_FAIL",
+      "owner": "Owner / 05_SCM / 00_MASTER",
+      "description": "Fixed lowest Opt Lab ¥3,285.42 (+¥285.42 gap); even compatible public lower bound ¥3,206.42 Lab / ¥3,284.12 AXI FAILS <=¥3,000 hard gate."
+    },
+    {
+      "defect_id": "R1O-SCM-RFQ-01",
+      "severity": "P0",
+      "status": "INHERITED_BLOCKED",
+      "owner": "Owner / 05_SCM",
+      "description": "RFQ-01..05 remain BLOCKED / WAIT_SEND (sent=0, replied=0, valid_quotes=0)."
+    },
+    {
+      "defect_id": "R1P-SCM-U40-STOCK-01",
+      "severity": "P1",
+      "status": "INHERITED_CONDITIONAL",
+      "owner": "05_SCM / 00_MASTER",
+      "description": "TI TPS3808G12DRVR 6-WSON limited DigiKey stock (~174 pcs @ $2.03)."
+    },
+    {
+      "defect_id": "R1Q-SCM-STOCK-3904LP-01",
+      "severity": "P1",
+      "status": "INHERITED_CONDITIONAL",
+      "owner": "05_SCM / 00_MASTER",
+      "description": "Diodes MMBT3904LP-7 (DS31835 Rev7-2, 0.53mm MAX, 0.35mm pitch) CT stock fluctuates / factory lead-time watch."
+    },
+    {
+      "defect_id": "R1O-SCM-N02N03-RES-01",
+      "severity": "P1",
+      "status": "INHERITED_OPEN",
+      "owner": "00_MASTER / 05_SCM",
+      "description": "189k/49.3k/50.5k E192 specialty resistors, 178k 0402 backorder, and 15M 0201 (>10M std cap) remain OPEN."
+    },
+    {
+      "defect_id": "R1O-SCM-OS2-TPD-01",
+      "severity": "P1",
+      "status": "INHERITED_BLOCKED",
+      "owner": "00_MASTER / 01_QA",
+      "description": "Low-OD 10/20mV t_PD max unguaranteed for both TLV9022DSGR & MCP6566T-E/LT."
+    }
+  ]
+}
