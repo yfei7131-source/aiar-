@@ -1,0 +1,58 @@
+{
+  "task_id": "IC01-R1-R-01",
+  "window": "ZYD-HALO-01-QA",
+  "generated_utc": "2026-12-09T13:54:49Z",
+  "central_qa_defects_addressed": [
+    {
+      "defect_id": "R1Q-GPT-QA-01",
+      "counterexample": "CE-01",
+      "severity": "P1",
+      "before_status": "OPEN (R1-Q v4.0 auto-filled auth['subcommand'] when invoked_subcommand missing -> false PASS)",
+      "after_status": "CLOSED_VERIFIED_PASS (Contract v4.1 requires non-empty actual invoked_subcommand extracted from live argv matching authoritative subcommand; zero auto-fill)",
+      "evidence_path": "engineering/qa/ic01_r1r/R1R_CE01_CE05_BEFORE_AFTER_MATRIX.json"
+    },
+    {
+      "defect_id": "R1Q-GPT-QA-02",
+      "counterexample": "CE-02 & CE-03",
+      "severity": "P1",
+      "before_status": "OPEN (R1-Q v4.0 never validated observed_exception_checkpoint_path against barrier or independent injection -> unrelated/missing path falsely returned PASS)",
+      "after_status": "CLOSED_VERIFIED_PASS (Contract v4.1 strictly binds observed_exception_checkpoint_path to barrier path, stdout checkpoint path, independent expected_fault_injection, and cross-CLI consistency)",
+      "evidence_path": "engineering/qa/ic01_r1r/R1R_CE01_CE05_BEFORE_AFTER_MATRIX.json"
+    },
+    {
+      "defect_id": "R1Q-GPT-QA-03",
+      "counterexample": "CE-04 & CE-05",
+      "severity": "P1",
+      "before_status": "OPEN (R1-Q v4.0 used unordered set() on captured_call_frames -> reversed call stack passed & unhashable dict/list raised uncaught TypeError)",
+      "after_status": "CLOSED_VERIFIED_PASS (Contract v4.1 enforces strict caller->callee ordered call chain + terminal raise-site frame + anti-inversion + full defensive type checking; zero uncaught TypeError)",
+      "evidence_path": "engineering/qa/ic01_r1r/R1R_CE01_CE05_BEFORE_AFTER_MATRIX.json"
+    }
+  ],
+  "historical_qa_defects_retained_verified": [
+    "R1N-GPT-QA-01 (PASS=0/FAIL=1/PARTIAL=2/BLOCKED=3, zero default-True)",
+    "R1N-GPT-QA-02 (EDGE-01 5-timepoint strict hash separation & EDGE-02 AST 0 runtime callers)",
+    "R1O-GPT-QA-01 (7-CLI failure_code binding, wrong-permission distinct error, 7/7 legitimate positive controls)",
+    "R1P-GPT-QA-01 (7-CLI uniqueness + external authoritative FROZEN_7CLI_CONTRACT.json SHA-256 & Git blob)",
+    "R1P-GPT-QA-02 (independent traceable actual fault-path binding, zero contract echo)"
+  ],
+  "inherited_historical_records_preserved_unmodified": {
+    "original_06_raw_regression": "36/38 (2 historical hardcoded v3.2.4/v3.2.5 engine_version assertions retained)",
+    "qa_isolated_semantic_regression": "38/38",
+    "central_r1q_partial_replay_record": "18/20 PARTIAL rc=2 (retained, never overwritten)",
+    "r1q_power_suite_not_rerun": "Per IC01-R1-R-01 boundary, full R1-Q power simulation is NOT repeated; new 00 power candidate awaits Central pinning"
+  },
+  "remaining_gates_and_blockers": {
+    "formal_38_gates": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED",
+    "stage_1_eda_v327": "QA_RECOMMENDED_SCOPED_POSIX_WSL2_KICAD909_NOT_SELF_ACTIVATED",
+    "stages_2_to_7": "BLOCKED",
+    "infra_production_deployment": "BLOCKED",
+    "windows_production": "BLOCKED",
+    "real_physical_power_loss": "NOT_RUN",
+    "formal_routing_authorized": false,
+    "snap_1": "BLOCKED",
+    "m09_historical_failure": "FAIL_RETAINED",
+    "t02_four_cell_safety": "OPEN_RETAINED",
+    "d08_b_and_35ms": "UNAPPROVED_UNFROZEN",
+    "cmrr_physical_det_cell_soa": "BLOCKED"
+  }
+}

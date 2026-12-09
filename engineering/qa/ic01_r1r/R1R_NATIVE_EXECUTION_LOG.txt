@@ -1,0 +1,35 @@
+ZYD HALO | IC01-R1-R-01 | 01 QA NATIVE EXECUTION LOG
+Generated UTC: 2026-12-09T13:54:49Z
+Worktree: D:\AI-AR眼镜\产品设计\AI眼镜\_qa02_worktree
+Branch: agent/qa-02 | Parent HEAD: 1dd66e51b106bc7f3d5cd12ebae0795f6a38471d
+Pinned Inputs Verified: True (12/12 exact matches)
+
+[1] Live Reproduction & Before-vs-After Verification of CE-01..CE-05 (Pinned R1-Q 873d0f5d vs R1-R Contract v4.1)
+  Command: python engineering/qa/ic01_r1r/qa_r1r_ce01_ce05_before_after.py
+  Exit Code: 0
+  Results:
+    - NORMAL_CONTROL: R1-Q PASS -> R1-R v4.1 PASS
+    - CE-01 (R1Q-GPT-QA-01 missing invoked_subcommand): R1-Q PASS (repro=True) -> R1-R v4.1 FAIL (TRACE_MISSING_OR_INVALID_SUBCOMMAND)
+    - CE-02 (R1Q-GPT-QA-02 unrelated checkpoint path):  R1-Q PASS (repro=True) -> R1-R v4.1 FAIL (TRACE_CHECKPOINT_PATH_MISMATCH_VS_BARRIER)
+    - CE-03 (R1Q-GPT-QA-02 missing checkpoint path):    R1-Q PASS (repro=True) -> R1-R v4.1 FAIL (TRACE_MISSING_OR_INVALID_OBSERVED_CHECKPOINT_PATH)
+    - CE-04 (R1Q-GPT-QA-03 reversed call stack):        R1-Q PASS (repro=True) -> R1-R v4.1 FAIL (TRACE_TERMINAL_FRAME_NOT_CHECKPOINT_ENFORCEMENT + CALL_ORDER)
+    - CE-05 (R1Q-GPT-QA-03 unhashable dict/list stack): R1-Q TypeError (repro=True) -> R1-R v4.1 FAIL (TRACE_INVALID_CALL_FRAME_ELEMENT_TYPE, zero exception)
+
+[2] Native Windows 11 NTFS Contract v4.1 Verification, 30 Unit Tests & EDGE-01/02 Audit
+  Command: python engineering\qa\ic01_r1r\offline_v327_verify_kit\verify_v327_offline.py --profile windows_ntfs
+  Exit Code: 0 | overall_status=PASS | elapsed=0.48s
+  Command: python -m unittest discover -s engineering\qa\ic01_r1r\offline_v327_verify_kit -p test_offline_kit_contract.py -v
+  Exit Code: 0 | Ran 30 tests -> OK
+  Command: python engineering\qa\ic01_r1r\qa_r1r_edge01_edge02_audit.py
+  Exit Code: 0
+
+[3] Native WSL2 POSIX + KiCad 9.0.9 Contract v4.1 Verification, 29 Unit Tests & EDGE-01/02 Audit
+  Command: PYTHONDONTWRITEBYTECODE=1 python3 engineering/qa/ic01_r1r/offline_v327_verify_kit/verify_v327_offline.py --profile posix_kicad9
+  Exit Code: 0 | overall_status=PASS | elapsed=129.57s
+  Command: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest test_offline_kit_contract.TestOfflineKitContractV41 (test_01..test_29) -v
+  Exit Code: 0 | Ran 29 tests -> OK (+ live posix_kicad9 full run = 30/30)
+  Command: PYTHONDONTWRITEBYTECODE=1 python3 engineering/qa/ic01_r1r/qa_r1r_edge01_edge02_audit.py
+  Exit Code: 0 | EDGE-01 all_invariants_true=True | EDGE-02 runtime callers=0
+
+[4] Power Simulation Scope (Per IC01-R1-R-01 Task Plan)
+  Status: NOT_RERUN_BY_TASK_SCOPE (new 00 power candidate awaits Central pinning; R1-Q 29/29 ngspice-42 evidence retained unmodified)

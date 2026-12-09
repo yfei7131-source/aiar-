@@ -1,0 +1,173 @@
+{
+  "task_id": "IC01-R1-R-01",
+  "window": "ZYD-HALO-01-QA",
+  "generated_utc": "2026-12-09T13:54:49Z",
+  "contract_version": "4.1",
+  "verdict": "CLOSED_VERIFIED_PASS",
+  "before_vs_after_live_execution": {
+    "comparison": "IC01_R1_R_01_CE01_CE05_BEFORE_VS_AFTER",
+    "before_r1q_evaluator": {
+      "path": "engineering/qa/ic01_r1q/offline_v327_verify_kit/verify_v327_offline.py",
+      "git_blob_sha1": "873d0f5db63c9f550ca5c079e58163a50eb57891",
+      "sha256": "43425f7c9245bbaf41173d406d0f8a39148dba974a11c7a5bdace55f280c2969"
+    },
+    "after_r1r_evaluator": {
+      "path": "engineering/qa/ic01_r1r/offline_v327_verify_kit/verify_v327_offline.py",
+      "contract_version": "4.1",
+      "git_blob_sha1": "160c1fddd802df3760010909ab63e0f088435693",
+      "sha256": "5e7506cad4b8dfbdb544e0fe1206800df1d8def4336413e0da9a8052b2e77833"
+    },
+    "authoritative_frozen_7cli_contract": {
+      "sha256": "aa8eb9698366eb622805000fa7cc54caf047ea7531fa4a6ad7231f5fd355782c",
+      "git_blob_sha1": "0b8a98580c17cb885f47c154d0d6bb1fbe1807cd"
+    },
+    "all_5_before_reproduced": true,
+    "all_6_after_verified": true,
+    "cases": {
+      "NORMAL_CONTROL": {
+        "defect_id": "NORMAL",
+        "mutation": "Clean valid 7-CLI observations",
+        "expected_secure_status": "PASS",
+        "before_r1q_v40": {
+          "status": "PASS",
+          "pass": true,
+          "violations": [],
+          "exception": null
+        },
+        "before_bug_reproduced": true,
+        "after_r1r_v41": {
+          "status": "PASS",
+          "pass": true,
+          "violations": [],
+          "exception": null
+        },
+        "after_remediation_verified": true
+      },
+      "CE-01": {
+        "defect_id": "R1Q-GPT-QA-01",
+        "mutation": "Delete fault_path_trace['invoked_subcommand'] on 4_exec_place",
+        "expected_secure_status": "FAIL",
+        "before_r1q_v40": {
+          "status": "PASS",
+          "pass": true,
+          "violations": [],
+          "exception": null
+        },
+        "before_bug_reproduced": true,
+        "after_r1r_v41": {
+          "status": "FAIL",
+          "pass": false,
+          "violations": [
+            "4_exec_place:TRACE_MISSING_OR_INVALID_SUBCOMMAND",
+            "4_exec_place:TRACE_DERIVED_PATH_INCONSISTENT:derived=MISSING_OR_INVALID_SUBCOMMAND,claimed=halo_eda_exec.place -> halo_unified_mutations -> halo_trust_core.ReplayLedger._verify_against_checkpoint"
+          ],
+          "exception": null
+        },
+        "after_remediation_verified": true
+      },
+      "CE-02": {
+        "defect_id": "R1Q-GPT-QA-02",
+        "mutation": "Unrelated observed_exception_checkpoint_path on 1_v3_apply",
+        "expected_secure_status": "FAIL",
+        "before_r1q_v40": {
+          "status": "PASS",
+          "pass": true,
+          "violations": [],
+          "exception": null
+        },
+        "before_bug_reproduced": true,
+        "after_r1r_v41": {
+          "status": "FAIL",
+          "pass": false,
+          "violations": [
+            "1_v3_apply:TRACE_CHECKPOINT_PATH_MISMATCH_VS_BARRIER:barrier_cp=/tmp/mock/ledger_checkpoint.jsonl,observed_cp=/tmp/unrelated_dir/other_checkpoint.jsonl",
+            "1_v3_apply:TRACE_INJECTED_VS_OBSERVED_CHECKPOINT_MISMATCH:injected=/tmp/mock/ledger_checkpoint.jsonl,observed=/tmp/unrelated_dir/other_checkpoint.jsonl",
+            "1_v3_apply:TRACE_STDOUT_CHECKPOINT_MISMATCH:stdout='/tmp/mock/ledger_checkpoint.jsonl',observed=/tmp/unrelated_dir/other_checkpoint.jsonl"
+          ],
+          "exception": null
+        },
+        "after_remediation_verified": true
+      },
+      "CE-03": {
+        "defect_id": "R1Q-GPT-QA-02",
+        "mutation": "Delete observed_exception_checkpoint_path on 2_v2_apply",
+        "expected_secure_status": "FAIL",
+        "before_r1q_v40": {
+          "status": "PASS",
+          "pass": true,
+          "violations": [],
+          "exception": null
+        },
+        "before_bug_reproduced": true,
+        "after_r1r_v41": {
+          "status": "FAIL",
+          "pass": false,
+          "violations": [
+            "2_v2_apply:TRACE_MISSING_OR_INVALID_OBSERVED_CHECKPOINT_PATH"
+          ],
+          "exception": null
+        },
+        "after_remediation_verified": true
+      },
+      "CE-04": {
+        "defect_id": "R1Q-GPT-QA-03",
+        "mutation": "Reverse captured_call_frames on 3_pe_apply",
+        "expected_secure_status": "FAIL",
+        "before_r1q_v40": {
+          "status": "PASS",
+          "pass": true,
+          "violations": [],
+          "exception": null
+        },
+        "before_bug_reproduced": true,
+        "after_r1r_v41": {
+          "status": "FAIL",
+          "pass": false,
+          "violations": [
+            "3_pe_apply:TRACE_TERMINAL_FRAME_NOT_CHECKPOINT_ENFORCEMENT:actual=patch_engine.main",
+            "3_pe_apply:TRACE_CALL_ORDER_INVERTED_LOAD_BEFORE_VERIFY:load_idx=0,verify_idx=1",
+            "3_pe_apply:TRACE_CALL_ORDER_VIOLATION:patch_engine@3_not_before_halo_patch_engine_v3@2",
+            "3_pe_apply:TRACE_CALL_ORDER_VIOLATION:halo_patch_engine_v3@2_not_before_halo_trust_core._verify_against_checkpoint@1",
+            "3_pe_apply:TRACE_CALL_ORDER_VIOLATION:halo_trust_core._verify_against_checkpoint@1_not_before_halo_trust_core._load_and_verify_external_checkpoint_full@0",
+            "3_pe_apply:TRACE_ORDERED_SUBSEQUENCE_BROKEN_AT:mod:halo_patch_engine_v3"
+          ],
+          "exception": null
+        },
+        "after_remediation_verified": true
+      },
+      "CE-05": {
+        "defect_id": "R1Q-GPT-QA-03",
+        "mutation": "Unhashable dict/list in captured_call_frames on 5_exec_editsch",
+        "expected_secure_status": "FAIL",
+        "before_r1q_v40": {
+          "status": "EXCEPTION",
+          "pass": false,
+          "violations": [],
+          "exception": "TypeError: cannot use 'dict' as a set element (unhashable type: 'dict')"
+        },
+        "before_bug_reproduced": true,
+        "after_r1r_v41": {
+          "status": "FAIL",
+          "pass": false,
+          "violations": [
+            "5_exec_editsch:TRACE_INVALID_CALL_FRAME_ELEMENT_TYPE:idx=0,type=dict",
+            "5_exec_editsch:TRACE_INVALID_CALL_FRAME_ELEMENT_TYPE:idx=1,type=list"
+          ],
+          "exception": null
+        },
+        "after_remediation_verified": true
+      }
+    }
+  },
+  "new_independent_qa_counterexamples_added": [
+    "test_23: mismatched/empty invoked_subcommand ('place' on 6_exec_routereg) -> FAIL",
+    "test_24: attacker-forged self-consistent fake checkpoint across all 7 CLIs vs independent expected_fault_injection -> FAIL",
+    "test_25: partially inverted delegate-before-entry stack with duplicate valid tail -> FAIL",
+    "test_26: cross-CLI inconsistent checkpoint/barrier binding across the 7 CLIs -> FAIL",
+    "test_27: bool-as-int actual_exit_code=True, dict captured_call_frames, int invoked_subcommand -> structured FAIL (zero TypeError)"
+  ],
+  "native_regression_counts": {
+    "windows_11_ntfs_contract_v41_tests": "30/30 PASS (rc=0)",
+    "wsl2_posix_kicad909_contract_v41_tests": "30/30 PASS (29/29 unit + full live posix_kicad9 run rc=0)"
+  }
+}
