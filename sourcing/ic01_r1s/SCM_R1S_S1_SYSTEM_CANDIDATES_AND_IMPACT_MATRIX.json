@@ -1,0 +1,453 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1S_S1_SYSTEM_CANDIDATES_v1.0",
+  "task_id": "IC01-R1-S-05",
+  "audit_date": "2026-12-09",
+  "frozen_non_negotiable_features_preserved": [
+    "4 independent batteries (2x main + 2x mini)",
+    "Dual-side magnetic quick-release temples + dual charging dock",
+    "USB-C + brow FPC + binocular AR upgrade capability",
+    "Independent hardware safety protection (not software-only)",
+    "¥240 consumables/validation/rework retained 100% intact",
+    "CD-ECO-02 remains unapproved candidate; CD-ECO-03 strictly prohibited"
+  ],
+  "candidates": [
+    {
+      "lever_id": "SYS-MCU-00-KEEP-ESP32S3",
+      "pillar": "1_MCU_AND_IC_INTEGRATION",
+      "title": "Retain ESP32-S3FH4R2 (¥54.56 / 1.66% of A0) — Reject MCU Swap",
+      "affected_bom_ids": [
+        "U5-01"
+      ],
+      "baseline_cash_cny": 54.56,
+      "candidate_cash_cny": 54.56,
+      "delta_base_cny": 0.0,
+      "delta_conservative_cny": 0.0,
+      "delta_optimistic_cny": 0.0,
+      "mpn_and_source": "Espressif ESP32-S3FH4R2 (QFN-56 7x7x0.90mm MAX, LCSC IN_STOCK @ ¥27.28, buy=2)",
+      "evidence_grade": "VERIFIED_PUBLIC_CATALOG",
+      "quote_date": "2026-12-09",
+      "impacts": {
+        "electrical": "None",
+        "mechanical": "None",
+        "thermal": "None",
+        "firmware": "Preserves 100% ESP-IDF + DVP + BLE/Wi-Fi stack",
+        "safety": "Preserves GPIO35/DET interface"
+      },
+      "verification_method": "N/A (baseline retained; swapping MCU saves <¥15 while breaking 02_FW & DVP camera).",
+      "included_in_tiers": [
+        "TIER_1_NEAR_TERM_6L",
+        "TIER_2_FULL_SYSTEM_CODESIGN"
+      ],
+      "mutually_exclusive_with": [],
+      "approval_status": "RETAINED_BASELINE"
+    },
+    {
+      "lever_id": "SYS-PCB-01-6L-3IN1-PANEL",
+      "pillar": "2_PCB_FAB_AND_ASSEMBLY",
+      "title": "3-in-1 Single Panel (<=50x50mm) Paid 6L 0.8mm ENIG + Included POFV (jlc.com China Domestic)",
+      "affected_bom_ids": [
+        "U5-29"
+      ],
+      "baseline_cash_cny": 560.0,
+      "candidate_cash_cny": 400.0,
+      "delta_base_cny": -160.0,
+      "delta_conservative_cny": -120.0,
+      "delta_optimistic_cny": -180.0,
+      "mpn_and_source": "JLC China Domestic (jlc.com) Paid 6L 0.8mm ENIG+POFV <=50x50mm 5-set panel (46x32mm houses PCB1+PCB2+PCB3; EXCLUDES ¥0 1.6mm free coupon!)",
+      "evidence_grade": "PUBLIC_FACTORY_TARIFF_2026_12_09",
+      "quote_date": "2026-12-09",
+      "impacts": {
+        "electrical": "Preserves 6L 0.8mm stackup & free POFV for 11 via-in-pads",
+        "mechanical": "Preserves exact 42x7.8 / 30x7.4 / 17x7.4mm outlines (adds mouse-bites/V-cut depanel tolerance +/-0.15mm)",
+        "thermal": "Unchanged",
+        "firmware": "None",
+        "safety": "Unchanged"
+      },
+      "verification_method": "00_MASTER & 04_ME verify panel mouse-bite clearance & depanel burr tolerance; live jlc.com online Gerber quote (check >30% gold-area surcharge).",
+      "included_in_tiers": [
+        "TIER_1_NEAR_TERM_6L"
+      ],
+      "mutually_exclusive_with": [
+        "SYS-PCB-02-4L-3IN1-PANEL"
+      ],
+      "approval_status": "PENDING_00_04_OWNER_APPROVAL"
+    },
+    {
+      "lever_id": "SYS-PCB-02-4L-3IN1-PANEL",
+      "pillar": "2_PCB_FAB_AND_ASSEMBLY",
+      "title": "4-Layer 0.8mm 3-in-1 Panel (jlc.com Paid 4L ENIG <=50x50mm, Coupled with SYS-IC-02 Footprint Reduction)",
+      "affected_bom_ids": [
+        "U5-29"
+      ],
+      "baseline_cash_cny": 560.0,
+      "candidate_cash_cny": 130.0,
+      "delta_base_cny": -430.0,
+      "delta_conservative_cny": -400.0,
+      "delta_optimistic_cny": -450.0,
+      "mpn_and_source": "JLC China Domestic (jlc.com) Paid 4L 0.8mm ENIG <=50x50mm 5-set panel (¥110-¥160 paid tariff; NO free coupon assumed!)",
+      "evidence_grade": "PUBLIC_FACTORY_TARIFF_2026_12_09",
+      "quote_date": "2026-12-09",
+      "impacts": {
+        "electrical": "HIGH RISK: Requires 4L 0.8mm stackup RF 2.4GHz 50-ohm impedance, I2S/DVP return-path & power-plane verification",
+        "mechanical": "Preserves 0.8mm thickness & fixed board outlines",
+        "thermal": "Slightly lower copper spreading (4L vs 6L -> 04_ME thermal re-check)",
+        "firmware": "None",
+        "safety": "Requires 00_MASTER & 01_QA DRC/SI/creepage verification"
+      },
+      "verification_method": "Coupled with SYS-IC-02 (-60 FPs): 00_MASTER full KiCad 9.0.9 4L routing closure (0 DRC, 0 unconnected) + RF impedance calc + live jlc.com Gerber quote.",
+      "included_in_tiers": [
+        "TIER_2_FULL_SYSTEM_CODESIGN"
+      ],
+      "mutually_exclusive_with": [
+        "SYS-PCB-01-6L-3IN1-PANEL"
+      ],
+      "approval_status": "PENDING_00_01_04_OWNER_APPROVAL"
+    },
+    {
+      "lever_id": "SYS-FPC-01-3IN1-PANEL",
+      "pillar": "5_FPC_CONNECTORS_MECHANICAL",
+      "title": "3-in-1 Panelized 2L 0.11mm PI FPC (Brow + L/R Hinge inside 10x10cm)",
+      "affected_bom_ids": [
+        "U5-30"
+      ],
+      "baseline_cash_cny": 95.0,
+      "candidate_cash_cny": 65.0,
+      "delta_base_cny": -30.0,
+      "delta_conservative_cny": -15.0,
+      "delta_optimistic_cny": -40.0,
+      "mpn_and_source": "JLC China Domestic 2L 0.11mm RA-Cu PI FPC <=10x10cm single panel (5 sets)",
+      "evidence_grade": "PUBLIC_FACTORY_TARIFF_2026_12_09",
+      "quote_date": "2026-12-09",
+      "impacts": {
+        "electrical": "Unchanged",
+        "mechanical": "Preserves 0.11mm hinge flex life & brow FPC routing",
+        "thermal": "None",
+        "firmware": "None",
+        "safety": "Unchanged"
+      },
+      "verification_method": "Live jlc.com FPC Gerber quote & 04_ME stiffener/bend-radius check.",
+      "included_in_tiers": [
+        "TIER_1_NEAR_TERM_6L",
+        "TIER_2_FULL_SYSTEM_CODESIGN"
+      ],
+      "mutually_exclusive_with": [],
+      "approval_status": "PENDING_00_04_APPROVAL"
+    },
+    {
+      "lever_id": "SYS-IC-02-INTEGRATED-LM66200-IDEAL-DIODE",
+      "pillar": "1_MCU_AND_IC_INTEGRATION",
+      "title": "Integrate 4-Branch Ideal Diode via 2x TI LM66200DRLR (SOT-583 0.60mm MAX, LCSC 17k+ Stock)",
+      "affected_bom_ids": [
+        "U5-05R_cmp_portion",
+        "U5-Q01",
+        "U5-Q02",
+        "U5-05B",
+        "U5-05D",
+        "U5-05E",
+        "U5-05F",
+        "U5-Q06",
+        "U5-O03",
+        "U5-O04"
+      ],
+      "baseline_cash_cny": 184.96,
+      "candidate_cash_cny": 14.09,
+      "delta_base_cny": -170.87,
+      "delta_conservative_cny": -155.0,
+      "delta_optimistic_cny": -178.0,
+      "mpn_and_source": "2x TI LM66200DRLR (TI SLVSFZ5, SHA256 0a70747e...; SOT-583 2.10x1.60x0.60mm MAX; 1.6-5.5V, 2.5A, 40mOhm typ, 2.5uA Iq; LCSC 17,000+ stock @ $0.23-$0.43, buy=4=¥14.09). Keeps 1x U19 TLV9022DSGR on U5-05R!",
+      "evidence_grade": "PRIMARY_PDF_AND_LCSC_PUBLIC_2026_12_09",
+      "quote_date": "2026-12-09",
+      "impacts": {
+        "electrical": "CRITICAL BLOCKER: t_RCB = 2 us typ (V_OUT > V_IN + 1V) -> under 24/50 mV/us reverse step, transient peak reverse current WILL exceed frozen TB6 < 10 mA unless 00/01 verify damping/current-limiting or qualify <100ns IC!",
+        "mechanical": "MAJOR WIN: Eliminates >60 footprints across PCB1+PCB2 & removes 0.40mm 10-X2QFN; 0.60mm MAX passes ALL ME zones (APG_R <=0.74mm, Z1 <=0.60mm)!",
+        "thermal": "Lower steady dissipation (40mOhm vs discrete PFET+sense, Iq 2.5uA vs 2.58mW -> saves >2.5mW!)",
+        "firmware": "None (autonomous OR-ing + ST pin optional)",
+        "safety": "INDEPENDENT HARDWARE PROTECTION PRESERVED, BUT TB6 < 10mA TRANSIENT PEAK UNVERIFIED -> BLOCKED UNTIL 00/01 SPICE + BENCH PROOF!"
+      },
+      "verification_method": "00_MASTER & 01_QA ngspice + bench 24/50mV/us reverse-fault TB6 test & single-cell 520ms/TB7 regression on LM66200DRLR EVM.",
+      "included_in_tiers": [
+        "TIER_2_FULL_SYSTEM_CODESIGN"
+      ],
+      "mutually_exclusive_with": [
+        "SYS-CH-01A-DISCRETE-CLUSTER-LOCALIZATION",
+        "R1R_D2_LCSC_CAPS",
+        "R1R_D3_E192_U505F"
+      ],
+      "approval_status": "RESEARCH_CANDIDATE_TB6_BLOCKED_PENDING_00_01_OWNER"
+    },
+    {
+      "lever_id": "SYS-IC-03A-BQ25170-CONSOLIDATE",
+      "pillar": "1_MCU_AND_IC_INTEGRATION",
+      "title": "Zero-MPN Consolidation of U5-04 + U5-36 BQ25170DSGR (8 -> 7 pcs combined order)",
+      "affected_bom_ids": [
+        "U5-04",
+        "U5-36"
+      ],
+      "baseline_cash_cny": 71.18,
+      "candidate_cash_cny": 62.28,
+      "delta_base_cny": -8.9,
+      "delta_conservative_cny": -8.9,
+      "delta_optimistic_cny": -8.9,
+      "mpn_and_source": "TI BQ25170DSGR (TI_BQ25170.pdf, SHA256 90ddfdb3...; WSON-8 2.0x2.0x0.75-0.80mm MAX; LCSC stocked @ ¥8.90; 4+2 design + 1 spare = 7 pcs)",
+      "evidence_grade": "PRIMARY_PDF_AND_LCSC_PUBLIC_2026_12_09",
+      "quote_date": "2026-12-09",
+      "impacts": {
+        "electrical": "Zero change",
+        "mechanical": "Zero change",
+        "thermal": "Zero change",
+        "firmware": "Zero change",
+        "safety": "Zero change"
+      },
+      "verification_method": "Procurement order consolidation only (still 4 temple + 2 dock independent chargers).",
+      "included_in_tiers": [
+        "TIER_1_NEAR_TERM_6L"
+      ],
+      "mutually_exclusive_with": [
+        "SYS-IC-03B-DOMESTIC-CHARGERS"
+      ],
+      "approval_status": "PENDING_OWNER_APPROVAL"
+    },
+    {
+      "lever_id": "SYS-IC-03B-DOMESTIC-CHARGERS",
+      "pillar": "1_MCU_AND_IC_INTEGRATION",
+      "title": "Domestic Linear Chargers: 4x SGM40561 (4.2V/4.35V TDFN-2x2 0.80mm) + 2x TP4057 (Dock)",
+      "affected_bom_ids": [
+        "U5-04",
+        "U5-36"
+      ],
+      "baseline_cash_cny": 71.18,
+      "candidate_cash_cny": 18.5,
+      "delta_base_cny": -52.68,
+      "delta_conservative_cny": -40.0,
+      "delta_optimistic_cny": -58.0,
+      "mpn_and_source": "SGMICRO SGM40561-4.2YTDE8G / -4.35YTDE8G (TDFN-2x2-8L 0.80mm MAX, LCSC $0.26-$0.70, stock watch!) + TopPower/UMW TP4057 (SOT-23-6, LCSC 10k+ @ $0.02-$0.08)",
+      "evidence_grade": "PUBLIC_CATALOG_AND_DATASHEET_SUMMARY_2026_12_09",
+      "quote_date": "2026-12-09",
+      "impacts": {
+        "electrical": "Preserves 4.20V main + 4.35V HV mini independent L/R charging; verify JEITA NTC & charge termination accuracy (+/-1%)",
+        "mechanical": "Same 2x2x0.80mm footprint on PCB1/PCB2; TP4057 fits dock PCB",
+        "thermal": "Equivalent linear dissipation",
+        "firmware": "Verify STAT/CHG_N polarity",
+        "safety": "Requires 00_MASTER over-voltage/JEITA thermal cutoff audit"
+      },
+      "verification_method": "00_MASTER schematic/JEITA review + live LCSC stock check on SGM40561-4.35 suffix.",
+      "included_in_tiers": [
+        "TIER_2_FULL_SYSTEM_CODESIGN"
+      ],
+      "mutually_exclusive_with": [
+        "SYS-IC-03A-BQ25170-CONSOLIDATE"
+      ],
+      "approval_status": "PENDING_00_01_OWNER_APPROVAL"
+    },
+    {
+      "lever_id": "SYS-CH-01A-DISCRETE-CLUSTER-LOCALIZATION",
+      "pillar": "4_CHANNEL_TAX_FREIGHT",
+      "title": "Tier-1 Discrete Cluster Localization (ROHM 1SS400CMT2R + E96 LCSC + LCSC Caps/Amps — Keeps Discrete Topology)",
+      "affected_bom_ids": [
+        "U5-05R_cmp_portion",
+        "U5-Q01",
+        "U5-Q02",
+        "U5-05B",
+        "U5-05D",
+        "U5-05F",
+        "U5-Q06",
+        "U5-O03",
+        "U5-O04"
+      ],
+      "baseline_cash_cny": 171.72,
+      "candidate_cash_cny": 82.6,
+      "delta_base_cny": -89.12,
+      "delta_conservative_cny": -70.0,
+      "delta_optimistic_cny": -105.0,
+      "mpn_and_source": "ROHM 1SS400CMT2R (SOD-923 0.40mm MAX, LCSC 10k+ @ $0.013-$0.05) + Yageo RT0402 E96 0.1% (187k/178k/200k/20k) + RC0201 10M reused + Murata LCSC C0G caps + LCSC domestic op-amp/comp/MOSFET",
+      "evidence_grade": "PUBLIC_LCSC_AND_00_R1R_AUDIT_2026_12_09",
+      "quote_date": "2026-12-09",
+      "impacts": {
+        "electrical": "Keeps discrete P02-C2 topology (187k/10M verified in 00 R1-R R2); low-OD t_PD remains BLOCKED",
+        "mechanical": "ROHM 1SS400CMT2R (0.40mm) matches existing SOD-923 slots; 0402 thin-film still requires 04_ME PCB1/2 placement",
+        "thermal": "Unchanged",
+        "firmware": "None",
+        "safety": "Unchanged"
+      },
+      "verification_method": "Live LCSC stock checkout + 00/04 verification of 0402 thin-film placement.",
+      "included_in_tiers": [
+        "TIER_1_NEAR_TERM_6L"
+      ],
+      "mutually_exclusive_with": [
+        "SYS-IC-02-INTEGRATED-LM66200-IDEAL-DIODE"
+      ],
+      "approval_status": "PENDING_00_04_OWNER_APPROVAL"
+    },
+    {
+      "lever_id": "SYS-CH-01B-CORE-DIGIKEY-TO-LCSC-AND-FREIGHT-ZERO",
+      "pillar": "4_CHANNEL_TAX_FREIGHT",
+      "title": "Eliminate Remaining DigiKey Lines (PDM Mic T3902 + LCSC Tantalum/MOS/Ref/Sup/SSM3K15/CD-ECO-02) -> ZERO ¥180 Overseas Freight!",
+      "affected_bom_ids": [
+        "U5-14",
+        "U5-24A",
+        "U5-07B",
+        "U5-05S",
+        "U5-06D",
+        "U5-05U",
+        "U5-Q03",
+        "U5-05R_u19_portion",
+        "U5-06B",
+        "U5-Q05",
+        "U5-05J",
+        "U5-16",
+        "U5-05Q",
+        "U5-O06",
+        "U5-O11",
+        "OVERSEAS_DK_FREIGHT"
+      ],
+      "baseline_cash_cny": 632.22,
+      "candidate_cash_cny": 167.21,
+      "delta_base_cny": -465.01,
+      "delta_conservative_cny": -360.0,
+      "delta_optimistic_cny": -495.0,
+      "mpn_and_source": "TDK MMICT390200012 (T3902 PDM 3.5x2.65x0.98mm, LCSC 5.6k+ @ $1.56) + Toshiba SSM3K15AMFV,L3F (SOT-723 0.50mm, LCSC/DK 70k+) + CD-ECO-02 MMDT3946V-TP (CANDIDATE) + LCSC TPS3808/REF3312/Polymer Ta/Dual-NMOS/E96 -> 0 DIGIKEY_US lines = ¥0 overseas freight!",
+      "evidence_grade": "PUBLIC_LCSC_2026_12_09_WITH_HEIGHT_WATCH",
+      "quote_date": "2026-12-09",
+      "impacts": {
+        "electrical": "Verifies T3902 PDM (2-wire CLK/DATA vs 3-wire I2S), E96 49.9k/51.1k (verified in 00 R1-R), SSM3K15AMFV (V_th<=1.5V, deletes R_U41_B); requires 00_MASTER verify LCSC dual-NMOS SOA & WSON vs SOT-23-6 height on LCSC TPS3808!",
+        "mechanical": "T3902 0.98mm <= 1.05mm; SSM3K15AMFV 0.50-0.55mm fits APG_R/Z1/Z3; WATCH: LCSC TPS3808 DBVR is 1.45mm tall -> must confirm WSON DRVR stock on LCSC/domestic broker!",
+        "thermal": "Equivalent",
+        "firmware": "02_FW must switch mic driver from I2S to ESP32-S3 native PDM RX (minimal config change)",
+        "safety": "Preserves independent U39/U40/U41 hardware supervision & CD-ECO-03 prohibition"
+      },
+      "verification_method": "00_MASTER & 04_ME verify WSON package availability on LCSC/domestic distributor + 02_FW PDM mic test + Owner approval of CD-ECO-02.",
+      "included_in_tiers": [
+        "TIER_1_NEAR_TERM_6L",
+        "TIER_2_FULL_SYSTEM_CODESIGN"
+      ],
+      "mutually_exclusive_with": [
+        "R1R_D3_YAGEO_U505Q",
+        "R1R_D3_CD_ECO_02",
+        "R1R_D3_E192_U5O11"
+      ],
+      "approval_status": "PENDING_00_02_04_OWNER_APPROVAL"
+    },
+    {
+      "lever_id": "SYS-BAT-01-4CELL-PUBLIC-MOLD-MOQ-3PLUS3",
+      "pillar": "3_FOUR_CELL_BATTERY_AND_MOQ",
+      "title": "Keep 4 Cells: Shenzhen Public-Mold Sample MOQ 5+4 -> 3+3 (2+1 Spare Each, Pending RFQ-01/02)",
+      "affected_bom_ids": [
+        "U5-27",
+        "U5-28"
+      ],
+      "baseline_cash_cny": 355.0,
+      "candidate_cash_cny": 165.0,
+      "delta_base_cny": -190.0,
+      "delta_conservative_cny": -120.0,
+      "delta_optimistic_cny": -220.0,
+      "mpn_and_source": "Public-mold LP400718 (3x ¥25 = ¥75) + Mini HV 220535 (3x ¥30 = ¥90) via Shenzhen LiPo sample channel (CONDITIONAL_PENDING_RFQ01_02)",
+      "evidence_grade": "CONDITIONAL_PENDING_RFQ_NO_SIGNED_QUOTE",
+      "quote_date": "2026-12-09",
+      "impacts": {
+        "electrical": "Preserves 4 independent cells (2x main + 2x mini); REQUIRES signed DCIR & 3-10ms transient SOA curves!",
+        "mechanical": "Preserves PACK-142 envelope",
+        "thermal": "Must verify DCIR/temp rise",
+        "firmware": "None",
+        "safety": "UN/IEC cell safety + signed SOA mandatory before procurement"
+      },
+      "verification_method": "Owner unlocks RFQ-01/02 outbound channel -> obtain signed supplier MOQ=3 quote + signed DCIR/SOA datasheet.",
+      "included_in_tiers": [
+        "TIER_1_NEAR_TERM_6L",
+        "TIER_2_FULL_SYSTEM_CODESIGN"
+      ],
+      "mutually_exclusive_with": [],
+      "approval_status": "BLOCKED_PENDING_RFQ01_02"
+    },
+    {
+      "lever_id": "SYS-ME-01-JLC3DP-3201PAF-1SET",
+      "pillar": "5_FPC_CONNECTORS_MECHANICAL",
+      "title": "JLC3DP 3201PA-F SLS Black: 1 A0 Set Real China Tariff (¥1.13/g + Start Fee = ¥45 vs 2-Set ¥140)",
+      "affected_bom_ids": [
+        "U5-32"
+      ],
+      "baseline_cash_cny": 140.0,
+      "candidate_cash_cny": 45.0,
+      "delta_base_cny": -95.0,
+      "delta_conservative_cny": -70.0,
+      "delta_optimistic_cny": -105.0,
+      "mpn_and_source": "JLC3DP China Domestic SLS 3201PA-F (verified 2026-12-09 public rate ¥1.13/g -> 15.2g = ¥17.18 material + start/post fee ≈ ¥45 for 1 A0 set)",
+      "evidence_grade": "PUBLIC_FACTORY_TARIFF_2026_12_09",
+      "quote_date": "2026-12-09",
+      "impacts": {
+        "electrical": "None",
+        "mechanical": "ZERO material/mass/strength downgrade (same 3201PA-F 15.2g); removes 2nd spare shell from QTY=1 cash",
+        "thermal": "Unchanged",
+        "firmware": "None",
+        "safety": "Unchanged"
+      },
+      "verification_method": "Upload STEP to JLC3DP domestic portal (only after Owner authorizes external CAD upload; ZERO private CAD uploaded now!).",
+      "included_in_tiers": [
+        "TIER_1_NEAR_TERM_6L",
+        "TIER_2_FULL_SYSTEM_CODESIGN"
+      ],
+      "mutually_exclusive_with": [],
+      "approval_status": "PENDING_04_OWNER_APPROVAL"
+    },
+    {
+      "lever_id": "SYS-ME-02-POGO-SPEAKER-DOCK-SOURCING",
+      "pillar": "5_FPC_CONNECTORS_MECHANICAL",
+      "title": "Shenzhen Off-the-Shelf 8P Magnetic QR + Standard 12x7x2mm Speakers + Domestic SLA Dock Shell",
+      "affected_bom_ids": [
+        "U5-18",
+        "U5-15",
+        "U5-38"
+      ],
+      "baseline_cash_cny": 164.0,
+      "candidate_cash_cny": 92.0,
+      "delta_base_cny": -72.0,
+      "delta_conservative_cny": -45.0,
+      "delta_optimistic_cny": -88.0,
+      "mpn_and_source": "Shenzhen standard 8-pin magnetic pogo pair (¥26/pair) + 12x7x2mm open-ear micro speaker (¥10/pc) + JLC3DP domestic SLA dock shell (¥20) — CONDITIONAL_PENDING_RFQ03_04_05",
+      "evidence_grade": "CONDITIONAL_PENDING_RFQ_NO_SIGNED_QUOTE",
+      "quote_date": "2026-12-09",
+      "impacts": {
+        "electrical": "Must verify 8-pin pogo contact resistance (<50mOhm) & 1A rating",
+        "mechanical": "Preserves dual-side magnetic quick-release & dual dock; 04_ME verify off-the-shelf pogo cavity fit",
+        "thermal": "Unchanged",
+        "firmware": "None",
+        "safety": "Verify magnetic polarity keying & wet-cutoff"
+      },
+      "verification_method": "Owner unlocks RFQ-03/04/05 -> signed supplier quotes & 04_ME mechanical fit check.",
+      "included_in_tiers": [
+        "TIER_1_NEAR_TERM_6L",
+        "TIER_2_FULL_SYSTEM_CODESIGN"
+      ],
+      "mutually_exclusive_with": [],
+      "approval_status": "BLOCKED_PENDING_RFQ03_04_05"
+    },
+    {
+      "lever_id": "SYS-FIN-01-POST-RFQ-RESERVE-REBALANCE",
+      "pillar": "6_CROSS_MODULE_AND_RESERVE",
+      "title": "Conditional Post-RFQ 15% Contingency Reserve Rebalance (¥150 -> ¥60 ONLY After Signed Quotes!)",
+      "affected_bom_ids": [
+        "U5-42"
+      ],
+      "baseline_cash_cny": 150.0,
+      "candidate_cash_cny": 60.0,
+      "delta_base_cny": -90.0,
+      "delta_conservative_cny": -50.0,
+      "delta_optimistic_cny": -90.0,
+      "mpn_and_source": "Policy Reserve (15% of open RFQ exposure: shrinks from ~¥1,000 -> ~¥400 ONLY AFTER RFQ-01..05 quotes are signed; ¥240 consumables 100% INTACT!)",
+      "evidence_grade": "CONDITIONAL_POLICY_REBALANCE_POST_RFQ",
+      "quote_date": "2026-12-09",
+      "impacts": {
+        "electrical": "None",
+        "mechanical": "None",
+        "thermal": "None",
+        "firmware": "None",
+        "safety": "Retains 15% reserve on remaining risk; ¥240 consumables untouched"
+      },
+      "verification_method": "Permitted ONLY after formal signed RFQ-01..05 quotes close price uncertainty.",
+      "included_in_tiers": [
+        "TIER_2_POST_RFQ_RESERVE_ONLY"
+      ],
+      "mutually_exclusive_with": [],
+      "approval_status": "CONDITIONAL_POST_RFQ_ONLY"
+    }
+  ]
+}

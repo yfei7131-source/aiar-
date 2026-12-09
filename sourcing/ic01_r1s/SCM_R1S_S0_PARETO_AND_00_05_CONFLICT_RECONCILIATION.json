@@ -1,0 +1,73 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1S_S0_PARETO_AND_CONFLICTS_v1.0",
+  "task_id": "IC01-R1-S-05",
+  "audit_date": "2026-12-09",
+  "cost_gate_v2_frozen_thresholds_cny": {
+    "hard_gate_cny": 2000.0,
+    "optimization_target_cny": 1500.0,
+    "historical_3000_2000_status": "HISTORICAL_REFERENCE_ONLY (superseded by DEC-77 COST_GATE_V2.0)"
+  },
+  "separated_baselines_cny": {
+    "fixed_r1q_lowest_verified_lab": 3285.42,
+    "fixed_r1q_lowest_verified_axi": 3363.12,
+    "prior_r1r_unrealized_conditional_delta": -79.0,
+    "prior_r1r_conditional_reference_lab": 3206.42,
+    "gap_baseline_vs_2000_lab": 1285.42,
+    "gap_baseline_vs_1500_lab": 1785.42,
+    "gap_r1r_ref_vs_2000_lab": 1206.42,
+    "gap_r1r_ref_vs_1500_lab": 1706.42
+  },
+  "pareto_by_channel_cny": {
+    "JLC_CN": 820.0,
+    "DIGIKEY_US": 623.94,
+    "LCSC_CN": 543.48,
+    "DOMESTIC_SZ_1688": 261.0,
+    "RFQ01_GREPOW_DIRECT": 180.0,
+    "RFQ04_JLC3DP_CN": 180.0,
+    "DIGIKEY_OVERSEAS_FREIGHT": 180.0,
+    "RFQ02_DOMESTIC_CELL": 175.0,
+    "RESERVE": 150.0,
+    "RFQ03_DOMESTIC_POGO": 84.0,
+    "DOMESTIC_FREIGHT": 48.0,
+    "RFQ05_DOMESTIC_ACOUSTIC": 40.0
+  },
+  "pareto_by_category_cny": {
+    "Active_IC": 719.05,
+    "Fab_PCB": 560.0,
+    "Battery": 355.0,
+    "Passive_RF": 276.07,
+    "Mechanical": 199.0,
+    "Rework_Val": 180.0,
+    "Overseas_Freight": 180.0,
+    "Fab_PCBA": 160.0,
+    "Reserve": 150.0,
+    "Sensor_Audio": 142.61,
+    "Connector": 131.0,
+    "Fab_FPC": 95.0,
+    "Dock_Atom": 89.69,
+    "Logistics": 48.0
+  },
+  "reconciled_grand_total_check_cny": 3285.42,
+  "reconciled_00_master_r1r_vs_05_scm_conflicts": [
+    {
+      "conflict_id": "R1S-CONF-01-RE0201-TCR-AND-SUSUMU-CEILING",
+      "master_r1r_statement": "MASTER R1_UNIFIED_LEDGER wrote RE0201BRE07200KL (+/-100ppm/C), Susumu RG0603 max 10k, and '178k & 200k thin-film 0201 DO NOT EXIST!'",
+      "scm_primary_correction": "Yageo RE0201BRE07200KL Code E = +/-50 ppm/C (NOT +/-100 ppm/C; still thick-film with unspec noise & +/-3% endurance -> NOT auto-substituted!); Susumu RG0603 thin-film 0.1% extends to 100-150k (not 10k); conclusions MUST stay strictly scoped to the 6 audited thin-film datasheets (NOT global non-existence)."
+    },
+    {
+      "conflict_id": "R1S-CONF-02-BAS16LP7-MAX-XY",
+      "master_r1r_statement": "MASTER R1_UNIFIED_LEDGER listed BAS16LP-7 as 1.05x0.65x0.53mm MAX.",
+      "scm_primary_correction": "Official Diodes DS30505 Rev.14-2 p.4 (SHA256 eae81ba3...) specifies D_max = 1.075 mm, E_max = 0.675 mm, A_max = 0.53 mm (+0.025mm larger in X/Y). Both 00 & 05 agree Pin 1=K, Pin 2=A and 0.53mm MAX height; 00's ROHM 1SS400CMT2R (SOD-923 0.40mm MAX, LCSC stocked) is validated as a strong cost/height improvement (-¥16.38)."
+    },
+    {
+      "conflict_id": "R1S-CONF-03-BAT54CT-MAX-Z",
+      "master_r1r_statement": "MASTER R1_UNIFIED_LEDGER listed BAT54CT-7-F as 0.85mm MAX.",
+      "scm_primary_correction": "Official Diodes DS30259 Rev.17-2 p.4 (SHA256 e3e39ce6...) specifies A1_max=0.10mm + A2_max=0.80mm -> 0.90 mm worst-case seated height (0.80mm typ); supports 00's Z2 relief swap to existing RB521CM-30T2R (0.40mm, ¥0 extra)."
+    },
+    {
+      "conflict_id": "R1S-CONF-04-Q_U41-SSM3K15AMFV",
+      "master_r1r_statement": "MASTER R1_UNIFIED_LEDGER proposed Toshiba SSM3K15AMFV,L3F (SOT-723 0.55mm MAX) to replace MMBT3904LP-7.",
+      "scm_primary_correction": "CONFIRMED STOCKED & CHEAPER: DigiKey 70k+ & LCSC stocked @ $0.04-$0.07 (buy=3 ≈ ¥1.72 vs MMBT3904LP-7 ¥7.37 -> saves -¥5.65 and resolves 0.35mm DFN pitch + stock risk; official Toshiba VESM max height = 0.50-0.55mm)."
+    }
+  ]
+}
