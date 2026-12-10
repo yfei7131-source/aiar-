@@ -1,0 +1,97 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1W_GATE_AND_DEFECT_MATRIX_v1.0",
+  "task_id": "IC01-R1-W-05",
+  "window": "05_SCM",
+  "audit_date": "2026-12-11",
+  "governance_note": "SCM provides bounded evidence only; formal defect closure & formal release are reserved for Central Review and Owner approval (DEC-112 / DEC-116 / DEC-117).",
+  "gates": [
+    {
+      "gate_id": "W0_377_373_36X0402_CU41VDD_RECONCILIATION",
+      "requirement": "Cross-audit fixed R1-V 00/04/05 for 377/373, 36x precision 0402 (incl. 16 newly upgraded), mandatory C_U41_VDD, exact MPNs, primary envelopes, low-OD MAX, SOA",
+      "actual": "PASS (SCM evidence reconciled): 377/373 locked; 36x 0402 mapped 1:1 to U5-05F(32)+U5-O06(2)+U5-O11(2) (¥0.00 hidden cash); C_U41_VDD mandatory (04 ME geom + TI SBOS908A p.14, ¥0.00 U5-05M reuse); Q_U41 & D_VDD_OR cross-window discrepancies isolated without splicing; 4 primary TI PDFs verified.",
+      "status": "PASS"
+    },
+    {
+      "gate_id": "COST_GATE_V2_HARD_2000_SAME_VERSION_C2_C3",
+      "requirement": "A0 real purchasable single-set cash <= ¥2,000.00 (keeping ¥150 full reserve & ¥240 mandatory consumables)",
+      "actual": "FAIL: C2 V0 opt ¥3,325.52 (base-col ¥3,513.73); C2 S3 freight-retained ¥2,535.21 (+¥535.21); C2 S3 cond. public DDP ¥2,355.21 Base (+¥355.21) / ¥2,245.62 Opt (+¥245.62); C3 S3 cond. DDP ¥2,354.76 Base / ¥2,245.17 Opt.",
+      "status": "FAIL"
+    },
+    {
+      "gate_id": "COST_GATE_V2_OPT_1500_SAME_VERSION_C2_C3",
+      "requirement": "A0 single-set optimization target <= ¥1,500.00",
+      "actual": "FAIL / UNREACHED within evaluated finite C2/C3 candidate set (+¥855.21 Base / +¥745.62 Opt under cond. DDP; global impossibility NOT claimed).",
+      "status": "FAIL"
+    },
+    {
+      "gate_id": "RESERVE_150_AND_CONSUMABLES_240_RETENTION",
+      "requirement": "Retain full ¥150.00 reserve & ¥240.00 mandatory consumables; never credit unexecuted discounts as cash",
+      "actual": "PASS: 100% of active C2/C3 scenarios retain ¥150.00 reserve & ¥240.00 consumables; executed checkout cash explicitly marked UNKNOWN_NOT_EXECUTED.",
+      "status": "PASS"
+    },
+    {
+      "gate_id": "DEC92_DEC116_RFQ_01_TO_05",
+      "requirement": "Legal outbound channel + verified vendor contact + sender identity + minimum disclosure; otherwise WAIT_SEND",
+      "actual": "BLOCKED / WAIT_SEND: list_plugin_accounts (2026-12-11) = 0 connected accounts; sent=0, replied=0, valid_quotes=0; 0 private CAD leaked; audited dispatch pack delivered.",
+      "status": "BLOCKED"
+    }
+  ],
+  "central_defect_evidence_tracker": [
+    {
+      "defect_id": "R1V-ME-0402-CNT-01",
+      "severity": "P1",
+      "scm_r1w_status": "SCM_EVIDENCE_PROVIDED_PENDING_CENTRAL_REVIEW",
+      "evidence": "W0 proves all 36 delta-vs-formal precision 0402s (incl. 16 newly upgraded servo resistors, +11.0592 mm2) + mandatory C_U41_VDD are ALREADY priced in BOM U5-05F(32)+U5-O06(2)+U5-O11(2)+U5-05M with ¥0.00 hidden cash delta; formal closure requires Central Review + 04 ME spatial closure."
+    },
+    {
+      "defect_id": "R1V-ME-RUC-PDF-UNKNOWN-01",
+      "severity": "P1",
+      "scm_r1w_status": "PARTIAL_PRIMARY_PDF_EVIDENCE_PROVIDED_MASS_AND_TPD_OPEN",
+      "evidence": "Bundled TI_TLV9024_TLV9034_SNOSDA3H.pdf (4229870/B 03/2026 pp.68-71) provides verbatim copper span 2.40x2.40mm, NSMD 2.50x2.50mm, 0.100mm stencil, R_thetaJA=215.0 C/W; standalone mpqf222b.pdf=HTTP 404; exact unit mass mg remains UNKNOWN; low-OD MAX t_PD remains BLOCKED. Formal closure NOT claimed."
+    },
+    {
+      "defect_id": "R1V-ME-CRTYD-01",
+      "severity": "P1",
+      "scm_r1w_status": "SCM_PRIMARY_PDF_CORROBORATED_PENDING_04_ME",
+      "evidence": "Bundled TI_OPA2333P_SBOS908A.pdf (DSG0008A copper 2.45x1.75mm, NSMD 2.59x1.89mm) & TI_TPS3808_SBVS050.pdf (DRV0006A copper 2.40x1.60mm, NSMD 2.54x1.74mm) corroborate 04 ME falsification of 2.40x2.40mm courtyards; layout closure belongs to 04 ME."
+    },
+    {
+      "defect_id": "R1V-ME-DFM-0P40-TH-01",
+      "severity": "P0",
+      "scm_r1w_status": "OPEN_ISOLATED_PACKAGE_COMPARISON_PROVIDED",
+      "evidence": "TLV9024RTER (0.50mm WQFN-16, +¥2.21, DigiKey ~30,290 in stock) solves 0.40mm pitch DFM but FAILS Z3 <= 0.70mm (0.80mm MAX) & 2.2x area; TLV9024DYYR (1.10mm MAX) FAILS. Ordinary-TH DFM remains OPEN."
+    },
+    {
+      "defect_id": "R1U-GPT-SCM-01",
+      "severity": "P2",
+      "scm_r1w_status": "RETAINED_REMEDIATED_PENDING_CENTRAL_FORMAL_CLOSE",
+      "evidence": "Raw base/opt/DigiKey/freight/conditional-DDP/unexecuted-checkout accounting separation preserved cleanly in W0 & W1 (received in R1-V Central Review; formal close reserved for Central)."
+    }
+  ],
+  "remaining_blockers": [
+    {
+      "id": "SCM-R1W-BLK-01",
+      "severity": "P0",
+      "status": "FAIL",
+      "summary": "COST_GATE_V2.0 <=¥2,000 FAIL on same-version C2 (377) / C3 (373): C2 V0 opt ¥3,325.52; C2 S3 ¥2,535.21 freight-retained / ¥2,355.21 cond. public DDP (Opt ¥2,245.62)."
+    },
+    {
+      "id": "SCM-R1W-BLK-02",
+      "severity": "P0",
+      "status": "BLOCKED",
+      "summary": "RFQ-01..05 0/5 sent/replied/valid (BLOCKED / WAIT_SEND; 0 connected outbound accounts); 4-cell DCIR & 3-10ms/50-200ms SOA remain UNKNOWN / BLOCKED."
+    },
+    {
+      "id": "SCM-R1W-BLK-03",
+      "severity": "P0",
+      "status": "BLOCKED",
+      "summary": "TI TLV9024RUCR / TLV9034RUCR low-OD 10/20mV MAX t_PD absent in SNOSDA3H Table 5.12 p.14; RUC0014B exact unit mass mg UNKNOWN; POR deleted in Rev H p.36."
+    },
+    {
+      "id": "SCM-R1W-BLK-04",
+      "severity": "P1",
+      "status": "BLOCKED",
+      "summary": "TLV9024RUCR / TLV9034RUCR domestic LCSC stock UNKNOWN; ROHM UCR006YVPFLR220 0.22 ohm 0201 overseas-only specialty; digikey.cn >=¥300 DDP checkout unverified."
+    }
+  ]
+}

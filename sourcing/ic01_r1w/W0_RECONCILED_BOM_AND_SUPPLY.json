@@ -1,0 +1,595 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1W_W0_RECONCILED_BOM_AND_SUPPLY_v1.0",
+  "task_id": "IC01-R1-W-05",
+  "window": "05_SCM",
+  "audit_date": "2026-12-11",
+  "governance_locks": {
+    "consumed_dynamic_r1w_00_02_04_head": false,
+    "cross_version_price_splicing_executed": false,
+    "old_24x_0402_headline_used_as_truth": false,
+    "formal_pcb_1db37ef3_modified": false,
+    "formal_part_swap_or_eco_approved": false,
+    "typical_values_substituted_for_guaranteed_max": false
+  },
+  "true_entity_denominator_reconciliation": {
+    "formal_pcb_1db37ef3_untouched": {
+      "PCB1": 183,
+      "PCB2": 139,
+      "PCB3": 16,
+      "total": 338,
+      "status": "FROZEN_READ_ONLY"
+    },
+    "r1l_isolated_study_base": {
+      "PCB1": 196,
+      "PCB2": 139,
+      "PCB3": 16,
+      "total": 351,
+      "status": "HISTORICAL_REF"
+    },
+    "me_r1q_opt1_routeb_ref": {
+      "PCB1": 207,
+      "PCB2": 144,
+      "PCB3": 16,
+      "total": 367,
+      "status": "HISTORICAL_REF"
+    },
+    "c2_without_c_u41_vdd_incomplete": {
+      "PCB1": 212,
+      "PCB2": 148,
+      "PCB3": 16,
+      "total": 376,
+      "status": "INCOMPLETE_OMITS_TRIGGERED_DECOUPLING"
+    },
+    "c2_true_physical_denominator": {
+      "PCB1": 213,
+      "PCB2": 148,
+      "PCB3": 16,
+      "total": 377,
+      "status": "AUTHORITATIVE_C2_SAME_VERSION_DENOMINATOR"
+    },
+    "c3_without_c_u41_vdd_incomplete": {
+      "PCB1": 210,
+      "PCB2": 146,
+      "PCB3": 16,
+      "total": 372,
+      "status": "INCOMPLETE_OMITS_TRIGGERED_DECOUPLING"
+    },
+    "c3_true_physical_denominator": {
+      "PCB1": 211,
+      "PCB2": 146,
+      "PCB3": 16,
+      "total": 373,
+      "status": "AUTHORITATIVE_C3_SAME_VERSION_DENOMINATOR"
+    },
+    "mandatory_c_u41_vdd_proof": {
+      "geometric_proof_04_me": "U41_OPA2333 MUST sit in PCB1 B.Cu Z2 (0.80 mm MAX fails F.Cu APG_R, Z1, Z3); min distance to C_U19_VDD (37.4, 4.8) >= 7.05 mm, nominal 11.413 mm >> 2.0 mm rule.",
+      "primary_datasheet_proof_ti": "TI_OPA2333P_SBOS908A.pdf p.14 Sec 8.1 explicitly states decoupling capacitors (0.1 uF) are required close to power-supply pins.",
+      "bom_line_and_cash_delta": "Reuses existing U5-05M Murata GRM033R61A104KE15D (buy=300 pcs ¥10.32 LCSC; qty 31 -> 32 << 300) -> exact ¥0.00 incremental cash."
+    }
+  },
+  "precision_0402_reconciliation_36x_vs_old_24x": {
+    "old_00_u2_headline_falsified": "24x 0402 (+19.2 mm2 at rough 0.80 mm2/ea) — double-counted 8 already-0402 comparator resistors and misstated unit area.",
+    "true_delta_vs_formal_338_precision_0402_count": 36,
+    "board_breakdown": {
+      "PCB1": 20,
+      "PCB2": 16,
+      "PCB3": 0
+    },
+    "bom_mapping_exact": {
+      "U5-05F_R_IN_existing_0402": {
+        "qty": 16,
+        "boards": "8 PCB1 + 8 PCB2",
+        "note": "Already 0402 in R1-I/L/Q"
+      },
+      "U5-05F_R_S_newly_upgraded_0201_to_0402_vs_r1q": {
+        "qty": 16,
+        "boards": "8 PCB1 + 8 PCB2",
+        "area_delta_mm2": 11.0592,
+        "formula": "16 * (1.1808 - 0.4896) = 11.0592 mm2"
+      },
+      "U5-O06_U39_divider_0402": {
+        "qty": 2,
+        "boards": "2 PCB1",
+        "refs": [
+          "R_VM1 (47.5k)",
+          "R_VM2 (52.3k)"
+        ]
+      },
+      "U5-O11_U41_divider_0402": {
+        "qty": 2,
+        "boards": "2 PCB1",
+        "refs": [
+          "R_P1_U41 (49.3k)",
+          "R_P2_U41 (50.5k)"
+        ]
+      },
+      "sum_delta_0402_verified": 36,
+      "U5-05Q_formal_338_U19_0402": {
+        "qty": 2,
+        "boards": "2 PCB1",
+        "refs": [
+          "11.5k",
+          "49.9k"
+        ],
+        "note": "Already 0402 inside frozen formal 338-FP PCB 1db37ef3"
+      },
+      "whole_board_precision_0402_total": 38
+    },
+    "scm_cash_impact_of_36x_reconciliation_cny": 0.0,
+    "scm_finding": "05 SCM NEVER under-priced the 16 newly upgraded servo resistors: U5-05F (qty=32, 3 E96 SKUs 20k/178k/200k thin-film 0.1% Yageo RT0402) + U5-O06 (2) + U5-O11 (2) = 36 ALREADY priced all 36 as genuine 0402 thin-film. ZERO thick-film splicing, ZERO hidden BOM cash delta.",
+    "closes_scm_half_of_defect": "R1V-ME-0402-CNT-01 (SCM BOM reconciliation evidence delivered; formal closure reserved for Central review + 04 ME placement closure)."
+  },
+  "cross_window_mpn_discrepancies_04_me_vs_05_scm": [
+    {
+      "discrepancy_id": "W0-XWIN-01-QU41",
+      "ref": "Q_U41 (U5-Q05)",
+      "m04_r1v_377_entity_ledger": "Toshiba SSM3K15AMFV,L3F (VESM/SOT-723/VMT3 1.25x1.25x0.55 mm MAX NMOS; eliminates R_U41_B)",
+      "m05_r1v_v0_baseline": "Diodes MMBT3904LP-7 (X1-DFN1006-3, DigiKey buy_opt=2 ¥7.37; swapped to SSM3K15AMFV LCSC ¥1.72 inside V1-L05 S3)",
+      "scm_r1w_reconciliation": "Keep R1-V V0 anchor (¥3,325.52) intact for exact auditability; report 04-ME-aligned Q_U41=SSM3K15AMFV sensitivity cleanly (-¥0.73 DigiKey cut-tape $0.27*8.1925*3=¥6.64 -> ¥3,324.79; LCSC stock fluctuates). In S3, V1-L05 ALREADY swaps U5-Q05 to SSM3K15AMFV ¥1.72 -> S3 total UNCHANGED (¥2,535.21 / ¥2,355.21) with ZERO double-counting!"
+    },
+    {
+      "discrepancy_id": "W0-XWIN-02-DVDD-OR",
+      "ref": "D_VDD_OR1, D_VDD_OR2 (U5-05K vs U5-05C)",
+      "m04_r1v_377_entity_ledger": "2x ROHM RB521CM-30T2R (SOD-923 1.00x0.60x0.40 mm MAX Schottky) replacing 5th BAT54CT-7-F (SOT-523)",
+      "m05_r1v_v0_baseline": "U5-05C BAT54CT-7-F qty=5 (buy=10 ¥13.21) & U5-05K RB521CM-30T2R qty=9 (buy=20 ¥8.19)",
+      "scm_r1w_reconciliation": "RB521CM-30T2R is ALREADY in BOM U5-05K (LCSC ~45,360 pcs IN STOCK @ $0.0207 MOQ 20): qty 9->11 <= 20 (¥0.00); BAT54CT-7-F qty 5->4 (buy=10 unchanged, ¥0.00). Net cash delta = EXACTLY ¥0.00!"
+    }
+  ],
+  "raw_95_line_separation_inherited_R1U_GPT_SCM_01": {
+    "verification_mode": "LIVE_GIT_CAT_FILE_6d603068",
+    "route_a_6d603068": {
+      "rows": 95,
+      "unoptimized_base_col_cny": 3259.3,
+      "unoptimized_base_plus_180_lab_cny": 3439.3,
+      "optimized_opt_col_cny": 3105.42,
+      "optimized_opt_digikey_cny": 623.94,
+      "historical_opt_plus_180_lab_cny": 3285.42,
+      "is_actual_paid_checkout": false
+    },
+    "route_b_6d603068": {
+      "rows": 95,
+      "unoptimized_base_col_cny": 3262.0,
+      "unoptimized_base_plus_180_lab_cny": 3442.0,
+      "optimized_opt_col_cny": 3108.12,
+      "optimized_opt_digikey_cny": 623.94,
+      "route_b_opt_plus_180_lab_cny": 3288.12,
+      "delta_vs_route_a_cny": 2.7,
+      "is_actual_paid_checkout": false
+    },
+    "actual_verified_executed_checkout_cash_cny": "UNKNOWN_NOT_EXECUTED (0/5 formal RFQs, 0 live checkout invoices)"
+  },
+  "reconciled_same_version_baselines": {
+    "C2_377_TLV9024RUCR_ROUTE_B": {
+      "true_physical_fps": 377,
+      "precision_0402_delta_count": 36,
+      "mandatory_c_u41_vdd_included": true,
+      "delta_vs_rb_base_col_cny": 71.73,
+      "delta_vs_rb_opt_col_cny": 37.4,
+      "delta_vs_ra_3285p42_cny": 40.1,
+      "base_col_plus_180_lab_cny": 3513.73,
+      "base_col_plus_180_axi_cny": 3591.43,
+      "opt_col_plus_180_lab_cny": 3325.52,
+      "opt_col_plus_180_axi_cny": 3403.22,
+      "opt_digikey_cart_cny": 660.44,
+      "m04_qu41_ssm3k15_dk_aligned_opt_lab_cny": 3324.79,
+      "price_provenance": "PUBLIC_CATALOG_ESTIMATE_NOT_FORMAL_RFQ_NOT_PAID_CHECKOUT"
+    },
+    "C3_373_TLV9034RUCR_ROUTE_B": {
+      "true_physical_fps": 373,
+      "precision_0402_delta_count": 36,
+      "mandatory_c_u41_vdd_included": true,
+      "delta_vs_rb_base_col_cny": 71.28,
+      "delta_vs_rb_opt_col_cny": 36.95,
+      "delta_vs_ra_3285p42_cny": 39.65,
+      "base_col_plus_180_lab_cny": 3513.28,
+      "base_col_plus_180_axi_cny": 3590.98,
+      "opt_col_plus_180_lab_cny": 3325.07,
+      "opt_col_plus_180_axi_cny": 3402.77,
+      "opt_digikey_cart_cny": 660.44,
+      "m04_qu41_ssm3k15_dk_aligned_opt_lab_cny": 3324.34,
+      "price_provenance": "PUBLIC_CATALOG_ESTIMATE_NOT_FORMAL_RFQ_NOT_PAID_CHECKOUT"
+    }
+  },
+  "primary_manufacturer_envelope_and_thermal_evidence": {
+    "RUC0014B_TLV9024RUCR_TLV9034RUCR": {
+      "primary_pdf": "sourcing/ic01_r1w/evidence_pdfs/TI_TLV9024_TLV9034_SNOSDA3H.pdf",
+      "pdf_sha256": "0a2409559fef33672a86614153f74034743883581abda8635c04d89879e852bd",
+      "drawing_id": "RUC0014B / 4229870/B 03/2026 (embedded verbatim pp.68-71; standalone ti.com/lit/ml/mpqf222b.pdf returned HTTP 404 on 2026-12-11)",
+      "body_max_mm": [
+        2.1,
+        2.1,
+        0.4
+      ],
+      "pitch_mm": 0.4,
+      "exposed_pad": false,
+      "outer_copper_pad_span_mm": [
+        2.4,
+        2.4
+      ],
+      "copper_span_derivation_p70": "X = 1.80 + 0.60 = 2.40 mm; Y = 1.70 + 0.70 = 2.40 mm (14x 0.20 x 0.60/0.70 mm pads)",
+      "nsmd_solder_mask_span_mm": [
+        2.5,
+        2.5
+      ],
+      "ipc_level_c_courtyard_mm": [
+        2.6,
+        2.6
+      ],
+      "falsifies_04me_2p30mm_compact_sensitivity": "2.30 x 2.30 mm clips 0.10 mm off TI's 2.40 x 2.40 mm copper pads; 2.50 x 2.50 mm sits flush on NSMD mask edge.",
+      "stencil_thickness_mm": 0.1,
+      "thermal_jedec_table_5p6_p8": {
+        "R_thetaJA_C_per_W": 215.0,
+        "R_thetaJC_top_C_per_W": 77.5,
+        "R_thetaJB_C_per_W": 160.3,
+        "psi_JT_C_per_W": 10.0,
+        "psi_JB_C_per_W": 160.1
+      },
+      "remaining_unknown_or_blocked": {
+        "exact_unit_mass_mg": "UNKNOWN (absent from SNOSDA3H; requires interactive TI Material Content portal query — NOT fabricated)",
+        "low_overdrive_10_20mv_max_tpd": "BLOCKED (SNOSDA3H Table 5.12 p.14 MIN/MAX blank; Fig 5-19/5-20 p.18 typical only ~240-350 ns)",
+        "internal_por": "DELETED in SNOSDA3H Rev H (Nov 2025, p.36) -> external U40 TPS3808G12DRVR mandatory",
+        "lcsc_domestic_stock": "UNKNOWN on 2026-12-11 (sourced DigiKey only; never fabricated as LCSC stock)"
+      }
+    },
+    "DSG0008A_U41_OPA2333PIDSGR": {
+      "primary_pdf": "sourcing/ic01_r1w/evidence_pdfs/TI_OPA2333P_SBOS908A.pdf",
+      "pdf_sha256": "0a6570c99ca19869ed8c2da74ea1476c7b2bed1431dd89740d063019473e7dff",
+      "drawing_id": "DSG0008A / 4218900/E 08/2022 (Addendum 21-Oct-2026; exact OPA2333P datasheet replacing generic SBOS351)",
+      "orderable_mpn_verified": "OPA2333PIDSGR (Active, 3000 SPQ, Marking '1GFY') / OPA2333PIDSGT (250 SPQ)",
+      "body_max_mm": [
+        2.1,
+        2.1,
+        0.8
+      ],
+      "pitch_mm": 0.5,
+      "exposed_pad_mm": [
+        0.9,
+        1.6
+      ],
+      "outer_copper_pad_span_mm": [
+        2.45,
+        1.75
+      ],
+      "nsmd_solder_mask_span_mm": [
+        2.59,
+        1.89
+      ],
+      "ipc_level_c_courtyard_mm": [
+        2.65,
+        2.3
+      ],
+      "stencil_thickness_mm": 0.125,
+      "decoupling_mandate_p14_sec8p1": "0.1 uF capacitor required close to power-supply pins -> supports mandatory C_U41_VDD",
+      "confirms_04me_u41_2p40_falsification": true
+    },
+    "DRV0006A_U40_TPS3808G12DRVR": {
+      "primary_pdf": "sourcing/ic01_r1w/evidence_pdfs/TI_TPS3808_SBVS050.pdf",
+      "pdf_sha256": "b25476cfb25be6ec75733b5a468123cc01a57996e4d75981cef11523876b0c83",
+      "drawing_id": "DRV0006A / 4222173/D 09/2026 (Addendum 16-Jul-2026)",
+      "orderable_mpn_verified": "TPS3808G12DRVR (Active, 3000 SPQ, Marking 'AVY', -40..125C)",
+      "body_max_mm": [
+        2.1,
+        2.1,
+        0.8
+      ],
+      "pitch_mm": 0.65,
+      "outer_copper_pad_span_mm": [
+        2.4,
+        1.6
+      ],
+      "nsmd_solder_mask_span_mm": [
+        2.54,
+        1.74
+      ],
+      "ipc_level_c_courtyard_mm": [
+        2.6,
+        2.3
+      ],
+      "stencil_thickness_mm": 0.125,
+      "height_trap_warning": "DO NOT substitute LCSC SOT-23 TPS3808G12DBVR (1.45 mm MAX height violation!).",
+      "confirms_04me_u40_2p40_falsification": true
+    },
+    "BATTERY_4CELL_SOA_AND_DCIR": {
+      "pack142_priority": "2x LP400718 (40mAh 4.20V) + 2x Grepow GRP220535 (31mAh 4.35V HV)",
+      "pack149_backup": "1x LP400718 + 2x GRP220535 + 1x GRP220550 (47mAh 4.35V HV; +¥75 MOQ cash)",
+      "dcir_vs_soc_temp_status": "BLOCKED / UNKNOWN (pending signed vendor datasheets via RFQ-01/02)",
+      "transient_soa_3_10ms_and_50_200ms_status": "BLOCKED / UNKNOWN (public webpages list AC ESR <200 mOhm for LP400718 only; NO transient SOA curves)"
+    }
+  },
+  "isolated_legal_package_comparison_no_formal_swap": [
+    {
+      "mpn": "TI TLV9024RTER",
+      "package": "16-WQFN RTE0016C (0.50 mm pitch, 1.65x1.65 mm EPAD, SNOSDA3H p.38 & pp.78-81)",
+      "body_max_mm": [
+        3.1,
+        3.1,
+        0.8
+      ],
+      "stencil_mm": 0.125,
+      "live_digikey_stock_2026_12_11": "~30,290 pcs IN STOCK, MOQ 1 @ $2.10 USD ($1.55 @ 10+)",
+      "cash_delta_vs_tlv9024rucr_buy3_cny": 2.21,
+      "dfm_effect": "Resolves 0.40 mm ordinary-TH pitch DFM (R1V-ME-DFM-0P40-TH-01) via 0.50 mm pitch.",
+      "me_hard_blocker": "FAILS PCB1 Z3 <= 0.70 mm height ceiling (0.80 mm MAX -> +0.10 mm interference!) AND increases footprint area ~2.2x; CANNOT drop into Z3.",
+      "approval_status": "ISOLATED_STUDY_ONLY_NOT_APPROVED"
+    },
+    {
+      "mpn": "TI TLV9024DYYR",
+      "package": "14-SOT-23-THIN DYY0014A (0.50 mm pitch, SNOSDA3H p.82)",
+      "body_max_mm": [
+        4.3,
+        3.36,
+        1.1
+      ],
+      "me_hard_blocker": "FAILS PCB1 Z1/Z2/Z3 (1.10 mm MAX exceeds 0.80 mm Z2 and 0.70 mm Z3) AND massive area.",
+      "approval_status": "REJECTED_FOR_THIN_PCB_ZONES"
+    }
+  ],
+  "delta_bom_mapping_rows": [
+    {
+      "delta_id": "W0-D01-ROUTE-B-1V8-LDO",
+      "applies_to": "C2_AND_C3",
+      "bom_id": "U5-09 / U5-O12",
+      "action": "ROUTE_A_TO_ROUTE_B_LOCK",
+      "entity_count_impact": "Embedded inside 6d603068 Route B baseline (+1 LP5907SNX-1.8/NOPB X2SON-4 0.40mm MAX; removes Route A buck/inductor/10uF 0402)",
+      "exact_mpn": "TI LP5907SNX-1.8/NOPB (LCSC IN_STOCK buy=5 ¥5.10) vs Route A (-¥2.40 U5-O12 -> +¥2.70 vs Route A)",
+      "package_max_xyz_mm": "X2SON-4: 1.00 x 1.00 x 0.40 mm MAX",
+      "channel_baseline": "LCSC_CN",
+      "qty_design": "1",
+      "buy_qty_base": "5",
+      "buy_qty_opt": "5",
+      "delta_vs_rb_base_cny": 0.0,
+      "delta_vs_rb_opt_cny": 0.0,
+      "delta_vs_ra_opt_cny": 2.7,
+      "digikey_opt_delta_cny": 0.0,
+      "evidence_grade": "PRIMARY_PDF_AND_PUBLIC_LCSC_CATALOG",
+      "notes": "Route B mandatory for PCB1 Z2 clearance; RB baseline ¥3,108.12 opt (+¥180 = ¥3,288.12) vs RA ¥3,105.42 (+¥180 = ¥3,285.42)."
+    },
+    {
+      "delta_id": "W0-D02-U19-RETAIN-DSGR",
+      "applies_to": "C2_AND_C3",
+      "bom_id": "U5-05R",
+      "action": "SPLIT_MERGED_SKU_QTY_3_TO_1",
+      "entity_count_impact": "Retains 1x U19 fast-shed comparator in WSON-8 DSG0008A; moves 2x U_CMP_{R,L} to X2QFN-14 RUC0014B",
+      "exact_mpn": "TI TLV9022DSGR (Active, Marking '9022', SNOSDA3H p.38)",
+      "package_max_xyz_mm": "8-WSON DSG0008A: 2.10 x 2.10 x 0.80 mm MAX; copper span 2.45 x 1.75 mm; NSMD 2.59 x 1.89 mm; 0.125 mm stencil (SNOSDA3H pp.59-61)",
+      "channel_baseline": "DIGIKEY_US (LCSC C2985525 in W1 S1-S3)",
+      "qty_design": "3 -> 1",
+      "buy_qty_base": "5 -> 3",
+      "buy_qty_opt": "4 -> 2",
+      "delta_vs_rb_base_cny": -30.8,
+      "delta_vs_rb_opt_cny": -30.81,
+      "delta_vs_ra_opt_cny": -30.81,
+      "digikey_opt_delta_cny": -30.81,
+      "evidence_grade": "PRIMARY_PDF_SNOSDA3H_LOW_OD_TPD_BLOCKED",
+      "notes": "R_thetaJA = 175.2 C/W (Table 5.5 p.8). Low-OD 10/20mV MAX t_PD remains BLOCKED in SNOSDA3H."
+    },
+    {
+      "delta_id": "W0-D03-C2-TLV9024RUCR",
+      "applies_to": "C2_ONLY",
+      "bom_id": "U5-V01",
+      "action": "ADD_PRIMARY_QUAD_OD_COMPARATOR",
+      "entity_count_impact": "+2x U_CMP_{R,L} (1 PCB1 + 1 PCB2; 2 spare ch tied >=50mV diff per SNOSDA3H Sec 6.4.4)",
+      "exact_mpn": "TI TLV9024RUCR (Active, DigiKey 296-TLV9024RUCRCT-ND, Marking '1ZI', SNOSDA3H p.39)",
+      "package_max_xyz_mm": "14-X2QFN RUC0014B (4229870/B 03/2026): 2.10 x 2.10 x 0.40 mm MAX, 0.40mm pitch, NO EPAD; VERBATIM copper span 2.40 x 2.40 mm (p.70), NSMD 2.50 x 2.50 mm, IPC Level C 2.60 x 2.60 mm, 0.100 mm stencil (p.71)",
+      "channel_baseline": "DIGIKEY_US (LCSC domestic stock UNKNOWN 2026-12-11)",
+      "qty_design": "0 -> 2",
+      "buy_qty_base": "4",
+      "buy_qty_opt": "3",
+      "delta_vs_rb_base_cny": 65.87,
+      "delta_vs_rb_opt_cny": 49.4,
+      "delta_vs_ra_opt_cny": 49.4,
+      "digikey_opt_delta_cny": 49.4,
+      "evidence_grade": "PRIMARY_PDF_SNOSDA3H_MASS_UNKNOWN_TPD_BLOCKED",
+      "notes": "Table 5.6 p.8: R_thetaJA=215.0 C/W, R_thetaJC(top)=77.5 C/W, R_thetaJB=160.3 C/W, psi_JT=10.0 C/W, psi_JB=160.1 C/W. Unit mass mg=UNKNOWN; 10/20mV MAX t_PD=BLOCKED; 0.40mm TH DFM=FAIL in 04 R1-V."
+    },
+    {
+      "delta_id": "W0-D04-C3-TLV9034RUCR",
+      "applies_to": "C3_ONLY",
+      "bom_id": "U5-V02",
+      "action": "ADD_SECONDARY_QUAD_PP_COMPARATOR",
+      "entity_count_impact": "+2x U_CMP_{R,L} Push-Pull (deletes 4x R_pu_f pull-ups -> C3=373 FPs vs C2=377 FPs)",
+      "exact_mpn": "TI TLV9034RUCR (Active, DigiKey 296-TLV9034RUCRCT-ND, Marking 'TTI', SNOSDA3H p.40)",
+      "package_max_xyz_mm": "14-X2QFN RUC0014B (4229870/B 03/2026): 2.10 x 2.10 x 0.40 mm MAX, copper span 2.40 x 2.40 mm, NSMD 2.50 x 2.50 mm, 0.100 mm stencil",
+      "channel_baseline": "DIGIKEY_US (LCSC domestic stock UNKNOWN 2026-12-11)",
+      "qty_design": "0 -> 2",
+      "buy_qty_base": "4",
+      "buy_qty_opt": "3",
+      "delta_vs_rb_base_cny": 65.87,
+      "delta_vs_rb_opt_cny": 49.4,
+      "delta_vs_ra_opt_cny": 49.4,
+      "digikey_opt_delta_cny": 49.4,
+      "evidence_grade": "PRIMARY_PDF_SNOSDA3H_MASS_UNKNOWN_TPD_BLOCKED",
+      "notes": "Push-pull internal ESD clamp to V+ (SNOSDA3H Sec 6.4.3 p.23). Same mass UNKNOWN & low-OD MAX t_PD BLOCKED caveats as C2."
+    },
+    {
+      "delta_id": "W0-D05-PRECISION-0402-36X-RECON",
+      "applies_to": "C2_AND_C3",
+      "bom_id": "U5-05F (+ U5-O06 + U5-O11)",
+      "action": "RECONCILE_36X_0402_AND_DELETE_187K_SKU",
+      "entity_count_impact": "36 delta-vs-formal precision 0402s (20 PCB1 + 16 PCB2): U5-05F=32 (16 R_IN* + 16 newly upgraded R_S* [+11.0592 mm2 vs ME R1-Q]), U5-O06=2 (R_VM1/2), U5-O11=2 (R_P1/P2_U41); +2 formal U5-05Q = 38 whole-board!",
+      "exact_mpn": "Yageo RT0402BRD0720KL / RT0402BRD07178KL / RT0402BRD07200KL (3 E96 thin-film SKUs; R_FM_B 187k->200k merge; ZERO thick-film)",
+      "package_max_xyz_mm": "0402 (1005M): 1.05 x 0.55 x 0.35 mm MAX (multi-source ceiling 0.40 mm MAX; IPC CrtYd 1.64 x 0.72 = 1.1808 mm2)",
+      "channel_baseline": "DIGIKEY_US (All 3 SKUs LCSC IN_STOCK ¥6.14 total in W1 S3)",
+      "qty_design": "32 in U5-05F (36 delta 0402 total; 38 whole-board)",
+      "buy_qty_base": "44 -> 40",
+      "buy_qty_opt": "38 -> 36",
+      "delta_vs_rb_base_cny": -5.2,
+      "delta_vs_rb_opt_cny": -2.57,
+      "delta_vs_ra_opt_cny": -2.57,
+      "digikey_opt_delta_cny": -2.57,
+      "evidence_grade": "CROSS_WINDOW_RECONCILED_04_ME_AND_05_SCM",
+      "notes": "Resolves R1V-ME-0402-CNT-01 on SCM side: 05 SCM NEVER priced the 16 newly upgraded servo resistors as 0201 — U5-05F ALREADY priced all 32 as 0.1% 0402 thin-film -> ¥0.00 hidden BOM surcharge!"
+    },
+    {
+      "delta_id": "W0-D06-RLOC-0P22-0201",
+      "applies_to": "C2_AND_C3",
+      "bom_id": "U5-V03",
+      "action": "ADD_POGO_DAMPING_LOW_OHM_0201",
+      "entity_count_impact": "+2x R_LOC_{R,L} (1 PCB1 + 1 PCB2; 0.22 ohm 0201)",
+      "exact_mpn": "ROHM UCR006YVPFLR220 (0201, 0.22 ohm +/-1%, 0.1W, AEC-Q200)",
+      "package_max_xyz_mm": "0201 (0603M): 0.65 x 0.35 x 0.27 mm MAX",
+      "channel_baseline": "DIGIKEY_US / MOUSER (NON-STOCK specialty on LCSC; watch Uni-Royal 2.2 ohm trap)",
+      "qty_design": "0 -> 2",
+      "buy_qty_base": "10",
+      "buy_qty_opt": "5",
+      "delta_vs_rb_base_cny": 40.96,
+      "delta_vs_rb_opt_cny": 20.48,
+      "delta_vs_ra_opt_cny": 20.48,
+      "digikey_opt_delta_cny": 20.48,
+      "evidence_grade": "PUBLIC_DIGIKEY_MOUSER_CATALOG",
+      "notes": "Deletion sensitivity modeled separately in W1 (-¥20.48 gross / -¥14.35 net under >=¥300 DigiKey cart floor; pending 00_MASTER)."
+    },
+    {
+      "delta_id": "W0-D07-CLOC-1UF-REUSED",
+      "applies_to": "C2_AND_C3",
+      "bom_id": "U5-05T",
+      "action": "REALLOCATE_REUSED_EXISTING_SKU",
+      "entity_count_impact": "+2x C_LOC_{R,L} (1 PCB1 + 1 PCB2; 1.0uF 0201 reallocated inside 264.0uF total cap budget)",
+      "exact_mpn": "Murata GRM033R60J105MEA2D (existing U5-05T buy=20 pcs, ¥2.00 LCSC)",
+      "package_max_xyz_mm": "0201: 0.60 x 0.30 x 0.33 mm MAX",
+      "channel_baseline": "LCSC_CN",
+      "qty_design": "2 -> 4",
+      "buy_qty_base": "20 (unchanged)",
+      "buy_qty_opt": "20 (unchanged)",
+      "delta_vs_rb_base_cny": 0.0,
+      "delta_vs_rb_opt_cny": 0.0,
+      "delta_vs_ra_opt_cny": 0.0,
+      "digikey_opt_delta_cny": 0.0,
+      "evidence_grade": "EXISTING_BOM_MOQ_REUSE",
+      "notes": "qty 2->4 <= buy 20 -> exact ¥0.00 incremental cash."
+    },
+    {
+      "delta_id": "W0-D08-CU41-VDD-MANDATORY",
+      "applies_to": "C2_AND_C3",
+      "bom_id": "U5-05M",
+      "action": "MANDATORY_DECOUPLING_TRIGGERED_REUSED",
+      "entity_count_impact": "+1x C_U41_VDD (PCB1 B.Cu Z2; locks TRUE physical denominators C2=377, C3=373!)",
+      "exact_mpn": "Murata GRM033R61A104KE15D (100nF 10V X5R 0201; existing U5-05M buy=300 pcs ¥10.32)",
+      "package_max_xyz_mm": "0201: 0.60 x 0.30 x 0.33 mm MAX",
+      "channel_baseline": "LCSC_CN",
+      "qty_design": "31 -> 32",
+      "buy_qty_base": "300 (unchanged)",
+      "buy_qty_opt": "300 (unchanged)",
+      "delta_vs_rb_base_cny": 0.0,
+      "delta_vs_rb_opt_cny": 0.0,
+      "delta_vs_ra_opt_cny": 0.0,
+      "digikey_opt_delta_cny": 0.0,
+      "evidence_grade": "PRIMARY_PDF_SBOS908A_P14_AND_04_ME_GEOM_PROOF",
+      "notes": "Upgraded from conditional to MANDATORY: 04 ME proves U41 in Z2 >=7.05mm (nom 11.413mm >> 2.0mm) from C_U19_VDD; TI OPA2333P SBOS908A p.14 Sec 8.1 explicitly mandates 0.1uF close to supply pins. Reuses existing U5-05M -> ¥0.00 cash."
+    },
+    {
+      "delta_id": "W0-D09-VALUE-ONLY-0201-C2",
+      "applies_to": "C2_ONLY",
+      "bom_id": "U5-V04",
+      "action": "VALUE_ONLY_0201_REELS_C2",
+      "entity_count_impact": "0 FP delta (R_cp_f 68k x4, R_pu_f 220k x4; 150k & 2.2k already in BOM)",
+      "exact_mpn": "Yageo RC0201FR-0768KL (50 pcs ¥0.45) + RC0201FR-07220KL (50 pcs ¥0.45)",
+      "package_max_xyz_mm": "0201: 0.60 x 0.30 x 0.25 mm MAX",
+      "channel_baseline": "LCSC_CN",
+      "qty_design": "8 (replaces values)",
+      "buy_qty_base": "50 + 50",
+      "buy_qty_opt": "50 + 50",
+      "delta_vs_rb_base_cny": 0.9,
+      "delta_vs_rb_opt_cny": 0.9,
+      "delta_vs_ra_opt_cny": 0.9,
+      "digikey_opt_delta_cny": 0.0,
+      "evidence_grade": "PUBLIC_LCSC_CATALOG",
+      "notes": "Standard 1% 0201 reels."
+    },
+    {
+      "delta_id": "W0-D10-VALUE-ONLY-0201-C3",
+      "applies_to": "C3_ONLY",
+      "bom_id": "U5-V04",
+      "action": "VALUE_ONLY_0201_REELS_C3_DEL_4X_RPU",
+      "entity_count_impact": "-4 FPs vs C2 (deletes 4x R_pu_f pull-ups via push-pull TLV9034RUCR; adds 68k reel only)",
+      "exact_mpn": "Yageo RC0201FR-0768KL (50 pcs ¥0.45)",
+      "package_max_xyz_mm": "0201: 0.60 x 0.30 x 0.25 mm MAX",
+      "channel_baseline": "LCSC_CN",
+      "qty_design": "4 (deletes 4x R_pu_f)",
+      "buy_qty_base": "50",
+      "buy_qty_opt": "50",
+      "delta_vs_rb_base_cny": 0.45,
+      "delta_vs_rb_opt_cny": 0.45,
+      "delta_vs_ra_opt_cny": 0.45,
+      "digikey_opt_delta_cny": 0.0,
+      "evidence_grade": "PUBLIC_LCSC_CATALOG",
+      "notes": "Saves ¥0.45 vs C2."
+    },
+    {
+      "delta_id": "W0-D11-CROSS-AUDIT-QU41-SSM3K15AMFV",
+      "applies_to": "C2_AND_C3_AUDIT_NOTE",
+      "bom_id": "U5-Q05",
+      "action": "CROSS_WINDOW_MPN_RECONCILIATION_04ME_VS_05SCM",
+      "entity_count_impact": "04 R1-V 377/373 entity ledger models Q_U41 = Toshiba SSM3K15AMFV,L3F (VMT3 NMOS, eliminates R_U41_B); 05 R1-V V0 kept MMBT3904LP-7 (¥7.37 DK) and swapped to SSM3K15AMFV (¥1.72 LCSC) in V1-L05.",
+      "exact_mpn": "Baseline anchor retains MMBT3904LP-7 (¥7.37 DK); 04-ME-aligned sensitivity uses Toshiba SSM3K15AMFV,L3F (DigiKey ~$0.27/pc buy=3 ¥6.64 -> -¥0.73; LCSC stock fluctuates -> ¥1.72 already inside S3 V1-L05!)",
+      "package_max_xyz_mm": "Toshiba VESM / SOT-723 / VMT3: 1.25 x 1.25 x 0.55 mm MAX (vs Diodes X1-DFN1006-3 1.00 x 0.60 x 0.50 mm MAX)",
+      "channel_baseline": "DIGIKEY_US (baseline anchor unchanged; sensitivity -¥0.73; S3 net delta ¥0.00)",
+      "qty_design": "1",
+      "buy_qty_base": "3",
+      "buy_qty_opt": "2 (anchor) / 3 (SSM3K15 DK sensitivity)",
+      "delta_vs_rb_base_cny": 0.0,
+      "delta_vs_rb_opt_cny": 0.0,
+      "delta_vs_ra_opt_cny": 0.0,
+      "digikey_opt_delta_cny": 0.0,
+      "evidence_grade": "CROSS_WINDOW_DISCREPANCY_LOGGED_NO_SPLICING",
+      "notes": "Reported as isolated sensitivity (-¥0.73 on V0 baseline -> ¥3,324.79; ¥0.00 on S3 -> ¥2,535.21 / ¥2,355.21) so ZERO cross-version price splicing and ZERO double-counting occur."
+    },
+    {
+      "delta_id": "W0-D12-CROSS-AUDIT-DVDD-OR-RB521CM",
+      "applies_to": "C2_AND_C3_AUDIT_NOTE",
+      "bom_id": "U5-05K / U5-05C",
+      "action": "CROSS_WINDOW_MPN_RECONCILIATION_ZERO_CASH",
+      "entity_count_impact": "04 R1-V 377/373 uses 2x ROHM RB521CM-30T2R (SOD-923) for D_VDD_OR1/2 replacing 5th BAT54CT-7-F (SOT-523).",
+      "exact_mpn": "ROHM RB521CM-30T2R (EXISTING U5-05K buy=20 ¥8.19 LCSC ~45,360 pcs in stock, qty 9->11 <= 20) & BAT54CT-7-F (U5-05C qty 5->4, buy=10 unchanged ¥13.21)",
+      "package_max_xyz_mm": "SOD-923 (VMN2M): 1.00 x 0.60 x 0.40 mm MAX",
+      "channel_baseline": "LCSC_CN (reused existing MOQ)",
+      "qty_design": "U5-05K: 9->11; U5-05C: 5->4",
+      "buy_qty_base": "20 / 10 (unchanged)",
+      "buy_qty_opt": "20 / 10 (unchanged)",
+      "delta_vs_rb_base_cny": 0.0,
+      "delta_vs_rb_opt_cny": 0.0,
+      "delta_vs_ra_opt_cny": 0.0,
+      "digikey_opt_delta_cny": 0.0,
+      "evidence_grade": "EXISTING_BOM_MOQ_REUSE_LIVE_LCSC_IN_STOCK",
+      "notes": "Both SKUs already paid inside MOQ -> exact ¥0.00 net cash impact on V0 and S1-S3."
+    },
+    {
+      "delta_id": "W0-D13-U41-OPA2333PIDSGR-PRIMARY-PDF",
+      "applies_to": "C2_AND_C3_PRIMARY_EVIDENCE",
+      "bom_id": "U5-O10",
+      "action": "UPGRADE_PRIMARY_PDF_SBOS908A",
+      "entity_count_impact": "Existing 1x U41 in PCB1 B.Cu Z2 (0 FP delta; primary TI datasheet upgraded from generic SBOS351 to exact OPA2333P SBOS908A!)",
+      "exact_mpn": "TI OPA2333PIDSGR (Active, WSON-8 DSG0008A, SPQ 3,000, Marking '1GFY', -40..125C, SBOS908A Addendum 21-Oct-2026)",
+      "package_max_xyz_mm": "8-WSON DSG0008A (4218900/E 08/2022): 2.10 x 2.10 x 0.80 mm MAX, 0.50mm pitch, 0.90x1.60mm EPAD; copper span 2.45 x 1.75 mm, NSMD 2.59 x 1.89 mm, IPC Level C 2.65 x 2.30 mm, 0.125 mm stencil",
+      "channel_baseline": "DIGIKEY_US (296-51501-1-ND ~$1.97; Mouser 595-OPA2333PIDSGR ~$1.97; TI store $1.57 @ 1-99)",
+      "qty_design": "1 (existing)",
+      "buy_qty_base": "existing",
+      "buy_qty_opt": "existing",
+      "delta_vs_rb_base_cny": 0.0,
+      "delta_vs_rb_opt_cny": 0.0,
+      "delta_vs_ra_opt_cny": 0.0,
+      "digikey_opt_delta_cny": 0.0,
+      "evidence_grade": "PRIMARY_PDF_SBOS908A_VERBATIM_VERIFIED",
+      "notes": "Confirms 04 ME's falsification of 00 U2 2.40x2.40 mm courtyard (real copper span is 2.450 mm) AND provides primary TI p.14 Sec 8.1 mandate for 0.1uF C_U41_VDD."
+    },
+    {
+      "delta_id": "W0-D14-U40-TPS3808G12DRVR-PRIMARY-PDF",
+      "applies_to": "C2_AND_C3_PRIMARY_EVIDENCE",
+      "bom_id": "U5-06B",
+      "action": "VERIFY_DRV0006A_COURTYARD_AND_DBVR_TRAP",
+      "entity_count_impact": "Existing 1x U40 POR supervisor in PCB1 B.Cu Z2 (mandatory because SNOSDA3H Rev H p.36 deleted internal POR on TLV9024/34!)",
+      "exact_mpn": "TI TPS3808G12DRVR (Active, WSON-6 DRV0006A, SPQ 3,000, Marking 'AVY', SBVS050 Addendum 16-Jul-2026)",
+      "package_max_xyz_mm": "6-WSON DRV0006A (4222173/D 09/2026): 2.10 x 2.10 x 0.80 mm MAX, 0.65mm pitch; copper span 2.40 x 1.60 mm, NSMD 2.54 x 1.74 mm, IPC Level C 2.60 x 2.30 mm, 0.125 mm stencil (88% EPAD)",
+      "channel_baseline": "DIGIKEY_US (DO NOT substitute LCSC SOT-23 DBVR 1.45 mm MAX height trap!)",
+      "qty_design": "1 (existing)",
+      "buy_qty_base": "existing",
+      "buy_qty_opt": "existing",
+      "delta_vs_rb_base_cny": 0.0,
+      "delta_vs_rb_opt_cny": 0.0,
+      "delta_vs_ra_opt_cny": 0.0,
+      "digikey_opt_delta_cny": 0.0,
+      "evidence_grade": "PRIMARY_PDF_SBVS050_VERBATIM_VERIFIED",
+      "notes": "Confirms 04 ME's NSMD mask falsification of 2.40x2.40 mm courtyard (real NSMD span is 2.54 x 1.74 mm)."
+    }
+  ]
+}
