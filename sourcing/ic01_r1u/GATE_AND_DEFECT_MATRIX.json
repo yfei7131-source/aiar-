@@ -1,0 +1,97 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1U_GATE_AND_DEFECT_MATRIX_v1.0",
+  "task_id": "IC01-R1-U-05",
+  "audit_date": "2026-12-10",
+  "gates": [
+    {
+      "gate_id": "COST_GATE_V2_HARD_2000",
+      "requirement": "A0 single-set real purchasable cash <= ¥2,000.00 (retaining ¥240 consumables & all features/safety)",
+      "baseline_actual": "¥3,285.42 Lab (¥3,363.12 AXI), gap +¥1,285.42",
+      "independent_6l_modeled_range": "U1_S1 ¥2944.79 | U1_S2 ¥2397.79 | U1_S3 ¥2319.39 | U1_S4 ¥2229.39 (Opt ¥2119.52)",
+      "status": "FAIL",
+      "note": "Unreached in baseline and all currently evaluated finite independent 6L/I2S/BQ25170 scenarios; NOT a proof of global impossibility."
+    },
+    {
+      "gate_id": "COST_GATE_V2_OPT_1500",
+      "requirement": "A0 single-set optimization target <= ¥1,500.00",
+      "baseline_actual": "¥3,285.42 Lab, gap +¥1,785.42",
+      "independent_6l_modeled_range": "Lowest modeled independent Opt = ¥2119.52 (+¥619.52 gap)",
+      "status": "FAIL",
+      "note": "Unreached within finite evaluated independent set; global impossibility NOT claimed."
+    },
+    {
+      "gate_id": "DEC97_LM66200_AND_4L_REVOCATION",
+      "requirement": "Revoke -¥170.87 LM66200 & -¥430.00 coupled 4L realization expectation; classify ¥2,380.73 as sensitivity reference only",
+      "actual": "1,779.86 + 170.87 + 430.00 = ¥2,380.73 reconciled & strictly isolated as SENSITIVITY_REFERENCE_ONLY; Tier 2 archived.",
+      "status": "PASS"
+    },
+    {
+      "gate_id": "DIGIKEY_CN_300_RMB_CART_FLOOR",
+      "requirement": "Verify real distributor free-shipping floor (>=¥300 RMB CNY DDP) in every channel scenario",
+      "actual": "U1_S1/S2 cart ¥356.86 >= ¥300; U1_S3/S4 floor-adjusted cart ¥303.20 >= ¥300; naive ¥237.25 trap caught as CE-01.",
+      "status": "PASS"
+    },
+    {
+      "gate_id": "DEC92_DEC100_RFQ_01_TO_05",
+      "requirement": "Dispatch RFQ-01..05 ONLY via verified legal channel with minimum disclosure; otherwise BLOCKED/WAIT_SEND 0/5",
+      "actual": "list_plugin_accounts = 0 connected accounts; sent=0, replied=0, valid_quotes=0; updated 6L dispatch pack delivered; 0 private CAD leaked.",
+      "status": "BLOCKED"
+    },
+    {
+      "gate_id": "GOVERNANCE_BOUNDARIES_DEC101_102",
+      "requirement": "6L panel != PCB/POFV approval; 4L/PDM unauthorized; ¥240 consumables intact; zero double-count of -¥71.11/-¥79.00; no QTY=5 as QTY=1; no dynamic 00 U consumption",
+      "actual": "All 11 governance guards asserted programmatically in scm02_r1u_independent_cost_engine.py & test_scm02_r1u_verify.py.",
+      "status": "PASS"
+    }
+  ],
+  "inherited_closed_defects": [
+    {
+      "defect_id": "R1S-GPT-SCM-01",
+      "status": "CLOSED_IN_R1T_DEC95",
+      "note": "¥81 + ¥10 drift fixed in R1-T; not re-researched."
+    },
+    {
+      "defect_id": "R1S-GPT-SCM-02",
+      "status": "CLOSED_IN_R1T_DEC96",
+      "note": "Global impossibility retracted in R1-T; anti-overclaim strictly enforced in R1-U."
+    }
+  ],
+  "open_defects_and_physical_blockers": [
+    {
+      "id": "SCM-R1U-BLK-01",
+      "severity": "P0",
+      "status": "FAIL",
+      "summary": "COST_GATE_V2.0 <=¥2,000 hard gate FAIL (executable baseline ¥3,285.42; finite independent 6L/I2S/BQ25170 set U1_S1 ¥2944.79 .. U1_S4 ¥2229.39 Base / ¥2119.52 Opt)."
+    },
+    {
+      "id": "SCM-R1U-BLK-02",
+      "severity": "P0",
+      "status": "BLOCKED",
+      "summary": "RFQ-01..05 0/5 sent/replied/quoted (0 connected outbound accounts); 4-cell DCIR & 3-10ms/50-200ms transient SOA remain UNKNOWN / BLOCKED."
+    },
+    {
+      "id": "SCM-R1U-BLK-03",
+      "severity": "P0",
+      "status": "BLOCKED",
+      "summary": "Inherited discrete low-OD (10/20mV) comparator t_PD MAX guarantee gap & 0201 0.1% thin-film 178k/200k unavailability (0/6 catalogs) remain open."
+    },
+    {
+      "id": "SCM-R1U-BLK-04",
+      "severity": "P1",
+      "status": "BLOCKED",
+      "summary": "SGM40561-4.35 LCSC OUT_OF_STOCK & no primary PDF -> mandatory fallback to stocked TI BQ25170DSGR (+¥43.78 vs unverified domestic charger)."
+    },
+    {
+      "id": "SCM-R1U-BLK-05",
+      "severity": "P1",
+      "status": "BLOCKED",
+      "summary": "TPS3808G12/G25 LCSC stocks 1.45mm SOT-23-6 DBVR (ME height trap); genuine 0.80mm 6-WSON DRVR kept on digikey.cn DDP."
+    },
+    {
+      "id": "SCM-R1U-BLK-06",
+      "severity": "P1",
+      "status": "WAIT_APPROVAL",
+      "summary": "6L 3-in-1 panel (-¥160), FPC panel (-¥30), compatible discretes (-¥78.40 net), 4L PCB (HOLD), PDM mic (HOLD), and CD-ECO-02 (UNAPPROVED) all require explicit Owner / 00 / 02 / 04 authorization."
+    }
+  ]
+}

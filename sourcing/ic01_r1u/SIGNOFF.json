@@ -1,0 +1,109 @@
+{
+  "task_id": "IC01-R1-U-05",
+  "window": "05_SCM",
+  "input_commits": {
+    "central_r1u_commit": "a62a1efb87ecaac268b343b932905942343bcc3b",
+    "fixed_scm_parent_commit": "09c3aa9911a7308f98677d917fed7b2d1aeb9b5a",
+    "fixed_00_r1t_commit": "839bebf435e42b06f6e664fe346bc546d12fed26",
+    "fixed_raw_95_bom_commit": "6d60306845c8e6fa84b16c3ff779da9f82477dc3",
+    "dynamic_00_r1u_consumed": false
+  },
+  "input_sha256": {
+    "central_r1u_task_plan": "d3f737021a3f6a317a2a6d8deaa429b6a545edcd86f8808ad5cd64d6799cb788",
+    "central_r1t_review": "ef8fd05082a7aa5ffa534779c0baa27b9b1ef7376452b9058353e2543d354f27",
+    "central_r1u_state": "fdb0ecee01a13d10c1fd248845f2a630ebde4d394edd365becea9f714b40453b",
+    "central_r1t_task_plan": "7603f43404c4175248fc7fcbf748795b9dfa0aaaa576544ea29069d5200b53b9",
+    "cost_gate_v2": "82dae8d4f0c1db71772f2b65521a12352988b89a311fc628dbfeb5e75e10751c",
+    "prompt_qa_v1": "29f64377778e9baeb8e079366b3e31b0655dbdd12b2bc727ffffb0d0015f52f2",
+    "perf_contract_v1": "363ea776a2b27ee991377f0580776182a2b0329cc53bb9153eacc5c2b9fa49f7",
+    "m00_r1t_signoff": "9107d49a1191c17618ef919eb0d7af93483a2969ddb30d28a46bce8a3526d505",
+    "m00_r1t_t1_gates": "f8e4c5fa9b3a645879c292a5da451d0f965065b5daa1083846fb717add371e89",
+    "m00_r1t_t2_matrix": "c2a82cdf39bfcdbdd2bd0f9977841f4db76cb9b1d7e7a33c4107c12da61bcb5f",
+    "scm_r1t_signoff": "994219df8a872f1b1c2ebc7a7a9c1c08513adeabe8f64c9d2fefb1e152ce4e46",
+    "scm_r1t_t0_reconciliation": "7c3dbaa3503cc0af8fa39db227346903fc125030524fd207703468cdd171656e",
+    "scm_r1t_t1_candidates_json": "ce6ad337e98be797a5fff62205eb97a9f103d6d3306c2edc128f0d4745b71239",
+    "scm_r1t_t1_candidates_csv": "bdc94d06c592fc109f265f14b669c7c9f342c7eecde4230e968567df1da0d631",
+    "scm_r1t_t1_primary_evidence": "0149f89c51496b4e37b6e638afacc2ae4a3e8c3de16a3de822fc74994f12e26c",
+    "scm_r1t_t2_rfq_evidence": "564a2d151ec5937dcfed73111dcd010b533c6ca09c425b27fc73950b483a0109",
+    "scm_r1t_rfq_dispatch_pack": "2533209fc3bbd242ff8802fa56096d069a5471f01018f839d51c0a0ffc7c4fb8",
+    "scm_r1q_raw_95_bom": "8f1f430c25ac4a48dc54ec8249eb9ac680760cbe5b23b5d6160eb952d8c99095",
+    "scm_r1q_4group_ledger": "1dcd8772fc7c750fa88853d256c0c5c45d3b30615613743b98269403a7a64616",
+    "me_r1q_verification": "b627b2c0103cbf49810dccb280a4ba4c5701044fe7490c129cfeaa209e093a82",
+    "TI_BQ25170_SLUSDJ8A.pdf": "90ddfdb38e001e2b528a3b7605acad04ba7bfd36bc5594d27cff002076c7b545",
+    "TI_TPS3808_SBVS050.pdf": "b25476cfb25be6ec75733b5a468123cc01a57996e4d75981cef11523876b0c83"
+  },
+  "verified_items": [
+    {
+      "item_id": "U0_BASELINE_AND_REVOCATION_LEDGER",
+      "expected": "Preserve ¥3,285.42 baseline & ¥240 consumables; revoke LM66200 (-¥170.87) & coupled 4L (-¥430.00); classify ¥2,380.73 as sensitivity reference only; zero double-counting of -¥71.11/-¥79.00.",
+      "actual": "Verified exact raw 95-line BOM ¥3,105.42 + ¥180.00 freight = ¥3,285.42 Lab (¥3,363.12 AXI; ¥240 consumables intact; QTY=5 ¥1,906.68 isolated); 1,779.86 + 170.87 + 430.00 = ¥2,380.73 reconciled strictly as SENSITIVITY_REFERENCE_ONLY; Tier 2 archived under DEC-97.",
+      "status": "PASS",
+      "evidence": "sourcing/ic01_r1u/U0_DEPENDENCY_COST_LEDGER.json"
+    },
+    {
+      "item_id": "U1_PRIMARY_SUPPLY_AND_DISTRIBUTOR_POLICY",
+      "expected": "Verify primary PDF specs (BQ25170 fallback for OOS SGM40561; TPS3808 WSON 0.80mm vs DBVR 1.45mm), same-MPN LCSC stock, digikey.cn CNY DDP >=¥300 policy, and 6L 0.8mm paid panel tariff.",
+      "actual": "Bundled TI_BQ25170_SLUSDJ8A.pdf (WSON-8 2.10x2.10x0.80mm MAX, +/-0.5%/+/-0.8% Vreg, LCSC IN_STOCK) & TI_TPS3808_SBVS050.pdf (6-WSON 0.80mm vs DBVR 1.45mm trap); confirmed SGM40561 LCSC OOS; verified digikey.cn >=¥300 RMB ¥0 SF DDP policy & CE-01 ¥237.25 cart-floor counterexample.",
+      "status": "PASS",
+      "evidence": "sourcing/ic01_r1u/U1_PRIMARY_SUPPLY_EVIDENCE.json"
+    },
+    {
+      "item_id": "U1_INDEPENDENT_SCENARIOS_VS_COST_GATE_V2",
+      "expected": "Compute Optimistic/Base/Conservative independent 6L/I2S/BQ25170 scenarios vs <=¥2,000 hard gate & <=¥1,500 target without overclaiming global optimality/impossibility.",
+      "actual": "Executable baseline ¥3,285.42 FAIL (+¥1,285.42); U1_S1 (zero-MPN/zero-RFQ channel, cart ¥356.86) ¥2944.79 Base Lab (Opt ¥2928.52 / Cons ¥3008.52) FAIL (+¥944.79); U1_S2 (zero-MPN+6L+RFQs) ¥2397.79 Base Lab (Opt ¥2295.52 / Cons ¥2638.52) FAIL (+¥397.79); U1_S3 (6L+compat discretes, floor-adj cart ¥303.20, ¥150 reserve) ¥2319.39 Base Lab (Opt ¥2209.52 / Cons ¥2578.52) FAIL (+¥319.39); U1_S4 (post-RFQ ¥60 reserve) ¥2229.39 Base Lab (Opt ¥2119.52 / Cons ¥2528.52) FAIL (+¥229.39 vs ¥2,000, +¥729.39 vs ¥1,500). Strictly scoped to evaluated finite set.",
+      "status": "CONDITIONAL",
+      "evidence": "sourcing/ic01_r1u/U1_INDEPENDENT_COST_CANDIDATES.json"
+    },
+    {
+      "item_id": "U2_RFQ_01_TO_05_LEGAL_CHANNEL_AUDIT",
+      "expected": "Verify legal outbound channel & disclosure permissions under DEC-92; record sent/replied/valid counts honestly; deliver audited manual dispatch pack if blocked.",
+      "actual": "list_plugin_accounts = 0 connected accounts -> BLOCKED / WAIT_SEND; sent=0, replied=0, valid_quotes=0; 0 private CAD leaked; updated 6L dispatch pack delivered.",
+      "status": "BLOCKED",
+      "evidence": "sourcing/ic01_r1u/U2_RFQ_EVIDENCE.json"
+    }
+  ],
+  "closed_defects": [
+    "R1S-GPT-SCM-01 (¥81 & ¥10 ledger/report drift — closed in R1-T DEC-95, inherited intact)",
+    "R1S-GPT-SCM-02 (global impossibility overclaim — retracted in R1-T DEC-96, strictly enforced in R1-U)",
+    "DEC-97 LM66200 (-¥170.87) & coupled 4L (-¥430.00) realization expectation cleanly revoked; ¥2,380.73 isolated as sensitivity reference only"
+  ],
+  "remaining_defects": [
+    "COST_GATE_V2.0 <=¥2,000 hard gate FAIL (executable baseline ¥3,285.42, +¥1,285.42 gap; finite independent 6L/I2S/BQ25170 U1_S1 ¥2944.79 .. U1_S4 ¥2229.39 Base / ¥2119.52 Opt Lab).",
+    "COST_GATE_V2.0 <=¥1,500 optimization target UNREACHED within finite evaluated independent set (+¥619.52 Opt / +¥729.39 Base Lab gap; global impossibility NOT claimed).",
+    "RFQ-01..05 remain 0/5 sent/replied/valid quotes (BLOCKED / WAIT_SEND due to 0 outbound channels).",
+    "4-cell battery DCIR vs SOC/temp & 3-10ms/50-200ms transient SOA curves remain UNKNOWN / BLOCKED pending RFQ-01/02.",
+    "SGM40561-4.35 LCSC OUT_OF_STOCK & no primary PDF -> mandatory fallback to stocked TI BQ25170DSGR (+¥43.78 vs unverified domestic charger).",
+    "Inherited discrete low-OD comparator t_PD MAX guarantee gap & 0201 0.1% thin-film 178k/200k unavailability remain open."
+  ],
+  "owner_approval_required": [
+    "Owner manual dispatch of RFQ-01..05 using sourcing/ic01_r1u/IC01_R1U_RFQ_01_TO_05_DISPATCH_PACK.md (text-only minimum disclosure; ZERO private CAD until authorized).",
+    "Owner authorization before executing zero-MPN channel shift U1_S1 (LCSC same-MPN + BQ25170 consolidation + digikey.cn CNY >=¥300 checkout, -¥340.63 base).",
+    "Owner + 00_MASTER + 04_ME authorization for 6L 3-in-1 paid panel (separate POFV sign-off if used; ordinary TH priority retained), FPC panel, and compatible discrete LCSC swaps (U1-DISC-01).",
+    "DEC-93 / DEC-101 holds remain intact: 4-layer PCB, 02_FW PDM mic migration, CD-ECO-02 (candidate only), and CD-ECO-03 (strictly prohibited) are NOT approved.",
+    "ZERO purchasing, payment, ordering, formal BOM swap, or budget waiver executed."
+  ],
+  "physical_blockers": [
+    "0 connected outbound email/portal plugin accounts for automated RFQ dispatch.",
+    "No signed manufacturer DCIR/SOA datasheets or binding quotes for 4-cell LiPo packs (LP400718 / GRP220535).",
+    "SGM40561-4.35 LCSC OUT_OF_STOCK (0 pcs on 2026-12-10).",
+    "TPS3808G12/G25 LCSC stocked DBVR is 1.45 mm MAX (violates ME height); genuine 0.80 mm 6-WSON DRVR kept on digikey.cn DDP.",
+    "6L architecture-independent finite set still exceeds ¥2,000 hard gate by +¥229.39..+¥397.79 Base Lab (pending binding RFQs and/or future 00_MASTER verified architecture)."
+  ],
+  "evidence_paths": [
+    "sourcing/ic01_r1u/FIXED_INPUT_INDEX.json",
+    "sourcing/ic01_r1u/U0_DEPENDENCY_COST_LEDGER.json",
+    "sourcing/ic01_r1u/U1_INDEPENDENT_COST_CANDIDATES.json",
+    "sourcing/ic01_r1u/U1_INDEPENDENT_COST_CANDIDATES.csv",
+    "sourcing/ic01_r1u/U1_PRIMARY_SUPPLY_EVIDENCE.json",
+    "sourcing/ic01_r1u/U2_RFQ_EVIDENCE.json",
+    "sourcing/ic01_r1u/IC01_R1U_RFQ_01_TO_05_DISPATCH_PACK.md",
+    "sourcing/ic01_r1u/GATE_AND_DEFECT_MATRIX.json",
+    "sourcing/ic01_r1u/SCM_R1U_EXECUTIVE_REPORT.md",
+    "sourcing/ic01_r1u/scm02_r1u_independent_cost_engine.py",
+    "sourcing/ic01_r1u/test_scm02_r1u_verify.py",
+    "sourcing/ic01_r1u/VERIFICATION_LOG.json",
+    "sourcing/ic01_r1u/evidence_pdfs/TI_BQ25170_SLUSDJ8A.pdf",
+    "sourcing/ic01_r1u/evidence_pdfs/TI_TPS3808_SBVS050.pdf"
+  ],
+  "verdict": "CONDITIONAL"
+}
