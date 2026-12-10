@@ -1,0 +1,203 @@
+{
+  "schema_version": "R1V_V2_SAME_VERSION_WEIGHT_THERMAL_MATRIX_v1.0",
+  "task_id": "IC01-R1-V-04",
+  "window": "ZYD-HALO-04-ME",
+  "governance": {
+    "status": "NOT FROZEN / NOT FOR FAB / ISOLATED_CONDITIONAL_MODEL_ONLY",
+    "electrical_candidates_passed": false,
+    "electrical_disclaimer": "C2/C3 remain electrically UNPASSED / OPEN (dual-small 170/190mW safety & AC hotplug causal proof pending in 00 MASTER; low-overdrive vendor max guarantee missing). Mechanical weight/thermal PASS_MODEL does NOT override PCB1 spatial/DFM FAIL or electrical OPEN.",
+    "tr90_and_sla_mutually_exclusive": true,
+    "pack142_preferred_pack149_fallback": true,
+    "margin_8pct_applied_strictly_once": true,
+    "physical_weighing_G13_G16": "NOT_RUN",
+    "physical_skin_thermal_G26": "NOT_RUN",
+    "transient_3d_fem_thermal": "NOT_RUN"
+  },
+  "mass_reconciliation_vs_master_u2": {
+    "master_u2_claimed_delta_vs_r1q_g": 0.002,
+    "master_u2_claimed_w1_pack142_a0_plus8_g": 39.092,
+    "me_independent_delta_c2_377_cat_g": 0.022,
+    "me_independent_delta_c2_377_vend_est_g": 0.0005,
+    "me_independent_delta_c3_373_cat_g": 0.0208,
+    "me_independent_delta_c3_373_vend_est_g": -0.0003,
+    "delta_itemized_c2_377": [
+      {
+        "item": "2x_CMP_WSON8_to_X2QFN14",
+        "description": "Replace 2x TLV9022DSGR WSON-8 with 2x TLV9024RUCR 14-X2QFN",
+        "fp_delta": 0,
+        "cat_g": -0.007,
+        "vend_est_g": -0.0082,
+        "basis": "BOUNDED_EST_RUC_MG_UNKNOWN"
+      },
+      {
+        "item": "16x_SERVO_0201_to_0402",
+        "description": "Upgrade 16x servo resistors (8 PCB1 + 8 PCB2) 0201 -> 0402 RT0402",
+        "fp_delta": 0,
+        "cat_g": 0.0272,
+        "vend_est_g": 0.008,
+        "basis": "VENDOR_SPEC_VERIFIED"
+      },
+      {
+        "item": "1x_BAT54CT_to_2x_RB521CM30",
+        "description": "Replace 1x SOT-523 BAT54CT (3.0mg) with 2x SOD-923 RB521CM-30 (2x0.7mg)",
+        "fp_delta": 1,
+        "cat_g": -0.0016,
+        "vend_est_g": -0.0016,
+        "basis": "VENDOR_SPEC_VERIFIED"
+      },
+      {
+        "item": "MMBT3904LP_plus_RU41B_to_SSM3K15AMFV",
+        "description": "Replace MMBT3904LP (0.8mg) + R_U41_B (0.3mg) with SSM3K15AMFV (1.5mg)",
+        "fp_delta": -1,
+        "cat_g": 0.0004,
+        "vend_est_g": 0.0003,
+        "basis": "VENDOR_SPEC_VERIFIED"
+      },
+      {
+        "item": "4x_POGO_DAMP_0201",
+        "description": "Add C_LOC_R/L + R_LOC_R/L (4x 0201)",
+        "fp_delta": 4,
+        "cat_g": 0.0012,
+        "vend_est_g": 0.0008,
+        "basis": "VENDOR_SPEC_VERIFIED"
+      },
+      {
+        "item": "5x_S1_PASSIVES_0201",
+        "description": "Add 5x S1/R1-T/U passives (count reconciliation 367 -> 376 = +9 excl C_U41_VDD)",
+        "fp_delta": 5,
+        "cat_g": 0.0015,
+        "vend_est_g": 0.001,
+        "basis": "VENDOR_SPEC_VERIFIED"
+      },
+      {
+        "item": "1x_C_U41_VDD_TRIGGERED",
+        "description": "Add geometrically mandatory C_U41_VDD (0201 100nF)",
+        "fp_delta": 1,
+        "cat_g": 0.0003,
+        "vend_est_g": 0.0002,
+        "basis": "GEOMETRICALLY_TRIGGERED"
+      }
+    ],
+    "audit_finding": "00_MASTER's '+0.002g' understated true catalog mass delta by >10x because it omitted the +0.0272g mass of upgrading 16x servo resistors from 0201 to 0402 thin-film and omitted mandatory C_U41_VDD (+0.0003g). Even after correction (+0.0220g C2-377 / +0.0208g C3-373), W1_TR90 + PACK-142 A0 (+8% ONCE) = 39.1134g (C2-377) / 39.1121g (C3-373), still <40g in CAD model."
+  },
+  "headline_mass_summary_w1_tr90_pack142_preferred": {
+    "C2_377_MANDATORY_CU41__A0_NO_DISPLAY": {
+      "net_cat_g": 36.2161,
+      "plus8_ONCE_cat_g": 39.1134,
+      "headroom_50g_g": 10.8866,
+      "headroom_40g_g": 0.8866,
+      "gate_50g": "PASS_MODEL_ONLY",
+      "target_40g": "PASS_LT40_WITH_8PCT"
+    },
+    "C2_377_MANDATORY_CU41__AR_6g_preferred_FIX_INCL": {
+      "net_cat_g": 35.6547,
+      "plus8_ONCE_cat_g": 38.5071,
+      "headroom_50g_g": 11.4929,
+      "headroom_40g_g": 1.4929,
+      "gate_50g": "PASS_MODEL_ONLY",
+      "target_40g": "PASS_LT40_WITH_8PCT"
+    },
+    "C2_377_MANDATORY_CU41__AR_7g_reference_FIX_INCL": {
+      "net_cat_g": 36.6547,
+      "plus8_ONCE_cat_g": 39.5871,
+      "headroom_50g_g": 10.4129,
+      "headroom_40g_g": 0.4129,
+      "gate_50g": "PASS_MODEL_ONLY",
+      "target_40g": "PASS_LT40_WITH_8PCT"
+    },
+    "C2_377_MANDATORY_CU41__AR_8g_hard_cap_FIX_INCL": {
+      "net_cat_g": 37.6547,
+      "plus8_ONCE_cat_g": 40.6671,
+      "headroom_50g_g": 9.3329,
+      "headroom_40g_g": -0.6671,
+      "gate_50g": "PASS_MODEL_ONLY",
+      "target_40g": "NET_LT40_ONLY"
+    },
+    "C3_373_MANDATORY_CU41__A0_NO_DISPLAY": {
+      "net_cat_g": 36.2149,
+      "plus8_ONCE_cat_g": 39.1121,
+      "headroom_50g_g": 10.8879,
+      "headroom_40g_g": 0.8879,
+      "gate_50g": "PASS_MODEL_ONLY",
+      "target_40g": "PASS_LT40_WITH_8PCT"
+    },
+    "C3_373_MANDATORY_CU41__AR_6g_preferred_FIX_INCL": {
+      "net_cat_g": 35.6535,
+      "plus8_ONCE_cat_g": 38.5058,
+      "headroom_50g_g": 11.4942,
+      "headroom_40g_g": 1.4942,
+      "gate_50g": "PASS_MODEL_ONLY",
+      "target_40g": "PASS_LT40_WITH_8PCT"
+    },
+    "C3_373_MANDATORY_CU41__AR_7g_reference_FIX_INCL": {
+      "net_cat_g": 36.6535,
+      "plus8_ONCE_cat_g": 39.5858,
+      "headroom_50g_g": 10.4142,
+      "headroom_40g_g": 0.4142,
+      "gate_50g": "PASS_MODEL_ONLY",
+      "target_40g": "PASS_LT40_WITH_8PCT"
+    },
+    "C3_373_MANDATORY_CU41__AR_8g_hard_cap_FIX_INCL": {
+      "net_cat_g": 37.6535,
+      "plus8_ONCE_cat_g": 40.6658,
+      "headroom_50g_g": 9.3342,
+      "headroom_40g_g": -0.6658,
+      "gate_50g": "PASS_MODEL_ONLY",
+      "target_40g": "NET_LT40_ONLY"
+    }
+  },
+  "thermal_sources_bound_to_c556216f_u1_ngspice42": {
+    "source_commit": "c556216f2f7717f63d7bc86a091b681c5fa02a6a",
+    "source_file": "engineering/master_r5_r6_r3/ic01_r1u_closure/U1_POWER_CANDIDATE_NECESSARY_GATES.json",
+    "C2_RouteB_80mW_520ms_u1_f02": {
+      "dwell_ms": 520.0,
+      "p_in_total_mW": 105.234,
+      "p_load_eff_mW": 80.001,
+      "p_loss_total_mW": 25.257,
+      "p_loss_conv_u4_u5_mW": 14.877,
+      "p_loss_4br_mW": 4.079,
+      "p_loss_o02_p03_mW": 5.129,
+      "p_loss_passives_mW": 1.172,
+      "energy_closure_err_pct": 0.00012
+    },
+    "C3_RouteB_80mW_520ms_u1_f03": {
+      "dwell_ms": 520.0,
+      "p_in_total_mW": 105.097,
+      "p_load_eff_mW": 80.001,
+      "p_loss_total_mW": 25.121,
+      "p_loss_conv_u4_u5_mW": 14.878,
+      "p_loss_4br_mW": 3.944,
+      "p_loss_o02_p03_mW": 5.129,
+      "p_loss_passives_mW": 1.17,
+      "energy_closure_err_pct": 0.00012
+    },
+    "RouteA_100mW_reference_u1_f01": {
+      "dwell_ms": 520.0,
+      "p_in_total_mW": 114.442,
+      "p_load_eff_mW": 100.001,
+      "p_loss_total_mW": 14.475,
+      "p_loss_conv_u4_u5_mW": 3.754,
+      "p_loss_4br_mW": 4.271,
+      "p_loss_o02_p03_mW": 5.12,
+      "p_loss_passives_mW": 1.33,
+      "energy_closure_err_pct": 0.00013
+    },
+    "quiescent_3v80_u1_e01_c2": {
+      "four_branch_active_mW": 2.5923,
+      "one_active_three_blocked_mW": 2.936
+    },
+    "quiescent_3v80_u1_e02_c3": {
+      "four_branch_active_mW": 2.5923,
+      "one_active_three_blocked_mW": 2.7394
+    },
+    "thermal_path_and_hotspot_audit": {
+      "primary_hotspot": "U4/U5 LP5907 1.0x1.0mm LDOs on PCB1 F.Cu (18.60, 1.55..3.55) dissipate 14.877 mW in Route B 80mW single-cell (3.96x higher than Route A 3.754 mW!). Intact APG_R (no cutout approved) spreads heat laterally toward temple outer shell.",
+      "secondary_sources": "4-branch ideal-diode network (4.079 mW C2 / 3.944 mW C3 split across PCB1 & PCB2) + O02/P03 5.129 mW + passives 1.172 mW.",
+      "ucmp_ruc_thermal_note": "TLV9024RUCR / TLV9034RUCR in 14-X2QFN has NO EPAD and exact JEDEC R_theta_JA is UNKNOWN (primary 4229870 PDF missing in repo), but per-IC active dissipation in normal operation is <1.5 mW (sub-0.3 °C self-heating bound); Z3 has no APG coverage on B.Cu.",
+      "ntc_coupling_preserved": "TH_SKIN_R @ PCB1 B.Cu (15.05, 3.60) & TH_SKIN_L @ PCB2 B.Cu (15.29, 3.65) untouched; 4.85mm axial distance to U1 retained.",
+      "dual_small_unfrozen_boundary_note": "U1 F08 (190mW Route A) & F09 (170mW Route B, V3V3_min=2.98258V collapse/current peak 76.127mA vs 75.76mA) remain UNFROZEN / OPEN in 00 MASTER; thermal steady-state for 170/190mW dual-small NOT modeled as passing.",
+      "wear_skin_41C_gate_G26": "NOT_RUN (no physical EVT prototype or thermal chamber test; model != physical test)."
+    }
+  },
+  "total_matrix_rows_exported_to_csv": 112
+}

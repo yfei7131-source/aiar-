@@ -1,0 +1,180 @@
+{
+  "schema_version": "R1V_GATE_AND_DEFECT_MATRIX_v1.0",
+  "task_id": "IC01-R1-V-04",
+  "window": "ZYD-HALO-04-ME",
+  "governance": "NOT FROZEN / NOT FOR FAB / ISOLATED_STUDY_ONLY / C2_C3_ELECTRICAL_UNPASSED",
+  "gates": [
+    {
+      "gate_id": "V0-PREFLIGHT-LOCK",
+      "category": "NATIVE_AUDIT",
+      "status": "PASS",
+      "evidence": "25/25 pinned commits/Blobs/SHA256 verified against git object store; formal 1db37ef3 untouched; zero dynamic R1-V consumption."
+    },
+    {
+      "gate_id": "V0-ENTITY-SEPARATION",
+      "category": "NATIVE_AUDIT",
+      "status": "PASS",
+      "evidence": "Exact arithmetic closure: Formal=338 (183/139/16), R1-L=351, R1-Q Opt1 RB=367, C2=376 (377 w/ mandatory C_U41_VDD), C3=372 (373 w/ mandatory C_U41_VDD). 36 real 0402 resistors reconciled vs 00_MASTER's '24x 0402'."
+    },
+    {
+      "gate_id": "V0-TI-PDF-CRTYD-AUDIT",
+      "category": "VENDOR_PRIMARY_PDF",
+      "status": "FAIL_U2_2P40MM_REJECTED",
+      "evidence": "Pinned TI_TPS3808_SBVS050.pdf (DRV0006A copper=2.400mm, NSMD=2.540mm) & TI_BQ25170_SLUSDJ8A.pdf + formal U19 (DSG0008A copper=2.450mm, NSMD=2.590mm) mathematically reject 00_MASTER's 2.40x2.40mm courtyard. Legal anisotropic IPC Level C = 2.60x2.30 & 2.65x2.30mm."
+    },
+    {
+      "gate_id": "V0-RUC0014B-PRIMARY-PDF",
+      "category": "VENDOR_SPEC_AUDIT",
+      "status": "UNKNOWN_PARTIAL",
+      "evidence": "Primary TI 4229870 mechanical drawing PDF for TLV9024RUCR/TLV9034RUCR is NOT bundled in frozen repo commits -> exact copper pad outer span, exact mg mass, and JEDEC R_theta_JA strictly marked UNKNOWN; conservative 2.50x2.50mm IPC CrtYd used + 2.30x2.30mm sensitivity."
+    },
+    {
+      "gate_id": "V1-TIER0-U2-Z3-WITNESS",
+      "category": "NATIVE_FREECAD_3D",
+      "status": "FAIL_FALSIFIED",
+      "evidence": "00_MASTER U2 Z3 witness U_CMP_R_RUC @ (35.145, 2.05) physically plugs H_MK1_ACOUSTIC @ (35.15, 2.10): 3D B-Rep body collision = 1.478228mm3 (gasket) & 0.254469mm3 (bore), 100% bore occlusion! Real TAIL_FPC gap = 0.3mm (0.700mm ceiling, NOT 0.750mm)."
+    },
+    {
+      "gate_id": "V1-TIER1-UNREPACKED-MILP",
+      "category": "EXACT_CONTINUOUS_MILP",
+      "status": "FAIL_Z3_AND_LEVELB",
+      "evidence": "HiGHS exact continuous MILP proves PCB1 B.Cu Z3 INFEASIBLE with H_MK1_ACOUSTIC restored (even bare 2.10x2.10 at c=0.00!); Z2 IPC Level C rotated 90deg IS feasible at c=0.05 without shrinking to 2.40mm, while IPC Level B is infeasible on unrepacked Z2 at c=0.00; F.Cu front full with ANT1+Y1+U39."
+    },
+    {
+      "gate_id": "V1-TIER2-PCB1-C2-377",
+      "category": "NATIVE_FREECAD_AND_MAXRECTS",
+      "status": "FAIL_UNDER_FIXED_NON_RC_MODEL",
+      "evidence": "PCB1 C2-377 (c=0.05mm): 7/7 new ICs/discretes + 178 fixed/repacked placed with 0.00000mm3 3D clash & H_MK1 clear, BUT 28 0201 passives unplaced (185/213; 24 unplaced w/ formal 0201). Scoped to fixed non-RC anchor model — NOT claimed as global infeasibility."
+    },
+    {
+      "gate_id": "V1-TIER2-PCB1-C3-373",
+      "category": "NATIVE_FREECAD_AND_MAXRECTS",
+      "status": "FAIL_UNDER_FIXED_NON_RC_MODEL",
+      "evidence": "PCB1 C3-373 (c=0.05mm): 7/7 new ICs/discretes + 178 fixed/repacked placed with 0.00000mm3 3D clash & H_MK1 clear, BUT 26 0201 passives unplaced (185/211; 22 unplaced w/ formal 0201). Scoped to fixed non-RC anchor model — NOT claimed as global infeasibility."
+    },
+    {
+      "gate_id": "V1-TIER2-PCB2-C2-AND-C3",
+      "category": "NATIVE_FREECAD_AND_MAXRECTS",
+      "status": "CONDITIONAL_PASS_SPACE_ONLY",
+      "evidence": "PCB2 C2=148/148 & C3=146/146 (100% placed at c=0.05mm, min_gap=0.050000mm, 0.00000mm3 FreeCAD 3D clash, H_MK2_ACOUSTIC clear). Strictly CONDITIONAL: FAILS 0.40mm ordinary-TH DFM & fails c=0.10mm."
+    },
+    {
+      "gate_id": "V1-PCB3-UNCHANGED",
+      "category": "INHERITED_BASELINE",
+      "status": "PASS_INHERITED",
+      "evidence": "PCB3 (17.0x7.4x0.8mm, 16 FPs) unchanged from frozen formal baseline 1db37ef3."
+    },
+    {
+      "gate_id": "V1-FREECAD-STEP-RELOAD",
+      "category": "NATIVE_FREECAD_3D",
+      "status": "PASS",
+      "evidence": "Both isolated STEP exports reloaded cleanly in FreeCAD 1.1.3 / OCC 7.9.3: C2=345 solids (2073.7mm3), C3=343 solids (2073.554mm3)."
+    },
+    {
+      "gate_id": "V1-DFM-0P40MM-ORDINARY-TH",
+      "category": "ISOLATED_DFM_ANALYSIS",
+      "status": "FAIL",
+      "evidence": "0 traces between 0.40mm pads (0.200<0.2286mm); 0.125mm stencil AR=0.554<0.66 FAIL (need 0.08-0.10mm+AXI); formal 0.30/0.50mm via HARD FAIL; non-POFV ordinary-TH +0.60mm dog-bone halo fails 0.05mm neighbors, exceeds PCB2 edge on U_CMP_L/U_SRV_L, and collides with 26/16/8/12 opposite-layer F.Cu pads; BTC rework keepout violated."
+    },
+    {
+      "gate_id": "V2-MASS-MODEL",
+      "category": "CAD_MODEL_ONLY",
+      "status": "PASS_MODEL_DOES_NOT_OVERRIDE_SPACE_DFM_FAIL",
+      "evidence": "Corrected delta vs R1-Q: +0.0220g (C2-377) / +0.0208g (C3-373) (>10x U2's +0.002g). W1-TR90 + PACK-142 A0 (+8% ONCE) = 39.1134g (C2) / 39.1121g (C3) <40g; all W1/W0/PACK-142/149/AR6-8g configs <=50g in CAD model."
+    },
+    {
+      "gate_id": "V2-THERMAL-MODEL",
+      "category": "SPICE_MODEL_ONLY",
+      "status": "CONDITIONAL_MODEL_ONLY",
+      "evidence": "Bound to c556216f U1 520ms ngspice42: Route B 80mW 4-channel loss sum = 25.257mW (C2; Pin-Pload=25.233mW) / 25.121mW (C3; Pin-Pload=25.096mW), dominated by 14.877mW in 1x1mm LP5907 U4/U5. Intact APG_R & NTC coupling preserved; RUC0014B R_theta_JA UNKNOWN; electrical dual-small 170/190mW OPEN."
+    },
+    {
+      "gate_id": "G13_G16_PHYSICAL_WEIGHING",
+      "category": "PHYSICAL_TEST",
+      "status": "NOT_RUN",
+      "evidence": "No physical EVT hardware weighed; CAD model != physical weighing."
+    },
+    {
+      "gate_id": "G26_SKIN_41C_WEAR_TEST",
+      "category": "PHYSICAL_TEST",
+      "status": "NOT_RUN",
+      "evidence": "No physical thermal chamber / <=41C wear test; SPICE loss != physical thermal pass."
+    },
+    {
+      "gate_id": "G17_G29_G32_G33_RELIABILITY",
+      "category": "PHYSICAL_TEST",
+      "status": "NOT_RUN",
+      "evidence": "Drop, hinge fatigue, environmental, and physical EVT assembly remain NOT_RUN."
+    }
+  ],
+  "new_r1v_defects": [
+    {
+      "id": "R1V-ME-ACOUSTIC-01",
+      "severity": "CRITICAL_BLOCKER",
+      "status": "OPEN",
+      "summary": "00_MASTER U2 Z3 witness U_CMP_R_RUC @ (35.145, 2.05) physically seals H_MK1_ACOUSTIC @ (35.15, 2.10) (100% Ø0.90mm bore & 1.478228mm3 silicone gasket 3D collision). With H_MK1 restored, PCB1 Z3 is mathematically infeasible even for bare 2.10x2.10mm body at c=0.00mm."
+    },
+    {
+      "id": "R1V-ME-CRTYD-01",
+      "severity": "HIGH_BLOCKER",
+      "status": "OPEN",
+      "summary": "00_MASTER's 2.40x2.40mm Courtyard for U40/U41 violates pinned primary TI PDFs: clips 0.050mm off U41 copper pads (2.450mm) and violates NSMD mask on both U40 (2.540mm) & U41 (2.590mm). Legal minimum is anisotropic IPC Level C (2.60x2.30 & 2.65x2.30mm)."
+    },
+    {
+      "id": "R1V-ME-TAILFPC-01",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "summary": "Real FreeCAD 1.1.3 PCB1 B.Cu to TAIL_FPC_10P_R gap is 0.700mm nominal (NOT 00_MASTER's 0.750mm), reducing 0.40mm X2QFN clearance to 0.300mm nominal / +0.070mm linear WC."
+    },
+    {
+      "id": "R1V-ME-SPACE-PCB1-01",
+      "severity": "CRITICAL_BLOCKER",
+      "status": "OPEN",
+      "summary": "Under fixed non-RC anchors at c=0.05mm with all 36x 0402s & H_MK1_ACOUSTIC enforced, PCB1 leaves 28 unplaced 0201s (C2-377) / 26 unplaced (C3-373) [24/22 w/ formal 0201s]. Scoped to fixed non-RC anchor model; requires non-RC re-layout study or architecture change (NO board expansion / APG cut authorized)."
+    },
+    {
+      "id": "R1V-ME-DFM-0P40-TH-01",
+      "severity": "CRITICAL_BLOCKER",
+      "status": "OPEN",
+      "summary": "0.40mm-pitch X2QFN (4 ICs across PCB1/PCB2) FAILS ordinary through-hole (NO POFV / NO HDI) DFM necessary conditions: 0 traces between pads, formal 0.30/0.50mm via hard-fails, non-POFV +0.60mm dog-bone halo collides with 0.05mm neighbors, exceeds PCB2 edge, hits 26/16/8/12 opposite F.Cu pads, and 0.125mm stencil AR=0.554<0.66 fails."
+    },
+    {
+      "id": "R1V-ME-0402-CNT-01",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "summary": "00_MASTER's '24x 0402 (+19.2mm2)' miscounts true 36 precision 0402 resistors (+11.059mm2 vs R1-Q / +34.675mm2 vs formal 1db37ef3 at true 1.1808mm2 IPC CrtYd) and omits geometrically mandatory C_U41_VDD (U41 in Z2 is >=7.05mm >> 2.0mm from C_U19_VDD)."
+    },
+    {
+      "id": "R1V-ME-MASS-DELTA-01",
+      "severity": "LOW",
+      "status": "OPEN",
+      "summary": "00_MASTER's '+0.002g' understates true catalog mass delta by >10x (+0.0220g C2-377 / +0.0208g C3-373 due to 16x servo 0201->0402 + mandatory C_U41_VDD)."
+    },
+    {
+      "id": "R1V-ME-RUC-PDF-UNKNOWN-01",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "summary": "Primary TI 4229870 mechanical drawing PDF for TLV9024RUCR/TLV9034RUCR is missing in frozen repo commits; exact outer copper pad span, exact unit mg, and JEDEC R_theta_JA remain UNKNOWN pending primary PDF pinning by 05_SCM."
+    }
+  ],
+  "inherited_open_defects_retained": [
+    "R1Q-ME-CNT-01",
+    "R1Q-ME-AREA-01",
+    "R1Q-ME-PKG-01",
+    "R1Q-ME-DFM-01",
+    "R1P-ME-PKG-03",
+    "R1P-ME-DUAL-01",
+    "R1P-ME-RWK-01",
+    "R1L-ME-SAT-01",
+    "R1L-ME-ROUTE-01",
+    "R1L-ME-PIN-01",
+    "R1L-ME-RWK-01",
+    "R1I-ME-DSBGA-01",
+    "R1I-ME-APG-01",
+    "R1I-ME-APG-02",
+    "R1G-ME-TOL-01A",
+    "ECO-ME-R1D-01",
+    "ECO-ME-R1D-02",
+    "UNAPPROVED_B2"
+  ]
+}

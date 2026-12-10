@@ -1,0 +1,1701 @@
+{
+  "schema_version": "R1V_V1_2D_SOLVER_AND_DFM_v1.0",
+  "governance": "NOT FROZEN / NOT FOR FAB / ISOLATED_STUDY_ONLY / FIXED_MODEL_FAILURE_IS_NOT_GLOBAL_INFEASIBILITY",
+  "tier0_master_u2_witness_reaudit": {
+    "u2_z3_witness_ucmp_crt_box_mm": [
+      33.895,
+      0.8,
+      36.395,
+      3.3
+    ],
+    "u2_z3_witness_ucmp_body_box_mm": [
+      34.095,
+      1.0,
+      36.195,
+      3.1
+    ],
+    "u2_z3_witness_center_mm": [
+      35.145,
+      2.05
+    ],
+    "h_mk1_acoustic_center_mm": [
+      35.15,
+      2.1
+    ],
+    "center_to_center_distance_mm": 0.0502,
+    "bore_dia_0p90mm_area_mm2": 0.6361,
+    "bore_overlap_by_body_pct": 100.0,
+    "bore_overlap_by_crtyd_pct": 100.0,
+    "gasket_dia_2p20mm_area_mm2": 3.8009,
+    "gasket_overlap_by_body_pct": 97.22,
+    "gasket_overlap_by_crtyd_pct": 100.0,
+    "u2_tail_fpc_plane_claimed_mm": 0.75,
+    "real_cad_tail_fpc_clearance_mm": 0.7,
+    "u2_z2_u40_u41_claimed_2p40_mm": [
+      [
+        24.815,
+        5.1,
+        -0.8,
+        27.215,
+        7.5,
+        0.0
+      ],
+      [
+        24.815,
+        0.3,
+        -0.8,
+        27.215,
+        2.7,
+        0.0
+      ]
+    ],
+    "u2_z2_2p40_valid_against_ti_pdf": false,
+    "tier0_verdict": "FALSIFIED_HARD_FAIL (U_CMP_R_RUC physically seals H_MK1_ACOUSTIC Ø0.90mm vent & Ø2.20mm gasket; U40/U41 2.40mm clips TI copper/mask; TAIL_FPC ceiling overstated by +0.050mm)"
+  },
+  "tier1_unrepacked_exact_continuous_milp": {
+    "solver": "scipy.optimize.milp (HiGHS exact continuous Big-M, ZERO grid quantization)",
+    "PCB1_Z3_with_H_MK1_ACOUSTIC_crt_2p50_c0p05": {
+      "feasible": false,
+      "highs_status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)"
+    },
+    "PCB1_Z3_with_H_MK1_ACOUSTIC_bare_body_2p10_c0p00": {
+      "feasible": false,
+      "highs_status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)"
+    },
+    "PCB1_Z2_unrepacked_U40_U41_IPC_LevelC_c0p05": {
+      "feasible": true,
+      "highs_status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "sol": {
+        "U40_G12": {
+          "rot_deg": 90,
+          "box": [
+            24.965,
+            4.95,
+            27.265,
+            7.55
+          ]
+        },
+        "U41_OPA2333": {
+          "rot_deg": 90,
+          "box": [
+            24.84,
+            0.25,
+            27.14,
+            2.9
+          ]
+        }
+      }
+    },
+    "PCB1_Z2_unrepacked_U40_U41_IPC_LevelB_c0p00": {
+      "feasible": false,
+      "highs_status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)"
+    },
+    "PCB1_Z2_no0201_U40_U41_IPC_LevelB_c0p05": {
+      "feasible": true,
+      "highs_status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "sol": {
+        "U40_G12_LVLB": {
+          "rot_deg": 0,
+          "box": [
+            24.2,
+            4.95,
+            27.1,
+            7.55
+          ]
+        },
+        "U41_OPA2333_LVLB": {
+          "rot_deg": 90,
+          "box": [
+            25.025,
+            0.25,
+            27.625,
+            3.2
+          ]
+        }
+      }
+    },
+    "PCB1_FCu_front_with_ANT1_and_U39_2nd_WSON_c0p00": {
+      "feasible": false,
+      "highs_status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)"
+    },
+    "tier1_verdict": "Z3_AND_LEVELB_PROVEN_INFEASIBLE_ON_UNREPACKED_ANCHORS (Z3 with H_MK1_ACOUSTIC infeasible even for bare 2.10x2.10 body at c=0.00; Z2 anisotropic IPC Level C 2.60x2.30 & 2.65x2.30 rotated 90deg IS feasible at c=0.05 without illegal 2.40mm shrinking, while IPC Level B 2.90x2.60 & 2.95x2.60 is infeasible on unrepacked Z2 even at c=0.00; F.Cu front full with ANT1+Y1+U39)"
+  },
+  "tier2_controlled_passive_repack_primary_c0p05": {
+    "C2_377_PCB1_c0p05": {
+      "board": "PCB1",
+      "candidate": "C2",
+      "include_c_u41_vdd": true,
+      "clearance_req_mm": 0.05,
+      "use_formal_0201": false,
+      "ucmp_crt_mm": 2.5,
+      "allow_tp_repack": false,
+      "total_board_entities_incl_acoustic": 213,
+      "fixed_non_rc_entities_excl_acoustic": 59,
+      "dynamic_repack_and_new_items_total": 153,
+      "dynamic_placed_count": 125,
+      "dynamic_unplaced_count": 28,
+      "board_placed_total_incl_fixed_and_acoustic": 185,
+      "new_ics_and_discretes_placed": "7/7",
+      "init_non_sliver_free_area_mm2": {
+        "F.Cu": 60.969,
+        "B.Cu": 87.439
+      },
+      "init_non_sliver_total_mm2": 148.408,
+      "dynamic_total_crtyd_area_mm2": 116.672,
+      "verified_min_continuous_gap_mm": 0.05,
+      "verified_min_gap_pair": [
+        "C_BP_RR",
+        "C_CMP_RB",
+        "F.Cu"
+      ],
+      "verified_min_board_edge_mm": 0.25,
+      "feasible_under_fixed_non_rc_model": false,
+      "unplaced_items": [
+        {
+          "ref": "R_LOC_R",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Res 0.22R",
+          "category": "R1U_POGO_DAMP",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_OPT_DET_PU",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_OPT_EN_PD",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_OPT_SER",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_PCOL_RB",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_PCOL_RR",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_PRIV_PD",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_PU_RB",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_PU_RR",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_REF_RB",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_REF_RR",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_SDMODE_R",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_SHED_HYS",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_SHED_NB",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_SHED_NPD",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_SHED_PB",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_SHED_PU",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_SKIN_R",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_U2_INT",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_U2_RST",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_U41_PD",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Res",
+          "category": "R1U_PASSIVE",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_VBUS_DET1",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_VBUS_DET2",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_VM_RB",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_VM_RR",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_VSET_RB",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_VSET_RR",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_WET_INT_PU",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        }
+      ],
+      "keepouts": {
+        "F.Cu": [
+          {
+            "ref": "KO_ANT1",
+            "box_mm": [
+              0.0,
+              0.0,
+              5.0,
+              3.8
+            ]
+          }
+        ],
+        "B.Cu": [
+          {
+            "ref": "KO_ANT1",
+            "box_mm": [
+              0.0,
+              0.0,
+              5.0,
+              3.8
+            ]
+          },
+          {
+            "ref": "KO_H_MK1_GASKET",
+            "box_mm": [
+              34.05,
+              1.0,
+              36.25,
+              3.2
+            ]
+          }
+        ]
+      },
+      "key_ic_placements": [
+        {
+          "ref": "U41_OPA2333",
+          "layer": "B.Cu",
+          "rot_deg": 0,
+          "crt_box_mm": [
+            24.775,
+            0.25,
+            27.425,
+            2.55
+          ],
+          "center_mm": [
+            26.1,
+            1.4
+          ],
+          "body_dims_mm": [
+            2.1,
+            2.1,
+            0.8
+          ],
+          "crt_dims_mm": [
+            2.65,
+            2.3
+          ],
+          "mpn": "TI OPA2333PIDSGR",
+          "category": "NEW_IC_WSON8_LEVEL_C"
+        },
+        {
+          "ref": "U40_G12",
+          "layer": "B.Cu",
+          "rot_deg": 90,
+          "crt_box_mm": [
+            24.2,
+            4.95,
+            26.5,
+            7.55
+          ],
+          "center_mm": [
+            25.35,
+            6.25
+          ],
+          "body_dims_mm": [
+            2.1,
+            2.1,
+            0.8
+          ],
+          "crt_dims_mm": [
+            2.3,
+            2.6
+          ],
+          "mpn": "TI TPS3808G12DRVR",
+          "category": "NEW_IC_WSON6_LEVEL_C"
+        },
+        {
+          "ref": "U_CMP_R_RUC",
+          "layer": "B.Cu",
+          "rot_deg": 0,
+          "crt_box_mm": [
+            31.375,
+            2.095,
+            33.875,
+            4.595
+          ],
+          "center_mm": [
+            32.625,
+            3.345
+          ],
+          "body_dims_mm": [
+            2.1,
+            2.1,
+            0.4
+          ],
+          "crt_dims_mm": [
+            2.5,
+            2.5
+          ],
+          "mpn": "TI TLV9024RUCR",
+          "category": "NEW_IC_0P40MM_X2QFN14"
+        },
+        {
+          "ref": "U_SRV_R",
+          "layer": "B.Cu",
+          "rot_deg": 90,
+          "crt_box_mm": [
+            24.775,
+            2.6,
+            27.175,
+            4.5
+          ],
+          "center_mm": [
+            25.975,
+            3.55
+          ],
+          "body_dims_mm": [
+            2.1,
+            1.6,
+            0.4
+          ],
+          "crt_dims_mm": [
+            2.4,
+            1.9
+          ],
+          "mpn": "TI TLV9002SIRUGR",
+          "category": "NEW_IC_0P40MM_X2QFN10"
+        },
+        {
+          "ref": "Q_U41",
+          "layer": "B.Cu",
+          "rot_deg": 0,
+          "crt_box_mm": [
+            30.505,
+            0.25,
+            32.105,
+            1.85
+          ],
+          "center_mm": [
+            31.305,
+            1.05
+          ],
+          "body_dims_mm": [
+            1.25,
+            1.25,
+            0.55
+          ],
+          "crt_dims_mm": [
+            1.6,
+            1.6
+          ],
+          "mpn": "Toshiba SSM3K15AMFV",
+          "category": "NEW_DISCRETE_VMT3"
+        },
+        {
+          "ref": "D_VDD_OR1",
+          "layer": "F.Cu",
+          "rot_deg": 90,
+          "crt_box_mm": [
+            29.295,
+            2.87,
+            30.145,
+            4.32
+          ],
+          "center_mm": [
+            29.72,
+            3.595
+          ],
+          "body_dims_mm": [
+            0.65,
+            1.05,
+            0.4
+          ],
+          "crt_dims_mm": [
+            0.85,
+            1.45
+          ],
+          "mpn": "ROHM RB521CM-30T2R",
+          "category": "NEW_DIODE_SOD923"
+        },
+        {
+          "ref": "D_VDD_OR2",
+          "layer": "B.Cu",
+          "rot_deg": 0,
+          "crt_box_mm": [
+            26.55,
+            6.7,
+            28.0,
+            7.55
+          ],
+          "center_mm": [
+            27.275,
+            7.125
+          ],
+          "body_dims_mm": [
+            1.05,
+            0.65,
+            0.4
+          ],
+          "crt_dims_mm": [
+            1.45,
+            0.85
+          ],
+          "mpn": "ROHM RB521CM-30T2R",
+          "category": "NEW_DIODE_SOD923"
+        }
+      ],
+      "placed_items_count": 125,
+      "unplaced_refs": [
+        "R_LOC_R",
+        "R_OPT_DET_PU",
+        "R_OPT_EN_PD",
+        "R_OPT_SER",
+        "R_PCOL_RB",
+        "R_PCOL_RR",
+        "R_PRIV_PD",
+        "R_PU_RB",
+        "R_PU_RR",
+        "R_REF_RB",
+        "R_REF_RR",
+        "R_SDMODE_R",
+        "R_SHED_HYS",
+        "R_SHED_NB",
+        "R_SHED_NPD",
+        "R_SHED_PB",
+        "R_SHED_PU",
+        "R_SKIN_R",
+        "R_U2_INT",
+        "R_U2_RST",
+        "R_U41_PD",
+        "R_VBUS_DET1",
+        "R_VBUS_DET2",
+        "R_VM_RB",
+        "R_VM_RR",
+        "R_VSET_RB",
+        "R_VSET_RR",
+        "R_WET_INT_PU"
+      ]
+    },
+    "C2_377_PCB2_c0p05": {
+      "board": "PCB2",
+      "candidate": "C2",
+      "include_c_u41_vdd": true,
+      "clearance_req_mm": 0.05,
+      "use_formal_0201": false,
+      "ucmp_crt_mm": 2.5,
+      "allow_tp_repack": false,
+      "total_board_entities_incl_acoustic": 148,
+      "fixed_non_rc_entities_excl_acoustic": 40,
+      "dynamic_repack_and_new_items_total": 107,
+      "dynamic_placed_count": 107,
+      "dynamic_unplaced_count": 0,
+      "board_placed_total_incl_fixed_and_acoustic": 148,
+      "new_ics_and_discretes_placed": "2/2",
+      "init_non_sliver_free_area_mm2": {
+        "F.Cu": 60.886,
+        "B.Cu": 67.163
+      },
+      "init_non_sliver_total_mm2": 128.049,
+      "dynamic_total_crtyd_area_mm2": 75.351,
+      "verified_min_continuous_gap_mm": 0.05,
+      "verified_min_gap_pair": [
+        "R_PU_LB",
+        "R_PU_LR",
+        "F.Cu"
+      ],
+      "verified_min_board_edge_mm": 0.25,
+      "feasible_under_fixed_non_rc_model": true,
+      "unplaced_items": [],
+      "keepouts": {
+        "F.Cu": [],
+        "B.Cu": [
+          {
+            "ref": "KO_H_MK2_GASKET",
+            "box_mm": [
+              22.65,
+              0.9,
+              24.85,
+              3.1
+            ]
+          }
+        ]
+      },
+      "key_ic_placements": [
+        {
+          "ref": "U_CMP_L_RUC",
+          "layer": "B.Cu",
+          "rot_deg": 0,
+          "crt_box_mm": [
+            18.35,
+            0.25,
+            20.85,
+            2.75
+          ],
+          "center_mm": [
+            19.6,
+            1.5
+          ],
+          "body_dims_mm": [
+            2.1,
+            2.1,
+            0.4
+          ],
+          "crt_dims_mm": [
+            2.5,
+            2.5
+          ],
+          "mpn": "TI TLV9024RUCR",
+          "category": "NEW_IC_0P40MM_X2QFN14"
+        },
+        {
+          "ref": "U_SRV_L",
+          "layer": "B.Cu",
+          "rot_deg": 90,
+          "crt_box_mm": [
+            18.35,
+            5.25,
+            20.75,
+            7.15
+          ],
+          "center_mm": [
+            19.55,
+            6.2
+          ],
+          "body_dims_mm": [
+            2.1,
+            1.6,
+            0.4
+          ],
+          "crt_dims_mm": [
+            2.4,
+            1.9
+          ],
+          "mpn": "TI TLV9002SIRUGR",
+          "category": "NEW_IC_0P40MM_X2QFN10"
+        }
+      ],
+      "placed_items_count": 107,
+      "unplaced_refs": []
+    },
+    "C3_373_PCB1_c0p05": {
+      "board": "PCB1",
+      "candidate": "C3",
+      "include_c_u41_vdd": true,
+      "clearance_req_mm": 0.05,
+      "use_formal_0201": false,
+      "ucmp_crt_mm": 2.5,
+      "allow_tp_repack": false,
+      "total_board_entities_incl_acoustic": 211,
+      "fixed_non_rc_entities_excl_acoustic": 59,
+      "dynamic_repack_and_new_items_total": 151,
+      "dynamic_placed_count": 125,
+      "dynamic_unplaced_count": 26,
+      "board_placed_total_incl_fixed_and_acoustic": 185,
+      "new_ics_and_discretes_placed": "7/7",
+      "init_non_sliver_free_area_mm2": {
+        "F.Cu": 60.969,
+        "B.Cu": 87.439
+      },
+      "init_non_sliver_total_mm2": 148.408,
+      "dynamic_total_crtyd_area_mm2": 115.692,
+      "verified_min_continuous_gap_mm": 0.05,
+      "verified_min_gap_pair": [
+        "C_BP_RR",
+        "C_CMP_RB",
+        "F.Cu"
+      ],
+      "verified_min_board_edge_mm": 0.25,
+      "feasible_under_fixed_non_rc_model": false,
+      "unplaced_items": [
+        {
+          "ref": "R_LOC_R",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Res 0.22R",
+          "category": "R1U_POGO_DAMP",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_OPT_DET_PU",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_OPT_EN_PD",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_OPT_SER",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_PCOL_RB",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_PCOL_RR",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_PRIV_PD",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_REF_RB",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_REF_RR",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_SDMODE_R",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_SHED_HYS",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_SHED_NB",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_SHED_NPD",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_SHED_PB",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_SHED_PU",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_SKIN_R",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_U2_INT",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_U2_RST",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_U41_PD",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Res",
+          "category": "R1U_PASSIVE",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_VBUS_DET1",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_VBUS_DET2",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_VM_RB",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_VM_RR",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_VSET_RB",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_VSET_RR",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        },
+        {
+          "ref": "R_WET_INT_PU",
+          "w_mm": 1.02,
+          "h_mm": 0.48,
+          "h_max_mm": 0.35,
+          "mpn": "0201 Passive",
+          "category": "FORMAL_REPACK_0201",
+          "reason": "NO_POSITIVE_CLEARANCE_NON_SLIVER_POCKET_UNDER_FIXED_NON_RC_ANCHORS"
+        }
+      ],
+      "keepouts": {
+        "F.Cu": [
+          {
+            "ref": "KO_ANT1",
+            "box_mm": [
+              0.0,
+              0.0,
+              5.0,
+              3.8
+            ]
+          }
+        ],
+        "B.Cu": [
+          {
+            "ref": "KO_ANT1",
+            "box_mm": [
+              0.0,
+              0.0,
+              5.0,
+              3.8
+            ]
+          },
+          {
+            "ref": "KO_H_MK1_GASKET",
+            "box_mm": [
+              34.05,
+              1.0,
+              36.25,
+              3.2
+            ]
+          }
+        ]
+      },
+      "key_ic_placements": [
+        {
+          "ref": "U41_OPA2333",
+          "layer": "B.Cu",
+          "rot_deg": 0,
+          "crt_box_mm": [
+            24.775,
+            0.25,
+            27.425,
+            2.55
+          ],
+          "center_mm": [
+            26.1,
+            1.4
+          ],
+          "body_dims_mm": [
+            2.1,
+            2.1,
+            0.8
+          ],
+          "crt_dims_mm": [
+            2.65,
+            2.3
+          ],
+          "mpn": "TI OPA2333PIDSGR",
+          "category": "NEW_IC_WSON8_LEVEL_C"
+        },
+        {
+          "ref": "U40_G12",
+          "layer": "B.Cu",
+          "rot_deg": 90,
+          "crt_box_mm": [
+            24.2,
+            4.95,
+            26.5,
+            7.55
+          ],
+          "center_mm": [
+            25.35,
+            6.25
+          ],
+          "body_dims_mm": [
+            2.1,
+            2.1,
+            0.8
+          ],
+          "crt_dims_mm": [
+            2.3,
+            2.6
+          ],
+          "mpn": "TI TPS3808G12DRVR",
+          "category": "NEW_IC_WSON6_LEVEL_C"
+        },
+        {
+          "ref": "U_CMP_R_RUC",
+          "layer": "B.Cu",
+          "rot_deg": 0,
+          "crt_box_mm": [
+            31.375,
+            2.095,
+            33.875,
+            4.595
+          ],
+          "center_mm": [
+            32.625,
+            3.345
+          ],
+          "body_dims_mm": [
+            2.1,
+            2.1,
+            0.4
+          ],
+          "crt_dims_mm": [
+            2.5,
+            2.5
+          ],
+          "mpn": "TI TLV9034RUCR",
+          "category": "NEW_IC_0P40MM_X2QFN14"
+        },
+        {
+          "ref": "U_SRV_R",
+          "layer": "B.Cu",
+          "rot_deg": 90,
+          "crt_box_mm": [
+            24.775,
+            2.6,
+            27.175,
+            4.5
+          ],
+          "center_mm": [
+            25.975,
+            3.55
+          ],
+          "body_dims_mm": [
+            2.1,
+            1.6,
+            0.4
+          ],
+          "crt_dims_mm": [
+            2.4,
+            1.9
+          ],
+          "mpn": "TI TLV9002SIRUGR",
+          "category": "NEW_IC_0P40MM_X2QFN10"
+        },
+        {
+          "ref": "Q_U41",
+          "layer": "B.Cu",
+          "rot_deg": 0,
+          "crt_box_mm": [
+            30.505,
+            0.25,
+            32.105,
+            1.85
+          ],
+          "center_mm": [
+            31.305,
+            1.05
+          ],
+          "body_dims_mm": [
+            1.25,
+            1.25,
+            0.55
+          ],
+          "crt_dims_mm": [
+            1.6,
+            1.6
+          ],
+          "mpn": "Toshiba SSM3K15AMFV",
+          "category": "NEW_DISCRETE_VMT3"
+        },
+        {
+          "ref": "D_VDD_OR1",
+          "layer": "F.Cu",
+          "rot_deg": 90,
+          "crt_box_mm": [
+            29.295,
+            2.87,
+            30.145,
+            4.32
+          ],
+          "center_mm": [
+            29.72,
+            3.595
+          ],
+          "body_dims_mm": [
+            0.65,
+            1.05,
+            0.4
+          ],
+          "crt_dims_mm": [
+            0.85,
+            1.45
+          ],
+          "mpn": "ROHM RB521CM-30T2R",
+          "category": "NEW_DIODE_SOD923"
+        },
+        {
+          "ref": "D_VDD_OR2",
+          "layer": "B.Cu",
+          "rot_deg": 0,
+          "crt_box_mm": [
+            26.55,
+            6.7,
+            28.0,
+            7.55
+          ],
+          "center_mm": [
+            27.275,
+            7.125
+          ],
+          "body_dims_mm": [
+            1.05,
+            0.65,
+            0.4
+          ],
+          "crt_dims_mm": [
+            1.45,
+            0.85
+          ],
+          "mpn": "ROHM RB521CM-30T2R",
+          "category": "NEW_DIODE_SOD923"
+        }
+      ],
+      "placed_items_count": 125,
+      "unplaced_refs": [
+        "R_LOC_R",
+        "R_OPT_DET_PU",
+        "R_OPT_EN_PD",
+        "R_OPT_SER",
+        "R_PCOL_RB",
+        "R_PCOL_RR",
+        "R_PRIV_PD",
+        "R_REF_RB",
+        "R_REF_RR",
+        "R_SDMODE_R",
+        "R_SHED_HYS",
+        "R_SHED_NB",
+        "R_SHED_NPD",
+        "R_SHED_PB",
+        "R_SHED_PU",
+        "R_SKIN_R",
+        "R_U2_INT",
+        "R_U2_RST",
+        "R_U41_PD",
+        "R_VBUS_DET1",
+        "R_VBUS_DET2",
+        "R_VM_RB",
+        "R_VM_RR",
+        "R_VSET_RB",
+        "R_VSET_RR",
+        "R_WET_INT_PU"
+      ]
+    },
+    "C3_373_PCB2_c0p05": {
+      "board": "PCB2",
+      "candidate": "C3",
+      "include_c_u41_vdd": true,
+      "clearance_req_mm": 0.05,
+      "use_formal_0201": false,
+      "ucmp_crt_mm": 2.5,
+      "allow_tp_repack": false,
+      "total_board_entities_incl_acoustic": 146,
+      "fixed_non_rc_entities_excl_acoustic": 40,
+      "dynamic_repack_and_new_items_total": 105,
+      "dynamic_placed_count": 105,
+      "dynamic_unplaced_count": 0,
+      "board_placed_total_incl_fixed_and_acoustic": 146,
+      "new_ics_and_discretes_placed": "2/2",
+      "init_non_sliver_free_area_mm2": {
+        "F.Cu": 60.886,
+        "B.Cu": 67.163
+      },
+      "init_non_sliver_total_mm2": 128.049,
+      "dynamic_total_crtyd_area_mm2": 74.372,
+      "verified_min_continuous_gap_mm": 0.05,
+      "verified_min_gap_pair": [
+        "R_REF_LB",
+        "R_REF_LR",
+        "F.Cu"
+      ],
+      "verified_min_board_edge_mm": 0.25,
+      "feasible_under_fixed_non_rc_model": true,
+      "unplaced_items": [],
+      "keepouts": {
+        "F.Cu": [],
+        "B.Cu": [
+          {
+            "ref": "KO_H_MK2_GASKET",
+            "box_mm": [
+              22.65,
+              0.9,
+              24.85,
+              3.1
+            ]
+          }
+        ]
+      },
+      "key_ic_placements": [
+        {
+          "ref": "U_CMP_L_RUC",
+          "layer": "B.Cu",
+          "rot_deg": 0,
+          "crt_box_mm": [
+            18.35,
+            0.25,
+            20.85,
+            2.75
+          ],
+          "center_mm": [
+            19.6,
+            1.5
+          ],
+          "body_dims_mm": [
+            2.1,
+            2.1,
+            0.4
+          ],
+          "crt_dims_mm": [
+            2.5,
+            2.5
+          ],
+          "mpn": "TI TLV9034RUCR",
+          "category": "NEW_IC_0P40MM_X2QFN14"
+        },
+        {
+          "ref": "U_SRV_L",
+          "layer": "B.Cu",
+          "rot_deg": 90,
+          "crt_box_mm": [
+            18.35,
+            5.25,
+            20.75,
+            7.15
+          ],
+          "center_mm": [
+            19.55,
+            6.2
+          ],
+          "body_dims_mm": [
+            2.1,
+            1.6,
+            0.4
+          ],
+          "crt_dims_mm": [
+            2.4,
+            1.9
+          ],
+          "mpn": "TI TLV9002SIRUGR",
+          "category": "NEW_IC_0P40MM_X2QFN10"
+        }
+      ],
+      "placed_items_count": 105,
+      "unplaced_refs": []
+    }
+  },
+  "tier2_sensitivity_matrix": {
+    "C2_376_noCU41_PCB1_c0p05": {
+      "board": "PCB1",
+      "candidate": "C2",
+      "c_mm": 0.05,
+      "total_entities": 212,
+      "placed": 185,
+      "unplaced_count": 27,
+      "ics_placed": "7/7",
+      "min_gap_mm": 0.05,
+      "feasible": false
+    },
+    "C3_372_noCU41_PCB1_c0p05": {
+      "board": "PCB1",
+      "candidate": "C3",
+      "c_mm": 0.05,
+      "total_entities": 210,
+      "placed": 185,
+      "unplaced_count": 25,
+      "ics_placed": "7/7",
+      "min_gap_mm": 0.05,
+      "feasible": false
+    },
+    "C2_377_PCB1_c0p10": {
+      "board": "PCB1",
+      "candidate": "C2",
+      "c_mm": 0.1,
+      "total_entities": 213,
+      "placed": 152,
+      "unplaced_count": 61,
+      "ics_placed": "7/7",
+      "min_gap_mm": 0.1,
+      "feasible": false
+    },
+    "C2_377_PCB2_c0p10": {
+      "board": "PCB2",
+      "candidate": "C2",
+      "c_mm": 0.1,
+      "total_entities": 148,
+      "placed": 135,
+      "unplaced_count": 13,
+      "ics_placed": "2/2",
+      "min_gap_mm": 0.1,
+      "feasible": false
+    },
+    "C3_373_PCB1_c0p10": {
+      "board": "PCB1",
+      "candidate": "C3",
+      "c_mm": 0.1,
+      "total_entities": 211,
+      "placed": 152,
+      "unplaced_count": 59,
+      "ics_placed": "7/7",
+      "min_gap_mm": 0.1,
+      "feasible": false
+    },
+    "C3_373_PCB2_c0p10": {
+      "board": "PCB2",
+      "candidate": "C3",
+      "c_mm": 0.1,
+      "total_entities": 146,
+      "placed": 135,
+      "unplaced_count": 11,
+      "ics_placed": "2/2",
+      "min_gap_mm": 0.1,
+      "feasible": false
+    },
+    "C2_377_PCB1_c0p05_formal0201": {
+      "board": "PCB1",
+      "candidate": "C2",
+      "c_mm": 0.05,
+      "total_entities": 213,
+      "placed": 189,
+      "unplaced_count": 24,
+      "ics_placed": "7/7",
+      "min_gap_mm": 0.05,
+      "feasible": false
+    },
+    "C3_373_PCB1_c0p05_formal0201": {
+      "board": "PCB1",
+      "candidate": "C3",
+      "c_mm": 0.05,
+      "total_entities": 211,
+      "placed": 189,
+      "unplaced_count": 22,
+      "ics_placed": "7/7",
+      "min_gap_mm": 0.05,
+      "feasible": false
+    },
+    "C2_377_PCB1_c0p05_ruc2p30": {
+      "board": "PCB1",
+      "candidate": "C2",
+      "c_mm": 0.05,
+      "total_entities": 213,
+      "placed": 192,
+      "unplaced_count": 21,
+      "ics_placed": "7/7",
+      "min_gap_mm": 0.05,
+      "feasible": false
+    },
+    "C2_377_PCB1_c0p05_formal0201_tpRepack": {
+      "board": "PCB1",
+      "candidate": "C2",
+      "c_mm": 0.05,
+      "total_entities": 213,
+      "placed": 189,
+      "unplaced_count": 24,
+      "ics_placed": "7/7",
+      "min_gap_mm": 0.05,
+      "feasible": false
+    }
+  },
+  "pcb3_unchanged_status": {
+    "board": "PCB3",
+    "outline_mm": [
+      17.0,
+      7.4,
+      0.8
+    ],
+    "entities": 16,
+    "status": "PASS_INHERITED_UNCHANGED_FROM_1DB37EF3"
+  },
+  "dfm_0p40mm_ordinary_th_necessary_conditions": {
+    "scope_statement": "ISOLATED DFM NECESSARY CONDITIONS ANALYSIS ONLY — NOT FORMAL ROUTING, NO POFV APPROVED, NO HDI APPROVED.",
+    "formal_kicad_1db37ef3_design_rules_mm": {
+      "PCB1": {
+        "min_track_width_mm": 0.0,
+        "min_clearance_mm": 0.0,
+        "min_via_diameter_mm": 0.5,
+        "min_via_drill_mm": 0.3,
+        "min_microvia_dia_mm": 0.2,
+        "min_microvia_drill_mm": 0.1,
+        "solder_mask_min_width_mm": 0.0
+      },
+      "PCB2": {
+        "min_track_width_mm": 0.0,
+        "min_clearance_mm": 0.0,
+        "min_via_diameter_mm": 0.5,
+        "min_via_drill_mm": 0.3,
+        "min_microvia_dia_mm": 0.2,
+        "min_microvia_drill_mm": 0.1,
+        "solder_mask_min_width_mm": 0.0
+      }
+    },
+    "fine_pitch_0p40mm_necessary_conditions": {
+      "pitch_mm": 0.4,
+      "pad_width_mm": 0.2,
+      "pad_length_mm": 0.45,
+      "copper_pad_to_pad_gap_mm": 0.2,
+      "min_3mil_trace_plus_2x_space_mm": 0.2286,
+      "traces_routable_between_adjacent_pads": 0,
+      "between_pad_routing_status": "FAIL_ZERO_TRACES_BETWEEN_PADS (0.200 < 0.2286 mm)",
+      "solder_mask_web_0p050mm_nsmd_mm": 0.1,
+      "solder_mask_web_0p070mm_nsmd_mm": 0.06,
+      "solder_mask_status": "CONDITIONAL_GREEN_NSMD_ONLY_FAILS_BLACK_MASK_AND_0P070MM_NSMD",
+      "stencil_area_ratio_0p125mm_wson_stencil": 0.5538,
+      "stencil_area_ratio_0p100mm_stencil": 0.6923,
+      "stencil_area_ratio_0p080mm_stencil": 0.8654,
+      "stencil_status": "FAIL_0P125MM_STANDARD_STENCIL (AR=0.554 < 0.66 IPC-7525) -> MANDATES 0.08-0.10mm OR STEP STENCIL + MANDATORY AXI",
+      "formal_kicad_via_0p30_0p50_vs_0p40_pitch": "HARD_FAIL (0.50mm pad + 0.10mm clr = 0.60mm >> 0.40mm pitch; cannot place via in-line or adjacent without massive outward dog-bone)",
+      "jlc_6l_non_pofv_ordinary_th_0p15_0p30_or_0p20_0p35": {
+        "requires_outward_staggered_dogbone_halo_mm": "+0.55 to +0.85 mm per side (adds ~3.5-5.0 mm2 fanout footprint around every 0.40mm IC!)",
+        "compatible_with_0p05mm_tier2_packed_neighbors": false,
+        "penetrates_all_6_layers_colliding_with_opposite_fcu_pads": true,
+        "pofv_or_hdi_authorized": false
+      },
+      "hot_air_btc_rework_keepout_mm": 1.2,
+      "rework_status_at_0p05mm_packing": "FAIL_REWORK_KEEPOUT (0.05mm neighbor spacing << 1.20-1.50mm hot-air nozzle / tombstone margin)"
+    },
+    "opposite_layer_th_via_collision_evidence": [
+      {
+        "board": "PCB1",
+        "ref": "U_CMP_R_RUC",
+        "mpn": "TI TLV9024RUCR",
+        "layer": "B.Cu",
+        "crt_box_mm": [
+          31.375,
+          2.095,
+          33.875,
+          4.595
+        ],
+        "ordinary_th_dogbone_halo_mm": [
+          30.775,
+          1.495,
+          34.475,
+          5.195
+        ],
+        "dogbone_halo_exceeds_board_edge_keepout": false,
+        "opposite_fcu_footprints_directly_under_package": [
+          "R_G_RR",
+          "R_INPT_RB",
+          "R_VM_RR",
+          "U11"
+        ],
+        "opposite_fcu_pads_obstructing_th_via_halo": {
+          "C1": 2,
+          "MK1": 2,
+          "R_G_RR": 2,
+          "R_INPB_RR": 2,
+          "R_INPT_RB": 2,
+          "R_INPT_RR": 1,
+          "R_VM_RR": 2,
+          "U11": 13
+        },
+        "total_obstructing_fcu_pads": 26,
+        "neighbor_crtyd_clearance_in_tier2_mm": 0.05,
+        "dogbone_halo_fits_in_0p05mm_neighbor_clearance": false,
+        "verdict": "FAIL_ORDINARY_TH_FANOUT_BLOCKED_BY_0P05MM_NEIGHBORS_AND_OPPOSITE_FCU_PADS"
+      },
+      {
+        "board": "PCB1",
+        "ref": "U_SRV_R",
+        "mpn": "TI TLV9002SIRUGR",
+        "layer": "B.Cu",
+        "crt_box_mm": [
+          24.775,
+          2.6,
+          27.175,
+          4.5
+        ],
+        "ordinary_th_dogbone_halo_mm": [
+          24.175,
+          2.0,
+          27.775,
+          5.1
+        ],
+        "dogbone_halo_exceeds_board_edge_keepout": false,
+        "opposite_fcu_footprints_directly_under_package": [
+          "C2",
+          "C_VDDSPI",
+          "R_BOOT0_PU"
+        ],
+        "opposite_fcu_pads_obstructing_th_via_halo": {
+          "C2": 2,
+          "C_VDDSPI": 2,
+          "D_DIS_RB": 1,
+          "D_SUP_RB": 1,
+          "Q1": 2,
+          "Q2": 1,
+          "R_BOOT0_PU": 2,
+          "U7": 2,
+          "U8": 1,
+          "U9": 2
+        },
+        "total_obstructing_fcu_pads": 16,
+        "neighbor_crtyd_clearance_in_tier2_mm": 0.05,
+        "dogbone_halo_fits_in_0p05mm_neighbor_clearance": false,
+        "verdict": "FAIL_ORDINARY_TH_FANOUT_BLOCKED_BY_0P05MM_NEIGHBORS_AND_OPPOSITE_FCU_PADS"
+      },
+      {
+        "board": "PCB2",
+        "ref": "U_CMP_L_RUC",
+        "mpn": "TI TLV9024RUCR",
+        "layer": "B.Cu",
+        "crt_box_mm": [
+          18.35,
+          0.25,
+          20.85,
+          2.75
+        ],
+        "ordinary_th_dogbone_halo_mm": [
+          17.75,
+          -0.35,
+          21.45,
+          3.35
+        ],
+        "dogbone_halo_exceeds_board_edge_keepout": true,
+        "opposite_fcu_footprints_directly_under_package": [
+          "C4",
+          "U27"
+        ],
+        "opposite_fcu_pads_obstructing_th_via_halo": {
+          "C4": 1,
+          "C_CMP_LR": 2,
+          "U27": 5
+        },
+        "total_obstructing_fcu_pads": 8,
+        "neighbor_crtyd_clearance_in_tier2_mm": 0.05,
+        "dogbone_halo_fits_in_0p05mm_neighbor_clearance": false,
+        "verdict": "FAIL_ORDINARY_TH_FANOUT_BLOCKED_BY_0P05MM_NEIGHBORS_AND_OPPOSITE_FCU_PADS"
+      },
+      {
+        "board": "PCB2",
+        "ref": "U_SRV_L",
+        "mpn": "TI TLV9002SIRUGR",
+        "layer": "B.Cu",
+        "crt_box_mm": [
+          18.35,
+          5.25,
+          20.75,
+          7.15
+        ],
+        "ordinary_th_dogbone_halo_mm": [
+          17.75,
+          4.65,
+          21.35,
+          7.75
+        ],
+        "dogbone_halo_exceeds_board_edge_keepout": true,
+        "opposite_fcu_footprints_directly_under_package": [
+          "C_INPT_LR",
+          "R_VTH_L2",
+          "U28"
+        ],
+        "opposite_fcu_pads_obstructing_th_via_halo": {
+          "C_INPT_LR": 2,
+          "R_G_LB": 1,
+          "R_VTH_L2": 2,
+          "U26": 1,
+          "U28": 6
+        },
+        "total_obstructing_fcu_pads": 12,
+        "neighbor_crtyd_clearance_in_tier2_mm": 0.05,
+        "dogbone_halo_fits_in_0p05mm_neighbor_clearance": false,
+        "verdict": "FAIL_ORDINARY_TH_FANOUT_BLOCKED_BY_0P05MM_NEIGHBORS_AND_OPPOSITE_FCU_PADS"
+      }
+    ],
+    "q_u41_and_u38_dfm_notes": {
+      "Q_U41_SSM3K15AMFV": "0.40mm gull-wing lead pitch (improves over 0.35mm leadless DFN1006-3 MMBT3904LP-7; still requires 0.10mm stencil control).",
+      "U38_REF35250YBHR_DSBGA4": "Inherited R1I-ME-DSBGA-01 retained: 0.40mm BGA pitch, 0.545mm to board edge -> underfill & AXI required."
+    },
+    "overall_dfm_verdict": "FAIL_ORDINARY_TH_NO_POFV_NECESSARY_CONDITIONS_AT_0P05MM_DENSITY"
+  },
+  "scope_qualification": "PCB1 Tier-2 unplaced passives (28 for C2-377 / 26 for C3-373 at c=0.05mm IPC 0201) prove infeasibility ONLY under the explicit fixed-non-RC-anchor + CP-MaxRects model; they are NOT claimed as a mathematical proof of global infeasibility under full non-RC re-layout of formal PCB1. Conversely, Tier-0 H_MK1_ACOUSTIC blockage, Tier-1 unrepacked Z3 infeasibility, U40/U41 2.40mm pad/mask violation, and 0.40mm ordinary-TH DFM conflicts are exact geometric facts."
+}

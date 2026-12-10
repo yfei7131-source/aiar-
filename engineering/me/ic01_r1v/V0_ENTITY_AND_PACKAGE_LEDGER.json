@@ -1,0 +1,2956 @@
+{
+  "schema_version": "R1V_V0_ENTITY_AND_PACKAGE_LEDGER_v1.0",
+  "task_id": "IC01-R1-V-04",
+  "window": "ZYD-HALO-04-ME",
+  "governance": "NOT FROZEN / NOT FOR FAB / ISOLATED_STUDY_ONLY / C2_AND_C3_ONLY / ELECTRICAL_PASS_NOT_ASSUMED",
+  "strict_baseline_separation_matrix": {
+    "formal_pcb_1db37ef3_untouched": {
+      "PCB1": 183,
+      "PCB2": 139,
+      "PCB3": 16,
+      "total": 338,
+      "status": "FROZEN_READ_ONLY_COPPER_ANCHOR"
+    },
+    "r1l_isolated_study_base": {
+      "PCB1": 196,
+      "PCB2": 139,
+      "PCB3": 16,
+      "total": 351,
+      "delta_vs_formal": "+13 (+13/0/0)",
+      "status": "ISOLATED_STUDY_BASE"
+    },
+    "me_r1q_opt1_routeb_ref": {
+      "PCB1": 207,
+      "PCB2": 144,
+      "PCB3": 16,
+      "total": 367,
+      "delta_vs_r1l": "+16 (+11/+5/0)",
+      "status": "HISTORICAL_R1Q_REFERENCE"
+    },
+    "r1u_c2_without_c_u41_vdd": {
+      "PCB1": 212,
+      "PCB2": 148,
+      "PCB3": 16,
+      "total": 376,
+      "delta_vs_r1l": "+25 (+16/+9/0)",
+      "delta_vs_formal": "+38 (+29/+9/0)",
+      "status": "INCOMPLETE_MISSING_TRIGGERED_DECOUPLING"
+    },
+    "r1u_c2_with_mandatory_c_u41_vdd": {
+      "PCB1": 213,
+      "PCB2": 148,
+      "PCB3": 16,
+      "total": 377,
+      "delta_vs_r1l": "+26 (+17/+9/0)",
+      "delta_vs_formal": "+39 (+30/+9/0)",
+      "status": "TRUE_PHYSICAL_C2_DENOMINATOR"
+    },
+    "r1u_c3_without_c_u41_vdd": {
+      "PCB1": 210,
+      "PCB2": 146,
+      "PCB3": 16,
+      "total": 372,
+      "delta_vs_r1l": "+21 (+14/+7/0)",
+      "delta_vs_formal": "+34 (+25/+7/0)",
+      "status": "INCOMPLETE_MISSING_TRIGGERED_DECOUPLING"
+    },
+    "r1u_c3_with_mandatory_c_u41_vdd": {
+      "PCB1": 211,
+      "PCB2": 146,
+      "PCB3": 16,
+      "total": 373,
+      "delta_vs_r1l": "+22 (+15/+7/0)",
+      "delta_vs_formal": "+35 (+26/+7/0)",
+      "status": "TRUE_PHYSICAL_C3_DENOMINATOR"
+    }
+  },
+  "conditional_decoupling_c_u41_vdd_proof": {
+    "rule": "Mandatory if U41_OPA2333 distance to C_U19_VDD > 2.0 mm",
+    "c_u19_vdd_formal_kicad_pos_mm": [
+      37.4,
+      4.8,
+      "B.Cu"
+    ],
+    "u41_legal_zone": "PCB1 B.Cu Z2 ONLY (12.0 <= x <= 31.5 mm; 0.80mm MAX fails F.Cu APG_R, Z1, Z3)",
+    "min_mathematically_possible_dist_mm": 7.05,
+    "nominal_z2_pocket_dist_mm": 11.413,
+    "triggered": true,
+    "verdict": "MANDATORY_TRIGGERED -> True same-version physical denominators are 377 (C2) and 373 (C3); 376/372 reported alongside for cross-window traceability only."
+  },
+  "precision_0402_resistor_audit_vs_24x_claim": {
+    "master_u2_headline_claim": "24x 0402 (+19.2 mm2 at ~0.80 mm2/ea)",
+    "actual_c2_c3_precision_0402_total": 36,
+    "breakdown_by_board": {
+      "PCB1": 20,
+      "PCB2": 16,
+      "PCB3": 0
+    },
+    "breakdown_by_group": {
+      "R_IN_16_existing_divider_resistors": "16 (8 PCB1 + 8 PCB2): 0201 on formal 1db37ef3, ALREADY 0402 in R1-I/R1-L/R1-Q",
+      "R_SP_SM_16_servo_resistors_newly_upgraded_in_r1u": "16 (8 PCB1 + 8 PCB2): 0201 in R1-Q -> UPGRADED to 0.1% 0402 in R1-U!",
+      "R_VM1_VM2_u39_divider": "2 (PCB1): already 0402 in R1-L/R1-Q",
+      "R_P1_P2_u41_divider": "2 (PCB1): already 0402 in R1-Q"
+    },
+    "verified_mpn_and_dimensions": {
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "pkg": "0402 (1005M) Thin-Film Precision Resistor",
+      "pins": 2,
+      "pitch_mm": 0.9,
+      "btc_no_leads": false,
+      "epad": false,
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "body_nom_mm": [
+        1.0,
+        0.5,
+        0.35
+      ],
+      "pad_outer_span_mm": [
+        1.48,
+        0.56
+      ],
+      "crt_ipc_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "solder_wc_mm": 0.05,
+      "mass_cat_g": 0.002,
+      "mass_vend_g": 0.0007,
+      "r_theta_ja_c_per_w": null,
+      "rework_radial_keepout_mm": 0.35,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "unknown_subfields": [],
+      "basis_note": "Yageo RT0402 nominal 1.00+-0.10 x 0.50+-0.05 x 0.30+-0.05 (0.35mm MAX); multi-source 0402 ceiling 1.05x0.55x0.40mm MAX, IPC CrtYd 1.64x0.72=1.1808mm2."
+    },
+    "ipc_crtyd_area_0402_mm2": 1.1808,
+    "ipc_crtyd_area_0201_mm2": 0.4896,
+    "delta_per_upgraded_resistor_mm2": 0.6912,
+    "true_area_delta_vs_me_r1q_mm2": 11.059,
+    "true_area_delta_vs_formal_1db37ef3_mm2": 34.675,
+    "discrepancy_root_cause": "00_MASTER's '24x 0402 (+19.2 mm2)' used a rough 0.80 mm2/ea factor and double-counted 8 already-0402 comparator resistors alongside 16 newly upgraded servo resistors. V1 models ALL 36 real 0402s explicitly at true 1.64x0.72mm (1.1808mm2) IPC courtyard."
+  },
+  "u40_u41_2p40mm_courtyard_falsification": {
+    "verdict": "REJECTED_PHYSICALLY_INVALID",
+    "u40_drv0006a_ti_pdf_copper_span_mm": [
+      2.4,
+      1.6
+    ],
+    "u40_drv0006a_nsmd_mask_span_mm": [
+      2.54,
+      1.74
+    ],
+    "u40_drv0006a_ipc_level_c_mm": [
+      2.6,
+      2.3
+    ],
+    "u40_drv0006a_ipc_level_b_mm": [
+      2.9,
+      2.6
+    ],
+    "u41_dsg0008a_ti_pdf_and_formal_u19_copper_span_mm": [
+      2.45,
+      1.75
+    ],
+    "u41_dsg0008a_formal_u19_kicad_pad_bbox_mm": [
+      34.825,
+      4.555,
+      36.575,
+      7.005
+    ],
+    "u41_dsg0008a_nsmd_mask_span_mm": [
+      2.59,
+      1.89
+    ],
+    "u41_dsg0008a_ipc_level_c_mm": [
+      2.65,
+      2.3
+    ],
+    "u41_dsg0008a_ipc_level_b_mm": [
+      2.95,
+      2.6
+    ],
+    "conclusion": "2.40x2.40mm clips 0.050mm off U41's real copper pads (2.450mm) and violates NSMD solder mask on BOTH U40 (-0.140mm) and U41 (-0.190mm). Minimum legal anisotropic IPC-7351 Level C courtyards are 2.60x2.30mm (U40) and 2.65x2.30mm (U41)."
+  },
+  "acoustic_and_rf_keepout_anchors_from_kicad9": {
+    "H_MK1_ACOUSTIC_PCB1": {
+      "center_mm": [
+        35.15,
+        2.1
+      ],
+      "kicad_fp_layer": "F.Cu",
+      "description": "Bottom-Port MEMS Acoustic Vent Dia 0.90mm NPTH + Dia 2.20mm B.Cu Silicone Gasket Keepout",
+      "npth_drill_dia_mm": 0.9,
+      "bfab_silicone_gasket_dia_mm": 2.2,
+      "bfab_gasket_bbox_mm": [
+        34.05,
+        1.0,
+        36.25,
+        3.2
+      ],
+      "root_cause_of_u2_omission": "H_MK1_ACOUSTIC footprint header is tagged layer='F.Cu' while its Ø2.20mm silicone gasket sits on B.Fab and its Ø0.90mm NPTH pierces all layers. 00_MASTER's B.Cu-only regex dropped it completely!"
+    },
+    "H_MK2_ACOUSTIC_PCB2": {
+      "center_mm": [
+        23.75,
+        2.0
+      ],
+      "kicad_fp_layer": "F.Cu",
+      "description": "Bottom-Port MEMS Acoustic Vent Dia 0.90mm NPTH + Dia 2.20mm B.Cu Silicone Gasket Keepout",
+      "npth_drill_dia_mm": 0.9,
+      "bfab_silicone_gasket_dia_mm": 2.2,
+      "bfab_gasket_bbox_mm": [
+        22.65,
+        0.9,
+        24.85,
+        3.1
+      ]
+    },
+    "ANT1_RF_KEEPOUT_PCB1": {
+      "bbox_mm": [
+        0.0,
+        0.0,
+        5.0,
+        3.8
+      ],
+      "applies_to": "ALL_LAYERS_F_AND_B"
+    }
+  },
+  "package_catalog_with_unknown_flags": {
+    "X2QFN14_TLV9024RUCR": {
+      "mpn": "TI TLV9024RUCR",
+      "pkg": "14-X2QFN (RUC0014B / 4229870, 0.40mm pitch, NO EPAD)",
+      "pins": 14,
+      "pitch_mm": 0.4,
+      "btc_no_leads": true,
+      "epad": false,
+      "body_max_mm": [
+        2.1,
+        2.1,
+        0.4
+      ],
+      "body_nom_mm": [
+        2.0,
+        2.0,
+        0.35
+      ],
+      "pad_outer_span_mm": null,
+      "pad_outer_span_estimate_mm": [
+        2.25,
+        2.25
+      ],
+      "crt_ipc_primary_mm": [
+        2.5,
+        2.5
+      ],
+      "crt_compact_sensitivity_mm": [
+        2.3,
+        2.3
+      ],
+      "solder_wc_mm": 0.05,
+      "mass_cat_g": 0.0045,
+      "mass_vend_g": null,
+      "mass_vend_bounded_est_g": 0.0035,
+      "r_theta_ja_c_per_w": null,
+      "rework_radial_keepout_mm": 1.2,
+      "provenance_status": "PARTIAL_UNKNOWN_PRIMARY_PDF_4229870_NOT_IN_FROZEN_REPO",
+      "unknown_subfields": [
+        "exact_ti_4229870_outer_copper_pad_span_mm",
+        "exact_unit_mass_mg_from_ti_material_sheet",
+        "exact_r_theta_ja_jedec_from_primary_pdf",
+        "verified_low_overdrive_max_tpd_over_pvt"
+      ],
+      "basis_note": "TI SBOS842/RUC0014B body 2.00+-0.10 x 2.00+-0.10 x 0.40mm MAX, 0.40mm pitch, NO EPAD; primary TI 4229870 mechanical drawing PDF is NOT bundled in frozen repo commits -> exact copper pad outer span, exact unit mg, and R_theta_JA strictly marked UNKNOWN; conservative 2.50x2.50mm IPC courtyard used as primary + 2.30x2.30mm sensitivity."
+    },
+    "X2QFN14_TLV9034RUCR": {
+      "mpn": "TI TLV9034RUCR (C3 Push-Pull Quad)",
+      "pkg": "14-X2QFN (RUC0014B / 4229870, 0.40mm pitch, NO EPAD)",
+      "pins": 14,
+      "pitch_mm": 0.4,
+      "btc_no_leads": true,
+      "epad": false,
+      "body_max_mm": [
+        2.1,
+        2.1,
+        0.4
+      ],
+      "body_nom_mm": [
+        2.0,
+        2.0,
+        0.35
+      ],
+      "pad_outer_span_mm": null,
+      "pad_outer_span_estimate_mm": [
+        2.25,
+        2.25
+      ],
+      "crt_ipc_primary_mm": [
+        2.5,
+        2.5
+      ],
+      "crt_compact_sensitivity_mm": [
+        2.3,
+        2.3
+      ],
+      "solder_wc_mm": 0.05,
+      "mass_cat_g": 0.0045,
+      "mass_vend_g": null,
+      "mass_vend_bounded_est_g": 0.0035,
+      "r_theta_ja_c_per_w": null,
+      "rework_radial_keepout_mm": 1.2,
+      "provenance_status": "PARTIAL_UNKNOWN_PRIMARY_PDF_4229870_NOT_IN_FROZEN_REPO",
+      "unknown_subfields": [
+        "exact_ti_4229870_outer_copper_pad_span_mm",
+        "exact_unit_mass_mg_from_ti_material_sheet",
+        "exact_r_theta_ja_jedec_from_primary_pdf",
+        "verified_low_overdrive_max_tpd_over_pvt"
+      ],
+      "basis_note": "Same RUC0014B 14-X2QFN package as TLV9024RUCR; push-pull output eliminates 4x R_PU_f (2 PCB1 + 2 PCB2). Primary TI 4229870 PDF not in repo -> exact copper span/mg/R_theta_JA marked UNKNOWN."
+    },
+    "X2QFN10_TLV9002SIRUGR": {
+      "mpn": "TI TLV9002SIRUGR",
+      "pkg": "10-X2QFN (RUG0010A, 0.40mm pitch, NO EPAD)",
+      "pins": 10,
+      "pitch_mm": 0.4,
+      "btc_no_leads": true,
+      "epad": false,
+      "body_max_mm": [
+        1.6,
+        2.1,
+        0.4
+      ],
+      "body_nom_mm": [
+        1.5,
+        2.0,
+        0.35
+      ],
+      "pad_outer_span_mm": [
+        1.7,
+        2.2
+      ],
+      "crt_ipc_primary_mm": [
+        1.9,
+        2.4
+      ],
+      "solder_wc_mm": 0.05,
+      "mass_cat_g": 0.0028,
+      "mass_vend_g": 0.0025,
+      "r_theta_ja_c_per_w": 179.0,
+      "rework_radial_keepout_mm": 1.2,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_IN_R1Q",
+      "unknown_subfields": [],
+      "basis_note": "TI SBOS833 RUG0010A: 1.50+-0.10 x 2.00+-0.10 x 0.40mm MAX, 0.40mm pitch, NO EPAD."
+    },
+    "WSON6_TPS3808G12DRVR": {
+      "mpn": "TI TPS3808G12DRVR (U40)",
+      "pkg": "6-WSON (DRV0006A / 4222173/D, 0.65mm pitch + EPAD)",
+      "pins": 6,
+      "pitch_mm": 0.65,
+      "btc_no_leads": true,
+      "epad": true,
+      "body_max_mm": [
+        2.1,
+        2.1,
+        0.8
+      ],
+      "body_nom_mm": [
+        2.0,
+        2.0,
+        0.75
+      ],
+      "pad_outer_span_mm": [
+        2.4,
+        1.6
+      ],
+      "nsmd_mask_span_mm": [
+        2.54,
+        1.74
+      ],
+      "crt_ipc_level_c_mm": [
+        2.6,
+        2.3
+      ],
+      "crt_ipc_level_b_mm": [
+        2.9,
+        2.6
+      ],
+      "crt_ipc_primary_mm": [
+        2.6,
+        2.3
+      ],
+      "u2_claimed_2p40_valid": false,
+      "u2_claimed_2p40_rejection_reason": "Verbatim TI_TPS3808_SBVS050.pdf DRV0006A copper pad outer span = 2.400 mm (1.95 + 0.45); NSMD solder mask (+0.07/side) = 2.540 mm > 2.400 mm -> 2.40x2.40mm leaves 0.000mm courtyard margin beyond copper pads and violates NSMD solder mask opening by -0.140mm!",
+      "solder_wc_mm": 0.06,
+      "mass_cat_g": 0.01,
+      "mass_vend_g": 0.01,
+      "r_theta_ja_c_per_w": 77.6,
+      "rework_radial_keepout_mm": 1.5,
+      "provenance_status": "PRIMARY_TI_PDF_VERIFIED_IN_REPO_893949CC",
+      "primary_pdf_sha256": "b25476cf1c4eb81f959a32f5e6f41a2b1387fb73b699e9b51691fd7d05f4a9df",
+      "unknown_subfields": [],
+      "basis_note": "Verified directly against pinned sourcing/ic01_r1u/evidence_pdfs/TI_TPS3808_SBVS050.pdf (DRV0006A 4222173/D 09/2026)."
+    },
+    "WSON8_OPA2333PIDSGR": {
+      "mpn": "TI OPA2333PIDSGR (U41)",
+      "pkg": "8-WSON (DSG0008A / 4218900/E, 0.50mm pitch + EPAD)",
+      "pins": 8,
+      "pitch_mm": 0.5,
+      "btc_no_leads": true,
+      "epad": true,
+      "body_max_mm": [
+        2.1,
+        2.1,
+        0.8
+      ],
+      "body_nom_mm": [
+        2.0,
+        2.0,
+        0.75
+      ],
+      "pad_outer_span_mm": [
+        2.45,
+        1.75
+      ],
+      "nsmd_mask_span_mm": [
+        2.59,
+        1.89
+      ],
+      "crt_ipc_level_c_mm": [
+        2.65,
+        2.3
+      ],
+      "crt_ipc_level_b_mm": [
+        2.95,
+        2.6
+      ],
+      "crt_ipc_primary_mm": [
+        2.65,
+        2.3
+      ],
+      "u2_claimed_2p40_valid": false,
+      "u2_claimed_2p40_rejection_reason": "Verbatim TI_BQ25170_SLUSDJ8A.pdf DSG0008A & formal PCB1 U19 (WSON8_TLV9022DSGR_IPC) copper pad outer span = 2.450 mm (1.90 + 0.55) > 2.400 mm! 2.40x2.40mm PHYSICALLY CHOPS 0.050mm OFF COPPER PADS and violates NSMD mask (2.590mm) by -0.190mm!",
+      "solder_wc_mm": 0.06,
+      "mass_cat_g": 0.008,
+      "mass_vend_g": 0.0076,
+      "r_theta_ja_c_per_w": 77.5,
+      "rework_radial_keepout_mm": 1.5,
+      "provenance_status": "PRIMARY_TI_PDF_AND_FORMAL_KICAD_U19_VERIFIED",
+      "primary_pdf_sha256": "90ddfdb3515d4e2a50d53e31b269c0d8d5ff9d9d546fb4d1e2b36976c828c5c4",
+      "unknown_subfields": [],
+      "basis_note": "Verified directly against pinned TI_BQ25170_SLUSDJ8A.pdf (DSG0008A 4218900/E) AND formal PCB1 U19 KiCad 9.0.9 pad bbox (2.450 x 1.750 mm)."
+    },
+    "VMT3_SSM3K15AMFV": {
+      "mpn": "Toshiba SSM3K15AMFV (Q_U41 NMOS)",
+      "pkg": "VMT3 / SOT-723 (1.20x1.20x0.55mm MAX, 0.40mm lead pitch)",
+      "pins": 3,
+      "pitch_mm": 0.4,
+      "btc_no_leads": false,
+      "epad": false,
+      "body_max_mm": [
+        1.25,
+        1.25,
+        0.55
+      ],
+      "body_nom_mm": [
+        1.2,
+        1.2,
+        0.5
+      ],
+      "pad_outer_span_mm": [
+        1.4,
+        1.4
+      ],
+      "crt_ipc_primary_mm": [
+        1.6,
+        1.6
+      ],
+      "solder_wc_mm": 0.05,
+      "mass_cat_g": 0.0015,
+      "mass_vend_g": 0.0012,
+      "r_theta_ja_c_per_w": null,
+      "rework_radial_keepout_mm": 0.45,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_REPLACEMENT_FOR_MMBT3904LP",
+      "unknown_subfields": [
+        "exact_r_theta_ja_on_halo_6l_pcb"
+      ],
+      "basis_note": "Replaces DFN1006-3 MMBT3904LP-7 + deletes R_U41_B base resistor. 0.55mm MAX clears APG_R (<=0.74mm WC) & Z1 (<=0.60mm WC); fails Z3 TAIL_FPC (<=0.42mm WC)."
+    },
+    "SOD923_RB521CM_30": {
+      "mpn": "ROHM RB521CM-30T2R (2x D_VDD_OR1/2)",
+      "pkg": "VMN2 / SOD-923 (1.00x0.60x0.40mm MAX)",
+      "pins": 2,
+      "pitch_mm": 0.65,
+      "btc_no_leads": false,
+      "epad": false,
+      "body_max_mm": [
+        1.05,
+        0.65,
+        0.4
+      ],
+      "body_nom_mm": [
+        1.0,
+        0.6,
+        0.37
+      ],
+      "pad_outer_span_mm": [
+        1.25,
+        0.65
+      ],
+      "crt_ipc_primary_mm": [
+        1.45,
+        0.85
+      ],
+      "solder_wc_mm": 0.05,
+      "mass_cat_g": 0.0007,
+      "mass_vend_g": 0.0006,
+      "r_theta_ja_c_per_w": null,
+      "rework_radial_keepout_mm": 0.35,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_REPLACEMENT_FOR_BAT54CT",
+      "unknown_subfields": [
+        "exact_r_theta_ja_on_halo_6l_pcb"
+      ],
+      "basis_note": "2x SOD-923 0.40mm MAX replaces 1x BAT54CT SOT-523 (0.85mm MAX) -> fits ALL zones including F.Cu APG_R & Z3 TAIL_FPC!"
+    },
+    "DFN1006_2_BAS16LP": {
+      "mpn": "Diodes Inc BAS16LP-7 (4x in-place D_PD_* reuse)",
+      "pkg": "X1-DFN1006-2 (1.00x0.60x0.53mm MAX)",
+      "pins": 2,
+      "pitch_mm": 0.65,
+      "btc_no_leads": true,
+      "epad": false,
+      "body_max_mm": [
+        1.05,
+        0.65,
+        0.53
+      ],
+      "body_nom_mm": [
+        1.0,
+        0.6,
+        0.5
+      ],
+      "pad_outer_span_mm": [
+        1.15,
+        0.7
+      ],
+      "crt_ipc_primary_mm": [
+        1.35,
+        0.85
+      ],
+      "solder_wc_mm": 0.05,
+      "mass_cat_g": 0.0008,
+      "mass_vend_g": 0.0007,
+      "r_theta_ja_c_per_w": null,
+      "rework_radial_keepout_mm": 0.4,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_IN_R1Q",
+      "unknown_subfields": [],
+      "basis_note": "In-place reuse of existing 4x SOD-923 D_PD_* slots; true A_max=0.53mm MAX (+0.13mm vs SOD-923, 0.00mm2 area saved)."
+    },
+    "RES_0402_PRECISION": {
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "pkg": "0402 (1005M) Thin-Film Precision Resistor",
+      "pins": 2,
+      "pitch_mm": 0.9,
+      "btc_no_leads": false,
+      "epad": false,
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "body_nom_mm": [
+        1.0,
+        0.5,
+        0.35
+      ],
+      "pad_outer_span_mm": [
+        1.48,
+        0.56
+      ],
+      "crt_ipc_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "solder_wc_mm": 0.05,
+      "mass_cat_g": 0.002,
+      "mass_vend_g": 0.0007,
+      "r_theta_ja_c_per_w": null,
+      "rework_radial_keepout_mm": 0.35,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "unknown_subfields": [],
+      "basis_note": "Yageo RT0402 nominal 1.00+-0.10 x 0.50+-0.05 x 0.30+-0.05 (0.35mm MAX); multi-source 0402 ceiling 1.05x0.55x0.40mm MAX, IPC CrtYd 1.64x0.72=1.1808mm2."
+    },
+    "PASSIVE_0201": {
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "pkg": "0201 (0603M) Chip Resistor / MLCC",
+      "pins": 2,
+      "pitch_mm": 0.5,
+      "btc_no_leads": false,
+      "epad": false,
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "body_nom_mm": [
+        0.6,
+        0.3,
+        0.3
+      ],
+      "pad_outer_span_mm": [
+        0.86,
+        0.34
+      ],
+      "crt_ipc_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "crt_formal_kicad_mm": [
+        0.97,
+        0.47
+      ],
+      "solder_wc_mm": 0.045,
+      "mass_cat_g": 0.0003,
+      "mass_vend_g": 0.0002,
+      "r_theta_ja_c_per_w": null,
+      "rework_radial_keepout_mm": 0.25,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "unknown_subfields": [],
+      "basis_note": "0201 chip passive (01005 floor preserved; 008004 strictly prohibited)."
+    }
+  },
+  "z_axis_and_acoustic_tolerance_chains": [
+    {
+      "chain_id": "V0-ZTOL-01_TAIL_FPC_RUC_0P40",
+      "description": "U_CMP_R_RUC (0.40mm MAX X2QFN) on PCB1 B.Cu Z3 vs REAL TAIL_FPC_10P_R (0.700mm nominal CAD gap, NOT 00_MASTER's 0.750mm!)",
+      "nominal_clearance_mm": 0.3,
+      "mean_shift_mm": 0.0,
+      "wc_reduction_mm": 0.23,
+      "rss_reduction_mm": 0.1179,
+      "linear_wc_min_clearance_mm": 0.07,
+      "rss_3sigma_min_clearance_mm": 0.1821,
+      "required_min_clearance_mm": 0.05,
+      "status": "PASS_WC",
+      "contributors": [
+        {
+          "name": "Solder_Standoff_WC",
+          "reduces_gap_mm": 0.05,
+          "increases_gap_mm": 0.015
+        },
+        {
+          "name": "FR4_Thick_Tol",
+          "reduces_gap_mm": 0.08,
+          "increases_gap_mm": 0.08
+        },
+        {
+          "name": "PCB_Bow_Warp",
+          "reduces_gap_mm": 0.05,
+          "increases_gap_mm": 0.05
+        },
+        {
+          "name": "TAIL_FPC_Adh_Pos",
+          "reduces_gap_mm": 0.05,
+          "increases_gap_mm": 0.05
+        }
+      ],
+      "note": "PASS_WC (+0.070mm linear WC >= 0.050mm), BUT corrects 00_MASTER's +0.350mm nominal to true +0.300mm (real TAIL_FPC_10P_R X_world=[67.70,67.85] vs PCB1 B.Cu 68.55 -> 0.700mm!). Does NOT fix H_MK1_ACOUSTIC XY plug!"
+    },
+    {
+      "chain_id": "V0-ZTOL-02_SPK_R_RUC_0P40",
+      "description": "U_CMP_R_RUC (0.40mm MAX X2QFN) on PCB1 B.Cu Z3 vs REAL SPK_R_0712_SLIM_INTERIM (1.050mm nominal CAD gap)",
+      "nominal_clearance_mm": 0.65,
+      "mean_shift_mm": 0.0,
+      "wc_reduction_mm": 0.3,
+      "rss_reduction_mm": 0.1606,
+      "linear_wc_min_clearance_mm": 0.35,
+      "rss_3sigma_min_clearance_mm": 0.4894,
+      "required_min_clearance_mm": 0.05,
+      "status": "PASS_WC",
+      "contributors": [
+        {
+          "name": "Solder_Standoff_WC",
+          "reduces_gap_mm": 0.05,
+          "increases_gap_mm": 0.015
+        },
+        {
+          "name": "FR4_Thick_Tol",
+          "reduces_gap_mm": 0.08,
+          "increases_gap_mm": 0.08
+        },
+        {
+          "name": "PCB_Bow_Warp",
+          "reduces_gap_mm": 0.05,
+          "increases_gap_mm": 0.05
+        },
+        {
+          "name": "SPK_Seat_Foam_Tol",
+          "reduces_gap_mm": 0.12,
+          "increases_gap_mm": 0.12
+        }
+      ],
+      "note": "PASS_WC (+0.350mm linear WC) in Z; XY still blocked by H_MK1_ACOUSTIC at (35.15, 2.10)!"
+    },
+    {
+      "chain_id": "V0-ZTOL-03_Z2_U40_U41_0P80",
+      "description": "U40_G12 / U41_OPA2333 (0.80mm MAX WSON) on PCB1 B.Cu Z2 vs Right Temple Inner Wall (1.500mm nominal / 1.25mm WC ceiling)",
+      "nominal_clearance_mm": 0.7,
+      "mean_shift_mm": 0.0,
+      "wc_reduction_mm": 0.29,
+      "rss_reduction_mm": 0.15,
+      "linear_wc_min_clearance_mm": 0.41,
+      "rss_3sigma_min_clearance_mm": 0.55,
+      "required_min_clearance_mm": 0.05,
+      "status": "PASS_WC",
+      "contributors": [
+        {
+          "name": "Solder_Standoff_WC",
+          "reduces_gap_mm": 0.06,
+          "increases_gap_mm": 0.015
+        },
+        {
+          "name": "FR4_Thick_Tol",
+          "reduces_gap_mm": 0.08,
+          "increases_gap_mm": 0.08
+        },
+        {
+          "name": "PCB_Bow_Warp",
+          "reduces_gap_mm": 0.05,
+          "increases_gap_mm": 0.05
+        },
+        {
+          "name": "Temple_Wall_Tol",
+          "reduces_gap_mm": 0.1,
+          "increases_gap_mm": 0.1
+        }
+      ],
+      "note": "PASS_WC (+0.410mm linear WC) in Z2 ONLY; both 0.80mm WSONs FAIL F.Cu APG_R (-0.055mm WC), Z1 (-0.260mm WC), and Z3 TAIL_FPC (-0.330mm WC)!"
+    },
+    {
+      "chain_id": "V0-ZTOL-04_APG_R_U40_U41_0P80_FAIL",
+      "description": "PROHIBITED CHECK: 0.80mm MAX WSON on PCB1 F.Cu under intact APG_R (1.070mm nominal gap, NO APG cutout)",
+      "nominal_clearance_mm": 0.27,
+      "mean_shift_mm": 0.0,
+      "wc_reduction_mm": 0.325,
+      "rss_reduction_mm": 0.154,
+      "linear_wc_min_clearance_mm": -0.055,
+      "rss_3sigma_min_clearance_mm": 0.116,
+      "required_min_clearance_mm": 0.05,
+      "status": "FAIL_WC_PASS_RSS",
+      "contributors": [
+        {
+          "name": "Solder_Standoff_WC",
+          "reduces_gap_mm": 0.06,
+          "increases_gap_mm": 0.015
+        },
+        {
+          "name": "FR4_Thick_Tol",
+          "reduces_gap_mm": 0.08,
+          "increases_gap_mm": 0.08
+        },
+        {
+          "name": "PCB_Bow_Warp",
+          "reduces_gap_mm": 0.05,
+          "increases_gap_mm": 0.05
+        },
+        {
+          "name": "Temple_Cavity_Tol",
+          "reduces_gap_mm": 0.1,
+          "increases_gap_mm": 0.1
+        },
+        {
+          "name": "APG_Lam_Tol",
+          "reduces_gap_mm": 0.035,
+          "increases_gap_mm": 0.035
+        }
+      ],
+      "note": "FAIL_WC (-0.055mm linear WC, retained R1I-ME-APG-01 / R1P-ME-PKG-03): APG_R cutout remains UNAPPROVED."
+    },
+    {
+      "chain_id": "V0-ZTOL-05_APG_R_Q_U41_0P55",
+      "description": "Q_U41 SSM3K15AMFV (0.55mm MAX VMT3) on PCB1 F.Cu under intact APG_R (1.070mm nominal gap)",
+      "nominal_clearance_mm": 0.52,
+      "mean_shift_mm": 0.0,
+      "wc_reduction_mm": 0.315,
+      "rss_reduction_mm": 0.1504,
+      "linear_wc_min_clearance_mm": 0.205,
+      "rss_3sigma_min_clearance_mm": 0.3696,
+      "required_min_clearance_mm": 0.05,
+      "status": "PASS_WC",
+      "contributors": [
+        {
+          "name": "Solder_Standoff_WC",
+          "reduces_gap_mm": 0.05,
+          "increases_gap_mm": 0.015
+        },
+        {
+          "name": "FR4_Thick_Tol",
+          "reduces_gap_mm": 0.08,
+          "increases_gap_mm": 0.08
+        },
+        {
+          "name": "PCB_Bow_Warp",
+          "reduces_gap_mm": 0.05,
+          "increases_gap_mm": 0.05
+        },
+        {
+          "name": "Temple_Cavity_Tol",
+          "reduces_gap_mm": 0.1,
+          "increases_gap_mm": 0.1
+        },
+        {
+          "name": "APG_Lam_Tol",
+          "reduces_gap_mm": 0.035,
+          "increases_gap_mm": 0.035
+        }
+      ],
+      "note": "PASS_WC (+0.205mm linear WC): SSM3K15AMFV fits F.Cu APG_R and Z1/Z2 cleanly; fails Z3 TAIL_FPC."
+    },
+    {
+      "chain_id": "V0-ZTOL-06_APG_R_RUC_AND_0402_0P40",
+      "description": "U_CMP/U_SRV/D_VDD_OR/0402 (0.40mm MAX) on PCB1 F.Cu under intact APG_R (1.070mm nominal gap)",
+      "nominal_clearance_mm": 0.67,
+      "mean_shift_mm": 0.0,
+      "wc_reduction_mm": 0.315,
+      "rss_reduction_mm": 0.1504,
+      "linear_wc_min_clearance_mm": 0.355,
+      "rss_3sigma_min_clearance_mm": 0.5196,
+      "required_min_clearance_mm": 0.05,
+      "status": "PASS_WC",
+      "contributors": [
+        {
+          "name": "Solder_Standoff_WC",
+          "reduces_gap_mm": 0.05,
+          "increases_gap_mm": 0.015
+        },
+        {
+          "name": "FR4_Thick_Tol",
+          "reduces_gap_mm": 0.08,
+          "increases_gap_mm": 0.08
+        },
+        {
+          "name": "PCB_Bow_Warp",
+          "reduces_gap_mm": 0.05,
+          "increases_gap_mm": 0.05
+        },
+        {
+          "name": "Temple_Cavity_Tol",
+          "reduces_gap_mm": 0.1,
+          "increases_gap_mm": 0.1
+        },
+        {
+          "name": "APG_Lam_Tol",
+          "reduces_gap_mm": 0.035,
+          "increases_gap_mm": 0.035
+        }
+      ],
+      "note": "PASS_WC (+0.355mm linear WC): all <=0.40mm parts clear intact APG_R."
+    },
+    {
+      "chain_id": "V0-ZTOL-07_PCB2_APG_L_0P40",
+      "description": "U_CMP_L_RUC / U_SRV_L / 0402 (0.40mm MAX) on PCB2 F.Cu under APG_L (1.220mm nominal gap)",
+      "nominal_clearance_mm": 0.82,
+      "mean_shift_mm": 0.0,
+      "wc_reduction_mm": 0.315,
+      "rss_reduction_mm": 0.1504,
+      "linear_wc_min_clearance_mm": 0.505,
+      "rss_3sigma_min_clearance_mm": 0.6696,
+      "required_min_clearance_mm": 0.05,
+      "status": "PASS_WC",
+      "contributors": [
+        {
+          "name": "Solder_Standoff_WC",
+          "reduces_gap_mm": 0.05,
+          "increases_gap_mm": 0.015
+        },
+        {
+          "name": "FR4_Thick_Tol",
+          "reduces_gap_mm": 0.08,
+          "increases_gap_mm": 0.08
+        },
+        {
+          "name": "PCB_Bow_Warp",
+          "reduces_gap_mm": 0.05,
+          "increases_gap_mm": 0.05
+        },
+        {
+          "name": "Temple_Cavity_Tol",
+          "reduces_gap_mm": 0.1,
+          "increases_gap_mm": 0.1
+        },
+        {
+          "name": "APG_Lam_Tol",
+          "reduces_gap_mm": 0.035,
+          "increases_gap_mm": 0.035
+        }
+      ],
+      "note": "PASS_WC (+0.505mm linear WC)."
+    },
+    {
+      "chain_id": "V0-ZTOL-08_H_MK1_ACOUSTIC_GASKET_Z3_FALSIFICATION",
+      "description": "00_MASTER U2 Z3 Witness U_CMP_R_RUC @ (35.145, 2.05) vs H_MK1_ACOUSTIC @ (35.15, 2.10) B.Cu Silicone Gasket (Ø2.20mm) & NPTH Bore (Ø0.90mm)",
+      "nominal_clearance_mm": -0.4,
+      "mean_shift_mm": 0.0,
+      "wc_reduction_mm": 0.15,
+      "rss_reduction_mm": 0.1118,
+      "linear_wc_min_clearance_mm": -0.55,
+      "rss_3sigma_min_clearance_mm": -0.5118,
+      "required_min_clearance_mm": 0.05,
+      "status": "FAIL_BOTH_WC_AND_RSS",
+      "contributors": [
+        {
+          "name": "Placement_XY_Tol",
+          "reduces_gap_mm": 0.05,
+          "increases_gap_mm": 0.05
+        },
+        {
+          "name": "Gasket_Comp_Z",
+          "reduces_gap_mm": 0.1,
+          "increases_gap_mm": 0.1
+        }
+      ],
+      "note": "HARD_FAIL_PHYSICAL_BLOCKAGE: U_CMP_R_RUC center is 0.050mm from H_MK1_ACOUSTIC center! 100% of Ø0.90mm acoustic vent and 100% of Ø2.20mm B.Cu silicone gasket are buried under the 2.50x2.50mm CrtYd (and 99%+ under the 2.10x2.10mm silicon body), physically sealing the right bottom-port MEMS microphone!"
+    }
+  ],
+  "entity_delta_rows_count": 99,
+  "entity_delta_rows": [
+    {
+      "lineage_stage": "R1L_INHERITED",
+      "board": "PCB1",
+      "ref": "U38",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1L_RETAINED_IN_R1U",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "H00-B REF35250YBHR DSBGA-4 fixed F.Cu (41.02, 3.83), 1.20x1.20x0.50mm (retained from R1-I/R1-L)"
+    },
+    {
+      "lineage_stage": "R1L_INHERITED",
+      "board": "PCB1",
+      "ref": "C_U38_IN",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1L_RETAINED_IN_R1U",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "H00-B 0201 decoupling"
+    },
+    {
+      "lineage_stage": "R1L_INHERITED",
+      "board": "PCB1",
+      "ref": "C_U38_OUT",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1L_RETAINED_IN_R1U",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "H00-B 0201 decoupling"
+    },
+    {
+      "lineage_stage": "R1L_INHERITED",
+      "board": "PCB1",
+      "ref": "U39",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1L_RETAINED_IN_R1U",
+      "pkg_key": "WSON6_TPS3808G12DRVR",
+      "mpn": "TI TPS3808G12DRVR (U40)",
+      "body_max_mm": [
+        2.1,
+        2.1,
+        0.8
+      ],
+      "crt_primary_mm": [
+        2.6,
+        2.3
+      ],
+      "mass_cat_g": 0.01,
+      "provenance_status": "PRIMARY_TI_PDF_VERIFIED_IN_REPO_893949CC",
+      "notes": "R1-L TPS3808G25DRVR 2.60x2.30x0.80mm WSON-6 fixed F.Cu front (5.05, 6.00)"
+    },
+    {
+      "lineage_stage": "R1L_INHERITED",
+      "board": "PCB1",
+      "ref": "R_VM1",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1L_RETAINED_IN_R1U",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "R1-L U39 precision 0402 voltage divider"
+    },
+    {
+      "lineage_stage": "R1L_INHERITED",
+      "board": "PCB1",
+      "ref": "R_VM2",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1L_RETAINED_IN_R1U",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "R1-L U39 precision 0402 voltage divider"
+    },
+    {
+      "lineage_stage": "R1L_INHERITED",
+      "board": "PCB1",
+      "ref": "R_H12",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1L_RETAINED_IN_R1U",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "R1-L hysteresis 0201"
+    },
+    {
+      "lineage_stage": "R1L_INHERITED",
+      "board": "PCB1",
+      "ref": "C_H12",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1L_RETAINED_IN_R1U",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "R1-L filter 0201"
+    },
+    {
+      "lineage_stage": "R1L_INHERITED",
+      "board": "PCB1",
+      "ref": "C_U39",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1L_RETAINED_IN_R1U",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "R1-L U39 decoupling 0201"
+    },
+    {
+      "lineage_stage": "R1L_REPLACED_BY_G12",
+      "board": "PCB1",
+      "ref": "U40_TPS3897A",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "ADDED_IN_R1L_DELETED_IN_R1Q_BY_U40_G12",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Fixed-threshold TPS3808G12DRVR (U40_G12) eliminates TPS3897A sense divider & delay cap"
+    },
+    {
+      "lineage_stage": "R1L_REPLACED_BY_G12",
+      "board": "PCB1",
+      "ref": "R_U40_1",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "ADDED_IN_R1L_DELETED_IN_R1Q_BY_U40_G12",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Fixed-threshold TPS3808G12DRVR (U40_G12) eliminates TPS3897A sense divider & delay cap"
+    },
+    {
+      "lineage_stage": "R1L_REPLACED_BY_G12",
+      "board": "PCB1",
+      "ref": "R_U40_2",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "ADDED_IN_R1L_DELETED_IN_R1Q_BY_U40_G12",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Fixed-threshold TPS3808G12DRVR (U40_G12) eliminates TPS3897A sense divider & delay cap"
+    },
+    {
+      "lineage_stage": "R1L_REPLACED_BY_G12",
+      "board": "PCB1",
+      "ref": "C_U40_CT",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "ADDED_IN_R1L_DELETED_IN_R1Q_BY_U40_G12",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Fixed-threshold TPS3808G12DRVR (U40_G12) eliminates TPS3897A sense divider & delay cap"
+    },
+    {
+      "lineage_stage": "P02C2_R1U_DEL",
+      "board": "PCB1",
+      "ref": "C_BN_RB",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "DELETED_FROM_FORMAL",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Deleted by P02-C2/R1-U quad comparator consolidation"
+    },
+    {
+      "lineage_stage": "P02C2_R1U_DEL",
+      "board": "PCB1",
+      "ref": "R_BEN_RB",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "DELETED_FROM_FORMAL",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Deleted by P02-C2/R1-U quad comparator consolidation"
+    },
+    {
+      "lineage_stage": "P02C2_R1U_DEL",
+      "board": "PCB1",
+      "ref": "D_BEN_RB",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "DELETED_FROM_FORMAL",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Deleted by P02-C2/R1-U quad comparator consolidation"
+    },
+    {
+      "lineage_stage": "P02C2_R1U_DEL",
+      "board": "PCB1",
+      "ref": "C_BN_RR",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "DELETED_FROM_FORMAL",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Deleted by P02-C2/R1-U quad comparator consolidation"
+    },
+    {
+      "lineage_stage": "P02C2_R1U_DEL",
+      "board": "PCB1",
+      "ref": "R_BEN_RR",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "DELETED_FROM_FORMAL",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Deleted by P02-C2/R1-U quad comparator consolidation"
+    },
+    {
+      "lineage_stage": "P02C2_R1U_DEL",
+      "board": "PCB1",
+      "ref": "D_BEN_RR",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "DELETED_FROM_FORMAL",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Deleted by P02-C2/R1-U quad comparator consolidation"
+    },
+    {
+      "lineage_stage": "P02C2_R1U_DEL",
+      "board": "PCB1",
+      "ref": "U15",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "DELETED_FROM_FORMAL",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Deleted by P02-C2/R1-U quad comparator consolidation"
+    },
+    {
+      "lineage_stage": "P02C2_R1U_DEL",
+      "board": "PCB1",
+      "ref": "U18",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "DELETED_FROM_FORMAL",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Deleted by P02-C2/R1-U quad comparator consolidation"
+    },
+    {
+      "lineage_stage": "P02C2_R1U_DEL",
+      "board": "PCB2",
+      "ref": "C_BN_LB",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "DELETED_FROM_FORMAL",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Deleted by P02-C2/R1-U quad comparator consolidation"
+    },
+    {
+      "lineage_stage": "P02C2_R1U_DEL",
+      "board": "PCB2",
+      "ref": "R_BEN_LB",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "DELETED_FROM_FORMAL",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Deleted by P02-C2/R1-U quad comparator consolidation"
+    },
+    {
+      "lineage_stage": "P02C2_R1U_DEL",
+      "board": "PCB2",
+      "ref": "D_BEN_LB",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "DELETED_FROM_FORMAL",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Deleted by P02-C2/R1-U quad comparator consolidation"
+    },
+    {
+      "lineage_stage": "P02C2_R1U_DEL",
+      "board": "PCB2",
+      "ref": "C_BN_LR",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "DELETED_FROM_FORMAL",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Deleted by P02-C2/R1-U quad comparator consolidation"
+    },
+    {
+      "lineage_stage": "P02C2_R1U_DEL",
+      "board": "PCB2",
+      "ref": "R_BEN_LR",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "DELETED_FROM_FORMAL",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Deleted by P02-C2/R1-U quad comparator consolidation"
+    },
+    {
+      "lineage_stage": "P02C2_R1U_DEL",
+      "board": "PCB2",
+      "ref": "D_BEN_LR",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "DELETED_FROM_FORMAL",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Deleted by P02-C2/R1-U quad comparator consolidation"
+    },
+    {
+      "lineage_stage": "P02C2_R1U_DEL",
+      "board": "PCB2",
+      "ref": "U31",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "DELETED_FROM_FORMAL",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Deleted by P02-C2/R1-U quad comparator consolidation"
+    },
+    {
+      "lineage_stage": "P02C2_R1U_DEL",
+      "board": "PCB2",
+      "ref": "U34",
+      "present_in_c2": false,
+      "present_in_c3": false,
+      "action_vs_formal_338": "DELETED_FROM_FORMAL",
+      "pkg_key": null,
+      "mpn": "DELETED",
+      "body_max_mm": null,
+      "crt_primary_mm": null,
+      "mass_cat_g": 0.0,
+      "provenance_status": "VERIFIED_PRESENT_ON_FORMAL_1DB37EF3",
+      "notes": "Deleted by P02-C2/R1-U quad comparator consolidation"
+    },
+    {
+      "lineage_stage": "C3_PP_DEL",
+      "board": "PCB1",
+      "ref": "R_PU_RB",
+      "present_in_c2": true,
+      "present_in_c3": false,
+      "action_vs_formal_338": "RETAINED_IN_C2_DELETED_IN_C3",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "C3 Push-Pull TLV9034RUCR eliminates open-drain pull-up resistor"
+    },
+    {
+      "lineage_stage": "C3_PP_DEL",
+      "board": "PCB1",
+      "ref": "R_PU_RR",
+      "present_in_c2": true,
+      "present_in_c3": false,
+      "action_vs_formal_338": "RETAINED_IN_C2_DELETED_IN_C3",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "C3 Push-Pull TLV9034RUCR eliminates open-drain pull-up resistor"
+    },
+    {
+      "lineage_stage": "C3_PP_DEL",
+      "board": "PCB2",
+      "ref": "R_PU_LB",
+      "present_in_c2": true,
+      "present_in_c3": false,
+      "action_vs_formal_338": "RETAINED_IN_C2_DELETED_IN_C3",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "C3 Push-Pull TLV9034RUCR eliminates open-drain pull-up resistor"
+    },
+    {
+      "lineage_stage": "C3_PP_DEL",
+      "board": "PCB2",
+      "ref": "R_PU_LR",
+      "present_in_c2": true,
+      "present_in_c3": false,
+      "action_vs_formal_338": "RETAINED_IN_C2_DELETED_IN_C3",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "C3 Push-Pull TLV9034RUCR eliminates open-drain pull-up resistor"
+    },
+    {
+      "lineage_stage": "R1Q_INPLACE_UPGRADE",
+      "board": "PCB1",
+      "ref": "D_PD_RB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "INPLACE_UPGRADE_SOD923_TO_DFN1006",
+      "pkg_key": "DFN1006_2_BAS16LP",
+      "mpn": "Diodes Inc BAS16LP-7 (4x in-place D_PD_* reuse)",
+      "body_max_mm": [
+        1.05,
+        0.65,
+        0.53
+      ],
+      "crt_primary_mm": [
+        1.35,
+        0.85
+      ],
+      "mass_cat_g": 0.0008,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_IN_R1Q",
+      "notes": "Reuses formal SOD-923 slot; height 0.40->0.53mm MAX, 0.00mm2 saved"
+    },
+    {
+      "lineage_stage": "R1I_0402_UPGRADE",
+      "board": "PCB1",
+      "ref": "R_INPT_RB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "UPGRADED_0201_TO_0402_IN_R1I_R1L",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Already 0402 in R1-I/R1-L/R1-Q; 0201 on formal 1db37ef3 (+0.6912mm2/ea vs formal)"
+    },
+    {
+      "lineage_stage": "R1I_0402_UPGRADE",
+      "board": "PCB1",
+      "ref": "R_INPB_RB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "UPGRADED_0201_TO_0402_IN_R1I_R1L",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Already 0402 in R1-I/R1-L/R1-Q; 0201 on formal 1db37ef3 (+0.6912mm2/ea vs formal)"
+    },
+    {
+      "lineage_stage": "R1I_0402_UPGRADE",
+      "board": "PCB1",
+      "ref": "R_INMT_RB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "UPGRADED_0201_TO_0402_IN_R1I_R1L",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Already 0402 in R1-I/R1-L/R1-Q; 0201 on formal 1db37ef3 (+0.6912mm2/ea vs formal)"
+    },
+    {
+      "lineage_stage": "R1I_0402_UPGRADE",
+      "board": "PCB1",
+      "ref": "R_INMB_RB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "UPGRADED_0201_TO_0402_IN_R1I_R1L",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Already 0402 in R1-I/R1-L/R1-Q; 0201 on formal 1db37ef3 (+0.6912mm2/ea vs formal)"
+    },
+    {
+      "lineage_stage": "R1Q_INPLACE_UPGRADE",
+      "board": "PCB1",
+      "ref": "D_PD_RR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "INPLACE_UPGRADE_SOD923_TO_DFN1006",
+      "pkg_key": "DFN1006_2_BAS16LP",
+      "mpn": "Diodes Inc BAS16LP-7 (4x in-place D_PD_* reuse)",
+      "body_max_mm": [
+        1.05,
+        0.65,
+        0.53
+      ],
+      "crt_primary_mm": [
+        1.35,
+        0.85
+      ],
+      "mass_cat_g": 0.0008,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_IN_R1Q",
+      "notes": "Reuses formal SOD-923 slot; height 0.40->0.53mm MAX, 0.00mm2 saved"
+    },
+    {
+      "lineage_stage": "R1I_0402_UPGRADE",
+      "board": "PCB1",
+      "ref": "R_INPT_RR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "UPGRADED_0201_TO_0402_IN_R1I_R1L",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Already 0402 in R1-I/R1-L/R1-Q; 0201 on formal 1db37ef3 (+0.6912mm2/ea vs formal)"
+    },
+    {
+      "lineage_stage": "R1I_0402_UPGRADE",
+      "board": "PCB1",
+      "ref": "R_INPB_RR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "UPGRADED_0201_TO_0402_IN_R1I_R1L",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Already 0402 in R1-I/R1-L/R1-Q; 0201 on formal 1db37ef3 (+0.6912mm2/ea vs formal)"
+    },
+    {
+      "lineage_stage": "R1I_0402_UPGRADE",
+      "board": "PCB1",
+      "ref": "R_INMT_RR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "UPGRADED_0201_TO_0402_IN_R1I_R1L",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Already 0402 in R1-I/R1-L/R1-Q; 0201 on formal 1db37ef3 (+0.6912mm2/ea vs formal)"
+    },
+    {
+      "lineage_stage": "R1I_0402_UPGRADE",
+      "board": "PCB1",
+      "ref": "R_INMB_RR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "UPGRADED_0201_TO_0402_IN_R1I_R1L",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Already 0402 in R1-I/R1-L/R1-Q; 0201 on formal 1db37ef3 (+0.6912mm2/ea vs formal)"
+    },
+    {
+      "lineage_stage": "R1Q_INPLACE_UPGRADE",
+      "board": "PCB2",
+      "ref": "D_PD_LB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "INPLACE_UPGRADE_SOD923_TO_DFN1006",
+      "pkg_key": "DFN1006_2_BAS16LP",
+      "mpn": "Diodes Inc BAS16LP-7 (4x in-place D_PD_* reuse)",
+      "body_max_mm": [
+        1.05,
+        0.65,
+        0.53
+      ],
+      "crt_primary_mm": [
+        1.35,
+        0.85
+      ],
+      "mass_cat_g": 0.0008,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_IN_R1Q",
+      "notes": "Reuses formal SOD-923 slot; height 0.40->0.53mm MAX, 0.00mm2 saved"
+    },
+    {
+      "lineage_stage": "R1I_0402_UPGRADE",
+      "board": "PCB2",
+      "ref": "R_INPT_LB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "UPGRADED_0201_TO_0402_IN_R1I_R1L",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Already 0402 in R1-I/R1-L/R1-Q; 0201 on formal 1db37ef3 (+0.6912mm2/ea vs formal)"
+    },
+    {
+      "lineage_stage": "R1I_0402_UPGRADE",
+      "board": "PCB2",
+      "ref": "R_INPB_LB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "UPGRADED_0201_TO_0402_IN_R1I_R1L",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Already 0402 in R1-I/R1-L/R1-Q; 0201 on formal 1db37ef3 (+0.6912mm2/ea vs formal)"
+    },
+    {
+      "lineage_stage": "R1I_0402_UPGRADE",
+      "board": "PCB2",
+      "ref": "R_INMT_LB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "UPGRADED_0201_TO_0402_IN_R1I_R1L",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Already 0402 in R1-I/R1-L/R1-Q; 0201 on formal 1db37ef3 (+0.6912mm2/ea vs formal)"
+    },
+    {
+      "lineage_stage": "R1I_0402_UPGRADE",
+      "board": "PCB2",
+      "ref": "R_INMB_LB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "UPGRADED_0201_TO_0402_IN_R1I_R1L",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Already 0402 in R1-I/R1-L/R1-Q; 0201 on formal 1db37ef3 (+0.6912mm2/ea vs formal)"
+    },
+    {
+      "lineage_stage": "R1Q_INPLACE_UPGRADE",
+      "board": "PCB2",
+      "ref": "D_PD_LR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "INPLACE_UPGRADE_SOD923_TO_DFN1006",
+      "pkg_key": "DFN1006_2_BAS16LP",
+      "mpn": "Diodes Inc BAS16LP-7 (4x in-place D_PD_* reuse)",
+      "body_max_mm": [
+        1.05,
+        0.65,
+        0.53
+      ],
+      "crt_primary_mm": [
+        1.35,
+        0.85
+      ],
+      "mass_cat_g": 0.0008,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_IN_R1Q",
+      "notes": "Reuses formal SOD-923 slot; height 0.40->0.53mm MAX, 0.00mm2 saved"
+    },
+    {
+      "lineage_stage": "R1I_0402_UPGRADE",
+      "board": "PCB2",
+      "ref": "R_INPT_LR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "UPGRADED_0201_TO_0402_IN_R1I_R1L",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Already 0402 in R1-I/R1-L/R1-Q; 0201 on formal 1db37ef3 (+0.6912mm2/ea vs formal)"
+    },
+    {
+      "lineage_stage": "R1I_0402_UPGRADE",
+      "board": "PCB2",
+      "ref": "R_INPB_LR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "UPGRADED_0201_TO_0402_IN_R1I_R1L",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Already 0402 in R1-I/R1-L/R1-Q; 0201 on formal 1db37ef3 (+0.6912mm2/ea vs formal)"
+    },
+    {
+      "lineage_stage": "R1I_0402_UPGRADE",
+      "board": "PCB2",
+      "ref": "R_INMT_LR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "UPGRADED_0201_TO_0402_IN_R1I_R1L",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Already 0402 in R1-I/R1-L/R1-Q; 0201 on formal 1db37ef3 (+0.6912mm2/ea vs formal)"
+    },
+    {
+      "lineage_stage": "R1I_0402_UPGRADE",
+      "board": "PCB2",
+      "ref": "R_INMB_LR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "UPGRADED_0201_TO_0402_IN_R1I_R1L",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Already 0402 in R1-I/R1-L/R1-Q; 0201 on formal 1db37ef3 (+0.6912mm2/ea vs formal)"
+    },
+    {
+      "lineage_stage": "R1U_C2C3_IC",
+      "board": "PCB1",
+      "ref": "U40_G12",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_VS_FORMAL_REPLACES_R1L_U40",
+      "pkg_key": "WSON6_TPS3808G12DRVR",
+      "mpn": "TI TPS3808G12DRVR (U40)",
+      "body_max_mm": [
+        2.1,
+        2.1,
+        0.8
+      ],
+      "crt_primary_mm": [
+        2.6,
+        2.3
+      ],
+      "mass_cat_g": 0.01,
+      "provenance_status": "PRIMARY_TI_PDF_VERIFIED_IN_REPO_893949CC",
+      "notes": "0.80mm MAX WSON-6; MUST sit in B.Cu Z2; TI PDF copper span 2.400mm rejects 2.40x2.40 CrtYd"
+    },
+    {
+      "lineage_stage": "R1U_C2C3_IC",
+      "board": "PCB1",
+      "ref": "U41_OPA2333",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U",
+      "pkg_key": "WSON8_OPA2333PIDSGR",
+      "mpn": "TI OPA2333PIDSGR (U41)",
+      "body_max_mm": [
+        2.1,
+        2.1,
+        0.8
+      ],
+      "crt_primary_mm": [
+        2.65,
+        2.3
+      ],
+      "mass_cat_g": 0.008,
+      "provenance_status": "PRIMARY_TI_PDF_AND_FORMAL_KICAD_U19_VERIFIED",
+      "notes": "0.80mm MAX WSON-8; MUST sit in B.Cu Z2; TI PDF copper span 2.450mm rejects 2.40x2.40 CrtYd"
+    },
+    {
+      "lineage_stage": "R1U_C2C3_IC",
+      "board": "PCB1",
+      "ref": "U_CMP_R_RUC",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1U_CONSOLIDATES_U15_U18",
+      "pkg_key": "X2QFN14_TLV9024RUCR",
+      "mpn": "TI TLV9024RUCR",
+      "body_max_mm": [
+        2.1,
+        2.1,
+        0.4
+      ],
+      "crt_primary_mm": [
+        2.5,
+        2.5
+      ],
+      "mass_cat_g": 0.0045,
+      "provenance_status": "PARTIAL_UNKNOWN_PRIMARY_PDF_4229870_NOT_IN_FROZEN_REPO",
+      "notes": "C2=TLV9024RUCR (OD), C3=TLV9034RUCR (PP); 0.40mm pitch 14-X2QFN; 00_MASTER U2 witness plugged H_MK1_ACOUSTIC!"
+    },
+    {
+      "lineage_stage": "R1U_C2C3_IC",
+      "board": "PCB1",
+      "ref": "U_SRV_R",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U",
+      "pkg_key": "X2QFN10_TLV9002SIRUGR",
+      "mpn": "TI TLV9002SIRUGR",
+      "body_max_mm": [
+        1.6,
+        2.1,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.9,
+        2.4
+      ],
+      "mass_cat_g": 0.0028,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_IN_R1Q",
+      "notes": "Dual servo op-amp, 0.40mm pitch 10-X2QFN"
+    },
+    {
+      "lineage_stage": "R1U_C2C3_IC",
+      "board": "PCB1",
+      "ref": "Q_U41",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1U_REPLACES_MMBT3904LP",
+      "pkg_key": "VMT3_SSM3K15AMFV",
+      "mpn": "Toshiba SSM3K15AMFV (Q_U41 NMOS)",
+      "body_max_mm": [
+        1.25,
+        1.25,
+        0.55
+      ],
+      "crt_primary_mm": [
+        1.6,
+        1.6
+      ],
+      "mass_cat_g": 0.0015,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_REPLACEMENT_FOR_MMBT3904LP",
+      "notes": "NMOS VMT3 0.55mm MAX; eliminates R_U41_B"
+    },
+    {
+      "lineage_stage": "R1U_C2C3_IC",
+      "board": "PCB1",
+      "ref": "D_VDD_OR1",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1U_REPLACES_BAT54CT",
+      "pkg_key": "SOD923_RB521CM_30",
+      "mpn": "ROHM RB521CM-30T2R (2x D_VDD_OR1/2)",
+      "body_max_mm": [
+        1.05,
+        0.65,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.45,
+        0.85
+      ],
+      "mass_cat_g": 0.0007,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_REPLACEMENT_FOR_BAT54CT",
+      "notes": "0.40mm MAX SOD-923 Schottky ORing diode #1"
+    },
+    {
+      "lineage_stage": "R1U_C2C3_IC",
+      "board": "PCB1",
+      "ref": "D_VDD_OR2",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1U_REPLACES_BAT54CT",
+      "pkg_key": "SOD923_RB521CM_30",
+      "mpn": "ROHM RB521CM-30T2R (2x D_VDD_OR1/2)",
+      "body_max_mm": [
+        1.05,
+        0.65,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.45,
+        0.85
+      ],
+      "mass_cat_g": 0.0007,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_REPLACEMENT_FOR_BAT54CT",
+      "notes": "0.40mm MAX SOD-923 Schottky ORing diode #2"
+    },
+    {
+      "lineage_stage": "R1U_C2C3_IC",
+      "board": "PCB2",
+      "ref": "U_CMP_L_RUC",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1U_CONSOLIDATES_U31_U34",
+      "pkg_key": "X2QFN14_TLV9024RUCR",
+      "mpn": "TI TLV9024RUCR",
+      "body_max_mm": [
+        2.1,
+        2.1,
+        0.4
+      ],
+      "crt_primary_mm": [
+        2.5,
+        2.5
+      ],
+      "mass_cat_g": 0.0045,
+      "provenance_status": "PARTIAL_UNKNOWN_PRIMARY_PDF_4229870_NOT_IN_FROZEN_REPO",
+      "notes": "C2=TLV9024RUCR (OD), C3=TLV9034RUCR (PP); 0.40mm pitch 14-X2QFN"
+    },
+    {
+      "lineage_stage": "R1U_C2C3_IC",
+      "board": "PCB2",
+      "ref": "U_SRV_L",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U",
+      "pkg_key": "X2QFN10_TLV9002SIRUGR",
+      "mpn": "TI TLV9002SIRUGR",
+      "body_max_mm": [
+        1.6,
+        2.1,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.9,
+        2.4
+      ],
+      "mass_cat_g": 0.0028,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_IN_R1Q",
+      "notes": "Dual servo op-amp, 0.40mm pitch 10-X2QFN"
+    },
+    {
+      "lineage_stage": "R1U_SERVO_0402",
+      "board": "PCB1",
+      "ref": "R_SPT_RB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_VS_FORMAL_UPGRADED_0201_TO_0402_VS_R1Q",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Upgraded to 0.1% 0402 in R1-U (+0.6912mm2/ea vs R1-Q 0201)"
+    },
+    {
+      "lineage_stage": "R1U_SERVO_0402",
+      "board": "PCB1",
+      "ref": "R_SPB_RB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_VS_FORMAL_UPGRADED_0201_TO_0402_VS_R1Q",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Upgraded to 0.1% 0402 in R1-U (+0.6912mm2/ea vs R1-Q 0201)"
+    },
+    {
+      "lineage_stage": "R1U_SERVO_0402",
+      "board": "PCB1",
+      "ref": "R_SMT_RB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_VS_FORMAL_UPGRADED_0201_TO_0402_VS_R1Q",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Upgraded to 0.1% 0402 in R1-U (+0.6912mm2/ea vs R1-Q 0201)"
+    },
+    {
+      "lineage_stage": "R1U_SERVO_0402",
+      "board": "PCB1",
+      "ref": "R_SMB_RB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_VS_FORMAL_UPGRADED_0201_TO_0402_VS_R1Q",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Upgraded to 0.1% 0402 in R1-U (+0.6912mm2/ea vs R1-Q 0201)"
+    },
+    {
+      "lineage_stage": "R1Q_R1U_0201",
+      "board": "PCB1",
+      "ref": "R_COMP_RB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "Servo compensation resistor 0201"
+    },
+    {
+      "lineage_stage": "R1Q_R1U_0201",
+      "board": "PCB1",
+      "ref": "C_COMP_RB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "Servo compensation cap 0201"
+    },
+    {
+      "lineage_stage": "R1U_SERVO_0402",
+      "board": "PCB1",
+      "ref": "R_SPT_RR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_VS_FORMAL_UPGRADED_0201_TO_0402_VS_R1Q",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Upgraded to 0.1% 0402 in R1-U (+0.6912mm2/ea vs R1-Q 0201)"
+    },
+    {
+      "lineage_stage": "R1U_SERVO_0402",
+      "board": "PCB1",
+      "ref": "R_SPB_RR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_VS_FORMAL_UPGRADED_0201_TO_0402_VS_R1Q",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Upgraded to 0.1% 0402 in R1-U (+0.6912mm2/ea vs R1-Q 0201)"
+    },
+    {
+      "lineage_stage": "R1U_SERVO_0402",
+      "board": "PCB1",
+      "ref": "R_SMT_RR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_VS_FORMAL_UPGRADED_0201_TO_0402_VS_R1Q",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Upgraded to 0.1% 0402 in R1-U (+0.6912mm2/ea vs R1-Q 0201)"
+    },
+    {
+      "lineage_stage": "R1U_SERVO_0402",
+      "board": "PCB1",
+      "ref": "R_SMB_RR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_VS_FORMAL_UPGRADED_0201_TO_0402_VS_R1Q",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Upgraded to 0.1% 0402 in R1-U (+0.6912mm2/ea vs R1-Q 0201)"
+    },
+    {
+      "lineage_stage": "R1Q_R1U_0201",
+      "board": "PCB1",
+      "ref": "R_COMP_RR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "Servo compensation resistor 0201"
+    },
+    {
+      "lineage_stage": "R1Q_R1U_0201",
+      "board": "PCB1",
+      "ref": "C_COMP_RR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "Servo compensation cap 0201"
+    },
+    {
+      "lineage_stage": "R1U_SERVO_0402",
+      "board": "PCB2",
+      "ref": "R_SPT_LB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_VS_FORMAL_UPGRADED_0201_TO_0402_VS_R1Q",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Upgraded to 0.1% 0402 in R1-U (+0.6912mm2/ea vs R1-Q 0201)"
+    },
+    {
+      "lineage_stage": "R1U_SERVO_0402",
+      "board": "PCB2",
+      "ref": "R_SPB_LB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_VS_FORMAL_UPGRADED_0201_TO_0402_VS_R1Q",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Upgraded to 0.1% 0402 in R1-U (+0.6912mm2/ea vs R1-Q 0201)"
+    },
+    {
+      "lineage_stage": "R1U_SERVO_0402",
+      "board": "PCB2",
+      "ref": "R_SMT_LB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_VS_FORMAL_UPGRADED_0201_TO_0402_VS_R1Q",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Upgraded to 0.1% 0402 in R1-U (+0.6912mm2/ea vs R1-Q 0201)"
+    },
+    {
+      "lineage_stage": "R1U_SERVO_0402",
+      "board": "PCB2",
+      "ref": "R_SMB_LB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_VS_FORMAL_UPGRADED_0201_TO_0402_VS_R1Q",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Upgraded to 0.1% 0402 in R1-U (+0.6912mm2/ea vs R1-Q 0201)"
+    },
+    {
+      "lineage_stage": "R1Q_R1U_0201",
+      "board": "PCB2",
+      "ref": "R_COMP_LB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "Servo compensation resistor 0201"
+    },
+    {
+      "lineage_stage": "R1Q_R1U_0201",
+      "board": "PCB2",
+      "ref": "C_COMP_LB",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "Servo compensation cap 0201"
+    },
+    {
+      "lineage_stage": "R1U_SERVO_0402",
+      "board": "PCB2",
+      "ref": "R_SPT_LR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_VS_FORMAL_UPGRADED_0201_TO_0402_VS_R1Q",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Upgraded to 0.1% 0402 in R1-U (+0.6912mm2/ea vs R1-Q 0201)"
+    },
+    {
+      "lineage_stage": "R1U_SERVO_0402",
+      "board": "PCB2",
+      "ref": "R_SPB_LR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_VS_FORMAL_UPGRADED_0201_TO_0402_VS_R1Q",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Upgraded to 0.1% 0402 in R1-U (+0.6912mm2/ea vs R1-Q 0201)"
+    },
+    {
+      "lineage_stage": "R1U_SERVO_0402",
+      "board": "PCB2",
+      "ref": "R_SMT_LR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_VS_FORMAL_UPGRADED_0201_TO_0402_VS_R1Q",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Upgraded to 0.1% 0402 in R1-U (+0.6912mm2/ea vs R1-Q 0201)"
+    },
+    {
+      "lineage_stage": "R1U_SERVO_0402",
+      "board": "PCB2",
+      "ref": "R_SMB_LR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_VS_FORMAL_UPGRADED_0201_TO_0402_VS_R1Q",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "Upgraded to 0.1% 0402 in R1-U (+0.6912mm2/ea vs R1-Q 0201)"
+    },
+    {
+      "lineage_stage": "R1Q_R1U_0201",
+      "board": "PCB2",
+      "ref": "R_COMP_LR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "Servo compensation resistor 0201"
+    },
+    {
+      "lineage_stage": "R1Q_R1U_0201",
+      "board": "PCB2",
+      "ref": "C_COMP_LR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "Servo compensation cap 0201"
+    },
+    {
+      "lineage_stage": "R1U_PCB1_PASSIVE",
+      "board": "PCB1",
+      "ref": "C_SRV_R",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U_OR_CONDITIONAL",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "U_SRV_R local decoupling"
+    },
+    {
+      "lineage_stage": "R1U_PCB1_PASSIVE",
+      "board": "PCB1",
+      "ref": "C_SUP_OR",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U_OR_CONDITIONAL",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "VDD_OR rail decoupling"
+    },
+    {
+      "lineage_stage": "R1U_PCB1_PASSIVE",
+      "board": "PCB1",
+      "ref": "R_P1_U41",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U_OR_CONDITIONAL",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "U41 precision divider top 0402"
+    },
+    {
+      "lineage_stage": "R1U_PCB1_PASSIVE",
+      "board": "PCB1",
+      "ref": "R_P2_U41",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U_OR_CONDITIONAL",
+      "pkg_key": "RES_0402_PRECISION",
+      "mpn": "Yageo RT0402 0.1% thin-film (e.g. RT0402BRD07200KL / multi-source Susumu RG1005P)",
+      "body_max_mm": [
+        1.05,
+        0.55,
+        0.4
+      ],
+      "crt_primary_mm": [
+        1.64,
+        0.72
+      ],
+      "mass_cat_g": 0.002,
+      "provenance_status": "VENDOR_SPEC_VERIFIED_MULTI_SOURCE_ENVELOPE",
+      "notes": "U41 precision divider bottom 0402"
+    },
+    {
+      "lineage_stage": "R1U_PCB1_PASSIVE",
+      "board": "PCB1",
+      "ref": "R_F1_N03",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U_OR_CONDITIONAL",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "U41 filter resistor 0201"
+    },
+    {
+      "lineage_stage": "R1U_PCB1_PASSIVE",
+      "board": "PCB1",
+      "ref": "C_F1_N03",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U_OR_CONDITIONAL",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "U41 filter cap 0201"
+    },
+    {
+      "lineage_stage": "R1U_PCB1_PASSIVE",
+      "board": "PCB1",
+      "ref": "R_U41_PD",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U_OR_CONDITIONAL",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "Q_U41 gate pull-down 0201"
+    },
+    {
+      "lineage_stage": "R1U_PCB1_PASSIVE",
+      "board": "PCB1",
+      "ref": "C_LOC_R",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U_OR_CONDITIONAL",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "R1-U Temple-side Pogo damping cap 1uF 0201"
+    },
+    {
+      "lineage_stage": "R1U_PCB1_PASSIVE",
+      "board": "PCB1",
+      "ref": "R_LOC_R",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U_OR_CONDITIONAL",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "R1-U Temple-side Pogo damping resistor 0.22ohm 0201"
+    },
+    {
+      "lineage_stage": "R1U_PCB1_PASSIVE",
+      "board": "PCB1",
+      "ref": "C_U41_VDD",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U_OR_CONDITIONAL",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "CONDITIONAL DECOUPLING -> GEOMETRICALLY TRIGGERED (dist from U41 in Z2 to C_U19_VDD @ (37.40,4.80) >= 7.05mm, nominal 11.413mm >> 2.0mm!)"
+    },
+    {
+      "lineage_stage": "R1U_PCB2_PASSIVE",
+      "board": "PCB2",
+      "ref": "C_SRV_L",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "U_SRV_L local decoupling"
+    },
+    {
+      "lineage_stage": "R1U_PCB2_PASSIVE",
+      "board": "PCB2",
+      "ref": "C_LOC_L",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "R1-U Temple-side Pogo damping cap 1uF 0201"
+    },
+    {
+      "lineage_stage": "R1U_PCB2_PASSIVE",
+      "board": "PCB2",
+      "ref": "R_LOC_L",
+      "present_in_c2": true,
+      "present_in_c3": true,
+      "action_vs_formal_338": "ADDED_IN_R1Q_R1U",
+      "pkg_key": "PASSIVE_0201",
+      "mpn": "Yageo RC0201 / Murata GRM033 0201",
+      "body_max_mm": [
+        0.63,
+        0.33,
+        0.35
+      ],
+      "crt_primary_mm": [
+        1.02,
+        0.48
+      ],
+      "mass_cat_g": 0.0003,
+      "provenance_status": "VENDOR_SPEC_VERIFIED",
+      "notes": "R1-U Temple-side Pogo damping resistor 0.22ohm 0201"
+    }
+  ]
+}
