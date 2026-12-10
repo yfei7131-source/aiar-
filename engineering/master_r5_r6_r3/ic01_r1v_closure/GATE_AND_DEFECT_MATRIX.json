@@ -1,0 +1,110 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-V-00-GATE-AND-DEFECT-MATRIX",
+  "timestamp_utc": "2026-12-10T18:28:38.333682+00:00",
+  "standing_formal_gates_unchanged": {
+    "total_38_gates": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED",
+    "ar_progress_pct": 40,
+    "a0_progress_pct": 75,
+    "formal_readiness": "2/11 = 18.2%",
+    "historical_score": "82/100",
+    "formal_pcb_1db37ef3": "338 FPs / 86 tracks / 0 vias / 815 unconn / 189 DRC warnings (UNMODIFIED)",
+    "snap1_status": "BLOCKED",
+    "final_generated": false,
+    "not_frozen_not_for_fab": true,
+    "m09_historical": "FAIL (2.330011 V; H04 0.327858 V FAIL)",
+    "t02_status": "OPEN",
+    "d08b_and_35ms_status": "UNAPPROVED / UNFROZEN",
+    "cost_gate_v2_2000_rmb": "FAIL (RFQ 0/5; 05_SCM R1-V runs in parallel — not consumed dynamically)",
+    "perf_status": "NOT_STARTED (PERF-00 CONDITIONAL 0/7, PERF-01..06 WAIT_APPROVAL)"
+  },
+  "r1v_defect_dispositions": [
+    {
+      "defect_id": "R1U-GPT-HW-01",
+      "severity": "P1",
+      "scope": "V2 — Extreme-integer OverflowError at geometry numeric conversion boundary",
+      "status": "CLOSED_VERIFIED_IN_ISOLATED_R1V_VALIDATOR",
+      "evidence": "V2_GEOMETRY_INPUT_REGRESSION.json: Reproduced uncaught OverflowError on 8/8 extreme-int inputs (10**400, -10**400, 10**5000 across zone_box/obstacles/items/clearance/time_limit_s) in pinned R1-U run_u2_geometry_and_joint_matrix.py (Blob 571ed3dc). Minimal fix catches OverflowError & float64 span overflow -> structured INVALID_INPUT (is_infeasibility_proof=False). 12/12 overflow/non-finite + 9/9 retained invalid + 10/10 legal probes (incl. 1e9/1e12 legal ints & C2 Z3 3/3) = 31/31 PASS.",
+      "model_vs_physical": "DETERMINISTIC_SOFTWARE_PROOF"
+    },
+    {
+      "defect_id": "R1U-GPT-HW-02",
+      "severity": "P1",
+      "scope": "V1 — U0 combined interventions mislabeled as strict single-variable controls",
+      "status": "CLOSED_VERIFIED_IN_ISOLATED_R1V",
+      "evidence": "V1_CAUSAL_AND_REPORT_EVIDENCE.json Part A & B: Programmatic diff of all 11 pinned R1-U u0_*.cir netlists explicitly reclassifies SV-3 (3 params), SV-4B (4 params), SV-5 (4 params), and SV-6 (topology reallocation on draft 205k/47k/100k base) as COMBINED interventions. Added 14 new native ngspice-42 runs bound to FINAL promoted C2 parameters (200k/68k/150k/220k/2.2k/131+1uF) completing strict 1-at-a-time ablations & 2x2 double dissociation (t1_19 vs t1_21 x DC-clamp vs local Pogo cap, plus C_loc 1uF MLCC vs R_loc 0.22 ohm isolation).",
+      "model_vs_physical": "SPICE_MODEL_SCOPED"
+    },
+    {
+      "defect_id": "R1U-GPT-HW-03",
+      "severity": "P2",
+      "scope": "V1 — R1-U candidate summary '>3.28V' mismatched actual low-SOC A100/B80 waveforms",
+      "status": "CLOSED_VERIFIED_IN_ISOLATED_R1V",
+      "evidence": "V1_CAUSAL_AND_REPORT_EVIDENCE.json Part D: Re-parsed pinned R1-U .dat.gz waveforms (u1_f01/f02/f03) byte-for-byte, correcting '>3.28V' to actual 3.20V low-SOC 520ms dwell measurements: A100 C1/C2 3.108040 V (104,286 pts, 0.078358 uJ), B80 C1/C2 3.110562 V (104,290 pts, 0.066592 uJ), B80 C3 3.110620 V (104,390 pts, 0.066252 uJ). Also reconciled 3 bonus stale R1-U prose notes (R1V-RECON-01..03) without modifying read-only R1-U.",
+      "model_vs_physical": "WAVEFORM_AND_DOCUMENT_AUDIT"
+    },
+    {
+      "defect_id": "R1U-HW-DERATE-B170-01",
+      "severity": "P0",
+      "scope": "V0 — B170 transient dip (<3.00V) & A190 low margin (+0.39mV above 3.05V) under real current-limit tolerance & aged ESR",
+      "status": "OPEN_BOUNDARY_DEFINED_FAILS_LEGACY_S0_REQUIRES_FAST_SHED_AND_PHYSICAL_FW_VERIFICATION",
+      "evidence": "V0_DERATE_SAFETY_BOUNDARY.json (66/66 ngspice-42 runs rc=0, 20us/5us/2us converged within 0.025mV): (1) Exact reconciliation of 75.7576 mA (ideal shunt formula) vs 76.0154 mA (closed-loop SPICE I_shunt due to R_fb=10M/47k shift) vs 76.2045 mA (battery-terminal I_batt incl. 0.1891 mA CSA+err Iq); WC_LOW_LIM_60C = 72.5664 mA shunt (-4.54%), WC_HIGH_LIM_60C = 79.5996 mA (+4.72%). (2) Under legacy S0 (4.0 ms = 1.0ms ISR + 3.0ms ramp): B170 FAILS ESP32-S3 3.000V floor in NOM (2.98258V C2 / 2.98292V C3) AND WC60C+ESR130 (2.92277V); even B140/B150 FAIL <3.00V in WC60C+ESR130 (2.95633V/2.94693V)! A190 ALSO FAILS <3.00V in WC60C+ESR130 (2.99690V)! (3) Under candidate fast FW shed S1 (2.0 ms = 0.5ms ISR + 1.5ms ramp) with ZERO current-limit increase and exact 264uF bus: C2 & C3 stay >3.050V AND >=10.6% shunt headroom across B140..B170 (3.05037..3.05064V) and A160..A190 (3.06231..3.06256V) EVEN in WC60C+ESR130, with 520ms (5us) energy closure <=0.0045 uJ (0.00001%). (4) S1/S2 physical ESP32-S3 ISR latency is NOT_RUN; D08-B remains UNAPPROVED / UNFROZEN.",
+      "model_vs_physical": "SPICE_MODEL_FAIL_S0_PASS_S1_PHYSICAL_ISR_AND_SOA_NOT_RUN"
+    },
+    {
+      "defect_id": "R1V-HW-POGO-BOUNCE-BREAK-BACKFEED-01",
+      "severity": "P0",
+      "linked_to": [
+        "R1U-HW-POGO-RLC-RING-01",
+        "R1T-HW-P02C2-ACCLAMP-PRETRIP-01"
+      ],
+      "scope": "V1 — NEW P0 FAILURE discovered under 4-cycle metallic Pogo contact-bounce BREAK mid-inrush",
+      "status": "OPEN_NEW_SPICE_MODEL_FAILURE_DISCOVERED_IN_V1",
+      "evidence": "V1_CAUSAL_AND_REPORT_EVIDENCE.json Part C (v1_c01..v1_c05): During realistic 4-cycle magnetic Pogo bounce, when left Pogo bounces OPEN at t=308us or 430us while both LB (3.80V) and LR (4.15V) are forward-conducting into the lower-SOC bus, LR's pre-current-limit inrush (~500-800mA during SGM8199A2 221us filter lag) charges isolated temple node n_l_out (1.0uF) at ~500-800 mV/us (10-16x faster than 50 mV/us) while LB Q_REV is wide open. ALL 5/5 bounce cases FAIL TB6 <10.0mA: C2 max |I_rev| = 62.9041 mA (LB: -21.50mA @ 80ns, -59.44..-62.90mA @ 600ns), C3 max |I_rev| = 38.5336 mA (LB @ 600ns). Linked to hot-plug P0 family (not double-counted as unrelated root cause). Monotonic hot-plug & 50mV/us 600ns 0/60C TB6 remain <10mA in SPICE (C2 max 7.4428 mA, C3 max 7.5792 mA).",
+      "model_vs_physical": "SPICE_MODEL_FAIL_AND_PHYSICAL_BOUNCE_NOT_RUN"
+    },
+    {
+      "defect_id": "R1U-HW-POGO-RLC-RING-01",
+      "severity": "P0",
+      "linked_to": [
+        "R1T-HW-P02C2-ACCLAMP-PRETRIP-01",
+        "R1V-HW-POGO-BOUNCE-BREAK-BACKFEED-01"
+      ],
+      "scope": "V1 — Passive Pogo RLC ringback (monotonic 50ns make)",
+      "status": "OPEN_SPICE_MONOTONIC_MITIGATED_BOUNCE_FAIL_AND_PHYSICAL_NOT_RUN",
+      "evidence": "V1_CAUSAL_AND_REPORT_EVIDENCE.json v1_b11..v1_b14: True single-variable isolation confirms 1.0uF MLCC reallocation cuts monotonic LB ringback -36.99 -> -1.06 mA and R_loc=0.22 ohm cuts further to -0.493 mA; however bounce-break (R1V-HW-POGO-BOUNCE-BREAK-BACKFEED-01) fails and physical EVM is NOT_RUN.",
+      "model_vs_physical": "SPICE_MONOTONIC_PASS_BOUNCE_FAIL_PHYSICAL_NOT_RUN"
+    },
+    {
+      "defect_id": "R1T-HW-P02C2-ACCLAMP-PRETRIP-01",
+      "severity": "P0",
+      "scope": "V1 — Legacy AC-only clamp pre-trip & dead DC bias",
+      "status": "OPEN_SPICE_MONOTONIC_MITIGATED_LOW_OD_TPD_BLOCKED_AND_PHYSICAL_NOT_RUN",
+      "evidence": "V1_CAUSAL_AND_REPORT_EVIDENCE.json v1_b01..v1_b10: Confirmed via true single-variable controls bound to final 200k/68k/150k/220k/2.2k parameters; manufacturer low-OD MAX t_PD remains BLOCKED and physical EVM remains NOT_RUN.",
+      "model_vs_physical": "SPICE_MONOTONIC_PASS_LOW_OD_BLOCKED_PHYSICAL_NOT_RUN"
+    }
+  ],
+  "retained_historical_failures_and_blockers": {
+    "historical_failures_preserved": [
+      "M09 historical RR 2.330011 V FAIL",
+      "H04 0.327858 V FAIL",
+      "A120 / A180 / B100 / B120 / B180 FAIL",
+      "Dual-small RB+LB 215 mW Route A UNSAFE (<5% margin: +4.14% shunt / +3.56% nominal) & Route B collapse FAIL (1.05983 V) — re-verified in v0_d07/v0_d08",
+      "Dual-small RB+LB B170 legacy S0 4.0ms FAIL (2.98258 V NOM / 2.92277 V WC60C+ESR130) & A190 legacy S0 WC60C+ESR130 FAIL (2.99690 V)",
+      "Metallic Pogo 4-cycle bounce-break FAIL on C2 (-21.50..-62.90 mA) and C3 (-38.53 mA)",
+      "Non-DET UVLO negative margin (-7.35% RA / -10.82% RB)",
+      "T02 OPEN; D08-B & 35ms UNAPPROVED / UNFROZEN"
+    ],
+    "blocked_manufacturer_guarantees": [
+      "BLOCKED: TI TLV902x/TLV903x (SNOSDA3H) low-OD 10/20 mV MAX t_PD (only typ curves ~250-350ns)",
+      "BLOCKED: SGM8199A2XC6G/TR V_CM=3.2V CMRR & full-temperature MAX V_OS/gain PDF table verification",
+      "BLOCKED: U40 TI TPS3808G12DRVR t_pd MAX (only typ 20us; CT=Open 12/20/28ms IS guaranteed)",
+      "BLOCKED: U19 TLV9022 CMRR @ 3.08 V operating point"
+    ],
+    "physical_not_run": [
+      "NOT_RUN: Physical EVM bench verification of TB6, low-OD t_PD, metallic Pogo contact bounce, and L_pogo parasitics",
+      "NOT_RUN: Real ESP32-S3 GPIO35 ISR latency & Wi-Fi/BLE load-shed timing (0.5/1.0/2.0/3.5 ms)",
+      "NOT_RUN: Real PACK-142 / PACK-149 cell pulse-SOA (incl. <0.5ms 136mA pre-limiter transient) & aged ESR",
+      "NOT_RUN: Physical DET_L/R timing, PCB shunt Kelvin/solder resistance, thermal <=41C, physical weighing"
+    ]
+  }
+}
