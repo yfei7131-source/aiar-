@@ -1,0 +1,177 @@
+{
+  "schema_version": "R1W_GATE_AND_DEFECT_MATRIX_v1.0",
+  "task_id": "IC01-R1-W-04",
+  "decision_ref": "DEC-115, DEC-117",
+  "window": "ZYD-HALO-04-ME",
+  "governance": "NOT FROZEN / NOT FOR FAB / ISOLATED_STUDY_ONLY / NO_SELF_CLOSURE_OF_CENTRAL_DEFECTS",
+  "gates": [
+    {
+      "gate_id": "W0-PREFLIGHT-LOCK",
+      "category": "NATIVE_AUDIT",
+      "status": "PASS",
+      "evidence": "31/31 pinned R1-W contract commits, Blobs & SHA256 verified against git object store; zero dynamic R1-W head consumption; formal 1db37ef3 untouched."
+    },
+    {
+      "gate_id": "W0-ENTITY-AND-36X0402-LOCK",
+      "category": "NATIVE_AUDIT",
+      "status": "PASS",
+      "evidence": "Exact arithmetic preserved: Formal=338, R1-L=351, R1-Q=367, C2=377 (376+C_U41_VDD), C3=373 (372+C_U41_VDD); 36 real 0402s (20 PCB1 + 16 PCB2) cross-locked to 05 SCM R1-V MPNs; 97 non-RC entities classified into fixed mechanical anchors vs authorized relayout."
+    },
+    {
+      "gate_id": "W0-TI-SNOSDA3H-RUC0014B-VERBATIM",
+      "category": "VENDOR_PRIMARY_PDF",
+      "status": "PASS_PARTIAL_MG_TPD_UNKNOWN",
+      "evidence": "Decoded verbatim from pinned b84c5515 TI_TLV9024_TLV9034_SNOSDA3H.pdf (4229870/B 03/2026): 2.10x2.10x0.40mm MAX body, 2.400x2.400mm copper outer span, 2.500mm NSMD mask, 2.600x2.600mm legal IPC Level C CrtYd, 0.100mm stencil (AR=0.750; 0.125mm AR=0.600 FAIL), R_theta_JA=215.0C/W. Exact unit mg & low-overdrive t_PD MAX remain honestly UNKNOWN."
+    },
+    {
+      "gate_id": "W1-PCB1-C2-377-SPACE-RELAYOUT",
+      "category": "NATIVE_FREECAD_AND_SOLVER",
+      "status": "PASS_ISOLATED_SPACE_ONLY",
+      "evidence": "STRAT_B Authorized Non-Mechanical Relayout resolves all 28 unplaced passives -> PCB1 213/213 (0 unplaced, min_2d_gap=0.050mm, TI verbatim 2.60x2.60 RUC0014B, H_MK1/HINGE_FPC/TAIL_FPC/ANT1 clear, FreeCAD 1.1.3 3D clash=0.000000mm3 vs internal envelopes & slim 7.0x10.0mm temple shells). Does NOT close ordinary-TH DFM."
+    },
+    {
+      "gate_id": "W1-PCB1-C3-373-SPACE-RELAYOUT",
+      "category": "NATIVE_FREECAD_AND_SOLVER",
+      "status": "PASS_ISOLATED_SPACE_ONLY",
+      "evidence": "STRAT_B resolves all 26 unplaced passives -> PCB1 211/211 (0 unplaced, min_2d_gap=0.050mm, FreeCAD 1.1.3 3D clash=0.000000mm3 vs internal envelopes & slim 7.0x10.0mm temple shells). Does NOT close ordinary-TH DFM."
+    },
+    {
+      "gate_id": "W1-PCB2-C2-C3-SPACE-AND-TH-HALO",
+      "category": "NATIVE_FREECAD_AND_SOLVER",
+      "status": "CONDITIONAL_PASS_GEOMETRIC_HALO",
+      "evidence": "STRAT_C on PCB2 achieves C2=148/148 & C3=146/146 WITH +0.60mm 2-sided ordinary-TH fanout halo (0 opposite-layer hits, 0 edge violations, 0.000000mm3 FreeCAD 3D clash vs internal & slim shells). Still conditional on unapproved 6L ordinary-TH via ECN + 0.100mm stencil + AXI + micro-nozzle rework."
+    },
+    {
+      "gate_id": "W1-PCB3-UNCHANGED",
+      "category": "INHERITED_BASELINE",
+      "status": "PASS_INHERITED",
+      "evidence": "PCB3 (17.0x7.4x0.8mm, 16 FPs) unchanged from frozen formal baseline 1db37ef3."
+    },
+    {
+      "gate_id": "W1-FREECAD-STEP-RELOAD",
+      "category": "NATIVE_FREECAD_3D",
+      "status": "PASS",
+      "evidence": "Native FreeCAD 1.1.3 / OCC 7.9.3 STEP reload verified: C2=381 solids (6931.987mm3), C3=377 solids (6931.696mm3), ok=True."
+    },
+    {
+      "gate_id": "W1-DFM-0P40MM-ORDINARY-TH",
+      "category": "ISOLATED_DFM_ANALYSIS",
+      "status": "FAIL",
+      "evidence": "PCB1 STRAT_C 2-sided +0.60mm TH halo FAILS for 2x 0.40mm ICs (C2 166/213 [-47], C3 166/211 [-45]); formal 0.30/0.50mm via hard-fails; 0.125mm stencil AR=0.600<0.66 fails; 0.05mm neighbor spacing fails standard >=1.20mm hot-air BTC rework."
+    },
+    {
+      "gate_id": "W2-SAME-VERSION-MASS-MODEL",
+      "category": "CAD_MODEL_ONLY",
+      "status": "PASS_MODEL_DOES_NOT_OVERRIDE_DFM_FAIL",
+      "evidence": "Relayout mass delta=0.0000g vs R1-V C2-377/C3-373. W1-TR90+PACK142 A0 (+8% ONCE)=39.1134g(C2)/39.1121g(C3)<40g; all 112 mutually exclusive TR90/SLA/PACK-142/149/AR6-8g configs <=50g in CAD model."
+    },
+    {
+      "gate_id": "W2-THERMAL-MODEL",
+      "category": "SPICE_AND_DATASHEET_MODEL",
+      "status": "CONDITIONAL_MODEL_ONLY",
+      "evidence": "TI SNOSDA3H verbatim R_theta_JA=215.0C/W bounds RUC0014B self-heating <=0.323C (1.5mW max); U_CMP_R_RUC sits under intact APG_R (+0.355mm linear WC); NTC anchors preserved; electrical dual-small/Pogo bounce & physical skin wear remain OPEN."
+    },
+    {
+      "gate_id": "W2-APPEARANCE-FREEZE-COMPLIANCE",
+      "category": "NATIVE_FREECAD_3D",
+      "status": "PASS_NO_THICKENING_NOT_FROZEN",
+      "evidence": "All 377/373 bodies verified 0.000000mm3 clash inside unmodified slim 7.0x10.0mm temple shells (A0_Temple_R/L_Outer_Body & Inner_Cover); 10mm brow, concealed flush camera, no brow-center LED, dual quick-release preserved; appearance CAD NOT claimed formally frozen."
+    },
+    {
+      "gate_id": "G13_G16_PHYSICAL_WEIGHING",
+      "category": "PHYSICAL_TEST",
+      "status": "NOT_RUN",
+      "evidence": "No physical EVT hardware weighed; CAD model != physical weighing."
+    },
+    {
+      "gate_id": "G26_SKIN_41C_WEAR_TEST",
+      "category": "PHYSICAL_TEST",
+      "status": "NOT_RUN",
+      "evidence": "No physical thermal wear test; model != physical <=41C pass."
+    },
+    {
+      "gate_id": "G17_G29_G32_G33_RELIABILITY",
+      "category": "PHYSICAL_TEST",
+      "status": "NOT_RUN",
+      "evidence": "Physical drop, hinge fatigue, environmental & EVT build remain NOT_RUN."
+    }
+  ],
+  "r1v_eight_defects_itemized_r1w_evidence": [
+    {
+      "defect_id": "R1V-ME-ACOUSTIC-01",
+      "r1v_severity": "CRITICAL_BLOCKER",
+      "r1w_status": "OPEN_ISOLATED_EVIDENCE_PROVIDED_AWAITING_CENTRAL_REVIEW",
+      "formal_closed_by_me": false,
+      "r1w_evidence": "W1 STRAT_B relocates U_CMP_R_RUC onto PCB1 F.Cu (21.375, 6.25), 12.0238mm away from H_MK1_ACOUSTIC_GASKET_2p20; every single placed 3D body on PCB1 & PCB2 clears H_MK1/H_MK2 Ø2.20mm silicone gaskets by >=0.125mm (0.000000mm3 FreeCAD 1.1.3 clash)."
+    },
+    {
+      "defect_id": "R1V-ME-CRTYD-01",
+      "r1v_severity": "HIGH_BLOCKER",
+      "r1w_status": "OPEN_ISOLATED_EVIDENCE_PROVIDED_AWAITING_CENTRAL_REVIEW",
+      "formal_closed_by_me": false,
+      "r1w_evidence": "All W1 witnesses enforce legal anisotropic IPC Level C Courtyards verified against pinned primary TI PDFs: U40=2.60x2.30mm, U41=2.65x2.30mm, U_CMP=2.60x2.60mm (verbatim TI 4229870/B 2.400mm copper / 2.500mm NSMD), U_SRV=2.40x1.90mm; zero shrunk Courtyards used."
+    },
+    {
+      "defect_id": "R1V-ME-TAILFPC-01",
+      "r1v_severity": "MEDIUM",
+      "r1w_status": "OPEN_ISOLATED_EVIDENCE_PROVIDED_AWAITING_CENTRAL_REVIEW",
+      "formal_closed_by_me": false,
+      "r1w_evidence": "Real FreeCAD 1.1.3 PCB1 B.Cu to TAIL_FPC_10P_R gap = 0.700mm strictly enforced (<=0.42mm WC ceiling); U_CMP_R_RUC is 9.6918mm away on F.Cu, U_SRV_R is 0.4243mm laterally clear of TAIL_FPC, and tallest B.Cu passive under TAIL_FPC (R_INPB_RR, 0.40mm) retains 0.300mm nominal / +0.070mm linear WC."
+    },
+    {
+      "defect_id": "R1V-ME-SPACE-PCB1-01",
+      "r1v_severity": "CRITICAL_BLOCKER",
+      "r1w_status": "OPEN_ISOLATED_SPACE_CLOSED_377_373_AWAITING_CENTRAL_REVIEW",
+      "formal_closed_by_me": false,
+      "r1w_evidence": "STRAT_B Authorized Non-Mechanical Relayout eliminates all 28 (C2) / 26 (C3) unplaced PCB1 passives, achieving 213/213 (C2) & 211/211 (C3) on PCB1 and 377/377 & 373/373 across all 3 frozen boards with min_2d_gap=0.050mm and 0.000000mm3 FreeCAD 3D clash against internal envelopes & slim 7.0x10.0mm temple shells. Formal closure awaits central review & PCB layout integration."
+    },
+    {
+      "defect_id": "R1V-ME-DFM-0P40-TH-01",
+      "r1v_severity": "CRITICAL_BLOCKER",
+      "r1w_status": "OPEN_CRITICAL_BLOCKER_FAIL",
+      "formal_closed_by_me": false,
+      "r1w_evidence": "STILL FAILS on PCB1 under ordinary-TH (NO POFV / NO HDI): STRAT_C 2-sided +0.60mm TH dog-bone halo around 2x 0.40mm ICs overflows PCB1 (C2 166/213 [-47], C3 166/211 [-45]); formal 0.30/0.50mm via hard-fails; 0.125mm stencil AR=0.600<0.66 fails (needs 0.100mm TI stencil + AXI); 0.05mm neighbor gap fails standard >=1.20mm BTC hot-air rework. PCB2 STRAT_C passes geometric halo (148/148 & 146/146, 0 opp-layer hits). STRAT_D isolated trade study (0.50mm WSON-8 U_CMP) recovers C3 PCB1 to 211/211 PASS and C2 PCB1 to 212/213 (-1 0201)."
+    },
+    {
+      "defect_id": "R1V-ME-0402-CNT-01",
+      "r1v_severity": "MEDIUM",
+      "r1w_status": "OPEN_ISOLATED_EVIDENCE_PROVIDED_AWAITING_CENTRAL_REVIEW",
+      "formal_closed_by_me": false,
+      "r1w_evidence": "All 36 precision 0402 resistors (20 PCB1 + 16 PCB2, cross-locked to 05 SCM R1-V Yageo RT0402 MPNs) and mandatory C_U41_VDD (0201) are 100% physically placed in both W1 C2-377 and C3-373 3D CAD witnesses."
+    },
+    {
+      "defect_id": "R1V-ME-MASS-DELTA-01",
+      "r1v_severity": "LOW",
+      "r1w_status": "OPEN_ISOLATED_EVIDENCE_PROVIDED_AWAITING_CENTRAL_REVIEW",
+      "formal_closed_by_me": false,
+      "r1w_evidence": "Corrected catalog mass delta (+0.0220g C2-377 / +0.0208g C3-373 vs R1-Q; 0.0000g relayout delta vs R1-V) maintained across full 112-row mutually exclusive mass matrix."
+    },
+    {
+      "defect_id": "R1V-ME-RUC-PDF-UNKNOWN-01",
+      "r1v_severity": "MEDIUM",
+      "r1w_status": "OPEN_PARTIALLY_RESOLVED_MG_AND_TPD_STILL_UNKNOWN",
+      "formal_closed_by_me": false,
+      "r1w_evidence": "Resolved from pinned b84c5515 TI_TLV9024_TLV9034_SNOSDA3H.pdf (4229870/B): exact copper pad outer span (2.400x2.400mm), NSMD mask (2.500mm), legal IPC Level C CrtYd (2.600x2.600mm), 0.100mm stencil (AR=0.750), and JEDEC R_theta_JA=215.0C/W. Sub-items remaining UNKNOWN: exact TI material-sheet unit mg weight (bounded est 3.5-4.5mg) and low-overdrive 10/20mV MAX t_PD over PVT."
+    }
+  ],
+  "inherited_historical_open_defects_retained": [
+    "R1Q-ME-CNT-01",
+    "R1Q-ME-AREA-01",
+    "R1Q-ME-PKG-01",
+    "R1Q-ME-DFM-01",
+    "R1P-ME-PKG-03",
+    "R1P-ME-DUAL-01",
+    "R1P-ME-RWK-01",
+    "R1L-ME-SAT-01",
+    "R1L-ME-ROUTE-01",
+    "R1L-ME-PIN-01",
+    "R1L-ME-RWK-01",
+    "R1I-ME-DSBGA-01 (isolated R1-W evidence moves U38 16mm inward to B.Cu 25.375,3.90; formal closure awaits central review)",
+    "R1I-ME-APG-01 (legacy 1.00mm F.Cu C1/U11/L1 retain -0.080mm WC vs APG_R; no APG cut approved)",
+    "R1I-ME-APG-02",
+    "R1G-ME-TOL-01A",
+    "ECO-ME-R1D-01",
+    "ECO-ME-R1D-02",
+    "UNAPPROVED_B2"
+  ]
+}
