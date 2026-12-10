@@ -1,0 +1,178 @@
+{
+  "task_id": "IC01-R1-U-01",
+  "phase": "U0",
+  "window": "ZYD-HALO-01-QA",
+  "generated_utc": "2026-12-10T00:08:42Z",
+  "contract_version_before": "5.0 (eab549f7, blob d65ae30e)",
+  "contract_version_after": "5.1 (engineering/qa/ic01_r1u/offline_v327_verify_kit/verify_v327_offline.py)",
+  "verdict": "CLOSED_VERIFIED_PASS",
+  "all_3_new_central_counterexamples_reproduced_on_v50": true,
+  "all_5_after_cases_verified_on_v51": true,
+  "before_vs_after_live_execution": {
+    "comparison": "IC01_R1_U_01_U0_BEFORE_VS_AFTER_CE_U1_U3",
+    "before_r1t_v50_evaluator": {
+      "path": "engineering/qa/ic01_r1t/offline_v327_verify_kit/verify_v327_offline.py",
+      "git_blob_sha1": "d65ae30ef85b1dbffefa375fdeba5010ca35eb5d",
+      "sha256": "224084168952662b310163f0d6690237d567481a934c8f133237ba7e60398b45"
+    },
+    "after_r1u_v51_evaluator": {
+      "path": "engineering/qa/ic01_r1u/offline_v327_verify_kit/verify_v327_offline.py",
+      "contract_version": "5.1",
+      "git_blob_sha1": "82fb6fe1d59c218cacc6cdd97410a3d8476472b5",
+      "sha256": "29b8fe379b0325592700354da30e8b79e5122ff4093e2674a099b7edcb35dd30"
+    },
+    "authoritative_frozen_7cli_contract": {
+      "sha256": "aa8eb9698366eb622805000fa7cc54caf047ea7531fa4a6ad7231f5fd355782c",
+      "git_blob_sha1": "0b8a98580c17cb885f47c154d0d6bb1fbe1807cd"
+    },
+    "all_3_before_reproduced": true,
+    "all_5_after_verified": true,
+    "cases": {
+      "NORMAL_CONTROL": {
+        "defect_id": "NORMAL",
+        "mutation": "Authority-owned unique store + semantically valid halo_trust_core files on disk + mandatory verify_on_disk=True",
+        "expected_secure_status": "PASS",
+        "after_r1u_v51": {
+          "status": "PASS",
+          "pass": true,
+          "fresh_execution_attested": true,
+          "semantic_verified": true,
+          "authority_replay_seq": 1
+        },
+        "after_verified": true
+      },
+      "CE-U1": {
+        "defect_id": "R1T-GPT-QA-01",
+        "mutation": "Same signed semantic bundle: Store A 1st PASS, Store A replay FAIL, then switch replay store to Store B (and cross-authority B)",
+        "expected_secure_status": "1st PASS, replay FAIL, Store B override FAIL, cross-authority FAIL",
+        "before_r1t_v50": {
+          "store_A_first": "PASS",
+          "store_A_replay": "FAIL",
+          "store_B_switch": "PASS"
+        },
+        "before_bug_reproduced": true,
+        "after_r1u_v51": {
+          "first_status": "PASS",
+          "replay_status": "FAIL",
+          "store_B_override_status": "FAIL",
+          "store_B_override_violations": [
+            "CALLER_REPLAY_STORE_OVERRIDE_FORBIDDEN"
+          ],
+          "cross_authority_status": "FAIL",
+          "cross_authority_violations": [
+            "EXPECTED_FAULT_INJECTION_AUTHORITY_ID_MISMATCH",
+            "EXPECTED_FAULT_INJECTION_TRUST_ROOT_ID_MISMATCH",
+            "EXPECTED_FAULT_INJECTION_STORE_GENESIS_ID_MISMATCH",
+            "EXPECTED_FAULT_INJECTION_STORE_PATH_HASH_MISMATCH"
+          ]
+        },
+        "after_verified": true
+      },
+      "CE-U2": {
+        "defect_id": "R1T-GPT-QA-01",
+        "mutation": "Delete replay guard store after 1st PASS and replay identical signed bundle under default arguments",
+        "expected_secure_status": "FAIL (REPLAY_GUARD_STORE_MISSING_OR_DELETED_FAIL_CLOSED)",
+        "before_r1t_v50": {
+          "after_store_deleted_status": "PASS",
+          "fresh_execution_attested": true
+        },
+        "before_bug_reproduced": true,
+        "after_r1u_v51": {
+          "first_status": "PASS",
+          "after_store_deleted_status": "FAIL",
+          "after_store_deleted_violations": [
+            "REPLAY_GUARD_STORE_MISSING_OR_DELETED_FAIL_CLOSED"
+          ],
+          "fresh_execution_attested": false
+        },
+        "after_verified": true
+      },
+      "CE-U3": {
+        "defect_id": "R1T-GPT-QA-02",
+        "mutation": "Synthetic signed evidence without real on-disk ledger/checkpoint submitted with verify_on_disk=False and with default arguments",
+        "expected_secure_status": "FAIL in BOTH verify_on_disk=False and default args (fresh_execution_attested=False, semantic_verified=False)",
+        "before_r1t_v50": {
+          "default_verify_on_disk_false": {
+            "status": "PASS",
+            "fresh_execution_attested": true,
+            "semantic_verified": false
+          },
+          "explicit_verify_on_disk_true": {
+            "status": "FAIL"
+          }
+        },
+        "before_bug_reproduced": true,
+        "after_r1u_v51": {
+          "explicit_verify_on_disk_false": {
+            "status": "FAIL",
+            "fresh_execution_attested": false,
+            "semantic_verified": false,
+            "violations": [
+              "FRESH_RUN_MANDATORY_ON_DISK_SEMANTIC_VERIFICATION_CANNOT_BE_DISABLED"
+            ]
+          },
+          "default_args_verify_on_disk_true": {
+            "status": "FAIL",
+            "fresh_execution_attested": false,
+            "semantic_verified": false,
+            "violations": [
+              "ON_DISK_CHECKPOINT_FILE_NOT_FOUND",
+              "ON_DISK_LEDGER_FILE_NOT_FOUND",
+              "ON_DISK_BARRIER_FILE_NOT_FOUND",
+              "1_v3_apply:INDEPENDENT_FAULT_INJECTION_CONTEXT_UNVERIFIED"
+            ]
+          }
+        },
+        "after_verified": true
+      },
+      "ARCHIVE_READONLY_CONTROL": {
+        "defect_id": "ARCHIVE_SEPARATION",
+        "mutation": "Lawful offline review in HISTORICAL_ARCHIVE_READONLY mode",
+        "expected_secure_status": "ARCHIVE_READONLY_VERIFIED with pass=False, fresh_execution_attested=False, replay_guard_consumed=False",
+        "after_r1u_v51": {
+          "status": "ARCHIVE_READONLY_VERIFIED",
+          "pass": false,
+          "archive_integrity_valid": true,
+          "fresh_execution_attested": false,
+          "replay_guard_consumed": false
+        },
+        "after_verified": true
+      }
+    }
+  },
+  "retained_historical_counterexamples_all_verified_in_v51": {
+    "r1r_old_5_counterexamples": [
+      "old CE-01 (test_18): missing actual_subcommand -> FAIL, zero auto-fill",
+      "old CE-02 (test_19): unrelated checkpoint path -> FAIL",
+      "old CE-03 (test_20): missing checkpoint path -> FAIL",
+      "old CE-04 (test_21): reversed call stack -> FAIL",
+      "old CE-05 (test_22): unhashable dict/list in call stack -> structured FAIL, zero TypeError"
+    ],
+    "r1s_old_4_counterexamples": [
+      "old R1-S CE-01 (test_23): duplicated legal call frame -> FAIL",
+      "old R1-S CE-02 (test_24): inserted unrelated call frame -> FAIL",
+      "old R1-S CE-03 (test_25): missing expected_fault_injection -> FAIL",
+      "old R1-S CE-04 (test_26): missing context + all-7 /tmp/forged replacement -> FAIL"
+    ],
+    "r1t_old_3_counterexamples": [
+      "old R1-T CE-T1 (test_27): arbitrary caller injection_source -> FAIL",
+      "old R1-T CE-T2 (test_28): complete transaction + 7-CLI bundle replayed -> 1st PASS, 2nd FAIL",
+      "old R1-T CE-T3 (test_29): garbage non-JSON ledger & checkpoint with matching SHA-256 -> FAIL semantically"
+    ],
+    "new_r1u_3_central_counterexamples_plus_lifecycle_hardening": [
+      "new CE-U1 (test_30): switching replay store A->B (CALLER_REPLAY_STORE_OVERRIDE_FORBIDDEN) & cross-authority submission -> FAIL",
+      "new CE-U2 (test_31): deleting replay store or companion continuity anchor and replaying under defaults -> FAIL (require_existing always enforced)",
+      "new CE-U3 (test_32): verify_on_disk=False in FRESH_RUN_ATTESTATION -> FAIL (FRESH_RUN_MANDATORY_ON_DISK_SEMANTIC_VERIFICATION_CANNOT_BE_DISABLED); default args on synthetic nonexistent files -> FAIL",
+      "test_33..34: missing trusted_authority or public verifier dict alone in FRESH mode -> BLOCKED",
+      "test_35: unauthorized re-initialization over existing authority store -> AuthorityContinuityError",
+      "test_36: restart continuity (resume_isolated) preserves replay history and accepts new seq=2 run",
+      "test_37..38: single-file store rollback & companion continuity anchor rollback -> fail-closed both in-memory and on restart",
+      "test_39..40: relocated authority directory & supervisor expected_min_seq rollback -> fail-closed on restart",
+      "test_41: two independent fresh transactions on same authority -> seq=1 & seq=2 PASS",
+      "test_42: 8-thread concurrent race on identical fresh bundle -> exactly 1 PASS, 7 FAIL",
+      "test_43..46: corrupted store, tampered store Ed25519 signature, rogue signing key, mismatched run_nonce -> FAIL",
+      "test_47: HISTORICAL_ARCHIVE_READONLY allows repeat archive reads (ARCHIVE_READONLY_VERIFIED) with pass=False, fresh_execution_attested=False, replay store untouched",
+      "test_48..49: real halo_trust_core semantic validation PASS & cross-mismatched valid ledger/checkpoint FAIL"
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "task_id": "IC01-R1-U-01",
+  "phase": "U1",
+  "window": "ZYD-HALO-01-QA",
+  "generated_utc": "2026-12-10T00:08:42Z",
+  "contract_version": "5.1",
+  "evaluator_path": "engineering/qa/ic01_r1u/offline_v327_verify_kit/verify_v327_offline.py",
+  "evaluator_sha256": "29b8fe379b0325592700354da30e8b79e5122ff4093e2674a099b7edcb35dd30",
+  "evaluator_git_blob_sha1": "82fb6fe1d59c218cacc6cdd97410a3d8476472b5",
+  "exit_code_contract": {
+    "PASS": 0,
+    "FAIL": 1,
+    "PARTIAL": 2,
+    "BLOCKED": 3
+  },
+  "authority_owned_unique_replay_store": {
+    "class": "TrustedHarnessAuthority",
+    "lifecycle_entrypoints": [
+      "initialize_isolated(state_dir)",
+      "resume_isolated(state_dir, authority_id, expected_store_genesis_id, expected_min_seq)"
+    ],
+    "unique_identity_bindings": [
+      "authority_id (qa_auth_<trust_root_id>)",
+      "trust_root_id (sha256(Ed25519_pub)[:16])",
+      "store_genesis_id (128-bit cryptographic genesis ID)",
+      "canonical_store_path_sha256 (sha256 of resolved store path)"
+    ],
+    "signed_state_artifacts": {
+      "replay_guard_store": "zyd_halo_qa_replay_guard_v2 — Genesis seq=0 + Ed25519-signed hash-chained entries",
+      "continuity_anchor": "zyd_halo_qa_continuity_anchor_v1 — companion Ed25519-signed (authority_id, store_genesis_id, canonical_store_path_sha256, latest_seq, chain_head_sha256)",
+      "in_process_watermark": "threading.Lock()-protected monotonic (last_known_seq, last_known_chain_head)"
+    },
+    "anti_bypass_invariants": [
+      "Caller replay_guard_store_path override rejected with CALLER_REPLAY_STORE_OVERRIDE_FORBIDDEN",
+      "Fresh-run attestation requires live TrustedHarnessAuthority instance (BLOCKED if missing or public dict alone)",
+      "Fresh-run consumption ALWAYS enforces require_existing=True (zero auto-reinit after deletion)",
+      "Refuses unauthorized overwrite/re-initialization of existing authority state",
+      "Single-file store rollback, anchor rollback, path relocation, corruption, and signature tampering all fail closed"
+    ],
+    "explicit_honest_threat_model_boundary": {
+      "scope": "ISOLATED_QA_PROCESS_AND_FILESYSTEM_ONLY",
+      "prevents_caller_store_switch": true,
+      "prevents_delete_and_auto_reinit": true,
+      "prevents_unauthenticated_root_swap": true,
+      "prevents_single_file_rollback_and_relocation": true,
+      "claims_local_hash_chain_resists_privileged_host_root_rollback": false,
+      "explanation": "Local filesystem files and hash chains alone CANNOT resist a privileged host/OS root adversary performing simultaneous snapshot rollback of store + anchor + process memory; host-independent anti-rollback requires an external INFRA hardware/remote root-of-trust (currently BLOCKED)."
+    }
+  },
+  "mandatory_fresh_run_on_disk_semantics": {
+    "default_verify_on_disk": true,
+    "verify_on_disk_false_in_fresh_mode": "STRUCTURALLY_REJECTED (FAIL: FRESH_RUN_MANDATORY_ON_DISK_SEMANTIC_VERIFICATION_CANNOT_BE_DISABLED)",
+    "strict_execution_order": "1. Authority & override check -> 2. Ed25519 signature & genesis/path binding -> 3. Full untouched halo_trust_core v3.2.7 on-disk semantic verification (semantic_verified=True) -> 4. All 7-CLI trace/call-chain/hash checks -> 5. Atomic OS-locked replay-store & anchor commit",
+    "invariant": "Any fresh-run PASS (fresh_execution_attested=True) mathematically guarantees semantic_verified=True AND replay_guard_consumed=True",
+    "historical_archive_readonly_separation": "MODE_HISTORICAL_ARCHIVE_READONLY allows repeat offline archive inspection using exported public verifier without mutating replay store, ALWAYS returning pass=False and fresh_execution_attested=False"
+  }
+}
