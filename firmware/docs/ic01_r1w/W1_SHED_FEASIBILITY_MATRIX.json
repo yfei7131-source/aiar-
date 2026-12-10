@@ -1,0 +1,275 @@
+{
+  "schema": "zyd_halo.ic01_r1w.w1_shed_feasibility_matrix.v1",
+  "document_id": "ZYD-HALO-IC01-R1-W-02-W1-SHED-FEASIBILITY-MATRIX",
+  "task_id": "IC01-R1-W-02",
+  "window": "02_FW",
+  "authorization": ["DEC-114", "DEC-117"],
+  "branch": "agent/fw-02",
+  "parent_head": "de0dd2d0fa33ff22b1c80297f814ed23319b2f00",
+  "governance": {
+    "status": "RESEARCH_STUDY_ONLY / NOT_FROZEN / NOT_FOR_FAB",
+    "production_firmware_modified": false,
+    "candidate_2ms_frozen": false,
+    "candidate_35ms_por_unmask_frozen": false,
+    "d08_b_frozen": false,
+    "physical_evt_status": "NOT_RUN",
+    "full_esp_idf_image_status": "BLOCKED (idf.py ABSENT locally)"
+  },
+  "evidence_artifacts": {
+    "host_audit_script": "firmware/docs/ic01_r1w/research_tools/test_w1_fast_shed_path_audit.c",
+    "host_audit_log": "firmware/docs/ic01_r1w/logs/w1_host_shed_audit.log",
+    "host_audit_result": "6/6 PASS (exit_code=0; HOST_TIMING_MODEL ONLY; reproduces W1-CODE-03 on unmodified 0ca5e6a9)",
+    "xtensa_static_audit_log": "firmware/docs/ic01_r1w/logs/w1_readonly_target_static_audit.log",
+    "xtensa_static_audit_result": "PASS_SCOPED (exit_code=0; xtensa-esp32s3-elf-gcc 16.2.0 read-only .o compilation & objdump/size on unmodified 0ca5e6a9; 0 heap refs, 0 FPU ops in fast-shed C11 core)",
+    "analytical_calc_script": "firmware/docs/ic01_r1w/research_tools/w1_shed_latency_budget_calc.py",
+    "analytical_calc_log": "firmware/docs/ic01_r1w/logs/w1_latency_model_calc.log",
+    "analytical_calc_result": "PASS_SCOPED (exit_code=0; THEORETICAL_WCET_BOUND + 00 R1-V V0/V1 exact byte cross-check)"
+  },
+  "pinned_00_r1v_power_model_requirements": {
+    "source_commit": "e118f40b874073976aa384b2448e64057e8580e0",
+    "v0_blob": "39c08b5800462141f5dac3e2f9e1c24889c2e900",
+    "v1_blob": "d8c6cbf11dd28bd42d2f0d1375341a0f4ba110e4",
+    "epistemic_tag": "SPICE_MODEL_SCOPED (physical EVT NOT_RUN)",
+    "waveform_shape_charge_equivalence": {
+      "S0_LEGACY_4P0MS": {
+        "t_isr_ms": 1.0,
+        "t_ramp_ms": 3.0,
+        "t_total_ms": 4.0,
+        "linear_ramp_equiv_full_excess_hold_ms": 2.5,
+        "step_plateau_at_t_total_charge_ratio": 1.6
+      },
+      "S1_FAST_FW_2P0MS": {
+        "t_isr_ms": 0.5,
+        "t_ramp_ms": 1.5,
+        "t_total_ms": 2.0,
+        "linear_ramp_equiv_full_excess_hold_ms": 1.25,
+        "step_plateau_at_t_total_charge_ratio": 1.6
+      },
+      "S2_ULTRAFAST_1P0MS": {
+        "t_isr_ms": 0.25,
+        "t_ramp_ms": 0.75,
+        "t_total_ms": 1.0,
+        "linear_ramp_equiv_full_excess_hold_ms": 0.625,
+        "step_plateau_at_t_total_charge_ratio": 1.6
+      },
+      "key_engineering_finding": "00 R1-V V0 models shed as t_isr hold + linear ramp, whose excess charge integral equals t_isr + 0.5*t_ramp (e.g., 1.25 ms for S1 2.0 ms). Real ESP32-S3 Wi-Fi TX PA draws a step plateau until frame completion/abort: a 2.0 ms step-plateau draws 1.60x more bus-capacitor charge from C_bus=264 uF than V0 S1 linear ramp! Therefore a physical step-plateau RF load must terminate in <= 1.25 ms to preserve V0 S1's exact bus-capacitor voltage nadir, unless Plane A hardware already removes a large share of pre-fault excess power."
+    },
+    "pogo_bounce_timescale_proof_from_v1": {
+      "v1_c01_c2_80ns_27c_nom": "LB -21.499297 mA @ 308.0189 us (FAIL > 10 mA)",
+      "v1_c02_c2_600ns_60c_wcvos": "LB -59.436325 mA @ 430.7471 us (FAIL > 10 mA)",
+      "v1_c03_c2_600ns_0c_wcvos": "LB -62.904071 mA @ 430.7186 us (FAIL > 10 mA)",
+      "v1_c04_c3_600ns_60c_wcvos": "LB -38.533579 mA @ 430.8050 us (FAIL > 10 mA)",
+      "fw_conclusion": "Metallic 4-cycle Pogo bounce backfeed occurs in 0.308..0.431 ms with sub-microsecond edge physics (50 ns edges, 80..600 ns comparator delay). NO firmware ISR or Wi-Fi shed mechanism can suppress TB6 reverse backfeed (<10 mA); suppression is 100% 00_MASTER Plane A/C hardware responsibility. Firmware MUST coalesce bounce edges into RECOVERY_HOLD (500 ms dwell) without ISR starvation or premature release."
+    }
+  },
+  "candidate_target_feasibility_matrix": [
+    {
+      "candidate_window_ms": 0.5,
+      "label": "0.5 ms Ultra-Fast Shed Candidate (Historical R1-C pure-SW 2-cell target)",
+      "mapped_00_r1v_profile": "Faster than S2_ULTRAFAST_1P0MS (1.0 ms); not separately modeled in R1-V V0",
+      "electrical_model_outcome_r1v": "Expected >= 3.05 V in model if physically achieved (even faster than S2 3.0573 V Route B / 3.0681 V Route A WC60C), with brief post-ramp current-limit recharge re-touch risk as seen in S2 (v0_c17/c33).",
+      "sw_only_feasibility_esp32s3": "INFEASIBLE_UNDER_ACTIVE_RF_OR_FLASH",
+      "achievable_scope": "Plane A autonomous hardware loads ONLY (SDMODE_R/L, VSYS_OPT_EN < 6 us model) OR MCU idle/no-RF/no-Flash regime (C0 theoretical WCET <= 0.415 ms).",
+      "failing_regimes": [
+        "C1 BLE 2M active (WC bound 2.080 ms > 0.5 ms)",
+        "C2 Wi-Fi bounded short TXOP (WC bound 1.900 ms > 0.5 ms)",
+        "C3 Wi-Fi 0ca5e6a9 esp_wifi_stop + A-MPDU (WC bound 9.294 ms)",
+        "C4 Spinlock + I2C0 inversion (WC bound 16.394 ms)",
+        "C5 SPI Flash/NVS/OTA cache-off (WC bound 106.044 ms)"
+      ],
+      "required_architecture_if_pursued": "Requires autonomous hardware RF/rail load cutoff or hardware power-gating external to ESP32-S3 software stack; NOT achievable by pure ESP32-S3 FreeRTOS firmware during active 2.4 GHz TX.",
+      "frozen_status": "NOT_FROZEN",
+      "physical_evt_status": "NOT_RUN"
+    },
+    {
+      "candidate_window_ms": 1.0,
+      "label": "1.0 ms Ultra-Fast Shed Candidate (00 R1-V S2_ULTRAFAST_1P0MS: 0.25 ms + 0.75 ms ramp)",
+      "mapped_00_r1v_profile": "S2_ULTRAFAST_1P0MS (linear equiv hold = 0.625 ms)",
+      "electrical_model_outcome_r1v": {
+        "route_b_170mW_wc60c_esr130": "v0_c17: V3V3_min = 3.057284 V @ 30.3539 ms (+57.3 mV above 3.00 V; +7.3 mV above 3.05 V), shunt SS headroom = 10.68%, postramp_exits_hard_limit = false (brief recharge re-touch 75.95 mA > 72.57 mA -> CONDITIONAL)",
+        "route_a_190mW_wc60c_esr130": "v0_c33: V3V3_min = 3.068088 V @ 30.3688 ms (+68.1 mV above 3.00 V; +18.1 mV above 3.05 V), shunt SS headroom = 10.62%, postramp_exits_hard_limit = false (74.19 mA > 72.57 mA -> CONDITIONAL)"
+      },
+      "sw_only_feasibility_esp32s3": "HIGH_RISK_INFEASIBLE_FOR_ACTIVE_WIFI_TX",
+      "achievable_scope": "Achievable for Plane A (<6 us) and C0 non-RF MCU idle (<=0.415 ms). Under active Wi-Fi 4 TX or BLE 2M, single in-flight 802.11n MPDU/ACK + FreeRTOS IPC + RF PA turn-off routinely exceeds 0.625..1.000 ms (C2 WC bound 1.900 ms; C1 BLE WC bound 2.080 ms).",
+      "failing_regimes": ["C1 (2.080 ms)", "C2 (1.900 ms)", "C3 (9.294 ms)", "C4 (16.394 ms)", "C5 (106.044 ms)"],
+      "required_architecture_if_pursued": "Requires hardware-assisted RF/load shedding or pre-emptive RF-disallowed battery policy; cannot be claimed as SW-only guaranteed under active Wi-Fi/BLE.",
+      "frozen_status": "NOT_FROZEN",
+      "physical_evt_status": "NOT_RUN"
+    },
+    {
+      "candidate_window_ms": 2.0,
+      "label": "2.0 ms Fast-FW Shed Candidate (00 R1-V S1_FAST_FW_2P0MS: 0.50 ms + 1.50 ms ramp)",
+      "mapped_00_r1v_profile": "S1_FAST_FW_2P0MS (linear equiv hold = 1.250 ms)",
+      "electrical_model_outcome_r1v": {
+        "route_b_170mW_nom_27c": "v0_c10: V3V3_min = 3.064041 V @ 30.5500 ms -> PASS_MODEL_SCOPED",
+        "route_b_170mW_wc60c_esr130": "v0_c14: V3V3_min = 3.050368 V @ 30.6100 ms (+50.37 mV above 3.00 V; ONLY +0.37 mV above 3.05 V!), shunt SS headroom = 10.68%, postramp_exits_hard_limit = true -> PASS_MODEL_SCOPED",
+        "route_a_190mW_nom_27c": "v0_c26: V3V3_min = 3.075031 V @ 30.5500 ms -> PASS_MODEL_SCOPED",
+        "route_a_190mW_wc60c_esr130": "v0_c30: V3V3_min = 3.062307 V @ 30.6100 ms (+62.31 mV above 3.00 V; +12.31 mV above 3.05 V), shunt SS headroom = 10.62%, postramp_exits_hard_limit = true -> PASS_MODEL_SCOPED",
+        "c3_route_b_150mW_wc60c_esr130": "v0_c36: V3V3_min = 3.050581 V @ 30.5900 ms -> PASS_MODEL_SCOPED"
+      },
+      "sw_only_feasibility_esp32s3": "CONDITIONAL_UNPROVEN_HIGH_PRECONDITION_CANDIDATE",
+      "why_not_currently_met_by_0ca5e6a9": [
+        "W1-CODE-01: 0ca5e6a9 halo_r1d_hw_shed_n_isr() lacks xTaskNotifyFromISR()+portYIELD_FROM_ISR() and driver_init() omits gpio_install_isr_service(ESP_INTR_FLAG_LEVEL3|ESP_INTR_FLAG_IRAM).",
+        "W1-CODE-02: 0ca5e6a9 uses blocking esp_wifi_stop() (2..20+ ms IPC teardown) without bounded Wi-Fi TXOP/A-MPDU air-time cap.",
+        "W1-CODE-03: 0ca5e6a9 power_mgr.c:54-62 invokes set_opt_rail_enable(false) [I2C0 TCA6408A] BEFORE wifi_stop_media_ap() (reproduced in W1-AUDIT-02!).",
+        "W1-CODE-04: sdkconfig lacks CONFIG_SPI_FLASH_AUTO_SUSPEND and production 0ca5e6a9 lacks QF1/QF2 NV/OTA admission gating -> concurrent Flash write stalls ISR/tasks 0.4..50+ ms.",
+        "STEP_WAVEFORM_PENALTY: Even if physical Wi-Fi PA step-drop finishes at t4 = 2.0 ms, it draws 1.60x more C_bus charge than V0 S1's 1.25 ms linear-ramp integral; on Route B 170 mW WC60C where V0 S1 has ONLY +0.37 mV margin above 3.05 V (3.050368 V), a 2.0 ms step-plateau risks dipping below 3.05 V (or 3.00 V under peak Wi-Fi TX)!"
+      ],
+      "mandatory_preconditions_for_evt_candidate": [
+        "1. Dedicated Level-3 IRAM_ATTR GPIO35 ISR -> xTaskNotifyFromISR() + portYIELD_FROM_ISR() (<50 us t2-t0).",
+        "2. Highest-priority pinned safety task (Core 1 or dedicated core above Wi-Fi/lwIP/app tasks) issuing non-blocking fast RF TX halt BEFORE I2C0 U2.P4 sync.",
+        "3. Strict Wi-Fi 4 TXOP / A-MPDU air-time bound (e.g., disable long A-MPDU / cap max PPDU <= 0.5..0.8 ms in battery mode) AND verify actual ESP-IDF binary Wi-Fi/BLE PHY stop time on EVT silicon.",
+        "4. Strict QF1 + QF2 Flash/NVS/OTA supply admission gate (zero Flash erase/program whenever detach-to-2-cell could happen without guaranteed cache-safe auto-suspend).",
+        "5. Physical EVT bench proof per W2 (N >= 1000 randomized phase triggers) measuring BOTH max(t5 - t0) AND actual V3V3_min >= 3.000 V (and >= 3.050 V candidate) under step-drop RF load."
+      ],
+      "frozen_status": "NOT_FROZEN (explicitly forbidden to freeze 2 ms in R1-W)",
+      "physical_evt_status": "NOT_RUN"
+    },
+    {
+      "candidate_window_ms": 3.5,
+      "label": "3.5 ms Historical R1-D / R1-E Candidate Window (Intermediate between S1 2.0 ms and S0 4.0 ms)",
+      "mapped_00_r1v_profile": "Historical E03 distributed model (3.5 ms PWL step: V3V3_min=3.0659 V nom / 3.0528 V +30% ESR under E03 topology); NOT directly re-swept in R1-V V0 C2/C3 4-branch discrete current-limiter netlist (V0 sweeps S2=1 ms, S1=2 ms, S0=4 ms).",
+      "electrical_model_outcome_r1v": "UNVERIFIED_ON_R1V_C2_C3_NETLIST_HIGH_FAIL_RISK_ON_ROUTE_B: Because R1-V V0 S0 (4.0 ms) reaches V3V3_min = 2.922768 V @ t=33.53 ms (3.53 ms after trigger!) on Route B 170 mW WC60C and 2.996905 V @ t=33.40 ms (3.40 ms after trigger!) on Route A 190 mW WC60C, a 3.5 ms shed on the R1-V C2/C3 netlist sits directly in the failure zone for Route B 140..170 mW WC60C and borderline/marginal for Route A 190 mW WC60C!",
+      "sw_only_feasibility_esp32s3": "SW_ACHIEVABLE_CANDIDATE_WITH_BOUNDED_RF_AND_QF1_FLASH_GATE_BUT_ELECTRICAL_MODEL_EXPOSED",
+      "achievable_scope": "Fits analytical C0 (0.415 ms), C1 BLE 2M (2.080 ms), and C2 bounded Wi-Fi TXOP (1.900 ms) WITH margin, PROVIDED W1-CODE-01..04 are fixed in a future authorized FW round. Still FAILS C3 unbounded A-MPDU/esp_wifi_stop (9.294 ms), C4 I2C0 inversion (16.394 ms), and C5 SPI Flash cache-off (106.044 ms).",
+      "hw_fw_tension": "Reveals the exact system-level trade-off for Owner/Central: 3.5 ms is much easier for ESP32-S3 software to hit reliably than 1..2 ms, BUT under R1-V V0's current-limited C2/C3 power tree (72.57 mA WC60C cap, 264 uF C_bus), 3.5..4.0 ms fails Route B WC60C voltage floor unless 00_MASTER increases energy buffering/power-tree headroom OR reduces initial pre-fault Plane B power!",
+      "frozen_status": "NOT_FROZEN",
+      "physical_evt_status": "NOT_RUN"
+    },
+    {
+      "candidate_window_ms": 4.0,
+      "label": "4.0 ms Legacy Shed Window (00 R1-V S0_LEGACY_4P0MS: 1.00 ms + 3.00 ms ramp)",
+      "mapped_00_r1v_profile": "S0_LEGACY_4P0MS (linear equiv hold = 2.500 ms)",
+      "electrical_model_outcome_r1v": {
+        "route_b_170mW_nom_27c": "v0_a02: V3V3_min = 2.982580 V @ 33.1903 ms -> FAIL (< 3.000 V ESP32 floor!)",
+        "route_b_170mW_wc60c_esr130": "v0_b10: V3V3_min = 2.922768 V @ 33.5300 ms -> FAIL (< 3.000 V!)",
+        "route_b_140_150mW_wc60c_esr130": "v0_c05 (140 mW) = 2.956326 V FAIL; v0_c06 (150 mW) = 2.946931 V FAIL -> Max Route B WC60C passing >=3.00 V = NONE!",
+        "route_a_190mW_nom_27c": "v0_a01: V3V3_min = 3.050386 V @ 32.9503 ms -> PASS_MODEL_NOM_ONLY",
+        "route_a_190mW_wc60c_esr130": "v0_b07: V3V3_min = 2.996905 V @ 33.3955 ms -> FAIL (< 3.000 V!); Max Route A WC60C >= 3.00 V = 180 mW (v0_c23 = 3.008043 V), >= 3.05 V = NONE!"
+      },
+      "sw_only_feasibility_esp32s3": "SW_ACHIEVABLE_CANDIDATE_WITH_BOUNDED_RF_AND_QF1_FLASH_GATE_BUT_FAILS_R1V_V0_ELECTRICAL_GATE",
+      "hw_fw_tension": "Even though 4.0 ms is well within C0/C1/C2 bounded-RF firmware reach (<= 2.08 ms), 00 R1-V V0 already proves 4.0 ms FAILS the 3.000 V ESP32-S3 hard floor on Route B (all tested powers 140..170 mW at WC60C) and Route A 190 mW at WC60C. Therefore 4.0 ms is NOT electrically viable on the current C2/C3 power tree without 00_MASTER HW buffering/derating changes.",
+      "frozen_status": "NOT_FROZEN",
+      "physical_evt_status": "NOT_RUN"
+    }
+  ],
+  "concurrency_worst_case_regimes_theoretical_wcet": [
+    {
+      "regime_id": "C0_IDLE_NO_RF_NO_FLASH",
+      "description": "MCU active/light without Wi-Fi/BLE TX and without SPI Flash erase/write; IRAM Level-3 ISR",
+      "segments_ms": { "t0_t1_isr_entry": [0.005, 0.025], "t1_t2_isr_body": [0.010, 0.040], "t2_t3_task_cmd": [0.040, 0.150], "t3_t4_rf_stop": [0.000, 0.050], "t4_t5_rail_settle": [0.050, 0.150] },
+      "nominal_total_ms": 0.105,
+      "wc_bound_total_ms": 0.415,
+      "fits_candidates": { "0.5ms": true, "1.0ms": true, "2.0ms": true, "3.5ms": true, "4.0ms": true }
+    },
+    {
+      "regime_id": "C1_BLE_2M_ACTIVE_NO_FLASH",
+      "description": "Active BLE 2M TX/advertising connection event; IRAM Level-3 ISR; zero Flash write",
+      "segments_ms": { "t0_t1_isr_entry": [0.005, 0.080], "t1_t2_isr_body": [0.010, 0.050], "t2_t3_task_cmd": [0.060, 0.250], "t3_t4_rf_stop": [0.300, 1.500], "t4_t5_rail_settle": [0.050, 0.200] },
+      "nominal_total_ms": 0.425,
+      "wc_bound_total_ms": 2.080,
+      "fits_candidates": { "0.5ms": false, "1.0ms": false, "2.0ms": false, "3.5ms": true, "4.0ms": true }
+    },
+    {
+      "regime_id": "C2_WIFI_BOUNDED_TXOP_IRAM_NOFLASH",
+      "description": "Proposed future hardened architecture: Level-3 IRAM ISR + pinned safety task + fast RF abort + bounded short 802.11n TXOP (<= 0.8..1.2 ms) + QF1/QF2 zero-Flash gate",
+      "segments_ms": { "t0_t1_isr_entry": [0.005, 0.100], "t1_t2_isr_body": [0.010, 0.050], "t2_t3_task_cmd": [0.060, 0.300], "t3_t4_rf_stop": [0.350, 1.200], "t4_t5_rail_settle": [0.080, 0.250] },
+      "nominal_total_ms": 0.505,
+      "wc_bound_total_ms": 1.900,
+      "fits_candidates": { "0.5ms": false, "1.0ms": false, "2.0ms": true, "3.5ms": true, "4.0ms": true },
+      "caveat": "THEORETICAL_WCET_BOUND ONLY — ESP-IDF closed-source Wi-Fi PHY/MAC abort latency is NOT guaranteed <= 1.20 ms until measured on physical ESP32-S3FH4R2 silicon (W2)!"
+    },
+    {
+      "regime_id": "C3_WIFI_UNBOUNDED_AMPDU_0CA5_STOP",
+      "description": "Current unmodified 0ca5e6a9 production design: blocking esp_wifi_stop() IPC + unconstrained 802.11n A-MPDU (up to 5.484 ms PPDU)",
+      "segments_ms": { "t0_t1_isr_entry": [0.008, 0.250], "t1_t2_isr_body": [0.015, 0.060], "t2_t3_task_cmd": [0.200, 3.000], "t3_t4_rf_stop": [1.500, 5.484], "t4_t5_rail_settle": [0.100, 0.500] },
+      "nominal_total_ms": 1.823,
+      "wc_bound_total_ms": 9.294,
+      "fits_candidates": { "0.5ms": false, "1.0ms": false, "2.0ms": false, "3.5ms": false, "4.0ms": false }
+    },
+    {
+      "regime_id": "C4_SPINLOCK_PLUS_I2C0_INVERSION",
+      "description": "Critical-section spinlock contention (portENTER_CRITICAL / Wi-Fi PHY lock) combined with W1-CODE-03 I2C0 TCA6408A call executing BEFORE Wi-Fi stop (reproduced in W1-AUDIT-02)",
+      "segments_ms": { "t0_t1_isr_entry": [0.050, 0.350], "t1_t2_isr_body": [0.015, 0.060], "t2_t3_task_cmd": [0.300, 10.000], "t3_t4_rf_stop": [1.000, 5.484], "t4_t5_rail_settle": [0.100, 0.500] },
+      "nominal_total_ms": 1.465,
+      "wc_bound_total_ms": 16.394,
+      "fits_candidates": { "0.5ms": false, "1.0ms": false, "2.0ms": false, "3.5ms": false, "4.0ms": false }
+    },
+    {
+      "regime_id": "C5_SPI_FLASH_NVS_OTA_CACHE_OFF",
+      "description": "Concurrent SPI0/SPI1 Flash erase/program (nvs_commit / esp_ota_write) without CONFIG_SPI_FLASH_AUTO_SUSPEND -> SPI0 cache disabled (0.4..50+ ms typical; 4 KB erase datasheet max 200..400 ms)",
+      "segments_ms": { "t0_t1_isr_entry": [0.500, 50.000], "t1_t2_isr_body": [0.015, 0.060], "t2_t3_task_cmd": [0.500, 50.000], "t3_t4_rf_stop": [1.000, 5.484], "t4_t5_rail_settle": [0.100, 0.500] },
+      "nominal_total_ms": 2.115,
+      "wc_bound_total_ms": 106.044,
+      "fits_candidates": { "0.5ms": false, "1.0ms": false, "2.0ms": false, "3.5ms": false, "4.0ms": false }
+    }
+  ],
+  "readonly_static_and_host_code_audit_0ca5e6a9": {
+    "xtensa_lx7_static_footprint_proof": {
+      "compiler": "xtensa-esp-elf-gcc (crosstool-NG esp-16.2.0_20261109) 16.2.0",
+      "compile_flags": "-std=c11 -Wall -Wextra -Werror -Wpedantic -Os -mlongcalls -ffunction-sections -fdata-sections",
+      "object_text_bytes": {
+        "fw_app.o": 3981,
+        "battery_mgr.o": 6472,
+        "power_mgr.o": 1442,
+        "esp32s3_hal_adapter.o": 1413
+      },
+      "fast_shed_function_instructions": {
+        "halo_fw_app_on_hw_shed_n_irq": { "insns": 80, "size_bytes": 204, "heap_refs": 0, "fpu_ops": 0 },
+        "halo_fw_app_on_rt_safety_irq": { "insns": 97, "size_bytes": 244, "heap_refs": 0, "fpu_ops": 0 },
+        "halo_fw_app_latch_rtc_emergency_isr": { "insns": 66, "size_bytes": 162, "heap_refs": 0, "fpu_ops": 0 },
+        "halo_bat_on_hw_shed_n_irq": { "insns": 30, "size_bytes": 81, "heap_refs": 0, "fpu_ops": 0 },
+        "halo_bat_evaluate_safe_recovery": { "insns": 62, "size_bytes": 176, "heap_refs": 0, "fpu_ops": 0 },
+        "halo_pwr_enforce_rt_safety": { "insns": 135, "size_bytes": 354, "heap_refs": 0, "fpu_ops": 0 },
+        "halo_esp32s3_r1d_execute_fast_shed": { "insns": 39, "size_bytes": 94, "heap_refs": 0, "fpu_ops": 0 },
+        "halo_esp32s3_tca6408a_set_opt_en": { "insns": 36, "size_bytes": 84, "heap_refs": 0, "fpu_ops": 0 }
+      },
+      "conclusion": "Total C11 fast-shed core logic is ~311 Xtensa instructions (~2..6 us at 160 MHz in IRAM, zero malloc/free, zero FPU). Latency bottlenecks are 100% dominated by ESP-IDF ISR/task dispatch, Wi-Fi/BLE RF air-time & driver IPC, I2C0 ordering, and SPI Flash cache stalls — NOT C11 state-machine compute."
+    },
+    "concrete_findings_logged_for_future_authorized_fw_round": [
+      {
+        "finding_id": "W1-CODE-01",
+        "severity": "P1",
+        "location": "0ca5e6a9:firmware/src/drivers/esp32s3_stub/esp32s3_hal_adapter.c:62-68, 152-167",
+        "description": "Under #ifdef ESP_PLATFORM, halo_r1d_hw_shed_n_isr() latches hw_shed_n_low_latched and increments g_hw_shed_isr_ticks, but does NOT call xTaskNotifyFromISR() + portYIELD_FROM_ISR() to preemptively wake a safety task; halo_esp32s3_r1d_driver_init() also omits gpio_install_isr_service(ESP_INTR_FLAG_LEVEL3 | ESP_INTR_FLAG_IRAM).",
+        "impact": "Without immediate task notify + Level-3 IRAM registration, real ESP-IDF task wake can incur up to 1 ms FreeRTOS tick quantization (CONFIG_FREERTOS_HZ=1000) or 100 ms polling delay.",
+        "action_in_r1w": "LOGGED_ONLY (production FW read-only per DEC-114)"
+      },
+      {
+        "finding_id": "W1-CODE-02",
+        "severity": "P0_FOR_2MS_CANDIDATE",
+        "location": "0ca5e6a9:firmware/src/drivers/esp32s3_stub/esp32s3_hal_adapter.c:420-423 & firmware/src/core/fw_app.c:479-499",
+        "description": "halo_esp32s3_r1d_execute_fast_shed() relies on blocking esp_wifi_stop() (typically 2..20+ ms IPC teardown) without TXOP/A-MPDU air-time capping; meanwhile fw_app.c host handler calls halo_pwr_enforce_rt_safety() and halo_fw_app_step() while in_isr_context=true, which MUST be split into <20 us IRAM ISR + pinned safety task on real ESP-IDF.",
+        "impact": "Prevents deterministic <= 2.0 ms (and risks violating 3.5/4.0 ms) physical RF cessation during active Wi-Fi 4 TX.",
+        "action_in_r1w": "LOGGED_ONLY (production FW read-only per DEC-114)"
+      },
+      {
+        "finding_id": "W1-CODE-03",
+        "severity": "P1",
+        "location": "0ca5e6a9:firmware/src/core/power_mgr.c:54-62",
+        "description": "REPRODUCED LIVE IN W1-AUDIT-02: halo_pwr_enforce_rt_safety() calls hal->power_hw.set_opt_rail_enable(false) [I2C0 TCA6408A] BEFORE hal->wireless.wifi_stop_media_ap() and hal->audio.stop_playback(), inverting the correct Wi-Fi -> Audio -> I2C0 ordering used in esp32s3_hal_adapter.c:420-440.",
+        "impact": "Any I2C0 mutex wait or clock-stretching stall on BQ27427/BMI270 needlessly delays RF TX abort even though Plane A D_SHED_OPT already clamped VSYS_OPT_EN in <6 us.",
+        "action_in_r1w": "LOGGED_ONLY (reproduced in w1_host_shed_audit.log; production FW read-only per DEC-114)"
+      },
+      {
+        "finding_id": "W1-CODE-04",
+        "severity": "P0",
+        "location": "0ca5e6a9:firmware/sdkconfig.defaults.esp32s3fh4r2_r1d & 0ca5e6a9:firmware/src/core/fw_app.c, dfu_mgr.c",
+        "description": "CONFIG_SPI_FLASH_AUTO_SUSPEND is absent from sdkconfig, and production 0ca5e6a9 still lacks R1-Q QF1 NV supply admission and QF2 OTA Flash admission (GAP-R1P-OTA-01).",
+        "impact": "Concurrent Flash erase/program disables SPI0 cache for 0.4..50+ ms (4 KB erase up to 200..400 ms max), breaking ALL fast-shed latency candidates AND risking 215 mW dual-cell Route B collapse (1.055 V).",
+        "action_in_r1w": "LOGGED_ONLY (production FW read-only per DEC-114)"
+      },
+      {
+        "finding_id": "W1-CODE-05",
+        "severity": "ARCHITECTURAL_BOUNDARY",
+        "location": "00 R1-V V1_CAUSAL_AND_REPORT_EVIDENCE.json (v1_c01..v1_c05) & 0ca5e6a9:battery_mgr.c:209-258",
+        "description": "Metallic 4-cycle Pogo bounce backfeed peaks at -62.90 mA (C2) / -38.53 mA (C3) within 308..431 us. FW host audit W1-AUDIT-04 confirms 0ca5e6a9 coalesces 4-cycle HW_SHED_N bounces into RECOVERY_HOLD (500 ms dwell), but real ESP-IDF GPIO ISR must also rate-limit/mask re-entrant bounce edges during HW_ACTIVE to prevent ISR storm CPU starvation.",
+        "impact": "Confirms Pogo bounce backfeed suppression belongs strictly to 00_MASTER Plane A/C hardware; FW only ensures safe bounce-immune latching and recovery hold.",
+        "action_in_r1w": "LOGGED_ONLY"
+      }
+    ]
+  },
+  "overall_w1_engineering_synthesis": {
+    "central_tradeoff_for_owner_decision": "0.5 ms and 1.0 ms (S2) are SW-only INFEASIBLE on ESP32-S3FH4R2 during active Wi-Fi/BLE TX (requiring autonomous hardware load/RF cutoff). 3.5 ms and 4.0 ms (S0) are SW-achievable with bounded RF TXOP and QF1/QF2 Flash admission, BUT FAIL 00 R1-V V0's 3.000 V hard floor on Route B WC60C (2.9228..2.9563 V) and Route A 190 mW WC60C (2.9969 V). 2.0 ms (S1) passes V0's linear-ramp SPICE model (>= 3.0504 V), BUT remains CONDITIONAL / UNPROVEN / NOT_FROZEN on real ESP32-S3 silicon because of W1-CODE-01..04, closed-source Wi-Fi PHY abort uncertainty, and the 1.60x step-plateau vs linear-ramp capacitor-charge penalty. Therefore 00_MASTER MUST NOT assume 2 ms firmware shed is already proven, and physical EVT bench testing (W2) is mandatory before freezing any shed threshold or Route A/B choice."
+  }
+}

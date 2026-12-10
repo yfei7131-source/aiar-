@@ -1,0 +1,92 @@
+{
+  "schema": "zyd_halo.ic01_r1w.signoff.v1",
+  "task_id": "IC01-R1-W-02",
+  "window": "02_FW",
+  "authorization": ["DEC-114", "DEC-117"],
+  "branch": "agent/fw-02",
+  "parent_head": "de0dd2d0fa33ff22b1c80297f814ed23319b2f00",
+  "authorized_write_dir": "firmware/docs/ic01_r1w/",
+  "read_only_production_fw_verified": true,
+  "isolated_production_candidate_written": false,
+  "governance_status": "RESEARCH_ONLY / NOT_FROZEN / NOT_FOR_FAB",
+  "candidate_2ms_frozen": false,
+  "por_35ms_unmask_frozen": false,
+  "d08_b_frozen": false,
+  "input_commits": {
+    "central_r1w_entry": "0e3c6e628da93e82109eae2054c9afbe6f922dbd",
+    "central_r1v_contract": "92b378818bc4a723480d3fed331c60d6405ebfd7",
+    "prev_gov_state_delivery_spec": "1a7357fcd9697054ab2779413365b89cbdde85f9",
+    "cost_gate_v2_0": "b519e93d2c0675047263241965c16aa751276254",
+    "prompt_qa_v1_0": "98622a5ba2def0882f2a435cea3d8b994c524ea1",
+    "perf_contract_v1_0": "c0c1923bcfc02fe28463305780243b0fe7e6810a",
+    "master_r1v_fixed": "e118f40b874073976aa384b2448e64057e8580e0",
+    "fw_r1q_parent": "de0dd2d0fa33ff22b1c80297f814ed23319b2f00",
+    "fw_production_fixed": "0ca5e6a92f374685f47fc159b5b1de563b187904"
+  },
+  "input_blobs": {
+    "r1w_task_plan_and_prompts_md": "bd8c428eaa2cb41e028ec50f9ee93523f45fb342",
+    "r1v_central_review_md": "aa23ac20b3bff6744cfaeef440196fd8f5353220",
+    "r1w_prompt_qa_report_md": "b40e3a858c8fdba3b54ae1f35c62b5c28672b312",
+    "r1w_state_md": "57b31eb062775b41c1ad428086f3c1e6864ad981",
+    "master_r1v_v0_json": "39c08b5800462141f5dac3e2f9e1c24889c2e900",
+    "master_r1v_v1_json": "d8c6cbf11dd28bd42d2f0d1375341a0f4ba110e4",
+    "master_r1v_v2_json": "8e6a16a9df22cb7bbd615eeb31bfce24f838d373",
+    "master_r1v_gate_matrix_json": "438097bc978c447e2991cd538819b9c397ccfd27",
+    "fw_r1q_signoff_json": "11c7efa74abeb99abea04181cd5018faa58ce2ad",
+    "fw_r1q_qf3_matrix_json": "57a5a13061f1d31863b929dde660fc01340a35bd",
+    "fw_r1q_qf1_md": "249b9c40bd6afe5ea156474fc7043981ab674868",
+    "fixed_prod_fw_app_c_untouched": "692817ccd7fe08f419eca0bf096740ee151defe9",
+    "fixed_prod_fw02_manifest_json_untouched": "3cc6da44839e2ab8ec55ffbba1818849e0e53856"
+  },
+  "evidence_tiers": {
+    "THEORETICAL_WCET_BOUND": "PASS_SCOPED (deterministic analytical latency budget across 6 concurrency regimes C0..C5 & 1.60x step-plateau vs V0 linear-ramp charge-integral proof; logs/w1_latency_model_calc.log exit_code=0)",
+    "HOST_TIMING_MODEL": "PASS_SCOPED (6/6 read-only host audit PASS on unmodified 0ca5e6a9; reproduces W1-CODE-03 I2C0-before-WiFi inversion live; verifies zero NV write in ISR, 4-cycle Pogo bounce coalescing, 500 ms RECOVERY_HOLD, CE-FW-06 cold-boot guard; logs/w1_host_shed_audit.log exit_code=0; logic ONLY, NEVER substitutes for silicon latency)",
+    "TARGET_CORE_ELF_COMPILE": "PASS_SCOPED (read-only xtensa-esp32s3-elf-gcc 16.2.0 .o compile + objdump/size on unmodified 0ca5e6a9 fast-shed modules: ~311 core instructions, 0 heap refs, 0 FPU ops; logs/w1_readonly_target_static_audit.log exit_code=0)",
+    "FULL_ESP_IDF_IMAGE": "BLOCKED (idf.py ABSENT locally; real FreeRTOS/Wi-Fi/BLE/NVS flashable .bin image not built)",
+    "PHYSICAL_SILICON_WORST_CASE": "NOT_RUN (no physical EVT ESP32-S3FH4R2 board, no bench equipment, no live test/procurement authorization; W2 bench plan delivered for future authorized EVT execution)"
+  },
+  "item_verdicts": {
+    "W0_SHED_LATENCY_CONTRACT": "PASS_SCOPED",
+    "W1_SHED_FEASIBILITY_MATRIX": "CONDITIONAL",
+    "W2_TARGET_BENCH_TEST_PLAN": "PASS_SCOPED",
+    "PRODUCTION_FW_AND_PRIOR_R1Q_READ_ONLY_INVARIANT": "PASS_SCOPED",
+    "FULL_ESP_IDF_IMAGE_LINKAGE": "BLOCKED",
+    "PHYSICAL_EVT_BENCH_TESTING": "NOT_RUN"
+  },
+  "key_feasibility_conclusions_unfrozen": {
+    "0p5ms": "SW_ONLY_INFEASIBLE under active Wi-Fi/BLE/Flash (Plane A HW or C0 idle only)",
+    "1p0ms_S2": "SW_ONLY_HIGH_RISK_INFEASIBLE under active Wi-Fi TX (requires HW RF/load assist; V0 S2 also shows brief post-ramp recharge current-limit saturation)",
+    "2p0ms_S1": "CONDITIONAL_UNPROVEN_NOT_FROZEN (passes V0 linear-ramp SPICE >= 3.0504 V, but blocked on real ESP32-S3 by W1-CODE-01..04, closed-source Wi-Fi PHY abort uncertainty, 1.60x step-plateau charge penalty, and PHYSICAL EVT=NOT_RUN)",
+    "3p5ms": "SW_ACHIEVABLE_WITH_BOUNDED_RF_AND_QF1_FLASH_GATE_BUT_HIGH_ELECTRICAL_FAIL_RISK on R1-V C2/C3 Route B WC60C",
+    "4p0ms_S0": "SW_ACHIEVABLE_WITH_BOUNDED_RF_AND_QF1_FLASH_GATE_BUT_FAILS_R1V_V0_3P00V_FLOOR (Route B WC60C 2.9228..2.9563 V FAIL; Route A 190 mW WC60C 2.9969 V FAIL)"
+  },
+  "remaining_blockers": [
+    "BLK-R1W-IDF-01: Local ESP-IDF v5.x SDK (idf.py) absent; full flashable image BLOCKED.",
+    "BLK-R1W-EVT-01: No physical EVT ESP32-S3FH4R2 PCB1/2/3 board, test bench, or live test authorization; physical t0..t5, RF cessation, and V3V3_min are NOT_RUN.",
+    "W1-CODE-01..04: Four concrete real-time/admission gaps logged in unmodified 0ca5e6a9 production FW (ISR xTaskNotifyFromISR/Level-3 IRAM init missing, blocking esp_wifi_stop() + unbounded A-MPDU, power_mgr.c:54-62 I2C0-before-WiFi inversion, absent SPI Flash auto-suspend + unmerged QF1/QF2).",
+    "W1-WAVEFORM-STEP-01: 1.60x capacitor-charge deficit between real RF PA step-plateau and V0 linear-ramp model requires HW-FW co-design review before assuming 2 ms compliance."
+  ],
+  "owner_approval_required": [
+    "Central independent acceptance of IC01-R1-W-02 deliverables (W0/W1/W2) and cross-window co-design alignment with 00_MASTER R1-W",
+    "Owner decision on whether to pursue hardened <= 2 ms FW + HW RF/buffer co-design vs alternative power buffering, D08-B, Route A/B, and future production FW remediation authorization",
+    "Formal authorization for future ESP-IDF build integration and physical EVT bench procurement/testing (W2)",
+    "Preservation of all standing formal gates (38 gates 6/29/1/1/1, M09 FAIL, T02 OPEN, SNAP-1 BLOCKED / NOT FROZEN / NOT FOR FAB)"
+  ],
+  "evidence_paths": [
+    "firmware/docs/ic01_r1w/FIXED_INPUT_INDEX.json",
+    "firmware/docs/ic01_r1w/W0_SHED_LATENCY_CONTRACT.json",
+    "firmware/docs/ic01_r1w/W1_SHED_FEASIBILITY_MATRIX.json",
+    "firmware/docs/ic01_r1w/W2_TARGET_BENCH_TEST_PLAN.md",
+    "firmware/docs/ic01_r1w/GATE_AND_DEFECT_MATRIX.json",
+    "firmware/docs/ic01_r1w/SIGNOFF.json",
+    "firmware/docs/ic01_r1w/README.md",
+    "firmware/docs/ic01_r1w/research_tools/test_w1_fast_shed_path_audit.c",
+    "firmware/docs/ic01_r1w/research_tools/w1_shed_latency_budget_calc.py",
+    "firmware/docs/ic01_r1w/research_tools/run_r1w_readonly_audit.sh",
+    "firmware/docs/ic01_r1w/logs/preflight_and_pinned_inputs.log",
+    "firmware/docs/ic01_r1w/logs/w1_host_shed_audit.log",
+    "firmware/docs/ic01_r1w/logs/w1_readonly_target_static_audit.log",
+    "firmware/docs/ic01_r1w/logs/w1_latency_model_calc.log"
+  ],
+  "verdict": "CONDITIONAL"
+}

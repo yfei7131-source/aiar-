@@ -1,0 +1,79 @@
+{
+  "schema": "zyd_halo.ic01_r1w.gate_and_defect_matrix.v1",
+  "document_id": "ZYD-HALO-IC01-R1-W-02-GATE-AND-DEFECT-MATRIX",
+  "task_id": "IC01-R1-W-02",
+  "window": "02_FW",
+  "authorization": ["DEC-114", "DEC-117"],
+  "standing_formal_gates_unchanged": {
+    "total_38_gates": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED",
+    "ar_progress_pct": 40,
+    "a0_progress_pct": 75,
+    "formal_readiness": "2/11 = 18.18%",
+    "historical_score": "82/100",
+    "formal_pcb_1db37ef3": "338 FPs / 86 tracks / 0 vias / 815 unconn / 189 DRC warnings (UNMODIFIED)",
+    "snap1_status": "BLOCKED",
+    "not_frozen_not_for_fab": true,
+    "m09_historical": "FAIL (2.330011 V; H04 0.327858 V FAIL)",
+    "t02_status": "OPEN",
+    "d08_b_status": "UNAPPROVED / UNFROZEN",
+    "por_35ms_status": "UNAPPROVED / UNFROZEN",
+    "candidate_2ms_shed_status": "RESEARCH_CANDIDATE_ONLY / UNFROZEN / PHYSICAL_EVT_NOT_RUN",
+    "cost_gate_v2_2000_rmb": "FAIL (RFQ 0/5; outside 02_FW write scope)",
+    "perf_status": "NOT_STARTED (PERF-00 CONDITIONAL 0/7, 100x UNPROVEN)",
+    "other_windows": "01 v5.1 isolated fixed, 03 HOLD, 06 v3.2.7 read-only, INFRA BLOCKED"
+  },
+  "r1w_fw_research_findings_and_open_defects": [
+    {
+      "defect_id": "W1-CODE-01",
+      "severity": "P1",
+      "source_scope": "0ca5e6a9:firmware/src/drivers/esp32s3_stub/esp32s3_hal_adapter.c:62-68,152-167",
+      "status": "OPEN_LOGGED_READONLY_IN_R1W",
+      "summary": "Under #ifdef ESP_PLATFORM, halo_r1d_hw_shed_n_isr() omits xTaskNotifyFromISR()+portYIELD_FROM_ISR() and driver_init() omits gpio_install_isr_service(ESP_INTR_FLAG_LEVEL3|ESP_INTR_FLAG_IRAM).",
+      "evidence": "firmware/docs/ic01_r1w/logs/w1_latency_model_calc.log (W1-CODE-01a/01b CONFIRMED=True)",
+      "disposition": "Deferred to future authorized production FW round (DEC-114 prohibits production edits in R1-W)."
+    },
+    {
+      "defect_id": "W1-CODE-02",
+      "severity": "P0_FOR_2MS_CANDIDATE",
+      "source_scope": "0ca5e6a9:firmware/src/drivers/esp32s3_stub/esp32s3_hal_adapter.c:420-423 & firmware/src/core/fw_app.c:479-499",
+      "status": "OPEN_LOGGED_READONLY_IN_R1W",
+      "summary": "Blocking esp_wifi_stop() (2..20+ ms IPC teardown) + unconstrained 802.11n A-MPDU (up to 5.484 ms) + synchronous host-mode step inside in_isr_context prevents deterministic <= 2.0 ms physical RF cessation.",
+      "evidence": "firmware/docs/ic01_r1w/logs/w1_latency_model_calc.log (C3 WC bound 9.294 ms; W1-CODE-02/05 CONFIRMED=True)",
+      "disposition": "Deferred to future authorized production FW round + mandatory EVT RF measurement per W2."
+    },
+    {
+      "defect_id": "W1-CODE-03",
+      "severity": "P1",
+      "source_scope": "0ca5e6a9:firmware/src/core/power_mgr.c:54-62",
+      "status": "OPEN_REPRODUCED_LIVE_READONLY_IN_R1W",
+      "summary": "halo_pwr_enforce_rt_safety() calls set_opt_rail_enable(false) [I2C0 TCA6408A] BEFORE wifi_stop_media_ap() and stop_playback(), exposing Wi-Fi abort to I2C0 mutex/clock-stretch stalls.",
+      "evidence": "firmware/docs/ic01_r1w/logs/w1_host_shed_audit.log (W1-AUDIT-02: 1=OPT_DISABLE 2=WIFI_STOP 3=AUDIO_STOP)",
+      "disposition": "Deferred to future authorized production FW round."
+    },
+    {
+      "defect_id": "W1-CODE-04",
+      "severity": "P0",
+      "source_scope": "0ca5e6a9:firmware/sdkconfig.defaults.esp32s3fh4r2_r1d & 0ca5e6a9:fw_app.c, dfu_mgr.c",
+      "status": "OPEN_LINKED_TO_R1Q_QF1_QF2",
+      "summary": "CONFIG_SPI_FLASH_AUTO_SUSPEND absent from sdkconfig; production 0ca5e6a9 still lacks R1-Q QF1 NV supply admission and QF2 GAP-R1P-OTA-01 admission -> concurrent Flash erase/write disables SPI0 cache for 0.4..50+ ms (4 KB erase up to 200..400 ms max).",
+      "evidence": "firmware/docs/ic01_r1w/logs/w1_latency_model_calc.log (C5 WC bound 106.044 ms; W1-CODE-04a CONFIRMED=True)",
+      "disposition": "Must be closed jointly with R1-Q QF1 & QF2 in a future authorized production FW round."
+    },
+    {
+      "defect_id": "W1-WAVEFORM-STEP-01",
+      "severity": "P0_SYSTEM_CO_DESIGN",
+      "source_scope": "Cross-domain interface between 00 R1-V V0 (S1 linear ramp) and 02_FW ESP32-S3 RF PA step load",
+      "status": "OPEN_FOR_CENTRAL_AND_OWNER_REVIEW",
+      "summary": "00 R1-V V0 S1 (2.0 ms = 0.5 ms hold + 1.5 ms linear ramp) has 1.25 ms equivalent full-excess hold; a real Wi-Fi RF PA step-plateau lasting 2.0 ms drains 1.60x more charge from C_bus=264 uF, threatening V0 S1 Route B 170 mW WC60C's thin +0.37 mV margin above 3.05 V (3.050368 V).",
+      "evidence": "firmware/docs/ic01_r1w/logs/w1_latency_model_calc.log (Section [1] & [2])",
+      "disposition": "Submitted for Central/Owner co-design review with 00_MASTER; do NOT assume 2 ms FW shed is proven."
+    }
+  ],
+  "inherited_open_blockers_preserved": [
+    "BLK-R1W-IDF-01 (inherited BLK-R1Q-IDF-01): Local ESP-IDF v5.x SDK (idf.py) absent; full flashable FreeRTOS/Wi-Fi/BLE/NVS image BLOCKED.",
+    "BLK-R1W-EVT-01 (inherited BLK-R1Q-EVT-01): No physical EVT ESP32-S3FH4R2 PCB1/2/3 board or bench equipment/authorization; t0..t5, RF PA cessation, V3V3_min, PSRAM wake inrush, 1V8 CAM_PWDN leakage, and Flash brownout are NOT_RUN.",
+    "BLK-R1W-HW-POGO-01 (linked R1V-HW-POGO-BOUNCE-BREAK-BACKFEED-01): Metallic 4-cycle Pogo bounce backfeed (-62.90 mA C2 / -38.53 mA C3 in 308..431 us) is strictly a Plane A/C hardware problem; firmware cannot prevent sub-ms reverse current.",
+    "BLK-R1W-HW-DERATE-01 (linked R1U-HW-DERATE-B170-01): 4.0 ms S0 fails 3.00 V floor on Route B WC60C (2.9228..2.9563 V) and Route A 190 mW WC60C (2.9969 V); S1 2.0 ms remains unverified model candidate only.",
+    "BLK-R1W-OTA-01 (inherited GAP-R1P-OTA-01): 5 OTA Flash write bypasses remain OPEN in unmodified production 0ca5e6a9."
+  ]
+}
