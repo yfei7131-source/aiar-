@@ -1,0 +1,32 @@
+* u1_b03_u1c3_pp_fwd_chatter_40_100_250mA_wc60c: Worst-Case Forward Conduction & Zero-Chatter Audit (U1-C3 Push-Pull (TLV9034RUCR), 60C, V_OS_CMP=-2.0mV, 0.1% WC res, 40->100->250mA, 10uF)
+.include ../lib/halo_ic01_r1u_eval.lib
+.temp 60.0
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_in n_in0 0 DC 3.20
+R_in n_in0 n_in 0.440
+* Worst-case corner pushing comparator closest to forward trip:
+*   R_FP_T=19980, R_FP_B=200200 (raises cmp_inm), R_FM_T=20020, R_FM_B=199800 (lowers cmp_inp), VOS_CMP=-0.0020 (V(inn_os)=V(inn)-VOS_CMP -> raises inn_os!)
+*   AND worst-case servo reducing V_fwd_reg: VOS_SRV=-0.0016, R_SP_T=20020, R_SP_B=199800, R_SM_T=19980, R_SM_B=178178
+X_dut n_in n_out 0 P02_C2_U1_C2_PP_RUC PARAMS: R_SP_T=20020 R_SP_B=199800 R_SM_T=19980 R_SM_B=178178 R_FP_T=19980 R_FP_B=200200 R_FM_T=20020 R_FM_B=199800 R_HYS_F=9900000 VOS_SRV=-0.0016 VOS_CMP=-0.0020 TPD_NS=80.0 IQ_CMP_UA=35.0
+C_bus n_out 0 10u
+I_ld n_out 0 PWL(0 0.040 2.0m 0.040 2.05m 0.100 4.0m 0.100 4.05m 0.250 6.0m 0.250)
+.tran 1u 6.0m 0.5m 1u
+.control
+run
+let i_in = -i(V_in)
+let v_fwd = v(n_in) - v(n_out)
+let v_co = v(x_dut.cmp_out)
+let v_g = v(x_dut.gate_rev)
+let v_eb_qpf = v(n_out) - v(x_dut.n_bp)
+meas tran vco_min MIN v_co FROM=0.8m TO=6.0m
+meas tran vfwd_40mA AVG v_fwd FROM=1.5m TO=1.9m
+meas tran vfwd_100mA AVG v_fwd FROM=3.5m TO=3.9m
+meas tran vfwd_250mA AVG v_fwd FROM=5.5m TO=5.9m
+meas tran veb_qpf_max MAX v_eb_qpf FROM=0.8m TO=6.0m
+meas tran vg_pp_40mA PP v_g FROM=1.5m TO=1.9m
+meas tran vg_pp_100mA PP v_g FROM=3.5m TO=3.9m
+meas tran vg_pp_250mA PP v_g FROM=5.5m TO=5.9m
+wrdata ../waveforms/u1_b03_u1c3_pp_fwd_chatter_40_100_250mA_wc60c.dat i_in v_fwd v_co v_g v_eb_qpf v(n_out)
+quit
+.endc
+.end

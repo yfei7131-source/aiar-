@@ -1,0 +1,96 @@
+{
+  "task_id": "IC01-R1-U-00",
+  "window": "ZYD-HALO-00-MASTER",
+  "timestamp_utc": "2026-12-10T01:13:05.803255+00:00",
+  "repository": "https://github.com/yfei7131-source/aiar-",
+  "branch": "agent/master-r5-r6-r3",
+  "fixed_parent_commit": "839bebf435e42b06f6e664fe346bc546d12fed26",
+  "central_contract_commit": "a62a1efb87ecaac268b343b932905942343bcc3b",
+  "central_contract_blob": "5c0325fb04328f09198da222d6428ee64bcf0bd5",
+  "input_commits": {
+    "central_r1u_contract": "a62a1efb87ecaac268b343b932905942343bcc3b",
+    "master_r1t_parent": "839bebf435e42b06f6e664fe346bc546d12fed26",
+    "scm_r1t_pinned": "09c3aa9911a7308f98677d917fed7b2d1aeb9b5a",
+    "me_r1q_pinned": "b54a45ed21193ff29a3e6ce09d01eac3d0c71288",
+    "formal_pcb_anchor_read_only": "1db37ef340f7be0386f54af3e274f8d554732c5b"
+  },
+  "verified_items": [
+    "U0: Exact 0.000000 mA native ngspice-42 reproduction of t1_19 (82.551682 mA), t1_20 (83.856383 mA), t1_21 (35.674989 mA) + 8 confounder-free single-variable causal proofs separating R1T-HW-P02C2-ACCLAMP-PRETRIP-01, DC threshold-coupling chatter law, and distinct passive RLC ringback R1U-HW-POGO-RLC-RING-01 (11/11 rc=0).",
+    "U1: 10/10 commercial ideal-diode ICs audited (2 new R1-U external-FET controllers LM74700-Q1 & LTC4412 eliminated alongside DEC-97 LM66200 & 7 R1-T peers); 3 controlled viable DC-coupled candidates (U1-C1 TLV9022DSGR, primary U1-C2 TLV9024RUCR 0.40mm X2QFN-14, push-pull U1-C3 TLV9034RUCR 0.40mm) verified across 35/35 native ngspice-42 runs (4/4 parallel 400mW sharing, 60C WC zero chatter, 4.48mV < 15mV WC DC rev blocking, 24/50 mV/us TB6 -1.39..-7.47 mA up to 600ns, ALL hot-plugs & RR=0V short -0.49..-2.05 mA, 520ms A100/B80 independent energy closure 0.0001%, DET_L 215mW PASS, retained RB+LB 215mW UNSAFE/FAIL).",
+    "U2: Exact before/after reproduction & closure of R1T-GPT-HW-01 (non-numeric obstacle/scalar crash) & R1T-GPT-HW-02 (duplicate refdes accepted); Big-M, empty-items & 9 historical probes PASS; exact continuous PCB1 audit + native FreeCAD 1.1.3/OCC 7.9.3 3D distToShape() audit ONLY on viable U1 candidates proving U1-C2 TLV9024RUCR (0.40mm) + C_LOC_R + R_LOC_R fit B.Cu Z3 with +0.05mm clearance & +0.35mm below TAIL_FPC (0.0 mm3 collision); same-version joint matrix bound to U1 + pinned 04_ME + pinned 05_SCM R1-T."
+  ],
+  "closed_defects": [
+    "R1T-GPT-HW-01 (CLOSED_VERIFIED)",
+    "R1T-GPT-HW-02 (CLOSED_VERIFIED)",
+    "R1T-HW-P02C2-ACCLAMP-PRETRIP-01 (CLOSED_IN_ISOLATED_SPICE_MODEL; physical EVM NOT_RUN, low-OD MAX t_PD BLOCKED)",
+    "R1U-HW-POGO-RLC-RING-01 (DISCOVERED_AND_CLOSED_IN_ISOLATED_SPICE_MODEL; physical EVM NOT_RUN)"
+  ],
+  "remaining_defects_and_blockers": {
+    "manufacturer_max_guarantee_blocked": [
+      "TI TLV902x/TLV903x (SNOSDA3H) low-OD 10/20 mV MAX t_PD -> BLOCKED",
+      "U40 TI TPS3808G12DRVR t_pd MAX -> BLOCKED (CT=Open 12/20/28ms IS guaranteed)",
+      "U19 TLV9022 CMRR @ 3.08 V -> BLOCKED"
+    ],
+    "physical_not_run": [
+      "EVM bench TB6 / low-OD t_PD / metallic Pogo bounce -> NOT_RUN",
+      "Real PACK-142/PACK-149 cell SOA -> NOT_RUN",
+      "Physical DET_L/R timing, thermal <=41C, physical weighing -> NOT_RUN"
+    ],
+    "cost_and_scm_blocked": [
+      "COST_GATE_V2.0 <= ¥2,000 -> FAIL (Pinned 05_SCM R1-T 09c3aa99: Baseline ¥3,285.42 Lab / ¥3,363.12 AXI; Tier 1 Base ¥2,175.39; revoked LM66200 sensitivity ref ¥2,380.73 NOT formal quote; RFQ 0/5; ¥1,500 unreached in modeled space NOT globally impossible)",
+      "TLV9024RUCR / TLV9034RUCR real domestic stock & quote -> PENDING 05_SCM"
+    ],
+    "spatial_and_dfm_open": [
+      "U1-C2 Route B breaks PCB1 Z2 3-tall bottleneck (TLV9024RUCR 0.40mm fits B.Cu Z3 +0.05mm, FreeCAD 3D 0.0 mm3 collision, +0.35mm below TAIL_FPC), BUT: (a) U40+U41 in Z2 fits at 2.40x2.40 c=0.05mm & 2.50x2.50 c=0.00mm while conservative 2.50x2.50 c=0.05mm is short 0.005mm in 2.595mm 2nd pocket; (b) 0.40mm pitch X2QFN-14 ordinary-TH fanout DFM audit needed; (c) 24x 0402 RT0402 area (+19.2mm2) & conditional C_U41_VDD (+1 FP) pending 04_ME; (d) Route A still 3-tall PROVED_INFEASIBLE in Z2."
+    ],
+    "historical_failures_retained": [
+      "M09 historical RR 2.330011 V FAIL",
+      "H04 0.327858 V FAIL",
+      "A120 / A180 / B100 / B120 / B180 FAIL",
+      "Dual-small RB+LB 215 mW Route A UNSAFE (<5% margin: +3.56%) & Route B collapse FAIL (1.0598 V)",
+      "Dual-small RB+LB 170 mW Route B brief transient dip v3_min=2.9826 V during 30..34ms ramp (unfrozen research candidate)",
+      "Non-DET UVLO negative margin (-7.35% RA / -10.82% RB)",
+      "T02 OPEN; D08-B (190/170 mW, 35 ms, GPIO35) UNAPPROVED; PERF NOT_STARTED"
+    ]
+  },
+  "owner_approval_required": [
+    "DEC-103+: Authorization for 05_SCM live quote/stock verification of TI TLV9024RUCR (U1-C2 primary) / TLV9034RUCR (U1-C3) & RFQ-01..05 execution",
+    "04_ME incremental sign-off on U1-C2 B.Cu Z3 (0.40mm X2QFN-14), Z2 (2.40mm IPC-7351 nominal vs 2.50mm), 24x 0402 RT0402 area (+19.2mm2), and conditional C_U41_VDD",
+    "02_FW / Owner decision on 80mW minimum usable mode & D08-B (190/170mW, 35ms, GPIO35)",
+    "Physical EVM bench funding/authorization for low-OD t_PD, metallic Pogo bounce, real cell SOA, CMRR @ 3.08V, thermal <=41C, and weighing",
+    "COST_GATE_V2.0 (<=¥2,000) closure path without eliminated LM66200 / unauthorized 4L PCB"
+  ],
+  "physical_blockers": [
+    "EVM bench TB6 / low-OD t_PD / metallic Pogo bounce -> NOT_RUN",
+    "Real PACK-142/PACK-149 cell SOA -> NOT_RUN",
+    "Physical DET_L/R timing, thermal <=41C, physical weighing -> NOT_RUN"
+  ],
+  "governance_assertions": {
+    "not_frozen_not_for_fab": true,
+    "snap1_blocked": true,
+    "final_not_generated": true,
+    "formal_pcb_1db37ef3_unmodified": true,
+    "formal_bom_fw_unmodified": true,
+    "formal_4l_routing_authorized": false,
+    "formal_eco_or_board_expansion_or_apg_cutout_performed": false,
+    "dynamic_r1u_01_qa_or_05_scm_consumed": false,
+    "model_pass_equated_to_physical_pass": false,
+    "global_infeasibility_claimed": false,
+    "perf_started": false,
+    "pr14_merged": false
+  },
+  "evidence_paths": [
+    "FIXED_INPUT_INDEX.json",
+    "U0_HOTPLUG_ROOT_CAUSE.json",
+    "U1_POWER_CANDIDATE_NECESSARY_GATES.json",
+    "U2_GEOMETRY_AND_JOINT_MATRIX.json",
+    "GATE_AND_DEFECT_MATRIX.json",
+    "NATIVE_COMMAND_EXECUTION_LOG.json",
+    "geometry_proof/u2_freecad_3d_audit.json",
+    "power_validation/lib/halo_ic01_r1u_eval.lib",
+    "run_all_ic01_r1u_verify.py",
+    "MANIFEST.json",
+    "SHA256SUMS.txt"
+  ],
+  "verdict": "ISOLATED_ENGINEERING_CANDIDATES_MODEL_VERIFIED_WITH_BLOCKERS_AND_NOT_RUN_PHYSICAL_GATES"
+}

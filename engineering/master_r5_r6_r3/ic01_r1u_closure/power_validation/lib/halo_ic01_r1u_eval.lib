@@ -1,0 +1,271 @@
+* ==============================================================================
+* ZYD HALO IC01-R1-U-00 Isolated First-Principles Power & Async Hot-Plug Library
+* Target Simulator: ngspice-42 (WSL2 / Ubuntu 24.04)
+* Governance: NOT FROZEN / NOT FOR FAB — Isolated Engineering Candidate Only
+*
+* Contents:
+*   1. Inherits exact frozen R1-T / R1-R / R1-P / R1-O portable SPICE libraries.
+*   2. U0 Diagnostic Parameterized Subcircuits (P02_C2_U0_PARAM / HALO_BRANCH_U0_PARAM):
+*      100% bit-equivalent to P02_C2_R1R_E96_IDEAL_DIODE / HALO_BRANCH_R1R_E96 at
+*      default parameter values, exposing R_CP_F, R_EBP_F, C_BP_F_PF, R_SRV_G,
+*      R_FM_B for strict single-variable causal proofs of t1_19/t1_20/t1_21.
+*   3. U1-C1/C2 (P02_C2_U1_C1_DC_CLAMP / HALO_BRANCH_U1_C1):
+*      Minimal discrete DC-coupled fast clamp using open-drain comparator
+*      (TLV9022DSGR 0.80mm WSON-8 OR TLV9024RUCR 0.40mm X2QFN-14!):
+*        - R_cp_f = 68k (was 220k -> permanent DC saturation of Q_p_f when cmp_out LOW,
+*          with ~45% lower blocked-branch static drain than 47k!)
+*        - R_ebp_f = 150k (was 47k -> strong DC base drive, firm OFF when cmp_out Hi-Z)
+*        - R_pu_f = 220k (was 100k -> halves blocked-branch pull-up drain to ~15 uA)
+*        - R_srv_g = 2.2k (was 220 ohm -> caps servo-vs-clamp fight current <= 1.6mA so
+*          Q_p_f holds V_SG < 0.15V in DC even if X_servo is railed LOW!)
+*        - R_FM_B = 200k (MATCHED existing BOM E96 RT0402BRD07200KL; DELETES 187k SKU!
+*          Static trip nominal 0.0 mV; with TI SNOSDA3H MAX V_OS +/-2.0mV + 0.1% res +/-1.53mV:
+*          max DC reverse trip <= +3.8mV << 15mV gate -> TB6 < 7.4mA even at 600ns 50mV/us!
+*          max forward trip <= +3.6mV << +27.8mV servo min -> +24mV deadband, ZERO chatter!)
+*        - Retains C_bp_f = 150pF + R_bp_ser = 150 ohm for <15ns transient turn-off.
+*        - Paired with temple-side Pogo local HF cap reallocated from frozen 132uF bus
+*          (131uF bus + 1.0uF temple-side Pogo node = EXACT 264.0uF frozen total!) to
+*          slow 50ns metallic Pogo snap by 60x and eliminate R1U-HW-POGO-RLC-RING-01!
+*   4. U1-C3 (P02_C2_U1_C2_PP_RUC / HALO_BRANCH_U1_C2):
+*      Push-Pull TLV9034RUCR (TI SNOSDA3H X2QFN-14 2.10x2.10x0.40mm MAX!) DC-coupled PNP:
+*        - Deletes R_pu_f (-4 FPs across 4 branches, eliminates blocked-branch pull-up drain!)
+*        - Uses R_cp_f=68k, R_ebp_f=150k, R_srv_g=2.2k, R_FM_B=200k (matched existing BOM!)
+*        - Note: SNOSDA3H Sec 6.4.3 p.23 warns push-pull has ESD diode to V+; open-drain
+*          TLV9024RUCR (U1-C2, identical 0.40mm X2QFN-14!) has fail-safe Hi-Z output up to 5.5V.
+*   5. External-FET Controller Datasheet Behavioral Models (Primary PDFs verified):
+*      - TI LM74700-Q1 (SNOSD17G Rev Dec 2020): V_ANODE_POR_RISE = 3.9V MAX -> FAILS 1S Li-Ion!
+*      - ADI LTC4412 (4412fb Rev B 02/15): t_G(OFF) = 13us typ / 22us MAX -> FAILS TB6 < 10mA!
+* ==============================================================================
+
+.include halo_ic01_r1t_integrated_eval.lib
+
+* ==============================================================================
+* 1. U0 Parameterized Diagnostic Subcircuit (Bit-Exact to P02_C2_R1R_E96 at defaults)
+* ==============================================================================
+.subckt P02_C2_U0_PARAM vin vout gnd PARAMS: R_SP_T=20k R_SP_B=200k R_SM_T=20k R_SM_B=178k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=187k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0 GBW_MHZ=1.0 SR_VUS=2.0 IQ_SRV_UA=60.0 TPD_NS=80.0 IQ_CMP_UA=16.0 C_PAR_PF=2.0 L_PAR_NH=5.0 C_COMP_PF=220.0 R_COMP=4.7k CINP_F_PF=330.0 CINM_F_PF=47.0 R_SRV_G=220 R_PU_F=100k R_BP_SER=150 C_BP_F_PF=150.0 R_CP_F=220k R_EBP_F=47k R_PCOL_F=100
+L_trace   vin     vin_i   {{L_PAR_NH}*1e-9 + 1e-12}
+D_sup_in  vin_i   vcc_id  D_B54_U0
+D_sup_out vout    vcc_id  D_B54_U0
+C_sup     vcc_id  gnd     100n
+R_sup_bl  vcc_id  gnd     10Meg
+
+* Stage 1: Linear Gate-Drive Servo (TLV9002SIRUGR)
+R_sp_t    vout    srv_inp {R_SP_T}
+R_sp_b    srv_inp gnd     {R_SP_B}
+C_sp_b    srv_inp gnd     4.7p
+R_sm_t    vin_i   srv_inm {R_SM_T}
+R_sm_b    srv_inm gnd     {R_SM_B}
+C_sm_b    srv_inm gnd     4.7p
+R_comp    srv_out n_cmpc  {R_COMP}
+C_comp    n_cmpc  srv_inm {{C_COMP_PF}*1e-12}
+X_servo   srv_inp srv_inm srv_out vcc_id gnd OPAMP_SERVO_O01 PARAMS: VOS_OP={VOS_SRV} GBW_MHZ={GBW_MHZ} SR_VUS={SR_VUS} IQ_UA={IQ_SRV_UA}
+R_srv_g   gate_rev n_dsrv {R_SRV_G}
+D_srv     n_dsrv   srv_out D_SI_U0
+R_gsrev   gate_rev vout    33k
+
+* Stage 2: Open-Drain Comparator + PNP Clamp (parameterized for causal proofs)
+R_fp_t    vout    cmp_inm {R_FP_T}
+C_fp_t    vout    cmp_inm {{CINP_F_PF}*1e-12}
+R_fp_b    cmp_inm gnd     {R_FP_B}
+C_fp_b    cmp_inm gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_fm_t    vin_i   cmp_inp {R_FM_T}
+C_fm_t    vin_i   cmp_inp {{CINM_F_PF}*1e-12}
+R_fm_b    cmp_inp gnd     {R_FM_B}
+C_fm_b    cmp_inp gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_hys_f   cmp_out cmp_inp {R_HYS_F}
+X_cmp     cmp_inp cmp_inm cmp_out vcc_id gnd OD_CMP_EXACT_TPD_P02 PARAMS: VOS_CMP={VOS_CMP} VHYST=0.0 TPD_NS={TPD_NS} V_UVLO=1.65 RON_OD=45.0 IQ_UA={IQ_CMP_UA}
+
+R_pu_f    vout    cmp_out {R_PU_F}
+R_bp_ser  cmp_out n_bp_c  {R_BP_SER}
+C_bp_f    n_bp_c  n_bp    {{C_BP_F_PF}*1e-12}
+R_cp_f    cmp_out n_bp    {R_CP_F}
+R_ebp_f   vout    n_bp    {R_EBP_F}
+Q_p_f     n_qpc   n_bp    vout    Q_PNP_U0
+R_pcol_f  n_qpc   gate_rev {R_PCOL_F}
+
+X_qrev    vin_i   gate_rev vout   NTS4101P_IC01R1
+
+.model D_B54_U0 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model D_SI_U0  D(Is=2.5e-9 N=1.75 Rs=0.8 Cjo=2p Tt=4n)
+.model Q_PNP_U0 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends P02_C2_U0_PARAM
+
+.subckt HALO_BRANCH_U0_PARAM vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.215 VOS=0.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0 TPD_NS=80.0 R_SP_T=20k R_SP_B=200k R_SM_T=20k R_SM_B=178k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=187k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0 R_SRV_G=220 R_PU_F=100k R_BP_SER=150 C_BP_F_PF=150.0 R_CP_F=220k R_EBP_F=47k R_PCOL_F=100
+R_shunt vbat_sw csa_in {RSENSE}
+X_csa   vbat_sw csa_in csa_out vbat_sw gnd SGM8199A2_R6R1 PARAMS: VOS={VOS}
+R_csa   csa_out err_inp 47k
+C_filt  err_inp gnd     4.7n
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm 4.7n
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1
+R_g     op_out  gate_lim 4.7k
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_B54_BU0
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_PNP_BU0
+Q_hp2   err_inp  hp_b2  csa_in Q_PNP_BU0
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+X_diode drain vbus gnd P02_C2_U0_PARAM PARAMS: R_SP_T={R_SP_T} R_SP_B={R_SP_B} R_SM_T={R_SM_T} R_SM_B={R_SM_B} R_FP_T={R_FP_T} R_FP_B={R_FP_B} R_FM_T={R_FM_T} R_FM_B={R_FM_B} R_HYS_F={R_HYS_F} VOS_SRV={VOS_SRV} VOS_CMP={VOS_CMP} IQ_SRV_UA={IQ_SRV_UA} IQ_CMP_UA={IQ_CMP_UA} TPD_NS={TPD_NS} R_SRV_G={R_SRV_G} R_PU_F={R_PU_F} R_BP_SER={R_BP_SER} C_BP_F_PF={C_BP_F_PF} R_CP_F={R_CP_F} R_EBP_F={R_EBP_F} R_PCOL_F={R_PCOL_F}
+.model D_B54_BU0 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_BU0 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_U0_PARAM
+
+* ==============================================================================
+* 2. U1-C1: Minimal Discrete DC-Coupled Fast Clamp (Open-Drain TLV9022 / MCP6566)
+*    - Fixes R1T-HW-P02C2-ACCLAMP-PRETRIP-01 with ZERO added ideal-diode FPs
+*    - R_cp_f=47k, R_ebp_f=100k, R_srv_g=2.2k, R_FM_B=196k (E96 0.1%)
+* ==============================================================================
+.subckt P02_C2_U1_C1_DC_CLAMP vin vout gnd PARAMS: R_SP_T=20k R_SP_B=200k R_SM_T=20k R_SM_B=178k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0 GBW_MHZ=1.0 SR_VUS=2.0 IQ_SRV_UA=60.0 TPD_NS=80.0 IQ_CMP_UA=16.0 C_PAR_PF=2.0 L_PAR_NH=5.0 C_COMP_PF=220.0 R_COMP=4.7k CINP_F_PF=330.0 CINM_F_PF=47.0
+X_u1c1 vin vout gnd P02_C2_U0_PARAM PARAMS: R_SP_T={R_SP_T} R_SP_B={R_SP_B} R_SM_T={R_SM_T} R_SM_B={R_SM_B} R_FP_T={R_FP_T} R_FP_B={R_FP_B} R_FM_T={R_FM_T} R_FM_B={R_FM_B} R_HYS_F={R_HYS_F} VOS_SRV={VOS_SRV} VOS_CMP={VOS_CMP} GBW_MHZ={GBW_MHZ} SR_VUS={SR_VUS} IQ_SRV_UA={IQ_SRV_UA} TPD_NS={TPD_NS} IQ_CMP_UA={IQ_CMP_UA} C_PAR_PF={C_PAR_PF} L_PAR_NH={L_PAR_NH} C_COMP_PF={C_COMP_PF} R_COMP={R_COMP} CINP_F_PF={CINP_F_PF} CINM_F_PF={CINM_F_PF} R_SRV_G=2.2k R_PU_F=220k R_BP_SER=150 C_BP_F_PF=150.0 R_CP_F=68k R_EBP_F=150k R_PCOL_F=100
+.ends P02_C2_U1_C1_DC_CLAMP
+
+.subckt HALO_BRANCH_U1_C1 vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.215 VOS=0.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0 TPD_NS=80.0 R_SP_T=20k R_SP_B=200k R_SM_T=20k R_SM_B=178k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0
+X_bu1c1 vbat_sw vbus vref_in gnd HALO_BRANCH_U0_PARAM PARAMS: RSENSE={RSENSE} VOS={VOS} IQ_SRV_UA={IQ_SRV_UA} IQ_CMP_UA={IQ_CMP_UA} TPD_NS={TPD_NS} R_SP_T={R_SP_T} R_SP_B={R_SP_B} R_SM_T={R_SM_T} R_SM_B={R_SM_B} R_FP_T={R_FP_T} R_FP_B={R_FP_B} R_FM_T={R_FM_T} R_FM_B={R_FM_B} R_HYS_F={R_HYS_F} VOS_SRV={VOS_SRV} VOS_CMP={VOS_CMP} R_SRV_G=2.2k R_PU_F=220k R_BP_SER=150 C_BP_F_PF=150.0 R_CP_F=68k R_EBP_F=150k R_PCOL_F=100
+.ends HALO_BRANCH_U1_C1
+
+* ==============================================================================
+* 3. U1-C3: Push-Pull Exact-t_PD Comparator (TI TLV9034RUCR X2QFN-14 0.40mm MAX
+*    / TLV9032DSGR, SNOSDA3H Rev Nov 2025: V_OS MAX +/-2.0mV -40..125C,
+*    I_Q 16uA typ / 35uA max, V_OL/V_OH drop <= 175mV @ 4mA -> R_ON <= 43.75 ohm,
+*    push-pull ESD clamp to V+ per Sec 6.4.3 p.23; LOW-OD MAX t_PD BLOCKED!)
+*    Uses smooth current-limited output stage matching TI I_SC = 90mA (numerically
+*    robust at fast 50ns transitions without unphysical B-source runaway).
+* ==============================================================================
+.subckt PP_CMP_EXACT_TPD_U1 inp inn out vcc gnd PARAMS: VOS_CMP=0.0 VHYST=0.0 TPD_NS=80.0 V_UVLO=1.65 RON_N=43.75 RON_P=43.75 IQ_UA=16.0 GAIN_K=5e5 CIN_PF=3.0
+V_vos    inn     inn_os  DC {VOS_CMP}
+C_inp    inp     gnd     {{CIN_PF}*1e-12}
+C_inm    inn     gnd     {{CIN_PF}*1e-12}
+B_uvlo   n_en    gnd     V={0.5*(1.0 + tanh(20.0*(V(vcc) - {V_UVLO})))}
+* Active-low convention matching P02-C2: when inn_os > inp (reverse surge), n_sw -> 1 -> pull LOW!
+B_cmp    n_raw   gnd     V={V(n_en) * 0.5 * (1.0 + tanh({GAIN_K} * (V(inn_os) - V(inp) + {VHYST} * (V(n_sw) - 0.5))))}
+R_pd     n_raw   n_dly   1k
+C_pd     n_dly   gnd     {{TPD_NS}*1e-12 / 0.693147}
+B_sw     n_sw    gnd     V={0.5*(1.0 + tanh(200.0*(V(n_dly) - 0.50)))}
+* Bounded push-pull output stage (I_SC = 90 mA per TI SNOSDA3H p.13)
+B_nmos   out     gnd     I={0.090 * tanh((0.5*(V(out) + sqrt(V(out)*V(out) + 1e-10)) * V(n_sw)/{RON_N}) / 0.090) + V(out)*1e-10}
+B_pmos   vcc     out     I={0.090 * tanh((0.5*((V(vcc)-V(out)) + sqrt((V(vcc)-V(out))*(V(vcc)-V(out)) + 1e-10)) * V(n_en)*(1.0 - V(n_sw))/{RON_P}) / 0.090)}
+* ESD clamp diodes to GND and V+ (TI SNOSDA3H Sec 6.4.3 p.23)
+D_esd_g  gnd     out     D_PP_U1
+D_esd_v  out     vcc     D_PP_U1
+B_iq     vcc     gnd     I={{IQ_UA}*1e-6 * tanh(max(0.0, V(vcc)) / 0.5)}
+.model D_PP_U1 D(Is=1e-13 N=1.05 Rs=20)
+.ends PP_CMP_EXACT_TPD_U1
+
+* U1-C3 Ideal Diode: Push-Pull TLV9034RUCR (0.40mm MAX X2QFN-14) + DC-coupled Q_p_f
+*   - Deletes R_pu_f (-4 FPs across 4 branches; eliminates 33uA/blocked-branch pull-up loss)
+*   - R_FM_B = 205k (E96 0.1%; V_out - V_in nominal +7.1..+9.3mV reverse -> ZERO forward chatter!)
+*   - Retains R_ebp_f = 100k so even with D_sup_out ~0.22V drop at 60C, V_EB < 0.15V (Q_p_f 100% OFF)
+.subckt P02_C2_U1_C2_PP_RUC vin vout gnd PARAMS: R_SP_T=20k R_SP_B=200k R_SM_T=20k R_SM_B=178k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0 GBW_MHZ=1.0 SR_VUS=2.0 IQ_SRV_UA=60.0 TPD_NS=80.0 IQ_CMP_UA=16.0 C_PAR_PF=2.0 L_PAR_NH=5.0 C_COMP_PF=220.0 R_COMP=4.7k CINP_F_PF=330.0 CINM_F_PF=47.0
+L_trace   vin     vin_i   {{L_PAR_NH}*1e-9 + 1e-12}
+D_sup_in  vin_i   vcc_id  D_B54_U1C2
+D_sup_out vout    vcc_id  D_B54_U1C2
+C_sup     vcc_id  gnd     100n
+R_sup_bl  vcc_id  gnd     10Meg
+
+* Stage 1: Linear Gate-Drive Servo (TLV9002SIRUGR 0.40mm X2QFN-10)
+R_sp_t    vout    srv_inp {R_SP_T}
+R_sp_b    srv_inp gnd     {R_SP_B}
+C_sp_b    srv_inp gnd     4.7p
+R_sm_t    vin_i   srv_inm {R_SM_T}
+R_sm_b    srv_inm gnd     {R_SM_B}
+C_sm_b    srv_inm gnd     4.7p
+R_comp    srv_out n_cmpc  {R_COMP}
+C_comp    n_cmpc  srv_inm {{C_COMP_PF}*1e-12}
+X_servo   srv_inp srv_inm srv_out vcc_id gnd OPAMP_SERVO_O01 PARAMS: VOS_OP={VOS_SRV} GBW_MHZ={GBW_MHZ} SR_VUS={SR_VUS} IQ_UA={IQ_SRV_UA}
+R_srv_g   gate_rev n_dsrv 2.2k
+D_srv     n_dsrv   srv_out D_SI_U1C2
+R_gsrev   gate_rev vout    33k
+
+* Stage 2: Push-Pull TLV9034RUCR (0.40mm MAX) -> Direct DC+AC PNP Clamp (NO R_pu_f!)
+R_fp_t    vout    cmp_inm {R_FP_T}
+C_fp_t    vout    cmp_inm {{CINP_F_PF}*1e-12}
+R_fp_b    cmp_inm gnd     {R_FP_B}
+C_fp_b    cmp_inm gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_fm_t    vin_i   cmp_inp {R_FM_T}
+C_fm_t    vin_i   cmp_inp {{CINM_F_PF}*1e-12}
+R_fm_b    cmp_inp gnd     {R_FM_B}
+C_fm_b    cmp_inp gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_hys_f   cmp_out cmp_inp {R_HYS_F}
+X_cmp     cmp_inp cmp_inm cmp_out vcc_id gnd PP_CMP_EXACT_TPD_U1 PARAMS: VOS_CMP={VOS_CMP} VHYST=0.0 TPD_NS={TPD_NS} V_UVLO=1.65 RON_N=43.75 RON_P=43.75 IQ_UA={IQ_CMP_UA}
+
+R_bp_ser  cmp_out n_bp_c  150
+C_bp_f    n_bp_c  n_bp    150p
+R_cp_f    cmp_out n_bp    68k
+R_ebp_f   vout    n_bp    150k
+Q_p_f     n_qpc   n_bp    vout    Q_PNP_U1C2
+R_pcol_f  n_qpc   gate_rev 100
+
+X_qrev    vin_i   gate_rev vout   NTS4101P_IC01R1
+
+.model D_B54_U1C2 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model D_SI_U1C2  D(Is=2.5e-9 N=1.75 Rs=0.8 Cjo=2p Tt=4n)
+.model Q_PNP_U1C2 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends P02_C2_U1_C2_PP_RUC
+
+.subckt HALO_BRANCH_U1_C2 vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.215 VOS=0.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0 TPD_NS=80.0 R_SP_T=20k R_SP_B=200k R_SM_T=20k R_SM_B=178k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0
+R_shunt vbat_sw csa_in {RSENSE}
+X_csa   vbat_sw csa_in csa_out vbat_sw gnd SGM8199A2_R6R1 PARAMS: VOS={VOS}
+R_csa   csa_out err_inp 47k
+C_filt  err_inp gnd     4.7n
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm 4.7n
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1
+R_g     op_out  gate_lim 4.7k
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_B54_BU1C2
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_PNP_BU1C2
+Q_hp2   err_inp  hp_b2  csa_in Q_PNP_BU1C2
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+X_diode drain vbus gnd P02_C2_U1_C2_PP_RUC PARAMS: R_SP_T={R_SP_T} R_SP_B={R_SP_B} R_SM_T={R_SM_T} R_SM_B={R_SM_B} R_FP_T={R_FP_T} R_FP_B={R_FP_B} R_FM_T={R_FM_T} R_FM_B={R_FM_B} R_HYS_F={R_HYS_F} VOS_SRV={VOS_SRV} VOS_CMP={VOS_CMP} IQ_SRV_UA={IQ_SRV_UA} IQ_CMP_UA={IQ_CMP_UA} TPD_NS={TPD_NS}
+.model D_B54_BU1C2 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_BU1C2 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_U1_C2
+
+* ==============================================================================
+* 4. External-FET Ideal Diode Controller Behavioral Datasheet Models (U1 Audit)
+*    4A. TI LM74700-Q1 (SNOSD17G Rev Dec 2020 pp.6-7):
+*        - V(ANODE) operating = 4.0..60V; V(ANODE POR) rising = 3.9V MAX!
+*        - V(AK REV) = -17mV min / -11mV typ / -2mV max
+*        - t_Reverse_delay = 0.45us typ / 0.75us MAX (at +/-100mV step, p.7)
+*        - External N-MOSFET R_DS(on) ~ 0.08 ohm (body diode conducts if POR OFF!)
+*    4B. ADI LTC4412 (4412fb Rev B 02/15 p.3):
+*        - Operating 2.5..28V, V_RTO = 10 min / 20 typ / 32mV MAX
+*        - t_G(OFF) = 13us typ / 22us MAX (C_GATE=1nF, +200mV step, p.3!)
+*        - Drives external P-MOSFET NTS4101P (R_DS(on) ~ 0.08 ohm)
+* ==============================================================================
+.subckt LM74700_BEHAV_SNOSD17G vin vout gnd PARAMS: RON=0.080 VPOR_RISE=3.90 VREV_TH=0.017 TRCB_US=0.75 IQ_UA=130.0
+* POR enable (V_ANODE must exceed 3.90V MAX to turn on charge pump; below POR -> passive body diode only!)
+B_por     n_por     gnd V={ 0.5 + 0.5*tanh((V(vin) - {VPOR_RISE})/0.02) }
+B_rcb_r   n_rcb_r   gnd V={ 0.5 + 0.5*tanh(((V(vout) - V(vin)) - {VREV_TH})/0.002) }
+R_rcb_d   n_rcb_r   n_rcb_d 1k
+C_rcb_d   n_rcb_d   gnd {{TRCB_US}*1e-6 / 0.693147 / 1000.0}
+B_blk     n_blk     gnd V={ 0.5 + 0.5*tanh((V(n_rcb_d) - 0.5)/0.04) }
+* MOSFET channel active only when POR=1 and not reverse-blocked
+B_ch      vin       vout I={ (V(vin) - V(vout)) * (V(n_por)*(1.0 - V(n_blk))/{RON} + 1e-8) }
+* External N-MOS body diode conducts forward if POR=0 (0.7V drop!)
+D_body    vin       vout D_BODY_LM74
+B_iq      vin       gnd I={ {IQ_UA}*1e-6 * V(n_por) }
+.model D_BODY_LM74 D(Is=1e-9 N=1.2 Rs=0.08 Cjo=45p)
+.ends LM74700_BEHAV_SNOSD17G
+
+.subckt LTC4412_BEHAV_4412FB vin vout gnd PARAMS: RON=0.080 VRTO=0.032 TGOFF_US=22.0 IQ_UA=19.0
+B_rcb_r   n_rcb_r   gnd V={ 0.5 + 0.5*tanh(((V(vout) - V(vin)) - {VRTO})/0.002) }
+R_rcb_d   n_rcb_r   n_rcb_d 1k
+C_rcb_d   n_rcb_d   gnd {{TGOFF_US}*1e-6 / 0.693147 / 1000.0}
+B_blk     n_blk     gnd V={ 0.5 + 0.5*tanh((V(n_rcb_d) - 0.5)/0.04) }
+B_ch      vin       vout I={ (V(vin) - V(vout)) * ((1.0 - V(n_blk))/{RON} + 1e-8) }
+D_body    vin       vout D_BODY_LTC44
+B_iq      vin       gnd I={ {IQ_UA}*1e-6 }
+.model D_BODY_LTC44 D(Is=1e-9 N=1.2 Rs=0.08 Cjo=45p)
+.ends LTC4412_BEHAV_4412FB
