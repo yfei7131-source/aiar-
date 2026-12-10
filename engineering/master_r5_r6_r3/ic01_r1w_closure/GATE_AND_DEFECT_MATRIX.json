@@ -1,0 +1,57 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-W-00-GATE-AND-DEFECT-MATRIX",
+  "timestamp_utc": "2026-12-10T21:18:45.082726+00:00",
+  "standing_formal_gates_unchanged": {
+    "total_38_gates": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED",
+    "formal_progress": "2/11 = 18.18% (UNCHANGED)",
+    "a0_progress": "75% (UNCHANGED)",
+    "ar_progress": "40% (UNCHANGED)",
+    "historical_score": "82/100 (UNCHANGED)",
+    "snap1_status": "BLOCKED",
+    "final_generated": false,
+    "formal_pcb_1db37ef3": "338 FPs / 86 seg / 0 via / 815 unconn / 189 warn — READ ONLY, UNMODIFIED",
+    "m09_historical": "2.330011 V FAIL (RETAINED)",
+    "h04_updated_model": "0.327858 V FAIL (RETAINED)",
+    "t02_gate": "OPEN (RETAINED)",
+    "d08b_and_35ms_and_2ms": "UNFROZEN (RETAINED)",
+    "perf_100x": "NOT_STARTED (0/7)"
+  },
+  "defect_matrix": [
+    {
+      "defect_id": "R1V-HW-POGO-BOUNCE-BREAK-BACKFEED-01",
+      "severity": "P0",
+      "linked_defects": [
+        "R1U-HW-POGO-RLC-RING-01",
+        "R1T-HW-P02C2-ACCLAMP-PRETRIP-01"
+      ],
+      "formal_status": "OPEN_MODEL_MITIGATED_IN_W1_K2_PENDING_ME_SCM_DATASHEET_MAX_AND_PHYSICAL_EVM",
+      "w0_root_cause_evidence": "Double-dissociated into Mechanism A (R_loc=0.22 ohm ohmic step -> C_OSS displacement -21.4993 mA @ 308.019 us, collapsing to -2.9956 mA when R_loc deleted!) and Mechanism B (mid-inrush 409.5 mA LR lag + 1.0 uF C_loc + 600 ns t_PD -> -62.9041 mA @ 430.72 us).",
+      "w1_model_mitigation_evidence": "W1-K2-OD (363 FPs, 0.50mm WSON-8) & W1-K2-PP (359 FPs, 0.50mm WSON-8): delete R_loc (0.015 ohm MLCC ESR) + reallocate 4.7 uF C_loc (127.3+4.7=132 uF/side, exact 264.0 uF) + value-only fast RC CL (4.7k/470p) -> W1-K2-OD -2.0332 mA @ 4.7uF (-7.2651 mA @ 2.2uF DC-bias + 10nH); W1-K2-PP -1.9390 mA @ 4.7uF (-8.3702 mA @ 2.2uF DC-bias + 10nH). Strictly <10.0 mA in SPICE model; low-OD MAX t_PD BLOCKED & physical EVM NOT_RUN."
+    },
+    {
+      "defect_id": "R1U-HW-DERATE-B170-01",
+      "severity": "P0",
+      "formal_status": "OPEN_MODEL_CANDIDATES_ONLY_S0_FAIL_RETAINED_PHYSICAL_NOT_RUN",
+      "w1_evidence": "Retained S0 (4.0ms) failures on W1-K2-OD WC 60C +30% ESR: B170=2.80203 V FAIL, A190=2.87400 V FAIL. S1 (2.0ms, FW-dependent UNPROVEN): B170=2.96034 V, A190=2.99772 V. Hardware Turn-Off Coordination S_HW_COORD (0 fast-FW dependency, HW_SHED_N cuts 3V3 aux rail <20us): B170=3.07432 V (520ms energy err 0.00000%), A190=3.08303 V. Physical ESP32-S3 ISR & cell SOA remain NOT_RUN / BLOCKED."
+    },
+    {
+      "defect_id": "R1V-ME-DFM-0P40-TH-01 (Cross-Window Electrical Enabler)",
+      "severity": "P0 (04 ME Owner)",
+      "formal_status": "OPEN_PENDING_04_ME_SAME_VERSION_VERIFY",
+      "w1_enabler": "W1-K2-OD/PP eliminates ALL 4x 0.40mm X2QFN ICs (TLV9024/34RUCR & TLV9002SIRUGR -> 0.50mm WSON-8 TLV9022/32DSGR + TLV9002IDSGR), reduces FPs 377->363/359 (-14/-18 FPs), restores 0402 count 36->20, and frees -13.77/-15.73 mm2 courtyard area. Formal FreeCAD/KiCad PCB1 Z2 placement of 4x 0.80mm WSON-8 ICs remains PENDING 04_ME!"
+    },
+    {
+      "defect_id": "R1U-GPT-HW-01 / HW-02 / HW-03",
+      "severity": "P1/P2",
+      "formal_status": "ISOLATED_REGRESSION_PASS_FORMAL_CLOSURE_PENDING_CENTRAL_QA",
+      "w2_evidence": "W2 regression: HW-01 12/12 PASS, HW-02 10/10 PASS, HW-03 25/25 log-bound + 4/4 gzip SHA verified + 0 stale prose hits."
+    }
+  ],
+  "blocked_and_not_run_items": [
+    "BLOCKED: TI TLV9022DSGR / TLV9032DSGR (SNOSDA3H) low-OD 10/20mV MAX t_PD absent in datasheet (600ns stress is bounded sensitivity, NOT manufacturer MAX).",
+    "BLOCKED: SGM8199A2 full-temp/CMRR PDF verification, U40 t_pd MAX, U19 CMRR @ 3.08V.",
+    "PENDING_04_ME: Formal KiCad 9.0.9 / FreeCAD 1.1.3 PCB1 Z2 placement & 3D clearance of W1-K2-OD (363 FPs, 4x 0.80mm WSON-8 on PCB1) and PCB2.",
+    "PENDING_05_SCM: Live stock & formal RFQ-01..05 (0/5) for W1-K2-OD BOM delta (COST_GATE_V2.0 <=¥2,000 remains FAIL pending RFQ/BOM closure).",
+    "NOT_RUN: All physical EVM Pogo bounce, ESP32-S3 ISR latency, real cell SOA/DCIR, thermal wear <=41C, and physical weighing tests."
+  ]
+}

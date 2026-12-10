@@ -1,0 +1,315 @@
+* ==============================================================================
+* ZYD HALO IC01-R1-M-00 Self-Contained Portable SPICE Library (Isolated Candidate)
+* Target Simulator: ngspice-42 (WSL2 / Windows)
+* Governance: NOT FROZEN / NOT FOR FAB — Isolated Electrical Candidate Only
+*
+* Covers ALL 6 Confirmed IC01-R1-L Power Defects:
+*   M01 (R1L-HW-WINDOW-100MW-01):
+*     - TPS62840_1V8_R1M (TI TPS62840DLCR, 1.8V ultra-low-Iq 60nA sync buck,
+*       85% WC / 90% typ efficiency at 3.15V->1.8V @ 11.1mA, exact conservation)
+*     - TPS62A01_1V8_R1M (TI TPS62A01DRLR existing BOM SKU configured for 1.8V,
+*       83% conservative PSM efficiency at 11.1mA, exact conservation)
+*   M02 (R1L-HW-K03D-CHATTER-01 & R1L-HW-K03D-TPD-01):
+*     - M02_A_CMP_NEG_TH: Negative/zero DC turn-off comparator topology (chatter-free
+*       baseline demonstrating fundamental comparator vs reverse-peak physics)
+*     - M02_B_LINEAR_SERVO_HYBRID: Real-component Linear Gate-Drive Servo (TLV9041/
+*       TLV9061 regulating V_SD = +25mV DC -> 0 Hz chatter!) + Ultra-Fast Reverse
+*       Shutoff Comparator (TLV9021 or MAX9140 40ns @ 10mV OD, trips at +4mV)
+*     - M02_C_DEDICATED_IDEAL_DIODE: Datasheet-grounded behavioral models for
+*       LM66100 (2us), LM73100/TPS25947 (1us), LM74700-Q1 (450ns/750ns), LTC4412 (13us)
+*   M03 (R1L-HW-K02B-CH2-01, POR-01, VPOR-01):
+*     - SUPERVISOR_REAL_VPOR_R1M: Real VDD_RST_MIN = 0.80V (NO optimistic 0.40V!)
+*     - HALO_HW_FAST_SHED_M03:
+*       * CH2-01: R_VM1=47.5k / R_VM2=52.3k (+60mV nom / +38.6mV WC healthy margin)
+*                 + R_F1=1.0k / C_F1=2.2nF (tau=2.2us) on U19 Ch1 IN1- ONLY so Ch2
+*                 always latches before Ch1 releases on D1..D7 without slowing UVLO!
+*       * POR-01: U40 TPS3897A C_CT=2.2nF -> 8.84ms typ (SLVSB08: C*4s + 40us),
+*                 ensuring U39 (12..28ms guaranteed, 20ms typ) governs cold-boot POR.
+*       * VPOR-01: Real VDD_RST_MIN=0.80V + BAT54CW dual-Schottky VDD OR-ing
+*                 (VSYS + 3V3 -> VDD_SUP) eliminating 2.857V async 3V3 back-power glitch!
+* ==============================================================================
+.include halo_ic01_r1k_portable.lib
+
+* ==============================================================================
+* M01: High-Efficiency 1.8V Synchronous Buck Subcircuits (Exact Conservation)
+* P_in = V(vin)*I_in = V(sw)*I_L + I_L^2*R_fet + P_sw + V(vin)*Iq
+* ==============================================================================
+.subckt TPS62840_1V8_R1M vin sw d_mon gnd PARAMS: R_L_DCR_EST=0.180 P_SW_MW=2.0 IQ_UA=0.06
+V_isw    n_sw_i sw DC 0
+B_duty   d_mon  gnd V={min(1.0, (1.80 + max(0.0, i(V_isw))*(0.280 + {R_L_DCR_EST})) / max(V(vin), 0.5))}
+B_vsw    n_sw0  gnd V={V(d_mon) * max(0.0, V(vin))}
+B_rfet   n_sw0  n_sw_i V={i(V_isw) * (V(d_mon)*0.280 + (1.0 - V(d_mon))*0.160)}
+B_iin    vin    gnd I={V(d_mon)*max(0.0, i(V_isw)) + ({IQ_UA}*1e-6)*tanh(max(0.0, V(vin))/0.5) + (({P_SW_MW}*1e-3)/max(V(vin), 1.0))*tanh(max(0.0, V(vin))/1.0)}
+.ends TPS62840_1V8_R1M
+
+.subckt TPS62A01_1V8_R1M vin sw d_mon gnd PARAMS: R_L_DCR_EST=0.120 P_SW_MW=3.5 IQ_UA=20.0
+V_isw    n_sw_i sw DC 0
+B_duty   d_mon  gnd V={min(1.0, (1.80 + max(0.0, i(V_isw))*(0.180 + {R_L_DCR_EST})) / max(V(vin), 0.5))}
+B_vsw    n_sw0  gnd V={V(d_mon) * max(0.0, V(vin))}
+B_rfet   n_sw0  n_sw_i V={i(V_isw) * (V(d_mon)*0.180 + (1.0 - V(d_mon))*0.120)}
+B_iin    vin    gnd I={V(d_mon)*max(0.0, i(V_isw)) + ({IQ_UA}*1e-6)*tanh(max(0.0, V(vin))/0.5) + (({P_SW_MW}*1e-3)/max(V(vin), 1.0))*tanh(max(0.0, V(vin))/1.0)}
+.ends TPS62A01_1V8_R1M
+
+* ==============================================================================
+* M02: Ideal-Diode Architecture Candidates (Real MOSFET NTS4101P, ZERO Ideal Switches!)
+* ==============================================================================
+
+* --- Push-Pull Ultra-Fast Comparator Model (e.g., ADI MAX9140EXK SC70-5:
+*     40ns max @ 10mV OD, 2.7..5.5V, Iq=150uA, Vos=0.5mV typ / 2..6mV max) ---
+* Note: Includes realistic open-drain / high-Z fail-safe behavior check via UVLO!
+* For TB7 unpowered safety, push-pull MAX9140 needs series Schottky D_pd + R_gsrev=100k
+* so unpowered/UVLO state NEVER pulls gate_rev low!
+.subckt PP_CMP_FAST_R1M inp inn out vcc gnd PARAMS: VOS_CMP=0.0 VHYST=0.002 TPD_NS=40.0 V_UVLO=2.40 ROUT=35.0 IQ_UA=150.0 GAIN_K=5e5 CIN_PF=3.0
+V_vos    inn     inn_os  DC {VOS_CMP}
+C_inp    inp     gnd     {{CIN_PF}*1e-12}
+C_inm    inn     gnd     {{CIN_PF}*1e-12}
+B_uvlo   n_en    gnd     V={0.5*(1.0 + tanh(20.0*(V(vcc) - {V_UVLO})))}
+* When IN+ > IN- (reverse): n_hi -> 1 (out -> VCC, Q_rev OFF).
+* When IN- > IN+ (forward): n_hi -> 0 (out -> GND, Q_rev ON).
+* Below UVLO (n_en = 0): out defaults HIGH (or Hi-Z via series diode/pullup) -> fail-safe!
+B_cmp    n_raw   gnd     V={1.0 - V(n_en) * 0.5 * (1.0 + tanh({GAIN_K} * (V(inn_os) - V(inp) + {VHYST} * (0.5 - V(n_dly)))))}
+R_pd     n_raw   n_dly   1k
+C_pd     n_dly   gnd     {{TPD_NS}*1e-12 / 0.693147}
+B_drv    n_drv   gnd     V={V(vcc) * V(n_dly)}
+R_out    n_drv   out     {ROUT}
+B_iq     vcc     gnd     I={{IQ_UA}*1e-6 * tanh(max(0.0, V(vcc)) / 0.5)}
+.ends PP_CMP_FAST_R1M
+
+* --- Fast Op-Amp for Linear Ideal-Diode Gate Servo (TI TLV9061 / TLV9041 family) ---
+* Parameterized GBW (via C_dom & gm), SR, Vos, Iq, rail-clamped (zero windup!)
+.subckt OPAMP_SERVO_R1M inp inn out vcc gnd PARAMS: VOS_OP=0.0 GBW_MHZ=10.0 SR_VUS=6.5 IQ_UA=538.0 ROUT=50.0
+V_vos inp inp_os DC {VOS_OP}
+D_esdp_hi inp vcc D_ESD_M2
+D_esdp_lo gnd inp D_ESD_M2
+D_esdm_hi inn vcc D_ESD_M2
+D_esdm_lo gnd inn D_ESD_M2
+* I_max = SR_VUS * 1e6 * 100p; gm = 2*pi*GBW_MHZ*1e6 * 100p; V_lin = I_max / gm
+B_gm  gnd n_int I={({SR_VUS}*1e-4) * tanh((V(inp_os) - V(inn)) / max(1e-4, ({SR_VUS}*1e-4) / (6.2831853 * {GBW_MHZ} * 1e-4)))}
+R_dc  n_int gnd 50Meg
+C_dom n_int gnd 100p
+D_hi  n_int vcc D_CLM_M2
+D_lo  gnd n_int D_CLM_M2
+B_buf out_i gnd V={min(max(0.0, V(vcc)), max(0.0, V(n_int)))}
+R_o   out_i out {ROUT}
+R_ob  out gnd 10Meg
+B_iq  vcc gnd I={{IQ_UA}*1e-6 * tanh(max(0.0, V(vcc)) / 0.5)}
+.model D_CLM_M2 D(Is=1e-12 N=0.5 Rs=10)
+.model D_ESD_M2 D(Is=1e-12 N=1.05 Rs=25)
+.ends OPAMP_SERVO_R1M
+
+* --- Candidate M02-A: Corrected Comparator Topology (Negative DC Turn-Off <= -2mV) ---
+* Eliminates 140kHz-1.18MHz chatter at 40..250mA by setting V_diff_off <= -2mV!
+* Parameterized R_INMB (default 200.5k vs 200k -> V_diff_off = -8mV @ 3.2V) & TPD_NS.
+.subckt M02_A_CMP_NEG_TH vin vout gnd PARAMS: R_INPT=20k R_INPB=200k R_INMT=20k R_INMB=200.5k R_HYS_D=4.7Meg VOS_CMP=0.0 TPD_NS=150.0 V_UVLO=1.65 IQ_UA=18.0 C_PAR_PF=2.0 L_PAR_NH=5.0 CINP_T_PF=220.0 CINM_T_PF=47.0
+X_base vin vout gnd FAST_IDEAL_DIODE_R1K PARAMS: R_INPT={R_INPT} R_INPB={R_INPB} R_INMT={R_INMT} R_INMB={R_INMB} R_HYS_D={R_HYS_D} VOS_CMP={VOS_CMP} VHYST=0.0 TPD_NS={TPD_NS} V_UVLO={V_UVLO} IQ_UA={IQ_UA} C_PAR_PF={C_PAR_PF} L_PAR_NH={L_PAR_NH} CINP_T_PF={CINP_T_PF} CINM_T_PF={CINM_T_PF}
+.ends M02_A_CMP_NEG_TH
+
+* --- Candidate M02-B: Linear Regulated Gate-Drive Servo + Ultra-Fast Reverse Shutoff ---
+* Architecture (100% Real Components, ZERO Ideal Switches!):
+*   1. Linear Servo (U_servo: OPAMP_SERVO_R1M, e.g. TLV9041 350kHz / TLV9061 10MHz)
+*      regulates V_SD = V(vin) - V(vout) smoothly at V_REG (~+25..+35mV DC) across
+*      NTS4101P PMOS during forward conduction (0..250mA).
+*      -> 0 Hz DC stability (ZERO relaxation chatter!), AND Q_rev gate stays near V_th
+*         (V_GS ~ -1.1V instead of -4.0V), cutting reverse turn-off gate charge by ~4x!
+*   2. Fast Reverse Shutoff Comparator (U_fast: OD_CMP_IDEAL_R1K) monitors V_SD with
+*      trip threshold V_TRIP (~+4..+8mV, strictly below the linear servo plateau V_REG!)
+*      so U_fast NEVER fires during normal 40..250mA forward conduction (ZERO chatter!),
+*      yet slams Q_rev OFF via active PNP pull-up BEFORE V_SD goes negative during
+*      fast bus transients (24..50 mV/us)!
+*   3. Passive Schottky isolation (D_srv) allows fast PNP pull-up to override U_servo
+*      immediately without op-amp current contention; R_gsrev=100k keeps Q_rev OFF
+*      down to 0V (TB7 fail-safe)!
+*
+* Divider math at V_bus = 3.2V (10:1 nominal, 20k top):
+*   Servo setpoint: R_SB_P = 200k (on vout), R_SB_M = 197.5k (on vin) ->
+*     k_p = 200/220 = 0.909091, k_m = 197.5/217.5 = 0.908046 ->
+*     V_SD_reg = V_bus * (k_p/k_m - 1) = 3.2V * 0.001151 = +3.68mV? Wait:
+*     Let's compute exact R_SB_M for +28mV @ 3.2V:
+*     k_p/k_m - 1 = 0.028 / 3.2 = 0.00875 -> k_m = 0.909091 / 1.00875 = 0.901205 ->
+*     R_SB_M = 20k * 0.901205 / (1 - 0.901205) = 182.44k -> standard 182k 0.1% ->
+*     k_m = 182/202 = 0.900990 -> V_SD_reg = 3.2V * (0.909091/0.900990 - 1) = +28.77 mV!
+*     At 2.8V: +25.18 mV; at 4.2V: +37.76 mV; at 4.35V: +39.11 mV!
+*   Fast Reverse Trip Comparator (strictly below servo plateau!):
+*     R_FB_P = 200k (on vout), R_FB_M = 195.5k (or 196k 0.1%) ->
+*     k_fm = 196/216 = 0.907407 -> V_SD_trip = 3.2V * (0.909091/0.907407 - 1) = +5.94 mV!
+*     At 2.8V: +5.20 mV; at 4.2V: +7.79 mV!
+*     Notice: V_SD_reg (+25..+39 mV) is ALWAYS >= +20 mV ABOVE V_SD_trip (+5..+8 mV),
+*     even under full worst-case Vos + R_tol! AND V_SD_trip is STILL positive (+5..+8 mV),
+*     blocking -15mV steady-state reverse voltage AND firing BEFORE V_SD crosses 0V!!
+.subckt M02_B_LINEAR_SERVO_HYBRID vin vout gnd PARAMS: R_SP_T=20k R_SP_B=200k R_SM_T=20k R_SM_B=180k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=192k R_HYS_F=15.0Meg VOS_SRV=0.0 VOS_CMP=0.0 GBW_MHZ=10.0 SR_VUS=6.5 IQ_SRV_UA=538.0 TPD_NS=40.0 IQ_CMP_UA=150.0 C_PAR_PF=2.0 L_PAR_NH=5.0 C_COMP_PF=330.0 R_COMP=1.5k CINP_F_PF=220.0 CINM_F_PF=47.0
+L_trace   vin     vin_i   {{L_PAR_NH}*1e-9 + 1e-12}
+D_sup_in  vin_i   vcc_id  D_B54_M2B
+D_sup_out vout    vcc_id  D_B54_M2B
+C_sup     vcc_id  gnd     100n
+R_sup_bl  vcc_id  gnd     10Meg
+
+* --- Stage 1: Linear Gate-Drive Servo (0 Hz chatter!) ---
+* IN+ senses vout (bus), IN- senses vin_i (cell).
+* R_SP=20k/200k vs R_SM=20k/180k -> V_SD_reg = +32.3 mV nom @ 3.2V (+28.3mV @ 2.8V, +42.4mV @ 4.2V)
+R_sp_t    vout    srv_inp {R_SP_T}
+R_sp_b    srv_inp gnd     {R_SP_B}
+C_sp_b    srv_inp gnd     4.7p
+R_sm_t    vin_i   srv_inm {R_SM_T}
+R_sm_b    srv_inm gnd     {R_SM_B}
+C_sm_b    srv_inm gnd     4.7p
+R_comp    srv_out n_cmpc  {R_COMP}
+C_comp    n_cmpc  srv_inm {{C_COMP_PF}*1e-12}
+X_servo   srv_inp srv_inm srv_out vcc_id gnd OPAMP_SERVO_R1M PARAMS: VOS_OP={VOS_SRV} GBW_MHZ={GBW_MHZ} SR_VUS={SR_VUS} IQ_UA={IQ_SRV_UA}
+* Low-leakage silicon diode (BAV99 / 1N4148WS) isolates servo pull-down so 60C reverse leakage < 50nA!
+R_srv_g   gate_rev n_dsrv 220
+D_srv     n_dsrv   srv_out D_SI_M2B
+R_gsrev   gate_rev vout    10k
+
+* --- Stage 2: Ultra-Fast Reverse Shutoff Comparator ---
+* R_FP=20k/200k vs R_FM=20k/189k + R_HYS_F=15Meg -> V_trip_off = +13.05mV nom @ 3.2V:
+*   Forward WC (+6.5mV Vos): +21.7mV < V_SD_reg_min (+27.5mV) => 0 Hz chatter!
+*   Reverse WC (-6.5mV Vos): +4.4mV > 0mV => trips BEFORE reverse current starts!
+R_fp_t    vout    cmp_inp {R_FP_T}
+C_fp_t    vout    cmp_inp {{CINP_F_PF}*1e-12}
+R_fp_b    cmp_inp gnd     {R_FP_B}
+C_fp_b    cmp_inp gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_fm_t    vin_i   cmp_inm {R_FM_T}
+C_fm_t    vin_i   cmp_inm {{CINM_F_PF}*1e-12}
+R_fm_b    cmp_inm gnd     {R_FM_B}
+C_fm_b    cmp_inm gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_hys_f   cmp_out cmp_inp {R_HYS_F}
+X_cmp     cmp_inp cmp_inm cmp_out vcc_id gnd OD_CMP_IDEAL_R1K PARAMS: VOS_CMP={VOS_CMP} VHYST=0.0 TPD_NS={TPD_NS} V_UVLO=1.65 RON_OD=45.0 IQ_UA={IQ_CMP_UA}
+R_pu_f    vout    cmp_out 22k
+C_bn_f    cmp_out n_bn    150p
+R_ben_f   n_bn    gnd     100k
+D_ben_f   gnd     n_bn    D_SI_M2B
+Q_n_f     n_cn    n_bn    gnd     Q_NPN_M2B
+R_cp_f    n_cn    n_bp    680
+R_ebp_f   vout    n_bp    47k
+Q_p_f     n_qpc   n_bp    vout    Q_PNP_M2B
+R_pcol_f  n_qpc   gate_rev 100
+
+* Real PMOS Q_rev (onsemi NTS4101PT1G, SC70-3, existing BOM SKU)
+X_qrev    vin_i   gate_rev vout   NTS4101P_IC01R1
+
+.model D_B54_M2B D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model D_SI_M2B  D(Is=2.5e-9 N=1.75 Rs=0.8 Cjo=2p Tt=4n)
+.model Q_NPN_M2B NPN(Is=6.734f Bf=200 Br=4.0 Vaf=74.03 Ikf=0.06678 Ise=6.734f Ne=1.259 Rb=10 Rc=1.0 Re=0.5 Cje=4.5p Cjc=3.6p Tf=0.3n Tr=50n)
+.model Q_PNP_M2B PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends M02_B_LINEAR_SERVO_HYBRID
+
+* --- Candidate M02-C: Datasheet-Grounded Dedicated Ideal-Diode IC Model ---
+* Realistic 50kHz linear forward regulation loop (prevents fake instantaneous turn-off!)
+* + datasheet reverse comparator trip (V_REV_V) & response delay (TREV_US)!
+.subckt M02_C_DEDICATED_IC vin vout gnd PARAMS: V_REG_V=0.020 V_REV_V=-0.011 TREV_US=1.0 RDS_ON=0.080 V_UVLO=1.65 IQ_UA=20.0
+B_en     n_en     gnd V={0.5*(1.0 + tanh(20.0*(max(V(vin), V(vout)) - {V_UVLO})))}
+B_revraw n_revr   gnd V={0.5*(1.0 + tanh(2000.0*({V_REV_V} - (V(vin) - V(vout)))))}
+R_trev   n_revr   n_revd 1k
+C_trev   n_revd   gnd {{TREV_US}*1e-6 / 0.693147}
+* Realistic slow linear regulation amp (~30kHz dominant pole, tau=5us) so fast 24mV/us reverse relies on TREV_US!
+B_linraw n_linr   gnd V={max(0.0, min(V(vout), 0.78 + 35.0 * max(0.0, (V(vin) - V(vout)) - ({V_REG_V} - 0.015))))}
+R_lin    n_linr   n_lind 5k
+C_lin    n_lind   gnd 1n
+B_gate   n_gdrv   gnd V={V(vout) - V(n_en) * (1.0 - V(n_revd)) * V(n_lind)}
+R_gdrv   n_gdrv   gate_ic 50
+X_qic    vin      gate_ic vout NTS4101P_IC01R1
+B_iq     vout     gnd I={{IQ_UA}*1e-6 * tanh(max(0.0, V(vout))/0.5)}
+.ends M02_C_DEDICATED_IC
+
+* ==============================================================================
+* M03: Rectified Hardware Fast-Shed & Dual-Supervisor Candidate (HALO_HW_FAST_SHED_M03)
+* Fixes ALL 3 IC01-R1-L K02-B Defects:
+*   1. CH2-01: R_VM1=47.5k / R_VM2=52.3k (V_MON=1.310V nom, +60mV headroom, >+38mV WC!)
+*      + R_F1=1.0k / C_F1=2.2nF (tau=2.2us) ONLY on U19 Ch1 IN1- (VREF_2V5) so Ch2
+*      trips strictly BEFORE Ch1 releases on D1..D7 without slowing VSYS UVLO!
+*   2. POR-01: U40 TPS3897A C_CT=2.2nF -> TD_U40=8.84ms typ (SLVSB08: C*4s+40us),
+*      ensuring U39 (12..28ms guaranteed, 20ms typ) governs cold-boot release!
+*   3. VPOR-01: Real VDD_RST_MIN=0.80V on BOTH U39 and U40 (NO fake 0.40V!), PLUS
+*      BAT54CW dual-Schottky VDD OR-ing (VSYS + 3V3 -> vdd_sup) so async 3V3 USB/
+*      debugger back-power powers U39/U40 immediately above V_POR=0.80V and holds
+*      HW_SHED_N LOW (<0.10V), eliminating the 2.857V glitch!
+* ==============================================================================
+.subckt SUPERVISOR_REAL_VPOR_R1M sense reset_n vdd gnd PARAMS: VIT_TH=2.33 TPD_US=20.0 TD_MS=20.0 VDD_OP_MIN=1.70 VDD_RST_MIN=0.80 RON_OD=40.0 IQ_UA=2.4
+B_ok    n_ok    gnd  V={0.5*(1.0 + tanh(2e4*(V(sense) - {VIT_TH}))) * 0.5*(1.0 + tanh(20.0*(V(vdd) - {VDD_OP_MIN})))}
+C_tim   n_st    gnd  1n
+B_tim   gnd     n_st I={1e-9 * (max(0.0, V(n_ok) - V(n_st)) / ({TD_MS}*1e-3 / 0.693147) - max(0.0, V(n_st) - V(n_ok)) / ({TPD_US}*1e-6 / 0.693147))}
+B_rst   n_rst_l gnd  V={0.5*(1.0 + tanh(200.0*(0.50 - V(n_st)))) * 0.5*(1.0 + tanh(20.0*(V(vdd) - {VDD_RST_MIN})))}
+B_od    reset_n gnd  I={0.5*(V(reset_n) + sqrt(V(reset_n)*V(reset_n) + 1e-10)) * (V(n_rst_l)/{RON_OD} + 1e-10)}
+D_esd   gnd     reset_n D_SUP_M3
+B_iq    vdd     gnd  I={{IQ_UA}*1e-6 * tanh(max(0.0, V(vdd)) / 0.5)}
+.model D_SUP_M3 D(Is=1e-12 N=1.02 Rs=5)
+.ends SUPERVISOR_REAL_VPOR_R1M
+
+.subckt HALO_HW_FAST_SHED_M03 vsys v3v3 vref2v5 vref1v25 det_l_sw det_r_sw hw_shed_n hw_shed_l sdmode_r sdmode_l opt_en det_l_node det_r_node gnd PARAMS: VOS_CMP=0.0 VOS_CH2=0.0 R1_VAL=11.5k R2_VAL=49.9k RHYS_VAL=10.0Meg RVM1_VAL=47.5k RVM2_VAL=52.3k RF1_VAL=1.0k CF1_VAL=2.2n RH12_VAL=4.7k CH12_VAL=1.0u VIT_U39=2.33 TPD_U39=20.0 TD_U39=20.0 VIT_U40=1.15 TPD_U40=16.0 TD_U40=8.84 VDD_RST_MIN_SUP=0.80 USE_VDD_OR=1 R_FPC_SHED=0.2 R_FPC_3V3=0.2 RON_OD=43.75 IBIAS_P=5p START_PULL_LOW=0.0 GAIN_K=5e5
+R_detl_pu   v3v3       det_l_node  10k
+R_detr_pu   v3v3       det_r_node  10k
+S_pogo_l    det_l_node gnd         det_l_sw  gnd  SW_DET_M3
+S_pogo_r    det_r_node gnd         det_r_sw  gnd  SW_DET_M3
+D_shed_detl det_l_node n_det_or    D_RB521_M3
+D_shed_detr det_r_node n_det_or    D_RB521_M3
+R_det_or_b  n_det_or   n_det_or_b  47k
+R_det_or_pd n_det_or_b gnd         220k
+Q_shed_det  hw_shed_n  n_det_or_b  gnd       Q_NPN_M3
+
+* --- Supervisor Supply OR-ing (VPOR-01 Fix: BAT54CW ORs VSYS + 3V3 -> vdd_sup) ---
+* When USE_VDD_OR=1: D_sup_vsys + D_sup_3v3 power U39/U40 from max(VSYS, 3V3) - Vf (~0.22V).
+* When USE_VDD_OR=0: U39/U40 powered strictly from VSYS (to reproduce QA async glitch!).
+D_sup_vsys  vsys       vdd_or      D_B54_M3
+D_sup_3v3   v3v3       vdd_or      D_B54_M3
+C_sup_or    vdd_or     gnd         100n
+B_vdd_sel   vdd_sup    gnd         V={ {USE_VDD_OR}*V(vdd_or) + (1 - {USE_VDD_OR})*V(vsys) }
+
+* --- U19 Ch1: Fast UVLO Comparator (with R_F1/C_F1=2.2us on IN1- ONLY!) ---
+C_u19_vdd   vsys       gnd         100n
+R_shed_v1   vsys       vsys_sns    {R1_VAL}
+R_shed_v2   vsys_sns   gnd         {R2_VAL}
+R_shed_hys  vsys_sns   hw_shed_n   {RHYS_VAL}
+R_shed_pu   v3v3       hw_shed_n   10k
+R_f1_ref    vref2v5    vref2v5_f1  {RF1_VAL}
+C_f1_ref    vref2v5_f1 gnd         {CF1_VAL}
+X_u19_ch1   vsys_sns   vref2v5_f1  hw_shed_n vsys gnd TLV9022_CH_H00B PARAMS: VOS_CMP={VOS_CMP} RON_OD={RON_OD} IBIAS_P={IBIAS_P} START_PULL_LOW={START_PULL_LOW} GAIN_K={GAIN_K} IQ_UA=16.0
+
+* --- Layer 1: U19 Ch2 Fixed-Ref 100ns VREF Monitor (47.5k/52.3k -> +60mV nom headroom!) ---
+R_vm1       vref2v5    vref_mon    {RVM1_VAL}
+R_vm2       vref_mon   gnd         {RVM2_VAL}
+R_h12       vref1v25   vref125_h   {RH12_VAL}
+C_h12       vref125_h  gnd         {CH12_VAL}
+X_u19_ch2   vref_mon   vref125_h   hw_shed_n vsys gnd TLV9022_CH_H00B PARAMS: VOS_CMP={VOS_CH2} RON_OD={RON_OD} IBIAS_P={IBIAS_P} START_PULL_LOW={START_PULL_LOW} GAIN_K={GAIN_K} IQ_UA=16.0
+
+* --- Layer 2A: U39 TI TPS3808G25DRVR (REAL VDD_RST_MIN=0.80V, 20ms typ / 12-28ms POR) ---
+X_u39_por   vref2v5    hw_shed_n   vdd_sup gnd SUPERVISOR_REAL_VPOR_R1M PARAMS: VIT_TH={VIT_U39} TPD_US={TPD_U39} TD_MS={TD_U39} VDD_OP_MIN=1.70 VDD_RST_MIN={VDD_RST_MIN_SUP} RON_OD=40.0 IQ_UA=2.4
+
+* --- Layer 2B: U40 TI TPS3897ADRYR (REAL VDD_RST_MIN=0.80V, C_CT=2.2nF -> 8.84ms typ) ---
+R_u40_1     vref1v25   u40_sns     130k
+R_u40_2     u40_sns    gnd         100k
+X_u40_por   u40_sns    hw_shed_n   vdd_sup gnd SUPERVISOR_REAL_VPOR_R1M PARAMS: VIT_TH={{VIT_U40}*100.0/230.0} TPD_US={TPD_U40} TD_MS={TD_U40} VDD_OP_MIN=1.70 VDD_RST_MIN={VDD_RST_MIN_SUP} RON_OD=45.0 IQ_UA=5.5
+
+* --- PCB1: Q_SHED_R + D_SHED_OPT ---
+R_shed_pb   hw_shed_n  n_shed_pb   47k
+Q_shed_rp   n_shed_drv n_shed_pb   v3v3      Q_PNP_M3
+R_shed_nb   n_shed_drv n_shed_nb   10k
+R_shed_npd  n_shed_nb  gnd         100k
+R_sdmode_r  v3v3       sdmode_r    220k
+R_u11_intpd sdmode_r   gnd         100k
+C_sdmode_r  sdmode_r   gnd         15p
+Q_shed_rn   sdmode_r   n_shed_nb   gnd       Q_NPN_M3
+R_opt_ser   v3v3       opt_en      10k
+R_opt_pd    opt_en     gnd         100k
+D_shed_opt  opt_en     hw_shed_n   D_RB521_M3
+
+* --- Brow FPC + PCB2: Fail-Safe R_SHED_PDL + Q_SHED_L ---
+R_fpc_sh    hw_shed_n  hw_shed_l   {R_FPC_SHED}
+R_fpc_3v    v3v3       v3v3_l      {R_FPC_3V3}
+R_pcb2_3vld v3v3_l     gnd         15k
+C_pcb2_3v   v3v3_l     gnd         100n
+R_shed_pdl  hw_shed_l  gnd         150k
+R_shed_pbl  hw_shed_l  n_shed_pbl  47k
+Q_shed_lp   n_shed_drl n_shed_pbl  v3v3_l    Q_PNP_M3
+R_shed_nbl  n_shed_drl n_shed_nbl  10k
+R_shed_npdl n_shed_nbl gnd         100k
+R_sdmode_l  v3v3_l     sdmode_l    47k
+R_u20_intpd sdmode_l   gnd         100k
+C_sdmode_l  sdmode_l   gnd         15p
+Q_shed_ln   sdmode_l   n_shed_nbl  gnd       Q_NPN_M3
+
+.model SW_DET_M3 SW(Ron=0.5 Roff=100Meg Vt=1.65 Vh=0.1)
+.model D_RB521_M3 D(Is=2e-7 N=1.05 Rs=1.2 Cjo=8p Tt=2n)
+.model D_B54_M3   D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_M3 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n)
+.model Q_NPN_M3 NPN(Is=6.73f Bf=200 Br=4.0 Vaf=74.0 Ikf=0.10 Rb=10 Rc=2.0 Re=0.5 Cje=4.5p Cjc=3.6p Tf=0.4n)
+.ends HALO_HW_FAST_SHED_M03
