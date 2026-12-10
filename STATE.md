@@ -1,3 +1,10 @@
+# ZYD HALO — 最新实际提交状态（2026-12-11 UTC+8）
+- IC01-R1-W：负责人明确确认00 MASTER、02 FW、04 ME、05 SCM四份提示词均已实际手动提交，4/4；SUBMITTED_BY_OWNER / PREFLIGHT_REQUIRED / LOCAL_EXECUTION_UNVERIFIED。禁止重复下发。仅确认提交，不等于本地预检通过、四窗口同时运行、工程完成或中央验收。
+- 本次实际远端HEAD回读4/4与固定工程父版本一致：00 e118f40b874073976aa384b2448e64057e8580e0；02 de0dd2d0fa33ff22b1c80297f814ed23319b2f00；04 1fc2395cf45b4bda651a7b4840f1733ac61c0e5d；05 b84c55154d53ca21715f01152427df2c389ca3c2。R1-W新远端工程0/4，外层交付归档0/4已核验；不推断本地实际进度。
+- 固定执行合同及PROMPT-QA报告仍锚定中央Commit 0e3c6e628da93e82109eae2054c9afbe6f922dbd，合同Blob bd8c428eaa2cb41e028ec50f9ee93523f45fb342，不修改原合同；四角色错峰、同时最多3，05待资源槽，实际并发未验证。后续每次状态核查优先读取工程分支及授权差异、SIGNOFF、清单和原始证据，按实际交付开展独立验收，仅补远端无法取得的必要证据。没有新交付不得虚构验收。
+- DEC-01～117、下一DEC-118待审批，A0 75%、AR40%、正式2/11=18.18%、历史82/100、REWORK及全部历史技术门禁不变。无新增工程授权，不提前启动R1-X。此次仅追加中央状态记录。
+---
+以下保留上一中央STATE原文（其中0/4为任务下发时的历史快照，不代表当前提交状态）。
 # ZYD HALO — 当前研发状态（2026-12-11 UTC+8）
 INT-02 / IC01-R1-W；DEC-111～117负责人明确批准，累计117；DEC-118及后续未批。R1-V中央限定验收 REWORK / SCOPED_RESULTS_RETAINED，00 REWORK、04 REWORK、05 CONDITIONAL。R1-V提示词3/3、远端工程3/3，原始ZIP及生产者独立摘要未验证；R1-W OWNER_AUTHORIZED / PREFLIGHT_REQUIRED / LOCAL_EXECUTION_UNVERIFIED，四入口待负责人手动提交0/4，工程0/4，归档0/4。禁止重复R1-V。
 - 中央父 1a7357fcd9697054ab2779413365b89cbdde85f9 Tree 1c9ecb4a8e3e08bd5231a8ec05dafef76a4b976c STATE a934df62947b1e872cf64ef7add208ce659bed5b。本轮中央验收/决策 research/INT-02/CR01-R5-R6-R3/IC01-R1-V/CENTRAL_REVIEW.md；新任务 research/INT-02/CR01-R5-R6-R3/IC01-R1-W/TASK_PLAN_AND_PROMPTS.md；质量 research/INT-02/CR01-R5-R6-R3/IC01-R1-W/PROMPT_QA_REPORT.md；以本文件所在固定中央提交为准。原STATE完整保留。
