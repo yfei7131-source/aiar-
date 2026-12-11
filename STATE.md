@@ -1,3 +1,12 @@
+# ZYD HALO — IC01-R1-Y 最新实际提交状态（2026-12-12 UTC+8）
+- 负责人明确确认IC01-R1-Y-00（00 MASTER）及IC01-R1-Y-02（02 FW）两份Antigravity执行提示词均已实际手动提交，2/2；SUBMITTED_BY_OWNER / PREFLIGHT_REQUIRED / LOCAL_EXECUTION_UNVERIFIED。禁止重复下发；不将负责人提交确认等同于本地预检通过、工程完成或中央验收。
+- 本次实际远端HEAD回读2/2：agent/master-r5-r6-r3 = f0ac7309ec43d36bec79cb2855eaa23c5c39159f；agent/fw-02 = 6bc91a2ed1dcd1a616feef259c6fa7ef05f1c188。均与固定工程父版本一致，R1-Y新增远端工程0/2，双层ZIP交付核验0/2；不推断本地实际运行进度。
+- 原执行合同保持固定中央Commit 95d4b341e091c31ddc45ce35d80e5cfa8e9bc463，合同Blob f5a4eb77fc899537b2153dd34e0c4307598287c7，本次实际回读一致；原PROMPT-QA文本95/100，PQ07/10本地预检仍待核。最多两个窗口，资源不足降并发；04/05 WAIT_PIN（原合法RFQ授权保留）、01隔离固定、03 HOLD、06只读、INFRA BLOCKED。后续优先核查实际工程分支、授权差异、SIGNOFF、MANIFEST、SHA256及原始证据；取得实际交付后开展中央独立验收，区分远端核查、原生复验及实体测试，仅补远端无法取得的必要证据。
+- DEC-01～138及管理改革全部继承，下一DEC-139待审批；INT-02 / IC01-R1-Y，A0 WBS 36/100、正式2/11=18.18%、AR40%历史参考、历史82/100，上一轮REWORK不变。38门禁6/29/1/1/1、正式PCB338/86/0/815/189、M09 FAIL/T02 OPEN、D08-B/35ms/2ms/155mW未冻、SNAP-1 BLOCKED、FINAL未生成、NOT FROZEN / NOT FOR FAB、formal_routing_authorized=false；PERF-00 CONDITIONAL/0/7、100×未证明。无新增工程、资源、实体、采购、部署、正式ECO、布线、制造、PR合并及阶段晋升授权，不启动R1-Z。
+- 本次仅追加中央状态记录，父Commit 15effdf8c90ffaaa5c177022637c9a337e193d42，父STATE Blob d15fc3acc091f8b9fde9e6b60a7572b30e8a4cea；不改原工程合同、WBS证据基准或历史记录。
+---
+以下完整保留上一中央STATE原文；其中R1-Y提交0/2为历史快照，不代表当前提交状态。
+
 # ZYD HALO — DEC-133～138研发管理改革基线（2026-12-12 UTC+8）
 负责人明确批准DEC-133效能审计、134证据WBS、135候选收敛、136解耦、137最低成本验证规划、138关键路径重构；累计138，下一DEC-139待审批。仅中央治理，INT-02 / IC01-R1-Y保持；原合同固定中央 95d4b341e091c31ddc45ce35d80e5cfa8e9bc463 Blob f5a4eb77fc899537b2153dd34e0c4307598287c7，00/02提示词编制2/2、实际提交未确认0/2、远端新增0/2。禁止重复下发或改变R1-Y，04/05 WAIT_PIN，01隔离固定、03 HOLD、06只读、INFRA BLOCKED。无新增工程、实体、采购、部署或资源授权。
 - 审计基线 95d4b341e091c31ddc45ce35d80e5cfa8e9bc463 Tree 9d35244b4888fd8068bd81577b71b8242578587c STATE 68a8438e8ddf9d4a42de6980c4d08f58e6433c84。权威管理文件：research/GOVERNANCE/RD-REFORM-V1/AUDIT.md、research/GOVERNANCE/RD-REFORM-V1/WBS_EVIDENCE_V1.json、research/GOVERNANCE/RD-REFORM-V1/CONVERGENCE_AND_PATH_V1.md；以本文件所在Commit为准。实际读28份IC01至R1-X及10份前序验收、INT-01状态、路线/PERF与选定固定分支证据；实际工程工时、资源、返工费用仍UNKNOWN。保留原件/历史记录，不冒充原生重跑或实体。
