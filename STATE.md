@@ -1,3 +1,12 @@
+# ZYD HALO — DEC-133～138研发管理改革基线（2026-12-12 UTC+8）
+负责人明确批准DEC-133效能审计、134证据WBS、135候选收敛、136解耦、137最低成本验证规划、138关键路径重构；累计138，下一DEC-139待审批。仅中央治理，INT-02 / IC01-R1-Y保持；原合同固定中央 95d4b341e091c31ddc45ce35d80e5cfa8e9bc463 Blob f5a4eb77fc899537b2153dd34e0c4307598287c7，00/02提示词编制2/2、实际提交未确认0/2、远端新增0/2。禁止重复下发或改变R1-Y，04/05 WAIT_PIN，01隔离固定、03 HOLD、06只读、INFRA BLOCKED。无新增工程、实体、采购、部署或资源授权。
+- 审计基线 95d4b341e091c31ddc45ce35d80e5cfa8e9bc463 Tree 9d35244b4888fd8068bd81577b71b8242578587c STATE 68a8438e8ddf9d4a42de6980c4d08f58e6433c84。权威管理文件：research/GOVERNANCE/RD-REFORM-V1/AUDIT.md、research/GOVERNANCE/RD-REFORM-V1/WBS_EVIDENCE_V1.json、research/GOVERNANCE/RD-REFORM-V1/CONVERGENCE_AND_PATH_V1.md；以本文件所在Commit为准。实际读28份IC01至R1-X及10份前序验收、INT-01状态、路线/PERF与选定固定分支证据；实际工程工时、资源、返工费用仍UNKNOWN。保留原件/历史记录，不冒充原生重跑或实体。
+- A0新主指标 WBS证据里程碑 36/100，64权重点未挣得。九包权重沿用改革提案，细分与证据等级为本轮中央管理计量基准，非实测工时、费用、产品完成率或交付时间；历史75%退役为主指标，仅存历史，AR40%历史参考非新AR计量，82/100历史质量评分。正式2/11=18.18%含条件收口、38门禁6/29/1/1/1保持（6为历史文档/政策级）。每轮按WBS实际增量证据更新，若反证则扣回；不因交付或提示词计分。
+- 九包已挣得/权重：产品5.5/10、电子8/20、PCB5/15、机械8/15、固件4/10、APP/AI2/10、供应链2.5/5、样机1/10、可靠性0/5。统一候选及外部证据优先，不强制继续重复轮次；定向研究+一次必要整改复核后无新证据则WAIT_EVIDENCE/WAIT_APPROVAL，不减少必要安全回归。新增候选与工程任务另批，最大主/备两架构管理目标，不影响R1-Y。
+- R1-Y→中央固定账本及软硬件候选→04/05同版增量及外部证据→01独立/06/INFRA原准入→SNAP-1→获准布线回归→FINAL/独立终验→INT-03批准→EVT-A0；逻辑依赖非已量化CPM，不承诺工期。RFQ0/5与原合法授权保持，实体台架及费用另批；PERF-00 CONDITIONAL/0/7、8遥测UNKNOWN、100×未证明。
+- 继承全部历史产品、安全/技术门禁与失败：正式PCB338/86/0/815/189；M09 FAIL/T02 OPEN、D08-B/35ms/2ms/155mW未冻、SNAP-1 BLOCKED、FINAL未生成、NOT FROZEN / NOT FOR FAB、formal_routing_authorized=false。外观/四电池/成本2000硬门禁1500目标/≤50g硬门禁<40g优化/普通通孔优先/独立光学不变；禁止正式ECO、布线、制造、采购、部署、PR合并、阶段晋升。未选择事项待审批。
+---
+完整保留上一STATE（其中75%及40%等为历史口径）。
 # ZYD HALO — 最新中央研发状态（2026-12-11 UTC+8）
 INT-02 / IC01-R1-Y；DEC-126～132负责人明确批准，累计132；下一DEC-133待审批。R1-X三窗口实际提交3/3、工程远端3/3、双层交付3/3；中央REWORK / SCOPED_RESULTS_RETAINED。R1-Y仅00/02任务合同已编制、待实际手动提交0/2；工程0/2；OWNER_AUTHORIZED / PREFLIGHT_REQUIRED / LOCAL_EXECUTION_UNVERIFIED。
 - 中央父 56cd715e7762e6716df0f6a218ede917bb6f0da1 Tree 842822416f7699545bf7e1475b70ab1489002dd9 STATE 973d7f03aa216693d8f9b49d445f9b2712879a72；本轮 research/INT-02/CR01-R5-R6-R3/IC01-R1-X/CENTRAL_REVIEW.md、research/INT-02/CR01-R5-R6-R3/IC01-R1-Y/TASK_PLAN_AND_PROMPTS.md、research/INT-02/CR01-R5-R6-R3/IC01-R1-Y/PROMPT_QA_REPORT.md；以本文件所在固定中央提交为准。
