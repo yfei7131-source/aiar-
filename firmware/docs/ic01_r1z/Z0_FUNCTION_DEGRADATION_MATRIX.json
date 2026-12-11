@@ -1,0 +1,475 @@
+{
+  "task": "IC01-R1-Z-02",
+  "mode": "RESEARCH_ONLY thresholds, clocks, UX and policy all UNFROZEN",
+  "trace": [
+    "research/INT-01/R0/extracted/INT-01F/WORKLOAD_ESTIMATE.csv",
+    "fixed 02 Y0 subsystem order; Y1 function labels. WL-04 microphone count is an old workload estimate. Dual mics retained."
+  ],
+  "meaning": "正常代表功能需求清单，不授权上线。低电量按最弱基础电池及供电不确定性提前限用。临界电量含脱离、硬故障与保底失败。低/临界策略不可据此发布。历史单模块电流仅作负载预筛，非原厂最坏保证或可直接相加的整机预算。保留历史 0.3–0.6 ms BLE、2/4 ms 平台和长擦写测试窗口，均未冻结。",
+  "common_recovery": "故障源清除，基础电池和拓扑重新观测，稳定时间及迟滞经测量批准，作废缓存请求并用新代次逐一重评，禁止恢复瞬时齐启。",
+  "functions": [
+    {
+      "id": "G01",
+      "function": "Voice Wakeup / AI Voice Assistant (ASR / Cloud Q&A)",
+      "priority_candidate": "可降级",
+      "normal_requirement": "I2S mic capture + BLE/Wi-Fi audio upload + TTS playback",
+      "normal_admission": "新准入条件成立才可启动，实际能力待证",
+      "low_candidate": "限本地唤醒研究，禁联网和功放",
+      "critical_candidate": "拒绝启动，安全退出并撤销旧许可",
+      "safe_exit_and_recovery": "撤销音频会话，重连后由用户重试",
+      "user_impact": "离线无云问答",
+      "avg_peak_and_window": [
+        {
+          "subsystem": "Dual I2S MEMS Mics (MK1+MK2) + Class-D Amps (U11+U20)",
+          "average": "Mics + MCU I2S DMA active ~80..120 mW on 3V3 (if RF OFF and <= 80 MHz); playback amps on VSYS",
+          "peak_4ms": "Local mic capture @ 40..80 MHz <= 120 mW (RF OFF); streaming audio upload/download triggers BLE/Wi-Fi > 307..1155 mW!",
+          "evidence": "VENDOR_DATASHEET_TYP + X1_PART_A"
+        },
+        {
+          "subsystem": "BLE 5.0 / 2M Radio (GATT / ANCS / Voice Stream)",
+          "average": "2..15 mW average at sparse intervals (DECEPTIVE AVERAGE!)",
+          "peak_4ms": "TX 617 mW @ 0 dBm (187 mA) / 667 mW @ +9 dBm (202 mA); RX 307 mW (93 mA) for 0.3..4.0 ms per event",
+          "evidence": "VENDOR_DATASHEET_TYP (pulse cap impact UNKNOWN_EVT_BLOCKED)"
+        },
+        {
+          "subsystem": "Wi-Fi 4 2.4 GHz (802.11b/g/n TX/RX)",
+          "average": "RX listen 264..330 mW (80..100 mA); M1/M2B mode 480..650 mW; low-duty avg deceptive",
+          "peak_4ms": "617..1155 mW TX (187..350 mA @ 3.3 V for 0.5..5.484 ms per frame/A-MPDU)",
+          "evidence": "VENDOR_DATASHEET_TYP"
+        }
+      ],
+      "joint_board_peak_duration_energy": "UNKNOWN",
+      "CE_refs": [
+        "Y1-CE-01",
+        "Y1-CE-02",
+        "Y1-CE-03",
+        "Y1-CE-04",
+        "Y1-CE-06"
+      ]
+    },
+    {
+      "id": "G02",
+      "function": "First-Person Photo Capture & Wi-Fi Media Sync",
+      "priority_candidate": "可延迟",
+      "normal_requirement": "Camera capture + PSRAM JPEG + Wi-Fi 4 SoftAP/STA transfer",
+      "normal_admission": "新准入条件成立才可启动，实际能力待证",
+      "low_candidate": "拒绝拍摄和同步，已有媒体排队",
+      "critical_candidate": "拒绝启动，安全退出并撤销旧许可",
+      "safe_exit_and_recovery": "停 DMA 并确认相机关闭后才撤拍摄提示，须再次获准",
+      "user_impact": "错过拍摄，媒体延迟",
+      "avg_peak_and_window": [
+        {
+          "subsystem": "Camera Capture + JPEG + PSRAM DMA",
+          "average": "3V3 MCU+PSRAM 215..363 mW + 1V8 active 120..250 mW (Route B pulls 220..458 mW on 3V3!)",
+          "peak_4ms": "> 435 mW on 3V3 alone",
+          "evidence": "ENGINEERING_ESTIMATE + UNKNOWN_EVT_BLOCKED (sensor MPN & PWDN leakage unmeasured)"
+        },
+        {
+          "subsystem": "Wi-Fi 4 2.4 GHz (802.11b/g/n TX/RX)",
+          "average": "RX listen 264..330 mW (80..100 mA); M1/M2B mode 480..650 mW; low-duty avg deceptive",
+          "peak_4ms": "617..1155 mW TX (187..350 mA @ 3.3 V for 0.5..5.484 ms per frame/A-MPDU)",
+          "evidence": "VENDOR_DATASHEET_TYP"
+        }
+      ],
+      "joint_board_peak_duration_energy": "UNKNOWN",
+      "CE_refs": [
+        "Y1-CE-01",
+        "Y1-CE-02",
+        "Y1-CE-03",
+        "Y1-CE-04",
+        "Y1-CE-05",
+        "Y1-CE-06"
+      ]
+    },
+    {
+      "id": "G03",
+      "function": "Real-Time Meeting / Conversation Transcription & Translation",
+      "priority_candidate": "可延迟",
+      "normal_requirement": "Continuous mic streaming + wireless upload + AR/audio feedback",
+      "normal_admission": "新准入条件成立才可启动，实际能力待证",
+      "low_candidate": "暂停转写，显式标注中断",
+      "critical_candidate": "拒绝启动，安全退出并撤销旧许可",
+      "safe_exit_and_recovery": "清空未处理帧，用户确认重启",
+      "user_impact": "会议记录有空段",
+      "avg_peak_and_window": [
+        {
+          "subsystem": "Dual I2S MEMS Mics (MK1+MK2) + Class-D Amps (U11+U20)",
+          "average": "Mics + MCU I2S DMA active ~80..120 mW on 3V3 (if RF OFF and <= 80 MHz); playback amps on VSYS",
+          "peak_4ms": "Local mic capture @ 40..80 MHz <= 120 mW (RF OFF); streaming audio upload/download triggers BLE/Wi-Fi > 307..1155 mW!",
+          "evidence": "VENDOR_DATASHEET_TYP + X1_PART_A"
+        },
+        {
+          "subsystem": "Wi-Fi 4 2.4 GHz (802.11b/g/n TX/RX)",
+          "average": "RX listen 264..330 mW (80..100 mA); M1/M2B mode 480..650 mW; low-duty avg deceptive",
+          "peak_4ms": "617..1155 mW TX (187..350 mA @ 3.3 V for 0.5..5.484 ms per frame/A-MPDU)",
+          "evidence": "VENDOR_DATASHEET_TYP"
+        },
+        {
+          "subsystem": "BLE 5.0 / 2M Radio (GATT / ANCS / Voice Stream)",
+          "average": "2..15 mW average at sparse intervals (DECEPTIVE AVERAGE!)",
+          "peak_4ms": "TX 617 mW @ 0 dBm (187 mA) / 667 mW @ +9 dBm (202 mA); RX 307 mW (93 mA) for 0.3..4.0 ms per event",
+          "evidence": "VENDOR_DATASHEET_TYP (pulse cap impact UNKNOWN_EVT_BLOCKED)"
+        }
+      ],
+      "joint_board_peak_duration_energy": "UNKNOWN",
+      "CE_refs": [
+        "Y1-CE-01",
+        "Y1-CE-02",
+        "Y1-CE-03",
+        "Y1-CE-04",
+        "Y1-CE-06"
+      ]
+    },
+    {
+      "id": "G04",
+      "function": "BLE Notifications / ANCS / Low-Power Phone Sync",
+      "priority_candidate": "可延迟",
+      "normal_requirement": "NimBLE GATT / ANCS notifications + <= 5 s background reconnect",
+      "normal_admission": "新准入条件成立才可启动，实际能力待证",
+      "low_candidate": "断开，短保活也未证",
+      "critical_candidate": "拒绝启动，安全退出并撤销旧许可",
+      "safe_exit_and_recovery": "重建链路并对账，不连续重试",
+      "user_impact": "通知滞后，重连时限不保证",
+      "avg_peak_and_window": [
+        {
+          "subsystem": "BLE 5.0 / 2M Radio (GATT / ANCS / Voice Stream)",
+          "average": "2..15 mW average at sparse intervals (DECEPTIVE AVERAGE!)",
+          "peak_4ms": "TX 617 mW @ 0 dBm (187 mA) / 667 mW @ +9 dBm (202 mA); RX 307 mW (93 mA) for 0.3..4.0 ms per event",
+          "evidence": "VENDOR_DATASHEET_TYP (pulse cap impact UNKNOWN_EVT_BLOCKED)"
+        }
+      ],
+      "joint_board_peak_duration_energy": "UNKNOWN",
+      "CE_refs": [
+        "Y1-CE-01",
+        "Y1-CE-02",
+        "Y1-CE-03",
+        "Y1-CE-04",
+        "Y1-CE-06"
+      ]
+    },
+    {
+      "id": "G05",
+      "function": "Voice Memo / Meeting Audio Recording",
+      "priority_candidate": "可降级",
+      "normal_requirement": "Dual I2S mic capture + local Flash/PSRAM buffer + wireless offload",
+      "normal_admission": "新准入条件成立才可启动，实际能力待证",
+      "low_candidate": "只研究有限 RAM 缓冲并提示未存盘，默认拒录",
+      "critical_candidate": "拒绝启动，安全退出并撤销旧许可",
+      "safe_exit_and_recovery": "停止采集，不以掉电为由触发紧急 Flash 写",
+      "user_impact": "未保存内容可能丢失",
+      "avg_peak_and_window": [
+        {
+          "subsystem": "Dual I2S MEMS Mics (MK1+MK2) + Class-D Amps (U11+U20)",
+          "average": "Mics + MCU I2S DMA active ~80..120 mW on 3V3 (if RF OFF and <= 80 MHz); playback amps on VSYS",
+          "peak_4ms": "Local mic capture @ 40..80 MHz <= 120 mW (RF OFF); streaming audio upload/download triggers BLE/Wi-Fi > 307..1155 mW!",
+          "evidence": "VENDOR_DATASHEET_TYP + X1_PART_A"
+        },
+        {
+          "subsystem": "In-Package 4 MB Quad SPI Flash / NVS / OTA Write-Erase",
+          "average": "Event-driven",
+          "peak_4ms": "234..380 mW (45..65 mA Flash + 26..50 mA CPU) for 0.4..50+ ms (4 KB erase up to 200..400 ms max) + disables SPI0 cache!",
+          "evidence": "ENGINEERING_ESTIMATE + FIXED_FW_0CA5E6A9 (exact FH4R2 erase mA UNKNOWN_EVT_BLOCKED)"
+        },
+        {
+          "subsystem": "Wi-Fi 4 2.4 GHz (802.11b/g/n TX/RX)",
+          "average": "RX listen 264..330 mW (80..100 mA); M1/M2B mode 480..650 mW; low-duty avg deceptive",
+          "peak_4ms": "617..1155 mW TX (187..350 mA @ 3.3 V for 0.5..5.484 ms per frame/A-MPDU)",
+          "evidence": "VENDOR_DATASHEET_TYP"
+        }
+      ],
+      "joint_board_peak_duration_energy": "UNKNOWN",
+      "CE_refs": [
+        "Y1-CE-01",
+        "Y1-CE-02",
+        "Y1-CE-03",
+        "Y1-CE-04",
+        "Y1-CE-05",
+        "Y1-CE-06"
+      ]
+    },
+    {
+      "id": "G06",
+      "function": "AI Vision / Multimodal Scene Understanding",
+      "priority_candidate": "可延迟",
+      "normal_requirement": "Camera frame capture + Wi-Fi/BLE cloud upload + audio response",
+      "normal_admission": "新准入条件成立才可启动，实际能力待证",
+      "low_candidate": "拒绝取景、云上传",
+      "critical_candidate": "拒绝启动，安全退出并撤销旧许可",
+      "safe_exit_and_recovery": "停传感器后撤指示，重新授权",
+      "user_impact": "无法看图问答",
+      "avg_peak_and_window": [
+        {
+          "subsystem": "Camera Capture + JPEG + PSRAM DMA",
+          "average": "3V3 MCU+PSRAM 215..363 mW + 1V8 active 120..250 mW (Route B pulls 220..458 mW on 3V3!)",
+          "peak_4ms": "> 435 mW on 3V3 alone",
+          "evidence": "ENGINEERING_ESTIMATE + UNKNOWN_EVT_BLOCKED (sensor MPN & PWDN leakage unmeasured)"
+        },
+        {
+          "subsystem": "Wi-Fi 4 2.4 GHz (802.11b/g/n TX/RX)",
+          "average": "RX listen 264..330 mW (80..100 mA); M1/M2B mode 480..650 mW; low-duty avg deceptive",
+          "peak_4ms": "617..1155 mW TX (187..350 mA @ 3.3 V for 0.5..5.484 ms per frame/A-MPDU)",
+          "evidence": "VENDOR_DATASHEET_TYP"
+        },
+        {
+          "subsystem": "Dual I2S MEMS Mics (MK1+MK2) + Class-D Amps (U11+U20)",
+          "average": "Mics + MCU I2S DMA active ~80..120 mW on 3V3 (if RF OFF and <= 80 MHz); playback amps on VSYS",
+          "peak_4ms": "Local mic capture @ 40..80 MHz <= 120 mW (RF OFF); streaming audio upload/download triggers BLE/Wi-Fi > 307..1155 mW!",
+          "evidence": "VENDOR_DATASHEET_TYP + X1_PART_A"
+        }
+      ],
+      "joint_board_peak_duration_energy": "UNKNOWN",
+      "CE_refs": [
+        "Y1-CE-01",
+        "Y1-CE-02",
+        "Y1-CE-03",
+        "Y1-CE-04",
+        "Y1-CE-06"
+      ]
+    },
+    {
+      "id": "G07",
+      "function": "Navigation / Teleprompter / Contextual Alerts",
+      "priority_candidate": "可降级",
+      "normal_requirement": "BLE GATT updates + audio prompts (A0) / AR display (A1)",
+      "normal_admission": "新准入条件成立才可启动，实际能力待证",
+      "low_candidate": "停实时导航，不能重播过期指令",
+      "critical_candidate": "拒绝启动，安全退出并撤销旧许可",
+      "safe_exit_and_recovery": "清除过期路点，重新定位再恢复",
+      "user_impact": "导航可能中断，必须显式告知",
+      "avg_peak_and_window": [
+        {
+          "subsystem": "BLE 5.0 / 2M Radio (GATT / ANCS / Voice Stream)",
+          "average": "2..15 mW average at sparse intervals (DECEPTIVE AVERAGE!)",
+          "peak_4ms": "TX 617 mW @ 0 dBm (187 mA) / 667 mW @ +9 dBm (202 mA); RX 307 mW (93 mA) for 0.3..4.0 ms per event",
+          "evidence": "VENDOR_DATASHEET_TYP (pulse cap impact UNKNOWN_EVT_BLOCKED)"
+        },
+        {
+          "subsystem": "Dual I2S MEMS Mics (MK1+MK2) + Class-D Amps (U11+U20)",
+          "average": "Mics + MCU I2S DMA active ~80..120 mW on 3V3 (if RF OFF and <= 80 MHz); playback amps on VSYS",
+          "peak_4ms": "Local mic capture @ 40..80 MHz <= 120 mW (RF OFF); streaming audio upload/download triggers BLE/Wi-Fi > 307..1155 mW!",
+          "evidence": "VENDOR_DATASHEET_TYP + X1_PART_A"
+        }
+      ],
+      "joint_board_peak_duration_energy": "UNKNOWN",
+      "CE_refs": [
+        "Y1-CE-01",
+        "Y1-CE-02",
+        "Y1-CE-03",
+        "Y1-CE-04",
+        "Y1-CE-06"
+      ]
+    },
+    {
+      "id": "G08",
+      "function": "First-Person Video Recording (1080p30 H.264 / A0 MJPEG Baseline)",
+      "priority_candidate": "硬件能力受限",
+      "normal_requirement": "A0 S3FH4R2 already hardware-limited to MJPEG pre-research (full 1080p30 H.264 requires N657)",
+      "normal_admission": "BLOCKED_A0_FULL",
+      "low_candidate": "拒录像，A0 MJPEG 仅研究",
+      "critical_candidate": "拒绝启动，安全退出并撤销旧许可",
+      "safe_exit_and_recovery": "停 DMA 后撤指示，不承诺文件可恢复",
+      "user_impact": "不支持完整 H.264 目标",
+      "avg_peak_and_window": [
+        {
+          "subsystem": "Camera Capture + JPEG + PSRAM DMA",
+          "average": "3V3 MCU+PSRAM 215..363 mW + 1V8 active 120..250 mW (Route B pulls 220..458 mW on 3V3!)",
+          "peak_4ms": "> 435 mW on 3V3 alone",
+          "evidence": "ENGINEERING_ESTIMATE + UNKNOWN_EVT_BLOCKED (sensor MPN & PWDN leakage unmeasured)"
+        },
+        {
+          "subsystem": "In-Package 4 MB Quad SPI Flash / NVS / OTA Write-Erase",
+          "average": "Event-driven",
+          "peak_4ms": "234..380 mW (45..65 mA Flash + 26..50 mA CPU) for 0.4..50+ ms (4 KB erase up to 200..400 ms max) + disables SPI0 cache!",
+          "evidence": "ENGINEERING_ESTIMATE + FIXED_FW_0CA5E6A9 (exact FH4R2 erase mA UNKNOWN_EVT_BLOCKED)"
+        }
+      ],
+      "joint_board_peak_duration_energy": "UNKNOWN",
+      "CE_refs": [
+        "Y1-CE-01",
+        "Y1-CE-02",
+        "Y1-CE-03",
+        "Y1-CE-04",
+        "Y1-CE-05",
+        "Y1-CE-06"
+      ]
+    },
+    {
+      "id": "G09",
+      "function": "Interaction Sensors / IMU Tap / Control Telemetry",
+      "priority_candidate": "必需本地退出操作",
+      "normal_requirement": "BMI270 tap/gesture + physical buttons + BLE status",
+      "normal_admission": "新准入条件成立才可启动，实际能力待证",
+      "low_candidate": "保留安全退出键，有条件本地 IMU，停遥测",
+      "critical_candidate": "只保留可证明安全的关机/退出路径",
+      "safe_exit_and_recovery": "防抖后重评，丢弃旧手势",
+      "user_impact": "本地控制优先，手机状态滞后",
+      "avg_peak_and_window": [
+        {
+          "subsystem": "Sensors & Always-On Safety (BMI270, U2 TCA6408A, U27, BQ27427)",
+          "average": "< 4.0 mW on 3V3",
+          "peak_4ms": "< 5.0 mW on 3V3",
+          "evidence": "VENDOR_DATASHEET_TYP_AND_MAX"
+        },
+        {
+          "subsystem": "ESP32-S3FH4R2 CPU + Quad PSRAM (RF OFF)",
+          "average": "240 MHz: 274..296 | 160 MHz (0ca5e6a9 default): 187..218 | 80 MHz: 88..175 | 40 MHz XTAL: 50..90 | Light-sleep: 1..4 | Deep-sleep: 0.03..1.0",
+          "peak_4ms": "Same as active clock; ROM/PSRAM wake spike UNKNOWN_EVT_BLOCKED",
+          "evidence": "VENDOR_DATASHEET_TYP + FIXED_FW_0CA5E6A9 (FH4R2 PSRAM board delta UNKNOWN)"
+        },
+        {
+          "subsystem": "BLE 5.0 / 2M Radio (GATT / ANCS / Voice Stream)",
+          "average": "2..15 mW average at sparse intervals (DECEPTIVE AVERAGE!)",
+          "peak_4ms": "TX 617 mW @ 0 dBm (187 mA) / 667 mW @ +9 dBm (202 mA); RX 307 mW (93 mA) for 0.3..4.0 ms per event",
+          "evidence": "VENDOR_DATASHEET_TYP (pulse cap impact UNKNOWN_EVT_BLOCKED)"
+        }
+      ],
+      "joint_board_peak_duration_energy": "UNKNOWN",
+      "CE_refs": [
+        "Y1-CE-01",
+        "Y1-CE-02",
+        "Y1-CE-03",
+        "Y1-CE-04",
+        "Y1-CE-06"
+      ]
+    },
+    {
+      "id": "G10",
+      "function": "Classic Bluetooth HFP 1.7 / A2DP 1.3 Calls & Music",
+      "priority_candidate": "硬件能力受限",
+      "normal_requirement": "Hardware-blocked on bare ESP32-S3FH4R2 (no BR/EDR; requires external AC6965A/CYW43012)",
+      "normal_admission": "BLOCKED_A0_FULL",
+      "low_candidate": "不开放 BR/EDR",
+      "critical_candidate": "拒绝启动，安全退出并撤销旧许可",
+      "safe_exit_and_recovery": "无自动恢复",
+      "user_impact": "裸 S3 不能提供经典音频",
+      "avg_peak_and_window": [
+        "UNKNOWN_A0_BLOCKED"
+      ],
+      "joint_board_peak_duration_energy": "UNKNOWN",
+      "CE_refs": [
+        "Y1-CE-01",
+        "Y1-CE-02",
+        "Y1-CE-03",
+        "Y1-CE-04",
+        "Y1-CE-06"
+      ]
+    },
+    {
+      "id": "G11",
+      "function": "Wireless Screen Casting / AR Projection",
+      "priority_candidate": "A0 无显示",
+      "normal_requirement": "Hardware-ceilinged to A1/N657+CYW43012+optics (A0 has no display)",
+      "normal_admission": "BLOCKED_A0_FULL",
+      "low_candidate": "不开放投屏",
+      "critical_candidate": "拒绝启动，安全退出并撤销旧许可",
+      "safe_exit_and_recovery": "无自动恢复",
+      "user_impact": "双目 AR 独立",
+      "avg_peak_and_window": [
+        "UNKNOWN_A0_BLOCKED"
+      ],
+      "joint_board_peak_duration_energy": "UNKNOWN",
+      "CE_refs": [
+        "Y1-CE-01",
+        "Y1-CE-02",
+        "Y1-CE-03",
+        "Y1-CE-04",
+        "Y1-CE-06"
+      ]
+    },
+    {
+      "id": "G12",
+      "function": "First-Person Live Video Streaming",
+      "priority_candidate": "硬件能力受限",
+      "normal_requirement": "Hardware-ceilinged to A1/N657+CYW43012 (sustained camera + Wi-Fi TX)",
+      "normal_admission": "BLOCKED_A0_FULL",
+      "low_candidate": "不开放直播",
+      "critical_candidate": "拒绝启动，安全退出并撤销旧许可",
+      "safe_exit_and_recovery": "停相机，停止传输",
+      "user_impact": "直播不可用",
+      "avg_peak_and_window": [
+        {
+          "subsystem": "Camera Capture + JPEG + PSRAM DMA",
+          "average": "3V3 MCU+PSRAM 215..363 mW + 1V8 active 120..250 mW (Route B pulls 220..458 mW on 3V3!)",
+          "peak_4ms": "> 435 mW on 3V3 alone",
+          "evidence": "ENGINEERING_ESTIMATE + UNKNOWN_EVT_BLOCKED (sensor MPN & PWDN leakage unmeasured)"
+        },
+        {
+          "subsystem": "Wi-Fi 4 2.4 GHz (802.11b/g/n TX/RX)",
+          "average": "RX listen 264..330 mW (80..100 mA); M1/M2B mode 480..650 mW; low-duty avg deceptive",
+          "peak_4ms": "617..1155 mW TX (187..350 mA @ 3.3 V for 0.5..5.484 ms per frame/A-MPDU)",
+          "evidence": "VENDOR_DATASHEET_TYP"
+        }
+      ],
+      "joint_board_peak_duration_energy": "UNKNOWN",
+      "CE_refs": [
+        "Y1-CE-01",
+        "Y1-CE-02",
+        "Y1-CE-03",
+        "Y1-CE-04",
+        "Y1-CE-06"
+      ]
+    },
+    {
+      "id": "R-OTA",
+      "function": "Dual-Partition Signed OTA Update & NVS Persistence",
+      "priority_candidate": "可延迟",
+      "normal_requirement": "Wi-Fi/USB-C image write + SPI Flash erase/program",
+      "normal_admission": "新准入条件成立才可启动，实际能力待证",
+      "low_candidate": "NV 含清除、OTA 预擦/分片/切换均拒绝新写",
+      "critical_candidate": "不发下一操作；已开始的不可中断段须有预留供电，未知则进入故障待核",
+      "safe_exit_and_recovery": "先核对持久记录及镜像完整性，单独重新获准",
+      "user_impact": "升级推迟，待保存不等于已保存",
+      "avg_peak_and_window": [
+        {
+          "subsystem": "In-Package 4 MB Quad SPI Flash / NVS / OTA Write-Erase",
+          "average": "Event-driven",
+          "peak_4ms": "234..380 mW (45..65 mA Flash + 26..50 mA CPU) for 0.4..50+ ms (4 KB erase up to 200..400 ms max) + disables SPI0 cache!",
+          "evidence": "ENGINEERING_ESTIMATE + FIXED_FW_0CA5E6A9 (exact FH4R2 erase mA UNKNOWN_EVT_BLOCKED)"
+        },
+        {
+          "subsystem": "Wi-Fi 4 2.4 GHz (802.11b/g/n TX/RX)",
+          "average": "RX listen 264..330 mW (80..100 mA); M1/M2B mode 480..650 mW; low-duty avg deceptive",
+          "peak_4ms": "617..1155 mW TX (187..350 mA @ 3.3 V for 0.5..5.484 ms per frame/A-MPDU)",
+          "evidence": "VENDOR_DATASHEET_TYP"
+        }
+      ],
+      "joint_board_peak_duration_energy": "UNKNOWN",
+      "CE_refs": [
+        "Y1-CE-01",
+        "Y1-CE-02",
+        "Y1-CE-03",
+        "Y1-CE-04",
+        "Y1-CE-05",
+        "Y1-CE-06"
+      ]
+    },
+    {
+      "id": "R-PRIV / R-SAFE",
+      "function": "Hardware Privacy Interlock, Wet Cutoff, Fast-Shed, Emergency Protection",
+      "priority_candidate": "必需",
+      "normal_requirement": "Autonomous HW protection + GPIO35/34/11/12/13 + <1 us RTC_NOINIT latch",
+      "normal_admission": "MANDATORY_AUTONOMOUS",
+      "low_candidate": "保护持续，禁止静默取消隐私提示",
+      "critical_candidate": "湿切/过流/反灌/隐私互锁持续，锁存并安全停机",
+      "safe_exit_and_recovery": "锁存故障，实物安全条件满足后单独清除",
+      "user_impact": "保护优先，故障切断不能依赖 MCU",
+      "avg_peak_and_window": [
+        {
+          "subsystem": "Sensors & Always-On Safety (BMI270, U2 TCA6408A, U27, BQ27427)",
+          "average": "< 4.0 mW on 3V3",
+          "peak_4ms": "< 5.0 mW on 3V3",
+          "evidence": "VENDOR_DATASHEET_TYP_AND_MAX"
+        }
+      ],
+      "joint_board_peak_duration_energy": "UNKNOWN",
+      "CE_refs": [
+        "Y1-CE-01",
+        "Y1-CE-02",
+        "Y1-CE-03",
+        "Y1-CE-04",
+        "Y1-CE-05",
+        "Y1-CE-06"
+      ]
+    }
+  ]
+}

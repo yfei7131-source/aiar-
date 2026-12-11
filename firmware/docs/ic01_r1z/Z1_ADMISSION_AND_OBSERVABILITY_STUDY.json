@@ -1,0 +1,310 @@
+{
+  "task": "IC01-R1-Z-02",
+  "status": "CONDITIONAL_RESEARCH / BLOCKED_HW_TARGET",
+  "source_audit": [
+    {
+      "commit": "0ca5e6a92f374685f47fc159b5b1de563b187904",
+      "path": "firmware/src/core/battery_mgr.c",
+      "blob": "0d8258084ffd2e1c6a0086fadfff7e4e40c5a128",
+      "sha256": "945c04389d4c80ee434b4462eda8c7e0663d9d0e461b2744a490483bdf9b6cc5",
+      "bytes": 54694,
+      "span": [
+        146,
+        155
+      ],
+      "matched": [
+        149
+      ],
+      "finding": "四电池低电量分支由 VSYS/聚合值判定，基础电池弱项可能被遮蔽"
+    },
+    {
+      "commit": "0ca5e6a92f374685f47fc159b5b1de563b187904",
+      "path": "firmware/src/core/battery_mgr.c",
+      "blob": "0d8258084ffd2e1c6a0086fadfff7e4e40c5a128",
+      "sha256": "945c04389d4c80ee434b4462eda8c7e0663d9d0e461b2744a490483bdf9b6cc5",
+      "bytes": 54694,
+      "span": [
+        548,
+        558
+      ],
+      "matched": [
+        552
+      ],
+      "finding": "过期 SOC 与可显示估算可共存，不能充当放行凭证"
+    },
+    {
+      "commit": "0ca5e6a92f374685f47fc159b5b1de563b187904",
+      "path": "firmware/src/core/fw_app.c",
+      "blob": "692817ccd7fe08f419eca0bf096740ee151defe9",
+      "sha256": "3347a92a58522cf4d176f8a9ca29134e2aa83cca966815931d38fada28738df6",
+      "bytes": 26924,
+      "span": [
+        112,
+        126
+      ],
+      "matched": [
+        119
+      ],
+      "finding": "清除记录也能越过电压条件，NV 清除需与设置同等供电证据"
+    },
+    {
+      "commit": "0ca5e6a92f374685f47fc159b5b1de563b187904",
+      "path": "firmware/src/core/fw_app.c",
+      "blob": "692817ccd7fe08f419eca0bf096740ee151defe9",
+      "sha256": "3347a92a58522cf4d176f8a9ca29134e2aa83cca966815931d38fada28738df6",
+      "bytes": 26924,
+      "span": [
+        298,
+        310
+      ],
+      "matched": [
+        299,
+        309
+      ],
+      "finding": "延迟刷新同样需要重新取得许可"
+    },
+    {
+      "commit": "0ca5e6a92f374685f47fc159b5b1de563b187904",
+      "path": "firmware/src/core/dfu_mgr.c",
+      "blob": "44b09c1261427439a46c37a1cb20d78f94c2dce9",
+      "sha256": "942aa9881a5039f2297b3e833658a8cfd3f7c740abf9051277c2336c13e14b29",
+      "bytes": 8897,
+      "span": [
+        97,
+        127
+      ],
+      "matched": [
+        122,
+        123
+      ],
+      "finding": "分片序号、长度等检查不证明持续供电"
+    },
+    {
+      "commit": "0ca5e6a92f374685f47fc159b5b1de563b187904",
+      "path": "firmware/src/core/dfu_mgr.c",
+      "blob": "44b09c1261427439a46c37a1cb20d78f94c2dce9",
+      "sha256": "942aa9881a5039f2297b3e833658a8cfd3f7c740abf9051277c2336c13e14b29",
+      "bytes": 8897,
+      "span": [
+        137,
+        170
+      ],
+      "matched": [
+        165,
+        166
+      ],
+      "finding": "摘要确认不能替代持久切换的保电条件"
+    },
+    {
+      "commit": "0ca5e6a92f374685f47fc159b5b1de563b187904",
+      "path": "firmware/src/core/power_mgr.c",
+      "blob": "b3758f89c0d9f03fdec5061d31286b0fccd7cf77",
+      "sha256": "127de037c0f899f512ecb570a8daff29d6141f13e04e12e934dcb2374c725acf",
+      "bytes": 12164,
+      "span": [
+        50,
+        62
+      ],
+      "matched": [
+        54,
+        55
+      ],
+      "finding": "仍先调 OPT，再调 WiFi，端到端延时未界定"
+    }
+  ],
+  "fixed_W1": {
+    "commit": "6bc91a2ed1dcd1a616feef259c6fa7ef05f1c188",
+    "path": "firmware/docs/ic01_r1w/W1_SHED_FEASIBILITY_MATRIX.json",
+    "blob": "e5c41bef55e02c62970d82db539e5edced5a463f",
+    "sha256": "d9dd5fc9e38cd7b2ab4576b771d17c9e55ff32f2e799f6803902e3c4129d556e",
+    "bytes": 23911
+  },
+  "historical_only_no_host_replay": [
+    {
+      "id": "Y1-CE-01",
+      "category": "OBSERVABILITY_TOPOLOGY_BLINDNESS",
+      "evidence_log": "firmware/docs/ic01_r1y/logs/y1_host_prefault_audit.log",
+      "scenario": "RB=LB=3200 mV (5% SOC) base cells masked by freshly swapped RR=LR=3900 mV (80% SOC) detachables",
+      "actual_0ca5e6a9_behavior": "vsys=3900 mV, agg_soc=43%, strict_t4=0 -> ADMITS M1_A0_WIFI4 (480 mW, HALO_OK) right before detach drops onto 3.20 V RB+LB!",
+      "risk": "Immediate <3.00 V collapse on detach (2.840 V in X1 x1_b04)."
+    },
+    {
+      "id": "Y1-CE-02",
+      "category": "MISSING_155MW_CAP_MODE",
+      "evidence_log": "firmware/docs/ic01_r1y/logs/y1_host_prefault_audit.log",
+      "scenario": "All 4 cells at 3200 mV (10% SOC)",
+      "actual_0ca5e6a9_behavior": "strict_t4=1 caps ONLY at 400 mW; lowest mode M0_A0_IDLE is hardcoded 220 mW (>155 mW) and default CPU is 160 MHz (~187..218 mW).",
+      "risk": "0ca5e6a9 has zero capability to enforce 155 mW 3V3 today."
+    },
+    {
+      "id": "Y1-CE-03",
+      "category": "STALE_SOC_NON_FAIL_CLOSED",
+      "evidence_log": "firmware/docs/ic01_r1y/logs/y1_host_prefault_audit.log",
+      "scenario": "Post-VBUS detach with SEALED BQ27427 gauge & 3.72 V surface-charge rebound after 62 s",
+      "actual_0ca5e6a9_behavior": "soc_prov=STALE (2), ocv_resync_pending=1, strict_t4=0 -> still ADMITS M1_A0_WIFI4 (HALO_OK) without fail-closed pre-limit!",
+      "risk": "Untrusted post-charge SOC fails to guard against hidden low-SOC sag."
+    },
+    {
+      "id": "Y1-CE-04",
+      "category": "POLLING_AND_GAUGE_LAG",
+      "evidence_log": "firmware/docs/ic01_r1y/logs/y1_host_prefault_audit.log",
+      "scenario": "4 cells sag to 3180 mV; checked at +50 ms (12.5x longer than 4 ms Step-and-Hold)",
+      "actual_0ca5e6a9_behavior": "@+50 ms vsys still reads 3750 mV and strict=0 (BLIND); only updates at +100 ms poll! BQ27427 AverageCurrent() lags 1000 ms (250x slower than 4 ms).",
+      "risk": "Proves reactive closed-loop throttling is impossible; only proactive mode admission can bound 4 ms bursts."
+    },
+    {
+      "id": "Y1-CE-05",
+      "category": "OTA_AND_NV_FLASH_BYPASS_AT_LOW_SOC",
+      "evidence_log": "firmware/docs/ic01_r1y/logs/y1_host_prefault_audit.log",
+      "scenario": "OTA prepared at 3.75 V, then 4 cells sag to 3.20 V (10% SOC)",
+      "actual_0ca5e6a9_behavior": "halo_dfu_write_chunk() returns HALO_OK (no mid-session supply re-check!) AND write_nv_slot() executes (nv_delta=1 because 3200 mV >= 3050 mV)!",
+      "risk": "Injects 234..380 mW Flash write + 0.4..50+ ms SPI0 cache disable inside 155 mW low-SOC danger zone."
+    },
+    {
+      "id": "Y1-CE-06",
+      "category": "AVERAGE_VS_PEAK_BURST_FALLACY",
+      "evidence_log": "firmware/docs/ic01_r1y/logs/y1_power_feasibility_model.log",
+      "scenario": "Duty-cycled bursts whose 1-second average is << 155 mW (Wi-Fi 10% = 92.7 mW avg; BLE TX 1.5% = 19.0 mW avg; Flash 1% = 35.6 mW avg; BLE 0.4 ms = 12.3 mW avg)",
+      "actual_physics_result": "Open-loop 264 uF droop during burst under WC60C 72.57 mA 2-cell clamp: Wi-Fi 4 ms -> 2294 mV collapse; BLE 1.5 ms TX -> 786.6 mV collapse; Flash 10 ms -> 1569.5 mV collapse; even BLE 0.4 ms -> 209.7 mV droop!",
+      "risk": "Proves software multi-second average power <= 155 mW CANNOT protect hardware against detach during an active RF/Flash burst."
+    }
+  ],
+  "levels_as_central_review": [
+    "P0",
+    "P1",
+    "P1 → P0 candidate",
+    "ARCHITECTURAL_BOUNDARY → P0 candidate",
+    "P0",
+    "P0"
+  ],
+  "prior_defects": [
+    "W1-CODE-01 (0ca5e6a9 ISR missing xTaskNotifyFromISR + Level-3 IRAM service init)",
+    "W1-CODE-02 (0ca5e6a9 blocking esp_wifi_stop() + unbounded A-MPDU + sync host step in ISR)",
+    "W1-CODE-03 (0ca5e6a9 power_mgr.c:54-62 I2C0 OPT_DISABLE before WIFI_STOP inversion)",
+    "W1-CODE-04 (0ca5e6a9 missing CONFIG_SPI_FLASH_AUTO_SUSPEND + unmerged QF1/QF2 Flash admission)",
+    "W1-WAVEFORM-STEP-01 (1.60x real RF step-plateau vs linear-ramp C_bus deficit)",
+    "BLK-R1Q-IDF-01 / BLK-R1W-IDF-01 (local ESP-IDF v5.x idf.py absent)",
+    "BLK-R1Q-EVT-01 / BLK-R1W-EVT-01 (physical EVT board, bench, and live test authorization absent -> NOT_RUN)"
+  ],
+  "delta_IDF": "Legacy absence retained for provenance. Current IDF 5.4.3-dirty --version and Xtensa syntax only. No ESP-IDF target build, WCET or hardware validation.",
+  "observability": {
+    "hardware_sensing_paths": {
+      "per_cell_adc": "4x ADC1 cell voltage channels (RB, LB, RR, LR) polled every 100 ms in 0ca5e6a9 (ADC error +/-20..50 mV uncalibrated, plus load IR drop I_cell * R_cell_aged)",
+      "dual_bq27427": "U6 (Right bank I2C0 0x55) & U21 (Left bank I2C1 0x55) series discharge current only; AverageCurrent() 0x10 has ~1 s averaging window (250x slower than 4 ms!); charge-blind on VBUS",
+      "topology_gpios": "DET_R_REM (GPIO11), DET_L_REM (GPIO12), U2 TCA6408A (VBUS_DET, OPT_DET, WET_EN_L), HW_SHED_N (GPIO35)"
+    },
+    "critical_observability_delays_errors_and_failure_modes": [
+      {
+        "hazard_id": "OBS-01",
+        "name": "Hidden Low-SOC Base Cells Masked by Fresh Detachables",
+        "mechanism": "When freshly swapped RR+LR are at 3.90 V (80% SOC) while fixed RB+LB are at 3.20 V (5% SOC), VSYS stays ~3.85 V and aggregate SOC reads ~45..60%. Unmodified 0ca5e6a9 checks vsys_mv <= 3450 mV OR aggregate_soc_pct <= 25% -> BOTH FALSE -> fails to engage pre-fault cap before detach drops onto 3.20 V RB+LB!",
+        "required_mitigation_proposal": "Pre-fault low-SOC entry MUST evaluate min(V_RB_adc, V_LB_adc) directly — NEVER rely solely on VSYS or 4-cell aggregate SOC!"
+      },
+      {
+        "hazard_id": "OBS-02",
+        "name": "Post-Charge Blindness & SEALED Gauge Permanent STALE SOC",
+        "mechanism": "BQ27427 cannot see VBUS charging current; post-unplug SOC stays STALE for >= 60 s relaxation (and permanently STALE if gauge is SEALED returning HALO_ERR_AUTH on SOFT_RESET 0x0042). Dual-gauge >20% desync or I2C fault also invalidates SOC.",
+        "required_mitigation_proposal": "Fail-closed: whenever SOC provenance is STALE/INVALID/desynced OR I2C/ADC error occurs, fall back conservatively to min(V_RB, V_LB) ADC voltage (or force pre-fault cap if ADC itself fails)."
+      },
+      {
+        "hazard_id": "OBS-03",
+        "name": "Cold/Aged Cell Voltage Sag vs Nominal OCV-SOC Lookup Error",
+        "mechanism": "0ca5e6a9 halo_bat_adc_ocv_mv_to_soc() maps 3200 mV = 0% SOC and 3450 mV = 10% SOC at 0 mA OCV. Under 400 mW active load with 1.3x aged ESR (1.1323 ohm) or 0 C cold DCIR (UNKNOWN/BLOCKED), terminal voltage hits 3.20 V at 25..40% true SOC — well before 0% OCV!",
+        "required_mitigation_proposal": "Trigger pre-fault cap on loaded base-cell terminal voltage with hysteresis (NOT OCV-only SOC), with exact mV thresholds left UNFROZEN until PACK-142/149 cold/aged DCIR is measured."
+      },
+      {
+        "hazard_id": "OBS-04",
+        "name": "No Direct 3V3 Power Sensor & 100 ms / 1 s Control-Loop Lag",
+        "mechanism": "No 3V3 rail current sense exists; 100 ms polling is 25x slower and BQ27427 1 s AverageCurrent() is 250x slower than the 4 ms Step-and-Hold window.",
+        "required_mitigation_proposal": "Pre-fault 155 mW control can ONLY be implemented as an open-loop proactive capability/mode admission lock (forbidding high-peak modes in advance), NEVER as a reactive closed-loop wattmeter."
+      }
+    ]
+  },
+  "admission": {
+    "signals": [
+      "RB/LB independent timestamped loaded voltages with ADC/calibration error bounds, cell current and temperature, conservative DCIR, separate validity. RR/LR and banks cannot replace base cells.",
+      "Two bank gauges are not four per-cell SOC sensors. Use lower confidence bound per base or deny. No direct conversion of loaded V to guaranteed SOC.",
+      "Topology, DET/USB/PG and protection latch consistent across acquisition. Reject reordered, stale, missing, disagreeing, post-charge, resync pending or expired records."
+    ],
+    "predicate": "Generation and issue must linearize together; invalidate on any source, reset, topology, timebase, fault or validity change; no reuse on wrap. Check every launch after queueing. Age>=bound or negative denies. Require calibrated RB and LB capability, verified simultaneous peak envelope, exclusive reservation, HW guarantees and continuous source through work+safe exit under detachment. ALL is hypothetical, not currently established.",
+    "transition": "UNKNOWN/boot → restricted. Fault overrides all → critical latch. Recovery requires qualified dwell + hysteresis, valid measurements, new generation and explicit retry. No automatic OTA resume.",
+    "proof": "For every prefix and credible detach, V3 floor and reserve integral must hold. A scalar mWh check or VBUS bit cannot prove voltage or pulse capability. 100ms/1s provide telemetry only."
+  },
+  "NV_OTA": [
+    "Before prepare, erase, each chunk, verify metadata/commit, slot switch, rollback write, NV flush and CLEAR: check worst non-interruptible WCET plus finish or safe-abort cost including cache stalls. Require PGOOD and ride-through on loss, or bounded independent source.",
+    "On fault prevent next transaction. Never rely on aborting mid-erase. Do not acknowledge incomplete records. Recover last intact CRC/sequence slot or known-good image, mark uncertainty, keep interlocks latched. No production keys or interface changes."
+  ],
+  "model": {
+    "hypothesis": "An epoch check excludes level-only ABA if invalidate and issue are atomic. It does not establish analog hold-up.",
+    "log": "cartesian=786432 eligible=16 denied=786416\nABA level-only WOULD_ADMIT, epoch DENY until independent reacquisition\nhold_short / overflow / non-atomic issue DENIED\nFALSE_CERTIFICATE: loss at ticks 0..11 violates 10+2 hold in all 12 placements; sampling alone cannot guarantee power",
+    "test_space": "8 operations × 4096 flags × 2 generations × 4 ages × 3 hold intervals. 10+2 abstract ticks. 16 positive controls. 12 false-certificate loss placements are a boundary argument, not measured brownouts.",
+    "negative": "ABA return to same level remained denied until reacquisition. Unseen source loss after valid check still defeats software alone.",
+    "excludes": "No proof of ISR ordering, clock continuity, real ADC calibration, certificate generation, concurrency linearizability, target timings, radio current or safe physical behavior."
+  },
+  "R1Y_GPT_04": {
+    "00": {
+      "what_155mW_actually_is": "ONLY the 3V3 rail load (B_l3 = ESP32-S3 + MK1 + MK2 + BMI270 + U2) BEFORE temple detach! It is NOT total system power and NOT battery-terminal power.",
+      "route_b_LP5907_domain_breakdown_mW": {
+        "p_3v3_load_mW": 155.0,
+        "p_3v3_buck_out_mW": 215.363,
+        "p_1v8_load_mW": 35.0,
+        "p_vsys_planeA_mW": 105.364,
+        "p_total_eff_load_mW": 295.364,
+        "p_batt_terminal_mW": 334.598,
+        "p_batt_ideal_src_mW": 337.63
+      },
+      "route_a_TPS62A01_1V8_domain_breakdown_mW": {
+        "p_3v3_load_mW": 155.0,
+        "p_3v3_buck_out_mW": 155.0,
+        "p_1v8_load_mW": 35.0,
+        "p_vsys_planeA_mW": 105.5,
+        "p_total_eff_load_mW": 295.5,
+        "p_batt_terminal_mW": 311.855,
+        "p_batt_ideal_src_mW": 314.485
+      },
+      "post_fault_steady_breakdown_route_b_mW": {
+        "p_3v3_load_mW": 135.0,
+        "p_1v8_load_mW": 32.0,
+        "p_vsys_planeA_mW": 3.0,
+        "p_batt_terminal_mW": 205.785
+      },
+      "post_fault_steady_breakdown_route_a_mW": {
+        "p_3v3_load_mW": 155.0,
+        "p_1v8_load_mW": 32.0,
+        "p_vsys_planeA_mW": 3.0,
+        "p_batt_terminal_mW": 206.048
+      }
+    },
+    "02": {
+      "critical_clarification": "155 mW is STRICTLY the direct 3V3 rail load B_l3 (PCB1:U1 ESP32-S3FH4R2 + MK1/MK2 + U3 BMI270 + U2 TCA6408A + U27 TLV7031). It is NOT whole-system power, NOT U4 TPS62A01 total output, and NOT battery-terminal input power!",
+      "domain_1_direct_3v3_load_B_l3": {
+        "prefault_and_4ms_hold_mW": 155.0,
+        "prefault_current_at_3p30V_mA": 46.97,
+        "post_4ms_shed_mW": 135.0,
+        "post_4ms_shed_current_at_3p30V_mA": 40.91,
+        "external_non_mcu_3v3_overhead_mW": "6.8..13.8 (MK1 2..5 mW + MK2 2..5 mW + BMI270 2.3 mW + U2/U27/pullups 0.5..1.5 mW; X1 Part A max ~13 mW)",
+        "net_budget_remaining_for_esp32s3_u1_mW": "141.2..148.2 (42.8..44.9 mA @ 3.30 V)"
+      },
+      "domain_2_1v8_rail_B_l1_via_U5_LP5907_LDO_RouteB": {
+        "prefault_and_4ms_hold_effective_1v8_mW": 35.0,
+        "post_4ms_shed_effective_1v8_mW": 32.0,
+        "route_b_3v3_input_draw_from_U5_LDO_mW": "64.17 pre-fault (19.44 mA * 3.30 V); 58.67 post-shed (LDO wastes ~29.2 mW heat on 3V3!)",
+        "total_U4_3V3_buck_output_load_prefault_RouteB_mW": 219.17,
+        "hardware_unknown_caveat": "Only J_FPC_R1.10 (external nosebridge camera/flex) touches 1V8; real CAM_PWDN standby leakage is UNKNOWN_EVT_BLOCKED (if actual 1V8 standby << 35 mW, Route B 3V3 headroom shifts materially)."
+      },
+      "domain_3_vsys_plane_a_hardware_cuttable_lt_6us": {
+        "prefault_active_mW": 117.0,
+        "hw_clamped_shed_lt_6us_mW": 114.0,
+        "post_clamp_idle_mW": 3.0,
+        "loads": "U11 MAX98357A R (41->1 mW), U20 MAX98357A L (41->1 mW), J_FPC_R1.19 VSYS_OPT_EN (35->1 mW)"
+      },
+      "domain_4_total_effective_load_vs_battery_input": {
+        "total_effective_system_load_prefault_mW": 307.0,
+        "total_effective_system_load_post_4ms_mW": 170.0,
+        "estimated_battery_input_prefault_RouteB_mW": "365..385 (includes LP5907 +29.2 mW, TPS62A01 buck loss, K2 4-branch Iq ~2.4 mW, supervisor/bleed ~5.1 mW, and 1.3x aged cell ESR)",
+        "comparison_baseline_x1_b04_FAIL": "250 mW B_l3 + 35 mW 1V8 + 117 mW VSYS = 402 mW effective -> 2.0 ms Step-and-Hold FAILS at 2.840051 V (OD) / 2.840262 V (PP) (< 3.00 V hard floor!)"
+      }
+    }
+  },
+  "stop": "DEC-135 WAIT_EVIDENCE for independently bounded sensor errors, real supply guarantee and synchronized hardware traces."
+}
