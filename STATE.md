@@ -1,3 +1,9 @@
+# ZYD HALO — DEC-159｜IC01-CONV-01统一正式入口条件授权（2026-12-12 UTC+8）
+负责人明确批准DEC-159，将剩余PQ07/PQ10必要核查内嵌唯一正式研发入口，满足各角色实际关键准入条件后直接执行00 FACT-01→05 EVIDENCE-01，重大安全、关键版本/权限变化及中央必须裁定事项停止；不重复完整预检、不增加窗口、不扩大授权。仅覆盖原固定合同例行中央再放行的调度条款，原技术合同与交付门禁不变。原预检已提交并接收摘要1/1；正式入口编制1/1、实际手动提交0/1、实际准入/启动证据0/2、远端工程新增0/2、ZIP交付0/2。中央实际读取固定合同、质量报告、预检审查及DEC-158规范，main及两工程HEAD一致。新入口 research/INT-02/CR01-R5-R6-R3/IC01-CONV-01/DEC-159_EXECUTION_ENTRY.md；增量质量报告 research/INT-02/CR01-R5-R6-R3/IC01-CONV-01/DEC-159_PROMPT_QA_DELTA.md。文本估评95/100，PQ07/10实际条件仍UNVERIFIED，条件下发授权不等于实际准入通过。
+继承DEC-01～158及所有技术门禁、原合同固定父/目录、两独立外层ZIP、GPT VERIFY-01；INT-02 / IC01-CONV-01，WBS36/100、正式18.18%、REWORK、电源WAIT_EVIDENCE、RFQ WAIT_SEND、SNAP-1 BLOCKED。累计159，下一DEC-160。无新增生产权限或阶段晋升。
+---
+以下完整保留上一中央STATE原文，其中DEC-159待审批为历史快照。
+
 # ZYD HALO — IC01-CONV-01预检摘要限定接收（2026-12-12 UTC+8）
 收到负责人转交Codex预检摘要1/1，执行方报告3/3中央文档、14/14输入、2/2工程HEAD、2/2工作区通过，版本漂移及已知重复输出0；00/05 PQ07均CONDITIONAL_PASS、PQ10均PARTIAL_UNVERIFIED，缺具体条件、原始命令、退出码与权限/资源实证。模型gpt-6.3-astra仅执行方元数据，中央未独立核实。中央实际远端HEAD3/3一致，工程新增0/2。详见 research/INT-02/CR01-R5-R6-R3/IC01-CONV-01/PREFLIGHT_CENTRAL_REVIEW.md。裁定 SUMMARY_RECEIVED / SCOPED / ADMISSION_BLOCKED，正式放行0/2、交付0/2。DEC-159限定合并剩余准入核查与正式入口建议待审批，不提前覆盖已冻结合同，不重跑整套预检，不下发新任务。DEC-01～158、所有门禁、INT-02、WBS36/100、正式18.18%、电源WAIT_EVIDENCE、RFQ WAIT_SEND保持。
 ---
