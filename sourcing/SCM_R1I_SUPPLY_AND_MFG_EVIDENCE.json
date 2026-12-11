@@ -1,0 +1,130 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1I_SUPPLY_AND_MFG_EVIDENCE_v1.0",
+  "task_id": "IC01-R1-I-05",
+  "audit_date": "2026-12-07",
+  "anchors": {
+    "central_r1i_main": "a3cd3c00b1f10217879705b7ecb4e20b319eb08a",
+    "master_commit": "cd3015648d24e9dcad156cdf813907c7d0162c7d",
+    "h00a_copper_commit": "bbb4ee3d46d0f6fe2199a4b716148a5e0646220f"
+  },
+  "item2_u38_ref35250ybhr_dsbga_audit": {
+    "mpn": "TI REF35250YBHR",
+    "status_in_master": "ISOLATED_H00B_CANDIDATE_PRIMARY (NOT formally merged into H00-A)",
+    "package_geometry_verified": {
+      "ti_package_code": "YBH0004 (4-pin 2x2 DSBGA / WCSP)",
+      "body_dimensions_mm": "0.87 x 1.09 mm",
+      "max_seated_height_mm": 0.4,
+      "ball_pitch_mm": 0.4,
+      "master_kicad_footprint_verified": "DSBGA4_REF35250YBHR_IPC: 4x circular NSMD pads @ (-0.20,-0.20), (+0.20,-0.20), (-0.20,+0.20), (+0.20,+0.20), pad_dia=0.210 mm, pad-to-pad clearance=0.190 mm (>=0.09 mm DRU), courtyard 0.97x1.19 mm.",
+      "datasheet_alignment": "Matches TI SNVA009 / REF35 YBH 0.40 mm pitch NSMD 0.20-0.21 mm pad & <=0.40 mm max height specs."
+    },
+    "ordinary_th_pcb_manufacturability": {
+      "verdict": "PASS_CONDITIONAL_GERBER_EQ",
+      "requires_via_in_pad_or_pofv": false,
+      "requires_hdi_microvias": false,
+      "technical_basis": "Because YBH0004 is a 2x2 4-ball array (ALL 4 balls are outer-row perimeter balls, ZERO inner rows!), all 4 nets fan out directly on F.Cu to standard 0.40/0.20 mm ordinary TH vias outside the 0.87x1.09 mm body. Zero VIP/POFV/HDI needed (unlike 9+ ball inner-row BGAs!).",
+      "fab_eq_checks_required": "Confirm 0.21 mm NSMD pad + solder-mask expansion (zero mask web violation) and 3.5 mil (0.09 mm) escape trace/space with JLCPCB & HQPCB during Gerber EQ."
+    },
+    "assembly_stencil_yield_and_cost_audit": {
+      "overall_mfg_verdict": "CONDITIONAL_HIGH_RISK_ON_LAB_HOTPLATE__PASS_ON_FACTORY_AXI_SMT",
+      "stencil_area_ratio_calculation": "For 0.21 mm circular aperture on existing A0 0.08 mm (3.1 mil) stencil: Area Ratio = D / (4*t) = 0.21 / (4*0.08) = 0.656 (just below IPC-7525 0.660 minimum release threshold; TI's 0.10 mm stencil yields 0.525 without step-down!). Requires Type 4/5 solder paste + nano-coated laser stencil (or 0.075 mm local step) for clean paste release.",
+      "a0_lab_self_assembly_hotplate_assessment": "HIGH YIELD RISK (NOT PROVEN WITHOUT X-RAY): Bare-silicon 0.87x1.09 mm 0.40 mm pitch DSBGA has hidden solder joints with zero optical inspection under body, high manual-placement misalignment/bridging/chipping risk (compounding existing U5-12 BQ27427YZFR 9-DSBGA risk). If Lab Self-Asm is forced, SCM recommends increasing buy qty 2 -> 3 pcs (+1 extra spare = +¥21.46) and using Type 4/5 Sn42Bi58 paste.",
+      "factory_smt_with_axi_xray_assessment": "PROVEN CAPABLE (JLCPCB live 2026-12-07): JLCPCB Economy PCBA supports down to 0.40 mm BGA/CSP pitch (Standard PCBA down to 0.35 mm) and AUTOMATICALLY runs in-house Automated X-Ray Inspection (AXI) with downloadable X-ray report checking bridges/voids/missing balls. Switching F.Cu core ICs (incl. U38 + BQ27427 + ESP32-S3) to JLCPCB Selective Core SMT adds +¥77.70 vs Lab Self-Asm (¥237.70 vs ¥160.00)."
+    },
+    "live_supply_and_pricing_2026_12_07": {
+      "digikey_stock": "5,700+ IN_STOCK",
+      "digikey_1plus_usd_ex_vat": 2.62,
+      "digikey_price_band_usd": "2.60 - 3.00+ (small qty CT)",
+      "mouser_stock": "IN_STOCK (authorized distributor)",
+      "lcsc_status": "FLUCTUATING / NON_STANDARD -> consolidate on existing DigiKey cart (¥0 extra freight)",
+      "moq_verified": 1,
+      "buy2_cash_cny_tax_incl": 42.93,
+      "buy3_cash_cny_tax_incl": 64.39,
+      "master_estimated_cny": 42.93,
+      "variance_vs_master_buy2_cny": 0.0,
+      "source_urls": [
+        "https://www.digikey.com/",
+        "https://www.mouser.com/",
+        "https://www.ti.com/",
+        "https://jlcpcb.com/capabilities/pcb-assembly-capabilities"
+      ]
+    },
+    "backup_only_ref3425idbvr": {
+      "mpn": "TI REF3425IDBVR",
+      "governance_status": "BACKUP_ONLY_NOT_SUBSTITUTED (requires 01_QA electrical + 04_ME B.Cu Z2 relocation sign-off)",
+      "package_and_max_height_mm": "SOT-23-6 DBV (2.90 x 1.60 x 1.45 mm MAX -> TOO TALL for PCB1 F.Cu 1.07 mm APG_R and B.Cu Z3 0.65 mm!)",
+      "live_supply_2026_12_07": "DigiKey 4,500+ ($3.41-$3.73 CT -> buy=2 ¥55.87-¥61.12, +¥12.94..+¥18.19 vs REF35250YBHR); Mouser 9,400+ (~$3.29); LCSC intermittent ~$0.60+ batch-dependent.",
+      "assembly_benefit_if_ever_approved": "Leaded 0.95 mm pitch SOT-23-6 eliminates DSBGA X-ray/stencil risk completely, at the cost of +1.05 mm height & PCB1 B.Cu Z2 re-layout."
+    }
+  },
+  "item3_h00b_and_option_c_resistors_and_passives_audit": {
+    "strict_non_equivalence_rule": "1% resistors are STRICTLY PROHIBITED as equivalent to 0.1% resistors on U5-05F (H00B_U505F_DIVIDER_CLOSURE_STUDY.json ngspice-42 proved Option A 0201 1% causes -116.82 mA steady-state reverse cross-charging at -15 mV!).",
+    "h00b_u5_05q_new_u19_divider_11k5_and_49k9": [
+      {
+        "role": "R_SHED_V1 (11.5 kOhm +-0.1% +-25ppm/C 0402)",
+        "primary_mpn": "Susumu RG1005P-1152-B-T5 (0.40 mm MAX; DigiKey IN_STOCK $0.16-$0.17 1+ CT; ~$0.144 10+)",
+        "verified_compatible_alt": "Yageo RT0402BRD0711K5L (0.35 mm MAX; DigiKey IN_STOCK ~$0.10 1+ CT; +-0.1% +-25ppm/C -55..+155C)",
+        "compatibility_verdict": "FULL_DROP_IN_ELECTRICAL_AND_SMALLER_HEIGHT_COMPATIBLE (0.35mm <= 0.40mm)"
+      },
+      {
+        "role": "R_SHED_V2 (49.9 kOhm +-0.1% +-25ppm/C 0402)",
+        "primary_mpn": "Susumu RG1005P-4992-B-T5 (0.40 mm MAX; DigiKey IN_STOCK ~$0.16 1+ CT; ~$0.13 10+)",
+        "verified_compatible_alt": "Yageo RT0402BRD0749K9L (0.35 mm MAX; DigiKey IN_STOCK $0.11-$0.13 1+ CT; +-0.1% +-25ppm/C -55..+155C)",
+        "compatibility_verdict": "FULL_DROP_IN_ELECTRICAL_AND_SMALLER_HEIGHT_COMPATIBLE (0.35mm <= 0.40mm)"
+      }
+    ],
+    "h00b_c_u38_out_1uf_0201": {
+      "mpn": "Murata GRM033R60J105MEA2D (0201 1 uF +-20% 6.3V X5R, 0.33 mm MAX)",
+      "live_supply_2026_12_07": "IN_STOCK LCSC ($0.0021 bulk / MOQ20 ¥2.00) & DigiKey ($0.01-$0.10 CT)."
+    },
+    "option_c_16x_0402_0p1pct_and_4x_3m_hysteresis": [
+      {
+        "role": "8x R_INPT/R_INMT (20.0 kOhm +-0.1% +-25ppm/C 0402)",
+        "primary_mpn": "Yageo RT0402BRD0720KL",
+        "guaranteed_specs": "+-0.1%, +-25 ppm/C, 1/16W (62.5 mW), 50V, -55..+155C, H_max=0.35 mm",
+        "live_supply_2026_12_07": "DigiKey 320,000+ IN_STOCK @ $0.12 CT (Min Qty=1)",
+        "compatible_alts": [
+          "Susumu RG1005P-203-B-T5 (DigiKey 133,392 @ $0.13 1+ / $0.11 10+, H_max=0.40 mm)",
+          "Vishay Dale TNPW040220K0BEED (DigiKey 330,000+ @ $0.26, H_max=0.40 mm, AEC-Q200)"
+        ],
+        "a0_buy_parity_vs_dec08": "Master parity: 12 pcs (4 spares = 50%, ¥11.80) | DEC-08 right-sized: 10 pcs (2 spares = 25%, ¥9.83)"
+      },
+      {
+        "role": "4x R_INPB (200 kOhm +-0.1% +-25ppm/C 0402)",
+        "primary_mpn": "Yageo RT0402BRD07200KL",
+        "guaranteed_specs": "+-0.1%, +-25 ppm/C, 1/16W, 50V, -55..+155C, H_max=0.35 mm",
+        "live_supply_2026_12_07": "DigiKey IN_STOCK ('Ships today') & Mouser IN_STOCK ('Thousands') @ ~$0.12-$0.14 CT (Min Qty=1)",
+        "compatible_alts": [
+          "Susumu RG1005P-204-B-T5 (<=360 kOhm RG1005 ceiling, H_max=0.40 mm, verify live CT stock before PO)"
+        ],
+        "a0_buy_parity_vs_dec08": "Master parity: 8 pcs (4 spares = 100%, ¥9.18 @ $0.14) | DEC-08 right-sized: 6 pcs (2 spares = 50%, ¥5.90 @ $0.12)"
+      },
+      {
+        "role": "4x R_INMB (187 kOhm +-0.1% +-25ppm/C 0402)",
+        "primary_mpn": "Yageo RT0402BRD07187KL",
+        "guaranteed_specs": "+-0.1%, +-25 ppm/C, 1/16W, 50V, -55..+155C, H_max=0.35 mm",
+        "live_supply_2026_12_07": "DigiKey IN_STOCK (CT/TR) & Mouser IN_STOCK @ ~$0.12-$0.14 CT (Min Qty=1)",
+        "compatible_alts": [
+          "Susumu RG1005P-1873-B-T5 (<=360 kOhm RG1005 ceiling, H_max=0.40 mm, verify live CT stock before PO)"
+        ],
+        "a0_buy_parity_vs_dec08": "Master parity: 8 pcs (4 spares = 100%, ¥9.18 @ $0.14) | DEC-08 right-sized: 6 pcs (2 spares = 50%, ¥5.90 @ $0.12)"
+      },
+      {
+        "role": "4x R_HYS (3.0 MOhm +-1% 0201 Thick-Film Hysteresis Resistors)",
+        "primary_mpn": "Yageo RC0201FR-073ML",
+        "guaranteed_specs": "+-1%, +-200 ppm/C, 1/20W, 25V, -55..+125C, H_max=0.26-0.28 mm (0201)",
+        "live_supply_2026_12_07": "Mouser 50,802 IN_STOCK (~$0.008-$0.009) & DigiKey active; NOT standard LCSC exact-MPN stock! Consolidate on existing DigiKey cart (do NOT trigger separate ¥180 Mouser freight!).",
+        "a0_buy_parity_vs_dec08": "Master parity: 20 pcs (16 spares, ¥4.64) | DEC-08 right-sized: 10 pcs (6 spares = 150%, ¥2.46 @ $0.03 DigiKey CT)"
+      }
+    ],
+    "option_c_quiescent_current_budget_impact": {
+      "iq_increase_uA": 123.5,
+      "total_4branch_iq_uA": 142.5,
+      "standby_power_delta_mW_at_3p8V": 0.47,
+      "daily_shelf_drain_mAh": 2.96,
+      "pct_of_pack142_142mAh_per_day": 2.09,
+      "direct_bom_cost_impact_cny": 0.0,
+      "governance_note": "Direct BOM cost delta = ¥0.00 (0.47 mW standby does NOT force PACK-149 +¥75 upgrade, which is driven by 545mW vs 400mW active load). Shelf/sleep-drain impact (~2.96 mAh/day) remains subject to 01_QA/02_FW power-budget review."
+    }
+  }
+}

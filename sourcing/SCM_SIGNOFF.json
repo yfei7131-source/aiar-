@@ -1,0 +1,97 @@
+{
+  "task_id": "IC01-R1-L-05",
+  "window": "05_SCM",
+  "input_commits": {
+    "central_r1l_main": "7210a79fcd5a92ff3da5ebae754464e5ee72bc55",
+    "central_r1k_review": "ce43c27e62f7ee73754ad1abda99a08a8fa528d6",
+    "master": "1db37ef340f7be0386f54af3e274f8d554732c5b",
+    "prior_scm_head": "7f4cd81ac9ddc395cd09cd00ee5041b34a0646e9"
+  },
+  "input_sha256": {
+    "central_r1l_task_plan_and_prompts_md": "00564d69919091b82d15dacc2983b7c19a7beb3fb7542c02a7ada9280c9ac80f",
+    "central_r1k_review_md": "5a60127ad61432995d9ee371013ea74f62b5bb091df66415b1865c922c953e19",
+    "master_k03_regression_cost_and_impact_report_json": "765c6514e299e94fff56044c1eaee2c814afc2ef03fbe2955671963bcf4dd60f",
+    "master_k02_option_c_tb6_under_10ma_closure_json": "db6cc421adc60790d743efc1d200d07f7b2acfe08800d40620b90857ca7c6aed",
+    "master_k01_stimulus_and_doublefault_closure_json": "fb455e7d50aabf07716d1d09f6708ced8cf3d185c4af2aa1cb6efad019357f71",
+    "prior_scm_r1i_versioned_cash_cost_json": "23e8d82c00d3fe04843d48543d6b0724c55b0b6e9896c003999bb3265a8ef7f0",
+    "master_formal_h00a_bom_readonly_csv": "d2123419594908f53322e69ee1e93220b75679a53184fc3b2e20c4eac32d0aaa"
+  },
+  "verified_items": [
+    {
+      "item_id": "R1L-PREFLIGHT-READONLY",
+      "expected": "Verify git fetch, fixed commits (7210a79f, ce43c27e, 1db37ef3, 7f4cd81a), clean HEAD, native tools & outbound RFQ permissions",
+      "actual": "PASS: git fetch exit=0, HEAD=origin/agent/scm-02=7f4cd81a, origin/agent/master-r5-r6-r3=1db37ef3, Python 3.14.6 / git 2.56.0 / gh 2.103.3; list_plugin_accounts=0 connected outbound accounts.",
+      "status": "PASS",
+      "evidence": "sourcing/reports/scm02_verification_run.json; sourcing/ic01_r1l/SCM_R1L_RFQ_REGISTER.json"
+    },
+    {
+      "item_id": "T01-K02B-K03D-SAME-VERSION-COST-AND-CREDIT-AUDIT",
+      "expected": "Independently build K02-B/K03-D 77-line BOM from verified H00-B+OptC (¥3,108.72/AXI ¥3,186.42); audit +¥194.52/+¥140.47 & -¥54.05 MCP6566 credit; separate purchased/non-cancellable/unpurchased; zero 205k/3M mixing; retain ¥240 consumables",
+      "actual": "CRITICAL AUDIT CATCH: Master's -¥54.05 MCP6566 credit OVER-CREDITED U5-05A by +¥27.83 (actual U5-05A cost in ¥3,108.72 baseline was ONLY ¥26.22!). Purchase status: ¥0 already purchased / ¥0 non-cancellable / -¥30.86 valid pre-PO cancellable credit (-¥26.22 U5-05A -¥4.64 3.0M). Live 2026-12-08 same-version K02-B+K03-D net delta = +¥172.73 (gross +¥203.59) -> TRUE BASELINE = ¥3281.45 Lab / ¥3359.15 AXI SMT (+¥32.26 above Master provisional ¥3,249.19/¥3,326.89; sunk ¥0-credit stress = ¥3312.31/¥3390.01). Zero 205k/3.0M mixed; ¥240 consumables intact; QTY=5 isolated = ¥1694.64/set.",
+      "status": "CONDITIONAL",
+      "evidence": "sourcing/ic01_r1l/SCM_R1L_CASH_COST_LEDGER.json; sourcing/ic01_r1l/K02B_K03D_LINE_BY_LINE_BOM_LEDGER.csv"
+    },
+    {
+      "item_id": "T02-LIVE-SUPPLY-AND-WSON-USON-DSBGA-MFG",
+      "expected": "Verify live 2026-12-08 stock/pricing/packages for TPS3808G25DRVR, TPS3897ADRYR, TLV9021IDCKR, 51.1k, 220pF C0G, 10M, 130k; audit WSON/USON/DSBGA stencil/pads/rework/AXI; bare-PCB != assembly pass",
+      "actual": "Live verified 2026-12-08: U39 TPS3808G25DRVR (DigiKey 1,530 @ $1.84, 6-WSON 0.65mm AR=1.125, EPAD voiding/rework risk); U40 TPS3897ADRYR (DigiKey 24,850 @ $1.21 / LCSC $0.6052!, 6-USON 0.50mm AR=0.893, leadless tombstone/bridge risk); U38 REF35250YBHR (4-DSBGA 0.40mm AR=0.656 < 0.66, HIGH lab risk); U15/18/31/34 TLV9021IDCKR (DigiKey 12k+ @ $1.48/$1.37; 1.10mm MAX height risk for 04_ME!); R_VM2 51.1k ($0.10, 3.9k+); C_INP_T 220pF C0G ($0.10, fluctuating suffix); 10M DigiKey backorder watch (Vishay alt). Ordinary TH bare-PCB PASS (zero POFV/HDI), BUT assembly requires Factory Selective AXI SMT (+¥77.70) for reliable yield!",
+      "status": "CONDITIONAL",
+      "evidence": "sourcing/ic01_r1l/SCM_R1L_SUPPLY_AND_MFG_EVIDENCE.json"
+    },
+    {
+      "item_id": "T03-COST-DOWN-ATTACK-3000-AND-2000-GAPS",
+      "expected": "Prioritize quantity/MOQ/spare/channel/RFQ savings; output real savings, remaining gaps to ¥3,000 & ¥2,000, and tech-approval options; CD-ECO-02 candidate, 03 prohibited, ¥2,999.29 unapproved",
+      "actual": "Verified zero-MPN real savings = -120.55 CNY (Tier 1 K-CD-01..04 -77.65 + Tier 2 DEC08/OptC -42.90) -> ¥3160.90 Lab (+¥160.90 to ¥3k / +¥1160.90 to ¥2k) and ¥3238.60 AXI (+¥238.60 to ¥3k). Adding historical -¥178 RFQ target (NOT executable, 0/5 quotes): Lab=¥2982.90 (<=¥3,000), AXI=¥3060.60 (still +¥60.60!). Tech-approval options itemized: Dual TLV9022 consolidation (-¥41.94 & fixes 1.10mm height!), pending CD-ECO-02 (-¥26.22), Mouser cart check (-¥24.09). QTY=5 = ¥1694.64/set.",
+      "status": "CONDITIONAL",
+      "evidence": "sourcing/ic01_r1l/SCM_R1L_COST_DOWN_ROADMAP.json"
+    },
+    {
+      "item_id": "T04-RFQ-01-TO-05-WAIT-SEND",
+      "expected": "Send RFQ-01..05 only via authorized channel & verified contacts; otherwise keep WAIT_SEND; report sent/replied/valid counts; zero private CAD shared",
+      "actual": "Re-verified 2026-12-08: 0 connected outbound plugin accounts & 0 verified supplier email contacts -> ALL 5 RFQs honestly remain WAIT_SEND (sent=0, replied=0, valid_quotes=0, 0.0% coverage, 0 POs/payments, 0 private CAD shared). Updated K02-B/K03-D redacted dispatch pack ready.",
+      "status": "BLOCKED",
+      "evidence": "sourcing/ic01_r1l/SCM_R1L_RFQ_REGISTER.json; sourcing/ic01_r1l/IC01_R1L_RFQ_01_TO_05_DISPATCH_PACK.md"
+    },
+    {
+      "item_id": "T05-GOVERNANCE-WRITE-SCOPE-AND-REWORK-LOCKS",
+      "expected": "Only new dir sourcing/ic01_r1l/ + minimal documented SCM edits; formal BOM read-only; >=24 rework BOM locks preserved; zero purchasing/payment",
+      "actual": "Verified strict write scope (only sourcing/ic01_r1l/ added + minimal documented runner/signoff sync), formal BOM 100% read-only, 30/77 UNDER_REWORK lines hard-locked (preserving all 24 historical locks + 6 new K02-B/K03-D lines; strict_po_export raises ProcurementGovernanceError), ¥240 consumables intact, CD-ECO-02 candidate, CD-ECO-03 rejected.",
+      "status": "PASS",
+      "evidence": "sourcing/ic01_r1l/SCM_R1L_CASH_COST_LEDGER.json; sourcing/ic01_r1l/test_scm02_r1l_verify.py"
+    }
+  ],
+  "closed_defects": [
+    "R1L-CREDIT-AUDIT-01: Caught & corrected Master R1-K's +¥27.83 phantom MCP6566 over-credit (-¥54.05 claimed vs ¥26.22 actual U5-05A cost) and cross-baseline 3.0M credit mismatch, delivering exact same-version 77-line K02-B+K03-D cash ledgers (pre-PO cancellable vs sunk).",
+    "R1L-MFG-AUDIT-01: Delivered live 2026-12-08 distributor supply & WSON (AR=1.125) / USON (AR=0.893) / DSBGA (AR=0.656) manufacturing/stencil/rework/AXI feasibility evidence (explicitly rejecting bare-PCB pass == assembly pass).",
+    "R1L-COSTDOWN-01: Delivered -¥120.55 of live-verified zero-MPN quantity/channel savings (incl. LCSC TPS3897ADRYR $0.6052 vs DigiKey $1.21) plus itemized tech-approval options (dual TLV9022 consolidation -¥41.94)."
+  ],
+  "remaining_defects": [
+    "R1L-SCM-01 (BLOCKED — HARD GATE > ¥3,000): Even after -¥120.55 zero-MPN savings, K02-B+K03-D remains ¥3,160.90 Lab (+¥160.90) / ¥3,238.60 AXI (+¥238.60) without formal RFQs; with historical -¥178 RFQ target, Lab reaches ¥2,982.90 while recommended AXI SMT still sits at ¥3,060.60 (+¥60.60) unless a Tier 4 option is approved.",
+    "R1L-SCM-02 (BLOCKED — WAIT_SEND): RFQ-01..05 remain WAIT_SEND (sent=0, replied=0, valid_quotes=0) due to missing authorized outbound channel & verified vendor contacts.",
+    "R1L-SCM-03 (CONDITIONAL — SUPPLY/ME WATCH): Murata GRM0335C1H221JA01D (220pF) & Yageo RC0201FR-0710ML (10M) have fluctuating/backorder DigiKey stock (alts documented); TLV9021IDCKR 1.10mm MAX height & dense PCB1 U39/U40 placement remain conditional ME risks for 04_ME."
+  ],
+  "owner_approval_required": [
+    "OWNER-RFQ-DISPATCH: Provide authorized outbound channel & verified vendor contacts (or send sourcing/ic01_r1l/IC01_R1L_RFQ_01_TO_05_DISPATCH_PACK.md) to close RFQ-01..05 (sent=0/5 today).",
+    "OWNER-COST-CLOSURE-K: Approve Tier 1+2 zero-MPN savings (-¥120.55) AND decide AXI SMT (+¥77.70) vs Lab Self-Asm, plus Tier 4 options if AXI SMT + <=¥3,000 are both required (TECH-OPT-01 Dual TLV9022 consolidation -¥41.94 & fixes 1.10mm height; pending CD-ECO-02 -¥26.22; CD-ECO-03 remains PROHIBITED).",
+    "OWNER-PROCUREMENT-LOCK: Formal PO placement, payment, and SNAP-1 fabrication remain strictly prohibited (fabrication_authorized=false, purchase_authorized=false)."
+  ],
+  "physical_blockers": [
+    "RFQ-01..05: 0/5 sent, 0/5 replied, 0/5 valid formal quotes received (0.0% formal quote coverage).",
+    "Battery Real DCIR & Transient SOA: Grepow GRP220535/550 & LP400718 signed DCIR vs SOC/temp & 3-10ms transient SOA curves remain BLOCKED/UNKNOWN.",
+    "30/77 UNDER_REWORK power lines (preserving all 24 historical locks + new K02-B/K03-D lines) remain hard-locked pending 01_QA, 04_ME, and physical validation."
+  ],
+  "evidence_paths": [
+    "sourcing/ic01_r1l/SCM_R1L_EXECUTIVE_REPORT.md",
+    "sourcing/ic01_r1l/K02B_K03D_LINE_BY_LINE_BOM_LEDGER.csv",
+    "sourcing/ic01_r1l/SCM_R1L_CASH_COST_LEDGER.json",
+    "sourcing/ic01_r1l/SCM_R1L_SUPPLY_AND_MFG_EVIDENCE.json",
+    "sourcing/ic01_r1l/SCM_R1L_COST_DOWN_ROADMAP.json",
+    "sourcing/ic01_r1l/SCM_R1L_RFQ_REGISTER.json",
+    "sourcing/ic01_r1l/IC01_R1L_RFQ_01_TO_05_DISPATCH_PACK.md",
+    "sourcing/ic01_r1l/SIGNOFF.json",
+    "sourcing/SCM_SIGNOFF.json",
+    "sourcing/ic01_r1l/scm02_r1l_recompute.py",
+    "sourcing/ic01_r1l/test_scm02_r1l_verify.py"
+  ],
+  "verdict": "CONDITIONAL"
+}

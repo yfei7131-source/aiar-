@@ -1,0 +1,124 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1Q_GATE_AND_DEFECT_MATRIX_v1.0",
+  "task_id": "IC01-R1-Q-05",
+  "audit_date": "2026-12-09",
+  "gates": [
+    {
+      "gate_id": "G-R1Q-PREFLIGHT",
+      "status": "PASS",
+      "detail": "All 9 fixed git blobs verified MATCH=True; parent HEAD=58846bb5; exclusive write scope sourcing/ic01_r1q/."
+    },
+    {
+      "gate_id": "G-R1Q-A0-BUDGET-3000",
+      "status": "FAIL",
+      "detail": "ALL 4 R1-P bundles FAIL <=¥3,000 hard gate: Opt Lab=¥3285.42..¥3290.90 (+¥285.42..+¥290.90), AXI=¥3363.12..¥3368.60 (STILL >¥3,000 even with unrealized -¥178 RFQ!)."
+    },
+    {
+      "gate_id": "G-R1Q-A0-TARGET-2000",
+      "status": "FAIL",
+      "detail": "QTY=1 gap to ¥2,000 target is +¥1285.42..+¥1368.60 (QTY=5 ¥1906.68..¥1898.92/set strictly isolated)."
+    },
+    {
+      "gate_id": "G-R1Q-PASSIVE-0201-0P1PCT",
+      "status": "BLOCKED",
+      "detail": "P01 claims 16x 0201 0.1% (20k/178k/200k), BUT thin-film 0201 0.1% caps at 75-120k (178k/200k DO NOT EXIST in 0201 0.1%!)."
+    },
+    {
+      "gate_id": "G-R1Q-BAS16LP7-PINOUT",
+      "status": "CONDITIONAL",
+      "detail": "Diodes Inc DS30505 specifies Pin 1=Anode, Pin 2=Cathode — CONFLICTS with P01 line 206 claim '1=Cathode, 2=Anode'!"
+    },
+    {
+      "gate_id": "G-R1Q-MMBT3904LP7-STOCK",
+      "status": "BLOCKED",
+      "detail": "Diodes Inc MMBT3904LP-7 (X1-DFN1006-3) has frequent 0-stock / factory lead-time on DigiKey & OOS on LCSC."
+    },
+    {
+      "gate_id": "G-R1Q-LOW-OD-TPD-GUARANTEE",
+      "status": "BLOCKED",
+      "detail": "Neither TLV9022DSGR (100ns TYP only) nor MCP6566T-E/LT (80ns max @100mV OD +25C only) guarantees 10/20mV OD max."
+    },
+    {
+      "gate_id": "G-R1Q-RFQ-01-TO-05",
+      "status": "BLOCKED",
+      "detail": "0 connected outbound channels -> sent=0, replied=0, valid_quotes=0 (0.0% formal quote coverage, 0 private CAD shared)."
+    },
+    {
+      "gate_id": "G-R1Q-GOVERNANCE-LOCKS",
+      "status": "PASS",
+      "detail": "All 4 bundles enforce >=24 UNDER_REWORK hard locks (48/95 lines), ¥240 consumables intact, ¥71.11 old levers 100% excluded, CD-ECO-03 prohibited, 0 POs/payments/waivers."
+    }
+  ],
+  "defects": [
+    {
+      "defect_id": "R1Q-SCM-RES-0201-01",
+      "severity": "P0",
+      "status": "BLOCKED",
+      "owner": "00_MASTER / 04_ME / 05_SCM",
+      "description": "P01 specifies 16x 0201 0.1% servo dividers (20k/178k/200k), BUT 178k & 200k DO NOT EXIST in standard thin-film 0201 0.1% (Yageo RT0201 max 75-120k; Panasonic ERA-1A max 10k)."
+    },
+    {
+      "defect_id": "R1Q-SCM-BUDGET-01",
+      "severity": "P0",
+      "status": "FAIL",
+      "owner": "Owner / 05_SCM / 00_MASTER",
+      "description": "ALL 4 R1-P bundles FAIL <=¥3,000 hard gate (Opt Lab ¥3285.42..¥3290.90 / AXI ¥3363.12..¥3368.60; STILL >¥3,000 even with unrealized -¥178 RFQ!)."
+    },
+    {
+      "defect_id": "R1Q-SCM-PIN-BAS16-01",
+      "severity": "P0",
+      "status": "OPEN",
+      "owner": "00_MASTER / 01_QA",
+      "description": "Polarity conflict: P01 line 206 lists BAS16LP-7 as '1=Cathode, 2=Anode', whereas Diodes Inc DS30505 specifies '1=Anode, 2=Cathode'!"
+    },
+    {
+      "defect_id": "R1Q-SCM-STOCK-3904LP-01",
+      "severity": "P1",
+      "status": "BLOCKED",
+      "owner": "05_SCM / 00_MASTER",
+      "description": "Diodes Inc MMBT3904LP-7 (X1-DFN1006-3 0.50mm) has frequent 0-stock / factory lead-time on DigiKey & OOS on LCSC."
+    },
+    {
+      "defect_id": "R1P-SCM-U40-STOCK-01",
+      "severity": "P1",
+      "status": "INHERITED_CONDITIONAL",
+      "owner": "05_SCM / 00_MASTER",
+      "description": "TI TPS3808G12DRVR (6-WSON 0.80mm) has limited DigiKey stock (~174 pcs @ $2.03, up +$0.19 vs R1-P estimate)."
+    },
+    {
+      "defect_id": "R1O-SCM-N02N03-RES-01",
+      "severity": "P1",
+      "status": "INHERITED_OPEN",
+      "owner": "00_MASTER / 05_SCM",
+      "description": "P02 reverted R_FM_B to 189k (E192 non-standard), keeps 49.3k/50.5k E192, 178k 0402 backorder, and 15M 0201 (>10M std cap)."
+    },
+    {
+      "defect_id": "R1O-SCM-OS2-TPD-01",
+      "severity": "P1",
+      "status": "INHERITED_BLOCKED",
+      "owner": "00_MASTER / 01_QA",
+      "description": "Low-OD 10/20mV t_PD max remains unguaranteed for BOTH Option 1 (TLV9022DSGR 100ns TYP only) & Option 2 (MCP6566T-E/LT 80ns max @100mV +25C only)."
+    },
+    {
+      "defect_id": "R1O-SCM-RFQ-01",
+      "severity": "P0",
+      "status": "INHERITED_BLOCKED",
+      "owner": "Owner / 05_SCM",
+      "description": "RFQ-01..05 remain BLOCKED / WAIT_SEND (sent=0, replied=0, valid_quotes=0)."
+    },
+    {
+      "defect_id": "R1P-SCM-MPN-01",
+      "severity": "P0",
+      "status": "CLOSED_BY_R1P_REPLACEMENT_ROOT_CAUSE_RETAINED",
+      "owner": "00_MASTER / 05_SCM",
+      "description": "R1-O's invalid MCP6567T-E/MF was replaced in R1-P by valid existing BOM SKU TI TLV9022DSGR (U5-05R); root cause explicitly retained and replacement does NOT auto-pass low-OD or APG_R height."
+    },
+    {
+      "defect_id": "R1O-SCM-N03-DIODE-01",
+      "severity": "P2",
+      "status": "CLOSED_IN_R1P_BY_BAT54CT_REUSE",
+      "owner": "00_MASTER / 05_SCM",
+      "description": "R1-P P01 replaced BAT54CW (SOT-323) with existing BOM SKU U5-05C BAT54CT-7-F (SOT-523, qty 4->5 inside MOQ10, -¥2.46)."
+    }
+  ]
+}

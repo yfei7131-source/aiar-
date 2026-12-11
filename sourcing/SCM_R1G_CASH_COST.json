@@ -1,0 +1,572 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1G_CASH_COST_v1.0",
+  "task_id": "IC01-R1-G-05",
+  "audit_date": "2026-12-07",
+  "anchors": {
+    "central_r1g_main": "416883f0c920d648fd0afc3ff4f391437473041a",
+    "central_r1f_review": "d22129ca7142799cec3e318adcb7e4975ddd4ba1",
+    "master_commit": "32aa4c89694ee1cde41ece02cd264523a6ecfe06",
+    "prior_scm_head": "d43bdfb9eb03d4ea22689597ebfb226196ce73a4",
+    "master_bom_sha256": "d2123419594908f53322e69ee1e93220b75679a53184fc3b2e20c4eac32d0aaa"
+  },
+  "master_69line_bom_arithmetic": {
+    "bom_lines_total": 69,
+    "pcb_footprints_total": 338,
+    "single_set_amortized_sum_cny": 2593.19,
+    "moq_purchase_cash_sum_cny": 3398.91,
+    "unit_x_moq_sum_cny": 3398.91,
+    "excess_inventory_working_capital_nominal_cny": 805.72,
+    "max_line_rounding_drift_cny": 0.0,
+    "bom_mass_g": 40.243
+  },
+  "reconciliation_vs_central_provisional_3036p94_cny": {
+    "r1f_pre_eco_lr01_03_reference_cny": 2999.99,
+    "master_nominal_eco_delta_cny": 36.95,
+    "central_provisional_estimate_cny": 3036.94,
+    "central_provisional_frozen": false,
+    "scm_live_audited_eco_delta_cny": 39.65,
+    "scm_live_audited_same_version_cash_cny": 3039.64,
+    "variance_audited_vs_central_provisional_cny": 2.7,
+    "line_by_line_variance_explanation": {
+      "U5-05R_TLV9022DSGR": "Master ¥30.80 vs Live DigiKey ($1.88*2*7.25*1.13) = ¥30.80 (diff ¥0.00)",
+      "U5-05A_MCP6566": "Master -¥5.24 vs Live DigiKey ($0.64*5 vs 6) = -¥5.24 (diff ¥0.00)",
+      "U5-05Q_Susumu_20k_13k7": "Master ¥18.00 ($0.11*20) vs Live DigiKey (10*$0.11 + 10*$0.144 = ¥20.81) -> +¥2.81 UNDERPRICED BY MASTER!",
+      "U5-05P_Samsung_C23733": "Master ¥4.00 vs Live LCSC C23733 ($0.0095*50 = ¥3.89) -> -¥0.11",
+      "U5-05F_legacy_16x": "Master -¥4.40 (MOQ 70->50) vs Live Catalog ¥16.69->¥12.29 = -¥4.40 (diff ¥0.00; remains REWORK)",
+      "U5-23_C_U19_VDD": "qty 75->76 inside MOQ100 = ¥0.00 (diff ¥0.00)",
+      "net_variance_sum_cny": 2.7
+    },
+    "no_double_billing_assertion": "Verified ZERO double-counting across U5-05A/U5-05F/U5-05P/U5-05Q/U5-05R/U5-23, VAT (13% applied strictly to ex-VAT overseas/LCSC lines only), overseas freight (single ¥180 DigiKey consolidated cart), and consumables (U5-31 ¥160 + U5-39 ¥80 = ¥240 retained intact).",
+    "live_market_upside_risk_disclosure": "U5-06D REF3312AIDBZR live DigiKey 1+ CT jumped to $2.23 vs historical catalog $0.95 (LCSC backorder risk: +¥23.68 at buy=3 / +¥41.94 at buy=4) — tracked against U5-42 ¥150 contingency reserve."
+  },
+  "governance_rules_enforced": {
+    "a0_hard_cap_cny": 3000.0,
+    "optimization_target_cny": 2000.0,
+    "consumables_240_cny_retained_intact": true,
+    "consumables_80_cny_deducted": false,
+    "cd_eco_02_status": "PENDING_APPROVAL_CANDIDATE_UNADOPTED",
+    "cd_eco_03_status": "REJECTED_PROHIBITED",
+    "central_3036p94_frozen": false,
+    "formal_rfq_coverage_pct": 0.0,
+    "purchase_authorized": false,
+    "cost_gate_passed_claim_permitted": false,
+    "pack_priority": "PACK-142 priority / PACK-149 backup",
+    "under_rework_locked_lines": 22
+  },
+  "dec08_evidence_backed_optimization_to_3000_cny": {
+    "starting_audited_32aa_lr01_03_cash_cny": 3039.64,
+    "starting_gap_above_3000_cny": 39.64,
+    "zero_mpn_change_levers_dec08_lr04_to_09": [
+      {
+        "lever_id": "DEC08-LR-04",
+        "bom_id": "U5-05Q",
+        "mpn": "Susumu RG1005P-203-B-T5 (20.0k) + RG1005P-1372-B-T5 (13.7k)",
+        "change": "DigiKey Min Qty=1 CT right-size 10+10=20 pcs (900% spares) -> 5+5=10 pcs (400% spares each; $0.13/$0.17 1+ CT)",
+        "engine_verified_saving_cny": -8.52,
+        "spare_margin_after": "400% (4 spares per value)",
+        "mpn_change": false,
+        "evidence_date": "2026-12-07",
+        "evidence": "DigiKey live 133,392 ($0.13 1+) & 8,035 ($0.17 1+), Min Qty=1 CT."
+      },
+      {
+        "lever_id": "DEC08-LR-05",
+        "bom_id": "U5-16",
+        "mpn": "GCT USB4505-03-0-A",
+        "change": "DigiKey Min Qty=1 CT right-size 3 -> 2 pcs (1 design + 1 full spare = 100% spare @ $0.72 CT)",
+        "engine_verified_saving_cny": -5.9,
+        "spare_margin_after": "100% (1 full spare)",
+        "mpn_change": false,
+        "evidence_date": "2026-12-07",
+        "evidence": "DigiKey live 27,550 stock @ $0.72 1+ CT."
+      },
+      {
+        "lever_id": "DEC08-LR-06",
+        "bom_id": "U5-19A",
+        "mpn": "Hirose FH35C-25S-0.3SHW(50)",
+        "change": "Update stale $0.24 to live LCSC $0.1417 + right-size MOQ=1 buy 10 -> 8 pcs (6 design + 2 full spares = 33.3%)",
+        "engine_verified_saving_cny": -10.37,
+        "spare_margin_after": "33.3% (2 full spares)",
+        "mpn_change": false,
+        "evidence_date": "2026-12-07",
+        "evidence": "LCSC live 46,900+ stock, MOQ=1 @ $0.1417."
+      },
+      {
+        "lever_id": "DEC08-LR-07",
+        "bom_id": "U5-07C",
+        "mpn": "TI TLV7031DCKR",
+        "change": "LCSC MOQ=1 right-size 5 -> 3 pcs (2 design + 1 full spare = 50% @ live $0.218)",
+        "engine_verified_saving_cny": -3.57,
+        "spare_margin_after": "50% (1 full spare)",
+        "mpn_change": false,
+        "evidence_date": "2026-12-07",
+        "evidence": "LCSC live in-stock, MOQ=1 @ $0.218."
+      },
+      {
+        "lever_id": "DEC08-LR-08",
+        "bom_id": "U5-17",
+        "mpn": "Hirose DF40C-20DP-0.4V(51)",
+        "change": "LCSC C424637 MOQ=1 right-size 4 -> 3 pcs (2 design + 1 full spare = 50% @ live $0.321)",
+        "engine_verified_saving_cny": -2.92,
+        "spare_margin_after": "50% (1 full spare)",
+        "mpn_change": false,
+        "evidence_date": "2026-12-07",
+        "evidence": "LCSC C424637 live 18,900+ stock, MOQ=1 @ $0.321."
+      },
+      {
+        "lever_id": "DEC08-LR-09",
+        "bom_id": "U5-08",
+        "mpn": "TI TPS62A01DRLR",
+        "change": "LCSC MOQ=1 right-size 10 -> 4 pcs (1 design + 3 full spares = 300% @ conservative $0.085 1+)",
+        "engine_verified_saving_cny": -2.68,
+        "spare_margin_after": "300% (3 full spares)",
+        "mpn_change": false,
+        "evidence_date": "2026-12-07",
+        "evidence": "LCSC live 2,500+ stock, MOQ=1 ($0.0668 10+ -> conservative $0.085 1+)."
+      }
+    ],
+    "total_zero_mpn_change_saving_cny": -33.96,
+    "cash_after_dec08_lr04_to_09_cny": 3005.68,
+    "remaining_gap_after_dec08_lr04_to_09_cny": 5.68,
+    "ranked_paths_to_close_final_gap_under_3000_cny": [
+      {
+        "path_id": "OPT-PATH-1-BOM-ALT-YAGEO-U505Q",
+        "description": "Use Master's ALREADY-LISTED U5-05Q BOM Alt #1 (Yageo RT0402BRD0720KL 320k+ & RT0402BRD0713K7L 42k+ @ $0.12 CT, 0.35mm MAX) at 3+3=6 pcs (200% spares each) + DEC08-LR-05..09.",
+        "extra_saving_vs_dec08_safe_cny": -6.39,
+        "projected_qty1_cash_cny": 2999.29,
+        "under_3000_cap": true,
+        "headroom_vs_3000_cny": 0.71,
+        "requires_cd_eco_02": false,
+        "requires_cd_eco_03": false,
+        "consumables_deleted_cny": 0.0,
+        "requires_formal_rfq": false,
+        "note": "Reaches <=¥3,000 IMMEDIATELY on live public DigiKey/LCSC catalog prices while keeping full spares on ALL 69 lines (including 100% spares on ESP32-S3, BMI270, TLV9022, USB4505 & 200% spares on U5-05Q)!"
+      },
+      {
+        "path_id": "OPT-PATH-2-FORMAL-RFQ-DISPATCH",
+        "description": "Keep primary Susumu RG1005P 5+5 (¥3,005.68, gap only +¥5.68) and close ANY ONE of RFQ-01..05 via Owner-authorized channel (e.g. RFQ-04 JLC3DP -¥65..-¥140, RFQ-03 Pogo -¥54, RFQ-05 speaker -¥8).",
+        "projected_qty1_cash_all_rfq_targets_cny": 2827.68,
+        "under_3000_cap": true,
+        "executable_today": false,
+        "note": "Zero MPN change, zero spare cut; awaits Owner-authorized dispatch channel (currently 0/5 formal quotes)."
+      },
+      {
+        "path_id": "OPT-PATH-3-PENDING-CD-ECO-02",
+        "description": "Owner approves pending candidate CD-ECO-02 (MMDT3946V-TP 180-deg rot, -¥26.22, 0.00mm height delta) on top of DEC08-LR-04..09.",
+        "projected_qty1_cash_cny": 2979.46,
+        "under_3000_cap": true,
+        "adopted": false,
+        "note": "CD-ECO-02 stays CANDIDATE / UNADOPTED until explicit Owner approval; CD-ECO-03 remains REJECTED."
+      }
+    ],
+    "gap_vs_2000_target_summary": {
+      "qty1_audited_gap_vs_2000_cny": 1039.64,
+      "qty1_dec08_safe_gap_vs_2000_cny": 1005.68,
+      "qty1_dec08_yageo_gap_vs_2000_cny": 999.29,
+      "qty5_pilot_amortized_per_set_cny": 1574.49,
+      "qty5_strictly_separated_from_qty1": true,
+      "honest_conclusion": "QTY=1 cannot reach ¥2,000 honestly due to fixed PCB/FPC/freight/consumables/reserve floor; QTY=5 pilot batch amortization achieves ¥1574.49/set (<=¥2,000) and does NOT substitute for QTY=1."
+    }
+  },
+  "engine_verified_scenarios": {
+    "R1G-S0-MASTER-69L-NOMINAL": {
+      "scenario_id": "R1G-S0-MASTER-69L-NOMINAL",
+      "pack_variant": "PACK-142",
+      "build_sets": 1,
+      "description": "Master 32aa4c89 69-line nominal BOM (¥3,398.91, 0.00 drift; omits ¥180 overseas freight & 0201 PCBA rules)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2593.18,
+        "moq_purchase_cash_tax_incl_cny": 3398.91,
+        "excess_inventory_working_capital_cny": 805.73,
+        "overseas_freight_and_pack_adders_cny": 0.0,
+        "true_qty1_cash_outlay_cny": 3398.91
+      },
+      "totals": {
+        "line_count": 69,
+        "single_set_theoretical_bom_cny": 2593.18,
+        "order_lines_ex_vat_cny": 3398.91,
+        "added_china_vat_13pct_cny": 0.0,
+        "order_lines_tax_incl_cny": 3398.91,
+        "overseas_digikey_freight_cny": 0.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3398.91,
+        "per_set_cash_cny": 3398.91,
+        "total_mass_g": 40.243,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -398.91,
+        "gap_vs_2000_target_cny": 1398.91,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 60.1,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 39.9
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 2041.91,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1357.0
+      }
+    },
+    "R1G-S2C-32AA-BEFORE-LR": {
+      "scenario_id": "R1G-S2C-32AA-BEFORE-LR",
+      "pack_variant": "PACK-142",
+      "build_sets": 1,
+      "description": "Same-version 32aa4c89 live-audited 69-line conservative Lab Self-Asm BEFORE DEC-04 LR-CD-01..03 (¥240 consumables intact)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2188.27,
+        "moq_purchase_cash_tax_incl_cny": 2916.1,
+        "excess_inventory_working_capital_cny": 727.83,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3096.1
+      },
+      "totals": {
+        "line_count": 69,
+        "single_set_theoretical_bom_cny": 2188.27,
+        "order_lines_ex_vat_cny": 2809.34,
+        "added_china_vat_13pct_cny": 106.77,
+        "order_lines_tax_incl_cny": 2916.1,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3096.1,
+        "per_set_cash_cny": 3096.1,
+        "total_mass_g": 40.243,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -96.1,
+        "gap_vs_2000_target_cny": 1096.1,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 57.5,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 42.5
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1780.1,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1316.0
+      }
+    },
+    "R1G-S2C-32AA-LR01-03-AUDITED": {
+      "scenario_id": "R1G-S2C-32AA-LR01-03-AUDITED",
+      "pack_variant": "PACK-142",
+      "build_sets": 1,
+      "description": "TRUE SAME-VERSION BASELINE: 32aa4c89 69-line live-audited + DEC-04 LR-CD-01..03 (¥240 consumables intact; NO CD-ECO-02/03; reconciles Central provisional ¥3,036.94 -> ¥3,039.64)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2188.27,
+        "moq_purchase_cash_tax_incl_cny": 2859.64,
+        "excess_inventory_working_capital_cny": 671.37,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3039.64
+      },
+      "totals": {
+        "line_count": 69,
+        "single_set_theoretical_bom_cny": 2188.27,
+        "order_lines_ex_vat_cny": 2759.38,
+        "added_china_vat_13pct_cny": 100.28,
+        "order_lines_tax_incl_cny": 2859.64,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3039.64,
+        "per_set_cash_cny": 3039.64,
+        "total_mass_g": 40.243,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -39.64,
+        "gap_vs_2000_target_cny": 1039.64,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 56.7,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 43.3
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1723.64,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1316.0
+      }
+    },
+    "R1G-S2C-32AA-DEC08-SAFE-LR": {
+      "scenario_id": "R1G-S2C-32AA-DEC08-SAFE-LR",
+      "pack_variant": "PACK-142",
+      "build_sets": 1,
+      "description": "DEC-08 ZERO-MPN-CHANGE OPTIMIZED: +DEC08-LR-04..09 (keeps 33-400% spares on ALL lines, ¥240 consumables intact, NO CD-ECO-02/03 -> ¥3,005.68, gap only +¥5.68!)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2183.82,
+        "moq_purchase_cash_tax_incl_cny": 2825.68,
+        "excess_inventory_working_capital_cny": 641.86,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3005.68
+      },
+      "totals": {
+        "line_count": 69,
+        "single_set_theoretical_bom_cny": 2183.82,
+        "order_lines_ex_vat_cny": 2729.33,
+        "added_china_vat_13pct_cny": 96.38,
+        "order_lines_tax_incl_cny": 2825.68,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3005.68,
+        "per_set_cash_cny": 3005.68,
+        "total_mass_g": 40.243,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -5.68,
+        "gap_vs_2000_target_cny": 1005.68,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 56.2,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 43.8
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1689.68,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1316.0
+      }
+    },
+    "R1G-S2C-32AA-DEC08-YAGEO-ALT-U3000": {
+      "scenario_id": "R1G-S2C-32AA-DEC08-YAGEO-ALT-U3000",
+      "pack_variant": "PACK-142",
+      "build_sets": 1,
+      "description": "DEC-08 <=¥3,000 CLOSURE (ZERO CD-ECO-02/03, ZERO ¥80 CUT): Uses Master BOM-listed Alt #1 Yageo RT0402 3+3 (200% spares) + DEC08-LR-05..09 -> ¥2,999.29 <= ¥3,000!",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2183.33,
+        "moq_purchase_cash_tax_incl_cny": 2819.29,
+        "excess_inventory_working_capital_cny": 635.96,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 2999.29
+      },
+      "totals": {
+        "line_count": 69,
+        "single_set_theoretical_bom_cny": 2183.33,
+        "order_lines_ex_vat_cny": 2723.67,
+        "added_china_vat_13pct_cny": 95.65,
+        "order_lines_tax_incl_cny": 2819.29,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 2999.29,
+        "per_set_cash_cny": 2999.29,
+        "total_mass_g": 40.243,
+        "under_3000_cap": true,
+        "headroom_vs_3000_cny": 0.71,
+        "gap_vs_2000_target_cny": 999.29,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 56.1,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 43.9
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1683.29,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1316.0
+      }
+    },
+    "R1G-S2B-32AA-SEL-SMT-LR": {
+      "scenario_id": "R1G-S2B-32AA-SEL-SMT-LR",
+      "pack_variant": "PACK-142",
+      "build_sets": 1,
+      "description": "32aa4c89 + DEC-04 LR-CD-01..03 + Split TH (¥560) + Selective Core SMT (¥237.70)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2265.97,
+        "moq_purchase_cash_tax_incl_cny": 2937.34,
+        "excess_inventory_working_capital_cny": 671.37,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3117.34
+      },
+      "totals": {
+        "line_count": 69,
+        "single_set_theoretical_bom_cny": 2265.97,
+        "order_lines_ex_vat_cny": 2837.08,
+        "added_china_vat_13pct_cny": 100.28,
+        "order_lines_tax_incl_cny": 2937.34,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3117.34,
+        "per_set_cash_cny": 3117.34,
+        "total_mass_g": 40.243,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -117.34,
+        "gap_vs_2000_target_cny": 1117.34,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 57.8,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 42.2
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1801.34,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1316.0
+      }
+    },
+    "R1G-S2E-32AA-MIN-POFV-LR": {
+      "scenario_id": "R1G-S2E-32AA-MIN-POFV-LR",
+      "pack_variant": "PACK-142",
+      "build_sets": 1,
+      "description": "32aa4c89 + DEC-04 LR-CD-01..03 + Conditional Localized 6L POFV (¥620)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2248.27,
+        "moq_purchase_cash_tax_incl_cny": 2919.64,
+        "excess_inventory_working_capital_cny": 671.37,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3099.64
+      },
+      "totals": {
+        "line_count": 69,
+        "single_set_theoretical_bom_cny": 2248.27,
+        "order_lines_ex_vat_cny": 2819.38,
+        "added_china_vat_13pct_cny": 100.28,
+        "order_lines_tax_incl_cny": 2919.64,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3099.64,
+        "per_set_cash_cny": 3099.64,
+        "total_mass_g": 40.243,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -99.64,
+        "gap_vs_2000_target_cny": 1099.64,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 57.5,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 42.5
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1783.64,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1316.0
+      }
+    },
+    "R1G-S2C-32AA-PACK149-LR": {
+      "scenario_id": "R1G-S2C-32AA-PACK149-LR",
+      "pack_variant": "PACK-149",
+      "build_sets": 1,
+      "description": "32aa4c89 + DEC-04 LR-CD-01..03 + Backup PACK-149 (+¥75 GRP220550 MOQ)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2188.27,
+        "moq_purchase_cash_tax_incl_cny": 2859.64,
+        "excess_inventory_working_capital_cny": 671.37,
+        "overseas_freight_and_pack_adders_cny": 255.0,
+        "true_qty1_cash_outlay_cny": 3114.64
+      },
+      "totals": {
+        "line_count": 69,
+        "single_set_theoretical_bom_cny": 2188.27,
+        "order_lines_ex_vat_cny": 2759.38,
+        "added_china_vat_13pct_cny": 100.28,
+        "order_lines_tax_incl_cny": 2859.64,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 75.0,
+        "grand_total_cash_cny": 3114.64,
+        "per_set_cash_cny": 3114.64,
+        "total_mass_g": 40.243,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -114.64,
+        "gap_vs_2000_target_cny": 1114.64,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 55.3,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 44.7
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1723.64,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1391.0
+      }
+    },
+    "R1G-S3-32AA-POST-RFQ-TARGET": {
+      "scenario_id": "R1G-S3-32AA-POST-RFQ-TARGET",
+      "pack_variant": "PACK-142",
+      "build_sets": 1,
+      "description": "Post-RFQ Domestic Target Assumption + DEC08-LR-04..09 (0/5 formal quotes — NOT executable!)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2071.82,
+        "moq_purchase_cash_tax_incl_cny": 2647.68,
+        "excess_inventory_working_capital_cny": 575.86,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 2827.68
+      },
+      "totals": {
+        "line_count": 69,
+        "single_set_theoretical_bom_cny": 2071.82,
+        "order_lines_ex_vat_cny": 2551.33,
+        "added_china_vat_13pct_cny": 96.38,
+        "order_lines_tax_incl_cny": 2647.68,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 2827.68,
+        "per_set_cash_cny": 2827.68,
+        "total_mass_g": 40.243,
+        "under_3000_cap": true,
+        "headroom_vs_3000_cny": 172.32,
+        "gap_vs_2000_target_cny": 827.68,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 59.8,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 40.2
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1689.68,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1138.0
+      }
+    },
+    "R1G-S5-PILOT-QTY5-32AA": {
+      "scenario_id": "R1G-S5-PILOT-QTY5-32AA",
+      "pack_variant": "PACK-142",
+      "build_sets": 5,
+      "description": "QTY=5 Pilot Batch Per-Set Amortized Cash (STRICTLY SEPARATED FROM QTY=1)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 1351.57,
+        "moq_purchase_cash_tax_incl_cny": 7692.44,
+        "excess_inventory_working_capital_cny": 6340.87,
+        "overseas_freight_and_pack_adders_cny": -6117.95,
+        "true_qty1_cash_outlay_cny": 1574.49
+      },
+      "totals": {
+        "line_count": 69,
+        "single_set_theoretical_bom_cny": 1351.57,
+        "order_lines_ex_vat_cny": 7364.51,
+        "added_china_vat_13pct_cny": 327.98,
+        "order_lines_tax_incl_cny": 7692.44,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 7872.44,
+        "per_set_cash_cny": 1574.49,
+        "total_mass_g": 40.243,
+        "under_3000_cap": true,
+        "headroom_vs_3000_cny": 1425.51,
+        "gap_vs_2000_target_cny": -425.51,
+        "reached_2000_target": true
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 49.4,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 50.6
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 3885.44,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 3987.0
+      }
+    }
+  }
+}

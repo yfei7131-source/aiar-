@@ -1,0 +1,133 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1L_COST_DOWN_ROADMAP_v1.0",
+  "task_id": "IC01-R1-L-05",
+  "audit_date": "2026-12-08",
+  "starting_audited_k02b_k03d_cash_cny": {
+    "lab_self_asm_cny": 3281.45,
+    "factory_axi_smt_recommended_cny": 3359.15,
+    "gap_to_3000_lab_cny": 281.45,
+    "gap_to_3000_axi_cny": 359.15,
+    "gap_to_2000_lab_cny": 1281.45,
+    "gap_to_2000_axi_cny": 1359.15
+  },
+  "tier1_k02b_k03d_zero_mpn_qty_and_channel_levers": {
+    "total_real_saving_cny": -77.65,
+    "cash_after_tier1_lab_cny": 3203.8,
+    "cash_after_tier1_axi_cny": 3281.5,
+    "levers": [
+      {
+        "lever_id": "K-CD-01",
+        "bom_id": "U5-05Y",
+        "mpn": "TI TLV9021IDCKR",
+        "change": "Right-size DigiKey Min Qty=1 CT buy 10 (150% spares) -> 6 pcs (4 design + 2 full spares = 50% @ $1.48)",
+        "saving_cny": -39.49,
+        "mpn_change": false,
+        "safety_impact": "NONE"
+      },
+      {
+        "lever_id": "K-CD-02",
+        "bom_id": "U5-05V",
+        "mpn": "TI TPS3897ADRYR",
+        "change": "Switch SAME EXACT TI MPN from DigiKey ($1.21*3=¥29.74) to live LCSC in-stock ($0.6052*2=¥9.92; 100% spare!)",
+        "saving_cny": -19.82,
+        "mpn_change": false,
+        "safety_impact": "NONE (identical TI MPN; saves ¥14.87 at buy=3 or ¥19.82 at buy=2)"
+      },
+      {
+        "lever_id": "K-CD-03",
+        "bom_id": "U5-05U",
+        "mpn": "TI TPS3808G25DRVR",
+        "change": "Right-size DigiKey Min Qty=1 CT buy 3 (200% spares) -> 2 pcs (1 design + 1 full spare = 100% @ $1.84)",
+        "saving_cny": -15.07,
+        "mpn_change": false,
+        "safety_impact": "NONE"
+      },
+      {
+        "lever_id": "K-CD-04",
+        "bom_id": "U5-05Z",
+        "mpn": "Murata GRM0335C1H221JA01D",
+        "change": "Right-size DigiKey Min Qty=1 CT buy 10 -> 6 pcs (4 design + 2 spares = 50% @ $0.10)",
+        "saving_cny": -3.27,
+        "mpn_change": false,
+        "safety_impact": "NONE"
+      }
+    ]
+  },
+  "tier2_inherited_dec08_and_optc_zero_mpn_levers": {
+    "incremental_saving_cny": -42.9,
+    "cumulative_t1_plus_t2_real_saving_cny": -120.55,
+    "cash_after_t1_t2_lab_cny": 3160.9,
+    "cash_after_t1_t2_axi_cny": 3238.6,
+    "remaining_gap_to_3000_lab_cny": 160.9,
+    "remaining_gap_to_3000_axi_cny": 238.6,
+    "remaining_gap_to_2000_lab_cny": 1160.9,
+    "remaining_gap_to_2000_axi_cny": 1238.6,
+    "cash_if_bom_listed_yageo_11k5_49k9_3x2_lab_cny": 3152.79,
+    "cash_if_bom_listed_yageo_11k5_49k9_3x2_axi_cny": 3230.49,
+    "description": "Applies DEC08-LR-04..09 (zero-MPN MOQ=1 right-sizing on U5-05Q/U5-16/U5-19A/U5-07C/U5-17/U5-08) + Option C 16x 0402 0.1% right-sizing (12+8+8 -> 10+6+6 = ¥21.63). ZERO CD-ECO-02/03, ZERO ¥80 consumables cut, ZERO formal RFQs!"
+  },
+  "tier3_historical_rfq_target_band_not_executable_today": {
+    "rfq_saving_assumption_cny": -178.0,
+    "status": "HISTORICAL_TARGET_ONLY_WAIT_SEND_0_OF_5_QUOTES",
+    "projected_lab_cny": 2982.9,
+    "projected_axi_cny": 3060.6,
+    "lab_reaches_3000": true,
+    "axi_reaches_3000": false,
+    "remaining_gap_to_3000_axi_even_after_178_rfq_cny": 60.6,
+    "honest_conclusion": "Even AFTER all real zero-MPN optimizations (-120.55) AND full historical -¥178 RFQ targets, Lab Self-Asm reaches ¥2982.90 (<=¥3,000), while recommended Factory AXI SMT remains at ¥3060.60 (+¥60.60 over ¥3,000)!"
+  },
+  "tier4_additional_tech_or_owner_approval_required_options": [
+    {
+      "option_id": "TECH-OPT-01-DUAL-TLV9022-CONSOLIDATION",
+      "requires_approval_from": [
+        "00_MASTER",
+        "01_QA",
+        "04_ME",
+        "Owner"
+      ],
+      "description": "Consolidate 4x single TLV9021IDCKR (SC70-5 1.10mm, buy=6=¥72.75) into 2x dual TI TLV9022DSGR (WSON-8 0.80mm — ALREADY IN BOM as U19!). Total U19+PCB1+PCB2 = 3 used / 4 buy @ $1.88 = ¥61.61 vs ¥30.80+¥72.75=¥103.55.",
+      "estimated_saving_cny": -41.94,
+      "bonus_engineering_benefit": "Eliminates TLV9021 1.10mm height clash (drops to 0.80mm WSON-8) AND eliminates 1 separate DigiKey SKU!",
+      "adopted": false
+    },
+    {
+      "option_id": "TECH-OPT-02-PENDING-CD-ECO-02",
+      "requires_approval_from": [
+        "Owner",
+        "00_MASTER"
+      ],
+      "description": "Pending candidate CD-ECO-02 (MMDT3946V-TP 180-deg rot vs NST3946DXV6T1G, 0.00mm height delta).",
+      "estimated_saving_cny": -26.22,
+      "adopted": false
+    },
+    {
+      "option_id": "COMM-OPT-03-MOUSER-FULL-CART-CHECK",
+      "requires_approval_from": [
+        "Owner",
+        "05_SCM"
+      ],
+      "description": "Verify single-cart Mouser consolidation for TLV9021 ($0.99 vs DigiKey $1.48 -> -¥24.09 for 6 pcs) + TLV9022/REF35250/TPS3808/0402 ONLY if DMM-4026/USB4505/CSD85301/T527 are also stocked on Mouser without triggering a second ¥180 freight charge.",
+      "estimated_saving_cny": -24.09,
+      "adopted": false
+    },
+    {
+      "option_id": "ACCT-OPT-04-OWNER-80CNY-AUDIT-ONLY",
+      "requires_approval_from": [
+        "Owner"
+      ],
+      "description": "NOT DEDUCTED IN R1-L: Written Owner audit ruling on whether U5-31 extra +¥80 duplicates U5-39 ¥80 consumables.",
+      "estimated_saving_cny": -80.0,
+      "adopted": false
+    }
+  ],
+  "prohibited_options": [
+    "CD-ECO-03 (FS8205A B.Cu) — STRICTLY PROHIBITED.",
+    "Historical ¥2,999.29 — UNAPPROVED historical candidate, NOT adopted.",
+    "Unauthorized part substitution or safety relaxation — STRICTLY PROHIBITED."
+  ],
+  "qty5_pilot_amortization_strictly_separated": {
+    "qty5_per_set_cny": 1694.64,
+    "under_2000_target": true,
+    "note": "QTY=5 pilot batch amortization does NOT substitute for QTY=1 A0 cash gate."
+  }
+}

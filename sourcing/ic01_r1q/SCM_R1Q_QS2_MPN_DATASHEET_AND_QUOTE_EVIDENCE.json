@@ -1,0 +1,291 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1Q_QS2_EVIDENCE_v1.0",
+  "task_id": "IC01-R1-Q-05",
+  "audit_date": "2026-12-09",
+  "role_boundary": "05_SCM reports ONLY verified manufacturer datasheet specs, exact orderable MPNs, package/pinout facts, and dated public distributor snapshots. 05_SCM does NOT substitute typical values for guaranteed max limits, does NOT allow Push-Pull <-> Open-Drain substitution, and does NOT unilaterally alter fixed R1-P hardware candidates.",
+  "quote_basis": {
+    "quote_type": "PUBLIC_DISTRIBUTOR_CATALOG_SNAPSHOT (NOT formal binding supplier RFQ)",
+    "snapshot_date": "2026-12-09",
+    "validity_window": "Spot dynamic catalog pricing valid on 2026-12-09 only; requires live checkout verification prior to any Owner-approved PO.",
+    "currency_and_tax": {
+      "USD_CNY": 7.25,
+      "china_vat_rate": 1.13,
+      "effective_multiplier": 8.192499999999999,
+      "overseas_digikey_freight_cny": 180.0
+    }
+  },
+  "retained_historical_invalid_mpn_root_cause": {
+    "prior_defect_id": "R1P-SCM-MPN-01",
+    "historical_invalid_mpn": "Microchip MCP6567T-E/MF (claimed 8-DFN 2.00x3.00x0.90mm in R1-O O04)",
+    "root_cause": "Microchip DS20002143 Product Identification System offers ONLY 8-MSOP (/MS, 1.10mm MAX) and 8-SOIC (/SN, 1.75mm MAX) — NO 8-DFN (/MF) exists.",
+    "r1p_replacement_ruling": "R1-P P01 replaced MCP6567T-E/MF with TI TLV9022DSGR (8-WSON 0.80mm MAX, valid orderable SKU already in BOM U5-05R!). HOWEVER, replacement does NOT automatically pass low-OD t_PD (100ns TYP ONLY — BLOCKED!) or PCB1 APG_R height (0.80mm > 0.74mm)."
+  },
+  "key_parts_matrix": [
+    {
+      "bom_id": "U5-Q01",
+      "p01_mpn": "TI TLV9002SIRUGR",
+      "orderable_mpn_verified": "TI TLV9002SIRUGR (VALID ACTIVE ORDERABLE MPN)",
+      "datasheet_ref": "Texas Instruments SBOS833 (TLV900x Low-Power RRIO 1-MHz Op-Amp w/ Shutdown), RUG0010A Pinout & Package Outline",
+      "package_and_max_dims_mm": "10-X2QFN (RUG0010A): 1.50 x 2.00 x 0.40 mm MAX, 0.40 mm lead pitch, bottom EPAD -> V- (GND)",
+      "pinout": "1=OUTA, 2=INA-, 3=INA+, 4=V-, 5=SHDNA(->V+), 6=INB+, 7=INB-, 8=OUTB, 9=SHDNB(->V+), 10=V+",
+      "topology_and_ccf": "Dual analog RRIO op-amp (60 uA/ch typ); RB+RR share PCB1 die/V+ (LB+LR independent on PCB2); fail-safe Hi-Z below UVLO.",
+      "manufacturing_and_me_note": "0.40 mm MAX passes PCB1 APG_R (<=0.74mm) & PCB2 F.Cu (<=0.85mm); 0.40 mm pitch 10-X2QFN requires Factory Selective Core AXI SMT (+¥77.70)!",
+      "live_quote_2026_12_09": {
+        "digikey": {
+          "currency": "USD",
+          "unit_1plus": 1.05,
+          "moq": 1,
+          "stock": "4,000-20,000+ IN_STOCK",
+          "url": "https://www.digikey.com/"
+        },
+        "mouser": {
+          "currency": "USD",
+          "unit_1plus": 0.93,
+          "unit_10plus": 0.67,
+          "moq": 1,
+          "stock": "IN_STOCK",
+          "url": "https://www.mouser.com/"
+        }
+      },
+      "audit_status": "PASS_SCOPED"
+    },
+    {
+      "bom_id": "U5-05R (Option 1 MERGED U19 + U_CMP_R/L)",
+      "p01_mpn": "TI TLV9022DSGR",
+      "orderable_mpn_verified": "TI TLV9022DSGR (VALID ACTIVE ORDERABLE MPN — ALREADY IN BOM U5-05R; ZERO new comparator MPN!)",
+      "datasheet_ref": "Texas Instruments TLV9022 Datasheet (SNOSDA / SBOS family), Switching Characteristics & DSG0008A Outline",
+      "package_and_max_dims_mm": "8-WSON (DSG0008A): 2.00 x 2.00 x 0.80 mm MAX, 0.50 mm pitch, thermal EPAD -> V- (GND)",
+      "pinout": "1=OUTA(OD), 2=INA-, 3=INA+, 4=V-, 5=INB+, 6=INB-, 7=OUTB(OD), 8=V+",
+      "output_type": "Open-Drain (Non-Latching; 1.65..5.5V, 16-18 uA/ch typ; TLV9022L1RUGR 0.40mm is self-latching -> NOT drop-in!)",
+      "low_od_10_20mV_guarantee": "BLOCKED — 100 ns @ 100 mV OD is TYPICAL ONLY; ZERO manufacturer-guaranteed max at 10/20 mV OD across temperature!",
+      "manufacturing_and_me_note": "0.80 mm fits PCB1 F.Cu front (<=0.86mm) & PCB2 F.Cu (<=0.85mm), EXCEEDS PCB1 APG_R 0.74mm by +0.06mm; dual-channel CCF on RB+RR / LB+LR.",
+      "live_quote_2026_12_09": {
+        "digikey": {
+          "currency": "USD",
+          "unit_1plus": 1.88,
+          "unit_10plus": 1.38,
+          "moq": 1,
+          "stock": "~1,903 IN_STOCK",
+          "url": "https://www.digikey.com/"
+        }
+      },
+      "audit_status": "BLOCKED"
+    },
+    {
+      "bom_id": "U5-05A (Option 2 ONLY)",
+      "p01_mpn": "Microchip MCP6566T-E/LT",
+      "orderable_mpn_verified": "Microchip MCP6566T-E/LT (VALID ACTIVE EXISTING BOM SKU)",
+      "datasheet_ref": "Microchip DS20002143 / DS22143, AC Characteristics pp. 4-5 & Typical Curves p. 11",
+      "package_and_max_dims_mm": "SC70-5 (/LT): 2.00 x 1.25 (2.40 lead span) x 1.00 mm MAX, 0.65 mm pitch",
+      "pinout": "5-pin SC70-5: 1=OUT(OD), 2=VSS, 3=IN+, 4=IN-, 5=VDD",
+      "output_type": "Open-Drain (Single; 1.8..5.5V, 100 uA/ch; zero dual-channel CCF)",
+      "low_od_10_20mV_guarantee": "BLOCKED — 80 ns MAX guaranteed ONLY at 100 mV OD +25C; ZERO guaranteed max at 10/20 mV OD!",
+      "live_quote_2026_12_09": {
+        "digikey": {
+          "currency": "USD",
+          "unit_1plus": 0.82,
+          "moq": 1,
+          "stock": "~56,000+ IN_STOCK",
+          "url": "https://www.digikey.com/"
+        },
+        "mouser": {
+          "currency": "USD",
+          "unit_1plus": 0.56,
+          "moq": 1,
+          "stock": "5,800-11,700+ IN_STOCK",
+          "url": "https://www.mouser.com/"
+        }
+      },
+      "audit_status": "BLOCKED"
+    },
+    {
+      "bom_id": "U5-Q02",
+      "p01_mpn": "Diodes Inc BAS16LP-7",
+      "orderable_mpn_verified": "Diodes Inc BAS16LP-7 (VALID ACTIVE ORDERABLE MPN — CRITICAL PINOUT POLARITY CONFLICT FLAGGED!)",
+      "datasheet_ref": "Diodes Inc DS30505 (BAS16LP Fast Switching Diode, X1-DFN1006-2)",
+      "package_and_max_dims_mm": "X1-DFN1006-2: 1.00 x 0.60 x 0.47-0.50 mm MAX (0.50mm MAX fits ALL ME zones!)",
+      "pinout": "MANUFACTURER DS30505: Pin 1 = Anode, Pin 2 = Cathode (CONFLICTS WITH P01 line 206 claim '1=Cathode, 2=Anode' — R1Q-SCM-PIN-BAS16-01!)",
+      "output_type": "Single Fast Switching Silicon Diode (75-100V, 215-250mA, t_rr <= 4 ns)",
+      "live_quote_2026_12_09": {
+        "digikey": {
+          "currency": "USD",
+          "unit_1plus": 0.44,
+          "moq": 1,
+          "stock": "~65,000+ IN_STOCK",
+          "url": "https://www.digikey.com/"
+        },
+        "lcsc": {
+          "currency": "USD",
+          "status": "Fluctuating / check live stock",
+          "url": "https://www.lcsc.com/"
+        }
+      },
+      "audit_status": "CONDITIONAL"
+    },
+    {
+      "bom_id": "U5-Q03",
+      "p01_mpn": "TI TPS3808G12DRVR",
+      "orderable_mpn_verified": "TI TPS3808G12DRVR (VALID ACTIVE ORDERABLE MPN — same 6-WSON family as U39 TPS3808G25DRVR)",
+      "datasheet_ref": "Texas Instruments SBVS050 Rev. N (TPS3808), Electrical Characteristics & Timing Requirements pp. 7-9",
+      "package_and_max_dims_mm": "6-WSON (DRV0006A): 2.00 x 2.00 x 0.80 mm MAX, 0.65 mm pitch, 1.00x1.60 mm center EPAD",
+      "pinout": "6-WSON: 1=RESET_N(OD), 2=GND, 3=MR_N(->VDD), 4=CT(OPEN), 5=SENSE(1.12V fixed), 6=VDD, EPAD=GND",
+      "por_vpor_applicable_conditions": "GUARANTEED (CT=Open): t_D = 12 ms MIN / 20 ms TYP / 28 ms MAX (-40..+125C, VDD >= 1.80V); V_IT- = 1.12V (+/-1.25% max -> 1.106..1.134V); V_POR <= 0.80V (requires t_rise(VDD) >= 15 us/V; RESET undefined below 0.80V!); SENSE->RESET t_pd = 20 us TYP ONLY (no max). Cleanly deletes R_u40_1, R_u40_2, and C_CT (2.2nF C0G 0201).",
+      "live_quote_2026_12_09": {
+        "digikey": {
+          "currency": "USD",
+          "unit_1plus": 2.03,
+          "unit_10plus": 1.49,
+          "moq": 1,
+          "stock": "LIMITED WSON stock (~174 pcs — SUPPLY WATCH!)",
+          "url": "https://www.digikey.com/"
+        },
+        "mouser": {
+          "currency": "USD",
+          "unit_1plus": 2.03,
+          "moq": 1,
+          "stock": "Active / limited WSON DRVR & DRVT",
+          "url": "https://www.mouser.com/"
+        }
+      },
+      "audit_status": "CONDITIONAL"
+    },
+    {
+      "bom_id": "U5-05C (REUSED EXISTING SKU)",
+      "p01_mpn": "Diodes Inc BAT54CT-7-F",
+      "orderable_mpn_verified": "Diodes Inc BAT54CT-7-F (VALID ACTIVE EXISTING BOM SKU — qty 4->5 inside MOQ10 = ¥0.00 extra!)",
+      "datasheet_ref": "Diodes Inc DS30638 (BAT54CT Dual Common-Cathode Schottky Barrier Diode)",
+      "package_and_max_dims_mm": "SOT-523: 1.60-1.76 x 1.60-1.76 x 0.75-0.85 mm MAX (fits PCB1 F.Cu front <=0.86mm!)",
+      "pinout": "3-pin SOT-523: 1=Anode1(VSYS), 2=Anode2(3V3), 3=Common Cathode(vdd_sup)",
+      "live_quote_2026_12_09": {
+        "lcsc": {
+          "currency": "USD",
+          "unit_5plus": 0.1612,
+          "moq": 10,
+          "stock": "4,220 IN_STOCK (existing BOM channel)",
+          "url": "https://www.lcsc.com/"
+        },
+        "digikey": {
+          "currency": "USD",
+          "unit_1plus": 0.75,
+          "stock": "Low / non-stock direct on DigiKey (use LCSC!)",
+          "url": "https://www.digikey.com/"
+        }
+      },
+      "audit_status": "PASS"
+    },
+    {
+      "bom_id": "U5-Q04",
+      "p01_mpn": "TI OPA2333PIDSGR",
+      "orderable_mpn_verified": "TI OPA2333PIDSGR (VALID ACTIVE ORDERABLE MPN — replaces 1.10mm TLV333IDCKR)",
+      "datasheet_ref": "Texas Instruments SBOS908 (OPA2333P) / Family SBOS351 (OPA2333), Electrical Characteristics & DSG Outline",
+      "package_and_max_dims_mm": "8-WSON (DSG): 2.00 x 2.00 x 0.80 mm MAX, 0.50 mm pitch + EPAD (fits PCB1 F.Cu front <=0.86mm!)",
+      "pinout": "1=OUTA, 2=INA-, 3=INA+, 4=V-, 5=INB+(VREF1V25), 6=INB-(OUTB), 7=OUTB, 8=V+, EPAD=V-",
+      "key_electrical_guarantee": "10 uV max Vos, 0.05 uV/C drift, 17 uA/ch typ, 1.8..5.5V supply; 2nd ch configured as unity-gain follower on VREF1V25.",
+      "live_quote_2026_12_09": {
+        "digikey": {
+          "currency": "USD",
+          "unit_1plus": 1.97,
+          "moq": 1,
+          "stock": "Thousands IN_STOCK (296-47620-1-ND)",
+          "url": "https://www.digikey.com/"
+        },
+        "mouser": {
+          "currency": "USD",
+          "unit_1plus": 1.97,
+          "moq": 1,
+          "stock": "~9,000+ IN_STOCK",
+          "url": "https://www.mouser.com/"
+        },
+        "lcsc": {
+          "currency": "USD",
+          "unit_1plus": 1.78,
+          "moq": 1,
+          "stock": "IN_STOCK (used in Opt mode!)",
+          "url": "https://www.lcsc.com/"
+        }
+      },
+      "audit_status": "PASS"
+    },
+    {
+      "bom_id": "U5-Q05",
+      "p01_mpn": "Diodes Inc MMBT3904LP-7",
+      "orderable_mpn_verified": "Diodes Inc MMBT3904LP-7 (VALID MPN — CRITICAL NON-STOCK SUPPLY RISK R1Q-SCM-STOCK-3904LP-01!)",
+      "datasheet_ref": "Diodes Inc DS30896 (MMBT3904LP NPN Small Signal Transistor, X1-DFN1006-3)",
+      "package_and_max_dims_mm": "X1-DFN1006-3: 1.00 x 0.60 x 0.50 mm MAX (0.50mm fits ALL ME zones!)",
+      "pinout": "3-pin X1-DFN1006-3: 1=Base, 2=Emitter(GND), 3=Collector(HW_SHED_N)",
+      "live_quote_2026_12_09": {
+        "digikey": {
+          "currency": "USD",
+          "unit_1plus": 0.45,
+          "band": "$0.35-$0.48",
+          "moq": 1,
+          "stock": "0 / NON-STOCK FACTORY LEAD-TIME RISK",
+          "url": "https://www.digikey.com/"
+        },
+        "lcsc": {
+          "currency": "USD",
+          "stock": "0 / OUT-OF-STOCK RISK",
+          "url": "https://www.lcsc.com/"
+        }
+      },
+      "audit_status": "BLOCKED"
+    },
+    {
+      "bom_id": "U5-08 & U5-23A (Route A ONLY Reused Existing SKUs)",
+      "p01_mpn": "TI TPS62A01DRLR + Murata DFE201610E-2R2M=P2",
+      "orderable_mpn_verified": "BOTH VALID ACTIVE EXISTING BOM SKUs (reused inside existing MOQ -> ¥0.00 extra cash; Route A saves -¥2.70 vs Route B!)",
+      "datasheet_ref": "TI SLVSGA3 (TPS62A01, SOT-563 0.60mm MAX) + Murata DFE201610E-2R2M=P2 (2016 2.0x1.6x1.00mm MAX, 2.2uH)",
+      "package_and_max_dims_mm": "TPS62A01DRLR=SOT-563 0.60mm MAX; DFE201610E-2R2M=P2=2016 1.00mm MAX (exceeds 0.86mm F.Cu -> ME B.Cu Z2 placement check!)",
+      "live_quote_2026_12_09": {
+        "lcsc": {
+          "tps62a01": "IN_STOCK MOQ10/4",
+          "dfe201610e": "IN_STOCK MOQ5 (2 pcs used in Route A inside buy=5)"
+        }
+      },
+      "audit_status": "PASS_SCOPED"
+    },
+    {
+      "bom_id": "U5-05F (P01 16x 0201 0.1% & P02 189k E192) + U5-O04 (15M 0201) + U5-Q06/O03/05G (220pF/150pF/330pF C0G)",
+      "p01_mpn": "P01: 16x 0201 0.1% (20k/178k/200k) + P02: 189k 0.1% E192 + 15.0M 0201 + 220pF/150pF/330pF C0G",
+      "orderable_mpn_verified": "CRITICAL P0 PASSIVE BLOCKER (R1Q-SCM-RES-0201-01): Standard thin-film 0201 +/-0.1% resistors (Panasonic ERA-1A max 10k; Yageo RT0201 max 75-120k) DO NOT EXIST at 178k or 200k! 20k 0201 0.1% exists, but 178k & 200k in 0201 map ONLY to 1%/5% thick-film! Additionally P02 reverted R_FM_B to 189k (E192 non-standard), 178k 0402 is DigiKey backorder, 49.3k/50.5k are E192 specialty, and 15M 0201 exceeds std 10M 0201 cap. Meanwhile C0G caps (220pF GRM0335C1H221JA01D, 150pF GRM0335C1H151JA01D, 330pF GRM0335C1H331JA01D) PASS.",
+      "datasheet_ref": "Yageo RT0201/RT0402, Panasonic ERA-1A, KOA RN73R, Vishay TNPW, Murata GRM0335C1H",
+      "package_and_max_dims_mm": "0201 0.1% 178k/200k NON-EXISTENT -> must stay 0402 0.1% (1.0x0.5x0.35mm) unless 00_MASTER rescales values <=75k!",
+      "live_quote_2026_12_09": {
+        "20k_0201_0p1pct": {
+          "mpn": "Yageo RT0201BRD0720KL",
+          "status": "ACTIVE (~$0.15-$0.25 CT)"
+        },
+        "178k_200k_0201_0p1pct": {
+          "status": "BLOCKED_NON_EXISTENT_IN_THIN_FILM_0201 (only 1%/5% thick-film RC0201 exists!)"
+        },
+        "189k_0402_0p1pct": {
+          "mpn": "KOA RN73R1ETTP1893B25",
+          "status": "E192 non-stock / factory lead-time (~$0.45 CT)"
+        },
+        "15M_0201": {
+          "status": "UNVERIFIED_NON_STANDARD (std 0201 thick-film caps at 10M!)"
+        },
+        "220pF_150pF_330pF_0201_C0G": {
+          "status": "ACTIVE IN_STOCK (Murata GRM0335C1H series)"
+        }
+      },
+      "audit_status": "BLOCKED"
+    }
+  ],
+  "comparator_push_pull_vs_open_drain_non_substitutability_audit": [
+    {
+      "mpn": "TI TLV3201AIDCKR / TLV3202AIDGKR",
+      "datasheet": "Texas Instruments SBOS561 (Switching Characteristics, C_L=15pF)",
+      "output_type": "PUSH-PULL (NOT drop-in Open-Drain; PLUS V_CC_min=2.70V conflicts with 2.80V-0.18V=2.62V AND 1.10mm height fails ME F.Cu!)",
+      "low_od_spec_honesty": "GUARANTEED MAX @ 20 mV OD: 50 ns (25C) / 55 ns (-40..+125C); 10 mV OD not tabulated as max.",
+      "live_quote_2026_12_09": "AIDCKR DigiKey ~407 @ $2.48 / Mouser ~151 @ $1.90."
+    },
+    {
+      "mpn": "ADI MAX9140EXK+T",
+      "datasheet": "Analog Devices / Maxim 19-1748",
+      "output_type": "PUSH-PULL (NOT drop-in Open-Drain; V_CC_min=2.70V; 1.10mm MAX)",
+      "low_od_spec_honesty": "40 ns @ 10 mV OD is TYPICAL ONLY (MAX column blank — typical != max!).",
+      "live_quote_2026_12_09": "DigiKey 0-stock backorder; Mouser ~6,100+ @ $4.27 (high cost + Push-Pull)."
+    }
+  ]
+}

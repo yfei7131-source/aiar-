@@ -1,0 +1,105 @@
+{
+  "task_id": "IC01-R1-Q-05",
+  "window": "05_SCM",
+  "input_commits": {
+    "central_r1q_main": "9fc56230c88d98f1362ff4b31528d1cef7e6cdcf",
+    "prompt_qa_v1": "98622a5ba2def0882f2a435cea3d8b994c524ea1",
+    "historical_r1p_task": "94f1c48c79a41dda8efa57392e51a25867458402",
+    "master_r1p": "13c8d364d962dbe37cff7a5887899bc1a93ff032",
+    "prior_scm_r1p_head": "58846bb53439c8dd1ff2e5da5ebc911df644abe1"
+  },
+  "input_sha256": {
+    "central_r1q_task_plan_and_prompts": "41aefea01be6528f1fbffeae9d95b9372fc93571032801f4c7415c57c1cef546",
+    "central_r1p_review": "50ec5f99549aa22ca958a2a8ec9931302da7922dd7877bf7d5fa88ec1f69e228",
+    "frozen_prompt_qa_v1": "29f64377778e9baeb8e079366b3e31b0655dbdd12b2bc727ffffb0d0015f52f2",
+    "historical_r1p_task_plan": "15a95ae1332f80bb25075f5784233a59e1820c3370f2d2969e4d851d387f7972",
+    "master_r1p_p01_high_integration_delta": "b6cf5b9017ed4759bb86fc54a02aaf83dac21443e3cddcbfbc2b85529be41732",
+    "master_r1p_p01_p04_integrated_matrix": "1aa71b6c1177fb3b9eb1ef48f6e37a45c3973c183866932bd933c9c474eb4148",
+    "master_r1p_p02_low_od_tpd_quiescent": "f5585ad53506685b9d957d3c35ac00015139819663ea6c4a3deaeecc781719d7",
+    "master_r1p_p03_u40_por_vpor_safety": "08dd060e7fdd1ef9f88ea91c7e00acfc24ba61a6242ba68be5dc249646b109f5",
+    "prior_scm_r1p_signoff": "873c9cf593aff11f77b5d72e316cd2d026a5ff94e43989d1629a687dd038a675",
+    "master_formal_h00a_bom_readonly_csv": "d2123419594908f53322e69ee1e93220b75679a53184fc3b2e20c4eac32d0aaa"
+  },
+  "verified_items": [
+    {
+      "item_id": "R1Q-PREFLIGHT-FIXED-BLOBS",
+      "expected": "Verify parent HEAD 58846bb5, all 9 fixed git blobs, outbound channels, and exclusive sourcing/ic01_r1q/ write scope",
+      "actual": "PASS: 9/9 fixed git blobs matched 100%, parent HEAD=origin/agent/scm-02=58846bb5, list_plugin_accounts=0 connected outbound accounts, writes strictly confined to sourcing/ic01_r1q/.",
+      "status": "PASS",
+      "evidence": "sourcing/ic01_r1q/FIXED_INPUT_INDEX.json; sourcing/ic01_r1q/VERIFICATION_LOG.json"
+    },
+    {
+      "item_id": "QS1-FOUR-GROUP-R1P-BOM-AND-A0-BUDGET-GATE",
+      "expected": "Independently build 4 same-version 95-line BOMs (Route A/B Option 1/2) for fixed R1-P (13c8d364); Lab/AXI separated; retain ¥240 consumables; exclude ¥71.11 old R1-L levers & -¥178 unrealized RFQ; isolate QTY=5; mark <=¥3,000 FAIL honestly",
+      "actual": "BUDGET GATE = FAIL ACROSS ALL 4 R1-P BUNDLES: RA Opt1 Base=¥3439.30/¥3517.00 Opt=¥3285.42/¥3363.12 (+¥285.42/+¥363.12 over ¥3,000); RA Opt2 Base=¥3433.40/¥3511.10 Opt=¥3288.20/¥3365.90; RB Opt1 Base=¥3442.00/¥3519.70 Opt=¥3288.12/¥3365.82; RB Opt2 Base=¥3436.10/¥3513.80 Opt=¥3290.90/¥3368.60. ¥71.11 old mutually exclusive R1-L levers 100% excluded; ALL 4 bundles STILL >¥3,000 even with unrealized -¥178 RFQ reference; QTY=5 isolated (¥1906.68..¥1898.92/set); 0.0% SUPPLIER_QUOTE.",
+      "status": "FAIL",
+      "evidence": "sourcing/ic01_r1q/SCM_R1Q_4GROUP_CASH_COST_LEDGER.json; sourcing/ic01_r1q/ROUTE_A_OPTION1_BOM_LEDGER.csv; sourcing/ic01_r1q/ROUTE_A_OPTION2_BOM_LEDGER.csv; sourcing/ic01_r1q/ROUTE_B_OPTION1_BOM_LEDGER.csv; sourcing/ic01_r1q/ROUTE_B_OPTION2_BOM_LEDGER.csv"
+    },
+    {
+      "item_id": "QS2-REAL-MPN-DATASHEET-PINOUT-AND-SUPPLY-AUDIT",
+      "expected": "Verify exact orderable MPNs, datasheet versions, max dimensions, pinouts, low-OD/POR guarantees, and live 2026-12-09 quotes for all P01/P02/P03 parts",
+      "actual": "BLOCKED (3 NEW P0/P1 FINDINGS): (1) R1Q-SCM-RES-0201-01 (P0): P01 claims 16x 0201 0.1% (20k/178k/200k) BUT thin-film 0201 0.1% caps at 75-120k (178k/200k DO NOT EXIST in 0201 0.1%!); (2) R1Q-SCM-PIN-BAS16-01 (P0): Diodes DS30505 specifies BAS16LP-7 Pin 1=Anode, Pin 2=Cathode vs P01 line 206 '1=Cathode, 2=Anode' polarity conflict; (3) R1Q-SCM-STOCK-3904LP-01 (P1): MMBT3904LP-7 frequent 0-stock/lead-time on DK & OOS on LCSC. TLV9002SIRUGR ($1.05, 0.40mm AXI req), TLV9022DSGR (merged in U5-05R $1.88, 100ns TYP ONLY -> low-OD BLOCKED!), OPA2333PIDSGR ($1.97 DK/$1.78 LCSC), BAT54CT-7-F (reused U5-05C ¥0 extra), and TPS3808G12DRVR ($2.03 live, limited stock ~174, SBVS050 12..28ms CT=Open) verified; MCP6567T-E/MF invalid root cause retained.",
+      "status": "BLOCKED",
+      "evidence": "sourcing/ic01_r1q/SCM_R1Q_QS2_MPN_DATASHEET_AND_QUOTE_EVIDENCE.json; sourcing/ic01_r1q/GATE_AND_DEFECT_MATRIX.json"
+    },
+    {
+      "item_id": "QS3-WRITTEN-RFQ-HONESTY-AND-COST-DOWN",
+      "expected": "Honestly record RFQ sent/replied/valid counts (BLOCKED if no channel); exclude unrealized RFQ; preserve CD-ECO-02 candidate & CD-ECO-03 prohibited",
+      "actual": "BLOCKED: 0 connected outbound channels -> RFQ-01..05 sent=0, replied=0, valid_quotes=0 (0.0% formal quote coverage, 0 private CAD shared, 0 POs/payments/freezes/waivers). Approval-required cost-down roadmap separated; CD-ECO-03 strictly prohibited.",
+      "status": "BLOCKED",
+      "evidence": "sourcing/ic01_r1q/SCM_R1Q_QS3_RFQ_AND_COMPATIBILITY_MATRIX.json; sourcing/ic01_r1q/IC01_R1Q_RFQ_01_TO_05_DISPATCH_PACK.md"
+    },
+    {
+      "item_id": "QS4-GOVERNANCE-AND-REWORK-LOCKS",
+      "expected": "Preserve >=24 rework BOM locks across all 4 bundles, ¥240 consumables intact, zero edits outside sourcing/ic01_r1q/",
+      "actual": "PASS: All 4 bundles hard-lock 48/95 UNDER_REWORK lines (strict_po_export raises ProcurementGovernanceError); ¥240 consumables intact; ¥71.11 excluded; 0 POs/payments/waivers; zero edits outside sourcing/ic01_r1q/.",
+      "status": "PASS",
+      "evidence": "sourcing/ic01_r1q/test_scm02_r1q_verify.py; sourcing/ic01_r1q/VERIFICATION_LOG.json"
+    }
+  ],
+  "closed_defects": [
+    "R1P-SCM-MPN-01 (CLOSED BY R1-P REPLACEMENT — ROOT CAUSE RETAINED): Invalid MCP6567T-E/MF replaced by valid existing BOM SKU TI TLV9022DSGR (merged into U5-05R); low-OD & APG_R height remain open.",
+    "R1O-SCM-N03-DIODE-01 (CLOSED IN R1-P): BAT54CW SOT-323 deleted and replaced by existing BOM SKU U5-05C BAT54CT-7-F SOT-523 (qty 4->5 inside MOQ10, -¥2.46).",
+    "R1O-SCM-N03-CAP-01 (STILL CLOSED IN R1-P): TPS3808G12DRVR CT=Open cleanly deletes U40 C_CT 2.2nF C0G 0201."
+  ],
+  "remaining_defects": [
+    "R1Q-SCM-RES-0201-01 (P0 BLOCKED): P01's 16x 0201 0.1% servo dividers (178k/200k) DO NOT EXIST in standard thin-film 0201 0.1% (caps at 75-120k).",
+    "R1Q-SCM-BUDGET-01 (P0 FAIL): ALL 4 R1-P bundles FAIL <=¥3,000 hard gate (Opt Lab ¥3285.42..¥3290.90 / AXI ¥3363.12..¥3368.60; STILL >¥3,000 even with unrealized -¥178 RFQ!).",
+    "R1Q-SCM-PIN-BAS16-01 (P0 OPEN): BAS16LP-7 polarity conflict (Diodes DS30505 Pin 1=Anode, Pin 2=Cathode vs P01 line 206 '1=Cathode, 2=Anode').",
+    "R1Q-SCM-STOCK-3904LP-01 (P1 BLOCKED): MMBT3904LP-7 frequent 0-stock / factory lead-time on DigiKey & OOS on LCSC.",
+    "R1O-SCM-RFQ-01 (P0 BLOCKED): RFQ-01..05 sent=0, replied=0, valid_quotes=0 (0.0% formal quote coverage).",
+    "R1P-SCM-U40-STOCK-01 (P1 CONDITIONAL): TPS3808G12DRVR 6-WSON limited stock (~174 DK @ $2.03).",
+    "R1O-SCM-N02N03-RES-01 (P1 OPEN): P02 reverted R_FM_B to 189k (E192), keeps 49.3k/50.5k E192, 178k backorder & 15M 0201 non-std.",
+    "R1O-SCM-OS2-TPD-01 (P1 BLOCKED): Low-OD 10/20mV t_PD max unguaranteed for both TLV9022DSGR & MCP6566T-E/LT."
+  ],
+  "owner_approval_required": [
+    "OWNER-RFQ-CHANNEL: Provide authorized outbound channel & verified supplier contacts to unlock RFQ-01..05.",
+    "OWNER-R1P-PASSIVE-AND-PINOUT-FIX: 00_MASTER/04_ME/01_QA must resolve non-existent 0201 0.1% 178k/200k, BAS16LP-7 Pin 1=Anode polarity conflict, MMBT3904LP-7 stock risk, E192->E96 (-¥33.20), CD-ECO-02 (-¥26.22), AXI (+¥77.70 for 0.40mm 10-X2QFN), and <=¥3,000 closure.",
+    "OWNER-PROCUREMENT-LOCK: Formal PO placement, payment, formal BOM freeze, and budget waiver remain strictly prohibited."
+  ],
+  "physical_blockers": [
+    "RFQ-01..05: 0/5 sent, 0/5 replied, 0/5 valid formal quotes.",
+    "0201 0.1% thin-film 178k/200k resistors do not exist in standard catalogs; MMBT3904LP-7 frequent 0-stock.",
+    "Battery signed DCIR & 3-10ms transient SOA curves BLOCKED; M09 FAIL, T02 OPEN, CMRR/DET/SOA BLOCKED, SNAP-1 BLOCKED.",
+    "48/95 UNDER_REWORK BOM lines hard-locked across all 4 bundles."
+  ],
+  "evidence_paths": [
+    "sourcing/ic01_r1q/FIXED_INPUT_INDEX.json",
+    "sourcing/ic01_r1q/SCM_R1Q_EXECUTIVE_REPORT.md",
+    "sourcing/ic01_r1q/ROUTE_A_OPTION1_BOM_LEDGER.csv",
+    "sourcing/ic01_r1q/ROUTE_A_OPTION2_BOM_LEDGER.csv",
+    "sourcing/ic01_r1q/ROUTE_B_OPTION1_BOM_LEDGER.csv",
+    "sourcing/ic01_r1q/ROUTE_B_OPTION2_BOM_LEDGER.csv",
+    "sourcing/ic01_r1q/SCM_R1Q_4GROUP_CASH_COST_LEDGER.json",
+    "sourcing/ic01_r1q/SCM_R1Q_QS2_MPN_DATASHEET_AND_QUOTE_EVIDENCE.json",
+    "sourcing/ic01_r1q/SCM_R1Q_QS3_RFQ_AND_COMPATIBILITY_MATRIX.json",
+    "sourcing/ic01_r1q/GATE_AND_DEFECT_MATRIX.json",
+    "sourcing/ic01_r1q/IC01_R1Q_RFQ_01_TO_05_DISPATCH_PACK.md",
+    "sourcing/ic01_r1q/VERIFICATION_LOG.json",
+    "sourcing/ic01_r1q/README.md",
+    "sourcing/ic01_r1q/SIGNOFF.json",
+    "sourcing/ic01_r1q/scm02_r1q_recompute.py",
+    "sourcing/ic01_r1q/test_scm02_r1q_verify.py"
+  ],
+  "verdict": "CONDITIONAL"
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": "ZYD_HALO_SCM_MANUFACTURING_EVIDENCE_R1E_v1.0",
+  "task_id": "IC01-R1-E-VERIFY-05",
+  "audit_date": "2026-12-06",
+  "scope_boundary": "Covers PCB fab capability & pricing for the 3 surviving historical vias (0.35/0.20mm) and 01005/0201 A0 assembly readiness ONLY. Dog-bone geometry/electrical feasibility belongs to 01_QA; 05_SCM does NOT edit PCBs or rerun KiCad.",
+  "surviving_3_historical_vias_summary": {
+    "total_vias": 3,
+    "pcb1_vias": 1,
+    "pcb1_vip_count": 1,
+    "pcb1_vip_detail": "UUID 0f940fa3-2272-4207-81b0-66b0a39955a3 @ (30.425, 0.500) net=CMP_INP_RB inside R_HYS_RB.2 (0201 SMD pad); 0.35/0.20mm (0.075mm annular ring)",
+    "pcb2_vias": 2,
+    "pcb2_vip_count": 0,
+    "pcb2_vias_detail": [
+      "UUID 913d34af-cd6f-4a7b-9875-b9b30b305ed9 @ (23.550, 5.800) net=CSA_IN_LB; free-standing 0.35/0.20mm (0.075mm ring)",
+      "UUID 371cd670-620e-4e0e-97cf-a98ea9fc5bd9 @ (23.250, 6.800) net=CMP_INM_LB; free-standing 0.35/0.20mm (0.075mm ring)"
+    ],
+    "pcb3_vias": 0,
+    "bga_vips": 0,
+    "hdi_required": false
+  },
+  "board_fab_capability_and_pricing_evidence": [
+    {
+      "fab": "JLCPCB (嘉立创)",
+      "evidence_date": "2026-12-06",
+      "source_urls": [
+        "https://jlcpcb.com/capabilities/pcb-capabilities",
+        "https://jlcpcb.com/help/article/via-in-pad-free-on-6-20-layer-pcbs"
+      ],
+      "price_type": "PUBLIC_ESTIMATE_NOT_FORMAL_RFQ",
+      "stackup_and_thickness": "6L 0.80mm FR-4 ENIG (PCB1+PCB2) + 4L 0.80mm FR-4 ENIG (PCB3) fully supported.",
+      "th_via_0p40_0p20_capability": "Min mechanical drill 0.15mm (6L+), standard safe TH via 0.40/0.20mm gives 0.10mm (3.94 mil) annular ring avoiding breakout/EQ hold vs 0.35/0.20mm (0.075mm / 2.95 mil).",
+      "ordinary_th_pricing_basis_cny": "¥560.00 paid estimate (2-design 6L 0.8mm ENIG stamp-hole panel ¥500 + 4L 0.8mm ENIG PCB3 ¥60; NO free promo coupons assumed).",
+      "localized_pofv_capability_and_pricing": "IPC-4761 Type VII epoxy resin plug + copper cap supported on 6L 0.15-0.55mm drills. NOTE: International single-design pages advertise bundled POFV on 6L+, BUT multi-design stamp-hole panel & paid-tier budgeting carries +¥60 JLC conditional delta (¥620 vs ¥560) and avoids single-vendor lock-in."
+    },
+    {
+      "fab": "HQPCB (华秋电路 — Domestic Second Source)",
+      "evidence_date": "2026-12-06",
+      "source_urls": [
+        "https://www.hqpcb.com/",
+        "https://www.hqpcb.com/craft"
+      ],
+      "price_type": "PUBLIC_ESTIMATE_NOT_FORMAL_RFQ",
+      "stackup_and_thickness": "6L 0.80mm FR-4 ENIG + 4L 0.80mm FR-4 ENIG supported (0.8mm thin 6L requires warp control during lamination).",
+      "th_via_0p40_0p20_capability": "Min mechanical drill 0.15-0.20mm; 0.40/0.20mm (0.10mm annular ring) is standard zero-surcharge ordinary TH.",
+      "ordinary_th_pricing_basis_cny": "Comparable domestic standard 6L/4L TH band (~¥560-¥750 for 5-pc engineering prototypes depending on panelization).",
+      "localized_pofv_capability_and_pricing": "Full resin-plug + grinding + secondary copper-cap (VIPPO/POFV) supported, BUT incurs explicit special-process engineering surcharge (+¥600 to +¥1,000 per lot on prototypes -> proves why Ordinary TH 0.40/0.20mm MUST remain priority baseline!)."
+    }
+  ],
+  "process_recommendation": {
+    "priority_baseline": "Ordinary TH 0.40/0.20mm (¥560) via Owner/QA-approved minimal 3-via whitelist (move 1 PCB1 VIP out of R_HYS_RB.2 + enlarge all 3 vias 0.35->0.40mm).",
+    "conditional_backup": "Localized Paid 6L POFV on PCB1+PCB2 ONLY + PCB3 4L TH (¥620 JLC / +¥600-1,000 HQPCB) — requires Owner approval ONLY if QA/EDA proves dog-bone infeasible.",
+    "hdi_policy": "STRICTLY_PROHIBITED_FOR_A0 (0 microvia blockers; ¥4,880+ bare PCB blows ¥3,000 cap)."
+  },
+  "package_01005_and_0201_assembly_readiness": {
+    "actual_r1e_board_counts": {
+      "008004": 0,
+      "01005": 0,
+      "0201_total": 215,
+      "0201_fcu": 119,
+      "0201_bcu": 96,
+      "0402_total": 10
+    },
+    "existing_lab_self_assembly_meets_01005": false,
+    "existing_lab_self_assembly_verdict": "NOT_CAPABLE_FOR_01005 / CONDITIONAL_FOR_0201_ONLY: Existing Lab Self-Assembly resources (0.08mm laser stencil, hotplate, microscope, manual tweezers) DO NOT meet 01005 (0.4x0.2mm) yield requirements (high tombstoning/bridging/loss risk). Keeping 01005=0 (0201 minimum floor) on 67e28105 is MANDATORY for A0 Lab Self-Assembly.",
+    "factory_pcba_01005_capability": "JLCPCB Standard PCBA supports 01005 placement from standard library with step stencil + SPI + AOI (https://jlcpcb.com/capabilities/pcb-assembly-capabilities, verified 2026-12-06), but triggers Standard PCBA setup/feeder costs (~¥923+ on F.Cu)."
+  }
+}

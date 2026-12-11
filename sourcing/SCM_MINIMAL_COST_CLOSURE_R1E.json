@@ -1,0 +1,90 @@
+{
+  "schema_version": "ZYD_HALO_SCM_MINIMAL_COST_CLOSURE_R1E_v1.0",
+  "task_id": "IC01-R1-E-VERIFY-05",
+  "audit_date": "2026-12-06",
+  "governance_notice": "ALL cost-down proposals below are UNAPPROVED evaluation candidates ONLY — NOT adopted into formal BOM, schematic, or PCB. Mechanical compatibility of CD-ECO-03 belongs strictly to 04_ME.",
+  "pending_approval_baseline_matrix_cny": {
+    "no_cd_eco_adopted": {
+      "qty1_cash_cny": 3056.45,
+      "delta_vs_3000_cny": 56.45,
+      "under_3000_cap": false
+    },
+    "cd_eco_02_only": {
+      "saving_cny": -26.22,
+      "qty1_cash_cny": 3030.23,
+      "remaining_gap_above_3000_cny": 30.23,
+      "under_3000_cap": false,
+      "supply_and_electrical_evidence": "MCC MMDT3946V-TP (SOT-563 1.6x1.2x0.55mm, 40V/200mA complementary NPN+PNP; DigiKey/Mouser/LCSC active ~$0.15 MOQ10 = ¥12.29 vs NST3946DXV6T1G ¥38.51; 180-deg symmetric pinout requires locked 180-deg CPL rotation; 0.00mm height change)."
+    },
+    "cd_eco_03_only": {
+      "saving_cny": -28.27,
+      "qty1_cash_cny": 3028.18,
+      "remaining_gap_above_3000_cny": 28.18,
+      "under_3000_cap": false,
+      "supply_and_electrical_evidence": "FS8205A (SOT-23-6 2.9x1.6x1.10mm, 20V/6A dual common-drain NMOS, Rds(on) 24-28mOhm, <0.85mV diff @ 94mA; LCSC 150k+ @ $0.04 MOQ10 = ¥6.55 vs CSD85301Q2 ¥34.82). Mechanical compatibility (B.Cu Z2 placement, Z3 keepout) DEFERRED STRICTLY TO 04_ME."
+    },
+    "both_cd_eco_02_and_03": {
+      "saving_cny": -54.49,
+      "qty1_cash_cny": 3001.96,
+      "remaining_gap_above_3000_cny": 1.96,
+      "under_3000_cap": false
+    }
+  },
+  "three_low_risk_incremental_levers_to_close_30p23_gap_after_cd02": [
+    {
+      "lever_id": "LR-CD-01",
+      "target_bom_ids": [
+        "U5-04",
+        "U5-36"
+      ],
+      "mpn": "TI BQ25170DSGR (LCSC C5208201, identical IC on Glasses 4x + Dock 2x)",
+      "change": "Consolidate separate BOM purchase orders (6 pcs + 4 pcs = 10 pcs, 4 spares) into ONE LCSC line order of 8 pcs (6 used + 2 spares = 33% spare margin; LCSC MOQ=1).",
+      "qty1_cash_saving_cny": -17.79,
+      "cumulative_after_cd02_cny": 3012.44,
+      "risk_profile": "ZERO_ENGINEERING_RISK (0 schematic/PCB/mechanical/reliability change; keeps 2 full spares).",
+      "evidence": "LCSC C5208201 2,400+ stock @ $1.086 ex-VAT ($1.086*7.25*1.13 = ¥8.897/ea; 2 pcs saved = ¥17.79), verified 2026-12-06.",
+      "adopted_in_formal_bom": false
+    },
+    {
+      "lever_id": "LR-CD-02",
+      "target_bom_ids": [
+        "U5-14"
+      ],
+      "mpn": "PUI Audio DMM-4026-B-I2S-R (DigiKey 27,008 stock, Min Qty=1 Cut Tape)",
+      "change": "Right-size DigiKey MOQ=1 cut-tape purchase from 4 pcs (2 spares = 100% overbuy) to 3 pcs (2 used + 1 full spare = 50% spare, matching U5-24A KEMET policy).",
+      "qty1_cash_saving_cny": -26.87,
+      "cumulative_after_cd02_and_lr01_cny": 2985.57,
+      "risk_profile": "LOW_RISK (0 schematic/PCB/mechanical/acoustic change; retains 1 full spare mic; verify zero Digi-Reel fee by ordering Cut Tape).",
+      "evidence": "DigiKey live 2026-12-06: 27,008 in stock, Min Qty=1 CT @ $3.28 ex-VAT ($3.28*7.25*1.13 = ¥26.87/ea saved).",
+      "adopted_in_formal_bom": false
+    },
+    {
+      "lever_id": "LR-CD-03",
+      "target_bom_ids": [
+        "U5-16"
+      ],
+      "mpn": "GCT USB4505-03-0-A (DigiKey 27,550 stock, Min Qty=1 Cut Tape)",
+      "change": "Right-size DigiKey MOQ=1 cut-tape purchase from 5 pcs (4 spares = 400% overbuy for 1 connector) to 3 pcs (1 used + 2 full spares = 200% spare margin).",
+      "qty1_cash_saving_cny": -11.8,
+      "cumulative_after_cd02_lr01_lr02_cny": 2973.77,
+      "risk_profile": "ZERO_ENGINEERING_RISK (0 schematic/PCB/mechanical change; retains 200% spare margin).",
+      "evidence": "DigiKey live 2026-12-06: 27,550 in stock, Min Qty=1 CT @ $0.72 ex-VAT (2 pcs * $0.72*7.25*1.13 = ¥11.80 saved).",
+      "adopted_in_formal_bom": false
+    }
+  ],
+  "recommended_lowest_risk_closure_path": {
+    "bundle": "CD-ECO-02 (-¥26.22) + LR-CD-01 (-¥17.79) + LR-CD-02 (-¥26.87) [+ optional LR-CD-03 (-¥11.80)]",
+    "avoids_cd_eco_03_height_and_me_rework": true,
+    "consumables_deleted_cny": 0.0,
+    "projected_cash_cd02_plus_lr01_lr02_cny": 2985.57,
+    "projected_cash_cd02_plus_all_3_lr_cny": 2973.77,
+    "headroom_vs_3000_all_3_lr_cny": 26.23,
+    "note_on_2000_target": "QTY=1 cannot reach ¥2,000 target honestly (fixed PCB/FPC/freight/consumables/reserve floor); QTY=5 pilot amortization reaches ¥1556.12/set.",
+    "note_on_dedup_consumables_floor": "If Owner also eliminates the duplicate ¥80 consumables buffer between U5-31 & U5-39, baseline starts at ¥2976.45 (<=¥3,000 even before CD-ECO-02)."
+  },
+  "pack_and_battery_policy": {
+    "priority_pack": "PACK-142",
+    "backup_pack": "PACK-149",
+    "battery_esr_soa_gap_retained": true
+  }
+}

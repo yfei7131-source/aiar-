@@ -1,0 +1,71 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1X_GATE_AND_DEFECT_MATRIX_v1.0",
+  "task_id": "IC01-R1-X-05",
+  "window": "05_SCM",
+  "audit_date": "2026-12-11",
+  "governance_note": "SCM provides bounded K2 procurement, supply, and cash-cost evidence; formal defect closure & product freeze remain reserved for Central Review and Owner (DEC-123 / DEC-125).",
+  "gates": [
+    {
+      "gate_id": "X0_K2_SAME_VERSION_BOM_4CAT_AND_PRIMARY_PDFS",
+      "requirement": "Audit K2-OD/PP BASE (363/359) 4 count classes, exact MPNs (TLV9022DSGR/TLV9032DSGR/TLV9002IDSGR), 20/22 0402s, MLCC DC-bias, R_LOC deletion, and separate optional HW-COORD",
+      "actual": "PASS (SCM evidence complete): 4 count classes separated; 5 TI PDFs bundled incl. TI_TLV9002_SBOS833.pdf; TLV9022DSGR LCSC C2985525 flagged UNVERIFIED; K2-PP SKU split +¥23.30 quantified; GRM155R61A106ME44D +¥3.60 & 4.2V DC-bias (~4.0-4.5uF < 4.7uF) flagged; optional HW-COORD strictly isolated (+¥0..¥15.48 + UNKNOWN).",
+      "status": "PASS"
+    },
+    {
+      "gate_id": "X1_DIGIKEY_300_CART_FLOOR_NON_DOUBLE_COUNTING",
+      "requirement": "Re-verify free-shipping floor after deleting overseas parts; never double-credit part deletion and free shipping",
+      "actual": "PASS: Proved K2-OD S3 raw cart drops to ¥298.86 < ¥300.00 (-¥1.14); applied optimal U5-O03 rebalance (+¥3.42 -> cart ¥303.78 >= ¥300.00) -> ¥2,343.75 Base (freight-retained ¥2,520.33); disproved 00's -¥55.88..-¥103.33 S3 estimate.",
+      "status": "PASS"
+    },
+    {
+      "gate_id": "COST_GATE_V2_HARD_2000_K2_SAME_VERSION",
+      "requirement": "A0 real purchasable single-set cash <= ¥2,000.00 (keeping ¥150 full reserve & ¥240 mandatory consumables)",
+      "actual": "FAIL: K2-OD-BASE V0 opt ¥3,269.90; K2-OD S3 freight-retained ¥2,520.33 (+¥520.33); K2-OD S3 cond. DDP rebalanced ¥2,343.75 Base (+¥343.75) / ¥2,235.15 Opt (+¥235.15); K2-PP S3 cond. DDP ¥2,363.63 (+¥363.63).",
+      "status": "FAIL"
+    },
+    {
+      "gate_id": "COST_GATE_V2_OPT_1500_K2_SAME_VERSION",
+      "requirement": "A0 single-set optimization target <= ¥1,500.00",
+      "actual": "FAIL / UNREACHED within evaluated finite K2 set (+¥843.75 Base / +¥735.15 Opt under cond. DDP; global impossibility NOT claimed).",
+      "status": "FAIL"
+    },
+    {
+      "gate_id": "DEC92_DEC123_RFQ_01_TO_05",
+      "requirement": "Legal outbound channel + verified vendor contact + sender identity + minimum disclosure; otherwise WAIT_SEND",
+      "actual": "BLOCKED / WAIT_SEND: list_plugin_accounts (2026-12-11) = 0 connected accounts; sent=0, replied=0, valid_quotes=0; 0 private CAD leaked; K2-updated dispatch pack delivered.",
+      "status": "BLOCKED"
+    }
+  ],
+  "remaining_blockers": [
+    {
+      "id": "SCM-R1X-BLK-01",
+      "severity": "P0",
+      "status": "FAIL",
+      "summary": "COST_GATE_V2.0 <=¥2,000 FAIL on same-version K2-OD-BASE (363) & K2-PP-BASE (359): K2-OD V0 opt ¥3,269.90; S3 freight-retained ¥2,520.33 / cond. DDP rebalanced ¥2,343.75 Base (Opt ¥2,235.15)."
+    },
+    {
+      "id": "SCM-R1X-BLK-02",
+      "severity": "P0",
+      "status": "BLOCKED",
+      "summary": "RFQ-01..05 0/5 sent/replied/valid (BLOCKED / WAIT_SEND); 4-cell DCIR & 3-10ms/50-200ms pulse SOA curves remain UNKNOWN/BLOCKED (blocking c05/c07 136.7753/136.4911mA pulse closure)."
+    },
+    {
+      "id": "SCM-R1X-BLK-03",
+      "severity": "P0",
+      "status": "BLOCKED",
+      "summary": "TI TLV9022DSGR / TLV9032DSGR low-OD 10/20mV MAX t_PD absent in SNOSDA3H (600ns is stress model, NOT TI MAX); LCSC domestic stock UNVERIFIED (C2985525 not in public catalog)."
+    },
+    {
+      "id": "SCM-R1X-BLK-04",
+      "severity": "P1",
+      "status": "BLOCKED",
+      "summary": "GRM155R61A106ME44D (10uF 10V X5R 0402) exact Murata SimSurfing DC-bias @ 4.2V/4.35V/60C unverified (typical ~4.0-4.5uF < 00's 4.7uF claim); optional HW-COORD aux rail BOM = UNKNOWN."
+    },
+    {
+      "id": "SCM-R1X-BLK-05",
+      "severity": "P1",
+      "status": "BLOCKED",
+      "summary": "digikey.cn >=¥300 free DDP checkout UNVERIFIED; 0.50mm WSON-8 ordinary-TH DFM != automatic manufacturing PASS pending 04_ME PCB1 Z2 placement & RFQ-04 board-fab sign-off."
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1P_GATE_AND_DEFECT_MATRIX_v1.0",
+  "task_id": "IC01-R1-P-05",
+  "audit_date": "2026-12-09",
+  "gates": [
+    {
+      "gate_id": "G-R1P-PREFLIGHT",
+      "status": "PASS",
+      "detail": "All 7 fixed git blobs verified MATCH=True; parent HEAD=85abc5b2; exclusive write scope sourcing/ic01_r1p/."
+    },
+    {
+      "gate_id": "G-R1P-A0-BUDGET-3000",
+      "status": "FAIL",
+      "detail": "ALL 4 bundles FAIL <=¥3,000 hard gate: Option 2 Opt Lab=¥3248.18/¥3250.88, AXI=¥3325.88/¥3328.58 (and STILL >¥3,000 even with unrealized -¥178 RFQ!)."
+    },
+    {
+      "gate_id": "G-R1P-A0-TARGET-2000",
+      "status": "FAIL",
+      "detail": "QTY=1 gap to ¥2,000 target is +¥1237.20..+¥1328.58 (QTY=5 ¥1,860..¥1,867 strictly separated)."
+    },
+    {
+      "gate_id": "G-R1P-OPTION1-MPN-MCP6567MF",
+      "status": "BLOCKED",
+      "detail": "O04 Option 1 claims MCP6567T-E/MF (8-DFN 2x3x0.90mm) — NON-EXISTENT in Microchip DS20002143 (only 8-MSOP /MS 1.10mm & 8-SOIC /SN 1.75mm exist!)."
+    },
+    {
+      "gate_id": "G-R1P-PRIOR-2P2NF-CLOSURE",
+      "status": "PASS_SCOPED",
+      "detail": "O04-CHG-05 (TPS3808G12DRVR CT=Open) deletes C_CT 2.2nF C0G 0201 -> prior R1O-SCM-N03-CAP-01 CLOSED by deletion in all 4 O04 bundles."
+    },
+    {
+      "gate_id": "G-R1P-LOW-OD-TPD-GUARANTEE",
+      "status": "BLOCKED",
+      "detail": "Neither MCP6567 nor MCP6566 guarantees 10/20mV OD max (DS20002143 80ns max is 100mV OD only); Push-Pull MAX9140 (40ns TYP)/TLV3201 (55ns MAX @20mV) are non-substitutable for Open-Drain."
+    },
+    {
+      "gate_id": "G-R1P-RFQ-01-TO-05",
+      "status": "BLOCKED",
+      "detail": "0 connected outbound channels -> sent=0, replied=0, valid_quotes=0 (0.0% formal quote coverage, 0 private CAD shared)."
+    },
+    {
+      "gate_id": "G-R1P-GOVERNANCE-LOCKS",
+      "status": "PASS",
+      "detail": "All 4 bundles enforce >=24 UNDER_REWORK hard locks (48/95 lines), ¥240 consumables intact, CD-ECO-03 prohibited, 0 POs/payments/waivers."
+    }
+  ],
+  "defects": [
+    {
+      "defect_id": "R1P-SCM-MPN-01",
+      "severity": "P0",
+      "status": "BLOCKED",
+      "owner": "00_MASTER / 04_ME",
+      "description": "Option 1 MPN MCP6567T-E/MF (8-DFN 2x3x0.90mm) DOES NOT EXIST in Microchip DS20002143 (only 8-MSOP /MS 3.0x4.9x1.10mm & 8-SOIC /SN exist)."
+    },
+    {
+      "defect_id": "R1P-SCM-BUDGET-01",
+      "severity": "P0",
+      "status": "FAIL",
+      "owner": "Owner / 05_SCM / 00_MASTER",
+      "description": "ALL 4 O04 bundles FAIL <=¥3,000 hard gate even after compatible zero-MPN optimizations (and STILL >¥3,000 even with unrealized -¥178 RFQ reference!)."
+    },
+    {
+      "defect_id": "R1P-SCM-DIODE-01",
+      "severity": "P1",
+      "status": "CONDITIONAL",
+      "owner": "00_MASTER / 04_ME",
+      "description": "BAS16DW / BAS16TW-7-F is a 3-diode (TRIPLE) array with JEDEC SOT-363 height up to 1.10mm MAX (exceeds O04 claimed 0.95mm MAX unless vendor drawing locked)."
+    },
+    {
+      "defect_id": "R1P-SCM-U40-STOCK-01",
+      "severity": "P1",
+      "status": "CONDITIONAL",
+      "owner": "05_SCM / 00_MASTER",
+      "description": "TI TPS3808G12DRVR (6-WSON 0.80mm) has limited/variable DigiKey stock ($1.70-$2.40); SOT-23-6 DBVR alt is 1.45mm tall."
+    },
+    {
+      "defect_id": "R1O-SCM-N02N03-RES-01",
+      "severity": "P1",
+      "status": "INHERITED_OPEN",
+      "owner": "00_MASTER / 05_SCM",
+      "description": "O04-CHG-04 changed 189k -> 184k (STILL E192 non-stock!); 49.3k/50.5k E192, 178k DigiKey backorder, and 15M 0201 (>10M std cap) all remain OPEN."
+    },
+    {
+      "defect_id": "R1O-SCM-N03-DIODE-01",
+      "severity": "P2",
+      "status": "INHERITED_OPEN",
+      "owner": "00_MASTER / 04_ME",
+      "description": "BAT54CW (SOT-323) != existing U5-05C BAT54CT-7-F (SOT-523)."
+    },
+    {
+      "defect_id": "R1O-SCM-N03-CAP-01",
+      "severity": "P0",
+      "status": "CLOSED_IN_O04_BY_DELETION",
+      "owner": "00_MASTER / 05_SCM",
+      "description": "Prior 2.2nF C0G 0201 sourcing gap is CLOSED in all 4 O04 bundles because TPS3808G12DRVR (CT=Open) deletes C_CT completely."
+    },
+    {
+      "defect_id": "R1O-SCM-RFQ-01",
+      "severity": "P0",
+      "status": "INHERITED_BLOCKED",
+      "owner": "Owner / 05_SCM",
+      "description": "RFQ-01..05 remain BLOCKED / WAIT_SEND (sent=0, replied=0, valid_quotes=0)."
+    }
+  ]
+}

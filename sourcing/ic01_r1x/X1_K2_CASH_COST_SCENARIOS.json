@@ -1,0 +1,649 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1X_X1_K2_CASH_COST_SCENARIOS_v1.0",
+  "task_id": "IC01-R1-X-05",
+  "window": "05_SCM",
+  "audit_date": "2026-12-11",
+  "governance_guards": {
+    "consumed_dynamic_r1x_00_or_04_head": false,
+    "full_150_reserve_retained_all_active_scenarios": true,
+    "mandatory_240_consumables_retained_all_scenarios": true,
+    "unrealized_discounts_booked_as_real_cash": false,
+    "digikey_300_free_ddp_claimed_as_verified_checkout": false,
+    "overseas_deletion_and_free_shipping_double_counted": false,
+    "m00_engineering_estimate_used_as_quote": false,
+    "qty5_amortized_substituted_for_qty1_cash": false,
+    "formal_part_swap_pofv_4l_pdm_or_waiver_approved": false,
+    "global_impossibility_or_optimality_claimed": false
+  },
+  "strict_accounting_layer_separation_k2_od_base_v0_opt_cny": {
+    "bom_parts_total_cash_tax_incl_cny": 1896.9,
+    "pcb_fab_u5_29_cny": 560.0,
+    "fpc_fab_u5_30_cny": 95.0,
+    "pcba_smt_stencil_excl_60_consumables_cny": 100.0,
+    "mandatory_consumables_and_val_retained_cny": 240.0,
+    "overseas_digikey_freight_cny": 180.0,
+    "domestic_freight_u5_41_cny": 48.0,
+    "contingency_reserve_u5_42_full_retained_cny": 150.0,
+    "reconciled_k2_od_base_v0_opt_lab_cny": 3269.9,
+    "axi_surcharge_cny": 77.7,
+    "reconciled_k2_od_base_v0_opt_axi_cny": 3347.6,
+    "is_actual_paid_checkout": false
+  },
+  "audit_disproof_of_m00_k2_engineering_estimate": {
+    "m00_r1w_reported_estimate_s3_ddp_cny": [
+      2251.88,
+      2299.33
+    ],
+    "m00_r1w_reported_saving_vs_c2_cny": [
+      -103.33,
+      -55.88
+    ],
+    "m05_scm_reconciled_k2_od_base_s3_ddp_cny": 2343.75,
+    "m05_scm_reconciled_k2_od_base_s3_freight_retained_cny": 2520.33,
+    "m05_true_s3_saving_vs_c2_2355p21_cny": -11.46,
+    "m05_true_s3_saving_freight_retained_vs_c2_2535p21_cny": -14.88,
+    "four_root_causes_of_m00_overstatement": [
+      "1. TLV9022DSGR LCSC code C2985525 is UNVERIFIED on 2026-12-11 -> cannot book ¥11-¥18 LCSC price; 4 pcs stay on DigiKey (¥61.61).",
+      "2. U5-05F was ALREADY shifted to LCSC (¥6.14) inside C2 S3 -> reducing 32->16 saves only -¥2.31 on LCSC, NOT -¥15.46 DigiKey cut-tape.",
+      "3. C_LOC GRM155R61A106ME44D (10uF 0402) was NOT in Route-B BOM (U5-O12=0) -> adds +¥3.60 LCSC MOQ + ¥1.95 net new 0201 reels (+¥5.55).",
+      "4. Deleting TLV9024RUCR (-¥49.40) + R_LOC (-¥20.48) drops remaining K2-OD DigiKey cart to ¥298.86 < ¥300.00 -> requires +¥3.42 rebalance (U5-O03) to preserve conditional DDP!"
+    ]
+  },
+  "digikey_300_rmb_cart_floor_audit": {
+    "permanent_digikey_core_6_items_cny": 237.25,
+    "permanent_digikey_core_breakdown": [
+      {
+        "bom_id": "U5-14",
+        "desc": "PUI Audio DMM-4026-B-I2S-R (buy=3)",
+        "opt_cny": 80.61
+      },
+      {
+        "bom_id": "U5-16",
+        "desc": "GCT USB4505-03-0-A (buy=2)",
+        "opt_cny": 11.8
+      },
+      {
+        "bom_id": "U5-05J",
+        "desc": "NST3946DXV6T1G (buy=10)",
+        "opt_cny": 38.5
+      },
+      {
+        "bom_id": "U5-05S",
+        "desc": "TI REF35250YBHR (buy=2)",
+        "opt_cny": 42.93
+      },
+      {
+        "bom_id": "U5-05U",
+        "desc": "TI TPS3808G25DRVR (buy=2)",
+        "opt_cny": 30.15
+      },
+      {
+        "bom_id": "U5-Q03",
+        "desc": "TI TPS3808G12DRVR (buy=2)",
+        "opt_cny": 33.26
+      }
+    ],
+    "k2_od_base_s3_unrebalanced_cart_cny": 298.86,
+    "k2_od_base_s3_violates_300_floor": true,
+    "k2_od_base_s3_minimum_penalty_rebalance": {
+      "bom_id": "U5-O03",
+      "group": "X1-L03",
+      "dk_added_cny": 4.92,
+      "new_cart_cny": 303.78,
+      "penalty_opt_cny": 3.72,
+      "penalty_base_cny": 3.42,
+      "penalty_cons_cny": 2.42
+    },
+    "k2_pp_base_s3_natural_cart_cny": 322.61,
+    "k2_pp_base_s3_violates_300_floor": false,
+    "hypothetical_if_tlv9022dsgr_lcsc_verified_sensitivity": {
+      "raw_cart_cny": 237.25,
+      "shortfall_below_300_cny": 62.75,
+      "gross_lcsc_saving_if_verified_cny": -40.11,
+      "optimal_4_item_rebalance": {
+        "retained_bom_ids": [
+          "U5-06D",
+          "U5-Q01",
+          "U5-O03",
+          "U5-Q06"
+        ],
+        "dk_added_cny": 63.41,
+        "new_cart_cny": 300.66,
+        "penalty_base_cny": 19.51
+      },
+      "net_saving_after_cart_floor_rebalance_cny": -20.6,
+      "resulting_k2_od_s3_ddp_base_cny": 2319.73,
+      "still_fails_2000_hard_gate": true,
+      "status": "HYPOTHETICAL_SENSITIVITY_ONLY_LCSC_UNVERIFIED"
+    }
+  },
+  "same_version_independent_levers": [
+    {
+      "lever_id": "X1-L01-BQ25170-CONSOLIDATE",
+      "title": "Stocked TI BQ25170DSGR Consolidation (8 -> 7 pcs; replaces OOS SGM40561)",
+      "dependency": "INDEPENDENT_ZERO_MPN_CHANGE",
+      "affected_bom_ids": [
+        "U5-04",
+        "U5-36"
+      ],
+      "dk_cart_removed_cny": 0.0,
+      "delta_opt": -8.9,
+      "delta_base": -8.9,
+      "delta_cons": -8.9
+    },
+    {
+      "lever_id": "X1-L02-SAME-MPN-LCSC-CORE5-VERIFIED",
+      "title": "Same-MPN LCSC Shift — 5 Verified Stock Parts (U5-06B/06D/07B/24A/Q01 TLV9002IDSGR; keeps unverified TLV9022/9032DSGR on DigiKey!)",
+      "dependency": "INDEPENDENT_ZERO_MPN_CHANGE",
+      "affected_bom_ids": [
+        "U5-06B",
+        "U5-06D",
+        "U5-07B",
+        "U5-24A",
+        "U5-Q01"
+      ],
+      "dk_cart_removed_cny": 151.48,
+      "delta_opt": -81.18,
+      "delta_base": -68.93,
+      "delta_cons": -50.31
+    },
+    {
+      "lever_id": "X1-L03-SAME-MPN-LCSC-PASSIVE5",
+      "title": "Same-MPN LCSC Shift — 5 Discretes/Passives (U5-05B/D/O03/Q06/O06)",
+      "dependency": "INDEPENDENT_ZERO_MPN_CHANGE",
+      "affected_bom_ids": [
+        "U5-05B",
+        "U5-05D",
+        "U5-O03",
+        "U5-Q06",
+        "U5-O06"
+      ],
+      "dk_cart_removed_cny": 47.35,
+      "delta_opt": -37.55,
+      "delta_base": -35.15,
+      "delta_cons": -28.35
+    },
+    {
+      "lever_id": "X1-L04-DIGIKEY-CN-PUBLIC-300-DDP-UNVERIFIED",
+      "title": "Conditional digikey.cn CNY >=¥300 Free SF DDP (PUBLIC WEBPAGE ONLY — LIVE CHECKOUT UNVERIFIED; REQUIRES CART >= ¥300!)",
+      "dependency": "COUPLED_TO_DIGIKEY_300_RMB_FLOOR_AND_LIVE_CHECKOUT",
+      "affected_bom_ids": [
+        "OVERSEAS_DK_FREIGHT"
+      ],
+      "dk_cart_removed_cny": 0.0,
+      "delta_opt": -180.0,
+      "delta_base": -180.0,
+      "delta_cons": -150.0
+    },
+    {
+      "lever_id": "X1-L05-COMPAT-DISCRETE-LCSC-K2-16X-RT0402",
+      "title": "Compatible Discrete LCSC Swaps Adjusted for K2 (1SS400CMT2R, SSM3K15AMFV, 16pcs 3-SKU RT0402 ¥3.83, U5-05Q, U5-O11, U5-O04)",
+      "dependency": "INDEPENDENT_PENDING_00_04_APPROVAL",
+      "affected_bom_ids": [
+        "U5-Q02",
+        "U5-Q05",
+        "U5-05F",
+        "U5-05Q",
+        "U5-O11",
+        "U5-O04"
+      ],
+      "dk_cart_removed_cny": 101.58,
+      "delta_opt": -92.38,
+      "delta_base": -89.59,
+      "delta_cons": -77.58
+    },
+    {
+      "lever_id": "X1-L06-6L-0P8MM-3IN1-PANEL",
+      "title": "Independent 6-Layer 0.8mm ENIG 3-in-1 Paid Panel (<=50x50mm; Does NOT Approve PCB Edit or POFV!)",
+      "dependency": "INDEPENDENT_PENDING_00_04_OWNER",
+      "affected_bom_ids": [
+        "U5-29"
+      ],
+      "dk_cart_removed_cny": 0.0,
+      "delta_opt": -180.0,
+      "delta_base": -160.0,
+      "delta_cons": -120.0
+    },
+    {
+      "lever_id": "X1-L07-FPC-2L-3IN1-PANEL",
+      "title": "Independent 2-Layer 0.11mm RA-Cu PI FPC 3-in-1 Panel (<=10x10cm)",
+      "dependency": "INDEPENDENT_PENDING_00_04_OWNER",
+      "affected_bom_ids": [
+        "U5-30"
+      ],
+      "dk_cart_removed_cny": 0.0,
+      "delta_opt": -40.0,
+      "delta_base": -30.0,
+      "delta_cons": -15.0
+    },
+    {
+      "lever_id": "X1-L08-4CELL-MOQ-3PLUS3",
+      "title": "4-Cell Public-Mold Sample MOQ 5+4 -> 3+3 (PACK-142 Priority; BLOCKED Pending RFQ-01/02 & SOA)",
+      "dependency": "COUPLED_TO_RFQ_01_02",
+      "affected_bom_ids": [
+        "U5-27",
+        "U5-28"
+      ],
+      "dk_cart_removed_cny": 0.0,
+      "delta_opt": -220.0,
+      "delta_base": -190.0,
+      "delta_cons": -120.0
+    },
+    {
+      "lever_id": "X1-L09-JLC3DP-3201PAF-1SET",
+      "title": "JLC3DP 3201PA-F SLS Black 1 A0 Set (0 Spare Shell; BLOCKED Pending RFQ-04 & 04_ME STL)",
+      "dependency": "COUPLED_TO_RFQ_04_AND_04_ME",
+      "affected_bom_ids": [
+        "U5-32"
+      ],
+      "dk_cart_removed_cny": 0.0,
+      "delta_opt": -105.0,
+      "delta_base": -95.0,
+      "delta_cons": -70.0
+    },
+    {
+      "lever_id": "X1-L10-POGO-SPK-DOCK-RFQ",
+      "title": "Standard 8P Magnetic QR + 12x7x2mm Open-Ear Speakers + SLA Dock (BLOCKED Pending RFQ-03/04/05)",
+      "dependency": "COUPLED_TO_RFQ_03_04_05",
+      "affected_bom_ids": [
+        "U5-18",
+        "U5-15",
+        "U5-38"
+      ],
+      "dk_cart_removed_cny": 0.0,
+      "delta_opt": -88.0,
+      "delta_base": -72.0,
+      "delta_cons": -45.0
+    }
+  ],
+  "k2_od_base_scenarios": {
+    "K2_OD_BASE_X0_BASE_COL_UNOPT": {
+      "scenario_id": "K2_OD_BASE_X0_BASE_COL_UNOPT",
+      "candidate_version": "K2-OD-BASE (363)",
+      "projected_lab_base_cny": 3420.82,
+      "projected_axi_base_cny": 3498.52,
+      "gap_vs_2000_lab_base_cny": 1420.82,
+      "gap_vs_1500_lab_base_cny": 1920.82,
+      "full_150_reserve_retained_no_premature_cut": true,
+      "consumables_240_retained": true,
+      "cost_gate_v2_2000_verdict": "FAIL",
+      "is_actual_paid_checkout": false
+    },
+    "K2_OD_BASE_X0_OPT_COL_BASELINE": {
+      "scenario_id": "K2_OD_BASE_X0_OPT_COL_BASELINE",
+      "candidate_version": "K2-OD-BASE (363)",
+      "projected_lab_base_cny": 3269.9,
+      "projected_axi_base_cny": 3347.6,
+      "digikey_remaining_opt_cart_cny": 599.27,
+      "gap_vs_2000_lab_base_cny": 1269.9,
+      "gap_vs_1500_lab_base_cny": 1769.9,
+      "full_150_reserve_retained_no_premature_cut": true,
+      "consumables_240_retained": true,
+      "cost_gate_v2_2000_verdict": "FAIL",
+      "is_actual_paid_checkout": false,
+      "note": "Exact same-version K2-OD-BASE V0 opt (-¥55.62 vs C2 ¥3,325.52). Keeps unverified-LCSC TLV9022DSGR on DigiKey."
+    },
+    "K2_OD_BASE_X1_S1_FREIGHT_RETAINED": {
+      "scenario_id": "K2_OD_BASE_X1_S1_FREIGHT_RETAINED",
+      "candidate_version": "K2-OD-BASE (363)",
+      "title": "K2-OD-BASE Zero-New-Swap Channel Shift (¥180 Freight Retained)",
+      "lever_ids": [
+        "X1-L01-BQ25170-CONSOLIDATE",
+        "X1-L02-SAME-MPN-LCSC-CORE5-VERIFIED",
+        "X1-L03-SAME-MPN-LCSC-PASSIVE5"
+      ],
+      "cart_floor_rebalance_applied": null,
+      "cart_floor_rebalance_penalty_base_cny": 0.0,
+      "zero_bom_overlap_verified": true,
+      "consumables_240_retained": true,
+      "full_150_reserve_retained_no_premature_cut": true,
+      "digikey_freight_assumed_zero_unverified_checkout": false,
+      "digikey_remaining_opt_cart_cny": 400.44,
+      "digikey_300_rmb_public_floor_met": true,
+      "delta_opt_cny": -127.63,
+      "delta_base_cny": -112.98,
+      "delta_cons_cny": -87.56,
+      "projected_lab_opt_cny": 3142.27,
+      "projected_lab_base_cny": 3156.92,
+      "projected_lab_cons_cny": 3182.34,
+      "projected_axi_base_cny": 3234.62,
+      "gap_vs_2000_lab_opt_cny": 1142.27,
+      "gap_vs_2000_lab_base_cny": 1156.92,
+      "gap_vs_2000_lab_cons_cny": 1182.34,
+      "gap_vs_1500_lab_base_cny": 1656.92,
+      "cost_gate_v2_2000_verdict": "FAIL",
+      "cost_gate_v2_1500_verdict": "FAIL",
+      "is_actual_paid_checkout": false,
+      "note": "Cart ¥400.44 >= ¥300; strict unverified-checkout bound."
+    },
+    "K2_OD_BASE_X1_S1_COND_DDP": {
+      "scenario_id": "K2_OD_BASE_X1_S1_COND_DDP",
+      "candidate_version": "K2-OD-BASE (363)",
+      "title": "K2-OD-BASE Zero-New-Swap Channel Shift + Conditional Public DDP",
+      "lever_ids": [
+        "X1-L01-BQ25170-CONSOLIDATE",
+        "X1-L02-SAME-MPN-LCSC-CORE5-VERIFIED",
+        "X1-L03-SAME-MPN-LCSC-PASSIVE5",
+        "X1-L04-DIGIKEY-CN-PUBLIC-300-DDP-UNVERIFIED"
+      ],
+      "cart_floor_rebalance_applied": null,
+      "cart_floor_rebalance_penalty_base_cny": 0.0,
+      "zero_bom_overlap_verified": true,
+      "consumables_240_retained": true,
+      "full_150_reserve_retained_no_premature_cut": true,
+      "digikey_freight_assumed_zero_unverified_checkout": true,
+      "digikey_remaining_opt_cart_cny": 400.44,
+      "digikey_300_rmb_public_floor_met": true,
+      "delta_opt_cny": -307.63,
+      "delta_base_cny": -292.98,
+      "delta_cons_cny": -237.56,
+      "projected_lab_opt_cny": 2962.27,
+      "projected_lab_base_cny": 2976.92,
+      "projected_lab_cons_cny": 3032.34,
+      "projected_axi_base_cny": 3054.62,
+      "gap_vs_2000_lab_opt_cny": 962.27,
+      "gap_vs_2000_lab_base_cny": 976.92,
+      "gap_vs_2000_lab_cons_cny": 1032.34,
+      "gap_vs_1500_lab_base_cny": 1476.92,
+      "cost_gate_v2_2000_verdict": "FAIL",
+      "cost_gate_v2_1500_verdict": "FAIL",
+      "is_actual_paid_checkout": false,
+      "note": "Cart ¥400.44 >= ¥300 naturally; live checkout UNVERIFIED."
+    },
+    "K2_OD_BASE_X1_S2_FREIGHT_RETAINED": {
+      "scenario_id": "K2_OD_BASE_X1_S2_FREIGHT_RETAINED",
+      "candidate_version": "K2-OD-BASE (363)",
+      "title": "K2-OD-BASE 6L Panel + FPC + RFQ-01..05 (¥180 Freight Retained)",
+      "lever_ids": [
+        "X1-L01-BQ25170-CONSOLIDATE",
+        "X1-L02-SAME-MPN-LCSC-CORE5-VERIFIED",
+        "X1-L03-SAME-MPN-LCSC-PASSIVE5",
+        "X1-L06-6L-0P8MM-3IN1-PANEL",
+        "X1-L07-FPC-2L-3IN1-PANEL",
+        "X1-L08-4CELL-MOQ-3PLUS3",
+        "X1-L09-JLC3DP-3201PAF-1SET",
+        "X1-L10-POGO-SPK-DOCK-RFQ"
+      ],
+      "cart_floor_rebalance_applied": null,
+      "cart_floor_rebalance_penalty_base_cny": 0.0,
+      "zero_bom_overlap_verified": true,
+      "consumables_240_retained": true,
+      "full_150_reserve_retained_no_premature_cut": true,
+      "digikey_freight_assumed_zero_unverified_checkout": false,
+      "digikey_remaining_opt_cart_cny": 400.44,
+      "digikey_300_rmb_public_floor_met": true,
+      "delta_opt_cny": -760.63,
+      "delta_base_cny": -659.98,
+      "delta_cons_cny": -457.56,
+      "projected_lab_opt_cny": 2509.27,
+      "projected_lab_base_cny": 2609.92,
+      "projected_lab_cons_cny": 2812.34,
+      "projected_axi_base_cny": 2687.62,
+      "gap_vs_2000_lab_opt_cny": 509.27,
+      "gap_vs_2000_lab_base_cny": 609.92,
+      "gap_vs_2000_lab_cons_cny": 812.34,
+      "gap_vs_1500_lab_base_cny": 1109.92,
+      "cost_gate_v2_2000_verdict": "FAIL",
+      "cost_gate_v2_1500_verdict": "FAIL",
+      "is_actual_paid_checkout": false,
+      "note": "Cart ¥400.44; full ¥150 reserve & ¥240 consumables intact."
+    },
+    "K2_OD_BASE_X1_S2_COND_DDP": {
+      "scenario_id": "K2_OD_BASE_X1_S2_COND_DDP",
+      "candidate_version": "K2-OD-BASE (363)",
+      "title": "K2-OD-BASE 6L Panel + FPC + RFQ-01..05 + Conditional Public DDP",
+      "lever_ids": [
+        "X1-L01-BQ25170-CONSOLIDATE",
+        "X1-L02-SAME-MPN-LCSC-CORE5-VERIFIED",
+        "X1-L03-SAME-MPN-LCSC-PASSIVE5",
+        "X1-L06-6L-0P8MM-3IN1-PANEL",
+        "X1-L07-FPC-2L-3IN1-PANEL",
+        "X1-L08-4CELL-MOQ-3PLUS3",
+        "X1-L09-JLC3DP-3201PAF-1SET",
+        "X1-L10-POGO-SPK-DOCK-RFQ",
+        "X1-L04-DIGIKEY-CN-PUBLIC-300-DDP-UNVERIFIED"
+      ],
+      "cart_floor_rebalance_applied": null,
+      "cart_floor_rebalance_penalty_base_cny": 0.0,
+      "zero_bom_overlap_verified": true,
+      "consumables_240_retained": true,
+      "full_150_reserve_retained_no_premature_cut": true,
+      "digikey_freight_assumed_zero_unverified_checkout": true,
+      "digikey_remaining_opt_cart_cny": 400.44,
+      "digikey_300_rmb_public_floor_met": true,
+      "delta_opt_cny": -940.63,
+      "delta_base_cny": -839.98,
+      "delta_cons_cny": -607.56,
+      "projected_lab_opt_cny": 2329.27,
+      "projected_lab_base_cny": 2429.92,
+      "projected_lab_cons_cny": 2662.34,
+      "projected_axi_base_cny": 2507.62,
+      "gap_vs_2000_lab_opt_cny": 329.27,
+      "gap_vs_2000_lab_base_cny": 429.92,
+      "gap_vs_2000_lab_cons_cny": 662.34,
+      "gap_vs_1500_lab_base_cny": 929.92,
+      "cost_gate_v2_2000_verdict": "FAIL",
+      "cost_gate_v2_1500_verdict": "FAIL",
+      "is_actual_paid_checkout": false,
+      "note": "Cart ¥400.44 >= ¥300 naturally; conditional on 5/5 RFQs & live checkout."
+    },
+    "K2_OD_BASE_X1_S3_FREIGHT_RETAINED": {
+      "scenario_id": "K2_OD_BASE_X1_S3_FREIGHT_RETAINED",
+      "candidate_version": "K2-OD-BASE (363)",
+      "title": "K2-OD-BASE Full Independent 6L + Compatible Discrete LCSC (¥180 Freight Retained)",
+      "lever_ids": [
+        "X1-L01-BQ25170-CONSOLIDATE",
+        "X1-L02-SAME-MPN-LCSC-CORE5-VERIFIED",
+        "X1-L03-SAME-MPN-LCSC-PASSIVE5",
+        "X1-L06-6L-0P8MM-3IN1-PANEL",
+        "X1-L07-FPC-2L-3IN1-PANEL",
+        "X1-L08-4CELL-MOQ-3PLUS3",
+        "X1-L09-JLC3DP-3201PAF-1SET",
+        "X1-L10-POGO-SPK-DOCK-RFQ",
+        "X1-L05-COMPAT-DISCRETE-LCSC-K2-16X-RT0402"
+      ],
+      "cart_floor_rebalance_applied": null,
+      "cart_floor_rebalance_penalty_base_cny": 0.0,
+      "zero_bom_overlap_verified": true,
+      "consumables_240_retained": true,
+      "full_150_reserve_retained_no_premature_cut": true,
+      "digikey_freight_assumed_zero_unverified_checkout": false,
+      "digikey_remaining_opt_cart_cny": 298.86,
+      "digikey_300_rmb_public_floor_met": false,
+      "delta_opt_cny": -853.01,
+      "delta_base_cny": -749.57,
+      "delta_cons_cny": -535.14,
+      "projected_lab_opt_cny": 2416.89,
+      "projected_lab_base_cny": 2520.33,
+      "projected_lab_cons_cny": 2734.76,
+      "projected_axi_base_cny": 2598.03,
+      "gap_vs_2000_lab_opt_cny": 416.89,
+      "gap_vs_2000_lab_base_cny": 520.33,
+      "gap_vs_2000_lab_cons_cny": 734.76,
+      "gap_vs_1500_lab_base_cny": 1020.33,
+      "cost_gate_v2_2000_verdict": "FAIL",
+      "cost_gate_v2_1500_verdict": "FAIL",
+      "is_actual_paid_checkout": false,
+      "note": "Raw DigiKey cart drops to ¥298.86 < ¥300; freight-retained bound ¥2,520.33 Base (-¥14.88 vs C2 ¥2,535.21)."
+    },
+    "K2_OD_BASE_X1_S3_COND_DDP_REBALANCED": {
+      "scenario_id": "K2_OD_BASE_X1_S3_COND_DDP_REBALANCED",
+      "candidate_version": "K2-OD-BASE (363)",
+      "title": "K2-OD-BASE Full Independent 6L + Compatible Discrete LCSC + Conditional Public DDP (Rebalanced Cart ¥303.78 >= ¥300!)",
+      "lever_ids": [
+        "X1-L01-BQ25170-CONSOLIDATE",
+        "X1-L02-SAME-MPN-LCSC-CORE5-VERIFIED",
+        "X1-L03-SAME-MPN-LCSC-PASSIVE5",
+        "X1-L06-6L-0P8MM-3IN1-PANEL",
+        "X1-L07-FPC-2L-3IN1-PANEL",
+        "X1-L08-4CELL-MOQ-3PLUS3",
+        "X1-L09-JLC3DP-3201PAF-1SET",
+        "X1-L10-POGO-SPK-DOCK-RFQ",
+        "X1-L05-COMPAT-DISCRETE-LCSC-K2-16X-RT0402",
+        "X1-L04-DIGIKEY-CN-PUBLIC-300-DDP-UNVERIFIED"
+      ],
+      "cart_floor_rebalance_applied": "U5-O03",
+      "cart_floor_rebalance_penalty_base_cny": 3.42,
+      "zero_bom_overlap_verified": true,
+      "consumables_240_retained": true,
+      "full_150_reserve_retained_no_premature_cut": true,
+      "digikey_freight_assumed_zero_unverified_checkout": true,
+      "digikey_remaining_opt_cart_cny": 303.78,
+      "digikey_300_rmb_public_floor_met": true,
+      "delta_opt_cny": -1029.29,
+      "delta_base_cny": -926.15,
+      "delta_cons_cny": -682.72,
+      "projected_lab_opt_cny": 2240.61,
+      "projected_lab_base_cny": 2343.75,
+      "projected_lab_cons_cny": 2587.18,
+      "projected_axi_base_cny": 2421.45,
+      "gap_vs_2000_lab_opt_cny": 240.61,
+      "gap_vs_2000_lab_base_cny": 343.75,
+      "gap_vs_2000_lab_cons_cny": 587.18,
+      "gap_vs_1500_lab_base_cny": 843.75,
+      "cost_gate_v2_2000_verdict": "FAIL",
+      "cost_gate_v2_1500_verdict": "FAIL",
+      "is_actual_paid_checkout": false,
+      "note": "Raw cart ¥298.86 < ¥300 floor -> minimum-penalty retain U5-O03 (+¥4.92 cart -> ¥303.78, +¥3.42 spread) yields ¥2,343.75 Base Lab (Opt ¥2,235.15, AXI ¥2,421.45) — only -¥11.46 vs C2 ¥2,355.21 (DISPROVES 00's -¥55.88..-¥103.33 S3 estimate!). STILL FAIL <=¥2,000 (+¥343.75 Base)!"
+    }
+  },
+  "k2_pp_base_scenarios": {
+    "K2_PP_BASE_X0_BASE_COL_UNOPT": {
+      "scenario_id": "K2_PP_BASE_X0_BASE_COL_UNOPT",
+      "candidate_version": "K2-PP-BASE (359)",
+      "projected_lab_base_cny": 3462.32,
+      "projected_axi_base_cny": 3540.02,
+      "gap_vs_2000_lab_base_cny": 1462.32,
+      "gap_vs_1500_lab_base_cny": 1962.32,
+      "full_150_reserve_retained_no_premature_cut": true,
+      "consumables_240_retained": true,
+      "cost_gate_v2_2000_verdict": "FAIL",
+      "is_actual_paid_checkout": false
+    },
+    "K2_PP_BASE_X0_OPT_COL_BASELINE": {
+      "scenario_id": "K2_PP_BASE_X0_OPT_COL_BASELINE",
+      "candidate_version": "K2-PP-BASE (359)",
+      "projected_lab_base_cny": 3293.2,
+      "projected_axi_base_cny": 3370.9,
+      "digikey_remaining_opt_cart_cny": 623.02,
+      "gap_vs_2000_lab_base_cny": 1293.2,
+      "gap_vs_1500_lab_base_cny": 1793.2,
+      "full_150_reserve_retained_no_premature_cut": true,
+      "consumables_240_retained": true,
+      "cost_gate_v2_2000_verdict": "FAIL",
+      "is_actual_paid_checkout": false,
+      "note": "+¥23.30 MORE expensive than K2-OD-BASE due to splitting 3x TLV9022DSGR into 1x OD + 2x TLV9032DSGR!"
+    },
+    "K2_PP_BASE_X1_S3_FREIGHT_RETAINED": {
+      "scenario_id": "K2_PP_BASE_X1_S3_FREIGHT_RETAINED",
+      "candidate_version": "K2-PP-BASE (359)",
+      "title": "K2-PP-BASE Full Independent 6L + Compatible Discrete LCSC (¥180 Freight Retained)",
+      "lever_ids": [
+        "X1-L01-BQ25170-CONSOLIDATE",
+        "X1-L02-SAME-MPN-LCSC-CORE5-VERIFIED",
+        "X1-L03-SAME-MPN-LCSC-PASSIVE5",
+        "X1-L06-6L-0P8MM-3IN1-PANEL",
+        "X1-L07-FPC-2L-3IN1-PANEL",
+        "X1-L08-4CELL-MOQ-3PLUS3",
+        "X1-L09-JLC3DP-3201PAF-1SET",
+        "X1-L10-POGO-SPK-DOCK-RFQ",
+        "X1-L05-COMPAT-DISCRETE-LCSC-K2-16X-RT0402"
+      ],
+      "cart_floor_rebalance_applied": null,
+      "cart_floor_rebalance_penalty_base_cny": 0.0,
+      "zero_bom_overlap_verified": true,
+      "consumables_240_retained": true,
+      "full_150_reserve_retained_no_premature_cut": true,
+      "digikey_freight_assumed_zero_unverified_checkout": false,
+      "digikey_remaining_opt_cart_cny": 322.61,
+      "digikey_300_rmb_public_floor_met": true,
+      "delta_opt_cny": -853.01,
+      "delta_base_cny": -749.57,
+      "delta_cons_cny": -535.14,
+      "projected_lab_opt_cny": 2440.19,
+      "projected_lab_base_cny": 2543.63,
+      "projected_lab_cons_cny": 2758.06,
+      "projected_axi_base_cny": 2621.33,
+      "gap_vs_2000_lab_opt_cny": 440.19,
+      "gap_vs_2000_lab_base_cny": 543.63,
+      "gap_vs_2000_lab_cons_cny": 758.06,
+      "gap_vs_1500_lab_base_cny": 1043.63,
+      "cost_gate_v2_2000_verdict": "FAIL",
+      "cost_gate_v2_1500_verdict": "FAIL",
+      "is_actual_paid_checkout": false,
+      "note": "¥2,543.63 Base (+¥23.30 vs K2-OD-BASE); push-pull ESD caveat applies."
+    },
+    "K2_PP_BASE_X1_S3_COND_DDP": {
+      "scenario_id": "K2_PP_BASE_X1_S3_COND_DDP",
+      "candidate_version": "K2-PP-BASE (359)",
+      "title": "K2-PP-BASE Full Independent 6L + Compatible Discrete LCSC + Conditional Public DDP (Natural Cart ¥322.61 >= ¥300)",
+      "lever_ids": [
+        "X1-L01-BQ25170-CONSOLIDATE",
+        "X1-L02-SAME-MPN-LCSC-CORE5-VERIFIED",
+        "X1-L03-SAME-MPN-LCSC-PASSIVE5",
+        "X1-L06-6L-0P8MM-3IN1-PANEL",
+        "X1-L07-FPC-2L-3IN1-PANEL",
+        "X1-L08-4CELL-MOQ-3PLUS3",
+        "X1-L09-JLC3DP-3201PAF-1SET",
+        "X1-L10-POGO-SPK-DOCK-RFQ",
+        "X1-L05-COMPAT-DISCRETE-LCSC-K2-16X-RT0402",
+        "X1-L04-DIGIKEY-CN-PUBLIC-300-DDP-UNVERIFIED"
+      ],
+      "cart_floor_rebalance_applied": null,
+      "cart_floor_rebalance_penalty_base_cny": 0.0,
+      "zero_bom_overlap_verified": true,
+      "consumables_240_retained": true,
+      "full_150_reserve_retained_no_premature_cut": true,
+      "digikey_freight_assumed_zero_unverified_checkout": true,
+      "digikey_remaining_opt_cart_cny": 322.61,
+      "digikey_300_rmb_public_floor_met": true,
+      "delta_opt_cny": -1033.01,
+      "delta_base_cny": -929.57,
+      "delta_cons_cny": -685.14,
+      "projected_lab_opt_cny": 2260.19,
+      "projected_lab_base_cny": 2363.63,
+      "projected_lab_cons_cny": 2608.06,
+      "projected_axi_base_cny": 2441.33,
+      "gap_vs_2000_lab_opt_cny": 260.19,
+      "gap_vs_2000_lab_base_cny": 363.63,
+      "gap_vs_2000_lab_cons_cny": 608.06,
+      "gap_vs_1500_lab_base_cny": 863.63,
+      "cost_gate_v2_2000_verdict": "FAIL",
+      "cost_gate_v2_1500_verdict": "FAIL",
+      "is_actual_paid_checkout": false,
+      "note": "Natural cart ¥322.61 >= ¥300 (0 rebalance), but ¥2,363.63 Base is STILL +¥19.88 MORE expensive than K2-OD-BASE ¥2,343.75!"
+    }
+  },
+  "optional_hw_coord_isolated_cost_ledger": {
+    "warning": "STRICTLY SEPARATED FROM K2-OD-BASE (363) & K2-PP-BASE (359). NOT default-available; +2 FPs is NOT a proven complete hardware addition!",
+    "K2_OD_HW_COORD": {
+      "minimal_switch_part_only_delta_cny": {
+        "option_a_dmg2301l_reuse_u5_06c": 0.0,
+        "option_b_tps22916_dsbga_digikey_buy3": 15.48
+      },
+      "unverified_additional_hardware_and_validation_cost_cny": "UNKNOWN (independent disconnectable 95-115mW load rail mapping, power-domain isolation/soft-start/decoupling/connectors, PCB relayout & AXI if DSBGA)",
+      "total_cash_verdict": "UNKNOWN (lower-bounded by K2-OD-BASE + ¥0.00..¥15.48 + UNKNOWN_AUX_RAIL_DELTA; STILL FAIL <=¥2,000!)"
+    },
+    "K2_PP_HW_COORD": {
+      "electrical_proof_status": "UNPROVEN_CANNOT_REUSE_OD_MODEL",
+      "total_cash_verdict": "UNKNOWN_AND_ELECTRICALLY_UNPROVEN (lower-bounded by K2-PP-BASE + UNKNOWN)"
+    }
+  },
+  "executed_vs_conditional_summary": {
+    "executed_paid_checkout_cash_cny": "UNKNOWN_NOT_EXECUTED (0/5 RFQs, 0 live checkout carts/invoices)",
+    "realized_binding_rfq_savings_today_cny": 0.0,
+    "k2_od_base_v0_opt_lab_cny": 3269.9,
+    "k2_od_base_s3_freight_retained_base_cny": 2520.33,
+    "k2_od_base_s3_cond_ddp_rebalanced_base_cny": 2343.75,
+    "k2_od_base_s3_cond_ddp_rebalanced_opt_cny": 2235.15,
+    "k2_pp_base_v0_opt_lab_cny": 3293.2,
+    "k2_pp_base_s3_freight_retained_base_cny": 2543.63,
+    "k2_pp_base_s3_cond_ddp_base_cny": 2363.63,
+    "historical_c2_377_s3_cond_ddp_ref_cny": 2355.21
+  },
+  "scoped_conclusions_no_overclaim": {
+    "cost_gate_v2_2000_verdict": "FAIL across baseline and ALL evaluated finite same-version K2-OD-BASE (363) & K2-PP-BASE (359) scenarios (K2-OD V0 opt ¥3,269.90; K2-OD S3 freight-retained ¥2,520.33 [+¥520.33] / cond. DDP rebalanced ¥2,343.75 Base [+¥343.75] / ¥2,235.15 Opt [+¥235.15]; K2-PP S3 cond. DDP ¥2,363.63 [+¥363.63]).",
+    "cost_gate_v2_1500_verdict": "FAIL / UNREACHED within evaluated finite K2 candidate set (+¥843.75 Base / +¥735.15 Opt under cond. DDP).",
+    "finite_scope_guard": "Strictly bounded to the finite K2-OD/PP candidate set audited in IC01-R1-X-05; does NOT assert global optimality or global impossibility for <=¥2,000 or <=¥1,500."
+  }
+}

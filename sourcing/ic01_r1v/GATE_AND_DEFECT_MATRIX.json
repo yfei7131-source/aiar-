@@ -1,0 +1,82 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1V_GATE_AND_DEFECT_MATRIX_v1.0",
+  "task_id": "IC01-R1-V-05",
+  "audit_date": "2026-12-11",
+  "gates": [
+    {
+      "gate_id": "R1U_GPT_SCM_01_CLOSURE",
+      "requirement": "Separate raw 95-line base column (¥3,259.30 / RB ¥3,262.00), opt column (¥3,105.42 / RB ¥3,108.12), opt DigiKey (¥623.94), standalone ¥180 freight, historical ¥3,285.42 estimate, and unexecuted live checkout",
+      "actual": "CLOSED_FIXED: Explicitly separated in V0_SAME_VERSION_BOM_LEDGER.json/CSV, V1_CASH_COST_AND_DEPENDENCY_MATRIX.json, SIGNOFF.json, and Executive Report; actual paid checkout marked UNKNOWN_NOT_EXECUTED.",
+      "status": "PASS"
+    },
+    {
+      "gate_id": "COST_GATE_V2_HARD_2000_SAME_VERSION_C2_C3",
+      "requirement": "Same-version C2/C3 A0 single-set real purchasable cash <= ¥2,000.00 (retaining ¥240 consumables & full ¥150 reserve)",
+      "actual": "FAIL: C2 V0 base-col ¥3513.73 / opt-col ¥3325.52; C2 V1-S3 ¥2535.21 (freight retained) / ¥2355.21 (cond. public DDP, Opt ¥2245.62); C3 V1-S3 ¥2354.76 (cond. public DDP).",
+      "status": "FAIL"
+    },
+    {
+      "gate_id": "COST_GATE_V2_OPT_1500_SAME_VERSION_C2_C3",
+      "requirement": "A0 single-set optimization target <= ¥1,500.00",
+      "actual": "FAIL / UNREACHED within finite C2/C3 candidate set (+¥855.21 Base / +¥745.62 Opt under cond. DDP; global impossibility NOT claimed).",
+      "status": "FAIL"
+    },
+    {
+      "gate_id": "NO_PREMATURE_RESERVE_CUT_DEC108",
+      "requirement": "Do NOT deduct -¥90 reserve without real RFQ & risk closure",
+      "actual": "PASS: Full ¥150.00 reserve & ¥240.00 consumables retained in 100% of active C2/C3 scenarios; historical R1-U U1_S4 ¥2,229.39 strictly isolated as non-same-version archive.",
+      "status": "PASS"
+    },
+    {
+      "gate_id": "DIGIKEY_CHECKOUT_HONESTY",
+      "requirement": "Do NOT treat window-reported ¥300 free shipping as live-verified checkout",
+      "actual": "PASS: Public digikey.cn webpage policy separated from live checkout (UNVERIFIED_LIVE_CHECKOUT_NOT_RUN); every V1 tier reports BOTH freight-retained (+¥180) and conditional public DDP views.",
+      "status": "PASS"
+    },
+    {
+      "gate_id": "DEC92_DEC108_RFQ_01_TO_05",
+      "requirement": "Legal outbound channel + verified vendor contact + minimum disclosure; otherwise BLOCKED/WAIT_SEND 0/5",
+      "actual": "BLOCKED: list_plugin_accounts (2026-12-11) = 0 connected accounts; sent=0, replied=0, valid_quotes=0; updated C2/C3 dispatch pack delivered; 0 private CAD leaked.",
+      "status": "BLOCKED"
+    }
+  ],
+  "closed_defects": [
+    {
+      "defect_id": "R1U-GPT-SCM-01",
+      "status": "CLOSED_FIXED_IN_R1V",
+      "note": "Raw 95-line base (¥3,259.30/RB ¥3,262.00), opt (¥3,105.42/RB ¥3,108.12), opt DigiKey (¥623.94), +¥180 freight, ¥3,285.42 estimate, and unexecuted live checkout strictly separated."
+    }
+  ],
+  "remaining_blockers": [
+    {
+      "id": "SCM-R1V-BLK-01",
+      "severity": "P0",
+      "status": "FAIL",
+      "summary": "COST_GATE_V2.0 <=¥2,000 FAIL on same-version C2/C3 (C2 V0 opt ¥3325.52; C2 V1-S3 ¥2535.21 freight-retained / ¥2355.21 cond. DDP)."
+    },
+    {
+      "id": "SCM-R1V-BLK-02",
+      "severity": "P0",
+      "status": "BLOCKED",
+      "summary": "RFQ-01..05 0/5 sent/replied/quoted; 4-cell DCIR & 3-10ms/50-200ms SOA remain UNKNOWN / BLOCKED."
+    },
+    {
+      "id": "SCM-R1V-BLK-03",
+      "severity": "P0",
+      "status": "BLOCKED",
+      "summary": "TI TLV9024RUCR / TLV9034RUCR low-OD 10/20mV MAX t_PD absent in SNOSDA3H (Table 5.12 p.14); POR deleted in Rev H (p.36)."
+    },
+    {
+      "id": "SCM-R1V-BLK-04",
+      "severity": "P1",
+      "status": "BLOCKED",
+      "summary": "TLV9024RUCR / TLV9034RUCR domestic LCSC stock UNKNOWN; ROHM UCR006YVPFLR220 0.22 ohm 0201 overseas-only specialty (high MOQ watch)."
+    },
+    {
+      "id": "SCM-R1V-BLK-05",
+      "severity": "P1",
+      "status": "BLOCKED",
+      "summary": "digikey.cn >=¥300 free DDP shipping is public webpage text ONLY (live checkout NOT_RUN); 0.40 mm X2QFN-14 0.100 mm stencil & 24x 0402 area (+19.2 mm2) pending 04_ME / board fab."
+    }
+  ]
+}

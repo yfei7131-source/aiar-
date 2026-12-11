@@ -1,0 +1,1362 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1O_ROUTE_AB_CASH_COST_LEDGER_v1.0",
+  "task_id": "IC01-R1-O-05",
+  "audit_date": "2026-12-09",
+  "anchors": {
+    "central_r1o_main": "d249bea402883d39382dcda83d8e1a98a6cddf2e",
+    "central_r1n_review": "26654c3e9e6d29b81b1ca26763f9022ecdbdc8a9",
+    "master_r1n_commit": "4fae4ff93d30f750f60f489edc867d873f464d8c",
+    "prior_scm_r1l_head": "91e7002316ba14df88d6ef40b8f2a89a1e5cabc6"
+  },
+  "r1l_verified_77line_baselines_cny": {
+    "r1l_baseline_lab_cny": 3281.45,
+    "r1l_baseline_axi_cny": 3359.15,
+    "r1l_zero_mpn_opt_candidate_saving_cny": -120.55,
+    "r1l_zero_mpn_opt_candidate_lab_cny": 3160.9,
+    "r1l_zero_mpn_opt_candidate_axi_cny": 3238.6
+  },
+  "os1_anti_double_counting_and_mutual_exclusivity_audit": {
+    "r1l_removed_skus_pre_po_cancellable_credits_vs_3281p45_cny": {
+      "U5_05Y_TLV9021_buy10_removed": -112.24,
+      "U5_05Z_220pF_buy10_replaced_by_150pF": -8.19,
+      "U5_05W_51k1_buy5_replaced_by_47k5_52k3": -4.1,
+      "common_n02_n03_credit_cny": -124.53,
+      "U5_09_LP5907_buy5_removed_Route_A_ONLY": -5.1,
+      "route_a_total_credit_cny": -129.63,
+      "route_b_total_credit_cny": -124.53
+    },
+    "mutually_exclusive_r1l_levers_explicitly_dropped_cny": {
+      "K_CD_01_TLV9021_10_to_6": -39.49,
+      "K_CD_04_220pF_10_to_6": -3.27,
+      "R1L_OptC_U5_05F_28_to_22": -8.53,
+      "total_dropped_to_prevent_double_counting_cny": -51.29,
+      "explanation": "R1-L's -¥120.55 zero-MPN saving included -¥39.49 (U5-05Y) and -¥3.27 (U5-05Z) on parts REMOVED by N02-C1, plus -¥8.53 on old 16-resistor U5-05F replaced by 32-resistor N02-C1 U5-05F. Strictly -¥69.26 of R1-L zero-MPN savings carries over intact, plus new Route A/B zero-MPN MOQ right-sizing (-¥60.04 MCP6566 / -¥55.78 NCS2252)."
+    },
+    "route_a_vs_route_b_m01a2_reconciliation_cny": {
+      "route_a_minus_route_b_qty1_cash_cny": -2.7,
+      "route_a_minus_route_b_amortized_bom_cny": 0.75,
+      "explanation": "AUDIT INSIGHT: Because TPS62A01DRLR (U5-08 buy=10/4) and DFE201610E-2R2M=P2 (U5-23A buy=5) ALREADY exist in the BOM with spare MOQ, Route A M01-A2 cancels LP5907SNX-1.8 (-¥5.10) and adds only C_1v8 10uF 0402 (+¥2.40 LCSC MOQ20) -> net -¥2.70 in QTY=1 MOQ cash (while amortized theoretical unit BOM increases by +¥0.75 and PCB1 takes +4 FPs on an already saturated board!)."
+    },
+    "pcba_full_smt_extended_feeder_risk_note": "Selective Core F.Cu AXI SMT remains +¥77.70 over Lab (mounting fine-pitch BGA/WSON/USON/QFN only). If ALL ~12-14 new Route A/B MPNs were instead placed by JLCPCB full factory PCBA, extended-feeder fees would add +¥258..¥301!"
+  },
+  "route_ab_executive_comparison_cny": {
+    "Route_A_MCP6566": {
+      "baseline_lab_cny": 3364.9,
+      "baseline_axi_cny": 3442.6,
+      "delta_vs_r1l_base_lab_cny": 83.45,
+      "compatible_zero_mpn_opt_saving_cny": -129.3,
+      "after_zero_mpn_opt_lab_cny": 3235.6,
+      "after_zero_mpn_opt_axi_cny": 3313.3,
+      "delta_opt_vs_r1l_opt_lab_cny": 74.7,
+      "gap_to_3000_opt_lab_cny": 235.6,
+      "gap_to_3000_opt_axi_cny": 313.3,
+      "gap_to_2000_opt_lab_cny": 1235.6,
+      "non_exec_ref_if_178_rfq_lab_cny": 3057.6,
+      "non_exec_ref_if_178_rfq_axi_cny": 3135.3,
+      "sunk_nocredit_stress_lab_cny": 3494.53,
+      "qty5_pilot_per_set_cny": 1861.5
+    },
+    "Route_A_NCS2252": {
+      "baseline_lab_cny": 3339.34,
+      "baseline_axi_cny": 3417.04,
+      "delta_vs_r1l_base_lab_cny": 57.89,
+      "compatible_zero_mpn_opt_saving_cny": -125.04,
+      "after_zero_mpn_opt_lab_cny": 3214.3,
+      "after_zero_mpn_opt_axi_cny": 3292.0,
+      "delta_opt_vs_r1l_opt_lab_cny": 53.4,
+      "gap_to_3000_opt_lab_cny": 214.3,
+      "gap_to_3000_opt_axi_cny": 292.0,
+      "gap_to_2000_opt_lab_cny": 1214.3,
+      "non_exec_ref_if_178_rfq_lab_cny": 3036.3,
+      "non_exec_ref_if_178_rfq_axi_cny": 3114.0
+    },
+    "Route_B_MCP6566": {
+      "baseline_lab_cny": 3367.6,
+      "baseline_axi_cny": 3445.3,
+      "delta_vs_r1l_base_lab_cny": 86.15,
+      "compatible_zero_mpn_opt_saving_cny": -129.3,
+      "after_zero_mpn_opt_lab_cny": 3238.3,
+      "after_zero_mpn_opt_axi_cny": 3316.0,
+      "delta_opt_vs_r1l_opt_lab_cny": 77.4,
+      "gap_to_3000_opt_lab_cny": 238.3,
+      "gap_to_3000_opt_axi_cny": 316.0,
+      "gap_to_2000_opt_lab_cny": 1238.3,
+      "non_exec_ref_if_178_rfq_lab_cny": 3060.3,
+      "non_exec_ref_if_178_rfq_axi_cny": 3138.0,
+      "sunk_nocredit_stress_lab_cny": 3492.13,
+      "qty5_pilot_per_set_cny": 1859.8
+    },
+    "Route_B_NCS2252": {
+      "baseline_lab_cny": 3342.04,
+      "baseline_axi_cny": 3419.74,
+      "delta_vs_r1l_base_lab_cny": 60.59,
+      "compatible_zero_mpn_opt_saving_cny": -125.04,
+      "after_zero_mpn_opt_lab_cny": 3217.0,
+      "after_zero_mpn_opt_axi_cny": 3294.7,
+      "delta_opt_vs_r1l_opt_lab_cny": 56.1,
+      "gap_to_3000_opt_lab_cny": 217.0,
+      "gap_to_3000_opt_axi_cny": 294.7,
+      "gap_to_2000_opt_lab_cny": 1217.0,
+      "non_exec_ref_if_178_rfq_lab_cny": 3039.0,
+      "non_exec_ref_if_178_rfq_axi_cny": 3116.7
+    },
+    "OS2_PushPull_Comparator_Sensitivities_NOT_ADOPTED": {
+      "Route_A_TLV3201_base_lab_cny": 3446.49,
+      "delta_vs_RA_MCP6566_cny": 81.59,
+      "Route_A_MAX9140_base_lab_cny": 3534.48,
+      "delta_vs_RA_MCP6566_cny_max9140": 169.58
+    }
+  },
+  "governance_rules_enforced": {
+    "a0_hard_cap_cny": 3000.0,
+    "optimization_target_cny": 2000.0,
+    "consumables_240_cny_retained_intact": true,
+    "consumables_80_cny_deducted": false,
+    "unrealized_178_rfq_counted_as_actual_saving": false,
+    "cd_eco_02_status": "CANDIDATE_ONLY_UNAPPROVED",
+    "cd_eco_03_status": "PROHIBITED_REJECTED",
+    "formal_rfq_coverage_pct": 0.0,
+    "purchase_authorized": false,
+    "formal_bom_frozen": false,
+    "budget_pass_claimed": false,
+    "route_a_under_rework_locked_lines": 42,
+    "route_b_under_rework_locked_lines": 42,
+    "historical_24_rework_locks_preserved": true
+  },
+  "engine_verified_scenarios": {
+    "RA-MCP-BASE-LAB": {
+      "scenario_id": "RA-MCP-BASE-LAB",
+      "route": "Route_A",
+      "comparator": "MCP6566",
+      "build_sets": 1,
+      "description": "Route A (M01-A2 + N02-C1 MCP6566 + N03) Same-Version Baseline (Lab, ¥240 intact)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2329.23,
+        "moq_purchase_cash_tax_incl_cny": 3184.9,
+        "excess_inventory_working_capital_cny": 855.67,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3364.9
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2329.23,
+        "order_lines_ex_vat_cny": 3047.96,
+        "added_china_vat_13pct_cny": 136.94,
+        "order_lines_tax_incl_cny": 3184.9,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3364.9,
+        "per_set_cash_cny": 3364.9,
+        "total_mass_g": 40.343,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -364.9,
+        "gap_vs_2000_target_cny": 1364.9,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 60.5,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 39.5
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 2036.61,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1328.29
+      }
+    },
+    "RA-MCP-BASE-AXI": {
+      "scenario_id": "RA-MCP-BASE-AXI",
+      "route": "Route_A",
+      "comparator": "MCP6566",
+      "build_sets": 1,
+      "description": "Route A (MCP6566) Same-Version Baseline (Selective Core AXI SMT +¥77.70)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2406.93,
+        "moq_purchase_cash_tax_incl_cny": 3262.6,
+        "excess_inventory_working_capital_cny": 855.67,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3442.6
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2406.93,
+        "order_lines_ex_vat_cny": 3125.66,
+        "added_china_vat_13pct_cny": 136.94,
+        "order_lines_tax_incl_cny": 3262.6,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3442.6,
+        "per_set_cash_cny": 3442.6,
+        "total_mass_g": 40.343,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -442.6,
+        "gap_vs_2000_target_cny": 1442.6,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 61.4,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 38.6
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 2114.31,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1328.29
+      }
+    },
+    "RA-MCP-OPT-LAB": {
+      "scenario_id": "RA-MCP-OPT-LAB",
+      "route": "Route_A",
+      "comparator": "MCP6566",
+      "build_sets": 1,
+      "description": "Route A (MCP6566) Compatible Zero-MPN Opt ONLY (NO CD-ECO-02/03, NO ¥178 RFQ; Lab)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2319.53,
+        "moq_purchase_cash_tax_incl_cny": 3055.6,
+        "excess_inventory_working_capital_cny": 736.07,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3235.6
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2319.53,
+        "order_lines_ex_vat_cny": 2933.52,
+        "added_china_vat_13pct_cny": 122.07,
+        "order_lines_tax_incl_cny": 3055.6,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3235.6,
+        "per_set_cash_cny": 3235.6,
+        "total_mass_g": 40.343,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -235.6,
+        "gap_vs_2000_target_cny": 1235.6,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 59.1,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 40.9
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1912.23,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1323.37
+      }
+    },
+    "RA-MCP-OPT-AXI": {
+      "scenario_id": "RA-MCP-OPT-AXI",
+      "route": "Route_A",
+      "comparator": "MCP6566",
+      "build_sets": 1,
+      "description": "Route A (MCP6566) Compatible Zero-MPN Opt ONLY (Selective Core AXI SMT)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2397.23,
+        "moq_purchase_cash_tax_incl_cny": 3133.3,
+        "excess_inventory_working_capital_cny": 736.07,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3313.3
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2397.23,
+        "order_lines_ex_vat_cny": 3011.22,
+        "added_china_vat_13pct_cny": 122.07,
+        "order_lines_tax_incl_cny": 3133.3,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3313.3,
+        "per_set_cash_cny": 3313.3,
+        "total_mass_g": 40.343,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -313.3,
+        "gap_vs_2000_target_cny": 1313.3,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 60.1,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 39.9
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1989.93,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1323.37
+      }
+    },
+    "RA-MCP-SUNK-LAB": {
+      "scenario_id": "RA-MCP-SUNK-LAB",
+      "route": "Route_A",
+      "comparator": "MCP6566",
+      "build_sets": 1,
+      "description": "Route A (MCP6566) Non-Cancellable Stress (¥0 credit on removed R1-L SKUs; Lab)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2379.24,
+        "moq_purchase_cash_tax_incl_cny": 3314.53,
+        "excess_inventory_working_capital_cny": 935.29,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3494.53
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2379.24,
+        "order_lines_ex_vat_cny": 3162.66,
+        "added_china_vat_13pct_cny": 151.85,
+        "order_lines_tax_incl_cny": 3314.53,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3494.53,
+        "per_set_cash_cny": 3494.53,
+        "total_mass_g": 40.343,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -494.53,
+        "gap_vs_2000_target_cny": 1494.53,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 62.0,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 38.0
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 2166.24,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1328.29
+      }
+    },
+    "RA-MCP-OPT-RFQREF-LAB": {
+      "scenario_id": "RA-MCP-OPT-RFQREF-LAB",
+      "route": "Route_A",
+      "comparator": "MCP6566",
+      "build_sets": 1,
+      "description": "REFERENCE ONLY (NOT EXECUTABLE): Route A (MCP6566) Opt + Unrealized -¥178 RFQ Target (Lab)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2207.53,
+        "moq_purchase_cash_tax_incl_cny": 2877.6,
+        "excess_inventory_working_capital_cny": 670.07,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3057.6
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2207.53,
+        "order_lines_ex_vat_cny": 2755.52,
+        "added_china_vat_13pct_cny": 122.07,
+        "order_lines_tax_incl_cny": 2877.6,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3057.6,
+        "per_set_cash_cny": 3057.6,
+        "total_mass_g": 40.343,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -57.6,
+        "gap_vs_2000_target_cny": 1057.6,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 62.5,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 37.5
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1912.23,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1145.37
+      }
+    },
+    "RA-MCP-OPT-RFQREF-AXI": {
+      "scenario_id": "RA-MCP-OPT-RFQREF-AXI",
+      "route": "Route_A",
+      "comparator": "MCP6566",
+      "build_sets": 1,
+      "description": "REFERENCE ONLY (NOT EXECUTABLE): Route A (MCP6566) Opt + Unrealized -¥178 RFQ Target (AXI)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2285.23,
+        "moq_purchase_cash_tax_incl_cny": 2955.3,
+        "excess_inventory_working_capital_cny": 670.07,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3135.3
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2285.23,
+        "order_lines_ex_vat_cny": 2833.22,
+        "added_china_vat_13pct_cny": 122.07,
+        "order_lines_tax_incl_cny": 2955.3,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3135.3,
+        "per_set_cash_cny": 3135.3,
+        "total_mass_g": 40.343,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -135.3,
+        "gap_vs_2000_target_cny": 1135.3,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 63.5,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 36.5
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1989.93,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1145.37
+      }
+    },
+    "RA-MCP-QTY5": {
+      "scenario_id": "RA-MCP-QTY5",
+      "route": "Route_A",
+      "comparator": "MCP6566",
+      "build_sets": 5,
+      "description": "Route A (MCP6566) QTY=5 Pilot Amortized Per-Set (STRICTLY SEPARATED FROM QTY=1)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 1570.83,
+        "batch_sets_theoretical_cny": 7854.15,
+        "moq_purchase_cash_tax_incl_cny": 9127.52,
+        "excess_inventory_working_capital_cny": 1273.37,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "batch_total_cash_outlay_cny": 9307.52,
+        "per_set_amortized_cash_outlay_cny": 1861.5
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 1570.83,
+        "order_lines_ex_vat_cny": 8693.37,
+        "added_china_vat_13pct_cny": 434.18,
+        "order_lines_tax_incl_cny": 9127.52,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 9307.52,
+        "per_set_cash_cny": 1861.5,
+        "total_mass_g": 40.343,
+        "under_3000_cap": true,
+        "headroom_vs_3000_cny": 1138.5,
+        "gap_vs_2000_target_cny": -138.5,
+        "reached_2000_target": true
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 49.6,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 50.4
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 4616.57,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 4690.95
+      }
+    },
+    "RA-NCS-BASE-LAB": {
+      "scenario_id": "RA-NCS-BASE-LAB",
+      "route": "Route_A",
+      "comparator": "NCS2252",
+      "build_sets": 1,
+      "description": "Route A (M01-A2 + N02-C1 NCS2252 + N03) Same-Version Baseline (Lab)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2312.19,
+        "moq_purchase_cash_tax_incl_cny": 3159.34,
+        "excess_inventory_working_capital_cny": 847.15,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3339.34
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2312.19,
+        "order_lines_ex_vat_cny": 3025.34,
+        "added_china_vat_13pct_cny": 134.0,
+        "order_lines_tax_incl_cny": 3159.34,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3339.34,
+        "per_set_cash_cny": 3339.34,
+        "total_mass_g": 40.343,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -339.34,
+        "gap_vs_2000_target_cny": 1339.34,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 60.2,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 39.8
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 2011.05,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1328.29
+      }
+    },
+    "RA-NCS-BASE-AXI": {
+      "scenario_id": "RA-NCS-BASE-AXI",
+      "route": "Route_A",
+      "comparator": "NCS2252",
+      "build_sets": 1,
+      "description": "Route A (NCS2252) Same-Version Baseline (Selective Core AXI SMT)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2389.89,
+        "moq_purchase_cash_tax_incl_cny": 3237.04,
+        "excess_inventory_working_capital_cny": 847.15,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3417.04
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2389.89,
+        "order_lines_ex_vat_cny": 3103.04,
+        "added_china_vat_13pct_cny": 134.0,
+        "order_lines_tax_incl_cny": 3237.04,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3417.04,
+        "per_set_cash_cny": 3417.04,
+        "total_mass_g": 40.343,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -417.04,
+        "gap_vs_2000_target_cny": 1417.04,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 61.1,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 38.9
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 2088.75,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1328.29
+      }
+    },
+    "RA-NCS-OPT-LAB": {
+      "scenario_id": "RA-NCS-OPT-LAB",
+      "route": "Route_A",
+      "comparator": "NCS2252",
+      "build_sets": 1,
+      "description": "Route A (NCS2252) Compatible Zero-MPN Opt ONLY (Lab)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2302.49,
+        "moq_purchase_cash_tax_incl_cny": 3034.3,
+        "excess_inventory_working_capital_cny": 731.81,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3214.3
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2302.49,
+        "order_lines_ex_vat_cny": 2914.67,
+        "added_china_vat_13pct_cny": 119.62,
+        "order_lines_tax_incl_cny": 3034.3,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3214.3,
+        "per_set_cash_cny": 3214.3,
+        "total_mass_g": 40.343,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -214.3,
+        "gap_vs_2000_target_cny": 1214.3,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 58.8,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 41.2
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1890.93,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1323.37
+      }
+    },
+    "RA-NCS-OPT-AXI": {
+      "scenario_id": "RA-NCS-OPT-AXI",
+      "route": "Route_A",
+      "comparator": "NCS2252",
+      "build_sets": 1,
+      "description": "Route A (NCS2252) Compatible Zero-MPN Opt ONLY (Selective Core AXI SMT)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2380.19,
+        "moq_purchase_cash_tax_incl_cny": 3112.0,
+        "excess_inventory_working_capital_cny": 731.81,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3292.0
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2380.19,
+        "order_lines_ex_vat_cny": 2992.37,
+        "added_china_vat_13pct_cny": 119.62,
+        "order_lines_tax_incl_cny": 3112.0,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3292.0,
+        "per_set_cash_cny": 3292.0,
+        "total_mass_g": 40.343,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -292.0,
+        "gap_vs_2000_target_cny": 1292.0,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 59.8,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 40.2
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1968.63,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1323.37
+      }
+    },
+    "RA-NCS-OPT-RFQREF-LAB": {
+      "scenario_id": "RA-NCS-OPT-RFQREF-LAB",
+      "route": "Route_A",
+      "comparator": "NCS2252",
+      "build_sets": 1,
+      "description": "REFERENCE ONLY (NOT EXECUTABLE): Route A (NCS2252) Opt + Unrealized -¥178 RFQ Target (Lab)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2190.49,
+        "moq_purchase_cash_tax_incl_cny": 2856.3,
+        "excess_inventory_working_capital_cny": 665.81,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3036.3
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2190.49,
+        "order_lines_ex_vat_cny": 2736.67,
+        "added_china_vat_13pct_cny": 119.62,
+        "order_lines_tax_incl_cny": 2856.3,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3036.3,
+        "per_set_cash_cny": 3036.3,
+        "total_mass_g": 40.343,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -36.3,
+        "gap_vs_2000_target_cny": 1036.3,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 62.3,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 37.7
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1890.93,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1145.37
+      }
+    },
+    "RA-NCS-OPT-RFQREF-AXI": {
+      "scenario_id": "RA-NCS-OPT-RFQREF-AXI",
+      "route": "Route_A",
+      "comparator": "NCS2252",
+      "build_sets": 1,
+      "description": "REFERENCE ONLY (NOT EXECUTABLE): Route A (NCS2252) Opt + Unrealized -¥178 RFQ Target (AXI)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2268.19,
+        "moq_purchase_cash_tax_incl_cny": 2934.0,
+        "excess_inventory_working_capital_cny": 665.81,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3114.0
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2268.19,
+        "order_lines_ex_vat_cny": 2814.37,
+        "added_china_vat_13pct_cny": 119.62,
+        "order_lines_tax_incl_cny": 2934.0,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3114.0,
+        "per_set_cash_cny": 3114.0,
+        "total_mass_g": 40.343,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -114.0,
+        "gap_vs_2000_target_cny": 1114.0,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 63.2,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 36.8
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1968.63,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1145.37
+      }
+    },
+    "RB-MCP-BASE-LAB": {
+      "scenario_id": "RB-MCP-BASE-LAB",
+      "route": "Route_B",
+      "comparator": "MCP6566",
+      "build_sets": 1,
+      "description": "Route B (M01-B + N02-C1 MCP6566 + N03) Same-Version Baseline (Lab, ¥240 intact)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2328.48,
+        "moq_purchase_cash_tax_incl_cny": 3187.6,
+        "excess_inventory_working_capital_cny": 859.12,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3367.6
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2328.48,
+        "order_lines_ex_vat_cny": 3050.07,
+        "added_china_vat_13pct_cny": 137.53,
+        "order_lines_tax_incl_cny": 3187.6,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3367.6,
+        "per_set_cash_cny": 3367.6,
+        "total_mass_g": 40.333,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -367.6,
+        "gap_vs_2000_target_cny": 1367.6,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 60.6,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 39.4
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 2039.31,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1328.29
+      }
+    },
+    "RB-MCP-BASE-AXI": {
+      "scenario_id": "RB-MCP-BASE-AXI",
+      "route": "Route_B",
+      "comparator": "MCP6566",
+      "build_sets": 1,
+      "description": "Route B (MCP6566) Same-Version Baseline (Selective Core AXI SMT +¥77.70)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2406.18,
+        "moq_purchase_cash_tax_incl_cny": 3265.3,
+        "excess_inventory_working_capital_cny": 859.12,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3445.3
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2406.18,
+        "order_lines_ex_vat_cny": 3127.77,
+        "added_china_vat_13pct_cny": 137.53,
+        "order_lines_tax_incl_cny": 3265.3,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3445.3,
+        "per_set_cash_cny": 3445.3,
+        "total_mass_g": 40.333,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -445.3,
+        "gap_vs_2000_target_cny": 1445.3,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 61.4,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 38.6
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 2117.01,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1328.29
+      }
+    },
+    "RB-MCP-OPT-LAB": {
+      "scenario_id": "RB-MCP-OPT-LAB",
+      "route": "Route_B",
+      "comparator": "MCP6566",
+      "build_sets": 1,
+      "description": "Route B (MCP6566) Compatible Zero-MPN Opt ONLY (NO CD-ECO-02/03, NO ¥178 RFQ; Lab)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2318.63,
+        "moq_purchase_cash_tax_incl_cny": 3058.3,
+        "excess_inventory_working_capital_cny": 739.67,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3238.3
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2318.63,
+        "order_lines_ex_vat_cny": 2935.63,
+        "added_china_vat_13pct_cny": 122.66,
+        "order_lines_tax_incl_cny": 3058.3,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3238.3,
+        "per_set_cash_cny": 3238.3,
+        "total_mass_g": 40.333,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -238.3,
+        "gap_vs_2000_target_cny": 1238.3,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 59.1,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 40.9
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1914.93,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1323.37
+      }
+    },
+    "RB-MCP-OPT-AXI": {
+      "scenario_id": "RB-MCP-OPT-AXI",
+      "route": "Route_B",
+      "comparator": "MCP6566",
+      "build_sets": 1,
+      "description": "Route B (MCP6566) Compatible Zero-MPN Opt ONLY (Selective Core AXI SMT)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2396.33,
+        "moq_purchase_cash_tax_incl_cny": 3136.0,
+        "excess_inventory_working_capital_cny": 739.67,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3316.0
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2396.33,
+        "order_lines_ex_vat_cny": 3013.33,
+        "added_china_vat_13pct_cny": 122.66,
+        "order_lines_tax_incl_cny": 3136.0,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3316.0,
+        "per_set_cash_cny": 3316.0,
+        "total_mass_g": 40.333,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -316.0,
+        "gap_vs_2000_target_cny": 1316.0,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 60.1,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 39.9
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1992.63,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1323.37
+      }
+    },
+    "RB-MCP-SUNK-LAB": {
+      "scenario_id": "RB-MCP-SUNK-LAB",
+      "route": "Route_B",
+      "comparator": "MCP6566",
+      "build_sets": 1,
+      "description": "Route B (MCP6566) Non-Cancellable Stress (¥0 credit on removed R1-L SKUs; Lab)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2377.47,
+        "moq_purchase_cash_tax_incl_cny": 3312.13,
+        "excess_inventory_working_capital_cny": 934.66,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3492.13
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2377.47,
+        "order_lines_ex_vat_cny": 3160.26,
+        "added_china_vat_13pct_cny": 151.85,
+        "order_lines_tax_incl_cny": 3312.13,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3492.13,
+        "per_set_cash_cny": 3492.13,
+        "total_mass_g": 40.333,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -492.13,
+        "gap_vs_2000_target_cny": 1492.13,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 62.0,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 38.0
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 2163.84,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1328.29
+      }
+    },
+    "RB-MCP-OPT-RFQREF-LAB": {
+      "scenario_id": "RB-MCP-OPT-RFQREF-LAB",
+      "route": "Route_B",
+      "comparator": "MCP6566",
+      "build_sets": 1,
+      "description": "REFERENCE ONLY (NOT EXECUTABLE): Route B (MCP6566) Opt + Unrealized -¥178 RFQ Target (Lab)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2206.63,
+        "moq_purchase_cash_tax_incl_cny": 2880.3,
+        "excess_inventory_working_capital_cny": 673.67,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3060.3
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2206.63,
+        "order_lines_ex_vat_cny": 2757.63,
+        "added_china_vat_13pct_cny": 122.66,
+        "order_lines_tax_incl_cny": 2880.3,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3060.3,
+        "per_set_cash_cny": 3060.3,
+        "total_mass_g": 40.333,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -60.3,
+        "gap_vs_2000_target_cny": 1060.3,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 62.6,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 37.4
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1914.93,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1145.37
+      }
+    },
+    "RB-MCP-OPT-RFQREF-AXI": {
+      "scenario_id": "RB-MCP-OPT-RFQREF-AXI",
+      "route": "Route_B",
+      "comparator": "MCP6566",
+      "build_sets": 1,
+      "description": "REFERENCE ONLY (NOT EXECUTABLE): Route B (MCP6566) Opt + Unrealized -¥178 RFQ Target (AXI)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2284.33,
+        "moq_purchase_cash_tax_incl_cny": 2958.0,
+        "excess_inventory_working_capital_cny": 673.67,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3138.0
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2284.33,
+        "order_lines_ex_vat_cny": 2835.33,
+        "added_china_vat_13pct_cny": 122.66,
+        "order_lines_tax_incl_cny": 2958.0,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3138.0,
+        "per_set_cash_cny": 3138.0,
+        "total_mass_g": 40.333,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -138.0,
+        "gap_vs_2000_target_cny": 1138.0,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 63.5,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 36.5
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1992.63,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1145.37
+      }
+    },
+    "RB-MCP-QTY5": {
+      "scenario_id": "RB-MCP-QTY5",
+      "route": "Route_B",
+      "comparator": "MCP6566",
+      "build_sets": 5,
+      "description": "Route B (MCP6566) QTY=5 Pilot Amortized Per-Set (STRICTLY SEPARATED FROM QTY=1)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 1570.08,
+        "batch_sets_theoretical_cny": 7850.4,
+        "moq_purchase_cash_tax_incl_cny": 9119.02,
+        "excess_inventory_working_capital_cny": 1268.62,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "batch_total_cash_outlay_cny": 9299.02,
+        "per_set_amortized_cash_outlay_cny": 1859.8
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 1570.08,
+        "order_lines_ex_vat_cny": 8685.52,
+        "added_china_vat_13pct_cny": 433.53,
+        "order_lines_tax_incl_cny": 9119.02,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 9299.02,
+        "per_set_cash_cny": 1859.8,
+        "total_mass_g": 40.333,
+        "under_3000_cap": true,
+        "headroom_vs_3000_cny": 1140.2,
+        "gap_vs_2000_target_cny": -140.2,
+        "reached_2000_target": true
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 49.6,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 50.4
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 4608.07,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 4690.95
+      }
+    },
+    "RB-NCS-BASE-LAB": {
+      "scenario_id": "RB-NCS-BASE-LAB",
+      "route": "Route_B",
+      "comparator": "NCS2252",
+      "build_sets": 1,
+      "description": "Route B (M01-B + N02-C1 NCS2252 + N03) Same-Version Baseline (Lab)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2311.44,
+        "moq_purchase_cash_tax_incl_cny": 3162.04,
+        "excess_inventory_working_capital_cny": 850.6,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3342.04
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2311.44,
+        "order_lines_ex_vat_cny": 3027.45,
+        "added_china_vat_13pct_cny": 134.59,
+        "order_lines_tax_incl_cny": 3162.04,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3342.04,
+        "per_set_cash_cny": 3342.04,
+        "total_mass_g": 40.333,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -342.04,
+        "gap_vs_2000_target_cny": 1342.04,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 60.3,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 39.7
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 2013.75,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1328.29
+      }
+    },
+    "RB-NCS-BASE-AXI": {
+      "scenario_id": "RB-NCS-BASE-AXI",
+      "route": "Route_B",
+      "comparator": "NCS2252",
+      "build_sets": 1,
+      "description": "Route B (NCS2252) Same-Version Baseline (Selective Core AXI SMT)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2389.14,
+        "moq_purchase_cash_tax_incl_cny": 3239.74,
+        "excess_inventory_working_capital_cny": 850.6,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3419.74
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2389.14,
+        "order_lines_ex_vat_cny": 3105.15,
+        "added_china_vat_13pct_cny": 134.59,
+        "order_lines_tax_incl_cny": 3239.74,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3419.74,
+        "per_set_cash_cny": 3419.74,
+        "total_mass_g": 40.333,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -419.74,
+        "gap_vs_2000_target_cny": 1419.74,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 61.2,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 38.8
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 2091.45,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1328.29
+      }
+    },
+    "RB-NCS-OPT-LAB": {
+      "scenario_id": "RB-NCS-OPT-LAB",
+      "route": "Route_B",
+      "comparator": "NCS2252",
+      "build_sets": 1,
+      "description": "Route B (NCS2252) Compatible Zero-MPN Opt ONLY (Lab)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2301.59,
+        "moq_purchase_cash_tax_incl_cny": 3037.0,
+        "excess_inventory_working_capital_cny": 735.41,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3217.0
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2301.59,
+        "order_lines_ex_vat_cny": 2916.78,
+        "added_china_vat_13pct_cny": 120.21,
+        "order_lines_tax_incl_cny": 3037.0,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3217.0,
+        "per_set_cash_cny": 3217.0,
+        "total_mass_g": 40.333,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -217.0,
+        "gap_vs_2000_target_cny": 1217.0,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 58.9,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 41.1
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1893.63,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1323.37
+      }
+    },
+    "RB-NCS-OPT-AXI": {
+      "scenario_id": "RB-NCS-OPT-AXI",
+      "route": "Route_B",
+      "comparator": "NCS2252",
+      "build_sets": 1,
+      "description": "Route B (NCS2252) Compatible Zero-MPN Opt ONLY (Selective Core AXI SMT)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2379.29,
+        "moq_purchase_cash_tax_incl_cny": 3114.7,
+        "excess_inventory_working_capital_cny": 735.41,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3294.7
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2379.29,
+        "order_lines_ex_vat_cny": 2994.48,
+        "added_china_vat_13pct_cny": 120.21,
+        "order_lines_tax_incl_cny": 3114.7,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3294.7,
+        "per_set_cash_cny": 3294.7,
+        "total_mass_g": 40.333,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -294.7,
+        "gap_vs_2000_target_cny": 1294.7,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 59.8,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 40.2
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1971.33,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1323.37
+      }
+    },
+    "RB-NCS-OPT-RFQREF-LAB": {
+      "scenario_id": "RB-NCS-OPT-RFQREF-LAB",
+      "route": "Route_B",
+      "comparator": "NCS2252",
+      "build_sets": 1,
+      "description": "REFERENCE ONLY (NOT EXECUTABLE): Route B (NCS2252) Opt + Unrealized -¥178 RFQ Target (Lab)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2189.59,
+        "moq_purchase_cash_tax_incl_cny": 2859.0,
+        "excess_inventory_working_capital_cny": 669.41,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3039.0
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2189.59,
+        "order_lines_ex_vat_cny": 2738.78,
+        "added_china_vat_13pct_cny": 120.21,
+        "order_lines_tax_incl_cny": 2859.0,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3039.0,
+        "per_set_cash_cny": 3039.0,
+        "total_mass_g": 40.333,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -39.0,
+        "gap_vs_2000_target_cny": 1039.0,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 62.3,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 37.7
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1893.63,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1145.37
+      }
+    },
+    "RB-NCS-OPT-RFQREF-AXI": {
+      "scenario_id": "RB-NCS-OPT-RFQREF-AXI",
+      "route": "Route_B",
+      "comparator": "NCS2252",
+      "build_sets": 1,
+      "description": "REFERENCE ONLY (NOT EXECUTABLE): Route B (NCS2252) Opt + Unrealized -¥178 RFQ Target (AXI)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2267.29,
+        "moq_purchase_cash_tax_incl_cny": 2936.7,
+        "excess_inventory_working_capital_cny": 669.41,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3116.7
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2267.29,
+        "order_lines_ex_vat_cny": 2816.48,
+        "added_china_vat_13pct_cny": 120.21,
+        "order_lines_tax_incl_cny": 2936.7,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3116.7,
+        "per_set_cash_cny": 3116.7,
+        "total_mass_g": 40.333,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -116.7,
+        "gap_vs_2000_target_cny": 1116.7,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 63.3,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 36.7
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 1971.33,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1145.37
+      }
+    },
+    "SENS-RA-TLV3201-BASE-LAB": {
+      "scenario_id": "SENS-RA-TLV3201-BASE-LAB",
+      "route": "Route_A",
+      "comparator": "TLV3201",
+      "build_sets": 1,
+      "description": "OS2 SENSITIVITY ONLY (Push-Pull 55ns max @20mV OD): Route A + TI TLV3201AIDCKR (Lab)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2383.63,
+        "moq_purchase_cash_tax_incl_cny": 3266.49,
+        "excess_inventory_working_capital_cny": 882.86,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3446.49
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2383.63,
+        "order_lines_ex_vat_cny": 3120.17,
+        "added_china_vat_13pct_cny": 146.32,
+        "order_lines_tax_incl_cny": 3266.49,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3446.49,
+        "per_set_cash_cny": 3446.49,
+        "total_mass_g": 40.343,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -446.49,
+        "gap_vs_2000_target_cny": 1446.49,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 61.5,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 38.5
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 2118.2,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1328.29
+      }
+    },
+    "SENS-RA-MAX9140-BASE-LAB": {
+      "scenario_id": "SENS-RA-MAX9140-BASE-LAB",
+      "route": "Route_A",
+      "comparator": "MAX9140",
+      "build_sets": 1,
+      "description": "OS2 SENSITIVITY ONLY (Push-Pull 40ns typ @10mV OD): Route A + ADI MAX9140EXK+T (Lab)",
+      "four_buckets_cny": {
+        "single_set_amortized_cny": 2442.29,
+        "moq_purchase_cash_tax_incl_cny": 3354.48,
+        "excess_inventory_working_capital_cny": 912.19,
+        "overseas_freight_and_pack_adders_cny": 180.0,
+        "true_qty1_cash_outlay_cny": 3534.48
+      },
+      "totals": {
+        "line_count": 89,
+        "single_set_theoretical_bom_cny": 2442.29,
+        "order_lines_ex_vat_cny": 3198.04,
+        "added_china_vat_13pct_cny": 156.45,
+        "order_lines_tax_incl_cny": 3354.48,
+        "overseas_digikey_freight_cny": 180.0,
+        "overseas_hazmat_lipo_freight_cny": 0.0,
+        "pack149_delta_cny": 0.0,
+        "grand_total_cash_cny": 3534.48,
+        "per_set_cash_cny": 3534.48,
+        "total_mass_g": 40.343,
+        "under_3000_cap": false,
+        "headroom_vs_3000_cny": -534.48,
+        "gap_vs_2000_target_cny": 1534.48,
+        "reached_2000_target": false
+      },
+      "by_price_type_pct": {
+        "ACTUAL_PUBLIC": 62.4,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 37.6
+      },
+      "by_price_type_cny": {
+        "ACTUAL_PUBLIC": 2206.19,
+        "SUPPLIER_QUOTE": 0.0,
+        "ENGINEERING_ESTIMATE": 1328.29
+      }
+    }
+  }
+}

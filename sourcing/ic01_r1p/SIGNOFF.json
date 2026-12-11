@@ -1,0 +1,101 @@
+{
+  "task_id": "IC01-R1-P-05",
+  "window": "05_SCM",
+  "input_commits": {
+    "central_r1p_main": "94f1c48c79a41dda8efa57392e51a25867458402",
+    "central_r1o_review": "ed701707772f0f7ba3f4e3f0a30e4321ad0b2b85",
+    "prompt_qa_v1": "98622a5ba2def0882f2a435cea3d8b994c524ea1",
+    "master_r1o": "de4ac840a319fb5150e04a3e9730ec09775adf04",
+    "prior_scm_r1o_head": "85abc5b284a4a8ebe3f4a2b43deb32b692f6d96a"
+  },
+  "input_sha256": {
+    "central_r1p_task_plan_and_prompts": "15a95ae1332f80bb25075f5784233a59e1820c3370f2d2969e4d851d387f7972",
+    "central_r1o_review": "4fa5d9360c94588b2d188e5af7ecfb2eba349078b1f9fb13a1d35a1c961da9c8",
+    "frozen_prompt_qa_v1": "29f64377778e9baeb8e079366b3e31b0655dbdd12b2bc727ffffb0d0015f52f2",
+    "master_r1o_o04_footprint_opt_report": "8863fbb3110fd5b73a3ae5baf35e0c41852841a123d219cce27499862dd54e50",
+    "master_r1o_o01_low_od_tpd": "d31713e6005d927a1b0e82810ea485a0ba8fd31b6f8d7915962d4cfb4cd8243e",
+    "master_r1o_o02_u40_por_vpor": "fd3f8428e5e1ddc67654b7a7f4b098fa531f499360f27c283677d0a8aa7effe0",
+    "prior_scm_r1o_route_ab_cash_ledger": "57e10ebef9abde66b904178c4fc4393536f526d7c30a2f8e9aafb71deb629500",
+    "master_formal_h00a_bom_readonly_csv": "d2123419594908f53322e69ee1e93220b75679a53184fc3b2e20c4eac32d0aaa"
+  },
+  "verified_items": [
+    {
+      "item_id": "R1P-PREFLIGHT-FIXED-BLOBS",
+      "expected": "Verify parent HEAD 85abc5b2, 7 fixed git blobs, outbound permissions, and exclusive sourcing/ic01_r1p/ write scope",
+      "actual": "PASS: 7/7 fixed blobs matched 100%, parent HEAD=origin/agent/scm-02=85abc5b2, list_plugin_accounts=0 connected outbound accounts, writes strictly confined to sourcing/ic01_r1p/.",
+      "status": "PASS",
+      "evidence": "sourcing/ic01_r1p/FIXED_INPUT_INDEX.json; sourcing/ic01_r1p/VERIFICATION_LOG.json"
+    },
+    {
+      "item_id": "PS1-FOUR-GROUP-BOM-AND-A0-BUDGET-GATE",
+      "expected": "Independently build 4 same-version 95-line BOMs (Route A/B Option 1/2) from fixed 89-line R1-N ledger; Lab/AXI separated; retain ¥240 consumables; drop mutually exclusive K-CD-01/02/04/Opt-C; mark <=¥3,000 FAIL honestly if exceeded",
+      "actual": "BUDGET GATE = FAIL ACROSS ALL 4 BUNDLES: RA Opt1 Base=¥3361.18/¥3438.88 Opt=¥3237.20/¥3314.90 [PROVISIONAL MSOP REF — /MF INVALID]; RA Opt2 Base=¥3371.34/¥3449.04 Opt=¥3248.18/¥3325.88; RB Opt1 Base=¥3363.88/¥3441.58 Opt=¥3239.90/¥3317.60 [INVALID /MF]; RB Opt2 Base=¥3374.04/¥3451.74 Opt=¥3250.88/¥3328.58. Dropped ¥71.11 mutually exclusive R1-L levers (incl. K-CD-02 -¥19.82 on deleted U5-05V); ALL 4 bundles STILL >¥3,000 even with unrealized -¥178 RFQ reference; QTY=5 isolated (¥1846.65..¥1857.76/set).",
+      "status": "FAIL",
+      "evidence": "sourcing/ic01_r1p/SCM_R1P_4GROUP_CASH_COST_LEDGER.json; sourcing/ic01_r1p/ROUTE_A_OPTION1_BOM_LEDGER.csv; sourcing/ic01_r1p/ROUTE_A_OPTION2_BOM_LEDGER.csv; sourcing/ic01_r1p/ROUTE_B_OPTION1_BOM_LEDGER.csv; sourcing/ic01_r1p/ROUTE_B_OPTION2_BOM_LEDGER.csv"
+    },
+    {
+      "item_id": "PS2-REAL-MPN-PACKAGE-PINOUT-AND-DATASHEET-AUDIT",
+      "expected": "Verify exact orderable MPN suffixes, packages, pinouts, max heights, low-OD t_PD & POR/VPOR guarantees, Push-Pull != Open-Drain, and O04 deletion of 2.2nF C0G 0201",
+      "actual": "CRITICAL P0 CATCH: O04 Option 1's MCP6567T-E/MF (claimed 8-DFN 2x3x0.90mm) DOES NOT EXIST in Microchip DS20002143 (only 8-MSOP /MS 1.10mm & 8-SOIC /SN 1.75mm exist -> Option 1 BLOCKED!). TLV9002IDSGR (8-WSON 0.80mm, 11k+ DK @ $0.78) PASS; BAS16DW/BAS16TW-7-F is TRIPLE diode SOT-363 up to 1.10mm MAX (vs O04 0.95mm claim); TPS3808G12DRVR (SBVS050 12..28ms CT=Open, V_POR<=0.80V) CLOSES prior 2.2nF C0G 0201 defect by deletion but has variable WSON stock ($1.84); 184k STILL E192 & 15M 0201 non-std; 680pF 0402 & 68pF 0201 C0G IN STOCK. Low-OD 10/20mV guarantee remains BLOCKED for OD comparators; Push-Pull MAX9140(TYP)/TLV3201(MAX@20mV) non-substitutable.",
+      "status": "BLOCKED",
+      "evidence": "sourcing/ic01_r1p/SCM_R1P_PS2_PART_PACKAGE_PINOUT_AND_QUOTE_EVIDENCE.json; sourcing/ic01_r1p/GATE_AND_DEFECT_MATRIX.json"
+    },
+    {
+      "item_id": "PS3-WRITTEN-RFQ-HONESTY-AND-COST-DOWN",
+      "expected": "Honestly record RFQ sent/replied/valid counts (BLOCKED if no channel); exclude unrealized RFQ from savings; no purchasing/payment/freeze/waiver",
+      "actual": "BLOCKED: 0 connected outbound channels -> RFQ-01..05 sent=0, replied=0, valid_quotes=0 (0.0% coverage, 0 private CAD shared, 0 POs/payments). Compatible approval-required levers itemized (E192->E96 -¥33.20, BAT54CT reuse -¥2.46, Yageo U5-05Q -¥8.11, pending CD-ECO-02 -¥26.22); CD-ECO-03 strictly prohibited.",
+      "status": "BLOCKED",
+      "evidence": "sourcing/ic01_r1p/SCM_R1P_PS3_RFQ_AND_COMPATIBILITY_MATRIX.json; sourcing/ic01_r1p/IC01_R1P_RFQ_01_TO_05_DISPATCH_PACK.md"
+    },
+    {
+      "item_id": "PS4-GOVERNANCE-AND-REWORK-LOCKS",
+      "expected": "Preserve >=24 rework BOM locks across all 4 bundles, ¥240 consumables intact, zero edits outside sourcing/ic01_r1p/",
+      "actual": "PASS: All 4 bundles hard-lock 48/95 UNDER_REWORK lines (strict_po_export raises ProcurementGovernanceError); ¥240 consumables intact; 0 POs/payments/waivers; zero edits outside sourcing/ic01_r1p/.",
+      "status": "PASS",
+      "evidence": "sourcing/ic01_r1p/test_scm02_r1p_verify.py; sourcing/ic01_r1p/VERIFICATION_LOG.json"
+    }
+  ],
+  "closed_defects": [
+    "R1O-SCM-N03-CAP-01 (CLOSED IN O04 BUNDLES): Verified O04-CHG-05 (TPS3808G12DRVR CT=Open) cleanly deletes U40 C_CT (2.2nF C0G 0201) & R_u40_1 (130k) across all 4 bundles.",
+    "R1P-PS1-AUDIT-01: Delivered exact 95-line BOM & cash ledgers for all 4 Route A/B Option 1/2 bundles, eliminating ¥71.11 of mutually exclusive R1-L levers (including newly dropped K-CD-02 -¥19.82)."
+  ],
+  "remaining_defects": [
+    "R1P-SCM-MPN-01 (P0 BLOCKED): Option 1 MPN MCP6567T-E/MF (claimed 8-DFN 2x3x0.90mm) DOES NOT EXIST in Microchip DS20002143.",
+    "R1P-SCM-BUDGET-01 (P0 FAIL): ALL 4 O04 bundles FAIL <=¥3,000 hard cap (Opt Lab ¥3,237.20..¥3,250.88 / AXI ¥3,314.90..¥3,328.58; STILL >¥3,000 even with unrealized -¥178 RFQ!).",
+    "R1O-SCM-RFQ-01 (P0 BLOCKED): RFQ-01..05 sent=0, replied=0, valid_quotes=0 (0.0% formal quote coverage).",
+    "R1P-SCM-DIODE-01 (P1 CONDITIONAL): BAS16DW/BAS16TW-7-F is TRIPLE diode array with SOT-363 height up to 1.10mm MAX (vs O04 0.95mm claim).",
+    "R1P-SCM-U40-STOCK-01 (P1 CONDITIONAL): TPS3808G12DRVR 6-WSON has limited/variable stock ($1.70-$2.40).",
+    "R1O-SCM-N02N03-RES-01 (P1 OPEN): 184k (still E192!), 49.3k/50.5k E192, 178k DigiKey backorder, 15M 0201 non-std.",
+    "R1O-SCM-OS2-TPD-01 (P1 BLOCKED): Low-OD 10/20mV t_PD max remains unguaranteed for Open-Drain MCP6566/MCP6567."
+  ],
+  "owner_approval_required": [
+    "OWNER-RFQ-CHANNEL: Provide authorized outbound channel & verified supplier contacts to unlock RFQ-01..05.",
+    "OWNER-BUDGET-AND-MPN-CLOSURE: 00_MASTER must replace invalid MCP6567T-E/MF (Option 1) or adopt Option 2 (4x MCP6566); Owner/00/01/04 alignment required on E192->E96 (-¥33.20), CD-ECO-02 (-¥26.22), AXI vs Lab, and <=¥3,000 closure.",
+    "OWNER-PROCUREMENT-LOCK: Formal PO placement, payment, formal BOM freeze, and budget waiver remain strictly prohibited."
+  ],
+  "physical_blockers": [
+    "RFQ-01..05: 0/5 sent, 0/5 replied, 0/5 valid formal quotes.",
+    "Option 1 MPN MCP6567T-E/MF non-existent in Microchip DS20002143.",
+    "Battery signed DCIR & 3-10ms transient SOA curves BLOCKED; M09 FAIL, T02 OPEN, CMRR/DET/SOA BLOCKED, SNAP-1 BLOCKED.",
+    "48/95 UNDER_REWORK BOM lines hard-locked across all 4 bundles."
+  ],
+  "evidence_paths": [
+    "sourcing/ic01_r1p/FIXED_INPUT_INDEX.json",
+    "sourcing/ic01_r1p/SCM_R1P_EXECUTIVE_REPORT.md",
+    "sourcing/ic01_r1p/ROUTE_A_OPTION1_BOM_LEDGER.csv",
+    "sourcing/ic01_r1p/ROUTE_A_OPTION2_BOM_LEDGER.csv",
+    "sourcing/ic01_r1p/ROUTE_B_OPTION1_BOM_LEDGER.csv",
+    "sourcing/ic01_r1p/ROUTE_B_OPTION2_BOM_LEDGER.csv",
+    "sourcing/ic01_r1p/SCM_R1P_4GROUP_CASH_COST_LEDGER.json",
+    "sourcing/ic01_r1p/SCM_R1P_PS2_PART_PACKAGE_PINOUT_AND_QUOTE_EVIDENCE.json",
+    "sourcing/ic01_r1p/SCM_R1P_PS3_RFQ_AND_COMPATIBILITY_MATRIX.json",
+    "sourcing/ic01_r1p/GATE_AND_DEFECT_MATRIX.json",
+    "sourcing/ic01_r1p/IC01_R1P_RFQ_01_TO_05_DISPATCH_PACK.md",
+    "sourcing/ic01_r1p/VERIFICATION_LOG.json",
+    "sourcing/ic01_r1p/README.md",
+    "sourcing/ic01_r1p/SIGNOFF.json",
+    "sourcing/ic01_r1p/scm02_r1p_recompute.py",
+    "sourcing/ic01_r1p/test_scm02_r1p_verify.py"
+  ],
+  "verdict": "CONDITIONAL"
+}

@@ -1,0 +1,98 @@
+{
+  "task_id": "IC01-R1-S-05",
+  "window": "05_SCM",
+  "input_commits": {
+    "central_r1s_main": "b519e93d2c0675047263241965c16aa751276254",
+    "central_r1r_main": "c0c1923bcfc02fe28463305780243b0fe7e6810a",
+    "prompt_qa_v1": "98622a5ba2def0882f2a435cea3d8b994c524ea1",
+    "scm_r1r_head": "906dbbae7da332ec5570cd3961b73044ac44f510",
+    "scm_r1q_head": "6d60306845c8e6fa84b16c3ff779da9f82477dc3",
+    "master_r1r": "c7750726836bb87ce927b19d5616cb87df56dfe1"
+  },
+  "input_sha256": {
+    "central_r1s_task_plan": "281140d8e5da46da16ab7329ec23671ab463fcff8c549e7e1d6243301bf95db5",
+    "central_cost_gate_v2": "82dae8d4f0c1db71772f2b65521a12352988b89a311fc628dbfeb5e75e10751c",
+    "central_r1r_review": "966146a2b7404712b42565ec63da448534db62f10d7b26d13f5046536332c6f5",
+    "central_state_md": "3663245b5719ef3f73db341628dd41a0ec84f5690fa71c70d083c53101ccdea3",
+    "historical_r1r_task_plan": "6285b7a0911fc5800af1fe3ee6a35291d2cf26d080bafc6d7d37396f583777a3",
+    "frozen_prompt_qa_v1": "29f64377778e9baeb8e079366b3e31b0655dbdd12b2bc727ffffb0d0015f52f2",
+    "frozen_perf_contract_v1": "363ea776a2b27ee9e964998f88f24d4e15f7b4c24557941a64a2232c19b1e104",
+    "scm_r1r_signoff": "c9047577fb8e483c923d69f0628bb3a461349354531c6df916a38216c33c2330",
+    "scm_r1r_s0_matrix": "91bc3a3ae576b43c3234538d275f39823a0c2a753ef3e277f947c29f8a6e2508",
+    "scm_r1r_s1_ledger": "de1c926f6debb9d2f52cf9f14431407dbbe07168831886f8360643d9d81a4be0",
+    "scm_r1r_rfq_matrix": "cd4ea5c71ce2e127b060d2d705567b7f5db3873e2fd7ff582f227e6c96c796b2",
+    "scm_r1r_recompute_py": "4e2d6ece4a11b2f9451a8625978d8958f1c9a057a55e8800e4f8f53f0cf41054",
+    "scm_r1q_4group_ledger": "1dcd8772fc7c750f39e8513c88b2cc58e4c5130f0110bb3f28dc41bf3bb62a2a",
+    "master_r1r_unified_ledger": "7eacf19780fde7bc00f5355a0762aa0b8c525f6a11b59ff264023eb17464b243",
+    "master_r1r_joint_matrix": "7746d964ee492025216f18e6ef6072579c84624726e0c25015f4e60d957f8648"
+  },
+  "verified_items": [
+    {
+      "item_id": "R1S-PREFLIGHT-15-FIXED-BLOBS",
+      "expected": "Verify parent HEAD 906dbbae, central commit b519e93d (TASK_PLAN + COST_GATE_V2.0), fixed R1-R inputs, outbound channels, and exclusive sourcing/ic01_r1s/ write scope",
+      "actual": "PASS: 15/15 fixed git blobs matched 100%, parent HEAD=origin/agent/scm-02=906dbbae, list_plugin_accounts=0 connected outbound accounts, 10 primary manufacturer PDFs hashed, writes strictly confined to sourcing/ic01_r1s/.",
+      "status": "PASS",
+      "evidence": "sourcing/ic01_r1s/FIXED_INPUT_INDEX.json; sourcing/ic01_r1s/VERIFICATION_LOG.json"
+    },
+    {
+      "item_id": "S0-PARETO-AND-00-05-CONFLICT-RECONCILIATION",
+      "expected": "Separate ¥3,285.42 baseline / -¥79.00 conditional / ¥3,206.42 reference; identify Pareto cost drivers; reconcile 00_MASTER R1-R vs 05_SCM envelope & availability conflicts",
+      "actual": "PASS_SCOPED: Verified exact ¥3,285.42 Pareto (JLC PCB/FPC/PCBA ¥820 [25.0%], DigiKey Parts+Freight ¥803.94 [24.5%], LCSC ¥543.48 [16.5%], 4-Cell Batteries ¥355 [10.8%], 3DP/ME/Pogo/Speakers ¥304 [9.3%], Consumables/Domestic Freight/Reserve ¥378 [11.5%]). Reconciled all 4 00_MASTER R1-R vs 05_SCM conflicts (RE0201 +-50ppm/Susumu 100-150k, BAS16LP 1.075x0.675x0.53mm, BAT54CT 0.90mm WC, SSM3K15AMFV stocked).",
+      "status": "PASS_SCOPED",
+      "evidence": "sourcing/ic01_r1s/SCM_R1S_S0_PARETO_AND_00_05_CONFLICT_RECONCILIATION.json"
+    },
+    {
+      "item_id": "S1-S2-FIRST-PRINCIPLES-SYSTEM-COSTDOWN-AND-COST-GATE-V2",
+      "expected": "Build real-MPN system-level cost-down matrix across 6 pillars against DEC-77 <=¥2,000 hard gate & <=¥1,500 target without double-counting, cutting safety/function/¥240 consumables, or forcing a fake PASS",
+      "actual": "FAIL (COST_GATE_V2.0 <=¥2,000 HARD GATE NOT MET TODAY): Executable baseline=¥3,285.42 (+¥1,285.42 gap); Tier 1 Near-Term 6L+Discrete Localized=¥2175.39 Lab (FAIL by +¥175.39 — proves incremental sourcing alone CANNOT reach ¥2,000!). Tier 2 Full System Co-Design (4L 3-in-1 Panel + 2x LM66200DRLR + Domestic Chargers + 100% LCSC Localization eliminating ¥180 DK freight + 4-Cell MOQ 3+3 + 1-set 3DP) conditionally projects ¥1779.86 Lab / ¥1857.56 AXI (conservative ¥2080.42 still >¥2,000; post-RFQ ¥60 reserve ¥1689.86), strictly UNPROVEN/BLOCKED pending TB6 <10mA proof, 4L routing, PDM FW, and RFQ-01..05. <=¥1,500 target is structurally unreachable at QTY=1 (optimistic floor ¥1561.42).",
+      "status": "FAIL",
+      "evidence": "sourcing/ic01_r1s/SCM_R1S_S1_SYSTEM_CANDIDATES_AND_IMPACT_MATRIX.json; sourcing/ic01_r1s/SCM_R1S_S2_COMPATIBILITY_AND_SCENARIOS.json; sourcing/ic01_r1s/SCM_R1S_S2_AFFECTED_DELTA_LEDGER.csv"
+    },
+    {
+      "item_id": "S2-RFQ-HONESTY-AND-GOVERNANCE",
+      "expected": "Honestly record RFQ sent/replied/valid counts (BLOCKED if no channel); zero purchasing/payment/freeze/waiver/private CAD leak; CD-ECO-02 candidate & CD-ECO-03 prohibited",
+      "actual": "BLOCKED: 0 connected outbound channels -> RFQ-01..05 sent=0, replied=0, valid_quotes=0 (0.0% formal quote coverage, 0 private CAD shared, 0 POs/payments/freezes/waivers); ¥240 consumables intact; ¥71.11 & ¥79.00 zero double-counting; CD-ECO-03 prohibited.",
+      "status": "BLOCKED",
+      "evidence": "sourcing/ic01_r1s/SCM_R1S_RFQ_REGISTER.json; sourcing/ic01_r1s/IC01_R1S_RFQ_01_TO_05_DISPATCH_PACK.md"
+    }
+  ],
+  "closed_defects": [
+    "R1S-CONFLICT-AUDIT: Reconciled all 4 fixed 00_MASTER R1-R vs 05_SCM envelope/availability conflicts with primary manufacturer PDFs."
+  ],
+  "remaining_defects": [
+    "R1S-SCM-COSTV2-2000-01 (P0 FAIL): Executable A0 cash ¥3,285.42 FAILS DEC-77 <=¥2,000 hard gate (+¥1,285.42); Tier 1 6L+Discrete ¥2175.39 FAILS; Tier 2 ¥1779.86 Lab / ¥1857.56 AXI is CONDITIONAL/UNPROVEN pending 5 major engineering & RFQ gates.",
+    "R1S-SCM-COSTV2-1500-01 (P1 FAIL): <=¥1,500 target structurally unreachable at QTY=1 without breaking frozen constraints (optimistic floor ¥1561.42).",
+    "R1S-SCM-LM66200-TB6-01 (P0 BLOCKED): Integrated 2x LM66200DRLR (t_RCB=2us typ) requires 00/01 TB6 <10mA reverse-current verification.",
+    "R1S-SCM-4L-ROUTING-01 (P1 BLOCKED): 4-layer 0.8mm 3-in-1 panel requires 00/01/04 RF/SI/DRC/thermal closure.",
+    "R1O-SCM-RFQ-01 (P0 BLOCKED): RFQ-01..05 sent=0, replied=0, valid_quotes=0.",
+    "R1Q-SCM-RES-0201-01 & R1O-SCM-OS2-TPD-01 (P1 BLOCKED): Inherited discrete-topology resistor & low-OD t_PD blockers."
+  ],
+  "owner_approval_required": [
+    "OWNER-TIER2-ARCHITECTURE-STUDY: Authorize 00_MASTER/01_QA/02_FW/04_ME joint study on Tier 2 pillars (2x LM66200DRLR TB6 verification, 4L 0.8mm 3-in-1 panel routing, T3902 PDM mic, SGM40561 JEITA, CD-ECO-02) if targeting <=¥2,000.",
+    "OWNER-RFQ-CHANNEL: Provide authorized outbound channel & verified supplier contacts to unlock RFQ-01..05 (4-cell MOQ 3+3 + signed DCIR/SOA, pogo, 3DP, speakers).",
+    "OWNER-PROCUREMENT-LOCK: Formal PO placement, payment, formal BOM freeze, architecture implementation, and budget waiver remain strictly prohibited."
+  ],
+  "physical_blockers": [
+    "RFQ-01..05: 0/5 sent, 0/5 replied, 0/5 valid formal quotes.",
+    "LM66200DRLR TB6 <10mA transient behavior & 4L 0.8mm routing unproven.",
+    "Battery signed DCIR & 3-10ms transient SOA curves BLOCKED; M09 FAIL, T02 OPEN, CMRR/DET/SOA BLOCKED, SNAP-1 BLOCKED.",
+    "48/95 historical UNDER_REWORK BOM lines remain hard-locked."
+  ],
+  "evidence_paths": [
+    "sourcing/ic01_r1s/FIXED_INPUT_INDEX.json",
+    "sourcing/ic01_r1s/SCM_R1S_EXECUTIVE_REPORT.md",
+    "sourcing/ic01_r1s/SCM_R1S_S0_PARETO_AND_00_05_CONFLICT_RECONCILIATION.json",
+    "sourcing/ic01_r1s/SCM_R1S_S1_SYSTEM_CANDIDATES_AND_IMPACT_MATRIX.json",
+    "sourcing/ic01_r1s/SCM_R1S_S2_COMPATIBILITY_AND_SCENARIOS.json",
+    "sourcing/ic01_r1s/SCM_R1S_S2_AFFECTED_DELTA_LEDGER.csv",
+    "sourcing/ic01_r1s/SCM_R1S_RFQ_REGISTER.json",
+    "sourcing/ic01_r1s/IC01_R1S_RFQ_01_TO_05_DISPATCH_PACK.md",
+    "sourcing/ic01_r1s/GATE_AND_DEFECT_MATRIX.json",
+    "sourcing/ic01_r1s/VERIFICATION_LOG.json",
+    "sourcing/ic01_r1s/README.md",
+    "sourcing/ic01_r1s/SIGNOFF.json",
+    "sourcing/ic01_r1s/scm02_r1s_system_costdown_model.py",
+    "sourcing/ic01_r1s/test_scm02_r1s_verify.py"
+  ],
+  "verdict": "CONDITIONAL"
+}

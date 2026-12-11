@@ -1,0 +1,93 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1S_GATE_AND_DEFECT_MATRIX_v1.0",
+  "task_id": "IC01-R1-S-05",
+  "audit_date": "2026-12-09",
+  "gates": [
+    {
+      "gate_id": "G-R1S-PREFLIGHT",
+      "status": "PASS",
+      "detail": "15/15 fixed git blobs verified MATCH=True (incl. COST_GATE_V2.0 bda91732); parent HEAD=906dbbae; exclusive write scope sourcing/ic01_r1s/."
+    },
+    {
+      "gate_id": "G-R1S-COST-GATE-V2-2000",
+      "status": "FAIL",
+      "detail": "Executable baseline=¥3,285.42 (+¥1,285.42 gap); R1-R conditional ref=¥3,206.42 (+¥1,206.42); Tier 1 6L+Discrete=¥2175.39 (FAIL!). Only unproven Tier 2 Full System Co-Design projects ¥1779.86 Lab / ¥1857.56 AXI (conservative ¥2080.42 still >¥2,000!)."
+    },
+    {
+      "gate_id": "G-R1S-COST-GATE-V2-1500",
+      "status": "FAIL",
+      "detail": "Structurally unreachable at QTY=1 without breaking frozen constraints: even Tier 2 optimistic + post-RFQ ¥60 reserve = ¥1561.42 (+¥61.42 > ¥1,500)."
+    },
+    {
+      "gate_id": "G-R1S-00-05-CONFLICT-RECON",
+      "status": "PASS_SCOPED",
+      "detail": "Reconciled all 4 fixed 00_MASTER R1-R vs 05_SCM conflicts (RE0201 +-50ppm/Susumu 100-150k, BAS16LP 1.075x0.675x0.53mm, BAT54CT 0.90mm WC, SSM3K15AMFV stocked)."
+    },
+    {
+      "gate_id": "G-R1S-TIER2-ENGINEERING-GATES",
+      "status": "BLOCKED",
+      "detail": "Tier 2 requires 00/01/02/04 approval on LM66200DRLR TB6 <10mA transient behavior, 4L 0.8mm RF/SI/DRC routing, SGM40561 JEITA, T3902 PDM FW driver, and WSON TPS3808 LCSC height check."
+    },
+    {
+      "gate_id": "G-R1S-RFQ-01-TO-05",
+      "status": "BLOCKED",
+      "detail": "0 connected outbound channels -> sent=0, replied=0, valid_quotes=0 (0.0% formal quote coverage, 0 private CAD shared)."
+    },
+    {
+      "gate_id": "G-R1S-GOVERNANCE",
+      "status": "PASS",
+      "detail": "Zero edits outside sourcing/ic01_r1s/; ¥240 consumables intact; ¥71.11 & ¥79.00 zero double-counting; CD-ECO-02 candidate / CD-ECO-03 prohibited; 0 POs/payments/freezes/waivers."
+    }
+  ],
+  "defects": [
+    {
+      "defect_id": "R1S-SCM-COSTV2-2000-01",
+      "severity": "P0_BUDGET_GATE",
+      "status": "OPEN_FAIL",
+      "owner": "Owner / 00_MASTER / 05_SCM",
+      "description": "Current executable A0 single-set cash ¥3,285.42 FAILS DEC-77 <=¥2,000 hard gate by +¥1,285.42; incremental Tier 1 (¥2175.39) also FAILS; closing <=¥2,000 requires Owner-approved Tier 2 architectural co-design + formal RFQ-01..05."
+    },
+    {
+      "defect_id": "R1S-SCM-COSTV2-1500-01",
+      "severity": "P1_OPTIMIZATION_TARGET",
+      "status": "OPEN_UNREACHABLE_AT_QTY1",
+      "owner": "Owner / 05_SCM",
+      "description": "<=¥1,500 target cannot be reached at QTY=1 without breaking frozen 4-cell/QR/¥240 consumables rules (optimistic Tier 2 floor ¥1561.42)."
+    },
+    {
+      "defect_id": "R1S-SCM-LM66200-TB6-01",
+      "severity": "P0_SAFETY_CANDIDATE",
+      "status": "BLOCKED_UNVERIFIED",
+      "owner": "00_MASTER / 01_QA",
+      "description": "SYS-IC-02 (2x TI LM66200DRLR) saves -¥170.87 & >60 FPs, BUT t_RCB=2us typ threatens frozen TB6 <10mA peak under 24/50mV/us reverse steps -> requires SPICE + bench verification before adoption."
+    },
+    {
+      "defect_id": "R1S-SCM-4L-ROUTING-01",
+      "severity": "P1_SI_DFM_CANDIDATE",
+      "status": "BLOCKED_UNVERIFIED",
+      "owner": "00_MASTER / 01_QA / 04_ME",
+      "description": "SYS-PCB-02 (4L 0.8mm 3-in-1 panel, -¥430) requires full KiCad 4L routing closure, RF 2.4GHz 50-ohm impedance, and thermal re-check."
+    },
+    {
+      "defect_id": "R1O-SCM-RFQ-01",
+      "severity": "P0",
+      "status": "INHERITED_BLOCKED",
+      "owner": "Owner / 05_SCM",
+      "description": "RFQ-01..05 remain BLOCKED / WAIT_SEND (sent=0, replied=0, valid_quotes=0)."
+    },
+    {
+      "defect_id": "R1Q-SCM-RES-0201-01",
+      "severity": "P1",
+      "status": "INHERITED_BLOCKED",
+      "owner": "00_MASTER / 04_ME / 05_SCM",
+      "description": "No stocked qualified thin-film 0201 +/-0.1% 178k/200k confirmed across 6 audited series; thick-film RE0201BRE07200KL not auto-substituted."
+    },
+    {
+      "defect_id": "R1O-SCM-OS2-TPD-01",
+      "severity": "P1",
+      "status": "INHERITED_BLOCKED",
+      "owner": "00_MASTER / 01_QA",
+      "description": "Low-OD 10/20mV t_PD max unguaranteed for discrete TLV9022DSGR & MCP6566T-E/LT."
+    }
+  ]
+}

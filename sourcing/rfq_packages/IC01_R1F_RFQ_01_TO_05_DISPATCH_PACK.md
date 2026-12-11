@@ -1,0 +1,90 @@
+# ZYD HALO｜IC01-R1-F-05 Formal RFQ Dispatch Pack (RFQ-01 ~ RFQ-05 + PCB TH Addendum)
+
+> **GOVERNANCE & NON-BINDING NOTICE (`DEC-04`)**
+> - **Status**: **`WAIT_SEND`** (0/5 sent externally; Agent environment has zero connected email/vendor plugin accounts via `list_plugin_accounts` and zero verified supplier email contacts on file — zero sends/quotes fabricated).
+> - **Scope**: **FORMAL TECHNICAL & PRICE INQUIRY ONLY** (`rfq_authorized: true`, `purchase_authorized: false`).
+> - **STRICT PROHIBITIONS**: This dispatch pack is **NOT** a Purchase Order (PO), does **NOT** authorize ordering, payment, prepayment, tooling start, or acceptance of supplier commercial terms.
+> - **Redaction**: All personal names, sender emails, phone numbers, and delivery addresses are redacted as `[OWNER_REDACTED_*]` for Owner insertion upon authorized dispatch.
+
+---
+
+## Common Header for All 5 Inquiries
+
+- **Project Reference**: ZYD HALO A0 Engineering Prototype (QTY=1 evaluation; optional QTY=5 pilot reference)
+- **Authorized Sender**: `[OWNER_REDACTED_NAME / COMPANY]` (`[OWNER_REDACTED_EMAIL]`)
+- **Required Quote Terms**: Itemized CNY unit price, MOQ, 13% China VAT status (含税/不含税), NRE/tooling fee (`0 CNY` public-mold confirmation where applicable), domestic express/hazmat freight, lead time (working days), and quote validity period.
+- **Commercial Disclaimer**: *This inquiry is for engineering DFM verification and formal quotation only; it does not constitute a purchase order, payment commitment, or acceptance of commercial terms.*
+
+---
+
+<a id="rfq-01"></a>
+## RFQ-01｜Ultra-Narrow HV LiPo Cells (`GRP220535` Priority / `GRP220550` Backup) — **P0 SAFETY & MASS CRITICAL**
+
+- **Target Supplier**: Grepow (格瑞普电池 — Official Sales / FAE)
+- **Public Reference**: `https://www.grepow.com/shaped-battery/ultra-narrow-battery.html`
+- **BOM Line / Gates**: `U5-28` (`G30`, `G13`, `G14`, `G16`)
+- **Requested Sample Qty**:
+  - **Priority (`PACK-142`)**: `4 pcs` `GRP220535` (31 mAh, 4.35 V HV, 2C; 2 design + 2 spares)
+  - **Backup (`PACK-149`)**: `+2 pcs` `GRP220550` (47 mAh, 4.35 V HV, 2C; optional quotation line)
+- **Mandatory Technical & Safety Data Requested (Required to Close M09/T02 & Mass Gate)**:
+  1. Signed manufacturer PDF specification sheet for `GRP220535` (and `GRP220550`), explicitly confirming **4.35 V charge voltage** and **2C continuous/pulse discharge rating**.
+  2. **Real DCIR (mΩ) vs SOC (100% / 50% / 20% / 5%) & Temperature (`0°C / 25°C / 45°C`)**.
+  3. **Transient Pulse SOA Curve (`3–10 ms` and `50–200 ms` peak discharge current & minimum terminal voltage limits)** to verify hardware fast-shed safety margin.
+  4. **Folded-PCM Mechanical Envelope**: confirm `GRP220535 <= 39.2(L) × 5.75(W) × 2.50(T) mm` (38.0 mm nom) and `GRP220550 <= 51.5(L) × 5.75(W) × 2.75(T) mm` (50.0 mm nom), plus **weighed bare + PCM mass (g)**.
+  5. Confirm **0 CNY public-mold NRE**, exact MOQ, 13% VAT-incl CNY sample price, lead time, and domestic hazardous-goods shipping fee.
+
+---
+
+<a id="rfq-02"></a>
+## RFQ-02｜Base 40 mAh Mini LiPo Cell (`LP400718`) — **P0 SAFETY & MASS CRITICAL**
+
+- **Target Supplier**: Shenzhen Domestic Soft-Pack LiPo Factory (e.g., EEMB / DataPower / JHY / verified Shenzhen OEM)
+- **Public Reference**: `https://www.li-polymer-battery.com/lp400718-3-7v-40mah-lipo-battery/`
+- **BOM Line / Gates**: `U5-27` (`G14`, `G13`, `G16`)
+- **Requested Sample Qty**: `5 pcs` (MOQ5 domestic sample lot; 2 design under `PACK-142` / 1 under `PACK-149`)
+- **Mandatory Technical & Safety Data Requested**:
+  1. Signed manufacturer PDF datasheet for `LP400718` (40 mAh, 3.7 V nom / 4.20 V max, 1C) with folded-PCM mechanical drawing confirming **`L <= 19.5 mm`, `H <= 7.60 mm`, `T <= 4.10 mm`**.
+  2. **Real DCIR (mΩ) vs SOC & Temperature (`0°C / 25°C / 45°C`)** AND **`3–10 ms` / `50–200 ms` transient pulse SOA curves** (public catalog only states fresh 1 kHz AC ESR `<200 mΩ`, which is NOT sufficient for transient brownout/safety sign-off).
+  3. Internal PCM IC model & OV/UV/OC thresholds (to confirm non-duplication / compatibility with external TI `BQ29700`), plus **actual weighed sample mass (g)** (~0.80 g target).
+  4. Shenzhen domestic 13% VAT-incl CNY MOQ5 sample quote & domestic freight (explicitly avoiding overseas `$10/pc + ¥160` hazmat air freight).
+
+---
+
+<a id="rfq-03"></a>
+## RFQ-03｜8-Pin Magnetic Quick-Release Pogo Assembly (`MECH-11` Zero-Mold)
+
+- **Target Supplier**: Shenzhen Pogo-Pin OEM (e.g., CFE / Pomagtor / LCSC pogo supplier)
+- **BOM Lines / Gates**: `U5-18`, `U5-37` (`G18`, `G09`, `G14`)
+- **Requested Sample Qty**: `2 sets` (Glasses L+R + Dual-Slot Dock mating interfaces) + spares
+- **Mandatory Technical Specifications**:
+  1. Low-profile **`2×4` `1.27 mm` pitch SMT pogo-pin header** + matching **ENIG flat target pad strip** fitting inside `<= 4.80(X) × 5.50(Y) × 6.40(Z) mm` 3DP carrier with `2× N52SH Ø2.0 × 1.5 mm` magnets (zero custom plastic mold NRE).
+  2. **Pin 7 (`DET_INT#`) last-mate / first-break recess `0.18 ± 0.05 mm`**, working stroke `0.48 mm`, rated contact resistance **`<= 50 mΩ`**, durability `>= 10,000 cycles`, IPX4 wet-creepage / gold-plating thickness spec.
+  3. Exact vendor MPN, STEP 3D model, 13% VAT-incl CNY quote, MOQ, and lead time.
+
+---
+
+<a id="rfq-04"></a>
+## RFQ-04｜Zero-Tooling A0 Enclosures (`MECH-05` / `MECH-08`) + **PCB Ordinary TH Capability Addendum**
+
+### Part 4A — 3D Printed Enclosures (`U5-32`, `U5-38`; Gates `G19`, `G34`, `G14`)
+- **Target Supplier**: JLC3DP (嘉立创3D打印 — `https://jlc3dp.com/3d-printing-quote`)
+- **Requested Qty**: `2 sets` Glasses Shells (`MECH-05` Hybrid: Front Frame JLC Black SLA `±0.15 mm` + Main/Detachable Temples `3201PA-F` PA12 SLS HDT `147°C`) + `1 set` Dual-Slot Dock Shell (`MECH-08` SLA).
+- **Mandatory Verification**: Upload frozen SNAP-1-regressed ME-02 STLs for formal DFM clearance (minimum wall `>= 0.90 mm`, main temple inner U1 optical slot `Z = 8.10 ± 0.10 mm`), 13% VAT-incl CNY checkout quote, and lead time.
+
+### Part 4B — PCB Ordinary TH Capability & Pre-EQ Inquiry Addendum (JLCPCB & HQPCB)
+- **Target Suppliers**: JLCPCB (嘉立创) & HQPCB (华秋电路 — Domestic Second Source)
+- **Scope**: Pre-EQ capability verification (non-binding until `00_MASTER` freezes SNAP-1 Gerbers after `DEC-01` whitelist cleanup):
+  1. **Priority Ordinary TH Spec**: `PCB1 + PCB2` **6-Layer `0.80 mm` FR-4 ENIG** (stamp-hole panelized) + `PCB3` **4-Layer `0.80 mm` FR-4 ENIG**, minimum mechanical via **`0.40 mm` pad / `0.20 mm` drill (`0.10 mm` annular ring)**, `0` BGA via-in-pad, `0` HDI microvias. Confirm zero-EQ manufacturability, `0.80 mm` 6L warpage tolerance, and 5-pc prototype 13% VAT-incl CNY quote (paid tier, no free coupons).
+  2. **Conditional Backup Quote (Reference Only)**: Localized IPC-4761 Type VII **POFV (resin plug + copper cap)** on 6L `PCB1+PCB2` ONLY (keeping `PCB3` 4L ordinary TH) — confirm exact special-process surcharge (`+¥60` JLC vs `+¥600–1,000` HQPCB benchmark) and lead-time delta.
+
+---
+
+<a id="rfq-05"></a>
+## RFQ-05｜`0712` Ultra-Slim Open-Ear Micro-Box Speakers (`12.0 × 7.0 × <=2.0 mm`)
+
+- **Target Supplier**: Shenzhen Micro-Acoustic Speaker OEM (verified `0712` rectangular micro-box factory)
+- **BOM Line / Gates**: `U5-15` (`G04`, `G13`, `G14`)
+- **Requested Sample Qty**: `2–4 pcs` (`2` design + up to `2` spares)
+- **Mandatory Technical Specifications**:
+  1. Rectangular micro-box strictly **`<= 12.0(Y) × 7.0(Z) × 2.00(X) mm`**, **`8 Ω`**, **`0.5 W`** rated (**DO NOT substitute `Ø12 mm` round speakers**).
+  2. Signed manufacturer PDF datasheet (impedance curve, SPL frequency response, THD, thickness tolerance), STEP 3D model, weighed sample mass (g), 13% VAT-incl CNY sample quote, MOQ, and lead time.
