@@ -1,0 +1,17 @@
+* Y0 C_SM_B / C_COMP Necessity (40->100->250mA step): y0_06_pp_step_csmb0p0
+.include ../lib/halo_ic01_r1y_eval.lib
+.temp 60.0
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_in n_in 0 DC 3.80
+X_d n_in vout 0 P02_Y0_K2_PP_CSMB PARAMS: TPD_NS=80.0 VOS_CMP=-0.002 VOS_SRV=0.0016 C_SM_B_PF=0.0 C_COMP_PF=220.0
+C_ld vout 0 10u
+I_ld vout 0 PWL(0 0.040 0.6m 0.040 0.605m 0.100 1.2m 0.100 1.205m 0.250 2.0m 0.250)
+.tran 200n 2.0m 0.3m 200n
+.control
+run
+meas tran grev_pp_100 PP v(x_d.gate_rev) FROM=0.80m TO=1.18m
+meas tran grev_pp_250 PP v(x_d.gate_rev) FROM=1.50m TO=2.00m
+meas tran cmp_out_min MIN v(x_d.cmp_out) FROM=0.55m TO=1.80m
+quit
+.endc
+.end

@@ -1,0 +1,128 @@
+{
+  "schema_version": "IC01_R1Y_MASTER_SIGNOFF_v1.0",
+  "task_id": "IC01-R1-Y-00",
+  "window": "ZYD-HALO-00-MASTER",
+  "decision_ref": "DEC-129",
+  "timestamp_utc": "2026-12-11T18:38:46.977054+00:00",
+  "verdict": "REWORK_UNIFIED_EXCHANGE_CANDIDATE_DELIVERED",
+  "verdict_explanation": "All IC01-R1-Y-00 tasks (Y0 unified refdes ledger with 11 ngspice-42 necessity proofs; Y1 pre-fault power boundary & extreme C_LOC stress with 20 ngspice-42 runs; total 31/31 rc=0; Y2 exchange contract) are genuinely executed and verified. X0-LEDGER-RECON-01 is resolved on physics & 1-to-1 refdes to K2-OD-UNIFIED-367 (357 phys) & K2-PP-UNIFIED-363 (353 phys). Overall program status strictly remains REWORK / NOT FROZEN / NOT FOR FAB because instantaneous Wi-Fi/Flash bursts fail avg-155 mW budgeting, PACK-142/149 cell pulse-SOA (incl. up to 1747.13 mA @ 4.35V bounce forward peak), TLV9022/9032 low-OD MAX TPD, SCM-R1X-BLK-04 vendor DC-bias curve, X1-DFM-0P50-PCB1-01 ordinary-TH rules, M09/T02, and 02 FW feasibility remain OPEN/BLOCKED.",
+  "branch": "agent/master-r5-r6-r3",
+  "parent_commit": "f0ac7309ec43d36bec79cb2855eaa23c5c39159f",
+  "central_contract_commit": "95d4b341e091c31ddc45ce35d80e5cfa8e9bc463",
+  "central_contract_blob": "f5a4eb77fc899537b2153dd34e0c4307598287c7",
+  "central_state_commit": "15effdf8c90ffaaa5c177022637c9a337e193d42",
+  "authorized_write_dir": "engineering/master_r5_r6_r3/ic01_r1y_closure/",
+  "formal_pcb_1db37ef3_untouched": true,
+  "standing_gates_preserved": {
+    "formal_38_gates": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED",
+    "ar_progress_pct": 40,
+    "a0_progress_pct": 75,
+    "formal_gate_ratio": "2/11 = 18.18%",
+    "historical_score": "82/100",
+    "snap1_status": "BLOCKED",
+    "final_generated": false,
+    "formal_pcb_1db37ef3": "UNTOUCHED (338 FPs / 86 tracks / 0 vias / 815 unrouted / 189 DRC warnings)",
+    "m09_historical": "FAIL",
+    "t02_gate": "OPEN",
+    "tb6_strict_gate": "< 10.0 mA/branch",
+    "d08b_35ms_2ms_4ms_155mW_135mW": "UNFROZEN",
+    "perf_track": "NOT_STARTED"
+  },
+  "programmatic_key_metrics_zero_drift": {
+    "total_ngspice_runs": 31,
+    "all_rc_zero": true,
+    "y0_unified_counts": {
+      "K2_OD_UNIFIED": {
+        "PCB1": 208,
+        "PCB2": 143,
+        "PCB3": 16,
+        "total": 367
+      },
+      "K2_OD_PHYSICAL_SMT": {
+        "PCB1": 201,
+        "PCB2": 140,
+        "PCB3": 16,
+        "total": 357
+      },
+      "K2_PP_UNIFIED": {
+        "PCB1": 206,
+        "PCB2": 141,
+        "PCB3": 16,
+        "total": 363
+      },
+      "K2_PP_PHYSICAL_SMT": {
+        "PCB1": 199,
+        "PCB2": 138,
+        "PCB3": 16,
+        "total": 353
+      },
+      "non_component_placeholders": {
+        "PCB1": 7,
+        "PCB2": 3,
+        "PCB3": 0,
+        "total": 10
+      },
+      "precision_0402": {
+        "delta_vs_formal_338": 20,
+        "formal_u19_existing": 2,
+        "whole_board_precision_0402": 22,
+        "additional_non_precision_mlcc_0402": 2
+      },
+      "c_sm_b_verdict": "NOT_ELECTRICALLY_REQUIRED_AS_DISCRETE_PART",
+      "c_comp_ablation_grev_pp_100_mV": 693.1508
+    },
+    "y1_power_boundary_metrics": {
+      "unified_csmb0_regression_check": {
+        "b170_250mW_step2ms_FAIL_V": 2.840053,
+        "b170_155mW_step4ms_OD_V": 3.071781,
+        "b170_155mW_step4ms_PP_V": 3.071979,
+        "a190_155mW_step4ms_OD_V": 3.087864,
+        "a190_155mW_step4ms_PP_V": 3.087888
+      },
+      "zero_fw_dependence_boundary_50ms_dwell": {
+        "b170_155mW_no_fw_v3_min_V": 2.529474,
+        "b170_155mW_no_fw_v3_ss_V": 2.631162,
+        "b170_155mW_still_depends_on_fw_shed": true,
+        "a190_155mW_no_fw_v3_min_V": 3.087864,
+        "a190_155mW_no_fw_v3_ss_V": 3.087864,
+        "b170_135mW_no_fw_OD_v3_min_V": 3.083428,
+        "b170_135mW_no_fw_PP_v3_min_V": 3.083451
+      },
+      "instantaneous_burst_counterexamples_avg155_not_peak": {
+        "burst_330mW_2ms_OD_V": 2.621163,
+        "burst_330mW_4ms_OD_V": 1.333083,
+        "burst_330mW_2ms_PP_V": 2.621369,
+        "burst_250mW_1ms_OD_V": 2.975801,
+        "engineering_verdict": "PROVEN_COUNTEREXAMPLE: Software average power budgeting (155 mW avg) DOES NOT protect against instantaneous ESP32-S3 Wi-Fi/Flash bursts (330 mW for 2-4 ms -> FAILS <3.00 V!). Real usability requires controlling instantaneous peak/burst envelope, not just average power."
+      },
+      "soc_and_cold_esr_sensitivity": {
+        "vcell_3p15V_aged_ESR_V": 3.015006,
+        "vcell_3p10V_aged_ESR_V": 2.955468,
+        "cold_0C_2x_ESR_3p20V_V": 3.049301
+      },
+      "c_loc_extreme_dcbias_4p35v_60c_10nH_600ns": {
+        "cloc_1p5uF_OD_max_rev_mA": 1.9017,
+        "cloc_1p5uF_PP_max_rev_mA": 1.9007,
+        "cloc_1p0uF_OD_max_rev_mA": 3.8729,
+        "cloc_1p0uF_PP_max_rev_mA": 2.8597,
+        "all_4_extreme_cloc_tb6_lt_10mA": true,
+        "max_fwd_lr_bounce_inrush_mA": 1747.132,
+        "remaining_vendor_blocker": "SCM-R1X-BLK-04 (GRM155R61A106ME44D 4.2-4.35V 60C vendor curve), PACK-142/149 cell pulse SOA, and TLV9022/9032 low-OD MAX TPD remain strictly BLOCKED."
+      }
+    }
+  },
+  "evidence_files": [
+    "Y0_UNIFIED_REFDES_LEDGER.json",
+    "Y0_UNIFIED_REFDES_LEDGER.csv",
+    "Y1_PREFAULT_POWER_BOUNDARY.json",
+    "Y2_K2_EXCHANGE_CONTRACT.json",
+    "FIXED_INPUT_INDEX.json",
+    "NATIVE_COMMAND_EXECUTION_LOG.json",
+    "GATE_AND_DEFECT_MATRIX.json",
+    "SIGNOFF.json",
+    "README.md",
+    "MANIFEST.json",
+    "SHA256SUMS.txt",
+    "run_all_ic01_r1y_verify.py"
+  ]
+}
