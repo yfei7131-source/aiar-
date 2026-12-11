@@ -1,0 +1,409 @@
+{
+  "schema_version": "ZYD_HALO_SCM_R1X_X0_K2_BOM_AND_SUPPLY_LEDGER_v1.0",
+  "task_id": "IC01-R1-X-05",
+  "window": "05_SCM",
+  "audit_date": "2026-12-11",
+  "governance_locks": {
+    "consumed_dynamic_r1x_00_or_04_head": false,
+    "base_and_optional_hw_coord_strictly_separated": true,
+    "m00_engineering_estimate_used_as_quote": false,
+    "k2_pp_assumed_equal_to_k2_od": false,
+    "c2_c3_redone_full_scope": false,
+    "k1_k3_k4_or_stopped_direct_routes_restarted": false,
+    "formal_pcb_1db37ef3_modified": false,
+    "formal_part_swap_pofv_or_4l_approved": false
+  },
+  "four_category_count_separation_mandatory": {
+    "note": "Strictly separates research ledger PCB footprints, physical mounted components, non-component mechanical/acoustic placeholders, and purchasable BOM lines/quantities (DEC-123).",
+    "category_1_research_ledger_pcb_footprints": {
+      "formal_pcb_1db37ef3_untouched": {
+        "PCB1": 183,
+        "PCB2": 139,
+        "PCB3": 16,
+        "total": 338
+      },
+      "historical_c2_377_ref": {
+        "PCB1": 213,
+        "PCB2": 148,
+        "PCB3": 16,
+        "total": 377
+      },
+      "historical_c3_373_ref": {
+        "PCB1": 211,
+        "PCB2": 146,
+        "PCB3": 16,
+        "total": 373
+      },
+      "K2_OD_BASE": {
+        "PCB1": 206,
+        "PCB2": 141,
+        "PCB3": 16,
+        "total": 363,
+        "delta_vs_c2": -14,
+        "delta_vs_formal": 25
+      },
+      "K2_PP_BASE": {
+        "PCB1": 204,
+        "PCB2": 139,
+        "PCB3": 16,
+        "total": 359,
+        "delta_vs_c3": -14,
+        "delta_vs_formal": 21
+      },
+      "K2_OD_HW_COORD_optional": "UNKNOWN (363 BASE + >=2 sketch FPs; 365 is arithmetic sketch ONLY, NOT verified engineering total!)",
+      "K2_PP_HW_COORD_optional": "UNKNOWN_AND_ELECTRICALLY_UNPROVEN (359 BASE + UNKNOWN)"
+    },
+    "category_2_physical_mounted_electrical_components": {
+      "status": "DISTINGUISHED_FROM_FOOTPRINTS_PENDING_04_ME_R1X_NATIVE_KICAD_SPLIT",
+      "precision_0402_research_delta_vs_formal": 20,
+      "precision_0402_board_breakdown_delta": {
+        "PCB1": 12,
+        "PCB2": 8,
+        "PCB3": 0
+      },
+      "precision_0402_whole_board_physical_and_purchasable": 22,
+      "precision_0402_explanation": "K2 deletes 8x R_SP & downgrades 8x R_SM to 1% 0201 -> 36-16=20 delta 0402s (U5-05F=16 + U5-O06=2 + U5-O11=2); PLUS 2x formal U5-05Q (U19 11.5k/49.9k) already 0402 in 338-FP formal PCB = 22 whole-board!",
+      "wson_0p50mm_0p80mm_max_ics_on_pcb1": [
+        "U19 (TLV9022DSGR)",
+        "U40 (TPS3808G12DRVR)",
+        "U41 (OPA2333PIDSGR)",
+        "U_CMP_R (TLV9022DSGR or TLV9032DSGR)",
+        "U_SRV_R (TLV9002IDSGR)"
+      ],
+      "zero_p40mm_x2qfn_ics_count": 0,
+      "mandatory_c_u41_vdd_included": true
+    },
+    "category_3_non_component_mechanical_acoustic_rf_placeholders": {
+      "bom_purchase_cost_cny": 0.0,
+      "items_tracked_separately_from_bom": [
+        "H_MK1_ACOUSTIC (PCB1 B.Cu Ø0.90mm bore / Ø2.20mm gasket)",
+        "H_MK2_ACOUSTIC (PCB2 B.Cu gasket keepout)",
+        "KO_RF_ANT1 (PCB1 F.Cu [0,0,5.0,3.8] RF keepout)",
+        "KO_HINGE_FPC_DYN_R / L, TAIL_FPC_10P_R (0.700mm nom / 0.42mm WC), SPK_R_0712, Thermal_APG_Spreader"
+      ]
+    },
+    "category_4_purchasable_bom_lines_and_moq_quantities": {
+      "base_95_line_anchor": "6d603068 ROUTE_B_OPTION1_BOM_LEDGER.csv (95 rows)",
+      "K2_OD_BASE_net_active_sku_changes": "+2 LCSC lines (U5-X01 GRM155R61A106ME44D 20pcs ¥3.60; U5-X02 6x0201 reels ¥2.85), 0 new DigiKey SKUs; U5-05R merged 3x TLV9022DSGR (buy_opt=4 ¥61.61); U5-Q01 2x TLV9002IDSGR (buy_opt=3 ¥19.17 DK / MOQ5 ¥15.00 LCSC); U5-05F 16pcs 3-SKU RT0402 (buy_opt=24 ¥30.72 DK / 30pcs ¥3.83 LCSC); R_LOC & TLV9024RUCR deleted.",
+      "K2_PP_BASE_net_active_sku_changes": "Adds +1 extra DigiKey SKU (U5-X03 2x TLV9032DSGR buy_opt=3 ¥54.56) & splits U5-05R (1x TLV9022DSGR buy_opt=2 ¥30.80); deletes 220k reel (-¥0.45) -> +¥23.30 opt / +¥41.50 base vs K2-OD-BASE.",
+      "K2_HW_COORD_optional_purchasable_delta": "Minimal sketch only: DMG2301L-7 (U5-06C existing MOQ reuse ¥0.00) OR TPS22916CLYFPR (DigiKey buy_opt=3 ¥15.48 + DSBGA AXI risk) + UNKNOWN auxiliary rail/connector/isolation BOM."
+    }
+  },
+  "k2_same_version_v0_baselines_before_channel_shifts": {
+    "K2_OD_BASE_363": {
+      "base_col_plus_180_lab_cny": 3420.82,
+      "base_col_plus_180_axi_cny": 3498.52,
+      "opt_col_plus_180_lab_cny": 3269.9,
+      "opt_col_plus_180_axi_cny": 3347.6,
+      "opt_digikey_cart_cny": 599.27,
+      "delta_vs_c2_3325p52_opt_lab_cny": -55.62,
+      "delta_vs_6d603068_rb_3288p12_opt_lab_cny": -18.22,
+      "price_provenance": "PUBLIC_CATALOG_ESTIMATE_NOT_FORMAL_RFQ_NOT_PAID_CHECKOUT"
+    },
+    "K2_PP_BASE_359": {
+      "base_col_plus_180_lab_cny": 3462.32,
+      "base_col_plus_180_axi_cny": 3540.02,
+      "opt_col_plus_180_lab_cny": 3293.2,
+      "opt_col_plus_180_axi_cny": 3370.9,
+      "opt_digikey_cart_cny": 623.02,
+      "delta_vs_k2_od_opt_lab_cny": 23.3,
+      "delta_vs_c2_3325p52_opt_lab_cny": -32.32,
+      "price_provenance": "PUBLIC_CATALOG_ESTIMATE_NOT_FORMAL_RFQ_NOT_PAID_CHECKOUT"
+    }
+  },
+  "primary_manufacturer_and_supply_verification": {
+    "TLV9022DSGR": {
+      "primary_pdf": "sourcing/ic01_r1x/evidence_pdfs/TI_TLV9024_TLV9034_SNOSDA3H.pdf",
+      "status_and_marking": "Active / Production, 8-WSON DSG0008A, SPQ 3,000, Marking '9022', -40..125C (Addendum 2-Dec-2026)",
+      "envelope_max_mm": [
+        2.1,
+        2.1,
+        0.8
+      ],
+      "copper_nsmd_ipc_c_mm": {
+        "copper": [
+          2.45,
+          1.75
+        ],
+        "nsmd": [
+          2.59,
+          1.89
+        ],
+        "ipc_c": [
+          2.65,
+          2.3
+        ],
+        "stencil": 0.125
+      },
+      "thermal_R_thetaJA_C_per_W": 175.2,
+      "live_supply_2026_12_11": "DigiKey IN STOCK (~1,900+ pcs @ $1.88 = ¥15.40/pc); LCSC C2985525 UNVERIFIED / NOT IN PUBLIC CATALOG -> MUST stay DigiKey!",
+      "low_od_10_20mv_max_tpd": "BLOCKED (SNOSDA3H Table 5.10/5.12 MIN/MAX blank; 600ns in 00 is stress model, NOT TI MAX)",
+      "internal_por": "DELETED in SNOSDA3H Rev H p.36 -> external U40 mandatory"
+    },
+    "TLV9032DSGR": {
+      "primary_pdf": "sourcing/ic01_r1x/evidence_pdfs/TI_TLV9024_TLV9034_SNOSDA3H.pdf",
+      "status_and_marking": "Active / Production, 8-WSON DSG0008A, SPQ 3,000, Push-Pull (SNOSDA3H Sec 6.4.3 ESD clamp to V+ caveat)",
+      "envelope_max_mm": [
+        2.1,
+        2.1,
+        0.8
+      ],
+      "live_supply_2026_12_11": "DigiKey IN STOCK (~1,638 pcs @ $2.22 = ¥18.19/pc), Mouser (~5,691 pcs), TI.com ($2.225 1-99); LCSC UNVERIFIED",
+      "low_od_10_20mv_max_tpd": "BLOCKED (absent in SNOSDA3H)"
+    },
+    "TLV9002IDSGR": {
+      "primary_pdf": "sourcing/ic01_r1x/evidence_pdfs/TI_TLV9002_SBOS833.pdf",
+      "pdf_sha256": "75802f2461994638da4f24ab654c40a3de8f1b3709a603bbc58115829f5ee8f9",
+      "status_and_marking": "Active / Production, 8-WSON DSG0008A, SPQ 3,000, SN finish, MSL1-260C-UNLIM, -40..125C, Marking '1GMH' (Addendum 29-Nov-2026)",
+      "envelope_max_mm": [
+        2.1,
+        2.1,
+        0.8
+      ],
+      "copper_nsmd_ipc_c_mm": {
+        "copper": [
+          2.45,
+          1.75
+        ],
+        "nsmd": [
+          2.59,
+          1.89
+        ],
+        "ipc_c": [
+          2.65,
+          2.3
+        ],
+        "stencil": 0.125
+      },
+      "live_supply_2026_12_11": "DigiKey IN STOCK (~11,285 pcs @ $0.78 = ¥6.39/pc) AND LCSC IN STOCK (~9,700 pcs, MOQ 5 ¥15.00 Base)"
+    },
+    "C_LOC_MLCC_DC_BIAS_AUDIT": {
+      "part_mpn": "Murata GRM155R61A106ME44D (10uF +/-20%, 10V, X5R, 0402, 0.50mm nom / 0.55mm MAX)",
+      "live_supply_2026_12_11": "LCSC IN STOCK (~350,000-380,000+ pcs @ $0.0216, MOQ 20 = ¥3.60; NOT in Route-B BOM U5-O12=0!)",
+      "m00_claim_audited": "00 claimed >=4.7uF effective @ 4.2V",
+      "actual_x5r_0402_dc_bias_finding": "Murata 0402 10uF 10V X5R typically loses -40..-50% @ 3.7V (~5.0-6.0uF) and -55..-60% @ 4.2V (~4.0-4.5uF — BELOW 4.7uF claim!). Direct Murata PDF URL returned HTTP 404; exact SimSurfing C-DC curve at 4.2V/4.35V/60C + +/-20% initial tolerance remains PARTIAL / SIMSURFING_UNVERIFIED (00 simulated 2.2uF WC corner -> -7.265mA < 10mA, still model-only).",
+      "historical_1uf_0201_comparison": "Old C_LOC GRM033R60J105MEA2D (1uF 6.3V X5R 0201) loses -50..-65% @ 3.7V (~0.35-0.50uF) and -65..-75% @ 4.2V (~0.25-0.35uF)."
+    },
+    "BATTERY_4CELL_DCIR_AND_PULSE_SOA": {
+      "pack142_priority": "2x LP400718 (40mAh 4.20V) + 2x Grepow GRP220535 (31mAh 4.35V HV)",
+      "pack149_backup": "1x LP400718 + 2x GRP220535 + 1x GRP220550 (+¥75 MOQ)",
+      "dcir_and_3_10ms_50_200ms_pulse_soa_status": "BLOCKED / UNKNOWN (0/5 RFQs; no signed manufacturer DCIR vs SOC/temp or pulse SOA curves — cannot clear c05/c07 136.7753/136.4911mA transient pulse risk!)."
+    },
+    "PCB_0P50MM_WSON8_ORDINARY_TH_DFM_HONESTY": {
+      "stencil_improvement": "Eliminating all 4x 0.40mm X2QFN ICs removes the 0.100mm laser stencil split and restores uniform 0.125mm stencil across all WSON-8/6 ICs.",
+      "dfm_honest_verdict": "NECESSARY_CONDITION_ONLY_NOT_MANUFACTURING_PASS (0.50mm pitch != automatic ordinary-TH PASS; 4x 0.80mm WSONs cannot sit in 0.700mm TAIL_FPC Z3 and require 04_ME R1-X native PCB1 Z2 placement + opposite-layer pad clearance + board-fab RFQ-04 confirmation!)."
+    }
+  },
+  "delta_bom_mapping_rows": [
+    {
+      "delta_id": "X0-K2-01-UCMP-TLV9022DSGR-MERGED",
+      "applies_to": "K2_OD_BASE",
+      "bom_id": "U5-05R",
+      "refdes": "U19, U_CMP_R, U_CMP_L (3 pcs merged)",
+      "action_vs_c2_377": "REPLACE_2X_TLV9024RUCR_MERGE_INTO_U5_05R",
+      "fp_delta_vs_c2": 0,
+      "exact_mpn": "TI TLV9022DSGR (Active, Marking '9022', SNOSDA3H p.38)",
+      "package_max_xyz_mm": "8-WSON DSG0008A (4218900/E): 2.10x2.10x0.80 mm MAX, 0.50mm pitch; copper 2.45x1.75 mm, NSMD 2.59x1.89 mm, IPC Level C 2.65x2.30 mm, 0.125 mm stencil",
+      "channel_verified": "DIGIKEY_US (~1,900+ pcs IN STOCK @ $1.88 -> ¥15.40/pc; LCSC C2985525 UNVERIFIED on 2026-12-11!)",
+      "qty_design": "3",
+      "buy_qty_base": "5",
+      "buy_qty_opt": "4",
+      "line_cash_base_cny": 77.01,
+      "line_cash_opt_cny": 61.61,
+      "delta_vs_6d603068_rb_base_cny": 0.0,
+      "delta_vs_6d603068_rb_opt_cny": 0.0,
+      "digikey_opt_delta_vs_rb_cny": 0.0,
+      "evidence_grade": "PRIMARY_PDF_SNOSDA3H_LOW_OD_TPD_BLOCKED_LCSC_UNVERIFIED",
+      "notes": "Restores 6d603068 U5-05R exact qty=3 / buy_opt=4 ¥61.61 (-¥18.59 vs C2 split ¥80.20 on DigiKey). LCSC C2985525 cited by 00 is NOT verified in LCSC public catalog -> stays DigiKey!"
+    },
+    {
+      "delta_id": "X0-K2-02-UCMP-TLV9032DSGR-PP-SPLIT",
+      "applies_to": "K2_PP_BASE",
+      "bom_id": "U5-05R + U5-X03",
+      "refdes": "U19 (1x TLV9022DSGR) + U_CMP_R, U_CMP_L (2x TLV9032DSGR)",
+      "action_vs_c2_377": "SPLIT_SKU_U19_OD_PLUS_2X_PP_WSON8",
+      "fp_delta_vs_c2": 0,
+      "exact_mpn": "1x TI TLV9022DSGR (buy_opt=2 ¥30.80) + 2x TI TLV9032DSGR (Active, DSG0008A, SNOSDA3H; DigiKey ~1,638 pcs @ $2.22 -> ¥18.19/pc, buy_base=4 ¥72.75, buy_opt=3 ¥54.56)",
+      "package_max_xyz_mm": "8-WSON DSG0008A (4218900/E): 2.10x2.10x0.80 mm MAX, 0.50mm pitch, 0.125 mm stencil; SNOSDA3H Sec 6.4.3 push-pull ESD clamp to V+ caveat",
+      "channel_verified": "DIGIKEY_US / MOUSER (~5,691 pcs) / TI.COM ($2.225); LCSC UNVERIFIED",
+      "qty_design": "1 + 2",
+      "buy_qty_base": "3 + 4",
+      "buy_qty_opt": "2 + 3",
+      "line_cash_base_cny": 118.96,
+      "line_cash_opt_cny": 85.36,
+      "delta_vs_6d603068_rb_base_cny": 41.95,
+      "delta_vs_6d603068_rb_opt_cny": 23.75,
+      "digikey_opt_delta_vs_rb_cny": 23.75,
+      "evidence_grade": "PRIMARY_PDF_SNOSDA3H_LOW_OD_TPD_BLOCKED_LCSC_UNVERIFIED",
+      "notes": "Breaking merged 3x TLV9022DSGR into 1x OD + 2x PP adds +¥23.75 opt (+¥41.95 base) on DigiKey MOQ cash!"
+    },
+    {
+      "delta_id": "X0-K2-03-USRV-TLV9002IDSGR-0P50MM",
+      "applies_to": "K2_OD_AND_PP_BASE",
+      "bom_id": "U5-Q01",
+      "refdes": "U_SRV_R, U_SRV_L (2 pcs)",
+      "action_vs_c2_377": "REPLACE_2X_TLV9002SIRUGR_0P40MM_TO_0P50MM_WSON8",
+      "fp_delta_vs_c2": 0,
+      "exact_mpn": "TI TLV9002IDSGR (Active, Marking '1GMH', SBOS833 Addendum 29-Nov-2026)",
+      "package_max_xyz_mm": "8-WSON DSG0008A (4218900/E): 2.10x2.10x0.80 mm MAX, 0.50mm pitch, 0.90x1.60mm EPAD; copper 2.45x1.75 mm, NSMD 2.59x1.89 mm, IPC Level C 2.65x2.30 mm, 0.125 mm stencil",
+      "channel_verified": "DIGIKEY_US (~11,285 pcs @ $0.78 -> ¥6.39/pc: buy_base=4 ¥25.56, buy_opt=3 ¥19.17) AND LCSC_CN (~9,700 pcs IN STOCK, MOQ 5 ¥15.00 Base in X1-L02!)",
+      "qty_design": "2",
+      "buy_qty_base": "4",
+      "buy_qty_opt": "3",
+      "line_cash_base_cny": 25.56,
+      "line_cash_opt_cny": 19.17,
+      "delta_vs_6d603068_rb_base_cny": -8.85,
+      "delta_vs_6d603068_rb_opt_cny": -6.64,
+      "digikey_opt_delta_vs_rb_cny": -6.64,
+      "evidence_grade": "PRIMARY_PDF_SBOS833_AND_LIVE_DIGIKEY_LCSC_STOCK",
+      "notes": "Eliminates last 0.40mm X2QFN IC; saves -¥6.64 opt vs TLV9002SIRUGR (¥25.81) on DigiKey; 0.80mm MAX height CANNOT sit in Z3 <=0.700mm (must sit in PCB1 Z2 pending 04_ME!)."
+    },
+    {
+      "delta_id": "X0-K2-04-PRECISION-0402-36_TO_20_DELTA",
+      "applies_to": "K2_OD_AND_PP_BASE",
+      "bom_id": "U5-05F (+ U5-O06 + U5-O11; + U5-05Q formal)",
+      "refdes": "DELETE 8x R_SP_{T,B}_{RB,RR,LB,LR}; DOWNGRADE 8x R_SM_{T,B} to 1% 0201; KEEP 16x R_FP/R_FM 0402",
+      "action_vs_c2_377": "SHARED_VOUT_DIVIDER_AND_0402_REDUCTION_32_TO_16",
+      "fp_delta_vs_c2": -8,
+      "exact_mpn": "Yageo RT0402BRD0720KL (8 pcs) / RT0402BRD07178KL (4 pcs) / RT0402BRD07200KL (4 pcs) — 3 E96 thin-film SKUs; ZERO thick-film",
+      "package_max_xyz_mm": "0402 (1005M): 1.05x0.55x0.35 mm MAX (IPC CrtYd 1.64x0.72 mm)",
+      "channel_verified": "DIGIKEY_US baseline (buy_base=30 ¥38.40, buy_opt=24 ¥30.72); LCSC_CN IN STOCK in X1-L05 (10+10+10 pcs = ¥3.83 total vs C2 ¥6.14!)",
+      "qty_design": "16 in U5-05F (20 delta vs formal 338; 22 whole-board incl. 2x formal U5-05Q!)",
+      "buy_qty_base": "30",
+      "buy_qty_opt": "24",
+      "line_cash_base_cny": 38.4,
+      "line_cash_opt_cny": 30.72,
+      "delta_vs_6d603068_rb_base_cny": -18.78,
+      "delta_vs_6d603068_rb_opt_cny": -18.03,
+      "digikey_opt_delta_vs_rb_cny": -18.03,
+      "evidence_grade": "VERIFIED_E96_3SKU_THIN_FILM_ZERO_THICK_FILM",
+      "notes": "Strictly distinguishes 20 delta-vs-formal precision 0402s (12 PCB1 + 8 PCB2) from 22 whole-board purchasable precision 0402s (+2 formal U5-05Q). On LCSC (S3), cutting 32->16 saves only -¥2.31 (NOT -¥15.46 DigiKey!)."
+    },
+    {
+      "delta_id": "X0-K2-05-DELETE-4X-CSPB-AND-2X-RLOC",
+      "applies_to": "K2_OD_AND_PP_BASE",
+      "bom_id": "U5-23 / U5-V03 (DELETED)",
+      "refdes": "DELETE 4x C_SP_B_{RB,RR,LB,LR} (4.7pF 0201) + DELETE 2x R_LOC_{R,L} (ROHM UCR006YVPFLR220)",
+      "action_vs_c2_377": "DELETE_SHARED_CAPS_AND_OVERSEAS_SPECIALTY_RLOC",
+      "fp_delta_vs_c2": -6,
+      "exact_mpn": "DELETED (4x 4.7pF inside existing U5-23 reel ¥0.00; deletes overseas-only ROHM UCR006YVPFLR220 -¥20.48 opt / -¥40.96 base vs C2!)",
+      "package_max_xyz_mm": "N/A (DELETED)",
+      "channel_verified": "DELETED (eliminates 1 overseas-only specialty SKU from DigiKey!)",
+      "qty_design": "0",
+      "buy_qty_base": "0",
+      "buy_qty_opt": "0",
+      "line_cash_base_cny": 0.0,
+      "line_cash_opt_cny": 0.0,
+      "delta_vs_6d603068_rb_base_cny": 0.0,
+      "delta_vs_6d603068_rb_opt_cny": 0.0,
+      "digikey_opt_delta_vs_rb_cny": 0.0,
+      "evidence_grade": "VERIFIED_DELETION_CART_FLOOR_IMPACT_AUDITED_IN_X1",
+      "notes": "Removing R_LOC + TLV9024RUCR drops K2-OD remaining DigiKey cart to ¥298.86 < ¥300.00! Rebalance penalty audited in X1."
+    },
+    {
+      "delta_id": "X0-K2-06-CLOC-GRM155R61A106ME44D-DCBIAS",
+      "applies_to": "K2_OD_AND_PP_BASE",
+      "bom_id": "U5-X01 (re-activates Route-B zeroed U5-O12)",
+      "refdes": "C_LOC_R, C_LOC_L (2 pcs upgraded 1uF 0201 -> 10uF 10V X5R 0402)",
+      "action_vs_c2_377": "UPGRADE_CLOC_0201_TO_0402_10UF_10V_X5R",
+      "fp_delta_vs_c2": 0,
+      "exact_mpn": "Murata GRM155R61A106ME44D (10uF +/-20%, 10V, X5R, 0402)",
+      "package_max_xyz_mm": "0402 (1005M): 1.05x0.55x0.55 mm MAX (0.50mm nom; check 04_ME Z3 WC 0.42mm under TAIL_FPC!)",
+      "channel_verified": "LCSC_CN IN STOCK (~350,000-380,000+ pcs @ $0.0216 -> ¥0.18/pc; MOQ 20 = ¥3.60! NOT free in Route B because U5-O12=0!)",
+      "qty_design": "2",
+      "buy_qty_base": "20",
+      "buy_qty_opt": "20",
+      "line_cash_base_cny": 3.6,
+      "line_cash_opt_cny": 3.6,
+      "delta_vs_6d603068_rb_base_cny": 3.6,
+      "delta_vs_6d603068_rb_opt_cny": 3.6,
+      "digikey_opt_delta_vs_rb_cny": 0.0,
+      "evidence_grade": "PUBLIC_LCSC_STOCK_MLCC_DCBIAS_SIMSURFING_PARTIAL",
+      "notes": "DC-BIAS CATCH: 00 claimed >=4.7uF @ 4.2V, but Murata 0402 10uF 10V X5R typically drops -55..-60% @ 4.2V (~4.0-4.5uF < 4.7uF; -40..-50% @ 3.7V ~5.0-6.0uF)! Direct Murata PDF URL 404; exact SimSurfing @ 4.2V/4.35V/60C + +/-20% tol remains PARTIAL/UNVERIFIED (00 also checked 2.2uF WC corner -> -7.265mA < 10mA)."
+    },
+    {
+      "delta_id": "X0-K2-07-0201-REELS-RSM-FASTCL-OD",
+      "applies_to": "K2_OD_BASE",
+      "bom_id": "U5-X02",
+      "refdes": "8x R_SM (20k/174k 1% 0201) + Fast CL (4.7k reused, 470R, 470pF x8) + 68k + 220k (4x R_pu_f)",
+      "action_vs_c2_377": "ADD_STANDARD_0201_REELS_K2_OD",
+      "fp_delta_vs_c2": 0,
+      "exact_mpn": "Yageo RC0201FR-07{20K,174K,470R,68K,220K}L (5 reels x ¥0.45 = ¥2.25) + 470pF 0201 Murata/Samsung (50 pcs ¥0.60) = ¥2.85",
+      "package_max_xyz_mm": "0201 (0603M): 0.60x0.30x0.25-0.33 mm MAX",
+      "channel_verified": "LCSC_CN IN STOCK (standard 1% 0201 reels; 4.7k already in U5-05I -> ¥0.00)",
+      "qty_design": "24 (value changes + 8x R_SM)",
+      "buy_qty_base": "300 (6x50)",
+      "buy_qty_opt": "300 (6x50)",
+      "line_cash_base_cny": 2.85,
+      "line_cash_opt_cny": 2.85,
+      "delta_vs_6d603068_rb_base_cny": 2.85,
+      "delta_vs_6d603068_rb_opt_cny": 2.85,
+      "digikey_opt_delta_vs_rb_cny": 0.0,
+      "evidence_grade": "PUBLIC_LCSC_CATALOG",
+      "notes": "Includes all 0201 tolerance & fast-CL loop value changes (47k->4.7k reused, 4.7nF->470pF, 4.7k->470 ohm, R_SM 20k/174k 1%)."
+    },
+    {
+      "delta_id": "X0-K2-08-0201-REELS-RSM-FASTCL-PP",
+      "applies_to": "K2_PP_BASE",
+      "bom_id": "U5-X02 (PP)",
+      "refdes": "Same as K2-OD EXCEPT DELETES 4x R_PU_{RB,RR,LB,LR} (220k 0201)",
+      "action_vs_c2_377": "ADD_0201_REELS_MINUS_4X_RPU_K2_PP",
+      "fp_delta_vs_c2": -4,
+      "exact_mpn": "Yageo RC0201FR-07{20K,174K,470R,68K}L (4 reels ¥1.80) + 470pF 0201 (¥0.60) = ¥2.40",
+      "package_max_xyz_mm": "0201 (0603M): 0.60x0.30x0.25-0.33 mm MAX",
+      "channel_verified": "LCSC_CN IN STOCK",
+      "qty_design": "20 (deletes 4x R_pu_f)",
+      "buy_qty_base": "250 (5x50)",
+      "buy_qty_opt": "250 (5x50)",
+      "line_cash_base_cny": 2.4,
+      "line_cash_opt_cny": 2.4,
+      "delta_vs_6d603068_rb_base_cny": 2.4,
+      "delta_vs_6d603068_rb_opt_cny": 2.4,
+      "digikey_opt_delta_vs_rb_cny": 0.0,
+      "evidence_grade": "PUBLIC_LCSC_CATALOG",
+      "notes": "Saves ¥0.45 vs K2-OD, completely outweighed by +¥23.75 TLV9032DSGR SKU split!"
+    },
+    {
+      "delta_id": "X0-K2-09-CU41-VDD-MANDATORY-RETAINED",
+      "applies_to": "K2_OD_AND_PP_BASE",
+      "bom_id": "U5-05M",
+      "refdes": "C_U41_VDD (1 pc mandatory decoupling inside 363/359)",
+      "action_vs_c2_377": "RETAIN_MANDATORY_CU41_VDD_ZERO_CASH",
+      "fp_delta_vs_c2": 0,
+      "exact_mpn": "Murata GRM033R61A104KE15D (100nF 10V X5R 0201; existing U5-05M buy=300 ¥10.32)",
+      "package_max_xyz_mm": "0201: 0.60x0.30x0.33 mm MAX",
+      "channel_verified": "LCSC_CN (reused existing MOQ)",
+      "qty_design": "1 (inside U5-05M qty 32 << 300)",
+      "buy_qty_base": "300 (unchanged)",
+      "buy_qty_opt": "300 (unchanged)",
+      "line_cash_base_cny": 0.0,
+      "line_cash_opt_cny": 0.0,
+      "delta_vs_6d603068_rb_base_cny": 0.0,
+      "delta_vs_6d603068_rb_opt_cny": 0.0,
+      "digikey_opt_delta_vs_rb_cny": 0.0,
+      "evidence_grade": "PRIMARY_PDF_SBOS908A_P14_AND_04_ME_LOCK",
+      "notes": "Reused existing SKU -> ¥0.00 incremental cash."
+    },
+    {
+      "delta_id": "X0-HW-OPT-01-AUX-RAIL-LOAD-SWITCH",
+      "applies_to": "OPTIONAL_HW_COORD_ISOLATED_ONLY",
+      "bom_id": "U5-06C (DMG2301L-7) OR NEW TPS22916CLYFPR + UNKNOWN_AUX_RAIL",
+      "refdes": "OPTIONAL HW_COORD (NOT inside 363/359 BASE; +2 FPs is INCOMPLETE sketch!)",
+      "action_vs_c2_377": "ISOLATED_OPTIONAL_HW_SHED_CANDIDATE_NOT_IN_BASE",
+      "fp_delta_vs_c2": 0,
+      "exact_mpn": "Option A: Diodes DMG2301L-7 (SOT-23-3, ALREADY in U5-06C buy=10 ¥5.29 LCSC -> qty 4->5 ¥0.00 MOSFET cash); Option B: TI TPS22916CLYFPR (4-DSBGA 0.7x0.7mm, DigiKey ~$0.63 -> buy_opt=3 ¥15.48 + AXI/DSBGA risk); PLUS UNKNOWN auxiliary rail / connector / isolation / decoupling / validation parts!",
+      "package_max_xyz_mm": "DMG2301L-7 SOT-23-3 (~3.0x2.5x1.1mm MAX -> Z height watch!) OR TPS22916 4-DSBGA (0.78x0.78x0.50mm MAX, requires AXI)",
+      "channel_verified": "DMG2301L-7 LCSC/DigiKey deep stock; TPS22916 DigiKey limited suffix stock; FULL AUX RAIL BOM = UNKNOWN!",
+      "qty_design": "UNKNOWN (>=2 FPs; +2 is NOT proven complete!)",
+      "buy_qty_base": "UNKNOWN",
+      "buy_qty_opt": "UNKNOWN",
+      "line_cash_base_cny": 0.0,
+      "line_cash_opt_cny": 0.0,
+      "delta_vs_6d603068_rb_base_cny": 0.0,
+      "delta_vs_6d603068_rb_opt_cny": 0.0,
+      "digikey_opt_delta_vs_rb_cny": 0.0,
+      "evidence_grade": "UNKNOWN_INCOMPLETE_HW_LOAD_MAPPING_NOT_IN_BASE",
+      "notes": "Strictly separated from K2-OD-BASE (363) & K2-PP-BASE (359). K2-PP-HW-COORD is electrically unproven; ESP32-S3 internal RF cannot be assumed independently switchable!"
+    }
+  ]
+}
