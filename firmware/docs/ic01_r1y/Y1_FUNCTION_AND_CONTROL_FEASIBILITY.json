@@ -1,0 +1,280 @@
+{
+  "schema": "zyd_halo.ic01_r1y.y1_function_and_control_feasibility.v1",
+  "document_id": "ZYD-HALO-IC01-R1-Y-02-Y1-FUNCTION-AND-CONTROL-FEASIBILITY",
+  "task_id": "IC01-R1-Y-02",
+  "window": "02_FW",
+  "authorization": ["DEC-130", "DEC-132"],
+  "branch": "agent/fw-02",
+  "parent_head": "6bc91a2ed1dcd1a616feef259c6fa7ef05f1c188",
+  "governance": {
+    "status": "RESEARCH_STUDY_ONLY / NOT_FROZEN / NOT_FOR_FAB",
+    "production_firmware_modified": false,
+    "candidate_155mw_frozen": false,
+    "candidate_2ms_4ms_35ms_d08b_frozen": false,
+    "hysteresis_or_schedule_params_frozen": false,
+    "physical_evt_status": "NOT_RUN",
+    "full_esp_idf_image_status": "BLOCKED (idf.py ABSENT locally)",
+    "r1w_six_latency_regimes_repeated": false,
+    "non_negotiable_rules_enforced": [
+      "Software average power budgeting NEVER substitutes for hardware safety protection.",
+      "ESP32-S3 on-chip RF CANNOT be independently hardware-powered off (undivided 3V3 net).",
+      "NEVER claim PASS by sacrificing essential A0/G01-G12 product functions.",
+      "Model/host applicability strictly separated from physical EVT (NOT_RUN)."
+    ]
+  },
+  "evidence_artifacts": {
+    "host_counterexample_code": "firmware/docs/ic01_r1y/research_tools/test_y1_prefault_power_audit.c",
+    "host_counterexample_log": "firmware/docs/ic01_r1y/logs/y1_host_prefault_audit.log",
+    "host_counterexample_result": "5/5 COUNTEREXAMPLES REPRODUCED on unmodified 0ca5e6a9 (exit_code=0; HOST_LOGIC_ONLY)",
+    "power_model_code": "firmware/docs/ic01_r1y/research_tools/y1_prefault_power_model_calc.py",
+    "power_model_log": "firmware/docs/ic01_r1y/logs/y1_power_feasibility_model.log",
+    "power_model_result": "PASS_SCOPED (exit_code=0; THEORETICAL_POWER_MODEL + STATIC_CODE_AUDIT; reproduces Y1-CE-06 + 6/6 static checks)",
+    "inherited_r1w_latency_reference": "6bc91a2e:firmware/docs/ic01_r1w/W1_SHED_FEASIBILITY_MATRIX.json (Blob e5c41bef...; NOT repeated)"
+  },
+  "model_applicability_boundary": {
+    "what_this_study_covers": "Low-SOC 4-cell pre-fault 3V3 cap candidate (155 mW direct B_l3, 4.0 ms Step-and-Hold, V_batt=3.20 V, 1.3x aged ESR, 60 C, C_bus=264 uF) anchored to fixed 00 R1-X X1 (f0ac7309) and fixed production FW (0ca5e6a9).",
+    "what_this_study_does_not_prove": "Does NOT prove whole-system power compliance, does NOT prove physical EVT voltage/current/RF pulse droop, does NOT prove PACK-142/149 cell pulse-SOA or cold/aged DCIR, and does NOT freeze any threshold."
+  },
+  "three_way_feasibility_classification": {
+    "FEASIBLE_IN_FUTURE_AUTHORIZED_FW_WITH_HEAVY_FUNCTIONAL_RESTRICTION": [
+      {
+        "item": "Low-Power Standby / Always-On Safety / Button & IMU Wake (RF OFF, Flash OFF, CPU <= 40..80 MHz or Light-Sleep)",
+        "rail_3v3_est_mW": "2..120 mW (Light-sleep 1..4 mW; 40 MHz XTAL 50..90 mW; BMI270 0.016..2.3 mW; U2/U27 0.5..1.5 mW)",
+        "conditions": "Requires future authorized FW enabling ESP-IDF PM/DFS + Light-sleep (absent in 0ca5e6a9) and verifying FH4R2 Quad PSRAM board overhead on EVT."
+      },
+      {
+        "item": "Proactive Mode Admission Lock (Denying Wi-Fi, Camera, Flash/NVS, OTA Before Entering Low-SOC Pre-Fault State)",
+        "mechanism": "Open-loop software state gate triggered by min(V_RB_adc, V_LB_adc) + fail-closed on STALE/INVALID SOC + hysteresis dwell",
+        "conditions": "Controls software admission ONLY; cannot substitute for hardware current-limit/UVLO protection and cannot prevent race if detach strikes mid-transition."
+      },
+      {
+        "item": "Local Offline Mic Wake-Word / Mute Standby (RF Strictly OFF, CPU <= 40..80 MHz)",
+        "rail_3v3_est_mW": "Mics MK1+MK2 5.1..6.2 mW + low-clock MCU DMA (~80..120 mW est.)",
+        "conditions": "ONLY local offline listening while RF is OFF; moment wake-word triggers BLE/Wi-Fi upload, 3V3 peak immediately violates 155 mW!"
+      }
+    ],
+    "INFEASIBLE_UNDER_155MW_3V3_4MS_ENVELOPE": [
+      {
+        "item": "Active Wi-Fi 4 TX (617..1155 mW peak) or RX Listening (264..330 mW)",
+        "reason": "Exceeds 155 mW (47 mA) 4 ms plateau by 2x to 7.5x; even 10% duty cycle (92.7 mW 1 s avg) produces ~2294 mV open-loop 264 uF collapse if detach hits during 4 ms TX burst (Y1-CE-06)."
+      },
+      {
+        "item": "Continuous or Multi-ms BLE 5.0 / 2M TX (617..667 mW) & RX (307 mW) Streaming",
+        "reason": "Single 1.5 ms BLE 2M TX (187 mA) produces ~786.6 mV open-loop 264 uF droop; 2.0 ms BLE RX (93 mA) produces ~336.6 mV droop despite <20 mW 1 s average (Y1-CE-06)."
+      },
+      {
+        "item": "Camera Capture + JPEG Encode + PSRAM DMA (G02 / G08)",
+        "reason": "3V3 MCU+PSRAM alone draws 215..363 mW, plus 1V8 active camera (120..250 mW -> 220..458 mW on 3V3 via Route B LP5907)."
+      },
+      {
+        "item": "SPI Flash / NVS / OTA Erase-Program (R-OTA & NV Persistence)",
+        "reason": "Draws 234..380 mW on 3V3 for 0.4..50+ ms (4 KB erase up to 200..400 ms) AND disables SPI0 cache (W1-CODE-04), destroying both 155 mW pre-fault cap and 4 ms post-fault shed!"
+      },
+      {
+        "item": "Continuous 160 MHz (187..218 mW) or 240 MHz (274..296 mW) CPU Active",
+        "reason": "Current 0ca5e6a9 default 160 MHz clock already exceeds 155 mW on 3V3 even with all radios OFF."
+      },
+      {
+        "item": "Reactive Closed-Loop 3V3 Wattmeter Control in Firmware",
+        "reason": "No 3V3 rail current sensor exists on PCB1/2/3; 100 ms periodic poll (25x slower than 4 ms) and 1 s BQ27427 AverageCurrent() (250x slower) cannot catch millisecond bursts."
+      },
+      {
+        "item": "Independent Hardware Cut of ESP32-S3 On-Chip Wi-Fi/BLE PA",
+        "reason": "Undivided 3V3 net shared across U1 pins 2,3,20,46,55,56 (X1 Part A)."
+      },
+      {
+        "item": "Using Software Average Power Budget as Hardware Safety Protection",
+        "reason": "Physically falsified by Y1-CE-06; hardware protection (ideal diodes, current limiters, UVLO, Plane A) must remain primary."
+      }
+    ],
+    "UNKNOWN_REQUIRES_EVT_SILICON_OR_SPICE_PULSE_PROOF": [
+      {
+        "item": "Short Single-Packet BLE Advertising / Keepalive Pulses (<= 0.4 ms @ 187 mA)",
+        "reason": "1 s avg is 12.3 mW, while open-loop 264 uF droop is ~209.7 mV (Y1-CE-06). Exact closed-loop V3V3_min under 0.3..0.6 ms RF pulses on K2-OD/PP has NOT been simulated in X1 or measured on EVT."
+      },
+      {
+        "item": "Actual ESP32-S3FH4R2 In-Package 2 MB Quad PSRAM Board Overhead (40/80 MHz & Light-Sleep)",
+        "reason": "Espressif datasheet specifies bare-chip active/sleep currents; real FH4R2 QSPI PSRAM standby and wake-inrush mA on PCB1 are unmeasured (EVT NOT_RUN)."
+      },
+      {
+        "item": "Actual 1V8 Nosebridge Camera CAM_PWDN Standby Leakage (J_FPC_R1.10)",
+        "reason": "X1 models 35 mW on 1V8 (= 64.17 mW drawn from 3V3 via Route B LP5907!). If physical CAM_PWDN standby is <= 2 mW, Route B 3V3 buck gains ~60 mW headroom, materially shifting the 155 mW pre-fault cap!"
+      },
+      {
+        "item": "Real PACK-142/149 Cold (0 C) & Aged (1.3x) DCIR vs OCV-SOC Curve",
+        "reason": "RFQ 0/5 BLOCKED; without vendor DCIR curves, exact mapping from true SOC to 3.20 V loaded terminal voltage has >= 30..126 mV uncertainty."
+      },
+      {
+        "item": "Real ESP32-S3 Minimum TX-Power (+2 dBm) PA Peak Current & Actual Wi-Fi Stop Teardown Time",
+        "reason": "Closed-source ESP-IDF Wi-Fi binary driver; requires physical EVT oscilloscope + RF detector measurement."
+      }
+    ]
+  },
+  "g01_to_g12_and_safety_function_impact_matrix": {
+    "source_functional_mapping": "95d4b341:research/INT-01/R0/extracted/INT-01F/WORKLOAD_ESTIMATE.csv + 02_FW R1-O/R1-W ledgers",
+    "critical_product_conclusion": "Strictly enforcing <= 155 mW on 3V3 (4 ms window) at low SOC on 4 cells FORCES disabling all active Wi-Fi, camera capture, cloud voice upload, OTA, and NVS Flash writes, and threatens continuous BLE. Therefore 155 mW is ONLY viable as a severely degraded 'Low-Battery Survival / Standby-Only Mode' (analogous to phone ultra-power-saver), NOT as a normal-operation budget preserving full A0/G01-G12 usability! Owner MUST explicitly weigh this functional sacrifice.",
+    "functions": [
+      {
+        "req_id": "G01",
+        "function": "Voice Wakeup / AI Voice Assistant (ASR / Cloud Q&A)",
+        "a0_s3fh4r2_baseline": "I2S mic capture + BLE/Wi-Fi audio upload + TTS playback",
+        "under_155mw_3v3_prefault_cap": "INFEASIBLE_FOR_END_TO_END_CLOUD_VOICE (local mic wake-word standby @ <=80 MHz with RF OFF is CONDITIONAL; active BLE/Wi-Fi upload spikes 307..1155 mW -> BLOCKED)",
+        "degradation_cost": "HIGH — user cannot run AI voice queries while low-SOC pre-fault cap is active."
+      },
+      {
+        "req_id": "G02",
+        "function": "First-Person Photo Capture & Wi-Fi Media Sync",
+        "a0_s3fh4r2_baseline": "Camera capture + PSRAM JPEG + Wi-Fi 4 SoftAP/STA transfer",
+        "under_155mw_3v3_prefault_cap": "INFEASIBLE (camera+PSRAM 215..363 mW + 1V8 active + Wi-Fi TX 617..1155 mW)",
+        "degradation_cost": "CRITICAL — photo capture and transfer completely unavailable in low-SOC cap."
+      },
+      {
+        "req_id": "G03",
+        "function": "Real-Time Meeting / Conversation Transcription & Translation",
+        "a0_s3fh4r2_baseline": "Continuous mic streaming + wireless upload + AR/audio feedback",
+        "under_155mw_3v3_prefault_cap": "INFEASIBLE (continuous wireless TX/RX streaming violates 155 mW 4 ms window)",
+        "degradation_cost": "HIGH — live translation/transcription must suspend."
+      },
+      {
+        "req_id": "G04",
+        "function": "BLE Notifications / ANCS / Low-Power Phone Sync",
+        "a0_s3fh4r2_baseline": "NimBLE GATT / ANCS notifications + <= 5 s background reconnect",
+        "under_155mw_3v3_prefault_cap": "UNKNOWN_TO_INFEASIBLE (multi-ms BLE connection/notification events 307..667 mW FAIL; strictly <=0.4 ms sparse keepalive is UNKNOWN pending pulse SPICE/EVT)",
+        "degradation_cost": "MEDIUM_TO_HIGH — dropping BLE altogether breaks phone link & status telemetry."
+      },
+      {
+        "req_id": "G05",
+        "function": "Voice Memo / Meeting Audio Recording",
+        "a0_s3fh4r2_baseline": "Dual I2S mic capture + local Flash/PSRAM buffer + wireless offload",
+        "under_155mw_3v3_prefault_cap": "INFEASIBLE_FOR_FLASH_OR_WIRELESS (RAM-only brief buffer @ <=80 MHz RF OFF is CONDITIONAL; Flash write 234..380 mW & wireless offload are INFEASIBLE)",
+        "degradation_cost": "HIGH — cannot persist recordings to Flash or upload."
+      },
+      {
+        "req_id": "G06",
+        "function": "AI Vision / Multimodal Scene Understanding",
+        "a0_s3fh4r2_baseline": "Camera frame capture + Wi-Fi/BLE cloud upload + audio response",
+        "under_155mw_3v3_prefault_cap": "INFEASIBLE (requires both camera and wireless TX)",
+        "degradation_cost": "CRITICAL — core AI glasses capability unavailable under 155 mW cap."
+      },
+      {
+        "req_id": "G07",
+        "function": "Navigation / Teleprompter / Contextual Alerts",
+        "a0_s3fh4r2_baseline": "BLE GATT updates + audio prompts (A0) / AR display (A1)",
+        "under_155mw_3v3_prefault_cap": "UNKNOWN_TO_INFEASIBLE (depends on BLE RX/TX pulse viability; AR optical module is on VSYS Plane A and hard-off in A0)",
+        "degradation_cost": "MEDIUM_TO_HIGH — turn-by-turn alerts interrupted if BLE disabled."
+      },
+      {
+        "req_id": "G08",
+        "function": "First-Person Video Recording (1080p30 H.264 / A0 MJPEG Baseline)",
+        "a0_s3fh4r2_baseline": "A0 S3FH4R2 already hardware-limited to MJPEG pre-research (full 1080p30 H.264 requires N657)",
+        "under_155mw_3v3_prefault_cap": "INFEASIBLE (both hardware-ceilinged on S3 and >>155 mW even for MJPEG)",
+        "degradation_cost": "CRITICAL — video capture disabled."
+      },
+      {
+        "req_id": "G09",
+        "function": "Interaction Sensors / IMU Tap / Control Telemetry",
+        "a0_s3fh4r2_baseline": "BMI270 tap/gesture + physical buttons + BLE status",
+        "under_155mw_3v3_prefault_cap": "FEASIBLE_LOCALLY (BMI270 0.016..2.3 mW + buttons + 40 MHz MCU); BLE status reporting UNKNOWN",
+        "degradation_cost": "LOW for local button/IMU; MEDIUM if BLE telemetry blocked."
+      },
+      {
+        "req_id": "G10",
+        "function": "Classic Bluetooth HFP 1.7 / A2DP 1.3 Calls & Music",
+        "a0_s3fh4r2_baseline": "Hardware-blocked on bare ESP32-S3FH4R2 (no BR/EDR; requires external AC6965A/CYW43012)",
+        "under_155mw_3v3_prefault_cap": "INFEASIBLE (hardware-absent on standalone S3FH4R2 and streaming audio exceeds budget)",
+        "degradation_cost": "ARCHITECTURAL_PREEXISTING_CEILING"
+      },
+      {
+        "req_id": "G11",
+        "function": "Wireless Screen Casting / AR Projection",
+        "a0_s3fh4r2_baseline": "Hardware-ceilinged to A1/N657+CYW43012+optics (A0 has no display)",
+        "under_155mw_3v3_prefault_cap": "INFEASIBLE (both A0 hardware-absent and >>155 mW Wi-Fi/optical)",
+        "degradation_cost": "ARCHITECTURAL_PREEXISTING_CEILING"
+      },
+      {
+        "req_id": "G12",
+        "function": "First-Person Live Video Streaming",
+        "a0_s3fh4r2_baseline": "Hardware-ceilinged to A1/N657+CYW43012 (sustained camera + Wi-Fi TX)",
+        "under_155mw_3v3_prefault_cap": "INFEASIBLE (both hardware-ceilinged and >>155 mW)",
+        "degradation_cost": "ARCHITECTURAL_PREEXISTING_CEILING"
+      },
+      {
+        "req_id": "R-OTA",
+        "function": "Dual-Partition Signed OTA Update & NVS Persistence",
+        "a0_s3fh4r2_baseline": "Wi-Fi/USB-C image write + SPI Flash erase/program",
+        "under_155mw_3v3_prefault_cap": "INFEASIBLE_MUST_BLOCK (234..380 mW + SPI0 cache disable; must defer until high-SOC multi-cell or verified VBUS per QF1/QF2)",
+        "degradation_cost": "LOW_ACCEPTABLE — deferring OTA at low SOC is standard safe behavior."
+      },
+      {
+        "req_id": "R-PRIV / R-SAFE",
+        "function": "Hardware Privacy Interlock, Wet Cutoff, Fast-Shed, Emergency Protection",
+        "a0_s3fh4r2_baseline": "Autonomous HW protection + GPIO35/34/11/12/13 + <1 us RTC_NOINIT latch",
+        "under_155mw_3v3_prefault_cap": "FEASIBLE_AND_MANDATORY (< 5 mW on 3V3; NEVER sacrificed)",
+        "degradation_cost": "ZERO — 100% preserved."
+      }
+    ]
+  },
+  "concrete_counterexamples_reproduced": [
+    {
+      "id": "Y1-CE-01",
+      "category": "OBSERVABILITY_TOPOLOGY_BLINDNESS",
+      "evidence_log": "firmware/docs/ic01_r1y/logs/y1_host_prefault_audit.log",
+      "scenario": "RB=LB=3200 mV (5% SOC) base cells masked by freshly swapped RR=LR=3900 mV (80% SOC) detachables",
+      "actual_0ca5e6a9_behavior": "vsys=3900 mV, agg_soc=43%, strict_t4=0 -> ADMITS M1_A0_WIFI4 (480 mW, HALO_OK) right before detach drops onto 3.20 V RB+LB!",
+      "risk": "Immediate <3.00 V collapse on detach (2.840 V in X1 x1_b04)."
+    },
+    {
+      "id": "Y1-CE-02",
+      "category": "MISSING_155MW_CAP_MODE",
+      "evidence_log": "firmware/docs/ic01_r1y/logs/y1_host_prefault_audit.log",
+      "scenario": "All 4 cells at 3200 mV (10% SOC)",
+      "actual_0ca5e6a9_behavior": "strict_t4=1 caps ONLY at 400 mW; lowest mode M0_A0_IDLE is hardcoded 220 mW (>155 mW) and default CPU is 160 MHz (~187..218 mW).",
+      "risk": "0ca5e6a9 has zero capability to enforce 155 mW 3V3 today."
+    },
+    {
+      "id": "Y1-CE-03",
+      "category": "STALE_SOC_NON_FAIL_CLOSED",
+      "evidence_log": "firmware/docs/ic01_r1y/logs/y1_host_prefault_audit.log",
+      "scenario": "Post-VBUS detach with SEALED BQ27427 gauge & 3.72 V surface-charge rebound after 62 s",
+      "actual_0ca5e6a9_behavior": "soc_prov=STALE (2), ocv_resync_pending=1, strict_t4=0 -> still ADMITS M1_A0_WIFI4 (HALO_OK) without fail-closed pre-limit!",
+      "risk": "Untrusted post-charge SOC fails to guard against hidden low-SOC sag."
+    },
+    {
+      "id": "Y1-CE-04",
+      "category": "POLLING_AND_GAUGE_LAG",
+      "evidence_log": "firmware/docs/ic01_r1y/logs/y1_host_prefault_audit.log",
+      "scenario": "4 cells sag to 3180 mV; checked at +50 ms (12.5x longer than 4 ms Step-and-Hold)",
+      "actual_0ca5e6a9_behavior": "@+50 ms vsys still reads 3750 mV and strict=0 (BLIND); only updates at +100 ms poll! BQ27427 AverageCurrent() lags 1000 ms (250x slower than 4 ms).",
+      "risk": "Proves reactive closed-loop throttling is impossible; only proactive mode admission can bound 4 ms bursts."
+    },
+    {
+      "id": "Y1-CE-05",
+      "category": "OTA_AND_NV_FLASH_BYPASS_AT_LOW_SOC",
+      "evidence_log": "firmware/docs/ic01_r1y/logs/y1_host_prefault_audit.log",
+      "scenario": "OTA prepared at 3.75 V, then 4 cells sag to 3.20 V (10% SOC)",
+      "actual_0ca5e6a9_behavior": "halo_dfu_write_chunk() returns HALO_OK (no mid-session supply re-check!) AND write_nv_slot() executes (nv_delta=1 because 3200 mV >= 3050 mV)!",
+      "risk": "Injects 234..380 mW Flash write + 0.4..50+ ms SPI0 cache disable inside 155 mW low-SOC danger zone."
+    },
+    {
+      "id": "Y1-CE-06",
+      "category": "AVERAGE_VS_PEAK_BURST_FALLACY",
+      "evidence_log": "firmware/docs/ic01_r1y/logs/y1_power_feasibility_model.log",
+      "scenario": "Duty-cycled bursts whose 1-second average is << 155 mW (Wi-Fi 10% = 92.7 mW avg; BLE TX 1.5% = 19.0 mW avg; Flash 1% = 35.6 mW avg; BLE 0.4 ms = 12.3 mW avg)",
+      "actual_physics_result": "Open-loop 264 uF droop during burst under WC60C 72.57 mA 2-cell clamp: Wi-Fi 4 ms -> 2294 mV collapse; BLE 1.5 ms TX -> 786.6 mV collapse; Flash 10 ms -> 1569.5 mV collapse; even BLE 0.4 ms -> 209.7 mV droop!",
+      "risk": "Proves software multi-second average power <= 155 mW CANNOT protect hardware against detach during an active RF/Flash burst."
+    }
+  ],
+  "inherited_open_defects_preserved": [
+    "W1-CODE-01 (0ca5e6a9 ISR missing xTaskNotifyFromISR + Level-3 IRAM service init)",
+    "W1-CODE-02 (0ca5e6a9 blocking esp_wifi_stop() + unbounded A-MPDU + sync host step in ISR)",
+    "W1-CODE-03 (0ca5e6a9 power_mgr.c:54-62 I2C0 OPT_DISABLE before WIFI_STOP inversion)",
+    "W1-CODE-04 (0ca5e6a9 missing CONFIG_SPI_FLASH_AUTO_SUSPEND + unmerged QF1/QF2 Flash admission)",
+    "W1-WAVEFORM-STEP-01 (1.60x real RF step-plateau vs linear-ramp C_bus deficit)",
+    "BLK-R1Q-IDF-01 / BLK-R1W-IDF-01 (local ESP-IDF v5.x idf.py absent)",
+    "BLK-R1Q-EVT-01 / BLK-R1W-EVT-01 (physical EVT board, bench, and live test authorization absent -> NOT_RUN)"
+  ],
+  "overall_y1_verdict_and_system_tradeoff": {
+    "verdict": "CONDITIONAL_HIGH_FUNCTIONAL_COST_NOT_SUITABLE_FOR_FULL_ACTIVE_MODE",
+    "summary": "A <= 155 mW direct-3V3 pre-fault cap (4 ms window) at low SOC (3.20 V) IS technically implementable in a future authorized FW round ONLY as a severely degraded 'Low-Battery Standby/Survival Mode' (CPU <= 40..80 MHz / Light-sleep, Wi-Fi OFF, Camera OFF, Flash/OTA OFF, local safety+buttons+IMU ON, short BLE pulses UNKNOWN). It is PHYSICALLY INFEASIBLE to preserve active Wi-Fi, camera, cloud AI voice, or Flash/OTA within 155 mW on 3V3 because ESP32-S3 RF/Flash bursts exceed 155 mW by 2x..7.5x and C_bus=264 uF cannot average out millisecond peaks. Furthermore, current unmodified 0ca5e6a9 fails all 5 pre-fault observability/admission counterexamples (Y1-CE-01..05). Central & Owner must decide whether: (A) accept a strict low-SOC standby-only functional cut at low base-cell voltage (after measuring real 1V8 CAM_PWDN leakage & PACK-142 DCIR), OR (B) address the root 2-cell transient energy deficit at the hardware/power-tree level rather than relying on an unproven software average power budget."
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "schema": "zyd_halo.ic01_r1y.signoff.v1",
+  "task_id": "IC01-R1-Y-02",
+  "window": "02_FW",
+  "authorization": ["DEC-130", "DEC-132"],
+  "branch": "agent/fw-02",
+  "parent_head": "6bc91a2ed1dcd1a616feef259c6fa7ef05f1c188",
+  "authorized_write_dir": "firmware/docs/ic01_r1y/",
+  "read_only_production_fw_verified": true,
+  "consumed_dynamic_00_head": false,
+  "governance_status": "RESEARCH_ONLY / NOT_FROZEN / NOT_FOR_FAB",
+  "candidate_155mw_frozen": false,
+  "candidate_2ms_4ms_35ms_d08b_frozen": false,
+  "input_commits": {
+    "central_r1y_entry": "95d4b341e091c31ddc45ce35d80e5cfa8e9bc463",
+    "latest_gov_state_dec133_138": "15effdf8c90ffaaa5c177022637c9a337e193d42",
+    "master_r1x_fixed": "f0ac7309ec43d36bec79cb2855eaa23c5c39159f",
+    "fw_r1w_parent": "6bc91a2ed1dcd1a616feef259c6fa7ef05f1c188",
+    "fw_production_fixed": "0ca5e6a92f374685f47fc159b5b1de563b187904"
+  },
+  "input_blobs": {
+    "r1y_task_plan_and_prompts_md": "f5a4eb77fc899537b2153dd34e0c4307598287c7",
+    "r1x_central_review_md": "fd5f002e74edb2de6e48653cebc9b75d83a870d1",
+    "r1y_prompt_qa_report_md": "fec70bf1b8b4d1f07242b9b86a97fa3a2233cc12",
+    "latest_gov_state_md": "d15fc3acc091f8b9fde9e6b60a7572b30e8a4cea",
+    "master_r1x_x0_json": "8b5a9295a389153d39a51da53ffba5634c0235fa",
+    "master_r1x_x1_json": "d090482f461a501df2cff4f3745aacc45a2f3827",
+    "master_r1x_x2_json": "3c9cf7087567f6b958e9bb47d6e56e0bf1fae499",
+    "master_r1x_signoff_json": "b6e59acde85c98d12557b7f1877bbde614cfccf7",
+    "fw_r1w_w0_json": "0e6ccbfdd3f2a039ff0ee2c08bd62554a04b74df",
+    "fw_r1w_w1_json": "e5c41bef55e02c62970d82db539e5edced5a463f",
+    "fw_r1w_w2_md": "f4270949134487f76fc9d0a609109e9074979847",
+    "fw_r1w_signoff_json": "672458c095fd98e752818d2d308d65bd8d70b61a",
+    "fixed_prod_fw_app_c_untouched": "692817ccd7fe08f419eca0bf096740ee151defe9",
+    "fixed_prod_fw02_manifest_json_untouched": "3cc6da44839e2ab8ec55ffbba1818849e0e53856"
+  },
+  "evidence_tiers": {
+    "THEORETICAL_POWER_MODEL_AND_STATIC_AUDIT": "PASS_SCOPED (exact x1_c12 155 mW domain breakdown, Y1-CE-06 average-vs-peak collapse proof, ESR sag analysis, 6/6 static checks on 0ca5e6a9; logs/y1_power_feasibility_model.log exit_code=0)",
+    "HOST_LOGIC_COUNTEREXAMPLE_REPRO": "PASS_SCOPED (5/5 concrete pre-fault observability/admission counterexamples Y1-CE-01..05 reproduced live on unmodified 0ca5e6a9; logs/y1_host_prefault_audit.log exit_code=0; logic ONLY, NEVER substitutes for physical EVT)",
+    "TARGET_CORE_ELF_COMPILE": "INHERITED_FROM_R1W_6bc91a2e (production 0ca5e6a9 untouched; no redundant recompilation required)",
+    "FULL_ESP_IDF_IMAGE": "BLOCKED (idf.py ABSENT locally; real FreeRTOS+PM/DFS+Wi-Fi+NimBLE+NVS/OTA image not built)",
+    "PHYSICAL_POWER_AND_EVT_TESTING": "NOT_RUN (no physical EVT board, no bench equipment, no live test authorization)"
+  },
+  "item_verdicts": {
+    "Y0_PREFAULT_POWER_REQUIREMENTS": "PASS_SCOPED",
+    "Y1_FUNCTION_AND_CONTROL_FEASIBILITY": "CONDITIONAL",
+    "Y2_FW_HW_CONTRACT_AND_TEST_PLAN": "PASS_SCOPED",
+    "PRODUCTION_FW_AND_PRIOR_R1W_READ_ONLY_INVARIANT": "PASS_SCOPED",
+    "FULL_ESP_IDF_IMAGE_LINKAGE": "BLOCKED",
+    "PHYSICAL_EVT_POWER_AND_FUNC_TESTING": "NOT_RUN"
+  },
+  "key_conclusions_unfrozen": {
+    "domain_truth": "155 mW is ONLY direct 3V3 B_l3 load (46.97 mA @ 3.30 V; net 141.2..148.2 mW for ESP32-S3), NOT whole-system power (U4 buck out = 219.17 mW w/ U5 LDO; effective system = 307 mW; battery input ~365..385 mW).",
+    "feasible_under_155mw": "Low-power standby/safety/buttons/IMU (CPU <= 40..80 MHz or Light-sleep, RF OFF, Flash OFF) via proactive open-loop mode admission in a future authorized FW round.",
+    "infeasible_under_155mw": "Active Wi-Fi 4 TX/RX (264..1155 mW), continuous/multi-ms BLE (307..667 mW), camera capture (>435 mW 3V3), SPI Flash/NVS/OTA erase-write (234..380 mW), continuous 160/240 MHz CPU, reactive 3V3 wattmeter control (no sensor, 100 ms/1 s lag), independent on-chip RF hardware cutoff, and treating software average budget as hardware safety.",
+    "unknown_requires_evt": "Short <=0.4 ms BLE single-packet pulses, FH4R2 Quad PSRAM board active/sleep mA, real 1V8 nosebridge CAM_PWDN standby leakage (vs X1 35 mW = 64.17 mW on 3V3!), PACK-142/149 cold/aged DCIR, and real ESP-IDF Wi-Fi stop timing."
+  },
+  "remaining_blockers": [
+    "Y1-CE-01..05: Five live-reproduced pre-fault observability & admission gaps in unmodified 0ca5e6a9 production FW.",
+    "Y1-CE-06 & Product Trade-Off: Enforcing <=155 mW 4 ms on 3V3 disables Wi-Fi, camera, cloud AI voice, and OTA at low SOC (G01-G08/G11-G12 impact); requires explicit Owner/Product acceptance vs hardware energy-buffer redesign.",
+    "IF-DELTA-Y-01..06: Six FW-HW interface deltas pending Central pinning (1V8 CAM_PWDN leakage, 0.4 ms BLE pulse, min(V_RB,V_LB) trigger, protocol UX error codes, no-3V3-sensor policy, joint FW remediation).",
+    "Inherited W1-CODE-01..04, W1-WAVEFORM-STEP-01, GAP-R1P-OTA-01, BLK-R1Y-IDF-01 (idf.py absent), BLK-R1Y-EVT-01 (no EVT board/bench/auth)."
+  ],
+  "owner_approval_required": [
+    "Central independent acceptance of IC01-R1-Y-02 (Y0/Y1/Y2) and pinning of IF-DELTA-Y-01..06 jointly with 00 R1-Y unified K2 ledger",
+    "Owner/Product decision on whether low-SOC standby-only functional restriction (155 mW 3V3) is acceptable OR hardware buffering must cover active wireless/camera at low SOC",
+    "Future authorization for unified production FW remediation (W1-CODE-01..04 + QF1/QF2 + Y1-CE-01..05), ESP-IDF SDK setup, and physical EVT bench testing (W2/Y2)"
+  ],
+  "evidence_paths": [
+    "firmware/docs/ic01_r1y/FIXED_INPUT_INDEX.json",
+    "firmware/docs/ic01_r1y/Y0_PREFAULT_POWER_REQUIREMENTS.json",
+    "firmware/docs/ic01_r1y/Y1_FUNCTION_AND_CONTROL_FEASIBILITY.json",
+    "firmware/docs/ic01_r1y/Y2_FW_HW_CONTRACT_AND_TEST_PLAN.md",
+    "firmware/docs/ic01_r1y/GATE_AND_DEFECT_MATRIX.json",
+    "firmware/docs/ic01_r1y/SIGNOFF.json",
+    "firmware/docs/ic01_r1y/README.md",
+    "firmware/docs/ic01_r1y/research_tools/test_y1_prefault_power_audit.c",
+    "firmware/docs/ic01_r1y/research_tools/y1_prefault_power_model_calc.py",
+    "firmware/docs/ic01_r1y/research_tools/run_r1y_readonly_audit.sh",
+    "firmware/docs/ic01_r1y/logs/preflight_and_pinned_inputs.log",
+    "firmware/docs/ic01_r1y/logs/y1_host_prefault_audit.log",
+    "firmware/docs/ic01_r1y/logs/y1_power_feasibility_model.log"
+  ],
+  "verdict": "CONDITIONAL"
+}
