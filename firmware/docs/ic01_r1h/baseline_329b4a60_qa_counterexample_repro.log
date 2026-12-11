@@ -1,0 +1,24 @@
+rm -rf build build_esp32s3
+cc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/bsp/bsp_profiles.c -o build/src/bsp/bsp_profiles.o
+cc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/sha256_hmac.c -o build/src/core/sha256_hmac.o
+cc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/event_queue.c -o build/src/core/event_queue.o
+cc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/scheduler.c -o build/src/core/scheduler.o
+cc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/battery_mgr.c -o build/src/core/battery_mgr.o
+cc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/power_mgr.c -o build/src/core/power_mgr.o
+cc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/state_machine.c -o build/src/core/state_machine.o
+cc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/dfu_mgr.c -o build/src/core/dfu_mgr.o
+cc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/protocol_engine.c -o build/src/core/protocol_engine.o
+cc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/fw_app.c -o build/src/core/fw_app.o
+cc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/drivers/i2c/i2c_router.c -o build/src/drivers/i2c/i2c_router.o
+cc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/drivers/mock/hal_mock.c -o build/src/drivers/mock/hal_mock.o
+cc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/drivers/esp32s3_stub/esp32s3_hal_adapter.c -o build/src/drivers/esp32s3_stub/esp32s3_hal_adapter.o
+ar rcs build/libzyd_halo_fw_core.a build/src/bsp/bsp_profiles.o build/src/core/sha256_hmac.o build/src/core/event_queue.o build/src/core/scheduler.o build/src/core/battery_mgr.o build/src/core/power_mgr.o build/src/core/state_machine.o build/src/core/dfu_mgr.o build/src/core/protocol_engine.o build/src/core/fw_app.o build/src/drivers/i2c/i2c_router.o build/src/drivers/mock/hal_mock.o build/src/drivers/esp32s3_stub/esp32s3_hal_adapter.o
+cc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude tests/test_fw_core.c build/libzyd_halo_fw_core.a -o build/zyd_halo_host_tests
+cc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude src/app/main_sim_cli.c build/libzyd_halo_fw_core.a -o build/zyd_halo_fw_sim
+CE-FW-01_STALE_OCVTAKEN_FALSE_MEASURED: reproduced=1 sr0=0 sr1=0 pending=0 prov=measured soc_pct=50 adc_ocv_soc=62
+CE-FW-02_STALE_OCVTAKEN_DEADLOCK: reproduced=1 sr0=0 sr1=0 pending=1 prov=stale err_cnt=20
+CE-FW-03_ASYNC_SOFT_RESET_STORM: reproduced=1 sr_writes=30/30 completed=0/0 pending=1 prov=invalid err_cnt=30
+CE-FW-04_SEALED_UNBOUNDED_RETRY: reproduced=1 sr_writes=20/20 err_cnt=20
+CE-FW-05_RT_IRQ_EMERGENCY_NEVER_PERSISTED: reproduced=1 emerg_was=1 persisted=0 restored=0 post_boot_state=0
+CE-FW-06_LOWV_POWERLOSS_MASKED_BY_PRIOR_CLEAR: reproduced=1 nv_skipped=1 restored_nv=1 unrecorded_flag=0 emerg_restored=0 state=0
+QA_R1G_TRACK3_COUNTEREXAMPLES_REPRODUCED: 6/6

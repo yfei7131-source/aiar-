@@ -1,0 +1,78 @@
+{
+  "schema": "zyd_halo.r1d_realtime_fast_shed_evidence.v1",
+  "task_id": "IC01-R1-D-VERIFY-02",
+  "window": "02_FW",
+  "governance_status": "NOT_FROZEN_NOT_FOR_FAB",
+  "d08b_approval_status": "UNAPPROVED_CANDIDATES_DO_NOT_FREEZE",
+  "bound_commits": {
+    "central_main": "5598c9f9df619263907b5635363e2d331b556205",
+    "master_input": "3d4ce32749dae698642bde1d545bfbd4ad7fc2ce",
+    "previous_fw_head": "f6c03fb2c6eddce65eba578de4e1580f0f588762"
+  },
+  "four_stage_latency_separation": [
+    {
+      "stage": "1_gpio_interrupt_response",
+      "start_point": "HW_SHED_N (U1.40/GPIO35) falling edge or DET_R/L_REM (GPIO11/12) rising edge crosses VIL/VIH",
+      "end_point": "First instruction of IRAM_ATTR Level-3 ISR (halo_r1d_hw_shed_n_isr)",
+      "nominal_us": [2, 8],
+      "worst_case_us": [200, 1500],
+      "worst_case_driver": "SPI-Flash cache disable during NVS/OTA write (mitigated by prohibiting Flash writes on degraded/low battery)",
+      "verification_class": "STATIC_ANALYSIS / PHYSICAL_BLOCKED"
+    },
+    {
+      "stage": "2_fw_shed_command_execution",
+      "start_point": "ISR notifies highest-priority safety task (xTaskNotifyFromISR)",
+      "end_point": "halo_esp32s3_r1d_execute_fast_shed() issues Wi-Fi TX cap/stop, I2S DMA stop, and U2.P4=0 sync (Wi-Fi ordered BEFORE I2C0)",
+      "nominal_us": [40, 150],
+      "worst_case_us": [300, 600],
+      "i2c0_shadow_sync_worst_case_us": 10000,
+      "i2c0_mitigation": "Hardware D_SHED_OPT already clamps VSYS_OPT_EN in <50 us; Wi-Fi abort executes BEFORE I2C0 shadow sync",
+      "verification_class": "HOST_TEST (logic) + STATIC_ANALYSIS / PHYSICAL_BLOCKED"
+    },
+    {
+      "stage": "3_actual_load_cessation",
+      "start_point": "Hardware clamp (<50 us) / FW driver stop API invoked",
+      "end_point": "Physical current of optical rail, Class-D amps, and Wi-Fi 4 RF PA drops to <=220 mW",
+      "hw_audio_opt_us": [10, 50],
+      "wifi_rf_pa_nominal_us": [1500, 2500],
+      "wifi_rf_pa_worst_case_us": [3500, 8000],
+      "honesty_rule": "NEVER equate ngspice PWL assumption, FW API return time, or host test runtime to physical RF PA current cessation",
+      "verification_class": "PHYSICAL_BLOCKED"
+    },
+    {
+      "stage": "4_power_rail_stabilization",
+      "start_point": "Physical load power <=220 mW",
+      "end_point": "VSYS / 3V3 rebounds past nadir and settles >=3.00 V (T07 model steady = 3.124 V)",
+      "model_reference": {
+        "t07_p142_2c_3ms_v3v3_min_V": 3.066239,
+        "t07_p142_2c_3ms_v3v3_end_V": 3.123912,
+        "t07_p142_2c_5ms_v3v3_min_V": 2.97442,
+        "t07_p142_2c_12ms_v3v3_min_V": 2.35018,
+        "t07_p142_2c_swonly_5ms_v3v3_min_V": 0.1081858,
+        "t07_p149_2c_2ms_fail_counterexample_v3v3_min_V": 2.735457
+      },
+      "verification_class": "PHYSICAL_BLOCKED"
+    }
+  ],
+  "target_3ms_vs_3p5ms_boundary_audit": {
+    "candidate_target_ms": 3.0,
+    "boundary_3p5ms_direct_evidence_present": false,
+    "reason": "T07 only contains direct points at 3.0 ms (3.066 V), 5.0 ms (2.974 V dip), and 12.0 ms (2.350 V FAIL). No 3.5 ms point exists; FW locks 3.0 ms as strict candidate ceiling and does not claim 3.5 ms proof."
+  },
+  "single_cell_100mw_vs_120mw_unification": {
+    "unified_fw_candidate_cap_mw": 100,
+    "rejected_unverified_value_mw": 120,
+    "direct_evidence": {
+      "t07_1c_steady_100mw_v3v3_min_V": 3.142393,
+      "t07_1c_live_400mw_detach_counterexample_v3v3_min_V": 1.179305,
+      "single_cell_38mA_power_ceiling_mw": 105.3
+    },
+    "preserved_counterexamples": {
+      "original_m09_44p96ohm_vout_V": 2.329902,
+      "pack142_4c_450mw_v3v3_min_V": 2.900337,
+      "pack149_2c_hw_2ms_v3v3_min_V": 2.735457,
+      "pack142_1c_live_detach_v3v3_min_V": 1.179305,
+      "pack142_2c_swonly_5ms_v3v3_min_V": 0.1081858
+    }
+  }
+}

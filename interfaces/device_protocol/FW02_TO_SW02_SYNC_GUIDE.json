@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0-ic01",
+  "task_id": "INT-02-CR01-R5-R6-R3-IC01",
+  "sender_window": "02_FW",
+  "recipient_window": "03_SW",
+  "source_branch": "agent/fw-02",
+  "protocol_id": "zyd.halo.device_protocol",
+  "protocol_version": "1.1.0",
+  "min_compatible_version": "1.0.0",
+  "governance_status": "NOT_FROZEN_NOT_FOR_FAB",
+  "usbc_physical_transport_verified": false,
+  "backward_compatibility_verified_live_against": {
+    "sw_01_commit": "d53a5c2cc24e29cb75b2716b903b74355d57b23a",
+    "sw_02_commit": "25aa20bb151f396937a6b3b458f42ab0142330c1",
+    "result": "PASS (both unmodified v1.0.0 clients AND SW-02 Fw01WireClient negotiating v1.1.0)"
+  },
+  "verified_protocol_artifacts_for_sw02_dependency_manifest": {
+    "interfaces/device_protocol/DEVICE_PROTOCOL.json": {
+      "bytes": 51041,
+      "sha256": "0109b982ce8a08d8314d6d83be5a510501228503e9c534f70b6c4c56223cf83b"
+    },
+    "interfaces/device_protocol/test_vectors/protocol_vectors.json": {
+      "bytes": 41193,
+      "sha256": "634fe506ddfc95dd8f30445049015f3106e977459f38b102333fb18f10b1f52e"
+    },
+    "interfaces/device_protocol/simulator/mock_glasses_device.py": {
+      "bytes": 84290,
+      "sha256": "bd8e8306bdb162e20321d0c40b120fbbff08968e555c3fc455f55fb41f03e486"
+    },
+    "interfaces/device_protocol/simulator/mock_client.py": {
+      "bytes": 7811,
+      "sha256": "189949a02fecb4c220fa7d806d1d7e941fc6337592efa08f622a3683f9f72153"
+    }
+  },
+  "v1_0_0_to_v1_1_0_incremental_delta_for_03_sw": {
+    "hello_negotiation": "Set protocol_version='1.1.0' (or include 'a0_dfu_v1_1' in requested_features) with max_protocol_version>='1.1.0' to negotiate '1.1.0'. HMAC-SHA256 in auth.verify signs f'{nonce}|{client_id}|{envelope_protocol_version}' (already supported by SW-02 Fw01WireClient!).",
+    "new_operations": [
+      "dfu.capabilities.get",
+      "dfu.status.get",
+      "ota.chunk"
+    ],
+    "new_error_codes_additive": {
+      "1509": {"name": "ERR_AUDIO_SEQ_GAP", "retryable": true},
+      "1510": {"name": "ERR_AUDIO_FLOW_CONTROL_PAUSE", "retryable": true},
+      "1511": {"name": "ERR_AUDIO_LENGTH_MISMATCH", "retryable": true},
+      "1605": {"name": "ERR_DFU_SEQ_OUT_OF_ORDER", "retryable": true},
+      "1606": {"name": "ERR_DFU_TRANSPORT_UNVERIFIED", "retryable": false},
+      "1607": {"name": "ERR_DFU_SIGNATURE_REQUIRED", "retryable": false},
+      "1608": {"name": "ERR_DFU_ROLLBACK_TRIGGERED", "retryable": false},
+      "1609": {"name": "ERR_DFU_ABORTED", "retryable": true}
+    },
+    "preserved_error_code_check": {
+      "1406": "ERR_HW_UNFROZEN (preserved identically from v1.0.0)"
+    },
+    "structured_fault_codes_additive": {
+      "2001": "WET_CUTOFF_LEFT",
+      "2002": "WET_CUTOFF_RIGHT",
+      "2003": "HW_PROT_OV",
+      "2004": "HW_PROT_UV",
+      "2005": "HW_PROT_OC",
+      "2006": "HW_PROT_SC",
+      "2007": "LOW_BATTERY_3P20V",
+      "2008": "THERMAL_WARN",
+      "2009": "THERMAL_CRITICAL",
+      "2010": "THERMAL_SHUTDOWN",
+      "2011": "I2C_CONFLICT_0X55",
+      "2012": "CELL_TELEMETRY_UNAVAILABLE",
+      "2013": "BMI270_LEVEL_FAULT",
+      "2014": "SKIN_NTC_UNAVAILABLE",
+      "2015": "CHARGER_JEITA_PAUSE",
+      "2016": "HOTSWAP_DERATED"
+    },
+    "additive_status_fields": {
+      "top_level": ["active_fault_codes"],
+      "battery_system": ["telemetry_capability", "unknown_channel_mask", "soc_source"],
+      "battery_system.cells[]": ["measurement_state", "valid_mask", "hw_prot_observable", "charger_state", "fault_codes"],
+      "thermal": ["sensor_validity_mask"]
+    },
+    "new_shared_test_vectors": [
+      "TV-13-V110-NEGOTIATION-AND-V100-DOWNGRADE",
+      "TV-14-4BAT-UNKNOWN-UNMEASURABLE-AND-FAULT-CODES",
+      "TV-15-AUDIO-FRAME-SEQ-LENGTH-FLOWCONTROL",
+      "TV-16-DFU-CAPABILITIES-CHUNK-SEQ-AND-FAILURE-RECOVERY",
+      "TV-17-I2C-CONFLICT-AND-BMI270-FAULT-REPORTING",
+      "TV-18-DFU-VALID-COMMIT-AND-ROLLBACK-CONFIRM"
+    ],
+    "new_simulator_harness_endpoints": [
+      "POST /v1/sim/cell_observability",
+      "POST /v1/sim/i2c_fault",
+      "POST /v1/sim/audio_backpressure"
+    ]
+  },
+  "strict_rules_for_03_sw": [
+    "Do NOT invent private protocol fields or error codes; consume DEVICE_PROTOCOL.json v1.1.0 verbatim.",
+    "Preserve all 12 v1.0.0 regression vectors (TV-01..TV-12) alongside TV-13..TV-18.",
+    "Never display unmeasurable/unavailable cells (measurement_state=='unavailable' or soc_source=='unknown') as measured hardware readings.",
+    "Always display usbc_physical_transport_verified=false until real EVT hardware verification closes."
+  ]
+}

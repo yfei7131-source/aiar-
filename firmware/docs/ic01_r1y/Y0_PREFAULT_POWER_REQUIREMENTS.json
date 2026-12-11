@@ -1,0 +1,232 @@
+{
+  "schema": "zyd_halo.ic01_r1y.y0_prefault_power_requirements.v1",
+  "document_id": "ZYD-HALO-IC01-R1-Y-02-Y0-PREFAULT-POWER-REQUIREMENTS",
+  "task_id": "IC01-R1-Y-02",
+  "window": "02_FW",
+  "authorization": ["DEC-130", "DEC-132"],
+  "branch": "agent/fw-02",
+  "parent_head": "6bc91a2ed1dcd1a616feef259c6fa7ef05f1c188",
+  "authorized_write_dir": "firmware/docs/ic01_r1y/",
+  "governance": {
+    "status": "RESEARCH_REQUIREMENTS_ONLY / NOT_FROZEN / NOT_FOR_FAB",
+    "production_firmware_modified": false,
+    "candidate_155mw_frozen": false,
+    "candidate_2ms_4ms_35ms_d08b_frozen": false,
+    "physical_evt_executed": false,
+    "consumed_dynamic_00_head": false,
+    "standing_open_gates_preserved": [
+      "M09_FAIL (2.330011 V; H04 0.327858 V FAIL)",
+      "T02_OPEN",
+      "R1X-X1-DEF-04_P0_OPEN (ideal 95-115 mW HW shed falsified; real external 3V3 <= 13 mW)",
+      "X0-LEDGER-RECON-01_P1_OPEN",
+      "PACK142_149_CELL_PULSE_SOA_AND_LOW_OD_MAX_TPD_BLOCKED",
+      "W1-CODE-01..04_OPEN_IN_0CA5E6A9",
+      "W1-WAVEFORM-STEP-01_OPEN",
+      "GAP-R1P-OTA-01_OPEN_IN_0CA5E6A9",
+      "SNAP-1_BLOCKED / NOT_FROZEN / NOT_FOR_FAB"
+    ]
+  },
+  "pinned_anchors": {
+    "central_r1y_commit": "95d4b341e091c31ddc45ce35d80e5cfa8e9bc463",
+    "central_r1y_contract_blob": "f5a4eb77fc899537b2153dd34e0c4307598287c7",
+    "latest_gov_state_commit": "15effdf8c90ffaaa5c177022637c9a337e193d42",
+    "master_r1x_commit": "f0ac7309ec43d36bec79cb2855eaa23c5c39159f",
+    "master_r1x_x0_blob": "8b5a9295a389153d39a51da53ffba5634c0235fa",
+    "master_r1x_x1_blob": "d090482f461a501df2cff4f3745aacc45a2f3827",
+    "master_r1x_x2_blob": "3c9cf7087567f6b958e9bb47d6e56e0bf1fae499",
+    "fw_r1w_commit": "6bc91a2ed1dcd1a616feef259c6fa7ef05f1c188",
+    "fw_r1w_w0_blob": "0e6ccbfdd3f2a039ff0ee2c08bd62554a04b74df",
+    "fw_r1w_w1_blob": "e5c41bef55e02c62970d82db539e5edced5a463f",
+    "fw_production_fixed_commit": "0ca5e6a92f374685f47fc159b5b1de563b187904",
+    "fw_production_fw_app_c_blob": "692817ccd7fe08f419eca0bf096740ee151defe9",
+    "fw_production_manifest_blob": "3cc6da44839e2ab8ec55ffbba1818849e0e53856"
+  },
+  "exact_155mw_candidate_audit_from_00_r1x_x1": {
+    "source_netlists": [
+      "f0ac7309:engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists/x1_c12_od_b170_real_cap155mW_step4ms.cir",
+      "f0ac7309:engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists/x1_c13_pp_b170_real_cap155mW_step4ms.cir"
+    ],
+    "reported_model_v3_min_V": {
+      "k2_od_x1_log_and_json": 3.071782,
+      "k2_od_x1_signoff_summary": 3.071774,
+      "k2_pp_x1_log_and_json": 3.071979,
+      "k2_pp_x1_signoff_summary": 3.071973,
+      "source_reconciliation_note": "Both X1 detailed JSON/log values and X1 SIGNOFF summary values are preserved separately per IC01-R1-X CENTRAL_REVIEW.md (not conflated); both are SPICE model candidates >= 3.05 V and NOT physical EVT passes."
+    },
+    "power_domain_exact_breakdown": {
+      "critical_clarification": "155 mW is STRICTLY the direct 3V3 rail load B_l3 (PCB1:U1 ESP32-S3FH4R2 + MK1/MK2 + U3 BMI270 + U2 TCA6408A + U27 TLV7031). It is NOT whole-system power, NOT U4 TPS62A01 total output, and NOT battery-terminal input power!",
+      "domain_1_direct_3v3_load_B_l3": {
+        "prefault_and_4ms_hold_mW": 155.0,
+        "prefault_current_at_3p30V_mA": 46.97,
+        "post_4ms_shed_mW": 135.0,
+        "post_4ms_shed_current_at_3p30V_mA": 40.91,
+        "external_non_mcu_3v3_overhead_mW": "6.8..13.8 (MK1 2..5 mW + MK2 2..5 mW + BMI270 2.3 mW + U2/U27/pullups 0.5..1.5 mW; X1 Part A max ~13 mW)",
+        "net_budget_remaining_for_esp32s3_u1_mW": "141.2..148.2 (42.8..44.9 mA @ 3.30 V)"
+      },
+      "domain_2_1v8_rail_B_l1_via_U5_LP5907_LDO_RouteB": {
+        "prefault_and_4ms_hold_effective_1v8_mW": 35.0,
+        "post_4ms_shed_effective_1v8_mW": 32.0,
+        "route_b_3v3_input_draw_from_U5_LDO_mW": "64.17 pre-fault (19.44 mA * 3.30 V); 58.67 post-shed (LDO wastes ~29.2 mW heat on 3V3!)",
+        "total_U4_3V3_buck_output_load_prefault_RouteB_mW": 219.17,
+        "hardware_unknown_caveat": "Only J_FPC_R1.10 (external nosebridge camera/flex) touches 1V8; real CAM_PWDN standby leakage is UNKNOWN_EVT_BLOCKED (if actual 1V8 standby << 35 mW, Route B 3V3 headroom shifts materially)."
+      },
+      "domain_3_vsys_plane_a_hardware_cuttable_lt_6us": {
+        "prefault_active_mW": 117.0,
+        "hw_clamped_shed_lt_6us_mW": 114.0,
+        "post_clamp_idle_mW": 3.0,
+        "loads": "U11 MAX98357A R (41->1 mW), U20 MAX98357A L (41->1 mW), J_FPC_R1.19 VSYS_OPT_EN (35->1 mW)"
+      },
+      "domain_4_total_effective_load_vs_battery_input": {
+        "total_effective_system_load_prefault_mW": 307.0,
+        "total_effective_system_load_post_4ms_mW": 170.0,
+        "estimated_battery_input_prefault_RouteB_mW": "365..385 (includes LP5907 +29.2 mW, TPS62A01 buck loss, K2 4-branch Iq ~2.4 mW, supervisor/bleed ~5.1 mW, and 1.3x aged cell ESR)",
+        "comparison_baseline_x1_b04_FAIL": "250 mW B_l3 + 35 mW 1V8 + 117 mW VSYS = 402 mW effective -> 2.0 ms Step-and-Hold FAILS at 2.840051 V (OD) / 2.840262 V (PP) (< 3.00 V hard floor!)"
+      }
+    },
+    "time_window_and_peak_vs_average_physics": {
+      "required_enforcement_window_ms": "4.0 ms instantaneous plateau window (NOT 100 ms or 1 s average!)",
+      "physical_proof": "In x1_c12, V_p3 is held flat at 155.0 mW across [30.0 ms, 34.0 ms] on C_bus = 264 uF with V_batt = 3.20 V (WC60C, 1.3x ESR, 2-cell limit 72.57 mA). Because C_bus = 264 uF provides only ~19.0 uC (~60 uJ) of buffer above 3.000 V, ANY 2..4 ms instantaneous 3V3 burst >= 250 mW occurring when detach strikes collapses V3V3 below 3.000 V (x1_b04 = 2.840 V) EVEN IF the 1-second average power is < 100 mW!",
+      "mandatory_requirement": "Pre-fault 155 mW MUST be enforced PROACTIVELY BEFORE detach occurs (not after HW_SHED_N triggers) AND MUST bound millisecond-scale bursts (2..4 ms energy), NEVER masqueraded by multi-second average power."
+    },
+    "non_cuttable_on_chip_rf_invariant": "Per X1 Part A pin audit of contracts/HARDWARE_INTERFACE.json, PCB1:U1 (ESP32-S3FH4R2) pins 2,3,20,46,55,56 share undivided net 3V3. On-chip Wi-Fi 4 / BLE 5.0 RF PA CANNOT be independently hardware-powered off; only software RF de-init/sleep/admission gating can suppress RF bursts."
+  },
+  "subsystem_functional_power_demands_on_3v3": [
+    {
+      "subsystem": "ESP32-S3FH4R2 CPU + Quad PSRAM (RF OFF)",
+      "rail": "3V3",
+      "avg_mW": "240 MHz: 274..296 | 160 MHz (0ca5e6a9 default): 187..218 | 80 MHz: 88..175 | 40 MHz XTAL: 50..90 | Light-sleep: 1..4 | Deep-sleep: 0.03..1.0",
+      "peak_4ms_mW": "Same as active clock; ROM/PSRAM wake spike UNKNOWN_EVT_BLOCKED",
+      "meets_155mw_4ms_window": "NO at 160/240 MHz (exceeds 155 mW even with RF OFF!); YES ONLY at <= 80 MHz light compute / 40 MHz / Light-sleep / Deep-sleep (pending FH4R2 PSRAM EVT measurement)",
+      "evidence_class": "VENDOR_DATASHEET_TYP + FIXED_FW_0CA5E6A9 (FH4R2 PSRAM board delta UNKNOWN)"
+    },
+    {
+      "subsystem": "Wi-Fi 4 2.4 GHz (802.11b/g/n TX/RX)",
+      "rail": "3V3",
+      "avg_mW": "RX listen 264..330 mW (80..100 mA); M1/M2B mode 480..650 mW; low-duty avg deceptive",
+      "peak_4ms_mW": "617..1155 mW TX (187..350 mA @ 3.3 V for 0.5..5.484 ms per frame/A-MPDU)",
+      "meets_155mw_4ms_window": "NO (INFEASIBLE — 4x to 7.5x above 155 mW; requires complete Wi-Fi OFF or prohibited during low-SOC pre-fault cap)",
+      "evidence_class": "VENDOR_DATASHEET_TYP"
+    },
+    {
+      "subsystem": "BLE 5.0 / 2M Radio (GATT / ANCS / Voice Stream)",
+      "rail": "3V3",
+      "avg_mW": "2..15 mW average at sparse intervals (DECEPTIVE AVERAGE!)",
+      "peak_4ms_mW": "TX 617 mW @ 0 dBm (187 mA) / 667 mW @ +9 dBm (202 mA); RX 307 mW (93 mA) for 0.3..4.0 ms per event",
+      "meets_155mw_4ms_window": "NO for continuous/multi-ms BLE events (2x..4.3x over 155 mW); UNKNOWN for strictly single-packet <= 0.5 ms adv/keepalive pulses (no SPICE/EVT pulse verification)",
+      "evidence_class": "VENDOR_DATASHEET_TYP (pulse cap impact UNKNOWN_EVT_BLOCKED)"
+    },
+    {
+      "subsystem": "Camera Capture + JPEG + PSRAM DMA",
+      "rail": "3V3 (MCU/PSRAM) + 1V8 (U5 LP5907 -> nosebridge sensor)",
+      "avg_mW": "3V3 MCU+PSRAM 215..363 mW + 1V8 active 120..250 mW (Route B pulls 220..458 mW on 3V3!)",
+      "peak_4ms_mW": "> 435 mW on 3V3 alone",
+      "meets_155mw_4ms_window": "NO (INFEASIBLE — camera MUST be in CAM_PWDN standby under 155 mW cap)",
+      "evidence_class": "ENGINEERING_ESTIMATE + UNKNOWN_EVT_BLOCKED (sensor MPN & PWDN leakage unmeasured)"
+    },
+    {
+      "subsystem": "Dual I2S MEMS Mics (MK1+MK2) + Class-D Amps (U11+U20)",
+      "rail": "Mics on 3V3 (5.1..6.2 mW active / 0.031 mW sleep); Amps on VSYS Plane A (82 mW modeled / HW-clamped <6 us)",
+      "avg_mW": "Mics + MCU I2S DMA active ~80..120 mW on 3V3 (if RF OFF and <= 80 MHz); playback amps on VSYS",
+      "peak_4ms_mW": "Local mic capture @ 40..80 MHz <= 120 mW (RF OFF); streaming audio upload/download triggers BLE/Wi-Fi > 307..1155 mW!",
+      "meets_155mw_4ms_window": "CONDITIONAL for local offline wake-word/mute ONLY (RF OFF); NO for cloud ASR/translation/streaming playback requiring active wireless",
+      "evidence_class": "VENDOR_DATASHEET_TYP + X1_PART_A"
+    },
+    {
+      "subsystem": "Sensors & Always-On Safety (BMI270, U2 TCA6408A, U27, BQ27427)",
+      "rail": "BMI270/U2/U27 on 3V3 (~2.6..4.0 mW active, 0.5..1.5 mW sleep); BQ27427/REF3312/TUSB320L on VSYS (~0.43 mW)",
+      "avg_mW": "< 4.0 mW on 3V3",
+      "peak_4ms_mW": "< 5.0 mW on 3V3",
+      "meets_155mw_4ms_window": "YES (MUST RETAIN)",
+      "evidence_class": "VENDOR_DATASHEET_TYP_AND_MAX"
+    },
+    {
+      "subsystem": "In-Package 4 MB Quad SPI Flash / NVS / OTA Write-Erase",
+      "rail": "3V3 (via U1 VDD_SPI)",
+      "avg_mW": "Event-driven",
+      "peak_4ms_mW": "234..380 mW (45..65 mA Flash + 26..50 mA CPU) for 0.4..50+ ms (4 KB erase up to 200..400 ms max) + disables SPI0 cache!",
+      "meets_155mw_4ms_window": "NO (INFEASIBLE — MUST be strictly blocked during low-SOC pre-fault cap; supersedes 0ca5e6a9 3050 mV NV / 20% OTA checks)",
+      "evidence_class": "ENGINEERING_ESTIMATE + FIXED_FW_0CA5E6A9 (exact FH4R2 erase mA UNKNOWN_EVT_BLOCKED)"
+    }
+  ],
+  "capability_classification_against_fixed_0ca5e6a9": {
+    "actually_implemented_in_0ca5e6a9": [
+      "100 ms periodic battery/thermal polling (fw_app.c:375) and 4-cell ADC voltage + dual-bus BQ27427 I2C read routines",
+      "Tiered cell-count state machine (4c 400/545 mW, 3c 320 mW, 2c 220 mW, 1c 100 mW emergency) and strict_tier4_cap_active (400 mW ONLY, triggered by vsys_mv <= 3450 mV OR aggregate_soc_pct <= 25%)",
+      "Post-fault HW_SHED_N (GPIO35) / DET_L_REM / DET_R_REM / WET_INT interrupt handlers, 500 ms RECOVERY_HOLD dwell, and CE-FW-05/06 RTC+NV persistence framework (with W1-CODE-01..04 & QF1/QF2 gaps OPEN)"
+    ],
+    "theoretically_controllable_in_future_authorized_fw": [
+      "Dynamic ESP32-S3 CPU frequency scaling (160 MHz -> 80/40 MHz) and FreeRTOS Light-sleep when RF is OFF",
+      "Proactive mode admission gate blocking Wi-Fi, camera, Flash/NVS writes, and OTA BEFORE entering low-SOC pre-fault state",
+      "Per-base-cell minimum voltage trigger min(V_RB, V_LB) + fail-closed entry when SOC is STALE/INVALID/desynced",
+      "Hysteresis band for pre-fault cap entry/exit (parameters UNFROZEN — require EVT DCIR + product UX approval)"
+    ],
+    "unknown_physical_measurements_required_before_freeze": [
+      "Actual ESP32-S3FH4R2 PCB1 board current at 40/80/160 MHz and Light-sleep with 2 MB Quad PSRAM initialized",
+      "Actual 1V8 nosebridge camera CAM_PWDN standby current on J_FPC_R1.10 (vs X1 modeled 35 mW = 64.17 mW on 3V3)",
+      "Actual 264 uF rail droop from sub-millisecond (0.3..0.6 ms) BLE 2M single-packet pulses at 3.20 V + 1.3x aged ESR",
+      "Real PACK-142/149 cell OCV-SOC-DCIR curves at 0/25/60 C and 1.3x aged ESR (RFQ 0/5 BLOCKED)",
+      "Real ESP32-S3FH4R2 Flash page-program and 4 KB sector-erase current profile"
+    ],
+    "incapable_or_physically_impossible_in_fw": [
+      "Directly measuring instantaneous 3V3 rail power in milliwatts (NO 3V3 shunt/INA sensor exists on PCB1/2/3!)",
+      "Independently hardware-disconnecting ESP32-S3 on-chip Wi-Fi/BLE PA power rail (undivided 3V3 net)",
+      "Running active Wi-Fi 4 TX/RX, camera capture, or Flash/OTA erase-program within a <= 155 mW 4 ms 3V3 envelope",
+      "Using 100 ms polling or 1 s BQ27427 AverageCurrent() to reactively catch and clamp a 2..4 ms RF burst before detach",
+      "Using software average power budgeting as a substitute for hardware current-limit/UVLO/SOA safety protection"
+    ]
+  },
+  "soc_and_topology_observability_audit": {
+    "hardware_sensing_paths": {
+      "per_cell_adc": "4x ADC1 cell voltage channels (RB, LB, RR, LR) polled every 100 ms in 0ca5e6a9 (ADC error +/-20..50 mV uncalibrated, plus load IR drop I_cell * R_cell_aged)",
+      "dual_bq27427": "U6 (Right bank I2C0 0x55) & U21 (Left bank I2C1 0x55) series discharge current only; AverageCurrent() 0x10 has ~1 s averaging window (250x slower than 4 ms!); charge-blind on VBUS",
+      "topology_gpios": "DET_R_REM (GPIO11), DET_L_REM (GPIO12), U2 TCA6408A (VBUS_DET, OPT_DET, WET_EN_L), HW_SHED_N (GPIO35)"
+    },
+    "critical_observability_delays_errors_and_failure_modes": [
+      {
+        "hazard_id": "OBS-01",
+        "name": "Hidden Low-SOC Base Cells Masked by Fresh Detachables",
+        "mechanism": "When freshly swapped RR+LR are at 3.90 V (80% SOC) while fixed RB+LB are at 3.20 V (5% SOC), VSYS stays ~3.85 V and aggregate SOC reads ~45..60%. Unmodified 0ca5e6a9 checks vsys_mv <= 3450 mV OR aggregate_soc_pct <= 25% -> BOTH FALSE -> fails to engage pre-fault cap before detach drops onto 3.20 V RB+LB!",
+        "required_mitigation_proposal": "Pre-fault low-SOC entry MUST evaluate min(V_RB_adc, V_LB_adc) directly — NEVER rely solely on VSYS or 4-cell aggregate SOC!"
+      },
+      {
+        "hazard_id": "OBS-02",
+        "name": "Post-Charge Blindness & SEALED Gauge Permanent STALE SOC",
+        "mechanism": "BQ27427 cannot see VBUS charging current; post-unplug SOC stays STALE for >= 60 s relaxation (and permanently STALE if gauge is SEALED returning HALO_ERR_AUTH on SOFT_RESET 0x0042). Dual-gauge >20% desync or I2C fault also invalidates SOC.",
+        "required_mitigation_proposal": "Fail-closed: whenever SOC provenance is STALE/INVALID/desynced OR I2C/ADC error occurs, fall back conservatively to min(V_RB, V_LB) ADC voltage (or force pre-fault cap if ADC itself fails)."
+      },
+      {
+        "hazard_id": "OBS-03",
+        "name": "Cold/Aged Cell Voltage Sag vs Nominal OCV-SOC Lookup Error",
+        "mechanism": "0ca5e6a9 halo_bat_adc_ocv_mv_to_soc() maps 3200 mV = 0% SOC and 3450 mV = 10% SOC at 0 mA OCV. Under 400 mW active load with 1.3x aged ESR (1.1323 ohm) or 0 C cold DCIR (UNKNOWN/BLOCKED), terminal voltage hits 3.20 V at 25..40% true SOC — well before 0% OCV!",
+        "required_mitigation_proposal": "Trigger pre-fault cap on loaded base-cell terminal voltage with hysteresis (NOT OCV-only SOC), with exact mV thresholds left UNFROZEN until PACK-142/149 cold/aged DCIR is measured."
+      },
+      {
+        "hazard_id": "OBS-04",
+        "name": "No Direct 3V3 Power Sensor & 100 ms / 1 s Control-Loop Lag",
+        "mechanism": "No 3V3 rail current sense exists; 100 ms polling is 25x slower and BQ27427 1 s AverageCurrent() is 250x slower than the 4 ms Step-and-Hold window.",
+        "required_mitigation_proposal": "Pre-fault 155 mW control can ONLY be implemented as an open-loop proactive capability/mode admission lock (forbidding high-peak modes in advance), NEVER as a reactive closed-loop wattmeter."
+      }
+    ]
+  },
+  "prefault_cap_lifecycle_requirements_unfrozen": {
+    "entry_conditions_candidate_unfrozen": [
+      "4-cell topology (no VBUS) AND min(V_RB_adc, V_LB_adc) <= V_prefault_enter_mV (candidate > 3.20 V + IR/measurement margin; exact value UNFROZEN pending PACK-142 DCIR), OR",
+      "Loaded VSYS <= V_vsys_enter_mV, OR",
+      "SOC provenance STALE/INVALID with uncertain base-cell voltage, OR",
+      "Per-cell ADC/I2C sensor fault (fail-closed)"
+    ],
+    "actions_upon_entry": [
+      "Proactively deny/terminate Wi-Fi 4 TX/RX, camera capture (assert CAM_PWDN), Flash/NVS writes (defer to RTC_NOINIT), and OTA sessions BEFORE entering cap state",
+      "Step ESP32-S3 CPU clock down to <= 80/40 MHz or Light-sleep; gate I2S_BCLK when voice standby not active",
+      "Keep all Plane A hardware protection and always-on safety interrupts (GPIO35 HW_SHED_N, GPIO34 U2_INT_N, DET_L/R, WET_INT) 100% enabled"
+    ],
+    "recovery_exit_conditions_candidate_unfrozen": [
+      "Verified VBUS external power present (respecting R1-Q QF1 actual-branch-capacity rules for Flash) OR both RB and LB base cells recovered above V_prefault_exit_mV (= V_prefault_enter_mV + hysteresis, e.g. >= 100..150 mV candidate UNFROZEN) continuously across >= N_dwell consecutive monotonic polls (e.g. >= 500..2000 ms UNFROZEN)",
+      "Zero active HW_SHED_N, RECOVERY_HOLD, wet fault, HW prot trip, or ADC/I2C fault"
+    ],
+    "exception_handling": [
+      "If detach strikes WHILE transitioning into pre-fault cap (race window before Wi-Fi finishes tearing down), hardware protection remains sole physical barrier and FW executes deterministic fast-shed (still subject to W1-CODE-01..04 until remediated!)",
+      "If user attempts camera/Wi-Fi/OTA while in low-SOC pre-fault cap, return explicit protocol error (e.g. 1401/1604) instead of silently violating 155 mW or pretending feature succeeded"
+    ]
+  }
+}

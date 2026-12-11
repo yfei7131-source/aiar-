@@ -1,0 +1,83 @@
+{
+  "task_id": "IC01-R1-P-02",
+  "window": "02_FW",
+  "branch": "agent/fw-02",
+  "parent_head": "dbb936f96cd9033a850a0fa0bec64bd538376cb2",
+  "authorized_write_dir": "firmware/docs/ic01_r1p/",
+  "read_only_production_fw_verified": true,
+  "governance_status": "NOT_FROZEN_NOT_FOR_FAB / ISOLATED_CANDIDATE_NOT_DEPLOYED",
+  "d08_b_frozen": false,
+  "por_35ms_unmask_frozen": false,
+  "input_commits": {
+    "central_r1p_plan": "94f1c48c79a41dda8efa57392e51a25867458402",
+    "central_r1o_review": "ed701707772f0f7ba3f4e3f0a30e4321ad0b2b85",
+    "prompt_qa_frozen": "98622a5ba2def0882f2a435cea3d8b994c524ea1",
+    "fw_parent_r1o": "dbb936f96cd9033a850a0fa0bec64bd538376cb2",
+    "fw_production_fixed": "0ca5e6a92f374685f47fc159b5b1de563b187904",
+    "master_r1o_fixed": "de4ac840a319fb5150e04a3e9730ec09775adf04"
+  },
+  "input_blobs": {
+    "task_plan_and_prompts_md": "567f1ae1fc5953a6a77b16cb8f738002883f964f",
+    "central_review_r1o_md": "693fa39bc04a87b2c130dfab74f8939bab0ebba8",
+    "prompt_qa_v1_0_md": "dd034304425696daa5f3883c36d4a04ef03fffae",
+    "r1o_of3_mode_and_interface_proposal_json": "dbd4df417526a2982afb59af8797b59276107733",
+    "fixed_fw_app_c": "692817ccd7fe08f419eca0bf096740ee151defe9",
+    "master_r1o_o04_json": "b5877194c4924070bcc6c899cbc3ae4e4c1d67db",
+    "fw02_sha256_manifest_json_untouched": "3cc6da44839e2ab8ec55ffbba1818849e0e53856"
+  },
+  "input_sha256": {
+    "task_plan_and_prompts_md": "15a95ae1332f80bb25075f5784233a59e1820c3370f2d2969e4d851d387f7972",
+    "central_review_r1o_md": "4fa5d9360c94588b2d188e5af7ecfb2eba349078b1f9fb13a1d35a1c961da9c8",
+    "prompt_qa_v1_0_md": "29f64377778e9baeb8e079366b3e31b0655dbdd12b2bc727ffffb0d0015f52f2",
+    "r1o_of3_mode_and_interface_proposal_json": "1d818cacd6980f06e53c343eb65401168c9a0549fe57409dc393560befca17b2",
+    "fixed_fw_app_c": "3347a92a58522cf4d176f8a9ca29134e2aa83cca966815931d38fada28738df6",
+    "master_r1o_o04_json": "8863fbb3110fd5b73a3ae5baf35e0c41852841a123d219cce27499862dd54e50"
+  },
+  "evidence_tiers": {
+    "HOST_LOGIC_TEST": "PASS_SCOPED (5/5 unmodified 0ca5e6a9 counterexamples reproduced; 9/9 PF2 regression PASS with 0 NV writes on all unsafe cases; 19/19 core tests PASS; legacy R1F-T06:318 & R1H-T04:333 1-cell NV-write assertions honestly documented as expected behavioral delta)",
+    "MINIMAL_PATCH_APPLY": "PASS_SCOPED (git apply --check PASS onto 0ca5e6a9; 2 files changed: fw_app.h +29, fw_app.c +424/-73; byte parity verified)",
+    "TARGET_CORE_ELF_COMPILE": "PASS_SCOPED (xtensa-esp32s3-elf-gcc 16.2.0 ESP32-S3 little-endian LX7 ELF exit_code=0, fw_app.o text +1477 B, data +0 B, bss +0 B)",
+    "FULL_ESP_IDF_IMAGE": "BLOCKED (idf.py ABSENT locally; real NVS partition & FreeRTOS/PM/sleep image not linked)",
+    "PF3_POWER_AND_SLEEP_STUDY": "CONDITIONAL (R1-O/R1-N SPICE model + vendor typical datasheets; FH4R2 PSRAM wake peak & nosebridge 1V8 PWDN leakage UNKNOWN)",
+    "PHYSICAL_FLASH_AND_EVT": "BLOCKED (NOT_RUN — no physical EVT board; physical Flash brownout, real VDD=0V power-loss, t0..t5, USB-C, and cell SOA unverified)"
+  },
+  "item_verdicts": {
+    "PF1_GAP_R1O_02_ISOLATED_MINIMAL_PATCH": "PASS_SCOPED",
+    "PF2_HOST_REGRESSION_AND_TARGET_CORE_BUILD": "CONDITIONAL",
+    "PF3_SINGLE_CELL_EMERGENCY_SLEEP_OR_SHUTDOWN_STUDY": "CONDITIONAL",
+    "PRODUCTION_FW_READ_ONLY_INVARIANT": "PASS_SCOPED",
+    "FULL_ESP_IDF_AND_PHYSICAL_EVT_VALIDATION": "BLOCKED"
+  },
+  "remaining_blockers": [
+    "BLK-R1P-IDF-01: Local ESP-IDF v5.x SDK (idf.py) is absent; full NVS/RTC/FreeRTOS/Light-Deep-Sleep flashable image compilation is BLOCKED.",
+    "BLK-R1P-EVT-01: No physical EVT ESP32-S3FH4R2 PCB1/2/3 hardware; real Flash write droop, VDD=0V RTC loss vs NVS recovery, FH4R2 Quad PSRAM wake inrush, nosebridge 1V8 CAM_PWDN leakage, t0..t5, USB-C PD, and cell SOA are BLOCKED / NOT_RUN.",
+    "BLK-R1P-D08B-01: Candidate NV safety thresholds (3450 mV, >=500 mA USB, >=200 ms stability dwell, 215 mW Flash surge, base 38 mA I_CL) and single-cell Route A (100 mW) vs Route B (80 mW) budget remain UNAPPROVED PROPOSALS pending Owner D08-B ruling.",
+    "BLK-R1P-POR-35MS: Historical 35 ms POR unmask proposal remains UNFROZEN / BLOCKED pending 01_QA independent audit of R1-O O02 TPS3808G12 and Owner approval.",
+    "BLK-R1P-OTA-01: Secondary Flash write path (dfu_mgr.c / battery_mgr.c:halo_bat_is_safe_for_ota) flagged in audit for follow-up hardening when production FW editing is authorized."
+  ],
+  "owner_approval_required": [
+    "Central independent review of IC01-R1-P-02 isolated candidate patch before any future production merge to firmware/src/",
+    "Owner approval of formal NV write safety thresholds and D08-B single-cell emergency power envelope (Route A 100 mW vs Route B 80 mW; Option S1 Deep-Sleep vs S2 Light-Sleep vs S3 Safe Shutdown)",
+    "Preservation of historical open gates: M09 FAIL, T02 OPEN, CMRR/DET/cell/SOA BLOCKED, SNAP-1 BLOCKED / NOT FROZEN / NOT FOR FAB"
+  ],
+  "evidence_paths": [
+    "firmware/docs/ic01_r1p/FIXED_INPUT_INDEX.json",
+    "firmware/docs/ic01_r1p/PF1_NV_WRITE_PATH_AUDIT_AND_PATCH.md",
+    "firmware/docs/ic01_r1p/PF3_SINGLE_CELL_EMERGENCY_SLEEP_AND_SHUTDOWN_STUDY.md",
+    "firmware/docs/ic01_r1p/PF3_POWER_AND_STATE_MATRIX.json",
+    "firmware/docs/ic01_r1p/GATE_MATRIX.json",
+    "firmware/docs/ic01_r1p/README.md",
+    "firmware/docs/ic01_r1p/SIGNOFF.json",
+    "firmware/docs/ic01_r1p/isolated_candidate/patches/gap_r1o_02_nv_safety_minimal.patch",
+    "firmware/docs/ic01_r1p/isolated_candidate/include/halo/core/fw_app.h",
+    "firmware/docs/ic01_r1p/isolated_candidate/src/core/fw_app.c",
+    "firmware/docs/ic01_r1p/isolated_candidate/tests/test_pf1_0ca5e6a9_counterexamples.c",
+    "firmware/docs/ic01_r1p/isolated_candidate/tests/test_pf2_nv_admission_regression.c",
+    "firmware/docs/ic01_r1p/isolated_candidate/build_and_verify_r1p.sh",
+    "firmware/docs/ic01_r1p/logs/pf1_0ca5e6a9_counterexamples.log",
+    "firmware/docs/ic01_r1p/logs/pf2_patch_apply_check.log",
+    "firmware/docs/ic01_r1p/logs/pf2_host_regression.log",
+    "firmware/docs/ic01_r1p/logs/pf2_esp32s3_target_compile.log"
+  ],
+  "verdict": "CONDITIONAL"
+}

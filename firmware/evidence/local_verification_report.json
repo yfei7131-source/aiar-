@@ -1,0 +1,448 @@
+{
+  "round": "INT-02-CR01-R5-R6-R3-IC01-R1-H",
+  "task_id": "IC01-R1-H-02",
+  "central_main_baseline": "03a4e3caa259d3bcbe5e8e7e74e8db7bc4b287b2",
+  "sole_master_input_commit": "32aa4c89694ee1cde41ece02cd264523a6ecfe06",
+  "qa_counterexample_commit": "3d1cf2ff1334ef8740366ea6d895a715c7082e5d",
+  "starting_fw_commit": "329b4a60ae3851d9345cb4744887153e38ed91ac",
+  "window": "02_FW",
+  "timestamp_utc": "2026-12-06T21:46:17Z",
+  "host_os": "Windows 11",
+  "python_version": "3.14.6",
+  "toolchain": {
+    "mode": "wsl",
+    "distro": "Ubuntu-24.04",
+    "cc": "wsl:gcc",
+    "version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "governance_status": "NOT_FROZEN_NOT_FOR_FAB",
+  "usbc_physical_transport_verified": false,
+  "verification_tiers": {
+    "STATIC_ANALYSIS": "PASS (C11 -Wall -Wextra -Werror -Wpedantic across host gcc 13.3.0 & target xtensa-esp32s3-elf-gcc 16.2.0)",
+    "HOST_TEST": "PASS (6/6 R1-H remediation + 0/6 QA counterexamples reproduced + 6/6 R1-F + 19/19 C11 core & FI + 47/47 err + 18/18 vec + SW-01/02 E2E)",
+    "TARGET_BUILD": "CONDITIONAL (fresh xtensa-esp32s3-elf-gcc 16.2.0 ELF + archive + map = PASS; full ESP-IDF flashable .bin = BLOCKED)",
+    "PHYSICAL": "BLOCKED (no physical EVT board; t1/t2/t3 real ISR = BLOCKED; t4/t5 & physical power-loss/SOA = NOT_RUN; USB-C physical = BLOCKED)"
+  },
+  "steps": {
+    "c11_build": {
+      "status": "PASS",
+      "command": "wsl -d Ubuntu-24.04 -- bash -lc \"cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar-fw-02/firmware' && make clean all\"",
+      "exit_code": 0,
+      "stdout": "rm -rf build build_esp32s3\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/bsp/bsp_profiles.c -o build/src/bsp/bsp_profiles.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/sha256_hmac.c -o build/src/core/sha256_hmac.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/event_queue.c -o build/src/core/event_queue.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/scheduler.c -o build/src/core/scheduler.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/battery_mgr.c -o build/src/core/battery_mgr.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/power_mgr.c -o build/src/core/power_mgr.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/state_machine.c -o build/src/core/state_machine.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/dfu_mgr.c -o build/src/core/dfu_mgr.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/protocol_engine.c -o build/src/core/protocol_engine.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/core/fw_app.c -o build/src/core/fw_app.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/drivers/i2c/i2c_router.c -o build/src/drivers/i2c/i2c_router.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/drivers/mock/hal_mock.c -o build/src/drivers/mock/hal_mock.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude -c src/drivers/esp32s3_stub/esp32s3_hal_adapter.c -o build/src/drivers/esp32s3_stub/esp32s3_hal_adapter.o\nar rcs build/libzyd_halo_fw_core.a build/src/bsp/bsp_profiles.o build/src/core/sha256_hmac.o build/src/core/event_queue.o build/src/core/scheduler.o build/src/core/battery_mgr.o build/src/core/power_mgr.o build/src/core/state_machine.o build/src/core/dfu_mgr.o build/src/core/protocol_engine.o build/src/core/fw_app.o build/src/drivers/i2c/i2c_router.o build/src/drivers/mock/hal_mock.o build/src/drivers/esp32s3_stub/esp32s3_hal_adapter.o\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude tests/test_fw_core.c build/libzyd_halo_fw_core.a -o build/zyd_halo_host_tests\ncc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude src/app/main_sim_cli.c build/libzyd_halo_fw_core.a -o build/zyd_halo_fw_sim",
+      "stderr": "wsl: 检测到 localhost 代理配置，但未镜像到 WSL。NAT 模式下的 WSL 不支持 localhost 代理。"
+    },
+    "c11_host_and_fault_injection_tests": {
+      "status": "PASS",
+      "command": "wsl -d Ubuntu-24.04 -- bash -lc cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar-fw-02/firmware' && ./build/zyd_halo_host_tests",
+      "exit_code": 0,
+      "stdout": "[PASS] test_sha256_and_hmac_kat\n[PASS] test_bsp_unfrozen_profiles_and_esp32_guard\n[PASS] test_i2c_router_dual_bus_mux_and_0x55_conflict_guard\n[PASS] test_r6r3_eco_candidate_bsp_and_router_alignment\n[PASS] test_ic01_r1_eco_adc_ntc_and_d09_power_adaptation\n[PASS] test_ic01_r1c_real_pinout_bsp_and_pack142_400mw_conservative_cap\n[PASS] test_ic01_r1c_four_battery_tiered_rt_shedding_and_wet_irq\n[PASS] test_ic01_r1c_comm_sensor_and_watchdog_fault_failsafe\n[PASS] test_ic01_r1d_bsp_sku_lock_u2_int_hw_shed_and_100mw_unification\n[PASS] test_ic01_r1d_hw_shed_n_priority_safe_recovery_and_no_bypass\n[PASS] test_ic01_r1d_real_drivers_dual_bq27427_series_and_tca6408a_lockout\n[PASS] test_event_queue_priority_and_bounds\n[PASS] test_scheduler_and_watchdog\n[PASS] test_fsm_lifecycle_and_fault_latch\n[PASS] test_4battery_hotswap_and_3p20v_hysteresis\n[PASS] test_4battery_observability_honesty_and_fault_codes\n[PASS] test_thermal_governor_and_a1_power_gating\n[PASS] test_dfu_state_machine_sha256_and_rollback_recovery\n[PASS] test_fault_injection_hw_prot_wet_i2c_and_ble_drop\nALL C11 FIRMWARE CORE & FAULT INJECTION TESTS PASSED (19/19)",
+      "stderr": "wsl: 检测到 localhost 代理配置，但未镜像到 WSL。NAT 模式下的 WSL 不支持 localhost 代理。"
+    },
+    "ic01_r1f_production_remediation_acceptance_tests": {
+      "status": "PASS",
+      "command": "wsl -d Ubuntu-24.04 -- bash -lc \"cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar-fw-02/firmware' && gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude tests/test_ic01_r1e_regression.c build/libzyd_halo_fw_core.a -o build/test_ic01_r1f_acceptance && ./build/test_ic01_r1f_acceptance\"",
+      "exit_code": 0,
+      "stdout": "[PASS] test_r1f_t01_symmetric_detach_simultaneous_and_fpc_faults\n[PASS] test_r1f_t02_four_to_one_cell_transitions_and_100mw_ceiling\n[PASS] test_r1f_t03_hw_irq_wifi_abort_and_safe_recovery\n[PASS] test_r1f_t04_m01_charge_blind_provenance_and_ti_ocv_resync\n[PASS] test_r1f_t05_m01_i2c_fail_abnormal_volt_dual_desync_and_recovery\n[PASS] test_r1f_t06_m02_cross_reset_power_loss_corruption_and_recovery\nALL IC01-R1-F PRODUCTION REMEDIATION ACCEPTANCE TESTS PASSED (6/6)",
+      "stderr": "wsl: 检测到 localhost 代理配置，但未镜像到 WSL。NAT 模式下的 WSL 不支持 localhost 代理。",
+      "log_file": "firmware/docs/ic01_r1f/r1f_acceptance_run.log"
+    },
+    "ic01_r1h_counterexample_remediation_tests": {
+      "status": "PASS",
+      "command": "wsl -d Ubuntu-24.04 -- bash -lc \"cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar-fw-02/firmware' && gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude tests/test_ic01_r1h_remediation.c build/libzyd_halo_fw_core.a -o build/test_ic01_r1h_remediation && ./build/test_ic01_r1h_remediation\"",
+      "exit_code": 0,
+      "stdout": "[PASS] test_r1h_t01_ce01_ce02_freshness_sessions_and_natural_relearn\n[PASS] test_r1h_t02_ce03_async_dual_delay_and_load_cancel\n[PASS] test_r1h_t03_ce04_sealed_and_bounded_retry_backoff\n[PASS] test_r1h_t04_ce05_irq_rtc_latch_zero_flash_in_isr_and_task_nv\n[PASS] test_r1h_t05_ce06_conservative_power_loss_and_ambiguous_reset\n[PASS] test_r1h_t06_protocol_v110_100mw_and_unfrozen_invariants\nALL IC01-R1-H COUNTEREXAMPLE REMEDIATION ACCEPTANCE TESTS PASSED (6/6)",
+      "stderr": "wsl: 检测到 localhost 代理配置，但未镜像到 WSL。NAT 模式下的 WSL 不支持 localhost 代理。",
+      "log_file": "firmware/docs/ic01_r1h/r1h_remediation_run.log"
+    },
+    "c11_spec_error_code_parity": {
+      "status": "PASS",
+      "spec_version": "1.1.0",
+      "spec_error_code_count": 47,
+      "c11_error_code_count": 47,
+      "missing_in_c11": [],
+      "extra_private_in_c11": [],
+      "mismatched_names": [],
+      "mismatched_retryable": []
+    },
+    "c11_shared_protocol_vectors": {
+      "status": "PASS",
+      "command": "python3 firmware/tests/run_c11_protocol_vectors.py --vectors interfaces/device_protocol/test_vectors/protocol_vectors.json",
+      "exit_code": 0,
+      "result": {
+        "suite": "c11_firmware_core_shared_protocol_vectors",
+        "protocol_version": "1.1.0",
+        "status": "PASS",
+        "vectors_passed": 18,
+        "vectors_total": 18,
+        "vectors": [
+          {
+            "vector_id": "TV-01-HELLO-COMPAT",
+            "category": "discovery_negotiation",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-02-HELLO-MAJOR-MISMATCH",
+            "category": "upgrade_compatibility",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-03-UNAUTH-REJECTED",
+            "category": "authentication",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-04-AUTH-BAD-HMAC-AND-VALID-HMAC-AND-REPLAY",
+            "category": "authentication",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-05-DEVICE-STATUS-4BAT-THERMAL",
+            "category": "device_status",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-06-VOICE-BLE-LOWRATE-OK-AND-PCM-REJECTED",
+            "category": "voice_channel_separation",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-07-MEDIA-PRIVACY-AND-PAIRING-GATES",
+            "category": "privacy_and_media_security",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-08-AI-RESULT-DELIVERY-AND-A0-FALLBACK",
+            "category": "ai_result",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-09-ABNORMAL-MALFORMED-UNKNOWN-DUP-ID",
+            "category": "error_handling",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-10-4BAT-HOTSWAP-LOWBAT-THERMAL-WET-POWERLOCK",
+            "category": "safety_and_power",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-11-DISCONNECT-REVOKE-AND-RECONNECT-STALE-EPOCH",
+            "category": "disconnect_reconnect",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-12-OTA-LOWBAT-AND-DIGEST-CHECK",
+            "category": "ota_maintenance",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-13-V110-NEGOTIATION-AND-V100-DOWNGRADE",
+            "category": "version_negotiation_v1_1",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-14-4BAT-UNKNOWN-UNMEASURABLE-AND-FAULT-CODES",
+            "category": "battery_observability_v1_1",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-15-AUDIO-FRAME-SEQ-LENGTH-FLOWCONTROL",
+            "category": "audio_transport_v1_1",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-16-DFU-CAPABILITIES-CHUNK-SEQ-AND-FAILURE-RECOVERY",
+            "category": "dfu_v1_1",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-17-I2C-CONFLICT-AND-BMI270-FAULT-REPORTING",
+            "category": "hw_fault_observability_v1_1",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-18-DFU-VALID-COMMIT-AND-ROLLBACK-CONFIRM",
+            "category": "dfu_v1_1",
+            "status": "PASS"
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "python_mock_device_protocol_suite": {
+      "status": "PASS",
+      "command": "python3 interfaces/device_protocol/tests/run_protocol_tests.py",
+      "exit_code": 0,
+      "result": {
+        "suite": "zyd_halo_device_protocol_v1_1",
+        "protocol_version": "1.1.0",
+        "status": "PASS",
+        "schema_check": {
+          "test": "protocol_schema_integrity",
+          "protocol_version": "1.1.0",
+          "status": "PASS",
+          "operations_count": 25,
+          "error_codes_count": 47,
+          "fault_code_registry_count": 16
+        },
+        "shared_vectors_passed": 18,
+        "shared_vectors_total": 18,
+        "vectors": [
+          {
+            "vector_id": "TV-01-HELLO-COMPAT",
+            "category": "discovery_negotiation",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-02-HELLO-MAJOR-MISMATCH",
+            "category": "upgrade_compatibility",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-03-UNAUTH-REJECTED",
+            "category": "authentication",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-04-AUTH-BAD-HMAC-AND-VALID-HMAC-AND-REPLAY",
+            "category": "authentication",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-05-DEVICE-STATUS-4BAT-THERMAL",
+            "category": "device_status",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-06-VOICE-BLE-LOWRATE-OK-AND-PCM-REJECTED",
+            "category": "voice_channel_separation",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-07-MEDIA-PRIVACY-AND-PAIRING-GATES",
+            "category": "privacy_and_media_security",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-08-AI-RESULT-DELIVERY-AND-A0-FALLBACK",
+            "category": "ai_result",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-09-ABNORMAL-MALFORMED-UNKNOWN-DUP-ID",
+            "category": "error_handling",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-10-4BAT-HOTSWAP-LOWBAT-THERMAL-WET-POWERLOCK",
+            "category": "safety_and_power",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-11-DISCONNECT-REVOKE-AND-RECONNECT-STALE-EPOCH",
+            "category": "disconnect_reconnect",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-12-OTA-LOWBAT-AND-DIGEST-CHECK",
+            "category": "ota_maintenance",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-13-V110-NEGOTIATION-AND-V100-DOWNGRADE",
+            "category": "version_negotiation_v1_1",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-14-4BAT-UNKNOWN-UNMEASURABLE-AND-FAULT-CODES",
+            "category": "battery_observability_v1_1",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-15-AUDIO-FRAME-SEQ-LENGTH-FLOWCONTROL",
+            "category": "audio_transport_v1_1",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-16-DFU-CAPABILITIES-CHUNK-SEQ-AND-FAILURE-RECOVERY",
+            "category": "dfu_v1_1",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-17-I2C-CONFLICT-AND-BMI270-FAULT-REPORTING",
+            "category": "hw_fault_observability_v1_1",
+            "status": "PASS"
+          },
+          {
+            "vector_id": "TV-18-DFU-VALID-COMMIT-AND-ROLLBACK-CONFIRM",
+            "category": "dfu_v1_1",
+            "status": "PASS"
+          }
+        ],
+        "wifi_media_e2e": {
+          "test": "wifi_media_end_to_end_and_security",
+          "status": "PASS",
+          "verified_jpeg_bytes": 24576,
+          "ota_bytes": 3328
+        }
+      },
+      "stderr": ""
+    },
+    "cross_window_sw01_e2e_compat": {
+      "status": "PASS",
+      "command": "python3 firmware/tests/run_sw01_e2e_compat.py",
+      "exit_code": 0,
+      "result": {
+        "suite": "cross_window_sw01_v1_0_0_to_fw02_v1_1_0_e2e",
+        "status": "PASS",
+        "sw01_pinned_commit": "d53a5c2cc24e29cb75b2716b903b74355d57b23a",
+        "fw02_simulator_protocol_version": "1.1.0",
+        "sw01_client_protocol_version": "1.0.0",
+        "device_id": "zyd-halo-a0-sim-001",
+        "firmware_version": "0.2.0-r3-fw02-sim",
+        "battery_pct_observed": 82,
+        "voice_assigned_channel": "ble_control",
+        "voice_acked_bytes": 98,
+        "ai_rendered_modality": "audio_tts",
+        "button_event_received": true,
+        "playback_done_event_received": true,
+        "session_epoch_initial": 1,
+        "session_epoch_after_reconnect": 3
+      },
+      "stderr": ""
+    },
+    "cross_window_sw02_ic01_live_e2e": {
+      "status": "PASS",
+      "command": "python3 firmware/tests/run_sw02_e2e_compat.py",
+      "exit_code": 0,
+      "result": {
+        "suite": "cross_window_sw02_ic01_live_e2e",
+        "status": "PASS",
+        "sw02_pinned_commit": "25aa20bb151f396937a6b3b458f42ab0142330c1",
+        "fw02_simulator_protocol_version": "1.1.0",
+        "suite_a_unmodified_sw02_v100_compat": {
+          "status": "PASS",
+          "negotiated_version": "1.0.0",
+          "battery_pct_initial": 82,
+          "cells_parsed": 4,
+          "heartbeat_ok": true,
+          "voice_and_ai_roundtrip_ok": true,
+          "degraded_telemetry_additive_safe": true,
+          "session_epoch_progression": [
+            1,
+            3
+          ]
+        },
+        "suite_b_sw02_wire_client_v110_incremental": {
+          "status": "PASS",
+          "negotiated_version": "1.1.0",
+          "dfu_seq_1605_and_sha256_commit_ok": true,
+          "audio_1511_1509_1510_ok": true,
+          "structured_fault_codes_2011_2012_2013_ok": true
+        }
+      },
+      "stderr": ""
+    },
+    "ic01_r1_deliverables_and_protocol_immutability": {
+      "status": "PASS",
+      "overall_signoff_verdict": "REWORK",
+      "interface_verdict_count": 11,
+      "mandatory_rework_count": 10,
+      "pin_and_power_mapping_rows": 27,
+      "eco_impact_matrix_rows": 10,
+      "protocol_v1_1_0_immutable_verified": true,
+      "protocol_mismatches": []
+    },
+    "target_mcu_esp32s3_cross_build": {
+      "status": "PASS",
+      "scope": "Real Xtensa LX7 ESP32-S3 C11 bare-core library + target ELF cross-compilation (NOT full ESP-IDF FreeRTOS/Wi-Fi flashable app)",
+      "idf_py_found": false,
+      "xtensa_esp32s3_gcc_found": true,
+      "toolchain_version": "xtensa-esp-elf-gcc (crosstool-NG esp-16.2.0_20261109) 16.2.0",
+      "size_tool_version": "GNU size (crosstool-NG esp-16.2.0_20261109) 2.47.20260726",
+      "command": "wsl -d Ubuntu-24.04 -- bash -lc \"export PATH=\"/home/zyd/esp-toolchain/xtensa-esp-elf/bin:$PATH\" && cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar-fw-02/firmware' && rm -rf build_esp32s3 && make esp32s3-target\"",
+      "exit_code": 0,
+      "memory_footprint": {
+        "archive_all_12_modules_total": {
+          "text_bytes": 48106,
+          "data_bytes": 0,
+          "bss_bytes": 38912,
+          "dec_total_bytes": 87018,
+          "hex_total": "153ea"
+        },
+        "linked_core_elf_gc_sections": {
+          "text_bytes": 7875,
+          "data_bytes": 16,
+          "bss_bytes": 5552,
+          "dec_total_bytes": 13443,
+          "hex_total": "3483",
+          "elf_path": "build_esp32s3/zyd_halo_fw_esp32s3_core.elf"
+        }
+      },
+      "artifacts": {
+        "firmware/evidence/esp32s3_target/libzyd_halo_fw_core_esp32s3.a": {
+          "size_bytes": 230174,
+          "sha256": "a482cd497dbbafb9165f587f4d6cb6070b2c2a7c66a551b5d5342044f9f92cc4"
+        },
+        "firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.elf": {
+          "size_bytes": 20064,
+          "sha256": "649c4e619dd8a3529e5d72ef306a5f2cbb3d6189509de2dffd9b5816dfbff68e"
+        },
+        "firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.map": {
+          "size_bytes": 314705,
+          "sha256": "4e26944b51ee4ee3b6e2457e99ff8bbc001a61d0a10ddd843fb407820113887e"
+        }
+      },
+      "build_log": "firmware/evidence/esp32s3_target_build_log.txt",
+      "esp_idf_full_app_image_status": "BLOCKED",
+      "esp_idf_blocking_reasons": [
+        "Full ESP-IDF v5.x SDK (FreeRTOS/NimBLE/esp_wifi/bootloader/esptool) is not installed locally; therefore a flashable merged binary + flash parameter table cannot be generated on this host.",
+        "Hardware remains NOT FROZEN / NOT FOR FAB / SNAP-1 BLOCKED (awaiting 00_MASTER U19 ECO, 01_QA independent audit, and Owner D08-B ruling)."
+      ],
+      "build_config_file": "firmware/sdkconfig.defaults.esp32s3fh4r2_r1d"
+    },
+    "real_hardware_board_realtime_timing_and_usbc_test": {
+      "status": "BLOCKED",
+      "t1_t2_t3_real_isr_status": "BLOCKED",
+      "t4_rf_pa_stop_status": "NOT_RUN",
+      "t5_load_rail_settle_status": "NOT_RUN",
+      "blocking_reasons": [
+        "No physical EVT ESP32-S3FH4R2 board exists (NOT FROZEN / NOT FOR FAB / SNAP-1 BLOCKED). STATIC_ANALYSIS, HOST_TEST, TARGET_BUILD, and ngspice PWL assumptions CANNOT substitute for physical t0..t5 timing measurement.",
+        "t1/t2/t3 real ISR latency = BLOCKED; t4 (actual RF PA TX stop) and t5 (system load reaching <=220 mW / <=100 mW safe rail envelope) = NOT_RUN.",
+        "USB-C physical CDC/DFU transport is NOT verified (usbc_physical_transport_verified=false)."
+      ]
+    },
+    "ic01_r1h_counterexample_remediation_signoff_gate": {
+      "status": "CONDITIONAL",
+      "required_upstream_window": "00_MASTER + 01_QA + OWNER",
+      "audited_00_master_commit": "32aa4c89694ee1cde41ece02cd264523a6ecfe06",
+      "signoff_file": "firmware/docs/ic01_r1h/FW_SIGNOFF.json",
+      "closed_r1g_defects": [
+        "CE-FW-01 (CLOSED: charge_blind_session_id + per-bank OCV freshness; stale pre-charge OCVTAKEN=1 never promoted to MEASURED)",
+        "CE-FW-02 (CLOSED: mandatory post-charge async SOFT_RESET resolves large dSOC delta cleanly with zero STALE deadlock)",
+        "CE-FW-03 (CLOSED: non-blocking per-bank async state machine eliminates 100 ms SOFT_RESET storm; independent dual-side settle)",
+        "CE-FW-04 (CLOSED: CONTROL_STATUS.SS SEALED guard + bounded 3000 ms timeout / max 3 retries / 5 s & 15 s backoff -> FAILED_FALLBACK)",
+        "CE-FW-05 (CLOSED: ISR-safe <1 us RTC latch + zero Flash in ISR + task-level dual-slot NV flush closes pre-task reset window)",
+        "CE-FW-06 (CLOSED: conservative RECOVERY_HOLD + persist_power_loss_unrecorded on power-loss/unknown reset regardless of prior NV REC_CLEARED)",
+        "R1G-FW-DOC-01 (CLOSED: TI BQ27427 SLUUCD5B TRM citation + fixed R1-F v1.6.0 U19 TLV9022DSGR metadata synced)"
+      ],
+      "remaining_blockers": [
+        "BLK-R1H-PHY-01: No physical EVT board -> real t0..t5 timing, RF stop, load drop, USB-C, physical RTC/NVS power loss & cell SOA = BLOCKED / NOT_RUN",
+        "BLK-R1H-IDF-01: Full ESP-IDF v5.x SDK/bootloader/esptool absent locally -> full flashable .bin image & hardware RTC/NVS build = BLOCKED (fresh Xtensa LX7 core ELF/archive/MAP = PASS)",
+        "UPSTREAM-R1F-HW-CMRR-01: Parallel 00_MASTER U19 ECO + 01_QA independent verification + Owner D08-B approval pending"
+      ]
+    }
+  },
+  "ic01_r1h_02_verdicts": {
+    "HOST_TEST_STATUS": "PASS",
+    "TARGET_BUILD_STATUS": "CONDITIONAL",
+    "PHYSICAL_STATUS": "BLOCKED",
+    "t4_t5_physical_measurement": "NOT_RUN",
+    "protocol_v1_1_0_compatibility": "PASS",
+    "overall_signoff_verdict": "CONDITIONAL"
+  },
+  "protocol_v1_1_0_change_required": false,
+  "overall_host_simulation_status": "PASS",
+  "overall_hardware_bringup_status": "BLOCKED",
+  "overall_window_exit_status": "CONDITIONAL"
+}

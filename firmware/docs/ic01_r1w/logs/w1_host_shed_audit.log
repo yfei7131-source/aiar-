@@ -1,0 +1,24 @@
+=== COMMAND: gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude <0ca5e6a9 CORE_SRCS> test_w1_fast_shed_path_audit.c ===
+Date UTC: 2026-12-10T20:52:01Z
+Compiler: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Fixed Production Commit: 0ca5e6a92f374685f47fc159b5b1de563b187904
+=== ZYD HALO IC01-R1-W-02 (W1) READ-ONLY HOST FAST-SHED AUDIT ===
+Source: UNMODIFIED production firmware 0ca5e6a92f374685f47fc159b5b1de563b187904
+Epistemic Tag: HOST_TIMING_MODEL (logic/ordering ONLY; physical silicon t0..t5 NOT_RUN)
+
+  [W1-AUDIT-01] driver execute_fast_shed order (4 events): 1=WIFI_STOP 2=AUDIO_STOP 3=I2C0_U2_P4_WRITE 4=OPT_DISABLE
+[PASS] test_w1_audit_01_driver_fast_shed_order
+  [W1-AUDIT-02] fw_app_on_hw_shed_n_irq -> power_mgr order (6 events): 1=OPT_DISABLE 2=WIFI_STOP 3=AUDIO_STOP 4=OPT_DISABLE 5=WIFI_STOP 6=AUDIO_STOP
+  [W1-AUDIT-02] REPRODUCED_W1_CODE_03: OPT_DISABLE (I2C0) fired BEFORE WIFI_STOP in power_mgr.c:54-62!
+[PASS] test_w1_audit_02_reproduce_w1_code_03_order_inversion
+  [W1-AUDIT-03] nv_calls_in_isr=0 rtc_calls_in_isr=2 rtc_writes=2 flush_pending=1 emerg_cap=100mW
+[PASS] test_w1_audit_03_zero_nv_flash_in_isr_and_rtc_latch
+  [W1-AUDIT-04] 4-cycle bounce coalesced (hw_shed_irqs=8), 499ms=BLOCKED, 500ms=RECOVERED
+[PASS] test_w1_audit_04_pogo_bounce_and_recovery_hold
+  [W1-AUDIT-05] BROWNOUT + lost RTC + stale REC_CLEARED -> RECOVERY_HOLD (unrecorded=1, wifi_throttled=1)
+[PASS] test_w1_audit_05_cold_boot_uncertain_reset_recovery_hold
+  [W1-AUDIT-06] non-ESP persist=HALO_ERR_UNSUPPORTED, GPIO35/34 Quad-PSRAM lock=VERIFIED
+[PASS] test_w1_audit_06_honest_boundary_and_sku_guard
+
+SUMMARY: 6/6 PASS (HOST_LOGIC_AND_CODE_AUDIT_ONLY; PHYSICAL_EVT=NOT_RUN)
+W1_HOST_SHED_AUDIT_EXIT_CODE=0

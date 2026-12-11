@@ -1,0 +1,160 @@
+{
+  "schema": "zyd_halo_ic01_r1o_of3_mode_and_interface_proposal_v1",
+  "task_id": "IC01-R1-O-02",
+  "window": "02_FW",
+  "governance_status": "PROPOSAL_ONLY / NOT_FROZEN / PRODUCTION_FW_0CA5E6A9_UNMODIFIED",
+  "d08_b_frozen": false,
+  "por_35ms_unmask_frozen": false,
+  "route_b_80mw_feasibility_verdict": {
+    "continuous_active_or_ble_or_flash_operation": "INFEASIBLE (FAIL — 240/160/80 MHz CPU, BLE TX/RX 93..202 mA, Wi-Fi 280..350 mA, and Flash NVS write 45..65 mA all exceed 57 mW 3V3 cap and/or collapse 264 uF bus under 38.1 mA RB I_CL)",
+    "unmodified_fixed_fw_0ca5e6a9": "INFEASIBLE_AS_IS (M0_A0_IDLE=220 mW, 160 MHz default CPU, 1 kHz tick, 100 ms active poll, no Light/Deep-sleep, and 3050 mV NVS write fires on 3.12 V 1-cell)",
+    "ultra_restricted_emergency_sleep_survival_only": "CONDITIONAL_MODEL_ONLY / EVT_BLOCKED (achievable ONLY as Deep-sleep or duty-cycled Light-sleep + short 40 MHz XTAL safety-poll burst with ZERO RF, ZERO Flash writes on 1 cell, ZERO audio/mic/camera/optical, and EVT verification of FH4R2 PSRAM & nosebridge 1V8 leakage)",
+    "owner_decision_comparison_route_a_vs_route_b": {
+      "shared_physical_limit": "BOTH Route A (100 mW, I_RB=35.61 mA) and Route B (80 mW, I_RB=32.73 mA) share the SAME single-cell RB I_CL=38.1 mA and C_bus=264 uF limit -> NEITHER route can run Wi-Fi, BLE TX/RX, Flash NVS write, audio, camera, or 80..240 MHz continuous CPU on 1 cell!",
+      "route_a_100mw_fw_advantage": "Replaces 1V8 LP5907 LDO (14.65 mW heat) with TPS62A01 buck (3.58 mW loss), freeing +20 mW (+6.4 mA) on 3V3 if 1V8 genuinely draws 20 mW -> gives ~77 mW (24.7 mA) 3V3 budget so 40 MHz XTAL active polling has much safer margin (at the cost of +4 FPs incl. 2016 inductor on PCB1).",
+      "route_b_80mw_fw_condition": "Saves +4 FPs on PCB1 vs Route A, ONLY viable if Owner accepts a pure sleep-only 1-cell emergency survival mode (NO BLE heartbeat, NO NVS Flash write on 1 cell, Light/Deep-sleep mandatory) AND EVT confirms nosebridge 1V8 leakage <= 1..2 mW under CAM_PWDN (or 40 MHz wake peaks stay <= 22 mA)."
+    }
+  },
+  "state_and_function_matrix_80mw": [
+    {
+      "function": "Hardware fast-shed & protection (U19/U39/U40/U41, N02-C1 ideal diodes, BQ2970x, wet cutoff U27/U36/U28/U37)",
+      "classification": "MUST_RETAIN_HARDWARE",
+      "rail": "VSYS / 3V3",
+      "80mw_compatible": "YES (autonomous HW; accounted in 24.751 mW power-tree plane)",
+      "notes": "Zero relaxation of hardware protection allowed."
+    },
+    {
+      "function": "Emergency GPIO IRQ detection (GPIO35 HW_SHED_N, GPIO34 U2_INT_N, GPIO11/12 DET_R/L, GPIO13 WET_INT, GPIO21 BTN_MAIN)",
+      "classification": "MUST_RETAIN_FIRMWARE",
+      "rail": "3V3",
+      "80mw_compatible": "YES (GPIO/EXT1 wake supported in ESP32-S3 Light-sleep and Deep-sleep)",
+      "notes": "Preserves deterministic safety wakeup & recovery detection."
+    },
+    {
+      "function": "ISR-safe emergency latch to RTC_NOINIT_ATTR SRAM (<1 us, zero Flash draw)",
+      "classification": "MUST_RETAIN_FIRMWARE",
+      "rail": "3V3 (RTC domain)",
+      "80mw_compatible": "YES (<1 us SRAM write; preserves CE-FW-05 cross-SW/WDT/BOD protection)",
+      "notes": "Honest boundary: RTC lost on VDD=0V power loss."
+    },
+    {
+      "function": "Periodic battery/thermal safety check (ADC1 4-cell + 2x skin NTC + U2 I2C0)",
+      "classification": "MUST_RETAIN_DUTY_CYCLED",
+      "rail": "3V3",
+      "80mw_compatible": "CONDITIONAL (ONLY via 500..1000 ms Light-sleep wake bursts <= 2 ms at 40 MHz XTAL; EVT peak check required)",
+      "notes": "Continuous 100 ms polling at 80/160 MHz FAILS 57 mW."
+    },
+    {
+      "function": "Watchdog supervision (TWDT / RTC WDT)",
+      "classification": "MUST_RETAIN_ADAPTED",
+      "rail": "3V3",
+      "80mw_compatible": "YES (adapt wake cadence < 5 s TWDT or use RTC WDT across Light-sleep)",
+      "notes": "No removal of watchdog fault latch."
+    },
+    {
+      "function": "Dual-slot NVS Flash emergency commit (CE-FW-05 task flush)",
+      "classification": "MUST_DEFER_ON_1_CELL",
+      "rail": "3V3 (internal Quad Flash)",
+      "80mw_compatible": "NO on 1 cell (45..65 mA for 5..50 ms -> >800 mV droop -> brownout!)",
+      "notes": "CRITICAL GAP in 0ca5e6a9: must add (usbc_power_present || active_healthy_cell_count >= 2) gate before NV write."
+    },
+    {
+      "function": "BLE control link / advertising / heartbeat telemetry",
+      "classification": "MUST_SUSPEND_OFF",
+      "rail": "3V3",
+      "80mw_compatible": "NO (93 mA RX / 187..202 mA TX -> 394..928 mV bus droop -> brownout!)",
+      "notes": "App sees clean BLE disconnect; device wakes & reconnects upon VBUS or >=3-cell recovery."
+    },
+    {
+      "function": "Wi-Fi SoftAP / STA media & OTA transport",
+      "classification": "MUST_SUSPEND_OFF",
+      "rail": "3V3",
+      "80mw_compatible": "NO (280..350 mA TX -> >2400 mV collapse)",
+      "notes": "Already aborted in 0ca5e6a9 fast-shed path."
+    },
+    {
+      "function": "Speaker audio playback (U11/U20 MAX98357A) & Dual I2S mics (MK1/MK2)",
+      "classification": "MUST_SUSPEND_OFF",
+      "rail": "VSYS / 3V3",
+      "80mw_compatible": "NO active; YES muted/gated (MAX98357A <1 uA shutdown, MK1/MK2 5 uA sleep)",
+      "notes": "Requires gating I2S_BCLK OFF in addition to Q_SHED_R/L clamping SDMODE."
+    },
+    {
+      "function": "BMI270 IMU motion/tap sensing",
+      "classification": "SUSPENDABLE",
+      "rail": "3V3",
+      "80mw_compatible": "YES in Suspend (3.5..5 uA = 0.016 mW)",
+      "notes": "Place in Suspend upon entering 1-cell emergency; restore on recovery."
+    },
+    {
+      "function": "Camera capture & A1 optical display (J_FPC_R1.10 1V8 & J_FPC_R1.19 VSYS_OPT_EN)",
+      "classification": "MUST_SUSPEND_OFF",
+      "rail": "1V8 / VSYS",
+      "80mw_compatible": "NO active; 1V8 PWDN leakage UNKNOWN_EVT_BLOCKED",
+      "notes": "U5 LP5907 EN is hardwired to 3V3; EVT must measure J_FPC_R1.10 leakage with CAM_PWDN=1."
+    },
+    {
+      "function": "Post-charge BQ27427 async OCV re-sync (CE-FW-01..04)",
+      "classification": "SUSPENDABLE_ON_1_CELL",
+      "rail": "VSYS / 3V3 I2C",
+      "80mw_compatible": "Defer on 1-cell emergency (keep STALE/ADC1 provenance); run normally once >=2 cells or VBUS recovered",
+      "notes": "Avoids unnecessary wakeups during 1-cell emergency survival."
+    }
+  ],
+  "proposed_controlled_mode_unfrozen": {
+    "proposal_id": "PROP-FW-R1O-M0S-80MW",
+    "proposed_enum": "HALO_PMODE_M0S_EMERG_80MW_SLEEP (PROPOSAL ONLY — NOT ADDED TO PRODUCTION CODE)",
+    "entry_conditions": [
+      "1) active_healthy_cell_count <= 1 && !usbc_power_present (from DET_L/R IRQ, HW_SHED_N IRQ, or ADC1 poll); OR",
+      "2) shed_state == HALO_SHED_STATE_EMERGENCY_SHUTDOWN (wet/HW-prot/WDT/dual-slot-corrupt lockout without VBUS)."
+    ],
+    "immediate_entry_sequence_budget": [
+      "Step 1 (<6 us HW): U19/Q_SHED_DET pulls HW_SHED_N LOW -> clamps SDMODE_R/L & VSYS_OPT_EN.",
+      "Step 2 (<1 us ISR): halo_fw_app_latch_rtc_emergency_isr() writes CRC-32 record to RTC_NOINIT_ATTR SRAM (ZERO Flash write).",
+      "Step 3 (<3.5 ms model budget, EVT BLOCKED): Stop Wi-Fi & BLE controllers, stop I2S_BCLK/DMA, assert CAM_PWDN=1 & U2.P4=0, command BMI270 Suspend.",
+      "Step 4 (Clock & Sleep Transition): Scale CPU to 40 MHz XTAL, disable peripheral clocks, arm GPIO/EXT1 wake (VBUS_DET/U2_INT_N, DET_L_REM, DET_R_REM, BTN_MAIN) + RTC timer (1000 ms), enter Light-sleep (or Deep-sleep after 2000 ms sustained 1-cell emergency)."
+    ],
+    "exit_and_safe_recovery_conditions": [
+      "1) Wake source: VBUS attached (U2.P6 HIGH) OR detachable cell re-attached (DET_L/R LOW) -> >=3 healthy cells.",
+      "2) Mandatory stability gate (preserved from 0ca5e6a9): HW_SHED_N == HIGH, no wet/HW-prot fault, AND (usbc_power_present OR (active_healthy_cell_count >= 3 && vsys_mv >= 3450 mV sustained >= 500 ms)).",
+      "3) Deferred NV commit: ONLY after (usbc_power_present || active_healthy_cell_count >= 2) is verified, commit REC_CLEARED to dual-slot NVS Flash, restore 80/160 MHz CPU & BMI270, and re-enable BLE."
+    ],
+    "historical_35ms_por_unmask_proposal_status": {
+      "status": "HISTORICAL_PROPOSAL_ONLY / UNFROZEN / BLOCKED_ON_U40_GUARANTEED_BOUND",
+      "source": "00_MASTER N03_SLOW_DROOP_POR_VPOR_CLOSURE.json (4fae4ff9)",
+      "fw_ruling": "02_FW explicitly DOES NOT freeze the >=35 ms POR unmask timer in IC01-R1-O-02. While U39 (TPS3808) guarantees 12..28 ms, U40 (TPS3897A SLVSB08) has NO manufacturer min/max t_pd(r) guarantee. Furthermore, 35 ms masking only applies to cold-boot POR release sequencing and MUST NOT weaken runtime <6 us HW_SHED_N response or 500 ms safe-recovery dwell."
+    }
+  },
+  "firmware_interface_and_config_gaps_identified_readonly": [
+    {
+      "gap_id": "GAP-R1O-01",
+      "file_readonly": "firmware/include/halo/core/power_mgr.h & firmware/src/core/power_mgr.c",
+      "current_0ca5e6a9_behavior": "Lowest enum HALO_PMODE_M0_A0_IDLE is modeled at 220 mW; no <=80 mW or <=100 mW sleep mode state exists.",
+      "proposed_future_delta": "Add HALO_PMODE_M0S_EMERG_80MW_SLEEP (if Route B chosen) or HALO_PMODE_M0S_EMERG_100MW_SLEEP (if Route A chosen) after Owner D08-B ruling."
+    },
+    {
+      "gap_id": "GAP-R1O-02",
+      "file_readonly": "firmware/src/core/fw_app.c (line 65: HALO_PERSIST_NV_SAFE_MIN_MV = 3050u)",
+      "current_0ca5e6a9_behavior": "Allows NV Flash write on single cell whenever vsys_mv >= 3050 mV; on 3.12 V single RB cell (38.1 mA I_CL), a 45..65 mA NVS write causes >800 mV droop and brownout!",
+      "proposed_future_delta": "Tighten safe_for_flash gate to (usbc_power_present || active_healthy_cell_count >= 2) && (vsys_mv >= 3050 mV); rely on RTC_NOINIT + conservative cold-boot hold on single cell."
+    },
+    {
+      "gap_id": "GAP-R1O-03",
+      "file_readonly": "firmware/src/core/power_mgr.c & firmware/src/drivers/esp32s3_stub/esp32s3_hal_adapter.c",
+      "current_0ca5e6a9_behavior": "Fast-shed aborts Wi-Fi/audio/optical, but does NOT explicitly de-init BLE controller, gate I2S_BCLK, suspend BMI270, or scale CPU to 40 MHz XTAL + Light/Deep-sleep.",
+      "proposed_future_delta": "Add explicit BLE stop, I2S clock gate, BMI270 suspend, and ESP-IDF pm/light-sleep hooks when ESP-IDF SDK & EVT board become available."
+    },
+    {
+      "gap_id": "GAP-R1O-04",
+      "file_readonly": "firmware/sdkconfig.defaults.esp32s3fh4r2_r1d",
+      "current_0ca5e6a9_behavior": "CONFIG_FREERTOS_HZ=1000, Quad PSRAM 80 MHz active, default 160 MHz CPU, CONFIG_PM_ENABLE and tickless Light-sleep not configured.",
+      "proposed_future_delta": "Evaluate CONFIG_PM_ENABLE + CONFIG_FREERTOS_USE_TICKLESS_IDLE + PSRAM sleep power-down on real ESP-IDF v5.x + EVT hardware."
+    },
+    {
+      "gap_id": "GAP-R1O-05",
+      "file_readonly": "interfaces/device_protocol/DEVICE_PROTOCOL.json (v1.1.0 — UNCHANGED)",
+      "current_0ca5e6a9_behavior": "v1.1.0 already supports LOW_BATTERY / FAULT states and structured fault codes 2007/2016.",
+      "proposed_future_delta": "ZERO breaking change required for protocol v1.1.0; BLE link intentionally drops on 1-cell emergency survival and resumes on recovery."
+    }
+  ]
+}

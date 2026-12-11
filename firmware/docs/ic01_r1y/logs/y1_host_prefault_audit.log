@@ -1,0 +1,26 @@
+=== COMMAND: gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -Iinclude <0ca5e6a9 CORE_SRCS> test_y1_prefault_power_audit.c ===
+Date UTC: 2026-12-11T18:37:25Z
+Compiler: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Fixed Production Commit: 0ca5e6a92f374685f47fc159b5b1de563b187904
+=== ZYD HALO IC01-R1-Y-02 (Y1) READ-ONLY PRE-FAULT 155mW COUNTEREXAMPLE AUDIT ===
+Source: UNMODIFIED production firmware 0ca5e6a92f374685f47fc159b5b1de563b187904
+Epistemic Tag: HOST_LOGIC_COUNTEREXAMPLE_ONLY (physical EVT power/transient = NOT_RUN)
+
+  [Y1-CE-01] RB=LB=3200mV(5%), RR=LR=3900mV(80%) -> vsys=3900mV agg_soc=43% strict_t4=0 cap=400mW wifi_req=0(err=0)
+  [Y1-CE-01] REPRODUCED: 0ca5e6a9 admitted M1_A0_WIFI4 (480mW) while RB/LB were already at 3.20V!
+[PASS] test_y1_ce01_hidden_low_soc_base_cells
+  [Y1-CE-02] 4c@3200mV(10%) -> strict_t4=1 cap=400mW M0_A0_IDLE=220mW M1_A0_WIFI4=480mW
+  [Y1-CE-02] REPRODUCED: Lowest 0ca5e6a9 power mode is 220mW (>155mW) and low-SOC 4c cap is 400mW!
+[PASS] test_y1_ce02_no_155mw_mode_in_0ca5e6a9
+  [Y1-CE-03] post-VBUS SEALED gauge -> soc_prov=2 (STALE=2) pending=1 resync_err=0 sealed=0 vsys=3720mV strict_t4=0 wifi_req=0
+  [Y1-CE-03] REPRODUCED: Post-VBUS STALE SOC (unverified after 62s) still admitted M1_A0_WIFI4 without fail-closed pre-limit!
+[PASS] test_y1_ce03_post_vbus_stale_soc_and_sealed_gauge
+  [Y1-CE-04] cell sag to 3180mV -> @+50ms: vsys=3750mV strict=0 (BLIND!) | @+100ms: vsys=3180mV strict=1
+  [Y1-CE-04] REPRODUCED: 100ms poll is 25x slower than 4ms Step-and-Hold -> reactive throttling is impossible!
+[PASS] test_y1_ce04_100ms_poll_lag_vs_4ms_window
+  [Y1-CE-05] OTA prepared@3750mV -> sag to 4c@3200mV(10%) -> ota_chunk=0(err=0) nv_write_st=0 nv_delta=1
+  [Y1-CE-05] REPRODUCED: Mid-session OTA Flash chunk & NV Flash write BOTH ran at 3.20V low-SOC!
+[PASS] test_y1_ce05_low_soc_4cell_ota_and_nv_flash_bypass
+
+SUMMARY: 5/5 COUNTEREXAMPLES REPRODUCED ON UNMODIFIED 0ca5e6a9 (PHYSICAL_EVT=NOT_RUN)
+Y1_HOST_PREFAULT_AUDIT_EXIT_CODE=0

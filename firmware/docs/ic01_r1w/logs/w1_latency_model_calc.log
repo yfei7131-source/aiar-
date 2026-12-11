@@ -1,0 +1,64 @@
+=== COMMAND: python3 research_tools/w1_shed_latency_budget_calc.py ===
+Date UTC: 2026-12-10T20:52:03Z
+=== ZYD HALO IC01-R1-W-02 (W1) READ-ONLY ANALYTICAL & V0/V1 CROSS-CHECK ===
+Repo Root: /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar-fw-02
+Pinned 00 R1-V Commit: e118f40b874073976aa384b2448e64057e8580e0
+Pinned Prod FW Commit: 0ca5e6a92f374685f47fc159b5b1de563b187904
+Epistemic Tag: THEORETICAL_WCET_BOUND + HOST_TIMING_MODEL (Physical EVT = NOT_RUN)
+
+--- [1] 00 R1-V V0 SHED PROFILES & LINEAR-RAMP vs STEP-PLATEAU EQUIVALENCE ---
+  S0_LEGACY_4P0MS: t_isr=1.00ms, t_ramp=3.00ms, t_total=4.00ms | linear_ramp_equiv_full_hold=2.500ms | real_step_plateau_at_t_total_draws=1.60x charge!
+  S1_FAST_FW_2P0MS: t_isr=0.50ms, t_ramp=1.50ms, t_total=2.00ms | linear_ramp_equiv_full_hold=1.250ms | real_step_plateau_at_t_total_draws=1.60x charge!
+  S2_ULTRAFAST_1P0MS: t_isr=0.25ms, t_ramp=0.75ms, t_total=1.00ms | linear_ramp_equiv_full_hold=0.625ms | real_step_plateau_at_t_total_draws=1.60x charge!
+
+  Bulk Bus Capacitor Physics (C_bus = 264.0 uF, WC60C 2-cell clamp I_shunt = 72.5664 mA):
+    I_excess= 55.0 mA (Moderate Wi-Fi/MCU excess (~) for 0.50 ms => ideal open-loop dV_cap =  104.2 mV
+    I_excess= 55.0 mA (Moderate Wi-Fi/MCU excess (~) for 1.25 ms => ideal open-loop dV_cap =  260.4 mV
+    I_excess= 55.0 mA (Moderate Wi-Fi/MCU excess (~) for 2.00 ms => ideal open-loop dV_cap =  416.7 mV
+    I_excess= 55.0 mA (Moderate Wi-Fi/MCU excess (~) for 3.50 ms => ideal open-loop dV_cap =  729.2 mV
+    I_excess=120.0 mA (Active Wi-Fi 4 TX burst (~20) for 0.50 ms => ideal open-loop dV_cap =  227.3 mV
+    I_excess=120.0 mA (Active Wi-Fi 4 TX burst (~20) for 1.25 ms => ideal open-loop dV_cap =  568.2 mV
+    I_excess=120.0 mA (Active Wi-Fi 4 TX burst (~20) for 2.00 ms => ideal open-loop dV_cap =  909.1 mV
+    I_excess=120.0 mA (Active Wi-Fi 4 TX burst (~20) for 3.50 ms => ideal open-loop dV_cap = 1590.9 mV
+    I_excess=220.0 mA (Peak Wi-Fi 4 TX PA (~300mA t) for 0.50 ms => ideal open-loop dV_cap =  416.7 mV
+    I_excess=220.0 mA (Peak Wi-Fi 4 TX PA (~300mA t) for 1.25 ms => ideal open-loop dV_cap = 1041.7 mV
+    I_excess=220.0 mA (Peak Wi-Fi 4 TX PA (~300mA t) for 2.00 ms => ideal open-loop dV_cap = 1666.7 mV
+    I_excess=220.0 mA (Peak Wi-Fi 4 TX PA (~300mA t) for 3.50 ms => ideal open-loop dV_cap = 2916.7 mV
+
+--- [2] PINNED 00 R1-V V0 KEY ANCHOR POINTS (EXACT RETRIEVAL) ---
+  A02_B170_S0_4ms_NOM           : V3V3_min=2.982580 V @ t=33.1903 ms (dt=3.1903 ms) -> FAIL<3.00V
+  B10_B170_S0_4ms_WC60_ESR130   : V3V3_min=2.922768 V @ t=33.5300 ms (dt=3.5300 ms) -> FAIL<3.00V
+  A01_A190_S0_4ms_NOM           : V3V3_min=3.050386 V @ t=32.9503 ms (dt=2.9503 ms) -> PASS_MODEL_NOM
+  B07_A190_S0_4ms_WC60_ESR130   : V3V3_min=2.996905 V @ t=33.3955 ms (dt=3.3955 ms) -> FAIL<3.00V
+  C10_B170_S1_2ms_NOM           : V3V3_min=3.064041 V @ t=30.5500 ms (dt=0.5500 ms) -> PASS_MODEL_SCOPED_ABOVE_3P05V_AND_GE_5PCT_HEADROOM
+  C14_B170_S1_2ms_WC60_ESR130   : V3V3_min=3.050368 V @ t=30.6100 ms (dt=0.6100 ms) -> PASS_MODEL_SCOPED_ABOVE_3P05V_AND_GE_5PCT_HEADROOM
+  C26_A190_S1_2ms_NOM           : V3V3_min=3.075031 V @ t=30.5500 ms (dt=0.5500 ms) -> PASS_MODEL_SCOPED_ABOVE_3P05V_AND_GE_5PCT_HEADROOM
+  C30_A190_S1_2ms_WC60_ESR130   : V3V3_min=3.062307 V @ t=30.6100 ms (dt=0.6100 ms) -> PASS_MODEL_SCOPED_ABOVE_3P05V_AND_GE_5PCT_HEADROOM
+  C17_B170_S2_1ms_WC60_ESR130   : V3V3_min=3.057284 V @ t=30.3539 ms (dt=0.3539 ms) -> CONDITIONAL_BRIEF_POSTRAMP_LIMIT_SATURATION_ABOVE_3P05V
+  C33_A190_S2_1ms_WC60_ESR130   : V3V3_min=3.068088 V @ t=30.3688 ms (dt=0.3688 ms) -> CONDITIONAL_BRIEF_POSTRAMP_LIMIT_SATURATION_ABOVE_3P05V
+
+--- [3] 00 R1-V V1 POGO BOUNCE TIMESCALE vs FW ISR ---
+  v1_c01_c2_pogo_bounce_80ns_27c_nom      : worst=LB -21.499297 mA @ t=308.0189 us -> FAIL_EXCEEDS_10MA
+  v1_c02_c2_pogo_bounce_600ns_60c_wcvos   : worst=LB -59.436325 mA @ t=430.7471 us -> FAIL_EXCEEDS_10MA
+  v1_c03_c2_pogo_bounce_600ns_0c_wcvos    : worst=LB -62.904071 mA @ t=430.7186 us -> FAIL_EXCEEDS_10MA
+  v1_c04_c3_pogo_bounce_600ns_60c_wcvos   : worst=LB -38.533579 mA @ t=430.8050 us -> FAIL_EXCEEDS_10MA
+
+--- [4] READ-ONLY STATIC AUDIT OF UNMODIFIED 0ca5e6a9 PRODUCTION FW ---
+  W1-CODE-01a_isr_lacks_xTaskNotifyFromISR            : CONFIRMED=True
+  W1-CODE-01b_init_lacks_gpio_install_isr_service     : CONFIRMED=True
+  W1-CODE-02_blocking_esp_wifi_stop_in_fast_shed      : CONFIRMED=True
+  W1-CODE-03_power_mgr_opt_before_wifi_stop           : CONFIRMED=True
+  W1-CODE-04a_sdkconfig_lacks_SPI_FLASH_AUTO_SUSPEND  : CONFIRMED=True
+  W1-CODE-04b_sdkconfig_FREERTOS_HZ_1000              : CONFIRMED=True
+  W1-CODE-05_fw_app_hw_shed_isr_calls_step_sync       : CONFIRMED=True
+
+--- [5] ESP32-S3FH4R2 ANALYTICAL WORST-CASE LATENCY BY CONCURRENCY REGIME (THEORETICAL_WCET_BOUND) ---
+  C0_IDLE_NO_RF_NO_FLASH             : nom= 0.105ms  wc_bound=  0.415ms | 0.5ms=OK 1.0ms=OK 2.0ms=OK 3.5ms=OK 4.0ms=OK
+  C1_BLE_2M_ACTIVE_NO_FLASH          : nom= 0.425ms  wc_bound=  2.080ms | 0.5ms=EXCEED 1.0ms=EXCEED 2.0ms=EXCEED 3.5ms=OK 4.0ms=OK
+  C2_WIFI_BOUNDED_TXOP_IRAM_NOFLASH  : nom= 0.505ms  wc_bound=  1.900ms | 0.5ms=EXCEED 1.0ms=EXCEED 2.0ms=OK 3.5ms=OK 4.0ms=OK
+  C3_WIFI_UNBOUNDED_AMPDU_0CA5_STOP  : nom= 1.823ms  wc_bound=  9.294ms | 0.5ms=EXCEED 1.0ms=EXCEED 2.0ms=EXCEED 3.5ms=EXCEED 4.0ms=EXCEED
+  C4_SPINLOCK_PLUS_I2C0_INVERSION    : nom= 1.465ms  wc_bound= 16.394ms | 0.5ms=EXCEED 1.0ms=EXCEED 2.0ms=EXCEED 3.5ms=EXCEED 4.0ms=EXCEED
+  C5_SPI_FLASH_NVS_OTA_CACHE_OFF     : nom= 2.115ms  wc_bound=106.044ms | 0.5ms=EXCEED 1.0ms=EXCEED 2.0ms=EXCEED 3.5ms=EXCEED 4.0ms=EXCEED
+
+ALL_W1_ANALYTICAL_CROSS_CHECKS_COMPLETE (EXIT_CODE=0)
+W1_LATENCY_MODEL_CALC_EXIT_CODE=0

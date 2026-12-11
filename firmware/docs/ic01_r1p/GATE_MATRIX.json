@@ -1,0 +1,88 @@
+{
+  "schema": "zyd_halo_ic01_r1p_gate_matrix_v1",
+  "task_id": "IC01-R1-P-02",
+  "window": "02_FW",
+  "governance_status": "NOT_FROZEN_NOT_FOR_FAB / ISOLATED_CANDIDATE_ONLY",
+  "gates": [
+    {
+      "gate_id": "G-R1P-01",
+      "category": "PREFLIGHT_AND_ISOLATION",
+      "description": "6/6 pinned Git Blob SHA-1 locks verified via git rev-parse; branch agent/fw-02 parent dbb936f9; zero edits outside firmware/docs/ic01_r1p/; FW02_SHA256_MANIFEST.json blob 3cc6da44 untouched",
+      "evidence_tier": "NATIVE_GIT_VERIFIED",
+      "status": "PASS_SCOPED",
+      "evidence_ref": "firmware/docs/ic01_r1p/FIXED_INPUT_INDEX.json"
+    },
+    {
+      "gate_id": "G-R1P-02",
+      "category": "PF1_COUNTEREXAMPLE_REPRO",
+      "description": "Reproduce 5/5 real source-reachable NV safety counterexamples (CE-R1P-01..05) on unmodified 0ca5e6a9 (1-cell 3120 mV, 0-cell !active clear, unsafe wet 0 mA USB + false clear, 2-cell UV/HW_SHED_N/unknown, premature pending clear + unguarded U2_INT_N IRQ)",
+      "evidence_tier": "HOST_LOGIC_TEST",
+      "status": "PASS_SCOPED",
+      "evidence_ref": "firmware/docs/ic01_r1p/logs/pf1_0ca5e6a9_counterexamples.log"
+    },
+    {
+      "gate_id": "G-R1P-03",
+      "category": "PF1_MINIMAL_PATCH_PARITY",
+      "description": "Minimal unified patch (2 files: fw_app.h +29 lines, fw_app.c +424/-73) applies cleanly via git apply --check onto fixed 0ca5e6a9 with byte-for-byte parity to isolated candidate source",
+      "evidence_tier": "NATIVE_GIT_APPLY_VERIFIED",
+      "status": "PASS_SCOPED",
+      "evidence_ref": "firmware/docs/ic01_r1p/logs/pf2_patch_apply_check.log"
+    },
+    {
+      "gate_id": "G-R1P-04",
+      "category": "PF2_HOST_LOGIC_REGRESSION",
+      "description": "9/9 PF2 unified NV safety admission suites PASS (0/1/2/3/4 cells, USB none/unsafe/qualified, boundary 3449 vs 3450 mV & jitter, unknown telemetry, all 3 ISRs, clear anti-false-release, write-fail retry, dual-slot torn/corrupt CRC, honest RTC power-loss & CE-FW-06, legal positive controls) + 19/19 inherited core tests PASS; 0 NV calls on all unsafe scenarios",
+      "evidence_tier": "HOST_LOGIC_TEST",
+      "status": "PASS_SCOPED",
+      "evidence_ref": "firmware/docs/ic01_r1p/logs/pf2_host_regression.log"
+    },
+    {
+      "gate_id": "G-R1P-05",
+      "category": "PF2_LEGACY_TEST_DELTA_HONESTY",
+      "description": "Inherited unmodified test_ic01_r1e_regression.c (R1F-T06:318) and test_ic01_r1h_remediation.c (R1H-T04:333) fail ONLY at their legacy pre-GAP-R1O-02 assertions expecting 1-cell 3150 mV to write NV Flash (now intentionally deferred to 0 NV calls); all non-1-cell historical checks pass without regression",
+      "evidence_tier": "HOST_LOGIC_TEST",
+      "status": "CONDITIONAL",
+      "evidence_ref": "firmware/docs/ic01_r1p/logs/pf2_host_regression.log"
+    },
+    {
+      "gate_id": "G-R1P-06",
+      "category": "PF2_TARGET_CORE_ELF_COMPILE",
+      "description": "Real Espressif xtensa-esp32s3-elf-gcc 16.2.0 compiles isolated candidate (-std=c11 -Wall -Wextra -Werror -Wpedantic -Os -mlongcalls) to ESP32-S3 little-endian Xtensa LX7 ELF (exit_code=0, fw_app.o text +1477 B, data +0 B, bss +0 B)",
+      "evidence_tier": "TARGET_CORE_ELF_COMPILE",
+      "status": "PASS_SCOPED",
+      "evidence_ref": "firmware/docs/ic01_r1p/logs/pf2_esp32s3_target_compile.log"
+    },
+    {
+      "gate_id": "G-R1P-07",
+      "category": "PF2_FULL_ESP_IDF_IMAGE",
+      "description": "Full ESP-IDF v5.x FreeRTOS + real NVS partition + RTC_NOINIT + Wi-Fi/BLE flashable image linkage",
+      "evidence_tier": "ESP_IDF_SDK_BUILD",
+      "status": "BLOCKED",
+      "blocker_reason": "Local ESP-IDF SDK (idf.py) is ABSENT; standalone Xtensa core ELF does not substitute for full ESP-IDF NVS/FreeRTOS image linkage."
+    },
+    {
+      "gate_id": "G-R1P-08",
+      "category": "PF3_SINGLE_CELL_STUDY",
+      "description": "DEC-54 single-cell emergency sleep vs safe shutdown study separating R1-O (de4ac840) & R1-N (4fae4ff9) Load/Tree/Input planes and instantaneous peaks vs averages; D08-B, 35 ms POR, and full sleep code remain unfrozen",
+      "evidence_tier": "MODEL_AND_VENDOR_DATASHEET_STUDY",
+      "status": "CONDITIONAL",
+      "evidence_ref": "firmware/docs/ic01_r1p/PF3_POWER_AND_STATE_MATRIX.json"
+    },
+    {
+      "gate_id": "G-R1P-09",
+      "category": "PHYSICAL_FLASH_AND_EVT",
+      "description": "Physical ESP32-S3FH4R2 Flash/NVS brownout droop, real VDD=0V RTC loss & NVS power-loss recovery, FH4R2 Quad PSRAM wake inrush, nosebridge 1V8 CAM_PWDN leakage, t0..t5, USB-C PD, and cell SOA",
+      "evidence_tier": "PHYSICAL_EVT_NOT_RUN",
+      "status": "BLOCKED",
+      "blocker_reason": "No physical EVT PCB1/2/3 board available; all physical Flash and EVT measurements are NOT_RUN."
+    },
+    {
+      "gate_id": "G-R1P-10",
+      "category": "SECONDARY_FLASH_PATH_OTA_AUDIT",
+      "description": "Secondary Flash write subsystem (dfu_mgr.c + battery_mgr.c:halo_bat_is_safe_for_ota) audited read-only; lacks cell-count/HW_SHED_N/USB-current/mid-chunk re-check and logged as follow-up proposal GAP-R1P-OTA-01 (out of minimal fw_app.c patch scope)",
+      "evidence_tier": "STATIC_SOURCE_AUDIT",
+      "status": "CONDITIONAL",
+      "evidence_ref": "firmware/docs/ic01_r1p/PF1_NV_WRITE_PATH_AUDIT_AND_PATCH.md"
+    }
+  ]
+}

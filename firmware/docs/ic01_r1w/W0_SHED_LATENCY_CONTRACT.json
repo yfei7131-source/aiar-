@@ -1,0 +1,270 @@
+{
+  "schema": "zyd_halo.ic01_r1w.w0_shed_latency_contract.v1",
+  "document_id": "ZYD-HALO-IC01-R1-W-02-W0-SHED-LATENCY-CONTRACT",
+  "task_id": "IC01-R1-W-02",
+  "window": "02_FW",
+  "authorization": ["DEC-114", "DEC-117"],
+  "branch": "agent/fw-02",
+  "parent_head": "de0dd2d0fa33ff22b1c80297f814ed23319b2f00",
+  "authorized_write_dir": "firmware/docs/ic01_r1w/",
+  "governance": {
+    "status": "RESEARCH_CONTRACT_ONLY / NOT_FROZEN / NOT_FOR_FAB",
+    "production_firmware_modified": false,
+    "isolated_production_candidate_written": false,
+    "candidate_2ms_frozen": false,
+    "candidate_35ms_por_unmask_frozen": false,
+    "d08_b_frozen": false,
+    "physical_evt_executed": false,
+    "standing_open_gates_preserved": [
+      "M09_FAIL (2.330011 V; H04 0.327858 V FAIL)",
+      "T02_OPEN",
+      "R1V-HW-POGO-BOUNCE-BREAK-BACKFEED-01_P0_OPEN",
+      "R1U-HW-DERATE-B170-01_P0_OPEN",
+      "CMRR_DET_CELL_SOA_LOW_OD_MAX_BLOCKED",
+      "SNAP-1_BLOCKED / NOT_FROZEN / NOT_FOR_FAB"
+    ]
+  },
+  "pinned_anchors": {
+    "central_r1w_commit": "0e3c6e628da93e82109eae2054c9afbe6f922dbd",
+    "central_r1w_contract_blob": "bd8c428eaa2cb41e028ec50f9ee93523f45fb342",
+    "master_r1v_commit": "e118f40b874073976aa384b2448e64057e8580e0",
+    "master_r1v_v0_blob": "39c08b5800462141f5dac3e2f9e1c24889c2e900",
+    "master_r1v_v1_blob": "d8c6cbf11dd28bd42d2f0d1375341a0f4ba110e4",
+    "fw_r1q_commit": "de0dd2d0fa33ff22b1c80297f814ed23319b2f00",
+    "fw_r1q_signoff_blob": "11c7efa74abeb99abea04181cd5018faa58ce2ad",
+    "fw_r1q_qf3_blob": "57a5a13061f1d31863b929dde660fc01340a35bd",
+    "fw_r1q_qf1_blob": "249b9c40bd6afe5ea156474fc7043981ab674868",
+    "fw_production_fixed_commit": "0ca5e6a92f374685f47fc159b5b1de563b187904",
+    "fw_production_fw_app_c_blob": "692817ccd7fe08f419eca0bf096740ee151defe9",
+    "fw_production_manifest_blob": "3cc6da44839e2ab8ec55ffbba1818849e0e53856"
+  },
+  "target_hardware_boundary_readonly": {
+    "mcu_sku": "ESP32-S3FH4R2 (4MB Quad-SPI Flash + 2MB Quad-SPI PSRAM; Octal PSRAM strictly prohibited)",
+    "shed_interrupt_pin": "PCB1:U1.40 / GPIO35 (HW_SHED_N, active-LOW open-drain wired-OR from U19 UVLO and Q_SHED_DET)",
+    "expander_interrupt_pin": "PCB1:U1.39 / GPIO34 (U2_INT_N, active-LOW from TCA6408A I2C0 0x20)",
+    "direct_rt_gpio_pins": [
+      "GPIO11 (DET_R_REM)",
+      "GPIO12 (DET_L_REM)",
+      "GPIO13 (WET_INT)"
+    ],
+    "optical_mcu_enable_pin": "U2.P4 (TCA6408A I2C0 0x20, VSYS_OPT_EN_MCU; hardware-clamped by D_SHED_OPT)",
+    "voltage_gates_from_r1v_v0": {
+      "esp32_s3_hard_operating_floor_V": 3.0,
+      "qa_candidate_u19_uvlo_reference_V": 3.05,
+      "u19_tlv9022_0_to_60C_falling_band_V": [3.0531, 3.0815],
+      "governance_note": "3.000 V is ESP32-S3 datasheet recommended operating minimum (HARD_FLOOR); 3.050 V is an UNFROZEN QA candidate reference."
+    },
+    "dual_small_cell_current_limit_domains_from_r1v_v0": {
+      "nom_27C": {
+        "analytical_ideal_i_shunt_mA": 75.7576,
+        "spice_closed_loop_i_shunt_mA": 76.0154,
+        "spice_battery_terminal_i_batt_mA": 76.2045,
+        "upstream_csa_err_bias_mA": 0.1891
+      },
+      "wc_low_lim_60C_esr130": {
+        "spice_closed_loop_i_shunt_cap_mA": 72.5664,
+        "spice_battery_terminal_i_batt_cap_mA": 72.7605,
+        "upstream_csa_err_bias_mA": 0.1943,
+        "r_cell_small_aged_ohm": 1.1323
+      },
+      "bulk_bus_capacitance_uF": 264.0
+    }
+  },
+  "load_planes_definition": {
+    "accounting_and_control_separation_rule": "Control Planes (who sheds the load) and Power Accounting Planes (Effective Load + Complete Power-Tree Losses == Battery Input) MUST NEVER be conflated. NEVER mix 3 mW muted-peripheral idle with full power-tree static loss, and NEVER mask instantaneous burst current with average power.",
+    "plane_a_autonomous_hardware_clamped_loads": {
+      "plane_id": "LOAD_PLANE_A",
+      "control_owner": "00_MASTER autonomous analog/MOSFET protection (100% MCU-independent)",
+      "nominal_model_action_time_us": "< 6.0 us from DET_L/R_REM open (E02 ngspice-42: HW_SHED_N=5.70 us, VSYS_OPT_EN=5.77 us, SDMODE_R=5.88 us, SDMODE_L=5.91 us; physical NOT_RUN)",
+      "covered_loads_and_functions": [
+        "Right Class-D speaker amplifier MAX98357A (SDMODE_R clamped to ~0.0063 V by Q_SHED_R)",
+        "Left Class-D speaker amplifier MAX98357A (SDMODE_L clamped to ~0.0063 V by Q_SHED_L)",
+        "Optical subsystem power rail enable (VSYS_OPT_EN clamped LOW by D_SHED_OPT)",
+        "Autonomous 4-branch ideal-diode / current-limiter / wet-cutoff / BQ2970x cell protectors"
+      ],
+      "firmware_contract": [
+        "Firmware MUST NOT depend on MCU execution to shed Plane A during transient detach or UVLO.",
+        "Firmware MUST synchronize software shadow states (I2S DMA stop, U2.P4 VSYS_OPT_EN_MCU=0) AFTER high-priority RF abort so Plane A stays OFF when HW_SHED_N later releases.",
+        "Firmware MUST NEVER assert VSYS_OPT_EN_MCU=1 while HW_SHED_N is LOW or during RECOVERY_HOLD.",
+        "Pogo contact-bounce reverse-current suppression (TB6 strict |I_reverse| < 10 mA; R1-V V1 C2 -62.90 mA / C3 -38.53 mA FAIL within 308..431 us) is strictly a Plane A/C hardware problem; firmware ISR cannot prevent sub-millisecond reverse backfeed."
+      ]
+    },
+    "plane_b_firmware_controlled_active_loads": {
+      "plane_id": "LOAD_PLANE_B",
+      "control_owner": "02_FW on ESP32-S3FH4R2 (governs end-to-end latency t5 - t0)",
+      "covered_loads_and_peak_draws": [
+        {
+          "subsystem": "ESP32-S3 2.4 GHz Wi-Fi 4 TX/RX PA (VDD3P3)",
+          "peak_current_mA": "187..350 mA (datasheet TX burst)",
+          "shed_mechanism": "Immediate TX suppression / bounded TXOP / PHY abort / driver stop (NOTE: blocking esp_wifi_stop() in 0ca5e6a9 is multi-ms and NOT sub-ms deterministic)",
+          "dominant_latency_bottleneck": true
+        },
+        {
+          "subsystem": "ESP32-S3 BLE 2M TX/RX (VDD3P3)",
+          "peak_current_mA": "93..202 mA (burst)",
+          "shed_mechanism": "Halt active BLE advertising/TX notifications or defer non-safety telemetry",
+          "dominant_latency_bottleneck": true
+        },
+        {
+          "subsystem": "ESP32-S3FH4R2 Quad-SPI Flash / NVS / OTA Erase-Program (VDD3P3)",
+          "peak_current_mA": "45..65 mA for 0.4..50+ ms (4 KB erase up to 200..400 ms datasheet max)",
+          "shed_mechanism": "PREVENTIVE ADMISSION GATE ONLY (R1-Q QF1/QF2): an already-started SPI Flash erase/program disables SPI0 cache and stalls non-IRAM tasks for milliseconds to tens of milliseconds; MUST be forbidden in unsafe/marginal battery topologies before detach occurs.",
+          "dominant_latency_bottleneck": true
+        },
+        {
+          "subsystem": "ESP32-S3 CPU Cores & Internal 2MB Quad PSRAM (VDD3P3)",
+          "peak_current_mA": "30..97 mA @ 80/160/240 MHz active",
+          "shed_mechanism": "Dynamic frequency scaling / Light-sleep / S1 Deep-sleep / S3 shutdown per tier",
+          "dominant_latency_bottleneck": false
+        },
+        {
+          "subsystem": "I2S Microphones / Audio DMA, BMI270 IMU, Nosebridge 1V8 Camera/Sensors",
+          "peak_current_mA": "Mics ~1..3 mA active -> 5 uA sleep; BMI270 ~0.7 mA -> 3.5..5 uA suspend; 1V8 nosebridge up to 20 mW (CAM_PWDN leakage UNKNOWN_EVT_BLOCKED)",
+          "shed_mechanism": "Stop I2S BCLK/DMA, suspend non-safety sensors, keep CAM_PWDN asserted",
+          "dominant_latency_bottleneck": false
+        },
+        {
+          "subsystem": "TCA6408A I2C0 Expander Sync (U2.P4 VSYS_OPT_EN_MCU)",
+          "peak_current_mA": "Negligible load, HIGH LATENCY HAZARD if called before RF abort due to I2C0 bus mutex / clock stretch",
+          "shed_mechanism": "Strictly ordered AFTER RF abort and I2S DMA stop (audit finding W1-CODE-03 in 0ca5e6a9 power_mgr.c:54-62)",
+          "dominant_latency_bottleneck": false
+        }
+      ]
+    },
+    "plane_c_power_tree_conversion_and_battery_domain": {
+      "plane_id": "LOAD_PLANE_C",
+      "control_owner": "00_MASTER power architecture & passive energy storage (non-sheddable by FW)",
+      "elements": [
+        "Bulk VSYS/3V3 decoupling reservoir: C_bus = 264 uF (stores finite delta_Q = C * delta_V; e.g., 264 uF * 0.15 V = 39.6 uC)",
+        "DC-DC / LDO conversion overhead: Route A (1.8 V Buck) ~15.46 mW vs Route B (1.8 V LP5907 LDO) ~26.25 mW complete tree loss at 1-cell reference (R1-P P04)",
+        "4-branch ideal-diode + CSA + comparator quiescent: Option 1 TLV9022 = 2.5759 mW / Option 2 MCP6566 = 3.8528 mW at 3.8 V; upstream CSA+err bias = 0.1943 mA (WC60C)",
+        "Battery cell internal resistance & aging: R_cell_small = 0.871 ohm (nom) -> 1.1323 ohm (1.3x aged ESR)",
+        "Pogo/FPC interconnect parasitics: R_pogo, L_pogo (3..10 nH) driving sub-ms bounce transients"
+      ],
+      "waveform_shape_equivalence_warning": {
+        "r1v_v0_model_assumption": "00 R1-V V0 models shed as t_isr hold + linear ramp t_ramp (S0: 1.0+3.0=4.0 ms -> equiv excess-load hold 2.50 ms; S1: 0.5+1.5=2.0 ms -> equiv 1.25 ms; S2: 0.25+0.75=1.0 ms -> equiv 0.625 ms).",
+        "real_rf_pa_step_plateau_physics": "An active ESP32-S3 Wi-Fi PA stays at full TX current plateau until the in-flight 802.11 frame ends or MAC/PHY aborts (step-drop waveform, NOT linear ramp). Therefore a step-drop completing at t4 - t0 = 2.0 ms draws 2.00 ms of full excess charge — 60% MORE bus-cap deficit than V0 S1's 1.25 ms linear-ramp integral! Matching V0 S1 charge deficit under a step-plateau RF load requires physical RF cessation (t4 - t0) <= 1.25 ms unless Plane A hardware already removes a large fraction of pre-fault excess power."
+      }
+    }
+  },
+  "end_to_end_measurement_nodes": [
+    {
+      "node": "t_ev",
+      "name": "Physical Fault / Detach Stimulus Onset",
+      "physical_definition": "Instant of mechanical Pogo break (DET_L_REM or DET_R_REM opening), metallic contact bounce edge, or VSYS crossing U19 UVLO falling threshold.",
+      "plane": "LOAD_PLANE_A / LOAD_PLANE_C",
+      "observable_on_bench": "Direct probe on DET_L_REM / DET_R_REM or programmable load/disconnect switch trigger.",
+      "current_status": "NOT_RUN"
+    },
+    {
+      "node": "t0",
+      "name": "HW_SHED_N / GPIO35 Effective Event Edge (Contract Zero Reference)",
+      "physical_definition": "Instant PCB1:U1.40 (GPIO35, HW_SHED_N) crosses ESP32-S3 V_IL falling threshold (0.25 * VDD3P3 = 0.825 V at 3.3 V; bench trigger reference 1.65 V with V_IL crossing timestamped in post-processing).",
+      "model_offset_from_t_ev": "5.70 us in E02 ngspice-42 model (physical NOT_RUN).",
+      "plane": "LOAD_PLANE_A -> LOAD_PLANE_B interface",
+      "current_status": "NOT_RUN"
+    },
+    {
+      "node": "t_hw_plane_a",
+      "name": "Autonomous Hardware Plane A Clamp Completion",
+      "physical_definition": "Instant SDMODE_R < 0.16 V, SDMODE_L < 0.16 V, and VSYS_OPT_EN < 0.40 V via Q_SHED_R/L and D_SHED_OPT.",
+      "model_offset_from_t_ev": "5.77..5.91 us in E02 ngspice-42 model (physical NOT_RUN).",
+      "plane": "LOAD_PLANE_A",
+      "current_status": "NOT_RUN"
+    },
+    {
+      "node": "t1",
+      "name": "GPIO Interrupt Hardware Capture & ISR Entry",
+      "physical_definition": "First executed instruction inside ESP32-S3 Level-3 IRAM_ATTR ISR (halo_r1d_hw_shed_n_isr) after GPIO sync/synchronizer, interrupt matrix routing, and Xtensa LX7 context save.",
+      "non_substitution_rule": "(t1 - t0) measures interrupt entry ONLY; it MUST NOT represent load reduction.",
+      "current_status": "BLOCKED_NO_TARGET_BOARD"
+    },
+    {
+      "node": "t2",
+      "name": "ISR Completion & Deterministic Task Handoff",
+      "physical_definition": "Instant IRAM ISR finishes volatile hw_shed_n_low_latched capture, executes <1 us RTC_NOINIT emergency latch (if emergency tier), posts xTaskNotifyFromISR() to highest-priority safety task, and invokes portYIELD_FROM_ISR(). ZERO Flash/I2C/Wi-Fi blocking calls permitted inside [t1, t2].",
+      "non_substitution_rule": "(t2 - t0) proves ISR handoff ONLY; NEVER substitutes for t4 or t5.",
+      "current_status": "BLOCKED_NO_TARGET_BOARD"
+    },
+    {
+      "node": "t3",
+      "name": "Safety Task Dispatch & Peripheral/RF Stop Command Issued",
+      "physical_definition": "Instant the pinned highest-priority safety task executes RF TX abort/power-cap request and I2S DMA stop request (strictly BEFORE any I2C0 TCA6408A U2.P4 write).",
+      "non_substitution_rule": "(t3 - t0) is software API call/return timing ONLY; NEVER substitutes for physical RF cessation (t4) or rail load drop (t5).",
+      "current_status": "HOST_ORDERING_ONLY / TARGET_SILICON_BLOCKED"
+    },
+    {
+      "node": "t4_start_and_t4_end",
+      "name": "Actual RF PA / Plane B Active Load Current Drop (Onset & Cessation)",
+      "physical_definition": "t4_start: instant total 3V3/VSYS load current begins monotonically falling after RF TX abort/frame completion; t4_end: instant 2.4 GHz RF envelope drops below -30 dBm noise floor and RF PA supply current returns to idle baseline.",
+      "non_substitution_rule": "Required to verify real wireless concurrency overhead (in-flight 802.11 PPDU/A-MPDU & BLE events).",
+      "current_status": "NOT_RUN"
+    },
+    {
+      "node": "t5",
+      "name": "End-to-End Actual Load Settlement Within Target Safe Power Envelope",
+      "physical_definition": "Instant total effective load power (Plane A + Plane B) measured by Kelvin shunt/current probe physically settles <= target tier cap (e.g., dual-small-cell candidate 150..170 mW Route B or 180..190 mW Route A; single-cell emergency 80..100 mW candidate) and remains bounded without overshoot re-burst.",
+      "authoritative_end_to_end_latency": "T_shed_e2e = t5 - t0 (and total physical stimulus-to-settle = t5 - t_ev). Only T_shed_e2e can be compared against 00 R1-V V0 shed-profile windows (with waveform-shape integral equivalence accounted for!).",
+      "current_status": "NOT_RUN"
+    },
+    {
+      "node": "t_vmin",
+      "name": "Actual Power Rail Minimum (V3V3_min & VBUS_min Nadir)",
+      "physical_definition": "Timestamp and voltage magnitude of absolute minimum VDD3P3 (at U1 decoupling cap) and VSYS/VBUS during [t_ev, t_ev + 50 ms], plus post-ramp shunt current saturation check against 72.57 mA (WC60C) / 76.02 mA (NOM).",
+      "hard_pass_floor_V": 3.0,
+      "candidate_uvlo_reference_V": 3.05,
+      "current_status": "NOT_RUN"
+    }
+  ],
+  "preserved_safety_and_admission_invariants": {
+    "safety_priority_hierarchy": [
+      "P0: Autonomous Hardware Protection (Plane A: U19, Q_SHED_R/L, D_SHED_OPT, 4-branch ideal diodes/current limiters, wet cutoff, BQ2970x) — ALWAYS primary, ZERO firmware bypass.",
+      "P1: ISR-Safe Immediate State Latch (t1->t2): <20 us IRAM_ATTR ISR, <1 us RTC_NOINIT emergency latch (CE-FW-05), zero Flash/NVS/I2C calls in ISR.",
+      "P2: Deterministic Plane B RF/Active Load Shedding (t2->t5): Pinned highest-priority safety task executes RF abort -> Audio DMA stop -> I2C0 U2.P4 sync (NEVER invert I2C before RF!).",
+      "P3: Non-Volatile Persistence & OTA Supply Admission (QF1/QF2): Deferred task-context NV/OTA Flash writes ONLY under verified stable multi-branch supply.",
+      "P4: Normal Application, Telemetry, Protocol v1.1.0, and Non-Safety Recovery."
+    ],
+    "flash_nvs_and_ota_supply_admission_preserved": {
+      "inherited_from": "IC01-R1-Q QF1 (de0dd2d0, Blob 249b9c40) & QF2 (GAP-R1P-OTA-01)",
+      "dual_causal_reason_in_r1w": [
+        "Electrical survival: R1-P P04 showed 215 mW dual-cell load collapses Route B 3V3 to 1.055149 V; Flash write surge (+45..65 mA) MUST be blocked on 0/1-cell, 2-base-only-cell (RB+LB = 76 mA), active HW_SHED_N, RECOVERY_HOLD, or unverified/newly-switched supply.",
+        "Real-time shed determinism: Without SPI Flash auto-suspend (absent in sdkconfig.defaults.esp32s3fh4r2_r1d), ANY active Flash erase/program disables SPI0 cache for 0.4..50+ ms (4 KB erase up to 200..400 ms max), directly destroying 0.5/1/2/3.5/4 ms fast-shed guarantees!"
+      ],
+      "required_invariant": "Zero NV/OTA Flash writes when in_isr_context==true, during HW_SHED_N or RECOVERY_HOLD, or whenever source-bound stability fingerprint / actual-branch-capacity gate (QF1) is unsatisfied. All numeric thresholds (3450 mV, 500 mA, 200 ms, 250 ms, >=2 polls) remain UNFROZEN proposals."
+    },
+    "abnormal_recovery_and_bounce_invariants_preserved": {
+      "minimum_recovery_hold_dwell_ms": "500 ms candidate dwell (cfg->hw_shed_recovery_dwell_ms) after HW_SHED_N releases HIGH before any Plane B/A load re-enable; requires >=3 healthy cells + vsys >= sw_recovery_voltage_mv (or verified VBUS) and zero wet/HW-prot/WDT faults.",
+      "pogo_bounce_isr_immunity": "Multi-cycle metallic Pogo bounce (e.g., 4 cycles in 300..900 us per R1-V V1) MUST coalesce into a single latched HW_ACTIVE -> RECOVERY_HOLD cycle; rising-edge bounce glitches MUST reset the 500 ms dwell timer and NEVER cause premature RF/audio/optical re-enable or ISR storm starvation.",
+      "cross_reset_and_cold_boot_safety": "CE-FW-05 (<1 us RTC_NOINIT ISR latch) + CE-FW-06 (uncertain/POWER_LOSS/BROWNOUT/WDT reset with invalid RTC NEVER masked by stale NV REC_CLEARED -> mandatory conservative RECOVERY_HOLD + pre-Wi-Fi ADC/cell probe) MUST remain intact. RTC_NOINIT is honestly recognized as volatile on VDD=0 V power loss."
+    }
+  },
+  "epistemic_non_substitution_matrix": {
+    "strict_rule": "The four evidence tiers below are strictly orthogonal and MUST NEVER be interchanged, promoted across tiers, or cited as proof of another tier.",
+    "tiers": [
+      {
+        "tier": "THEORETICAL_WCET_BOUND",
+        "meaning": "Analytical upper/lower timing bounds derived from ESP32-S3 datasheet, Xtensa LX7 interrupt architecture, IEEE 802.11n/BLE protocol air-time physics, SPI Flash erase/program specs, and 00 R1-V SPICE capacitor energy balance.",
+        "can_prove": "Necessary conditions, architectural infeasibility proofs (e.g., why SW-only 0.5 ms fails under active 802.11n TX or why Flash cache-disable breaks 2 ms), and worst-case hazard identification.",
+        "cannot_prove": "Physical silicon compliance, actual ESP-IDF Wi-Fi binary driver teardown time, or EVT pass."
+      },
+      {
+        "tier": "HOST_TIMING_MODEL",
+        "meaning": "x86_64/WSL C11 host functional tests and Python deterministic timing/energy scripts executed on unmodified 0ca5e6a9 sources and pinned R1-V JSON data.",
+        "can_prove": "State-machine logic determinism, callback invocation ordering, zero-Flash-in-ISR invariants, audit finding reproduction (e.g., W1-CODE-03 ordering inversion), and arithmetic cross-checks.",
+        "cannot_prove": "Real ESP32-S3 ISR latency (t1-t0), FreeRTOS scheduler jitter, Wi-Fi PHY cessation (t4), or V3V3_min."
+      },
+      {
+        "tier": "TARGET_CORE_ELF_COMPILE",
+        "meaning": "Read-only xtensa-esp32s3-elf-gcc 16.2.0 compilation, objdump disassembly, and size inspection of unmodified 0ca5e6a9 C11 core objects in /tmp (without ESP-IDF SDK).",
+        "can_prove": "Exact Xtensa LX7 machine-instruction counts, absence of dynamic allocation/FPU in core fast-shed helpers, and compile-time SKU guard integrity.",
+        "cannot_prove": "Full ESP-IDF v5.x FreeRTOS/Wi-Fi/NVS linkage (BLOCKED: idf.py absent), SPI cache behavior, or physical t0..t5."
+      },
+      {
+        "tier": "PHYSICAL_SILICON_WORST_CASE",
+        "meaning": "Oscilloscope + current-probe + RF-detector bench measurements on physical ESP32-S3FH4R2 EVT PCB1/2/3 under worst-case PVT, 1.3x aged ESR, active Wi-Fi/BLE/audio loads, and >=1000 randomized phase triggers (defined in W2_TARGET_BENCH_TEST_PLAN.md).",
+        "can_prove": "Actual hardware-software end-to-end compliance of max(t5 - t0) and V3V3_min >= 3.000 V (and >= 3.050 V candidate).",
+        "current_status": "NOT_RUN (no EVT board, no bench authorization)"
+      }
+    ]
+  }
+}

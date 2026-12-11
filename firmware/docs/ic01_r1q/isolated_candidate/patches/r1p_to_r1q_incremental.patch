@@ -1,0 +1,593 @@
+--- a/firmware/include/halo/core/fw_app.h	2026-12-09 17:37:28.460332407 +0800
++++ b/firmware/include/halo/core/fw_app.h	2026-12-09 17:37:28.467183221 +0800
+@@ -14,8 +14,8 @@
+ extern "C" {
+ #endif
+ 
+-/* IC01-R1-P (PF1 / GAP-R1O-02) Unified NV Flash Write Admission Denial Bitmask
+- * (ISOLATED CANDIDATE — NOT DEPLOYED / NOT FROZEN; thresholds are proposals pending D08-B ruling). */
++/* IC01-R1-P / R1-Q (PF1 / QF1 / GAP-R1O-02 / R1P-GPT-FW-01) Unified NV Flash Write Admission Denial Bitmask
++ * (ISOLATED CANDIDATE — NOT DEPLOYED / NOT FROZEN; all thresholds are proposals pending D08-B ruling). */
+ #define HALO_NV_DENY_NONE                 (0x0000u)
+ #define HALO_NV_DENY_INVALID_CTX          (1u << 0)  /* Null app/hal/write_nv_slot callback */
+ #define HALO_NV_DENY_ISR_CONTEXT          (1u << 1)  /* Strict ISR guard: ZERO Flash in ISR */
+@@ -24,12 +24,20 @@
+ #define HALO_NV_DENY_HW_SHED_ACTIVE       (1u << 4)  /* HW_SHED_N LOW or HALO_SHED_STATE_HW_ACTIVE */
+ #define HALO_NV_DENY_THERMAL_SHUTDOWN     (1u << 5)  /* Thermal shutdown active */
+ #define HALO_NV_DENY_TELEM_UNKNOWN        (1u << 6)  /* Unpolled/unknown/I2C-conflict/abnormal/sensor-fault */
+-#define HALO_NV_DENY_UNDERVOLTAGE         (1u << 7)  /* VSYS below candidate safe minimum (3450 mV) */
++#define HALO_NV_DENY_UNDERVOLTAGE         (1u << 7)  /* VSYS below candidate safe minimum (3450 mV proposal) */
+ #define HALO_NV_DENY_LOW_BATTERY_LATCHED  (1u << 8)  /* Battery low-voltage lockout latched */
+-#define HALO_NV_DENY_INSUFFICIENT_CELLS   (1u << 9)  /* <2 healthy cells on battery, or 0 cells on USB */
+-#define HALO_NV_DENY_USB_UNSAFE           (1u << 10) /* USB attached/present but <500 mA or unverified */
+-#define HALO_NV_DENY_INSUFFICIENT_MARGIN  (1u << 11) /* Remaining power margin < candidate Flash surge */
+-#define HALO_NV_DENY_SUPPLY_UNSTABLE      (1u << 12) /* Supply stability dwell (<200 ms) not yet satisfied */
++#define HALO_NV_DENY_INSUFFICIENT_CELLS   (1u << 9)  /* <2 healthy cells (ZYD HALO has no battery-less VBUS bypass) */
++#define HALO_NV_DENY_USB_UNSAFE           (1u << 10) /* USB attached/present but <500 mA proposal or unverified */
++#define HALO_NV_DENY_INSUFFICIENT_MARGIN  (1u << 11) /* Actual branch path capacity minus load < candidate Flash surge */
++#define HALO_NV_DENY_SUPPLY_UNSTABLE      (1u << 12) /* Source-bound stability dwell (<200 ms or <2 polls) unsatisfied */
++#define HALO_NV_DENY_SOURCE_CHANGED       (1u << 13) /* Supply source, cell mask, USB session/current, or hotswap changed */
++#define HALO_NV_DENY_TIME_ANOMALY         (1u << 14) /* Non-monotonic clock regression or stale unpolled gap */
++#define HALO_NV_DENY_USB_PATH_UNVERIFIED  (1u << 15) /* USB lacks direct VBUS->VSYS bypass; cannot substitute for cells */
++
++/* Source-bound supply tracking modes for stability evidence (R1P-GPT-FW-01). */
++#define HALO_NV_SRC_NONE                  (0u)
++#define HALO_NV_SRC_BAT_ONLY              (1u)
++#define HALO_NV_SRC_USB_ASSISTED          (2u)
+ 
+ typedef struct {
+     halo_board_config_t board_cfg;
+@@ -61,13 +69,20 @@
+     uint32_t persist_irq_rtc_latch_count;
+     uint32_t persist_task_nv_flush_count;
+ 
+-    /* IC01-R1-P (PF1 / GAP-R1O-02) Unified NV Safety Admission, Deferred Clear & Stability State */
++    /* IC01-R1-P / R1-Q Unified NV Safety Admission, Source-Bound Stability & Deferred Clear State */
+     bool persist_supply_polled;
+     bool persist_supply_stable_valid;
+     bool persist_nv_clear_pending;
+     bool persist_usbc_query_ok;
++    bool persist_time_fault_latched;
++    uint8_t persist_stable_source_mode;
++    uint8_t persist_stable_healthy_mask;
++    uint16_t persist_stable_usb_max_ma;
++    uint32_t persist_stable_usb_session_id;
++    uint32_t persist_stable_poll_count;
+     halo_usbc_status_t persist_last_usbc;
+     uint64_t persist_supply_stable_since_ms;
++    uint64_t persist_last_poll_ms;
+     uint32_t persist_last_nv_deny_mask;
+     halo_status_t persist_last_nv_status;
+     uint32_t persist_nv_defer_count;
+--- a/firmware/src/core/fw_app.c	2026-12-09 17:37:28.460332407 +0800
++++ b/firmware/src/core/fw_app.c	2026-12-09 17:37:28.473862071 +0800
+@@ -2,20 +2,28 @@
+ #include <stddef.h>
+ #include <string.h>
+ 
+-/* IC01-R1-P (PF1 / GAP-R1O-02) Candidate Non-Volatile Flash/NVS Write Admission Thresholds.
++/* IC01-R1-P / R1-Q (PF1 / QF1 / GAP-R1O-02 / R1P-GPT-FW-01) Candidate NV Flash Admission Thresholds.
+  * IMPORTANT GOVERNANCE NOTICE:
+- * - All numeric thresholds below are UNAPPROVED ENGINEERING CANDIDATE PROPOSALS (NOT FROZEN;
+- *   D08-B remains UNAPPROVED and physical EVT Flash-droop testing is NOT_RUN).
+- * - Replaces the unsafe 0ca5e6a9 rule (USB || !active || VSYS >= 3050 mV) across ALL NV write paths.
+- * - Conservative fail-closed policy: single-condition shortcuts (3050 mV alone, USB alone,
+- *   >=2 healthy cells alone, or !active clear path) are strictly prohibited. */
+-#define HALO_PERSIST_NV_CANDIDATE_MIN_VSYS_MV     (3450u) /* Matches SW recovery hysteresis; >3200 mV + droop margin */
+-#define HALO_PERSIST_NV_CANDIDATE_USB_MIN_MA      (500u)  /* Qualified USB-C 5V/PD current floor (rejects 0/100 mA) */
+-#define HALO_PERSIST_NV_CANDIDATE_STABLE_DWELL_MS (200u)  /* Continuous supply stability dwell (rejects jitter/bounce) */
+-#define HALO_PERSIST_NV_CANDIDATE_FLASH_SURGE_MW  (215u)  /* Worst-case ESP32-S3 Flash write surge (~65 mA @ 3.3 V) */
+-#define HALO_PERSIST_NV_CANDIDATE_TREE_LOSS_MW    (25u)   /* Power-tree static + conversion loss (R1-O N01: 24.751 mW) */
+-#define HALO_PERSIST_NV_CANDIDATE_SHED_IDLE_MW    (100u)  /* Conservative MCU load when Wi-Fi/audio/optical are shed */
+-#define HALO_PERSIST_NV_CANDIDATE_USB_CAP_MW      (1500u) /* Conservative usable 5V@500mA system budget ceiling */
++ * - All numeric thresholds below (3450 mV, 500 mA, 200 ms, 250 ms, 215 mW, 25 mW, 100 mW) are
++ *   UNAPPROVED ENGINEERING CANDIDATE PROPOSALS (NOT FROZEN; D08-B remains UNAPPROVED and physical
++ *   EVT Flash-droop testing is NOT_RUN).
++ * - R1-Q (QF1 / R1P-GPT-FW-01) hardening over R1-P:
++ *   1) Binds supply stability evidence strictly to (source_mode, healthy_cell_mask, usb_session_id,
++ *      usb_max_current_ma, !hotswap_event_edge); ANY transition resets stability dwell to 0.
++ *   2) Detects non-monotonic clock regression (now_ms < last_poll_ms) and stale unpolled gaps
++ *      (>250 ms or <2 consecutive valid polls); fails closed with HALO_NV_DENY_TIME_ANOMALY.
++ *   3) Removes unverified 1500 mW USB-negotiation overestimation: on ZYD HALO PCB1/2/3, 4x BQ25170
++ *      chargers sit UPSTREAM of the cells & ideal-diode current limiters (38.1 mA I_CL on RB/LB) with
++ *      NO direct VBUS->VSYS bypass; actual VSYS delivery capacity is strictly bounded by active healthy
++ *      cell branches feeding VSYS, and USB presence/500 mA cannot bypass <2 healthy cells. */
++#define HALO_PERSIST_NV_CANDIDATE_MIN_VSYS_MV     (3450u) /* Proposal: matches SW recovery hysteresis */
++#define HALO_PERSIST_NV_CANDIDATE_USB_MIN_MA      (500u)  /* Proposal: USB-C electrical validity floor */
++#define HALO_PERSIST_NV_CANDIDATE_STABLE_DWELL_MS (200u)  /* Proposal: source-bound continuous dwell */
++#define HALO_PERSIST_NV_CANDIDATE_MAX_POLL_AGE_MS (250u)  /* Proposal: max allowed age since last valid poll */
++#define HALO_PERSIST_NV_CANDIDATE_MIN_POLLS       (2u)    /* Proposal: require >=2 consecutive stable polls */
++#define HALO_PERSIST_NV_CANDIDATE_FLASH_SURGE_MW  (215u)  /* Proposal: worst-case ESP32-S3 Flash surge (~65mA@3.3V) */
++#define HALO_PERSIST_NV_CANDIDATE_TREE_LOSS_MW    (25u)   /* Proposal: power-tree static + conversion loss */
++#define HALO_PERSIST_NV_CANDIDATE_SHED_IDLE_MW    (100u)  /* Proposal: conservative MCU load when loads are shed */
+ 
+ uint32_t halo_persist_crc32(const halo_persist_emerg_record_t *rec) {
+     if (!rec) return 0u;
+@@ -55,13 +63,9 @@
+     return (app->hal->usbc.get_status(app->hal->usbc.ctx, out) == HALO_OK);
+ }
+ 
+-static uint32_t estimate_battery_supply_capacity_mw(const halo_fw_app_t *app) {
+-    if (!app || app->bat.vsys_mv == 0u) return 0u;
+-    /* Base cell branches (RB/LB) are hardware current-limited at I_CL = 38.1 mA (fixed constraint);
+-     * detachable cells (RR/LR: 31 mAh PACK-142 / 47 mAh PACK-149) use conservative 2C candidate bound. */
+-    uint32_t base_ma = 38u;
+-    uint32_t det_ma = (app->board_cfg.detach_cell_mah > 0u) ? ((uint32_t)app->board_cfg.detach_cell_mah * 2u) : 62u;
+-    uint32_t total_ma = 0u;
++static uint8_t compute_healthy_cell_mask(const halo_fw_app_t *app) {
++    if (!app) return 0u;
++    uint8_t mask = 0u;
+     for (int i = 0; i < HALO_CELL_COUNT; ++i) {
+         const halo_cell_sample_t *c = &app->bat.cells[i];
+         bool side_wet = ((i == HALO_CELL_LEFT_BASE || i == HALO_CELL_LEFT_DETACHABLE) && app->bat.wet_cutoff_left) ||
+@@ -69,7 +73,30 @@
+         bool v_valid = (c->meas_state != HALO_MEAS_UNAVAILABLE) && ((c->valid_mask & HALO_CELL_VALID_VOLTAGE) != 0u);
+         bool v_ok = v_valid && (c->voltage_mv > 3000u) && (c->voltage_mv <= 4450u);
+         if (c->present && c->hw_prot_flags == HALO_HW_PROT_NONE && !side_wet && v_ok) {
+-            total_ma += (c->role == HALO_CELL_ROLE_DETACHABLE) ? det_ma : base_ma;
++            mask |= (uint8_t)(1u << i);
++        }
++    }
++    return mask;
++}
++
++static uint8_t count_mask_bits(uint8_t mask) {
++    uint8_t cnt = 0u;
++    for (int i = 0; i < HALO_CELL_COUNT; ++i) {
++        if ((mask & (uint8_t)(1u << i)) != 0u) cnt++;
++    }
++    return cnt;
++}
++
++static uint32_t estimate_battery_supply_capacity_mw(const halo_fw_app_t *app, uint8_t healthy_mask) {
++    if (!app || app->bat.vsys_mv == 0u) return 0u;
++    /* Base cell branches (RB/LB) are hardware current-limited at I_CL = 38.1 mA (fixed constraint);
++     * detachable cells (RR/LR: 31 mAh PACK-142 / 47 mAh PACK-149) use conservative 2C candidate bound. */
++    uint32_t base_ma = 38u;
++    uint32_t det_ma = (app->board_cfg.detach_cell_mah > 0u) ? ((uint32_t)app->board_cfg.detach_cell_mah * 2u) : 62u;
++    uint32_t total_ma = 0u;
++    for (int i = 0; i < HALO_CELL_COUNT; ++i) {
++        if ((healthy_mask & (uint8_t)(1u << i)) != 0u) {
++            total_ma += (app->bat.cells[i].role == HALO_CELL_ROLE_DETACHABLE) ? det_ma : base_ma;
+         }
+     }
+     return (total_ma * (uint32_t)app->bat.vsys_mv) / 1000u;
+@@ -89,14 +116,23 @@
+     return mode_mw + HALO_PERSIST_NV_CANDIDATE_TREE_LOSS_MW;
+ }
+ 
++typedef struct {
++    uint8_t source_mode;
++    uint8_t healthy_mask;
++    uint16_t usb_max_ma;
++    uint32_t usb_session_id;
++    bool usb_qualified;
++    bool bat_qualified;
++} halo_nv_supply_snapshot_t;
++
+ static uint32_t eval_nv_supply_instant_conditions(const halo_fw_app_t *app,
+-                                                  bool *usb_qualified_out,
+-                                                  bool *bat_qualified_out) {
++                                                  halo_nv_supply_snapshot_t *snap_out) {
+     uint32_t deny = HALO_NV_DENY_NONE;
+-    if (usb_qualified_out) *usb_qualified_out = false;
+-    if (bat_qualified_out) *bat_qualified_out = false;
++    halo_nv_supply_snapshot_t snap;
++    memset(&snap, 0, sizeof(snap));
+ 
+     if (!app || !app->hal || !app->hal->persist.write_nv_slot) {
++        if (snap_out) *snap_out = snap;
+         return HALO_NV_DENY_INVALID_CTX;
+     }
+     if (app->in_isr_context) {
+@@ -118,12 +154,16 @@
+     }
+ 
+     /* Layer 2: Mandatory known/valid telemetry (fail-closed on unknown/corrupt sensing). */
++    uint8_t healthy_mask = compute_healthy_cell_mask(app);
++    uint8_t healthy_cnt = count_mask_bits(healthy_mask);
++    bool count_mismatch = (healthy_cnt != app->bat.active_healthy_cell_count);
+     bool telem_bad = (!app->persist_supply_polled) ||
+                      (app->bat.vsys_mv == 0u) ||
+                      (app->bat.unknown_channel_mask != 0u) ||
+                      (app->bat.i2c_conflict_0x55) ||
+                      (app->bat.abnormal_cell_voltage) ||
+                      (app->bat.consecutive_comm_or_sensor_faults > 0u) ||
++                     count_mismatch ||
+                      ((app->bat.rt_trigger_mask & (HALO_RT_TRIG_ADC_SENSOR_FAULT | HALO_RT_TRIG_I2C_COMM_FAULT)) != 0u);
+     if (telem_bad) {
+         deny |= HALO_NV_DENY_TELEM_UNKNOWN;
+@@ -135,7 +175,13 @@
+         deny |= HALO_NV_DENY_UNDERVOLTAGE;
+     }
+ 
+-    /* Layer 3: Supply qualification & actual load margin (neither USB alone nor >=2 cells alone is sufficient). */
++    /* Layer 3: Actual hardware power delivery path & transient margin (R1P-GPT-FW-01 FIX!).
++     * On ZYD HALO PCB1/2/3, 4x BQ25170 linear chargers sit UPSTREAM of the cells & ideal-diode
++     * current limiters (I_CL = 38.1 mA on RB/LB) with NO direct VBUS->VSYS power-path bypass.
++     * Therefore:
++     *   - USB negotiated max_current_ma MUST NEVER inflate VSYS capacity to 1500 mW!
++     *   - Even with 500 mA USB attached, <2 healthy cells CANNOT bypass single-branch I_CL = 38.1 mA!
++     *   - Actual VSYS delivery capacity is strictly bounded by the active healthy battery branches. */
+     halo_usbc_status_t usbc;
+     bool usbc_ok = query_live_usbc_status(app, &usbc);
+     bool usb_seen = app->bat.usbc_power_present || (usbc_ok && (usbc.attached || usbc.pd_or_5v_present));
+@@ -147,90 +193,153 @@
+         deny |= HALO_NV_DENY_USB_UNSAFE;
+     }
+ 
+-    /* On ZYD HALO PCB1/2/3, 4x BQ25170 chargers sit upstream of the cells (no battery-less VBUS->VSYS
+-     * bypass), so even qualified USB requires >=1 healthy cell buffering VSYS and verified VSYS >= 3450 mV. */
+-    bool usb_qualified = usb_electrical_ok &&
+-                         (app->bat.active_healthy_cell_count >= 1u) &&
+-                         volt_ok && !telem_bad;
+-    bool bat_qualified = (app->bat.active_healthy_cell_count >= 2u) &&
+-                         (!app->bat.low_battery_latched) &&
+-                         volt_ok && !telem_bad;
+-
+-    if (!usb_qualified) {
+-        if (app->bat.active_healthy_cell_count < 2u) {
+-            deny |= HALO_NV_DENY_INSUFFICIENT_CELLS;
+-        }
+-        if (app->bat.low_battery_latched) {
+-            deny |= HALO_NV_DENY_LOW_BATTERY_LATCHED;
++    if (healthy_cnt < 2u) {
++        deny |= HALO_NV_DENY_INSUFFICIENT_CELLS;
++        if (usb_seen) {
++            deny |= HALO_NV_DENY_USB_PATH_UNVERIFIED;
+         }
+     }
+ 
+-    uint32_t supply_cap_mw = estimate_battery_supply_capacity_mw(app);
+-    if (usb_qualified) {
+-        uint32_t usb_mw = (uint32_t)usbc.max_current_ma * 5u;
+-        /* Conservative derating for linear charger efficiency / system bus cap */
+-        uint32_t usb_usable_mw = (usb_mw * 60u) / 100u;
+-        if (usb_usable_mw > HALO_PERSIST_NV_CANDIDATE_USB_CAP_MW) {
+-            usb_usable_mw = HALO_PERSIST_NV_CANDIDATE_USB_CAP_MW;
+-        }
+-        if (usb_usable_mw > supply_cap_mw) {
+-            supply_cap_mw = usb_usable_mw;
+-        }
++    bool usb_qualified = usb_electrical_ok && (healthy_cnt >= 2u) && volt_ok && !telem_bad;
++    bool bat_qualified = !usb_seen && (healthy_cnt >= 2u) && (!app->bat.low_battery_latched) && volt_ok && !telem_bad;
++
++    if (!usb_qualified && app->bat.low_battery_latched) {
++        deny |= HALO_NV_DENY_LOW_BATTERY_LATCHED;
+     }
+ 
++    /* Actual physical VSYS branch capacity — NEVER overwritten by unverified USB 1500 mW estimate! */
++    uint32_t supply_cap_mw = estimate_battery_supply_capacity_mw(app, healthy_mask);
+     uint32_t active_load_mw = estimate_active_non_flash_load_mw(app);
+     uint32_t required_mw = active_load_mw + HALO_PERSIST_NV_CANDIDATE_FLASH_SURGE_MW;
+     if (supply_cap_mw < required_mw) {
+         deny |= HALO_NV_DENY_INSUFFICIENT_MARGIN;
+     }
+ 
+-    if (usb_qualified_out) *usb_qualified_out = usb_qualified;
+-    if (bat_qualified_out) *bat_qualified_out = bat_qualified;
++    snap.source_mode = usb_qualified ? HALO_NV_SRC_USB_ASSISTED :
++                       (bat_qualified ? HALO_NV_SRC_BAT_ONLY : HALO_NV_SRC_NONE);
++    snap.healthy_mask = healthy_mask;
++    snap.usb_max_ma = usb_electrical_ok ? usbc.max_current_ma : 0u;
++    snap.usb_session_id = app->bat.charge_blind_session_id;
++    snap.usb_qualified = usb_qualified;
++    snap.bat_qualified = bat_qualified;
++
++    if (snap_out) *snap_out = snap;
+     return deny;
+ }
+ 
+-static void update_nv_supply_stability_tracker(halo_fw_app_t *app, uint64_t now_ms) {
++static void reset_nv_stability_tracker(halo_fw_app_t *app) {
+     if (!app) return;
++    app->persist_supply_stable_valid = false;
++    app->persist_supply_stable_since_ms = 0u;
++    app->persist_stable_source_mode = HALO_NV_SRC_NONE;
++    app->persist_stable_healthy_mask = 0u;
++    app->persist_stable_usb_max_ma = 0u;
++    app->persist_stable_usb_session_id = 0u;
++    app->persist_stable_poll_count = 0u;
++}
++
++/* Source-bound, monotonic stability tracker (R1P-GPT-FW-01 FIX!).
++ * Returns true if the current poll preserved continuous stability on the EXACT SAME supply source,
++ * healthy-cell mask, USB session ID, and USB current tier with monotonic polling cadence. */
++static bool update_nv_supply_stability_tracker(halo_fw_app_t *app, uint64_t now_ms) {
++    if (!app) return false;
+     halo_usbc_status_t usbc;
+     app->persist_usbc_query_ok = query_live_usbc_status(app, &usbc);
+     app->persist_last_usbc = usbc;
++
++    if (app->persist_supply_polled && now_ms < app->persist_last_poll_ms) {
++        /* Non-monotonic clock regression / wrap detected -> fail closed and clear stability! */
++        app->persist_time_fault_latched = true;
++        reset_nv_stability_tracker(app);
++        app->persist_last_poll_ms = now_ms;
++        return false;
++    }
++
++    bool had_prev_poll = app->persist_supply_polled;
++    uint64_t prev_poll_ms = app->persist_last_poll_ms;
+     app->persist_supply_polled = true;
++    app->persist_last_poll_ms = now_ms;
+ 
+-    bool usb_q = false, bat_q = false;
+-    uint32_t instant_deny = eval_nv_supply_instant_conditions(app, &usb_q, &bat_q);
++    halo_nv_supply_snapshot_t snap;
++    uint32_t instant_deny = eval_nv_supply_instant_conditions(app, &snap);
+     /* Ignore ISR bit when updating tracker from poll helper; track electrical + HW stability only. */
+     uint32_t elec_deny = instant_deny & (~HALO_NV_DENY_ISR_CONTEXT);
+-    if (elec_deny == HALO_NV_DENY_NONE && (usb_q || bat_q)) {
+-        if (!app->persist_supply_stable_valid) {
+-            app->persist_supply_stable_valid = true;
+-            app->persist_supply_stable_since_ms = now_ms;
+-        }
+-    } else {
+-        app->persist_supply_stable_valid = false;
+-        app->persist_supply_stable_since_ms = 0u;
++    if (elec_deny == HALO_NV_DENY_NONE && (snap.usb_qualified || snap.bat_qualified)) {
++        bool gap_ok = (!had_prev_poll) ||
++                      ((now_ms >= prev_poll_ms) &&
++                       ((now_ms - prev_poll_ms) <= (uint64_t)HALO_PERSIST_NV_CANDIDATE_MAX_POLL_AGE_MS));
++        bool fingerprint_same = app->persist_supply_stable_valid &&
++                                !app->persist_time_fault_latched &&
++                                !app->bat.hotswap_event_edge &&
++                                gap_ok &&
++                                (snap.source_mode == app->persist_stable_source_mode) &&
++                                (snap.healthy_mask == app->persist_stable_healthy_mask) &&
++                                (snap.usb_max_ma == app->persist_stable_usb_max_ma) &&
++                                (snap.usb_session_id == app->persist_stable_usb_session_id);
++        if (fingerprint_same) {
++            app->persist_stable_poll_count++;
++            return true;
++        }
++        /* Source changed, cell mask changed, USB replugged/renegotiated, hotswap edge, or poll gap:
++         * NEVER inherit prior timer! Start fresh dwell anchored at now_ms with poll_count = 1. */
++        app->persist_time_fault_latched = false;
++        app->persist_supply_stable_valid = true;
++        app->persist_supply_stable_since_ms = now_ms;
++        app->persist_stable_source_mode = snap.source_mode;
++        app->persist_stable_healthy_mask = snap.healthy_mask;
++        app->persist_stable_usb_max_ma = snap.usb_max_ma;
++        app->persist_stable_usb_session_id = snap.usb_session_id;
++        app->persist_stable_poll_count = 1u;
++        return false;
+     }
++
++    reset_nv_stability_tracker(app);
++    return false;
+ }
+ 
+-/* Unified NV Flash/NVS Write Safety Admission Gate (IC01-R1-P PF1 / GAP-R1O-02).
++/* Unified NV Flash/NVS Write Safety Admission Gate (IC01-R1-P / R1-Q PF1/QF1).
+  * Governs ALL non-volatile write paths identically (emergency commit, clear commit, task flush,
+  * boot re-persist, watchdog/sensor fault, and deferred retry). */
+ bool halo_fw_app_eval_nv_write_safety(const halo_fw_app_t *app, uint32_t *deny_reason_mask_out) {
+-    bool usb_q = false, bat_q = false;
+-    uint32_t deny = eval_nv_supply_instant_conditions(app, &usb_q, &bat_q);
++    halo_nv_supply_snapshot_t snap;
++    uint32_t deny = eval_nv_supply_instant_conditions(app, &snap);
+     if (app && app->hal && app->hal->time.now_ms) {
+         uint64_t now_ms = app->hal->time.now_ms(app->hal->time.ctx);
++
++        if (app->persist_time_fault_latched ||
++            (app->persist_supply_polled && now_ms < app->persist_last_poll_ms) ||
++            (app->persist_supply_stable_valid && now_ms < app->persist_supply_stable_since_ms)) {
++            deny |= HALO_NV_DENY_TIME_ANOMALY | HALO_NV_DENY_SUPPLY_UNSTABLE;
++        } else if (!app->persist_supply_polled ||
++                   (now_ms - app->persist_last_poll_ms) > (uint64_t)HALO_PERSIST_NV_CANDIDATE_MAX_POLL_AGE_MS) {
++            deny |= HALO_NV_DENY_TIME_ANOMALY | HALO_NV_DENY_SUPPLY_UNSTABLE;
++        }
++
++        bool fingerprint_match = app->persist_supply_stable_valid &&
++                                 !app->bat.hotswap_event_edge &&
++                                 (snap.source_mode != HALO_NV_SRC_NONE) &&
++                                 (snap.source_mode == app->persist_stable_source_mode) &&
++                                 (snap.healthy_mask == app->persist_stable_healthy_mask) &&
++                                 (snap.usb_max_ma == app->persist_stable_usb_max_ma) &&
++                                 (snap.usb_session_id == app->persist_stable_usb_session_id);
++        if (!fingerprint_match) {
++            deny |= HALO_NV_DENY_SOURCE_CHANGED | HALO_NV_DENY_SUPPLY_UNSTABLE;
++        }
++
+         if (!app->persist_supply_stable_valid ||
++            app->persist_stable_poll_count < HALO_PERSIST_NV_CANDIDATE_MIN_POLLS ||
+             now_ms < app->persist_supply_stable_since_ms ||
+             (now_ms - app->persist_supply_stable_since_ms) < (uint64_t)HALO_PERSIST_NV_CANDIDATE_STABLE_DWELL_MS) {
+             deny |= HALO_NV_DENY_SUPPLY_UNSTABLE;
+         }
+     } else if (app) {
+-        deny |= HALO_NV_DENY_SUPPLY_UNSTABLE;
++        deny |= HALO_NV_DENY_TIME_ANOMALY | HALO_NV_DENY_SUPPLY_UNSTABLE;
+     }
++
+     if (deny_reason_mask_out) {
+         *deny_reason_mask_out = deny;
+     }
+-    return (deny == HALO_NV_DENY_NONE) && (usb_q || bat_q);
++    return (deny == HALO_NV_DENY_NONE) && (snap.usb_qualified || snap.bat_qualified);
+ }
+ 
+ static void build_persist_record(halo_fw_app_t *app, bool active, uint32_t trigger_mask,
+@@ -282,7 +391,7 @@
+ }
+ 
+ /* Task-Context Non-Blocking Dual-Slot NV Flash Flush (NEVER called while in_isr_context==true!).
+- * PF1 FIX: Does NOT prematurely clear persist_nv_flush_pending before write_nv_slot succeeds;
++ * PF1/QF1 FIX: Does NOT prematurely clear persist_nv_flush_pending before write_nv_slot succeeds;
+  * preserves pending state on deferral (HALO_ERR_NOT_READY) or write failure (HALO_ERR_IO) for safe retry! */
+ halo_status_t halo_fw_app_flush_pending_persistence(halo_fw_app_t *app) {
+     if (!app || !app->hal) return HALO_ERR_INVALID_ARG;
+@@ -313,7 +422,7 @@
+     return st;
+ }
+ 
+-/* Two-Tier Persistence Commit (IC01-R1-F / R1-H M02 / IC01-R1-P PF1 GAP-R1O-02):
++/* Two-Tier Persistence Commit (IC01-R1-F / R1-H / R1-P / R1-Q):
+  * 1. active==true (EMERGENCY LATCH):
+  *    - RTC retention is ALWAYS written (<1 us, zero Flash draw; survives SW/WDT/BOD reset, LOST on VDD=0V).
+  *    - NV dual-slot A/B Flash is written ONLY when unified halo_fw_app_eval_nv_write_safety() returns true;
+@@ -421,7 +530,7 @@
+                 app->persist_pending_trigger_mask = 0u;
+             }
+         } else {
+-            /* Unsafe supply / insufficient cells / insufficient margin / unknown telemetry / unstable:
++            /* Unsafe supply / source changed / time anomaly / insufficient cells or margin / unknown telemetry:
+              * ZERO Flash write; retain pending flag & rely on RTC + CE-FW-06 power-loss conservative hold. */
+             app->persist_nv_write_degraded = true;
+             app->persist_nv_flush_pending = true;
+@@ -503,10 +612,8 @@
+     bool engage_lockout = app->persist_corrupt_detected || explicit_emerg;
+ 
+     /* CE-FW-06 FIX: Whenever RTC was lost/unavailable on POWER_LOSS, UNKNOWN, BROWNOUT, or WDT
+-     * reset and NV does NOT hold an explicit EMERG_ACTIVE record (e.g., NV is blank OR holds an
+-     * older historical REC_CLEARED while a new unsafe-rail crash skipped NV write!), NEVER allow
+-     * stale REC_CLEARED to mask the unrecorded crash! Flag persist_power_loss_unrecorded=true
+-     * and engage conservative RECOVERY_HOLD (Wi-Fi throttled, safe-state latched) before pre-Wi-Fi probe! */
++     * reset and NV does NOT hold an explicit EMERG_ACTIVE record, NEVER allow stale REC_CLEARED
++     * to mask the unrecorded crash! Engage conservative RECOVERY_HOLD before pre-Wi-Fi probe! */
+     bool uncertain_or_power_loss =
+         (app->boot_reset_reason == HALO_RESET_POWER_LOSS ||
+          app->boot_reset_reason == HALO_RESET_UNKNOWN ||
+@@ -557,12 +664,12 @@
+     (void)halo_pwr_poll_thermal(&app->pwr, app->hal, &app->bat, &app->board_cfg);
+     halo_bat_refresh_fault_codes(&app->bat, app->board_cfg.skin_ntc_valid_mask, (int)app->pwr.thermal_state);
+ 
+-    /* Update continuous NV supply stability tracker AFTER fresh battery/thermal/USB poll */
+-    update_nv_supply_stability_tracker(app, now_ms);
++    /* Update source-bound continuous NV supply stability tracker AFTER fresh poll */
++    bool same_stable_source = update_nv_supply_stability_tracker(app, now_ms);
+ 
+-    /* Evaluate safe recovery (PF1 FIX: unified hardened recovery for BOTH persisted/corrupt and runtime
+-     * EMERGENCY_SHUTDOWN; NO unsafe USB bypass, NO wet/HW-prot/HW_SHED_N bypass, mandatory dwell, and
+-     * NO release of safety lockout unless REC_CLEARED actually commits safely to NV Flash!). */
++    /* Evaluate safe recovery (PF1/QF1 FIX: unified hardened recovery for BOTH persisted/corrupt and
++     * runtime EMERGENCY_SHUTDOWN; NO unsafe USB bypass, NO 1-cell USB bypass, NO source-switch dwell
++     * inheritance, mandatory >=500 ms dwell, and NO lockout release unless REC_CLEARED commits safely!) */
+     if (app->bat.shed_state == HALO_SHED_STATE_EMERGENCY_SHUTDOWN) {
+         bool hw_safe = !app->bat.hw_shed_n_asserted &&
+                        !app->bat.wet_cutoff_left &&
+@@ -575,13 +682,14 @@
+                         !app->bat.i2c_conflict_0x55 &&
+                         !app->bat.abnormal_cell_voltage &&
+                         (app->bat.consecutive_comm_or_sensor_faults == 0u) &&
++                        !app->persist_time_fault_latched &&
+                         ((app->bat.rt_trigger_mask & (HALO_RT_TRIG_ADC_SENSOR_FAULT | HALO_RT_TRIG_I2C_COMM_FAULT)) == 0u);
+         uint16_t rec_mv = candidate_min_safe_vsys_mv(app);
+         bool usb_rec_ok = app->persist_usbc_query_ok &&
+                           app->persist_last_usbc.attached &&
+                           app->persist_last_usbc.pd_or_5v_present &&
+                           (app->persist_last_usbc.max_current_ma >= HALO_PERSIST_NV_CANDIDATE_USB_MIN_MA) &&
+-                          (app->bat.active_healthy_cell_count >= 1u) &&
++                          (app->bat.active_healthy_cell_count >= 2u) &&
+                           (app->bat.vsys_mv >= rec_mv);
+         bool bat_rec_ok = (app->bat.active_healthy_cell_count >= 3u) &&
+                           (app->bat.vsys_mv >= rec_mv) &&
+@@ -592,7 +700,8 @@
+             uint16_t dwell = (app->board_cfg.hw_shed_recovery_dwell_ms > 0u)
+                                  ? app->board_cfg.hw_shed_recovery_dwell_ms
+                                  : 500u;
+-            if (app->bat.hw_shed_released_ms == 0u) {
++            if (!same_stable_source || app->bat.hw_shed_released_ms == 0u) {
++                /* Source switched or newly became healthy -> restart recovery dwell cleanly at now_ms! */
+                 app->bat.hw_shed_released_ms = now_ms;
+             }
+             if (now_ms >= app->bat.hw_shed_released_ms &&
+@@ -609,7 +718,6 @@
+                     app->persist_boot_emerg_count = 0u;
+                     app->persist_nv_clear_pending = false;
+                 } else {
+-                    /* Keep emergency safety lockout engaged until REC_CLEARED commits safely! */
+                     app->bat.safe_state_latched = true;
+                     app->bat.emergency_shutdown_required = true;
+                     app->pwr.emergency_shutdown_initiated = true;
+@@ -620,7 +728,6 @@
+                 app->pwr.emergency_shutdown_initiated = true;
+             }
+         } else {
+-            /* Reset recovery dwell anchor on any safety/voltage/USB instability so bounce never clears lockout! */
+             app->bat.hw_shed_released_ms = 0u;
+             app->bat.safe_state_latched = true;
+             app->bat.emergency_shutdown_required = true;
+@@ -630,8 +737,7 @@
+         (void)halo_bat_evaluate_safe_recovery(&app->bat, &app->board_cfg, now_ms);
+     }
+ 
+-    /* Persist newly entered or IRQ-deferred emergency shutdown state in task context (CE-FW-05 + PF1 FIX)!
+-     * Uses the unified halo_fw_app_eval_nv_write_safety() gate for ALL retries and flushes. */
++    /* Persist newly entered or IRQ-deferred emergency shutdown state in task context (CE-FW-05 + PF1/QF1). */
+     bool now_emerg = app->pwr.emergency_shutdown_initiated ||
+                      (app->bat.shed_state == HALO_SHED_STATE_EMERGENCY_SHUTDOWN);
+     if (now_emerg) {
+@@ -643,7 +749,6 @@
+             (void)halo_fw_app_persist_emergency_state(app, true, app->bat.rt_trigger_mask);
+         } else if (!app->persist_emerg_committed_nv && !app->in_isr_context &&
+                    halo_fw_app_eval_nv_write_safety(app, NULL)) {
+-            /* Supply recovered to qualified stable safe margin while still in emergency -> complete deferred NV commit */
+             (void)halo_fw_app_persist_emergency_state(app, true, app->bat.rt_trigger_mask);
+         }
+     } else {
+@@ -783,10 +888,7 @@
+     halo_fw_app_step(app);
+ }
+ 
+-/* IC01-R1-C / R1-H Deterministic Real-Time IRQ Entry (bypasses 100 ms periodic scheduler!).
+- * Called immediately on DET_R_REM (GPIO11), DET_L_REM (GPIO12), or WET_INT (GPIO13) edge.
+- * CE-FW-05 FIX: Enters safe state immediately, performs ISR-safe <1 us RTC latch (ZERO Flash write
+- * in ISR!), sets persist_nv_flush_pending=true for non-blocking task-level dual-slot NV flush. */
++/* IC01-R1-C / R1-H / R1-Q Deterministic Real-Time IRQ Entry (bypasses 100 ms periodic scheduler!). */
+ void halo_fw_app_on_rt_safety_irq(halo_fw_app_t *app, bool det_r_present, bool det_l_present, bool wet_int_active) {
+     if (!app || !app->initialized) return;
+     bool prev_isr = app->in_isr_context;
+@@ -796,6 +898,9 @@
+     (void)halo_pwr_enforce_rt_safety(&app->pwr, &app->bat, app->hal, &app->board_cfg);
+     halo_bat_refresh_fault_codes(&app->bat, app->board_cfg.skin_ntc_valid_mask, (int)app->pwr.thermal_state);
+ 
++    /* Any RT safety IRQ invalidates prior stability tracking immediately */
++    reset_nv_stability_tracker(app);
++
+     if (app->pwr.emergency_shutdown_initiated ||
+         app->bat.shed_state == HALO_SHED_STATE_EMERGENCY_SHUTDOWN) {
+         (void)halo_fw_app_latch_rtc_emergency_isr(app, app->bat.rt_trigger_mask);
+@@ -810,18 +915,13 @@
+         (void)halo_evq_push(&app->evq, &ev);
+         halo_proto_revoke_consent_and_media(&app->proto, app->hal, &app->pwr);
+     } else if (app->bat.active_tier <= HALO_TIER_3CELL_DEGRADED) {
+-        /* Shed active Wi-Fi media / high-power modes immediately on 3-cell or 2-cell drop. */
+         halo_proto_revoke_consent_and_media(&app->proto, app->hal, &app->pwr);
+     }
+-    /* Process queued FSM safety events under in_isr_context=true so NV Flash is NEVER written in ISR */
+     halo_fw_app_step(app);
+     app->in_isr_context = prev_isr;
+ }
+ 
+-/* IC01-R1-D / R1-H Deterministic HW_SHED_N (U1.40 / GPIO35) Fast-Shed Interrupt Handler.
+- * Hardware (U19/Q_SHED_R/Q_SHED_L/D_SHED_OPT) already clamped audio & optical in <6 us;
+- * firmware immediately aborts Wi-Fi TX/softAP, syncs VSYS_OPT_EN_MCU=0, mutes I2S DMA,
+- * performs ISR-safe RTC latch if emergency shutdown entered, and defers NV Flash to task context. */
++/* IC01-R1-D / R1-H / R1-Q Deterministic HW_SHED_N (U1.40 / GPIO35) Fast-Shed Interrupt Handler. */
+ void halo_fw_app_on_hw_shed_n_irq(halo_fw_app_t *app, bool hw_shed_n_low) {
+     if (!app || !app->initialized) return;
+     bool prev_isr = app->in_isr_context;
+@@ -830,6 +930,9 @@
+     halo_bat_on_hw_shed_n_irq(&app->bat, &app->board_cfg, hw_shed_n_low, now_ms);
+     (void)halo_pwr_enforce_rt_safety(&app->pwr, &app->bat, app->hal, &app->board_cfg);
+     halo_bat_refresh_fault_codes(&app->bat, app->board_cfg.skin_ntc_valid_mask, (int)app->pwr.thermal_state);
++    if (hw_shed_n_low) {
++        reset_nv_stability_tracker(app);
++    }
+     if (app->pwr.emergency_shutdown_initiated ||
+         app->bat.shed_state == HALO_SHED_STATE_EMERGENCY_SHUTDOWN) {
+         (void)halo_fw_app_latch_rtc_emergency_isr(app, app->bat.rt_trigger_mask);
+@@ -845,8 +948,8 @@
+     app->in_isr_context = prev_isr;
+ }
+ 
+-/* IC01-R1-D / R1-P U2_INT_N (U1.39 / GPIO34) TCA6408A Interrupt Handler.
+- * PF1 FIX: Enforces in_isr_context=true across handler so U2_INT_N IRQ NEVER writes NV Flash! */
++/* IC01-R1-D / R1-P / R1-Q U2_INT_N (U1.39 / GPIO34) TCA6408A Interrupt Handler.
++ * Enforces in_isr_context=true across handler so U2_INT_N IRQ NEVER writes NV Flash! */
+ void halo_fw_app_on_u2_int_n_irq(halo_fw_app_t *app) {
+     if (!app || !app->initialized) return;
+     bool prev_isr = app->in_isr_context;

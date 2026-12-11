@@ -1,0 +1,87 @@
+{
+  "schema": "zyd_halo.fw_ic01_r1c_signoff.v1",
+  "task_id": "IC01-R1-C-VERIFY-02",
+  "window": "02_FW (02-嵌入式固件-FW)",
+  "branch": "agent/fw-02",
+  "pr_number": 12,
+  "pr_url": "https://github.com/yfei7131-source/aiar-/pull/12",
+  "governance_status": "NOT_FROZEN_NOT_FOR_FAB",
+  "bound_upstream_inputs": {
+    "central_main_baseline": "c07bf949cba802f962a12e9d8d50810e81f4612f",
+    "sole_master_input_commit": "8e0a2cee97a2b8948fa9090ac93d2801814a4d3d",
+    "starting_fw_head": "77ff499434d67cc8094db820ef6042b7a71ef368",
+    "central_state_md_sha256": "5e5d6992934fec3100acb63aca4492c127a6d3c5d6f0a37ae905c24c3cc305b2",
+    "central_review_md_sha256": "e9f5454412ce2576cad70f0f5b6307c3ce8eeda4ac7ec0c54e0bf5e71d4a9892",
+    "central_verify_plan_md_sha256": "762d8fa0cf437a44eefbdaab79315f813753bd81bd6aefeb86ffdd68205c1243",
+    "master_pcb1_net_sha256": "b3790beb9096912ed607d76d8a1ec82c9ebb8b7340b68a2b9670e8d8681036fb",
+    "master_pcb2_net_sha256": "a83d38035a79ca2b43d4dcad6e3772bb0cbd4a675837424e089230c24ed87b32",
+    "master_pcb3_net_sha256": "629a7401dec8efb639d971e7a78a788896a4fdfaeec0bb1fb979800517a6486b",
+    "master_hardware_interface_sha256": "6e4c1968398c50733e05d4014dfed96865052913da027d9fb70fc68b4d26f680",
+    "master_real_pin_mapping_audit_sha256": "4c12f7db999f9def124442022306ad2c1f9114636aaad1f2b2a2a7eb9ae31fde",
+    "master_component_datasheet_evidence_sha256": "8af886b55c2662bd578ac26c585743ca013bdd64162017d9066c96beb9bc7903",
+    "master_power_m09_results_sha256": "65d4b6b6020195f191e368f37cc0b57d43881b665f23d719d7773cbeac5ef162",
+    "master_d08b_proposal_sha256": "eccfd5b0e5c21e25e661c031bafbbc8bf8c05c98f05d6abf95dbf70b708cda70"
+  },
+  "separate_verdicts": {
+    "target_compilation_esp32s3_core_xtensa_gcc": {
+      "status": "PASS",
+      "toolchain": "xtensa-esp-elf-gcc (crosstool-NG esp-16.2.0_20261109) 16.2.0",
+      "exit_code": 0,
+      "archive_12_modules_bytes": { "text": 41043, "data": 0, "bss": 38912, "total": 79955 },
+      "linked_core_elf_gc_bytes": { "text": 3323, "data": 16, "bss": 688, "total": 4027 },
+      "note": "Real Xtensa LX7 ESP32-S3 ELF objects/archive/executable built with -std=c11 -Wall -Wextra -Werror -Wpedantic -Os -mlongcalls. Caught & fixed real GCC 16 format-truncation bug in protocol_engine.c:380."
+    },
+    "target_compilation_full_esp_idf_app_image": {
+      "status": "BLOCKED",
+      "reason": "Full ESP-IDF v5.x SDK (FreeRTOS/NimBLE/esp_wifi) is not installed locally, and hardware pins remain NOT FROZEN due to FW02-R1C-D01/D02."
+    },
+    "realtime_performance_physical_target_board": {
+      "status": "BLOCKED",
+      "reason": "No physical EVT hardware exists. Host simulation, analytical WCET, and cross-compilation CANNOT substitute for physical target board timing measurement."
+    },
+    "realtime_performance_2cell_0p5ms_sw_only_feasibility": {
+      "status": "REWORK_HW_ASSIST_REQUIRED",
+      "reason": "Analytical ESP32-S3 worst-case actual load-shed latency under concurrent Wi-Fi TX (1.5-8.0 ms), I2C0 contention on U2.P4 VSYS_OPT_EN (1.5-10 ms), hardwired MAX98357A SD_MODE (1-2 ms), and Flash cache disable (0.2-1.5 ms) is 2.5-12.0 ms, exceeding the 0.5 ms candidate budget. Hardware fast-shed ECOs (ECO-FW02-RT-01..03) proposed to 00_MASTER."
+    },
+    "safety_control_logic_and_host_fault_injection": {
+      "status": "PASS",
+      "scope": "16/16 C11 host & fault-injection tests, 47/47 error-code parity, 18/18 C11 & Python vectors, SW-01 & SW-02 E2E compat. All power thresholds explicitly marked UNAPPROVED CANDIDATES (not frozen)."
+    },
+    "hardware_interface_signoff_8e0a2cee": {
+      "status": "REWORK",
+      "closed_historical_items": ["FW02-R1-M02", "FW02-R1-M03", "FW02-R1-M05", "FW02-R1-M06", "FW02-R1-M07", "FW02-R1-M08 (residual D03)", "FW02-R1-M09 (disclosed)", "FW02-R1-M10"],
+      "open_rework_items_for_00_master": [
+        {
+          "id": "FW02-R1C-D01",
+          "severity": "CRITICAL",
+          "board": "PCB3",
+          "summary": "U35 (TUSB320LAIRWBR X2QFN-12 RWB) shorts Pin 6 (OUT3/INT_N output) to GND and leaves Pin 10 (GND) NC/floating."
+        },
+        {
+          "id": "FW02-R1C-D02",
+          "severity": "CRITICAL",
+          "board": "PCB1 + contracts/HARDWARE_INTERFACE.json",
+          "summary": "HARDWARE_INTERFACE.json & COMPONENT_DATASHEET_EVIDENCE.json U1 pinout tables contradict actual PCB1.net (Pin 5 vs 27 BOOT0, Pin 49/50 vs 37/38 UART0, Pin 27 vs 23 BTN_MAIN/IMU_INT1, Pin 43/37/36 vs 13/14/15 SPI_OPT). Also Pin 38=GPIO33 conflicts if Octal-PSRAM R8 SKU substituted."
+        },
+        {
+          "id": "FW02-R1C-D03",
+          "severity": "HIGH",
+          "board": "PCB1 + PCB2",
+          "summary": "U2.11 INT# unconnected to U1; VSYS_OPT_EN gated over I2C0 & MAX98357A SD_MODE hardwired; no HW fast-shed assist for 0.5 ms 2-cell candidate budget (ECO-FW02-RT-01..03)."
+        },
+        {
+          "id": "FW02-R1C-D04",
+          "severity": "MEDIUM",
+          "board": "POWER_M09_T02_NATIVE_RESULTS.json",
+          "summary": "Line 103 prose erroneously states 'PACK-142 450mW' contradicting line 84 (2.900V FAIL) and 400 mW PASS (lines 85-86). Firmware locks conservative 400 mW candidate."
+        }
+      ]
+    },
+    "protocol_v1_1_0_and_app_v0_2_1_compatibility": {
+      "status": "PASS_NO_CHANGE",
+      "protocol_change_required": false,
+      "trigger_03_sw": false,
+      "note": "interfaces/device_protocol/DEVICE_PROTOCOL.json v1.1.0 and protocol_vectors.json remain bit-for-bit immutable; APP v0.2.1 stays compatible and 03_SW remains paused."
+    }
+  }
+}

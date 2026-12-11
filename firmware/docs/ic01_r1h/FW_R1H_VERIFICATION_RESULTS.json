@@ -1,0 +1,183 @@
+{
+  "schema": "zyd_halo_fw_r1h_verification_results_v1",
+  "task_id": "IC01-R1-H-02",
+  "window": "02_FW",
+  "timestamp_utc": "2026-12-06T21:49:39Z",
+  "input_commits": {
+    "central_main": "03a4e3caa259d3bcbe5e8e7e74e8db7bc4b287b2",
+    "master": "32aa4c89694ee1cde41ece02cd264523a6ecfe06",
+    "qa_r1g": "3d1cf2ff1334ef8740366ea6d895a715c7082e5d",
+    "fw_starting_head": "329b4a60ae3851d9345cb4744887153e38ed91ac"
+  },
+  "preflight_record": {
+    "branch": "agent/fw-02",
+    "starting_head_verified": "329b4a60ae3851d9345cb4744887153e38ed91ac",
+    "working_tree_clean_before_start": true,
+    "host_gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "target_gcc": "xtensa-esp-elf-gcc (crosstool-NG esp-16.2.0_20261109) 16.2.0",
+    "target_size": "GNU size (crosstool-NG esp-16.2.0_20261109) 2.47.20260726",
+    "idf_py_present": false,
+    "gh_auth_ok": true,
+    "write_scope_enforced": "firmware/ ONLY (contracts/ and interfaces/device_protocol/ read-only)"
+  },
+  "HOST_TEST_STATUS": "PASS",
+  "TARGET_BUILD_STATUS": "CONDITIONAL",
+  "PHYSICAL_STATUS": "BLOCKED",
+  "unmodified_qa_counterexample_oracle": {
+    "source_commit": "3d1cf2ff1334ef8740366ea6d895a715c7082e5d",
+    "source_repo_path": "engineering/qa/ic01_r1g/qa_r1g_bq27427_persist_counterexamples.c",
+    "source_sha256_unmodified": "f4e717a7db7d2037a1f1d371048086b07c39abe190ce1732b855e5bafb83a187",
+    "baseline_329b4a60_reproduced": "6/6",
+    "baseline_log": "firmware/docs/ic01_r1h/baseline_329b4a60_qa_counterexample_repro.log",
+    "post_fix_r1h_reproduced": "0/6",
+    "post_fix_log": "firmware/docs/ic01_r1h/post_fix_qa_counterexample_run.log",
+    "per_counterexample_comparison": [
+      {
+        "id": "CE-FW-01",
+        "baseline_329b4a60": "reproduced=1 sr0=0 sr1=0 pending=0 prov=measured soc_pct=50 adc_ocv_soc=62",
+        "post_fix_r1h": "reproduced=0 sr0=1 sr1=1 pending=1 prov=stale soc_pct=62 adc_ocv_soc=62"
+      },
+      {
+        "id": "CE-FW-02",
+        "baseline_329b4a60": "reproduced=1 sr0=0 sr1=0 pending=1 prov=stale err_cnt=20",
+        "post_fix_r1h": "reproduced=0 sr0=1 sr1=1 pending=0 prov=measured err_cnt=0"
+      },
+      {
+        "id": "CE-FW-03",
+        "baseline_329b4a60": "reproduced=1 sr_writes=30/30 completed=0/0 pending=1 prov=invalid err_cnt=30",
+        "post_fix_r1h": "reproduced=0 sr_writes=1/1 completed=1/1 pending=0 prov=measured err_cnt=0"
+      },
+      {
+        "id": "CE-FW-04",
+        "baseline_329b4a60": "reproduced=1 sr_writes=20/20 err_cnt=20",
+        "post_fix_r1h": "reproduced=0 sr_writes=1/1 err_cnt=0"
+      },
+      {
+        "id": "CE-FW-05",
+        "baseline_329b4a60": "reproduced=1 emerg_was=1 persisted=0 restored=0 post_boot_state=0",
+        "post_fix_r1h": "reproduced=0 emerg_was=1 persisted=1 restored=1 post_boot_state=3"
+      },
+      {
+        "id": "CE-FW-06",
+        "baseline_329b4a60": "reproduced=1 nv_skipped=1 restored_nv=1 unrecorded_flag=0 emerg_restored=0 state=0",
+        "post_fix_r1h": "reproduced=0 nv_skipped=1 restored_nv=1 unrecorded_flag=1 emerg_restored=0 state=2"
+      }
+    ]
+  },
+  "r1h_positive_and_edge_acceptance_suite": {
+    "source_file": "firmware/tests/test_ic01_r1h_remediation.c",
+    "execution_log": "firmware/docs/ic01_r1h/r1h_remediation_run.log",
+    "passed": 6,
+    "total": 6,
+    "status": "PASS",
+    "cases": [
+      {
+        "test_id": "R1H-T01",
+        "function": "test_r1h_t01_ce01_ce02_freshness_sessions_and_natural_relearn",
+        "status": "PASS"
+      },
+      {
+        "test_id": "R1H-T02",
+        "function": "test_r1h_t02_ce03_async_dual_delay_and_load_cancel",
+        "status": "PASS"
+      },
+      {
+        "test_id": "R1H-T03",
+        "function": "test_r1h_t03_ce04_sealed_and_bounded_retry_backoff",
+        "status": "PASS"
+      },
+      {
+        "test_id": "R1H-T04",
+        "function": "test_r1h_t04_ce05_irq_rtc_latch_zero_flash_in_isr_and_task_nv",
+        "status": "PASS"
+      },
+      {
+        "test_id": "R1H-T05",
+        "function": "test_r1h_t05_ce06_conservative_power_loss_and_ambiguous_reset",
+        "status": "PASS"
+      },
+      {
+        "test_id": "R1H-T06",
+        "function": "test_r1h_t06_protocol_v110_100mw_and_unfrozen_invariants",
+        "status": "PASS"
+      }
+    ]
+  },
+  "affected_historical_regression_suites": {
+    "r1f_remediation_suite": { "passed": 6, "total": 6, "status": "PASS" },
+    "c11_core_and_fault_injection": { "passed": 19, "total": 19, "status": "PASS" },
+    "c11_spec_error_code_parity_v1_1_0": { "passed": 47, "total": 47, "status": "PASS" },
+    "c11_shared_protocol_vectors": { "passed": 18, "total": 18, "status": "PASS" },
+    "python_protocol_and_media_suite": { "passed": 18, "total": 18, "status": "PASS" },
+    "cross_window_sw01_e2e_v1_0_0": { "status": "PASS" },
+    "cross_window_sw02_e2e_v1_0_0_and_v1_1_0": { "status": "PASS" },
+    "protocol_v1_1_0_immutability": { "status": "PASS", "mismatches": 0 }
+  },
+  "fresh_esp32s3_target_compilation": {
+    "recompiled_fresh_from_r1h_sources": true,
+    "reused_old_r1f_elf": false,
+    "toolchain_version": "xtensa-esp-elf-gcc (crosstool-NG esp-16.2.0_20261109) 16.2.0",
+    "size_tool_version": "GNU size (crosstool-NG esp-16.2.0_20261109) 2.47.20260726",
+    "flags": "-std=c11 -Wall -Wextra -Werror -Wpedantic -Os -mlongcalls -ffunction-sections -fdata-sections",
+    "exit_code": 0,
+    "core_elf_compile_status": "PASS",
+    "full_esp_idf_flashable_image_status": "BLOCKED",
+    "target_build_overall_status": "CONDITIONAL",
+    "build_log": "firmware/evidence/esp32s3_target_build_log.txt",
+    "memory_footprint": {
+      "archive_all_12_modules_total": {
+        "text_bytes": 48106,
+        "data_bytes": 0,
+        "bss_bytes": 38912,
+        "dec_total_bytes": 87018,
+        "hex_total": "153ea",
+        "key_modified_object_text_bytes": {
+          "battery_mgr.o": 6472,
+          "fw_app.o": 3981,
+          "esp32s3_hal_adapter.o": 1413
+        }
+      },
+      "linked_core_elf_gc_sections": {
+        "text_bytes": 7875,
+        "data_bytes": 16,
+        "bss_bytes": 5552,
+        "dec_total_bytes": 13443,
+        "hex_total": "3483",
+        "prior_r1f_329b4a60_text_bytes": 5931
+      }
+    },
+    "linked_r1h_production_symbols_verified_via_nm": [
+      "00400b70 T halo_bat_sync_dual_bq27427",
+      "00401118 T halo_fw_app_latch_rtc_emergency_isr",
+      "004011bc T halo_fw_app_persist_emergency_state",
+      "004012e4 T halo_fw_app_flush_pending_persistence",
+      "004014b4 T halo_esp32s3_bq27427_read_flags",
+      "004014f8 T halo_esp32s3_bq27427_read_control_status",
+      "00401550 T halo_esp32s3_bq27427_issue_soft_reset",
+      "00401604 T halo_esp32s3_bind_persist_hal"
+    ],
+    "artifacts": {
+      "firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.elf": {
+        "size_bytes": 20064,
+        "sha256": "649c4e619dd8a3529e5d72ef306a5f2cbb3d6189509de2dffd9b5816dfbff68e",
+        "prior_r1f_329b4a60_sha256": "50776cb276924a442a31df69cae958625272edb5996a21e308d5afec0d58a855"
+      },
+      "firmware/evidence/esp32s3_target/libzyd_halo_fw_core_esp32s3.a": {
+        "size_bytes": 230174,
+        "sha256": "a482cd497dbbafb9165f587f4d6cb6070b2c2a7c66a551b5d5342044f9f92cc4"
+      },
+      "firmware/evidence/esp32s3_target/zyd_halo_fw_esp32s3_core.map": {
+        "size_bytes": 314705,
+        "sha256": "4e26944b51ee4ee3b6e2457e99ff8bbc001a61d0a10ddd843fb407820113887e"
+      }
+    }
+  },
+  "physical_verification_honesty_boundary": {
+    "t1_t2_t3_real_isr": "BLOCKED",
+    "t4_rf_pa_stop": "NOT_RUN",
+    "t5_load_and_rail_settle": "NOT_RUN",
+    "usbc_physical_transport": "BLOCKED",
+    "physical_rtc_nvs_power_loss": "NOT_RUN",
+    "cell_soa_and_bq27427_silicon_settle": "NOT_RUN"
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "schema": "zyd_halo_ic01_r1q_gate_and_defect_matrix_v1",
+  "task_id": "IC01-R1-Q-02",
+  "window": "02_FW",
+  "governance_status": "NOT_FROZEN_NOT_FOR_FAB / ISOLATED_CANDIDATE_NOT_DEPLOYED",
+  "gates": [
+    {
+      "gate_id": "G-R1Q-01",
+      "category": "PREFLIGHT_AND_ISOLATION",
+      "description": "10/10 pinned Git Blob SHA-1 locks verified via git rev-parse; branch agent/fw-02 parent be07d18d; zero edits outside firmware/docs/ic01_r1q/; production fw_app.c (692817cc...) & FW02_SHA256_MANIFEST.json (3cc6da44...) untouched",
+      "evidence_tier": "NATIVE_GIT_VERIFIED",
+      "status": "PASS_SCOPED",
+      "evidence_ref": "firmware/docs/ic01_r1q/FIXED_INPUT_INDEX.json"
+    },
+    {
+      "gate_id": "G-R1Q-02",
+      "category": "QF1_R1P_COUNTEREXAMPLE_REPRO",
+      "description": "Reconstructed unmodified R1-P from 0ca5e6a9 + pinned patch (byte parity PASS) and reproduced 6/6 real R1P-GPT-FW-01 counterexamples (CE-R1Q-01..06: BAT->USB, USB->BAT, USB renegotiation, 4->2 hotswap, clock regression/stale single poll, 1-base-cell+USB 1500 mW overestimation)",
+      "evidence_tier": "HOST_LOGIC_TEST",
+      "status": "PASS_SCOPED",
+      "evidence_ref": "firmware/docs/ic01_r1q/logs/qf1_r1p_counterexamples.log"
+    },
+    {
+      "gate_id": "G-R1Q-03",
+      "category": "QF1_MINIMAL_PATCH_PARITY",
+      "description": "Both full patch (0ca5e6a9->R1-Q: fw_app.h +44, fw_app.c +541/-87) and incremental patch (R1-P->R1-Q: fw_app.h +31/-, fw_app.c +227/-109) apply cleanly via git apply --check with 100% byte parity",
+      "evidence_tier": "NATIVE_GIT_APPLY_VERIFIED",
+      "status": "PASS_SCOPED",
+      "evidence_ref": "firmware/docs/ic01_r1q/logs/qf1_patch_and_parity_check.log"
+    },
+    {
+      "gate_id": "G-R1Q-04",
+      "category": "QF1_HOST_LOGIC_REGRESSION",
+      "description": "6/6 QF1 hardened regression suites PASS (0 NV calls on all unsafe/source-switch/time-anomaly/1-cell-USB cases; legal positive controls pass) + 19/19 inherited core tests PASS; unmodified R1-P PF2 8/9 PASS with exact 1-line delta at PF2-T04:319 proving CE-R1Q-06 closure; historical R1F-T06:318 & R1H-T04:333 failures preserved without smoothing",
+      "evidence_tier": "HOST_LOGIC_TEST",
+      "status": "CONDITIONAL",
+      "evidence_ref": "firmware/docs/ic01_r1q/logs/qf1_r1q_host_regression.log"
+    },
+    {
+      "gate_id": "G-R1Q-05",
+      "category": "QF2_OTA_BOUNDARY_STUDY",
+      "description": "Read-only audit of all 4 OTA Flash write entry points (prepare/write_chunk/commit/confirm_boot) in fixed 0ca5e6a9 dfu_mgr.c/battery_mgr.c/protocol_engine.c + 5/5 real GAP-R1P-OTA-01 bypass counterexamples reproduced (zero edits to production OTA code)",
+      "evidence_tier": "STATIC_AUDIT_AND_HOST_COUNTEREXAMPLE",
+      "status": "PASS_SCOPED",
+      "evidence_ref": "firmware/docs/ic01_r1q/logs/qf2_ota_0ca5e6a9_counterexamples.log"
+    },
+    {
+      "gate_id": "G-R1Q-06",
+      "category": "QF3_POWER_AND_SLEEP_STUDY",
+      "description": "Updated S1 Deep-Sleep & S3 Safe Shutdown priority study against fixed R1-P 13c8d364 P02/P04 ledgers, explicitly separating Load/Tree/Input planes, wake peaks, S2 comparison, and 215 mW dual-cell Route B 1.055149 V collapse risk (R1P-GPT-HW-01); D08-B/35ms/thresholds unfrozen",
+      "evidence_tier": "MODEL_AND_VENDOR_DATASHEET_STUDY",
+      "status": "CONDITIONAL",
+      "evidence_ref": "firmware/docs/ic01_r1q/QF3_POWER_AND_STATE_MATRIX.json"
+    },
+    {
+      "gate_id": "G-R1Q-07",
+      "category": "QF3_TARGET_CORE_ELF_COMPILE",
+      "description": "Real Espressif xtensa-esp32s3-elf-gcc 16.2.0 compiles R1-Q isolated candidate to ESP32-S3 little-endian Xtensa LX7 ELF (exit_code=0, 0 warnings; fw_app.o .text 3981->5458->6101 B, .data 0 B, .bss 0 B)",
+      "evidence_tier": "TARGET_CORE_ELF_COMPILE",
+      "status": "PASS_SCOPED",
+      "evidence_ref": "firmware/docs/ic01_r1q/logs/qf3_esp32s3_target_compile.log"
+    },
+    {
+      "gate_id": "G-R1Q-08",
+      "category": "FULL_ESP_IDF_IMAGE",
+      "description": "Full ESP-IDF v5.x FreeRTOS + NVS partition + RTC_NOINIT + Deep-Sleep + OTA/Wi-Fi/BLE flashable image",
+      "evidence_tier": "ESP_IDF_SDK_BUILD",
+      "status": "BLOCKED",
+      "blocker_reason": "Local ESP-IDF SDK (idf.py) is ABSENT; standalone Xtensa core ELF cannot substitute for full ESP-IDF linkage."
+    },
+    {
+      "gate_id": "G-R1Q-09",
+      "category": "PHYSICAL_FLASH_AND_EVT",
+      "description": "Physical ESP32-S3FH4R2 Flash/NVS brownout droop, VDD=0V RTC loss & NVS recovery, FH4R2 Quad PSRAM wake inrush, nosebridge 1V8 CAM_PWDN leakage, t0..t5, USB-C PD, and cell SOA",
+      "evidence_tier": "PHYSICAL_EVT_NOT_RUN",
+      "status": "NOT_RUN",
+      "blocker_reason": "No physical EVT PCB1/2/3 hardware available; host tests verify logic ONLY."
+    }
+  ],
+  "defects_tracked": [
+    {
+      "defect_id": "R1P-GPT-FW-01",
+      "severity": "P1",
+      "status_in_isolated_r1q": "REPRODUCED_6_OF_6_AND_MITIGATED_IN_ISOLATED_CANDIDATE_ONLY",
+      "production_status": "OPEN (production firmware/src untouched; requires future authorized merge + EVT)"
+    },
+    {
+      "defect_id": "GAP-R1O-02",
+      "severity": "P1",
+      "status_in_isolated_r1q": "MITIGATED_IN_ISOLATED_CANDIDATE_ONLY",
+      "production_status": "OPEN (production firmware/src untouched)"
+    },
+    {
+      "defect_id": "GAP-R1P-OTA-01",
+      "severity": "P1_CANDIDATE",
+      "status_in_isolated_r1q": "READ_ONLY_BOUNDARY_STUDY_AND_5_OF_5_COUNTEREXAMPLES_REPRODUCED",
+      "production_status": "OPEN (production OTA code untouched per QF2 boundary)"
+    },
+    {
+      "defect_id": "R1P-GPT-HW-01",
+      "severity": "P1_OBSERVATION",
+      "status_in_isolated_r1q": "CROSS_REFERENCED_IN_QF1_AND_QF3 (2-base-cell 215 mW Flash blocked in QF1; Route B 1.055149 V collapse & Route A 3.01824 V pending 01_QA)",
+      "production_status": "OPEN (owned by 00_MASTER / 01_QA independent audit)"
+    }
+  ]
+}

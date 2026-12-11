@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.2.0-ic01",
+  "task_id": "INT-02-CR01-R5-R6-R3-IC01",
+  "target_recipient": "00_MASTER (System Architecture & Hardware Integration)",
+  "submitted_by": "02_FW (agent/fw-02)",
+  "management_anchor": "81b03afa7c0262f8b7ad2db6edc483978b0614c8",
+  "master_r3_audited_commit": "79af0b682544151acf443e313ee51a359d41c285",
+  "r2_engineering_anchor": "366076e02ee057fcca0ee8e22cde7943366c8b95",
+  "r2_package_sha256": "9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df",
+  "inherited_fw01_commit": "d1ba1449fa435f36ee101dd908352f36471622d5",
+  "ic01_hardware_mapping_ref": "firmware/docs/IC01_FW02_TO_00_HARDWARE_MAPPING.json",
+  "hardware_status": "NOT_FROZEN",
+  "formal_hardware_modified": false,
+  "wait_artifacts": [
+    "WAIT_SNAP1_contracts_BASELINE_LOCK.json",
+    "WAIT_SNAP1_contracts_HARDWARE_INTERFACE.json",
+    "WAIT_ESP_IDF_AND_REAL_BOARD",
+    "WAIT_03_SW02_v1.1.0_ALIGNMENT"
+  ],
+  "dependencies": [
+    {
+      "id": "HW-DEP-01",
+      "domain": "MCU_MEMORY_AND_PIN_CAPABILITIES",
+      "severity": "BLOCKER",
+      "candidates": ["ESP32-S3FH4R2 (4MB Flash / 2MB Quad PSRAM)", "ESP32-S3-PICO-1-N8R2/N8R8 (8MB Flash / 2-8MB PSRAM)"],
+      "frozen": false,
+      "r2_netlist_evidence": "PCB1 U1 has placeholder pin numbering (20=USB_DM,21=USB_DP,25/26=XTAL,30..55=GPIO_30..55); real ESP32-S3 QFN-56 fixes USB D-/D+ on GPIO19/20 (pins 13/14), reserves GPIO26-32 for internal Flash/PSRAM, restricts runtime ADC with Wi-Fi to ADC1 (GPIO1-10), and requires GPIO45 low/unpulled on FH4R2.",
+      "firmware_risk": "4MB Flash tight for BLE+WiFi+TLS+Dual-OTA (~1.5MB/slot); ADC2 unusable during Wi-Fi; N8R8 Octal PSRAM reserves GPIO33-37."
+    },
+    {
+      "id": "HW-DEP-02",
+      "domain": "POWER_4BATTERY",
+      "severity": "BLOCKER",
+      "candidates": ["PACK-142", "PACK-149", "PACK-149-HR", "PACK-EXT"],
+      "frozen": false,
+      "r2_netlist_evidence": "R2 TB5 native ngspice verified V_3V3_min=3.102V (DFE201610E) / 3.045V (legacy L1) at low SOC; TB7 exposed TLV3201 push-pull UVLO brown-out reverse current -344.86mA (D08-F open-drain option pending).",
+      "firmware_risk": "Firmware enforces 3200mV low-battery latch / 3450mV hysteresis and never acts as sole battery protection."
+    },
+    {
+      "id": "HW-DEP-03",
+      "domain": "BATTERY_4CELL_OBSERVABILITY",
+      "severity": "BLOCKER",
+      "candidates": ["4x BQ29700/BQ29703 + CSD85302L", "4x BQ25170", "2x BQ27427 (U6/U21)", "2x TLV7031+TPS22919"],
+      "frozen": false,
+      "r2_netlist_evidence": "R2 PCB1/PCB2: U6/U21 Pin1 wired to shared VSYS (not per-cell BAT/SRN/SRP); BQ25170 STAT/CE pins unrouted; BQ29700/703 autonomous with no digital output; WET_EN_L/R collapsed to single WET_INT on U1.",
+      "firmware_risk": "Per-cell voltage/current/SOC/charge-status/protection flags are NOT all physically observable in R2. FW-02 v1.1.0 explicitly reports unavailable/unmeasurable flags and never fakes measurements."
+    },
+    {
+      "id": "HW-DEP-04",
+      "domain": "I2C_DUAL_BQ27427_CONFLICT",
+      "severity": "BLOCKER",
+      "candidates": ["Option A (Rec): ESP32-S3 dual I2C0 (PCB1) + I2C1 (Brow/PCB2 via spare FH35C-25S pins)", "Option B: TCA9543A 2-ch I2C switch (0x70) on PCB1"],
+      "frozen": false,
+      "r2_netlist_evidence": "R2 PCB1 U6 (Pin2=I2C_SDA, Pin3=I2C_SCL) and PCB2 U21 (Pin2=I2C_SDA, Pin3=I2C_SCL) share the exact same I2C_SDA/I2C_SCL bus across J_FPC_R1(4,5)<->J_FPC_L1(4,5). BQ27427 7-bit address 0x55 is ROM-hardwired.",
+      "firmware_risk": "Guaranteed I2C ACK/data collision without bus split or mux. FW-02 i2c_router implements both topologies and raises HALO_ERR_I2C_ADDR_CONFLICT on unmitigated single-bus 0x55."
+    },
+    {
+      "id": "HW-DEP-05",
+      "domain": "THERMAL_ADC1_CONSTRAINTS",
+      "severity": "HIGH",
+      "candidates": ["6x NCP15XH103F03RC (4 cell -> BQ25170 TS; 2 skin -> MCU ADC1 or I2C temp sensor)"],
+      "frozen": false,
+      "r2_netlist_evidence": "R2 PCB1/PCB2 route NTC_RB/RR/LB/LR to BQ25170 Pin5 (hardware JEITA); skin NTCs are not yet routed to U1 ADC1 (GPIO1-10).",
+      "firmware_risk": "ESP32-S3 ADC2 unusable with Wi-Fi; skin temperature required for D05 39/40.5/42C governor must reside on ADC1 or I2C sensor; missing sensors reported as unknown."
+    },
+    {
+      "id": "HW-DEP-06",
+      "domain": "CAMERA_PRIVACY_INTERLOCK",
+      "severity": "BLOCKER",
+      "candidates": ["OV5640-DVP-MOD", "GC2145"],
+      "frozen": false,
+      "r2_netlist_evidence": "R2 PCB1 J_FPC_R2 carries CAM_PCLK/VSYNC/HREF; 8-bit DVP data, XCLK, PWDN, and PRIVACY_LED_SENSE are not yet assigned on U1/U2.",
+      "firmware_risk": "Camera capture remains locked (1302 ERR_PRIVACY_UNVERIFIED) until hardware privacy LED interlock schematic & sense pin are verified on real board."
+    },
+    {
+      "id": "HW-DEP-07",
+      "domain": "AUDIO_I2S_TOPOLOGY",
+      "severity": "HIGH",
+      "candidates": ["2x ICS-43434/INMP441", "2x MAX98357A (U11/U20)", "2x CN-0712-OPEN-EAR-2MM"],
+      "frozen": false,
+      "r2_netlist_evidence": "R2 netlist inconsistency: PCB1 U11 (MAX98357A) Pin1=I2S_DIN while PCB2 U20 (MAX98357A) Pin1=I2S_DOUT. SD_MODE and L/R strap pins not assigned.",
+      "firmware_risk": "Right amp connected to mic data line in R2; requires 00 ECO to unify speaker DIN -> I2S_DOUT and mic DOUT -> I2S_DIN."
+    },
+    {
+      "id": "HW-DEP-08",
+      "domain": "USBC_TUSB320L_AND_DFU_RECOVERY",
+      "severity": "HIGH",
+      "candidates": ["GCT USB4110-GF-A", "TUSB320LAIRWBR (U35)", "DF40C-10P PCB1<->PCB3 link"],
+      "frozen": false,
+      "r2_netlist_evidence": "R2 PCB3 U35 has Pin5=I2C_SDA, Pin6=I2C_SCL, but J_TAIL_3/J_TAIL_1 10-pin link carries NO I2C_SDA/I2C_SCL (only VBUS_5V,VSYS,GND,USB_DP,USB_DM,VBAT_SW_RR,NTC_RR,DET_R_REM,WET_INT). Physical USB-C transport unverified.",
+      "firmware_risk": "TUSB320L I2C unreachable from PCB1 in R2; 00 must confirm GPIO-standalone mode vs J_TAIL ECO and GPIO0 hardware bootloader recovery path."
+    },
+    {
+      "id": "HW-DEP-09",
+      "domain": "BMI270_VOLTAGE_DOMAIN_AND_STARTUP",
+      "severity": "BLOCKER",
+      "candidates": ["Option 1 (Rec): BMI270 VDDIO=3.3V (within 1.2-3.6V spec)", "Option 2: 1.8V<->3.3V I2C/INT level shifter (PCA9306/TXS0102/BSS138DW)"],
+      "frozen": false,
+      "r2_netlist_evidence": "R2 PCB1 U3 (BMI270) Pin1=1V8 directly wired to 3.3V I2C_SDA/I2C_SCL -> exceeds Bosch absolute max VDDIO+0.3V (2.1V) by +1.2V! CSB/SDO/INT1 nets also missing.",
+      "firmware_risk": "ESD clamp back-feeding into 1V8 LDO and bus latch-up risk; requires CSB tied to VDDIO (I2C select), SDO strap (0x68/0x69), and verified level match before firmware enables BMI270."
+    },
+    {
+      "id": "HW-DEP-10",
+      "domain": "A1_OPTICAL_AND_EXT_ID",
+      "severity": "MEDIUM",
+      "candidates": ["2x DF40C-20DP-0.4V(51)", "2x 8-Pin Magnetic QR"],
+      "frozen": false,
+      "r2_netlist_evidence": "OPT_DET, EXT_ID, and VSYS_OPT_EN are not yet assigned on U1/U2/J_FPC in R2.",
+      "firmware_risk": "M4/M5 high-power modes remain locked (1405) until OPT_DET + PACK-EXT EXT_ID ladder + thermal clearance are confirmed."
+    }
+  ]
+}

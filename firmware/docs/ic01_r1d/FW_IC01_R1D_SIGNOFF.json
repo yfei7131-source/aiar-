@@ -1,0 +1,57 @@
+{
+  "schema": "zyd_halo.fw_ic01_r1d_signoff.v1",
+  "task_id": "IC01-R1-D-VERIFY-02",
+  "window": "02_FW (02-嵌入式固件-FW)",
+  "branch": "agent/fw-02",
+  "pr_number": 12,
+  "pr_url": "https://github.com/yfei7131-source/aiar-/pull/12",
+  "governance_status": "NOT_FROZEN_NOT_FOR_FAB",
+  "d08b_status": "UNAPPROVED_CANDIDATES_NOT_FROZEN",
+  "bound_upstream_inputs": {
+    "central_main_baseline": "5598c9f9df619263907b5635363e2d331b556205",
+    "sole_master_input_commit": "3d4ce32749dae698642bde1d545bfbd4ad7fc2ce",
+    "starting_fw_commit": "f6c03fb2c6eddce65eba578de4e1580f0f588762",
+    "central_review_r1d_sha256": "d64fa2152b0012c43eb33099d009b216bc08eea4927fd36cee52a81029301c44",
+    "central_next_task_plan_sha256": "7ce46c5bf695cab2f133c6c4e7304765f0324f5f189d419888bd61f99a1cbbc0",
+    "master_hardware_interface_v140_sha256": "5e740a1b8bb9c406f5865a8ce9c68307d4a08a70095d0e060a9f19db60696b7a",
+    "master_power_results_r1d_sha256": "78e342ef16bf8fc529a9394a47dcadd6ad8c1dfb6f81955cf3fb1b99450f8ecd",
+    "master_pcb1_net_sha256": "7ee8ed2b10280e091a6bd3ec7e50880d9e05389d79b3281d30a4718812880fbd",
+    "master_pcb2_net_sha256": "579717679426b86e361fbdac999f89729f7405b5aef6ccd2a7d29ed2400d5099",
+    "master_pcb3_net_sha256": "40fcdbd35095ad4fda63919997141e34a09892424dc102a29fe24ec1b5001050"
+  },
+  "four_tier_verification_verdicts": {
+    "STATIC_ANALYSIS": {
+      "status": "PASS",
+      "details": "C11 strict (-Wall -Wextra -Werror -Wpedantic) on GCC 13.3.0 & xtensa-esp32s3-elf-gcc 16.2.0; 0 U1 contract-vs-PCB1.net pin drift; ESP32-S3FH4R2 Quad-PSRAM compile-time & runtime SKU lock; 4-stage WCET & 3.0/3.5 ms boundary audit."
+    },
+    "HOST_TEST": {
+      "status": "PASS",
+      "details": "19/19 C11 host unit & fault-injection tests (16 preserved + 3 new R1-D HW_SHED_N/U2_INT_N/BQ27427/TCA6408A/100mW tests), 47/47 error-code parity, 18/18 C11 & Python protocol vectors, SW-01 & SW-02 E2E compat."
+    },
+    "TARGET_BUILD": {
+      "core_xtensa_elf_status": "PASS",
+      "full_esp_idf_flashable_image_status": "BLOCKED",
+      "toolchain": "xtensa-esp-elf-gcc (crosstool-NG esp-16.2.0_20261109) 16.2.0",
+      "exit_code": 0,
+      "archive_12_modules_bytes": { "text": 43001, "data": 0, "bss": 38912, "total": 81913 },
+      "linked_core_elf_gc_bytes": { "text": 4587, "data": 16, "bss": 760, "total": 5363 },
+      "build_config": "firmware/sdkconfig.defaults.esp32s3fh4r2_r1d",
+      "flashable_image_blocking_reason": "Full ESP-IDF v5.x SDK / bootloader / esptool is not installed locally; core Xtensa LX7 ELF, static library, linker map, and build log are delivered."
+    },
+    "PHYSICAL_BLOCKED": {
+      "status": "BLOCKED",
+      "details": "No physical EVT ESP32-S3FH4R2 hardware exists. Physical 3.0 ms Wi-Fi TX RF PA cessation, rail settling, real cell SOA/ESR, and USB-C physical transport are NOT verified."
+    }
+  },
+  "overall_fw_signoff_verdict": "CONDITIONAL_PASS_WAIT_QA_AND_PHYSICAL",
+  "protocol_v1_1_0_and_app_v0_2_1_compatibility": {
+    "status": "PASS_NO_CHANGE",
+    "protocol_change_required": false,
+    "trigger_03_sw": false
+  },
+  "remaining_defects_and_findings_for_00_and_01": [
+    "FW02-R1D-F01 (HIGH): D_SHED_DET only connects DET_L_REM to local Q_SHED_R (missing DET_R_REM diode and global HW_SHED_N trigger).",
+    "FW02-R1D-F02 (MEDIUM): 3.5 ms has no direct T07 boundary point; 100/120 mW unified conservatively to <=100 mW in FW; PACK-149 2-cell 2ms=2.735V FAIL counterexample preserved.",
+    "FW02-R1D-F03 (MEDIUM): HW-DOC-01 TUSB320L wording drift in MASTER audit docs; Octal-PSRAM SKUs strictly prohibited by GPIO33-35."
+  ]
+}
