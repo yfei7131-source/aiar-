@@ -1,3 +1,11 @@
+# ZYD HALO — IC01-CONV-01 唯一Codex只读预检实际提交确认（2026-12-12 UTC+8）
+负责人明确确认唯一Codex只读预检提示词已实际手动提交，入口1/1，SUBMITTED_BY_OWNER / PREFLIGHT_REQUIRED / WAIT_PREFLIGHT_EVIDENCE / LOCAL_EXECUTION_UNVERIFIED。禁止重复下发、新增窗口或Antigravity重复执行。预检提交不等于预检完成、PQ07/PQ10通过或正式工程放行。
+本次实际GitHub远端核查：中央父 fd1622cd167c56df5c42a179f216dd1e6023aa14；00 MASTER d1cd3a86388016a6d096040155975e49e383674a、05 SCM 041676c78a0b888867cb842455f3af4437ca25e2 均与固定工程父一致。正式工程放行0/2、新增远端工程0/2、工程交付0/2；本地实际执行器、模型、资源、工具、权限及预检结果待真实证据，不由远端未变化推定本地未执行。
+固定合同 research/INT-02/CR01-R5-R6-R3/IC01-CONV-01/TASK_CONTRACT.md Blob ef890ebb1470f47c110d2504526f82eb39e45320；预检规范 PREFLIGHT_ENTRY.md Blob cbfd5ceb9cf523525c48ab4c7736f5f9e4f5f4ae；PROMPT_QA_REPORT.md Blob 251c0d81689f8c99f490f667939badea2f52754c，均固定于 fd1622cd167c56df5c42a179f216dd1e6023aa14，不修改。文本估评95/100非全面APPROVED；中央收到实际PQ07/PQ10预检命令、退出码、证据及阻塞后再核验，未经中央明确放行不得开展FACT-01/EVIDENCE-01或写入工程。
+DEC-01～157及全部技术门禁保持，下一DEC-158；INT-02 / IC01-CONV-01，A0 WBS36/100、正式2/11=18.18%、联合REWORK、电源WAIT_EVIDENCE、RFQ WAIT_SEND、01隔离/02/03 HOLD/04 WAIT_PIN/06只读/INFRA BLOCKED、SNAP-1 BLOCKED、NOT FROZEN/NOT FOR FAB不变。仅追加实际提交状态，不新增决策、工程权限或研发任务。
+---
+以下完整保留上一中央STATE原文，其中实际提交0/1为历史快照。
+
 # ZYD HALO — DEC-151～157｜IC01-CONV-01集中攻关授权及预检准入（2026-12-12 UTC+8）
 负责人批准全部七项，累计157，下一DEC-158；Codex单窗口、最大活跃角色1，00 FACT-01→05 EVIDENCE-01，GPT VERIFY-01不新增窗口。当前INT-02 / IC01-CONV-01，OWNER_AUTHORIZED / TEXT_PRECHECK / PREFLIGHT_REQUIRED / LOCAL_EXECUTION_UNVERIFIED；只读入口编制1/1、实际提交0/1、正式工程放行0/2、新增远端工程0/2、交付0/2。中央实际核查5分支、14固定输入Blob均一致。00父d1cd3a86388016a6d096040155975e49e383674a，仅engineering/master_r5_r6_r3/convergence_01/fact_01/；05父041676c78a0b888867cb842455f3af4437ca25e2，仅sourcing/convergence_01/evidence_01/。不得消费新动态HEAD。固定合同及入口、质量报告见 research/INT-02/CR01-R5-R6-R3/IC01-CONV-01/TASK_CONTRACT.md、PREFLIGHT_ENTRY.md、PROMPT_QA_REPORT.md。首稿46→95/100文本估评，PQ07/10未核实，非全面APPROVED；中央核验预检后再放行。
 FACT 730记录(OD367/PP363)、710贴装/20非元件、五组冲突及各候选221未知位；EVIDENCE 原厂参数、RFQ条件、真实成本增量；VERIFY中央独立验收。DEC-135/147停止规则、电源WAIT_EVIDENCE、RFQ WAIT_SEND、01隔离/02/03 HOLD/04 WAIT_PIN/06只读/INFRA BLOCKED。A0 WBS36/100、正式2/11=18.18%、联合REWORK、正式PCB338/86/0/815/189、38门禁6/29/1/1/1、M09 FAIL/T02 OPEN、D08-B未冻结、TB6绝对峰值严格<10mA、SNAP-1 BLOCKED、FINAL未生成、NOT FROZEN/NOT FOR FAB、formal_routing_authorized=false、PERF-00 CONDITIONAL/0/7及全部历史产品约束保持。不批准正式ECO、布线、采购付款、扩大披露、制造、部署、PR合并、实体带电或阶段晋升。
