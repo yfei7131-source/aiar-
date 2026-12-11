@@ -1,3 +1,9 @@
+# ZYD HALO — DEC-158 研发额度与执行效能规则冻结（2026-12-12 UTC+8）
+负责人批准后续一轮一个统一执行入口、内嵌增量预检、复用有效证据、精确GitHub读取、集中根因攻关、必要回归、精简报告及一次提示词审核/定向优化/复评。正式规则 research/GOVERNANCE/RD-REFORM-V1/DEC-158_EXECUTION_EFFICIENCY.md。仅在获准且关键条件实际满足时直接执行；重大安全、关键版本/权限变化及真实阻塞保留必要中央介入。PROMPT-QA V1.0、独立验收及历史技术门禁不降低。
+当前IC01-CONV-01已提交预检1/1，保持WAIT_PREFLIGHT_EVIDENCE / LOCAL_EXECUTION_UNVERIFIED；不追溯更改固定合同，不重复下发，不提前放行，工程放行0/2。INT-02，A0 WBS36/100、正式2/11=18.18%，联合REWORK、电源WAIT_EVIDENCE、RFQ WAIT_SEND、SNAP-1 BLOCKED不变。累计批准158项，下一DEC-159。仅中央治理更新，不新增工程任务、权限或阶段晋升。
+---
+以下完整保留上一中央STATE原文。
+
 # ZYD HALO — IC01-CONV-01 唯一Codex只读预检实际提交确认（2026-12-12 UTC+8）
 负责人明确确认唯一Codex只读预检提示词已实际手动提交，入口1/1，SUBMITTED_BY_OWNER / PREFLIGHT_REQUIRED / WAIT_PREFLIGHT_EVIDENCE / LOCAL_EXECUTION_UNVERIFIED。禁止重复下发、新增窗口或Antigravity重复执行。预检提交不等于预检完成、PQ07/PQ10通过或正式工程放行。
 本次实际GitHub远端核查：中央父 fd1622cd167c56df5c42a179f216dd1e6023aa14；00 MASTER d1cd3a86388016a6d096040155975e49e383674a、05 SCM 041676c78a0b888867cb842455f3af4437ca25e2 均与固定工程父一致。正式工程放行0/2、新增远端工程0/2、工程交付0/2；本地实际执行器、模型、资源、工具、权限及预检结果待真实证据，不由远端未变化推定本地未执行。
