@@ -1,3 +1,13 @@
+# ZYD HALO — 最新中央研发状态（2026-12-11 UTC+8）
+INT-02 / IC01-R1-Y；DEC-126～132负责人明确批准，累计132；下一DEC-133待审批。R1-X三窗口实际提交3/3、工程远端3/3、双层交付3/3；中央REWORK / SCOPED_RESULTS_RETAINED。R1-Y仅00/02任务合同已编制、待实际手动提交0/2；工程0/2；OWNER_AUTHORIZED / PREFLIGHT_REQUIRED / LOCAL_EXECUTION_UNVERIFIED。
+- 中央父 56cd715e7762e6716df0f6a218ede917bb6f0da1 Tree 842822416f7699545bf7e1475b70ab1489002dd9 STATE 973d7f03aa216693d8f9b49d445f9b2712879a72；本轮 research/INT-02/CR01-R5-R6-R3/IC01-R1-X/CENTRAL_REVIEW.md、research/INT-02/CR01-R5-R6-R3/IC01-R1-Y/TASK_PLAN_AND_PROMPTS.md、research/INT-02/CR01-R5-R6-R3/IC01-R1-Y/PROMPT_QA_REPORT.md；以本文件所在固定中央提交为准。
+- R1-X 00 f0ac7309ec43d36bec79cb2855eaa23c5c39159f、04 fc87a044cb28d9666f4b2b67eabf18cf1f6850e2、05 001fd2a2ccd0e1c0116f87d5d6874956dc61fe17；R1-W 02 6bc91a2ed1dcd1a616feef259c6fa7ef05f1c188。222远端授权内/0外、227 ZIP成员、主Manifest221/221、SHA224/224、嵌套18/18及19/19；独立SHA3/3、CRC6/6本次复算；04重复上传字节一致；上一轮路径/Blob汇总、波形14/14、X1日志26/26、ME间距59942组核查保留。无独立原生重跑及实体；原始ZIP摘要详中央验收。
+- 原95～115mW理想硬件关断降为模型对照，真实外部3V3负载约13mW仍FAIL，U5 1V8关断失败且I/O审查阻塞；155mW故障前3V3+4ms阶跃模型约3.0718/3.0720V，非整机功耗/非冻结，真实功能/可执行性待02。保留正向浪涌661～713mA、SOA、低OD MAX与历史P0，23/23应力模型不等于实体PASS。
+- 363/359、367/363、371/367账本差异，C_SP_B/C_SM_B实际归属待00逐位号统一；04空间模型有效但普通通孔PCB1失败，0.040mm历史反例隔离见证保留；05条件DDP2343.75/2235.15、RFQ0/5、2000门禁FAIL，实际MLCC容量缺证。新增/关联四项批准问题详验收，不提前关闭历史缺陷。
+- 00/02并行仅使用固定输入，04/05 WAIT_PIN（原合法RFQ保留），待中央固定统一候选后另行下发增量；01隔离固定、03 HOLD、06只读、INFRA BLOCKED。两角色及联合文本95/100，PQ07/10本地预检未核，非全面APPROVED。双层ZIP、最新外观及所有门禁继承，不消费动态HEAD、不新增资源。
+- A0 75%、AR40%、正式2/11=18.18%、历史82/100；38门禁6/29/1/1/1，正式PCB338/86/0/815/189；D08-B/35ms/2ms/155mW未冻、M09 FAIL/T02 OPEN、SNAP-1 BLOCKED、FINAL未生成、NOT FROZEN / NOT FOR FAB、formal_routing_authorized=false。PERF-00 CONDITIONAL/0/7、100×未证明。禁止正式工程改动、采购、制造、部署、PR合并及晋升。
+---
+以下完整保留上一中央STATE原文。
 # ZYD HALO — 最新实际提交状态（2026-12-11 UTC+8）
 - IC01-R1-X：负责人明确确认00 MASTER、04 ME、05 SCM三份提示词均已实际手动提交，3/3；SUBMITTED_BY_OWNER / PREFLIGHT_REQUIRED / LOCAL_EXECUTION_UNVERIFIED。禁止重复下发。仅确认提交，不等于本地预检通过、工程完成或中央验收。
 - 本次实际远端HEAD回读3/3与固定工程父版本一致：00 f622db77cc5403b9196087eaa0163da0236c3ec5；04 40a448cf44b599acec912d677d7b1aa4ef19d901；05 3b629ff2eb093cc6fae2e6f43a5cfb91e4f470ab。R1-X新远端工程0/3，外层交付归档未核验0/3；不推断本地执行进度。
