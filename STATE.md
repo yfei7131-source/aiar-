@@ -1,3 +1,8 @@
+# ZYD HALO — IC01-CONV-01预检摘要限定接收（2026-12-12 UTC+8）
+收到负责人转交Codex预检摘要1/1，执行方报告3/3中央文档、14/14输入、2/2工程HEAD、2/2工作区通过，版本漂移及已知重复输出0；00/05 PQ07均CONDITIONAL_PASS、PQ10均PARTIAL_UNVERIFIED，缺具体条件、原始命令、退出码与权限/资源实证。模型gpt-6.3-astra仅执行方元数据，中央未独立核实。中央实际远端HEAD3/3一致，工程新增0/2。详见 research/INT-02/CR01-R5-R6-R3/IC01-CONV-01/PREFLIGHT_CENTRAL_REVIEW.md。裁定 SUMMARY_RECEIVED / SCOPED / ADMISSION_BLOCKED，正式放行0/2、交付0/2。DEC-159限定合并剩余准入核查与正式入口建议待审批，不提前覆盖已冻结合同，不重跑整套预检，不下发新任务。DEC-01～158、所有门禁、INT-02、WBS36/100、正式18.18%、电源WAIT_EVIDENCE、RFQ WAIT_SEND保持。
+---
+以下完整保留上一中央STATE原文。
+
 # ZYD HALO — DEC-158 研发额度与执行效能规则冻结（2026-12-12 UTC+8）
 负责人批准后续一轮一个统一执行入口、内嵌增量预检、复用有效证据、精确GitHub读取、集中根因攻关、必要回归、精简报告及一次提示词审核/定向优化/复评。正式规则 research/GOVERNANCE/RD-REFORM-V1/DEC-158_EXECUTION_EFFICIENCY.md。仅在获准且关键条件实际满足时直接执行；重大安全、关键版本/权限变化及真实阻塞保留必要中央介入。PROMPT-QA V1.0、独立验收及历史技术门禁不降低。
 当前IC01-CONV-01已提交预检1/1，保持WAIT_PREFLIGHT_EVIDENCE / LOCAL_EXECUTION_UNVERIFIED；不追溯更改固定合同，不重复下发，不提前放行，工程放行0/2。INT-02，A0 WBS36/100、正式2/11=18.18%，联合REWORK、电源WAIT_EVIDENCE、RFQ WAIT_SEND、SNAP-1 BLOCKED不变。累计批准158项，下一DEC-159。仅中央治理更新，不新增工程任务、权限或阶段晋升。
