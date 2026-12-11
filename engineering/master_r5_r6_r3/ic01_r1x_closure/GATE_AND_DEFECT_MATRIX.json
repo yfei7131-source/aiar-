@@ -1,0 +1,80 @@
+{
+  "document_id": "IC01_R1X_00_MASTER_GATE_AND_DEFECT_MATRIX",
+  "task_id": "IC01-R1-X-00",
+  "decision_ref": "DEC-121, DEC-125",
+  "timestamp_utc": "2026-12-11T10:51:18.409348+00:00",
+  "standing_formal_metrics_unchanged": {
+    "formal_38_gates": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED",
+    "ar_progress_pct": 40,
+    "a0_progress_pct": 75,
+    "formal_gate_ratio": "2/11 = 18.18%",
+    "historical_score": "82/100",
+    "snap1_status": "BLOCKED",
+    "final_generated": false,
+    "formal_pcb_1db37ef3": "UNTOUCHED (338 FPs / 86 tracks / 0 vias / 815 unrouted / 189 DRC warnings)",
+    "m09_historical": "FAIL (2.330011 V historical; 0.327858 V H04)",
+    "t02_gate": "OPEN",
+    "d08b_2ms_35ms": "UNFROZEN",
+    "perf_track": "NOT_STARTED",
+    "cost_gate_v2_0": "<= 2000 CNY hard / <= 1500 CNY opt (owned by 05 SCM)",
+    "mass_gate": "<= 50 g hard / < 40 g opt (owned by 04 ME)"
+  },
+  "r1x_defects_and_verification_items": [
+    {
+      "id": "R1X-X0-DEF-01",
+      "topic": "Reconciliation of R1-W w1_c05 (136.7753 mA) & w1_c07 (136.4911 mA) peak current",
+      "evidence_grade": "SPICE_MODEL",
+      "status": "CLOSED_RECONCILED",
+      "summary": "Proven via per-branch waveforms (X0): 136.78 mA occurred at t=30.000ms (W_PRE) as the 4-branch sum (~34 mA/cell x4 before S_rr/S_lr open at 30.010ms), NOT single-cell current. Post-disconnect single-cell RB peaks are 33.37 mA (ideal HW ctrl), 42.59 mA (WC_LOW S1), and 45.36 mA OD / 45.35 mA PP (WC_HIGH S1 for 3.08ms > 38.1mA).",
+      "evidence_ref": "X0_TRANSIENT_AND_CELL_SOA_BOUNDARY.json"
+    },
+    {
+      "id": "R1X-X0-DEF-02",
+      "topic": "Causal root cause of K2 S1 (2.0ms) failure (2.9603 V) vs R1-V C2 (3.0504 V)",
+      "evidence_grade": "SPICE_MODEL",
+      "status": "CLOSED_CAUSALLY_PROVEN_FAILURE_RETAINED",
+      "summary": "Two-factor single-variable ablation (x0_12..x0_14): -81.7 mV (~91%) comes from K2 fast-CL (4.7k/470p) eliminating legacy C2's 221us >50mA overcurrent borrowing; -7.3 mV (~9%) comes from R_SM_B=174k vs 178k. S1 2.0ms FAIL retained on both K2-OD & K2-PP.",
+      "evidence_ref": "X0_TRANSIENT_AND_CELL_SOA_BOUNDARY.json"
+    },
+    {
+      "id": "R1X-X0-BLK-03",
+      "topic": "PACK-142/149 cell pulse-SOA boundary (dual-small 45.4mA/3.1ms & Pogo bounce 661-713mA microsecond forward inrush)",
+      "evidence_grade": "PHYSICAL_NOT_RUN / MISSING_DATASHEET_MAX",
+      "status": "BLOCKED",
+      "summary": "R_shunt (<1mW vs 50mW) and DMG2301L/NTS4101P (<150mW <4ms) pass model/datasheet SOA; however PACK-142/149 cell manufacturer pulse-SOA curves & cold/aged DCIR do NOT exist (RFQ 0/5) -> strictly BLOCKED.",
+      "evidence_ref": "X0_TRANSIENT_AND_CELL_SOA_BOUNDARY.json, X1_HW_SHED_AND_WAVEFORM_EVIDENCE.json (Part D4)"
+    },
+    {
+      "id": "R1X-X1-DEF-04",
+      "topic": "Real PCB hardware-cuttable 3V3 load audit driven by HW_SHED_N (NO phantom ESP32-S3 RF cut!)",
+      "evidence_grade": "LIVE_PCB_PIN_AUDIT + SPICE_MODEL",
+      "status": "FAIL_INSUFFICIENT_REAL_3V3_LOAD_ON_CURRENT_PCB",
+      "summary": "contracts/HARDWARE_INTERFACE.json proves ESP32-S3 (U1) on-chip Wi-Fi/BLE PA shares undivided 3V3 (cannot be cut). Real external non-MCU 3V3 loads (MK1+MK2+BMI270) total max ~13 mW -> FAILS at 2.8753 V (OD) / 2.8755 V (PP). Real U5 1V8 EN-gate (~35mW 1V8 / ~64mW Route B 3V3) still FAILS <3.00V (2.9940V OD / 2.9942V PP at 2ms; 2.8819V at 4ms) and is BLOCKED by 1V8/3V3 I/O back-powering. R1-W S_HW_COORD (115mW) strictly reclassified as IDEAL_SWITCH_MODEL_CONTROL_ONLY.",
+      "evidence_ref": "X1_HW_SHED_AND_WAVEFORM_EVIDENCE.json (Parts A & C)"
+    },
+    {
+      "id": "R1X-X1-DEF-05",
+      "topic": "02 FW Step-and-Hold waveform (W1-WAVEFORM-STEP-01, 1.60x charge deficit) joint verification on K2-OD & K2-PP",
+      "evidence_grade": "SPICE_MODEL",
+      "status": "FAIL_AT_250MW_PREFAULT_2MS_AND_4MS_CANDIDATE_155MW_CAP_IDENTIFIED",
+      "summary": "At 250mW pre-fault 3V3, Step-and-Hold 2.0ms FAILS on BOTH K2-OD (2.8401V B170 / 2.9016V A190) and K2-PP (2.8403V B170 / 2.9018V A190); even 1.0ms B170 hits 2.9673V (<3.00V). Real-PCB-honest research candidate (ZERO phantom switch, ZERO unproven 2ms FW): capping low-SOC 4-cell pre-fault 3V3 <=155mW clears 3.0718V (OD) / 3.0720V (PP) >=3.05V at 4.0ms Step-and-Hold (UNFROZEN, for central/02 review).",
+      "evidence_ref": "X1_HW_SHED_AND_WAVEFORM_EVIDENCE.json (Parts B & C)"
+    },
+    {
+      "id": "R1X-X1-VER-06",
+      "topic": "K2-OD & K2-PP independent electrical stress regressions (Fast-CL stability, Shared divider coupling, 20x0402+1%0201 tol, MLCC 1.8uF DC-bias + 10nH + 600ns TB6)",
+      "evidence_grade": "SPICE_MODEL (low-OD MAX TPD remains DATASHEET_BLOCKED)",
+      "status": "MODEL_PASS_PHYSICAL_AND_MAX_TPD_BLOCKED",
+      "summary": "All 23/23 targeted K2 stress runs PASS in ngspice-42 on BOTH K2-OD & K2-PP: Fast-CL 0.000mA ripple; shared divider cuts 50mV/us reverse peak 3.05x (0.86mA vs 2.63mA unshared); +/-1% 0201 R_sm + +/-0.1% 0402 + VOS corners zero-chatter & 0.0000mA reverse; 1.8uF MLCC DC-bias + 10nH + 600ns bounce max_rev <= 2.86 mA << 10.0 mA strict TB6! Low-overdrive MAX TPD (10-20mV) remains BLOCKED pending EVT bench.",
+      "evidence_ref": "X1_HW_SHED_AND_WAVEFORM_EVIDENCE.json (Part D)"
+    },
+    {
+      "id": "R1X-X2-VER-07",
+      "topic": "Research-exchange evidence freeze (K2-OD-BASE 363 / K2-PP-BASE 359, 4-category separation, 0402 reconciliation, formal PCB untouched)",
+      "evidence_grade": "LIVE_PCB_EXTRACT + RESEARCH_LEDGER",
+      "status": "DELIVERED_RESEARCH_EXCHANGE_ONLY",
+      "summary": "Strict 4-category separation: K2-OD-BASE (363 FPs / 353 physical / 10 non-component / 05-owned procurement; +20 power-delta 0402 -> 22 whole-board precision 0402); K2-PP-BASE (359 FPs / 349 physical / 10 non-component). Formal 338-FP PCB 1db37ef3 SHA-256 bit-exact untouched; 63/63 logs verified; V2 geom validator intact.",
+      "evidence_ref": "X2_K2_INTERFACE_AND_DELTA_LEDGER.json"
+    }
+  ]
+}

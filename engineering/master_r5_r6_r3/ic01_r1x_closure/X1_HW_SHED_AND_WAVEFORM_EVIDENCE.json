@@ -1,0 +1,1288 @@
+{
+  "document_id": "IC01_R1X_X1_HW_SHED_AND_WAVEFORM_EVIDENCE",
+  "task_id": "IC01-R1-X-00",
+  "decision_ref": "DEC-121, DEC-125",
+  "timestamp_utc": "2026-12-11T10:51:17.900125+00:00",
+  "simulator": "ngspice-42 (WSL2 Ubuntu 24.04)",
+  "contract_anchor": {
+    "central_commit": "b6aaf3e4ef70d7cab3f0fd939d7c1caf4faedb11",
+    "contract_blob": "7fd8c9404cf74af4cd30b9bbf439a1372b3b7fdf",
+    "fw_w0_blob": "0e6ccbfdd3f2a039ff0ee2c08bd62554a04b74df",
+    "fw_w1_blob": "e5c41bef55e02c62970d82db539e5edced5a463f"
+  },
+  "executive_verdict_x1": {
+    "real_3v3_hw_cuttable_load_existence": "FAIL_INSUFFICIENT_ON_CURRENT_PCB (max ~13 mW external mics+IMU << 95-115 mW needed; ESP32-S3 on-chip RF PA CANNOT be independently cut!)",
+    "r1w_s_hw_coord_115mW_status": "RECLASSIFIED_TO_IDEAL_SWITCH_MODEL_CONTROL_ONLY",
+    "real_u5_1v8_en_gating_option": {
+      "step_2ms_od_v3_min_V": 2.994019,
+      "step_2ms_pp_v3_min_V": 2.994228,
+      "step_4ms_od_v3_min_V": 2.881863,
+      "status": "PARTIAL_RELIEF_ONLY_STILL_BLOCKED_BY_1V8_IO_BACKPOWER_AND_2MS_FW_DEPENDENCY"
+    },
+    "step_and_hold_vs_linear_ramp": {
+      "b170_step_1p0ms_od_V": 2.967288,
+      "b170_step_1p25ms_od_V": 2.936705,
+      "b170_step_2p0ms_od_V": 2.840051,
+      "b170_step_2p0ms_pp_V": 2.840262,
+      "a190_step_2p0ms_od_V": 2.901602,
+      "a190_step_2p0ms_pp_V": 2.901816,
+      "finding": "Under real 02-FW Step-and-Hold (1.60x charge deficit) on K2-OD & K2-PP at 250 mW pre-fault 3V3, 2.0 ms FW shed FAILS (<3.00 V) on BOTH B170 and A190; only <=1.0 ms Step-and-Hold OR capping pre-fault 3V3 low-SOC power <=175 mW (2ms) / <=155 mW (4ms) clears >=3.05 V without phantom HW cuts."
+    },
+    "k2_od_and_pp_electrical_stress_regressions": {
+      "d1_fast_cl_stability_all_pass": true,
+      "d2_shared_vout_divider_coupling_all_pass": false,
+      "d3_tolerance_0402_and_1pct_0201_all_pass": true,
+      "d4_mlcc_dcbias_down_to_1p8uF_10nH_600ns_tb6_all_pass": true,
+      "physical_and_datasheet_blockers_retained": [
+        "TLV9022/TLV9032 low-overdrive (10-20 mV) MAX TPD not specified in TI SNOSDA3H (600 ns SPICE stress != vendor guaranteed MAX -> BLOCKED pending EVT bench)",
+        "PACK-142/149 cell pulse SOA & cold/aged DCIR BLOCKED (RFQ 0/5)",
+        "ESP32-S3 real Wi-Fi TX abort latency <=1.0 ms / <=2.0 ms UNPROVEN physically (02 FW WAIT_PIN; physical bench BLOCKED)",
+        "U19/TLV9022 CMRR at 3.08 V & real DET mechanical bounce bench tests BLOCKED"
+      ]
+    }
+  },
+  "part_a_real_pcb_power_tree_audit": {
+    "source_file": "contracts/HARDWARE_INTERFACE.json",
+    "source_sha256": "2c095ef0ad3b3f7f612d3e10443c3db53d80beaae9665b50848a6dd5af23d983",
+    "plane_a_existing_hw_cuttable_lt_6us": {
+      "total_real_shed_mW": 114.0,
+      "loads": [
+        {
+          "board": "PCB1",
+          "ref": "U11",
+          "mpn": "MAX98357AETE+T",
+          "rail": "VSYS",
+          "ctrl_pin": "pin 4 SDMODE_R",
+          "driver": "PCB1:Q_SHED_R",
+          "active_mW": 41.0,
+          "shed_mW": 40.0,
+          "status": "EXISTING_ON_FORMAL_PCB"
+        },
+        {
+          "board": "PCB2",
+          "ref": "U20",
+          "mpn": "MAX98357AETE+T",
+          "rail": "VSYS",
+          "ctrl_pin": "pin 4 SDMODE_L",
+          "driver": "PCB2:Q_SHED_L (via J_FPC_R1.20->J_FPC_L1.18 HW_SHED_N)",
+          "active_mW": 41.0,
+          "shed_mW": 40.0,
+          "status": "EXISTING_ON_FORMAL_PCB"
+        },
+        {
+          "board": "PCB1",
+          "ref": "J_FPC_R1.19",
+          "mpn": "Optical Subsystem EN",
+          "rail": "VSYS",
+          "ctrl_pin": "VSYS_OPT_EN",
+          "driver": "PCB1:D_SHED_OPT (clamping R_OPT_SER=10k from U2.7)",
+          "active_mW": 35.0,
+          "shed_mW": 34.0,
+          "status": "EXISTING_ON_FORMAL_PCB"
+        }
+      ]
+    },
+    "plane_b_3v3_rail_audit_U4_TPS62A01DRLR": {
+      "u4_en_wiring": "U4 pins 3 & 4 both tied to VSYS (cannot be cut without killing ESP32-S3 MCU!)",
+      "esp32_s3_on_chip_rf_verdict": "NOT_INDEPENDENTLY_HARDWARE_CUTTABLE",
+      "esp32_s3_pin_proof": "PCB1:U1 (ESP32-S3FH4R2) pins 2,3,20,46,55,56 ALL share undivided net '3V3'; on-chip Wi-Fi 4/BLE 5.0 PA shares VDD3P3 with CPU/Flash/PSRAM. Externally cutting 3V3 violates power sequencing and resets MCU.",
+      "real_external_non_mcu_3v3_loads": [
+        {
+          "board": "PCB1",
+          "ref": "MK1",
+          "mpn": "DMM-4026-B-I2S-R",
+          "rail": "3V3",
+          "est_power_mW": "2.0-5.0",
+          "independently_gated_on_formal_pcb": false,
+          "shared_bus_risk": "I2S_BCLK/LRCLK/DIN shared with U1"
+        },
+        {
+          "board": "PCB2",
+          "ref": "MK2",
+          "mpn": "DMM-4026-B-I2S-R",
+          "rail": "3V3",
+          "est_power_mW": "2.0-5.0",
+          "independently_gated_on_formal_pcb": false,
+          "shared_bus_risk": "I2S shared with U1"
+        },
+        {
+          "board": "PCB1",
+          "ref": "U3",
+          "mpn": "BMI270",
+          "rail": "3V3",
+          "est_power_mW": "2.3",
+          "independently_gated_on_formal_pcb": false,
+          "shared_bus_risk": "I2C_SDA/SCL shared with U1"
+        },
+        {
+          "board": "PCB1",
+          "ref": "U2",
+          "mpn": "TCA6408ARSVR",
+          "rail": "3V3",
+          "est_power_mW": "<0.3",
+          "cuttable": false,
+          "reason": "MUST remain powered (controls DET/VBUS_DET/VSYS_OPT_EN_MCU/WET_EN_L)"
+        },
+        {
+          "board": "PCB2",
+          "ref": "U27",
+          "mpn": "TLV7031DCKR",
+          "rail": "3V3",
+          "est_power_mW": "<0.002",
+          "cuttable": false,
+          "reason": "Safety wet-detect comparator"
+        }
+      ],
+      "max_real_non_mcu_3v3_cuttable_power_mW": 13.0,
+      "required_for_R1W_S_HW_COORD_B170_mW": 115.0,
+      "required_for_R1W_S_HW_COORD_A190_mW": 95.0,
+      "verdict": "INSUFFICIENT_REAL_CUTTABLE_3V3_LOAD_ON_CURRENT_PCB (max ~13 mW << 95-115 mW needed!)"
+    },
+    "plane_c_1v8_rail_audit_U5_LP5907SNX_1p8": {
+      "formal_pcb_wiring": "PCB1:U5 pins 3(EN) & 4(IN) BOTH tied to 3V3 -> NOT gated on formal PCB 1db37ef3.",
+      "candidate_hw_eco_mechanism": "Unbind U5.3(EN) from 3V3, add R_1V8_EN_PU (100k->3V3) + D_SHED_1V8 (RB521CM to HW_SHED_N) [+2 FPs on PCB1]",
+      "real_1v8_load_mW": 35.0,
+      "route_b_3v3_input_shed_via_LDO_mW": 64.2,
+      "route_a_vsys_input_shed_via_buck_mW": 39.0,
+      "io_backpower_and_sequencing_caveat": "BLOCKED_PENDING_AUDIT: U1 (3V3) drives CAM_PCLK/VSYNC/HREF (J_FPC_R2) and I2C1_SDA/SCL (J_FPC_R1); cutting 1V8 while 3V3 I/Os remain active risks ESD clamp back-powering into nosebridge camera; CAM_PWDN leakage is UNKNOWN_EVT_BLOCKED."
+    },
+    "ideal_switch_reclassification": "R1-W S_HW_COORD_20US (cutting 115 mW B170 / 95 mW A190 from B_l3) is STRICTLY reclassified as IDEAL_SWITCH_MODEL_CONTROL_ONLY. No 95-115 mW non-MCU independently cuttable 3V3 load exists on the real ZYD HALO PCB without cutting ESP32-S3 (prohibited!)."
+  },
+  "part_b_step_and_hold_waveform_matrix": {
+    "x1_b01_od_b170_step_0p5ms": {
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 0.5,
+      "p3_pre_mW": 250.0,
+      "v3_min_V": 3.02594,
+      "t_v3_min_ms": 30.501,
+      "vbus_min_V": 3.055046,
+      "v3_ss_V": 3.085324,
+      "irb_pk_post_mA": 42.5869,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": true,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_b01_od_b170_step_0p5ms.cir",
+      "log_rel": "power_validation/logs/x1_b01_od_b170_step_0p5ms.log"
+    },
+    "x1_b02_od_b170_step_1p0ms": {
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 1.0,
+      "p3_pre_mW": 250.0,
+      "v3_min_V": 2.967288,
+      "t_v3_min_ms": 31.001,
+      "vbus_min_V": 2.996713,
+      "v3_ss_V": 3.085324,
+      "irb_pk_post_mA": 42.5869,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_b02_od_b170_step_1p0ms.cir",
+      "log_rel": "power_validation/logs/x1_b02_od_b170_step_1p0ms.log"
+    },
+    "x1_b03_od_b170_step_1p25ms": {
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 1.25,
+      "p3_pre_mW": 250.0,
+      "v3_min_V": 2.936705,
+      "t_v3_min_ms": 31.251,
+      "vbus_min_V": 2.966317,
+      "v3_ss_V": 3.085312,
+      "irb_pk_post_mA": 42.5869,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_b03_od_b170_step_1p25ms.cir",
+      "log_rel": "power_validation/logs/x1_b03_od_b170_step_1p25ms.log"
+    },
+    "x1_b04_od_b170_step_2p0ms_FAIL": {
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 2.0,
+      "p3_pre_mW": 250.0,
+      "v3_min_V": 2.840051,
+      "t_v3_min_ms": 32.001,
+      "vbus_min_V": 2.870291,
+      "v3_ss_V": 3.000079,
+      "irb_pk_post_mA": 42.5869,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_b04_od_b170_step_2p0ms_FAIL.cir",
+      "log_rel": "power_validation/logs/x1_b04_od_b170_step_2p0ms_FAIL.log"
+    },
+    "x1_b05_od_b170_step_4p0ms_FAIL": {
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 4.0,
+      "p3_pre_mW": 250.0,
+      "v3_min_V": 2.500122,
+      "t_v3_min_ms": 42.0,
+      "vbus_min_V": 2.521975,
+      "v3_ss_V": 2.514953,
+      "irb_pk_post_mA": 42.5869,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_b05_od_b170_step_4p0ms_FAIL.cir",
+      "log_rel": "power_validation/logs/x1_b05_od_b170_step_4p0ms_FAIL.log"
+    },
+    "x1_b06_od_a190_step_1p0ms": {
+      "route": "A",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 190.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 1.0,
+      "p3_pre_mW": 250.0,
+      "v3_min_V": 3.000999,
+      "t_v3_min_ms": 31.001,
+      "vbus_min_V": 3.024824,
+      "v3_ss_V": 3.088674,
+      "irb_pk_post_mA": 41.5697,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": true,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_b06_od_a190_step_1p0ms.cir",
+      "log_rel": "power_validation/logs/x1_b06_od_a190_step_1p0ms.log"
+    },
+    "x1_b07_od_a190_step_2p0ms_FAIL": {
+      "route": "A",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 190.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 2.0,
+      "p3_pre_mW": 250.0,
+      "v3_min_V": 2.901602,
+      "t_v3_min_ms": 32.001,
+      "vbus_min_V": 2.925996,
+      "v3_ss_V": 3.058113,
+      "irb_pk_post_mA": 41.5697,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_b07_od_a190_step_2p0ms_FAIL.cir",
+      "log_rel": "power_validation/logs/x1_b07_od_a190_step_2p0ms_FAIL.log"
+    },
+    "x1_b08_od_b170_step_1p0ms_p15pct": {
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 1.0,
+      "p3_pre_mW": 287.5,
+      "v3_min_V": 2.912401,
+      "t_v3_min_ms": 31.001,
+      "vbus_min_V": 2.945177,
+      "v3_ss_V": 3.08493,
+      "irb_pk_post_mA": 44.1186,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_b08_od_b170_step_1p0ms_p15pct.cir",
+      "log_rel": "power_validation/logs/x1_b08_od_b170_step_1p0ms_p15pct.log"
+    },
+    "x1_b09_od_b170_lin_1p0ms_ctrl": {
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "LINEAR_RAMP",
+      "t_shed_ms": 1.0,
+      "p3_pre_mW": 250.0,
+      "v3_min_V": 3.027988,
+      "t_v3_min_ms": 30.7855,
+      "vbus_min_V": 3.049833,
+      "v3_ss_V": 3.085324,
+      "irb_pk_post_mA": 42.5869,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": true,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_b09_od_b170_lin_1p0ms_ctrl.cir",
+      "log_rel": "power_validation/logs/x1_b09_od_b170_lin_1p0ms_ctrl.log"
+    },
+    "x1_b10_pp_b170_step_0p5ms": {
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 0.5,
+      "p3_pre_mW": 250.0,
+      "v3_min_V": 3.025987,
+      "t_v3_min_ms": 30.5009,
+      "vbus_min_V": 3.055097,
+      "v3_ss_V": 3.085348,
+      "irb_pk_post_mA": 42.5912,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": true,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_b10_pp_b170_step_0p5ms.cir",
+      "log_rel": "power_validation/logs/x1_b10_pp_b170_step_0p5ms.log"
+    },
+    "x1_b11_pp_b170_step_1p0ms": {
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 1.0,
+      "p3_pre_mW": 250.0,
+      "v3_min_V": 2.967388,
+      "t_v3_min_ms": 31.0009,
+      "vbus_min_V": 2.996816,
+      "v3_ss_V": 3.085348,
+      "irb_pk_post_mA": 42.5912,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_b11_pp_b170_step_1p0ms.cir",
+      "log_rel": "power_validation/logs/x1_b11_pp_b170_step_1p0ms.log"
+    },
+    "x1_b12_pp_b170_step_2p0ms_FAIL": {
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 2.0,
+      "p3_pre_mW": 250.0,
+      "v3_min_V": 2.840262,
+      "t_v3_min_ms": 32.0009,
+      "vbus_min_V": 2.870504,
+      "v3_ss_V": 3.001334,
+      "irb_pk_post_mA": 42.5912,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_b12_pp_b170_step_2p0ms_FAIL.cir",
+      "log_rel": "power_validation/logs/x1_b12_pp_b170_step_2p0ms_FAIL.log"
+    },
+    "x1_b13_pp_a190_step_2p0ms_FAIL": {
+      "route": "A",
+      "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+      "p_eff_mW": 190.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 2.0,
+      "p3_pre_mW": 250.0,
+      "v3_min_V": 2.901816,
+      "t_v3_min_ms": 32.001,
+      "vbus_min_V": 2.926211,
+      "v3_ss_V": 3.059125,
+      "irb_pk_post_mA": 41.5654,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_b13_pp_a190_step_2p0ms_FAIL.cir",
+      "log_rel": "power_validation/logs/x1_b13_pp_a190_step_2p0ms_FAIL.log"
+    }
+  },
+  "part_c_hw_shed_and_counterexamples": {
+    "x1_c01_od_b170_real_ext13mW_step2ms_FAIL": {
+      "classification": "INSUFFICIENT_REAL_3V3_LOAD_COUNTEREXAMPLE",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 2.0,
+      "p3_pre_mW": 250.0,
+      "p3_hw_cut_mW": 13.0,
+      "hw_cut_1v8": false,
+      "hw_delay_us": 0.0,
+      "hw_fault_open": false,
+      "v3_min_V": 2.875333,
+      "t_v3_min_ms": 32.001,
+      "vbus_min_V": 2.904282,
+      "v3_ss_V": 3.04944,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_c01_od_b170_real_ext13mW_step2ms_FAIL.cir",
+      "log_rel": "power_validation/logs/x1_c01_od_b170_real_ext13mW_step2ms_FAIL.log"
+    },
+    "x1_c02_pp_b170_real_ext13mW_step2ms_FAIL": {
+      "classification": "INSUFFICIENT_REAL_3V3_LOAD_COUNTEREXAMPLE",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 2.0,
+      "p3_pre_mW": 250.0,
+      "p3_hw_cut_mW": 13.0,
+      "hw_cut_1v8": false,
+      "hw_delay_us": 0.0,
+      "hw_fault_open": false,
+      "v3_min_V": 2.875545,
+      "t_v3_min_ms": 32.001,
+      "vbus_min_V": 2.904495,
+      "v3_ss_V": 3.050423,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_c02_pp_b170_real_ext13mW_step2ms_FAIL.cir",
+      "log_rel": "power_validation/logs/x1_c02_pp_b170_real_ext13mW_step2ms_FAIL.log"
+    },
+    "x1_c03_od_b170_u5_1v8en_cut_step2ms": {
+      "classification": "REAL_U5_1V8_EN_GATE_CANDIDATE_IO_AUDIT_BLOCKED",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 2.0,
+      "p3_pre_mW": 250.0,
+      "p3_hw_cut_mW": 0.0,
+      "hw_cut_1v8": true,
+      "hw_delay_us": 0.0,
+      "hw_fault_open": false,
+      "v3_min_V": 2.994019,
+      "t_v3_min_ms": 32.0,
+      "vbus_min_V": 3.018897,
+      "v3_ss_V": 3.105184,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_c03_od_b170_u5_1v8en_cut_step2ms.cir",
+      "log_rel": "power_validation/logs/x1_c03_od_b170_u5_1v8en_cut_step2ms.log"
+    },
+    "x1_c04_pp_b170_u5_1v8en_cut_step2ms": {
+      "classification": "REAL_U5_1V8_EN_GATE_CANDIDATE_IO_AUDIT_BLOCKED",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 2.0,
+      "p3_pre_mW": 250.0,
+      "p3_hw_cut_mW": 0.0,
+      "hw_cut_1v8": true,
+      "hw_delay_us": 0.0,
+      "hw_fault_open": false,
+      "v3_min_V": 2.994228,
+      "t_v3_min_ms": 32.0,
+      "vbus_min_V": 3.019172,
+      "v3_ss_V": 3.105207,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_c04_pp_b170_u5_1v8en_cut_step2ms.cir",
+      "log_rel": "power_validation/logs/x1_c04_pp_b170_u5_1v8en_cut_step2ms.log"
+    },
+    "x1_c05_od_b170_u5_1v8en_cut_step4ms_FAIL": {
+      "classification": "REAL_U5_1V8_EN_GATE_4MS_INSUFFICIENT_COUNTEREXAMPLE",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 4.0,
+      "p3_pre_mW": 250.0,
+      "p3_hw_cut_mW": 0.0,
+      "hw_cut_1v8": true,
+      "hw_delay_us": 0.0,
+      "hw_fault_open": false,
+      "v3_min_V": 2.881863,
+      "t_v3_min_ms": 34.0,
+      "vbus_min_V": 2.907506,
+      "v3_ss_V": 3.105183,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_c05_od_b170_u5_1v8en_cut_step4ms_FAIL.cir",
+      "log_rel": "power_validation/logs/x1_c05_od_b170_u5_1v8en_cut_step4ms_FAIL.log"
+    },
+    "x1_c06_od_b170_u5_1v8en_dly100us_step2ms": {
+      "classification": "WORST_CASE_100US_HW_SHED_DELAY",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 2.0,
+      "p3_pre_mW": 250.0,
+      "p3_hw_cut_mW": 0.0,
+      "hw_cut_1v8": true,
+      "hw_delay_us": 100.0,
+      "hw_fault_open": false,
+      "v3_min_V": 2.978931,
+      "t_v3_min_ms": 32.0,
+      "vbus_min_V": 3.003973,
+      "v3_ss_V": 3.105184,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_c06_od_b170_u5_1v8en_dly100us_step2ms.cir",
+      "log_rel": "power_validation/logs/x1_c06_od_b170_u5_1v8en_dly100us_step2ms.log"
+    },
+    "x1_c07_od_b170_u5_1v8en_fault_open_FAIL": {
+      "classification": "HW_SHED_N_OPEN_CIRCUIT_FAULT_COUNTEREXAMPLE",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 2.0,
+      "p3_pre_mW": 250.0,
+      "p3_hw_cut_mW": 0.0,
+      "hw_cut_1v8": true,
+      "hw_delay_us": 0.0,
+      "hw_fault_open": true,
+      "v3_min_V": 2.837677,
+      "t_v3_min_ms": 32.001,
+      "vbus_min_V": 2.867992,
+      "v3_ss_V": 2.98667,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_c07_od_b170_u5_1v8en_fault_open_FAIL.cir",
+      "log_rel": "power_validation/logs/x1_c07_od_b170_u5_1v8en_fault_open_FAIL.log"
+    },
+    "x1_c08_od_b170_ideal115mW_ctrl_dly100us": {
+      "classification": "IDEAL_SWITCH_MODEL_CONTROL_ONLY_NOT_REAL_HW",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 4.0,
+      "p3_pre_mW": 250.0,
+      "p3_hw_cut_mW": 115.0,
+      "hw_cut_1v8": false,
+      "hw_delay_us": 100.0,
+      "hw_fault_open": false,
+      "v3_min_V": 3.059532,
+      "t_v3_min_ms": 30.1337,
+      "vbus_min_V": 3.087217,
+      "v3_ss_V": 3.085324,
+      "v3_ge_3p05V": true,
+      "v3_ge_3p00V": true,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_c08_od_b170_ideal115mW_ctrl_dly100us.cir",
+      "log_rel": "power_validation/logs/x1_c08_od_b170_ideal115mW_ctrl_dly100us.log"
+    },
+    "x1_c09_pp_b170_ideal115mW_ctrl_dly100us": {
+      "classification": "IDEAL_SWITCH_MODEL_CONTROL_ONLY_NOT_REAL_HW",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 4.0,
+      "p3_pre_mW": 250.0,
+      "p3_hw_cut_mW": 115.0,
+      "hw_cut_1v8": false,
+      "hw_delay_us": 100.0,
+      "hw_fault_open": false,
+      "v3_min_V": 3.059532,
+      "t_v3_min_ms": 30.1353,
+      "vbus_min_V": 3.087231,
+      "v3_ss_V": 3.085348,
+      "v3_ge_3p05V": true,
+      "v3_ge_3p00V": true,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_c09_pp_b170_ideal115mW_ctrl_dly100us.cir",
+      "log_rel": "power_validation/logs/x1_c09_pp_b170_ideal115mW_ctrl_dly100us.log"
+    },
+    "x1_c10_od_b170_real_cap175mW_step2ms": {
+      "classification": "REAL_PCB_PREFAULT_3V3_CAP_175MW_2MS_STEP",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 2.0,
+      "p3_pre_mW": 175.0,
+      "p3_hw_cut_mW": 0.0,
+      "hw_cut_1v8": false,
+      "hw_delay_us": 0.0,
+      "hw_fault_open": false,
+      "v3_min_V": 3.039348,
+      "t_v3_min_ms": 32.0,
+      "vbus_min_V": 3.06252,
+      "v3_ss_V": 3.085324,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": true,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_c10_od_b170_real_cap175mW_step2ms.cir",
+      "log_rel": "power_validation/logs/x1_c10_od_b170_real_cap175mW_step2ms.log"
+    },
+    "x1_c11_pp_b170_real_cap175mW_step2ms": {
+      "classification": "REAL_PCB_PREFAULT_3V3_CAP_175MW_2MS_STEP",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 2.0,
+      "p3_pre_mW": 175.0,
+      "p3_hw_cut_mW": 0.0,
+      "hw_cut_1v8": false,
+      "hw_delay_us": 0.0,
+      "hw_fault_open": false,
+      "v3_min_V": 3.039532,
+      "t_v3_min_ms": 32.0,
+      "vbus_min_V": 3.062706,
+      "v3_ss_V": 3.085348,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": true,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_c11_pp_b170_real_cap175mW_step2ms.cir",
+      "log_rel": "power_validation/logs/x1_c11_pp_b170_real_cap175mW_step2ms.log"
+    },
+    "x1_c12_od_b170_real_cap155mW_step4ms": {
+      "classification": "REAL_PCB_PREFAULT_3V3_CAP_155MW_4MS_STEP",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 4.0,
+      "p3_pre_mW": 155.0,
+      "p3_hw_cut_mW": 0.0,
+      "hw_cut_1v8": false,
+      "hw_delay_us": 0.0,
+      "hw_fault_open": false,
+      "v3_min_V": 3.071782,
+      "t_v3_min_ms": 34.0,
+      "vbus_min_V": 3.093204,
+      "v3_ss_V": 3.085324,
+      "v3_ge_3p05V": true,
+      "v3_ge_3p00V": true,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_c12_od_b170_real_cap155mW_step4ms.cir",
+      "log_rel": "power_validation/logs/x1_c12_od_b170_real_cap155mW_step4ms.log"
+    },
+    "x1_c13_pp_b170_real_cap155mW_step4ms": {
+      "classification": "REAL_PCB_PREFAULT_3V3_CAP_155MW_4MS_STEP",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+      "p_eff_mW": 170.0,
+      "waveform": "STEP_HOLD",
+      "t_shed_ms": 4.0,
+      "p3_pre_mW": 155.0,
+      "p3_hw_cut_mW": 0.0,
+      "hw_cut_1v8": false,
+      "hw_delay_us": 0.0,
+      "hw_fault_open": false,
+      "v3_min_V": 3.071979,
+      "t_v3_min_ms": 34.0,
+      "vbus_min_V": 3.093401,
+      "v3_ss_V": 3.085348,
+      "v3_ge_3p05V": true,
+      "v3_ge_3p00V": true,
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x1_c13_pp_b170_real_cap155mW_step4ms.cir",
+      "log_rel": "power_validation/logs/x1_c13_pp_b170_real_cap155mW_step4ms.log"
+    }
+  },
+  "part_d_k2_targeted_stress_regressions": {
+    "d1_fast_cl_stability": {
+      "x1_d1_od_0c_3p2v_10u_wclow": {
+        "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+        "temp_C": 0.0,
+        "v_bat_V": 3.2,
+        "c_load": "10u",
+        "i_pk_step_mA": 55.1431,
+        "i_cl_ss_mA": 37.3679,
+        "i_cl_pp_mA": 0.0,
+        "vbus_cl_ss_V": 2.0778,
+        "vglim_pp_cl_mV": 0.0,
+        "vgrev_pp_cl_mV": 0.0021,
+        "vglim_pp_rec_mV": 0.0,
+        "vgrev_pp_rec_mV": 0.0,
+        "zero_chatter_stable_pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d1_od_0c_3p2v_10u_wclow.cir",
+        "log_rel": "power_validation/logs/x1_d1_od_0c_3p2v_10u_wclow.log"
+      },
+      "x1_d1_od_60c_4p2v_47u_wchigh": {
+        "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+        "temp_C": 60.0,
+        "v_bat_V": 4.2,
+        "c_load": "47u",
+        "i_pk_step_mA": 61.1247,
+        "i_cl_ss_mA": 39.0284,
+        "i_cl_pp_mA": 0.0,
+        "vbus_cl_ss_V": 2.2965,
+        "vglim_pp_cl_mV": 0.199,
+        "vgrev_pp_cl_mV": 10.4073,
+        "vglim_pp_rec_mV": 0.0,
+        "vgrev_pp_rec_mV": 0.0,
+        "zero_chatter_stable_pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d1_od_60c_4p2v_47u_wchigh.cir",
+        "log_rel": "power_validation/logs/x1_d1_od_60c_4p2v_47u_wchigh.log"
+      },
+      "x1_d1_od_60c_3p2v_264u_wclow": {
+        "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+        "temp_C": 60.0,
+        "v_bat_V": 3.2,
+        "c_load": "264u",
+        "i_pk_step_mA": 42.6944,
+        "i_cl_ss_mA": 37.3762,
+        "i_cl_pp_mA": 0.0,
+        "vbus_cl_ss_V": 2.7175,
+        "vglim_pp_cl_mV": 0.1858,
+        "vgrev_pp_cl_mV": 6.5669,
+        "vglim_pp_rec_mV": 0.0,
+        "vgrev_pp_rec_mV": 0.0,
+        "zero_chatter_stable_pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d1_od_60c_3p2v_264u_wclow.cir",
+        "log_rel": "power_validation/logs/x1_d1_od_60c_3p2v_264u_wclow.log"
+      },
+      "x1_d1_pp_0c_3p2v_10u_wclow": {
+        "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+        "temp_C": 0.0,
+        "v_bat_V": 3.2,
+        "c_load": "10u",
+        "i_pk_step_mA": 55.1431,
+        "i_cl_ss_mA": 37.3679,
+        "i_cl_pp_mA": 0.0,
+        "vbus_cl_ss_V": 2.0778,
+        "vglim_pp_cl_mV": 0.0,
+        "vgrev_pp_cl_mV": 0.0021,
+        "vglim_pp_rec_mV": 0.0,
+        "vgrev_pp_rec_mV": 0.0,
+        "zero_chatter_stable_pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d1_pp_0c_3p2v_10u_wclow.cir",
+        "log_rel": "power_validation/logs/x1_d1_pp_0c_3p2v_10u_wclow.log"
+      },
+      "x1_d1_pp_60c_4p2v_264u_wchigh": {
+        "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+        "temp_C": 60.0,
+        "v_bat_V": 4.2,
+        "c_load": "264u",
+        "i_pk_step_mA": 49.7509,
+        "i_cl_ss_mA": 39.0282,
+        "i_cl_pp_mA": 0.0,
+        "vbus_cl_ss_V": 3.3545,
+        "vglim_pp_cl_mV": 0.347,
+        "vgrev_pp_cl_mV": 8.6994,
+        "vglim_pp_rec_mV": 0.0,
+        "vgrev_pp_rec_mV": 0.0,
+        "zero_chatter_stable_pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d1_pp_60c_4p2v_264u_wchigh.cir",
+        "log_rel": "power_validation/logs/x1_d1_pp_60c_4p2v_264u_wchigh.log"
+      }
+    },
+    "d2_shared_vout_divider_coupling": {
+      "x1_d2_shared_od_surge50": {
+        "diode_subckt": "P02_W1_K2_SHARED_DIV",
+        "mode": "surge_50mvus",
+        "abs_reverse_peak_mA": 0.862585,
+        "cmp_inm_max_V": 3.973352,
+        "srv_out_max_V": 4.260723,
+        "grev_max_V": 4.34337,
+        "tb6_lt_10mA_pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d2_shared_od_surge50.cir",
+        "log_rel": "power_validation/logs/x1_d2_shared_od_surge50.log"
+      },
+      "x1_d2_shared_pp_surge50": {
+        "diode_subckt": "P02_W1_K2_PP_SHARED_DIV",
+        "mode": "surge_50mvus",
+        "abs_reverse_peak_mA": 0.854219,
+        "cmp_inm_max_V": 3.973352,
+        "srv_out_max_V": 4.260723,
+        "grev_max_V": 4.343371,
+        "tb6_lt_10mA_pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d2_shared_pp_surge50.cir",
+        "log_rel": "power_validation/logs/x1_d2_shared_pp_surge50.log"
+      },
+      "x1_d2_unshared_c2_surge50_ref": {
+        "diode_subckt": "P02_C2_U0_PARAM",
+        "mode": "surge_50mvus",
+        "abs_reverse_peak_mA": 2.629948,
+        "cmp_inm_max_V": 3.973358,
+        "srv_out_max_V": 4.260723,
+        "grev_max_V": 4.343483,
+        "tb6_lt_10mA_pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d2_unshared_c2_surge50_ref.cir",
+        "log_rel": "power_validation/logs/x1_d2_unshared_c2_surge50_ref.log"
+      },
+      "x1_d2_shared_od_step40_250": {
+        "diode_subckt": "P02_W1_K2_SHARED_DIV",
+        "mode": "load_step",
+        "cmp_inm_pp_mV": 44.9395,
+        "cmp_out_min_V": 3.6972,
+        "grev_pp_100_mV": 0.0375,
+        "grev_pp_250_mV": 15.5267,
+        "no_false_cmp_trip_and_zero_chatter": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d2_shared_od_step40_250.cir",
+        "log_rel": "power_validation/logs/x1_d2_shared_od_step40_250.log"
+      },
+      "x1_d2_shared_pp_step40_250": {
+        "diode_subckt": "P02_W1_K2_PP_SHARED_DIV",
+        "mode": "load_step",
+        "cmp_inm_pp_mV": 44.9453,
+        "cmp_out_min_V": 3.7213,
+        "grev_pp_100_mV": 0.0375,
+        "grev_pp_250_mV": 15.5267,
+        "no_false_cmp_trip_and_zero_chatter": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d2_shared_pp_step40_250.cir",
+        "log_rel": "power_validation/logs/x1_d2_shared_pp_step40_250.log"
+      },
+      "x1_d2_unshared_c2_step40_250_ref": {
+        "diode_subckt": "P02_C2_U0_PARAM",
+        "mode": "load_step",
+        "cmp_inm_pp_mV": 40.7104,
+        "cmp_out_min_V": 3.713,
+        "grev_pp_100_mV": 0.8603,
+        "grev_pp_250_mV": 61.0364,
+        "no_false_cmp_trip_and_zero_chatter": false,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d2_unshared_c2_step40_250_ref.cir",
+        "log_rel": "power_validation/logs/x1_d2_unshared_c2_step40_250_ref.log"
+      }
+    },
+    "d3_tolerance_0402_0p1pct_and_0201_1pct": {
+      "x1_d3_od_light_wcmindrop_0c": {
+        "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+        "test": "light_chatter",
+        "temp_C": 0.0,
+        "vgrev_pp_mV": 0.0,
+        "vglim_pp_mV": 0.0,
+        "vdrop_avg_mV": 50.8313,
+        "pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d3_od_light_wcmindrop_0c.cir",
+        "log_rel": "power_validation/logs/x1_d3_od_light_wcmindrop_0c.log"
+      },
+      "x1_d3_od_light_wcmindrop_60c": {
+        "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+        "test": "light_chatter",
+        "temp_C": 60.0,
+        "vgrev_pp_mV": 0.0,
+        "vglim_pp_mV": 0.0,
+        "vdrop_avg_mV": 50.9161,
+        "pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d3_od_light_wcmindrop_60c.cir",
+        "log_rel": "power_validation/logs/x1_d3_od_light_wcmindrop_60c.log"
+      },
+      "x1_d3_pp_light_wcmindrop_60c": {
+        "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+        "test": "light_chatter",
+        "temp_C": 60.0,
+        "vgrev_pp_mV": 0.0,
+        "vglim_pp_mV": 0.0,
+        "vdrop_avg_mV": 50.9147,
+        "pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d3_pp_light_wcmindrop_60c.cir",
+        "log_rel": "power_validation/logs/x1_d3_pp_light_wcmindrop_60c.log"
+      },
+      "x1_d3_od_dcrev_wcrevlate_60c": {
+        "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+        "test": "dc_rev",
+        "temp_C": 60.0,
+        "abs_reverse_peak_mA": 0.0,
+        "steady_battery_quiescent_draw_uA": 171.0649,
+        "steady_reverse_backfeed_uA": 0.0,
+        "tb6_lt_10mA_and_block_pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d3_od_dcrev_wcrevlate_60c.cir",
+        "log_rel": "power_validation/logs/x1_d3_od_dcrev_wcrevlate_60c.log"
+      },
+      "x1_d3_pp_dcrev_wcrevlate_60c": {
+        "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+        "test": "dc_rev",
+        "temp_C": 60.0,
+        "abs_reverse_peak_mA": 0.0,
+        "steady_battery_quiescent_draw_uA": 171.065,
+        "steady_reverse_backfeed_uA": 0.0,
+        "tb6_lt_10mA_and_block_pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d3_pp_dcrev_wcrevlate_60c.cir",
+        "log_rel": "power_validation/logs/x1_d3_pp_dcrev_wcrevlate_60c.log"
+      },
+      "x1_d3_od_dcrev_wcrevlate_0c": {
+        "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+        "test": "dc_rev",
+        "temp_C": 0.0,
+        "abs_reverse_peak_mA": 0.0,
+        "steady_battery_quiescent_draw_uA": 171.0799,
+        "steady_reverse_backfeed_uA": 0.0,
+        "tb6_lt_10mA_and_block_pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d3_od_dcrev_wcrevlate_0c.cir",
+        "log_rel": "power_validation/logs/x1_d3_od_dcrev_wcrevlate_0c.log"
+      }
+    },
+    "d4_mlcc_dcbias_and_bounce_tb6": {
+      "x1_d4_od_bounce_cloc4p7u_10nH_600ns_60c": {
+        "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+        "c_loc": "4.7u",
+        "c_bus_per_side": "127.3u",
+        "l_pogo": "10n",
+        "tpd_ns": 600.0,
+        "temp_C": 60.0,
+        "per_branch_abs_reverse_peak_mA": {
+          "RB": 0.0,
+          "RR": 0.0,
+          "LB": 1.6035,
+          "LR": 0.0
+        },
+        "max_single_branch_abs_reverse_peak_mA": 1.6035,
+        "fwd_lr_peak_mA": 661.2107,
+        "tb6_strict_lt_10mA_pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d4_od_bounce_cloc4p7u_10nH_600ns_60c.cir",
+        "log_rel": "power_validation/logs/x1_d4_od_bounce_cloc4p7u_10nH_600ns_60c.log"
+      },
+      "x1_d4_od_bounce_cloc2p2u_10nH_600ns_60c": {
+        "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+        "c_loc": "2.2u",
+        "c_bus_per_side": "129.8u",
+        "l_pogo": "10n",
+        "tpd_ns": 600.0,
+        "temp_C": 60.0,
+        "per_branch_abs_reverse_peak_mA": {
+          "RB": 0.0,
+          "RR": 0.0,
+          "LB": 2.8575,
+          "LR": 1.3642
+        },
+        "max_single_branch_abs_reverse_peak_mA": 2.8575,
+        "fwd_lr_peak_mA": 669.0664,
+        "tb6_strict_lt_10mA_pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d4_od_bounce_cloc2p2u_10nH_600ns_60c.cir",
+        "log_rel": "power_validation/logs/x1_d4_od_bounce_cloc2p2u_10nH_600ns_60c.log"
+      },
+      "x1_d4_od_bounce_cloc1p8u_10nH_600ns_60c": {
+        "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+        "c_loc": "1.8u",
+        "c_bus_per_side": "130.2u",
+        "l_pogo": "10n",
+        "tpd_ns": 600.0,
+        "temp_C": 60.0,
+        "per_branch_abs_reverse_peak_mA": {
+          "RB": 0.0,
+          "RR": 0.0,
+          "LB": 1.7609,
+          "LR": 1.5406
+        },
+        "max_single_branch_abs_reverse_peak_mA": 1.7609,
+        "fwd_lr_peak_mA": 670.1506,
+        "tb6_strict_lt_10mA_pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d4_od_bounce_cloc1p8u_10nH_600ns_60c.cir",
+        "log_rel": "power_validation/logs/x1_d4_od_bounce_cloc1p8u_10nH_600ns_60c.log"
+      },
+      "x1_d4_od_bounce_cloc1p8u_10nH_600ns_0c": {
+        "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+        "c_loc": "1.8u",
+        "c_bus_per_side": "130.2u",
+        "l_pogo": "10n",
+        "tpd_ns": 600.0,
+        "temp_C": 0.0,
+        "per_branch_abs_reverse_peak_mA": {
+          "RB": 0.0,
+          "RR": 0.0179,
+          "LB": 2.539,
+          "LR": 2.4937
+        },
+        "max_single_branch_abs_reverse_peak_mA": 2.539,
+        "fwd_lr_peak_mA": 712.7863,
+        "tb6_strict_lt_10mA_pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d4_od_bounce_cloc1p8u_10nH_600ns_0c.cir",
+        "log_rel": "power_validation/logs/x1_d4_od_bounce_cloc1p8u_10nH_600ns_0c.log"
+      },
+      "x1_d4_pp_bounce_cloc2p2u_10nH_600ns_60c": {
+        "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+        "c_loc": "2.2u",
+        "c_bus_per_side": "129.8u",
+        "l_pogo": "10n",
+        "tpd_ns": 600.0,
+        "temp_C": 60.0,
+        "per_branch_abs_reverse_peak_mA": {
+          "RB": 0.0,
+          "RR": 0.0,
+          "LB": 2.8076,
+          "LR": 0.0
+        },
+        "max_single_branch_abs_reverse_peak_mA": 2.8076,
+        "fwd_lr_peak_mA": 669.2278,
+        "tb6_strict_lt_10mA_pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d4_pp_bounce_cloc2p2u_10nH_600ns_60c.cir",
+        "log_rel": "power_validation/logs/x1_d4_pp_bounce_cloc2p2u_10nH_600ns_60c.log"
+      },
+      "x1_d4_pp_bounce_cloc1p8u_10nH_600ns_60c": {
+        "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+        "c_loc": "1.8u",
+        "c_bus_per_side": "130.2u",
+        "l_pogo": "10n",
+        "tpd_ns": 600.0,
+        "temp_C": 60.0,
+        "per_branch_abs_reverse_peak_mA": {
+          "RB": 0.0,
+          "RR": 0.0,
+          "LB": 1.5762,
+          "LR": 0.0911
+        },
+        "max_single_branch_abs_reverse_peak_mA": 1.5762,
+        "fwd_lr_peak_mA": 670.3178,
+        "tb6_strict_lt_10mA_pass": true,
+        "rc": 0,
+        "netlist_rel": "power_validation/netlists/x1_d4_pp_bounce_cloc1p8u_10nH_600ns_60c.cir",
+        "log_rel": "power_validation/logs/x1_d4_pp_bounce_cloc1p8u_10nH_600ns_60c.log"
+      }
+    }
+  },
+  "total_ngspice_runs": 49,
+  "all_rc_zero": true,
+  "command_logs": [
+    {
+      "case_id": "x1_b01_od_b170_step_0p5ms",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_b01_od_b170_step_0p5ms.cir' -o '../logs/x1_b01_od_b170_step_0p5ms.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_b02_od_b170_step_1p0ms",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_b02_od_b170_step_1p0ms.cir' -o '../logs/x1_b02_od_b170_step_1p0ms.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_b03_od_b170_step_1p25ms",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_b03_od_b170_step_1p25ms.cir' -o '../logs/x1_b03_od_b170_step_1p25ms.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_b04_od_b170_step_2p0ms_FAIL",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_b04_od_b170_step_2p0ms_FAIL.cir' -o '../logs/x1_b04_od_b170_step_2p0ms_FAIL.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_b05_od_b170_step_4p0ms_FAIL",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_b05_od_b170_step_4p0ms_FAIL.cir' -o '../logs/x1_b05_od_b170_step_4p0ms_FAIL.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_b06_od_a190_step_1p0ms",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_b06_od_a190_step_1p0ms.cir' -o '../logs/x1_b06_od_a190_step_1p0ms.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_b07_od_a190_step_2p0ms_FAIL",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_b07_od_a190_step_2p0ms_FAIL.cir' -o '../logs/x1_b07_od_a190_step_2p0ms_FAIL.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_b08_od_b170_step_1p0ms_p15pct",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_b08_od_b170_step_1p0ms_p15pct.cir' -o '../logs/x1_b08_od_b170_step_1p0ms_p15pct.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_b09_od_b170_lin_1p0ms_ctrl",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_b09_od_b170_lin_1p0ms_ctrl.cir' -o '../logs/x1_b09_od_b170_lin_1p0ms_ctrl.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_b10_pp_b170_step_0p5ms",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_b10_pp_b170_step_0p5ms.cir' -o '../logs/x1_b10_pp_b170_step_0p5ms.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_b11_pp_b170_step_1p0ms",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_b11_pp_b170_step_1p0ms.cir' -o '../logs/x1_b11_pp_b170_step_1p0ms.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_b12_pp_b170_step_2p0ms_FAIL",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_b12_pp_b170_step_2p0ms_FAIL.cir' -o '../logs/x1_b12_pp_b170_step_2p0ms_FAIL.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_b13_pp_a190_step_2p0ms_FAIL",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_b13_pp_a190_step_2p0ms_FAIL.cir' -o '../logs/x1_b13_pp_a190_step_2p0ms_FAIL.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_c01_od_b170_real_ext13mW_step2ms_FAIL",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_c01_od_b170_real_ext13mW_step2ms_FAIL.cir' -o '../logs/x1_c01_od_b170_real_ext13mW_step2ms_FAIL.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_c02_pp_b170_real_ext13mW_step2ms_FAIL",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_c02_pp_b170_real_ext13mW_step2ms_FAIL.cir' -o '../logs/x1_c02_pp_b170_real_ext13mW_step2ms_FAIL.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_c03_od_b170_u5_1v8en_cut_step2ms",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_c03_od_b170_u5_1v8en_cut_step2ms.cir' -o '../logs/x1_c03_od_b170_u5_1v8en_cut_step2ms.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_c04_pp_b170_u5_1v8en_cut_step2ms",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_c04_pp_b170_u5_1v8en_cut_step2ms.cir' -o '../logs/x1_c04_pp_b170_u5_1v8en_cut_step2ms.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_c05_od_b170_u5_1v8en_cut_step4ms_FAIL",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_c05_od_b170_u5_1v8en_cut_step4ms_FAIL.cir' -o '../logs/x1_c05_od_b170_u5_1v8en_cut_step4ms_FAIL.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_c06_od_b170_u5_1v8en_dly100us_step2ms",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_c06_od_b170_u5_1v8en_dly100us_step2ms.cir' -o '../logs/x1_c06_od_b170_u5_1v8en_dly100us_step2ms.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_c07_od_b170_u5_1v8en_fault_open_FAIL",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_c07_od_b170_u5_1v8en_fault_open_FAIL.cir' -o '../logs/x1_c07_od_b170_u5_1v8en_fault_open_FAIL.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_c08_od_b170_ideal115mW_ctrl_dly100us",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_c08_od_b170_ideal115mW_ctrl_dly100us.cir' -o '../logs/x1_c08_od_b170_ideal115mW_ctrl_dly100us.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_c09_pp_b170_ideal115mW_ctrl_dly100us",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_c09_pp_b170_ideal115mW_ctrl_dly100us.cir' -o '../logs/x1_c09_pp_b170_ideal115mW_ctrl_dly100us.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_c10_od_b170_real_cap175mW_step2ms",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_c10_od_b170_real_cap175mW_step2ms.cir' -o '../logs/x1_c10_od_b170_real_cap175mW_step2ms.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_c11_pp_b170_real_cap175mW_step2ms",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_c11_pp_b170_real_cap175mW_step2ms.cir' -o '../logs/x1_c11_pp_b170_real_cap175mW_step2ms.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_c12_od_b170_real_cap155mW_step4ms",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_c12_od_b170_real_cap155mW_step4ms.cir' -o '../logs/x1_c12_od_b170_real_cap155mW_step4ms.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_c13_pp_b170_real_cap155mW_step4ms",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_c13_pp_b170_real_cap155mW_step4ms.cir' -o '../logs/x1_c13_pp_b170_real_cap155mW_step4ms.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d1_od_0c_3p2v_10u_wclow",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d1_od_0c_3p2v_10u_wclow.cir' -o '../logs/x1_d1_od_0c_3p2v_10u_wclow.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d1_od_60c_4p2v_47u_wchigh",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d1_od_60c_4p2v_47u_wchigh.cir' -o '../logs/x1_d1_od_60c_4p2v_47u_wchigh.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d1_od_60c_3p2v_264u_wclow",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d1_od_60c_3p2v_264u_wclow.cir' -o '../logs/x1_d1_od_60c_3p2v_264u_wclow.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d1_pp_0c_3p2v_10u_wclow",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d1_pp_0c_3p2v_10u_wclow.cir' -o '../logs/x1_d1_pp_0c_3p2v_10u_wclow.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d1_pp_60c_4p2v_264u_wchigh",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d1_pp_60c_4p2v_264u_wchigh.cir' -o '../logs/x1_d1_pp_60c_4p2v_264u_wchigh.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d2_shared_od_surge50",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d2_shared_od_surge50.cir' -o '../logs/x1_d2_shared_od_surge50.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d2_shared_pp_surge50",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d2_shared_pp_surge50.cir' -o '../logs/x1_d2_shared_pp_surge50.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d2_unshared_c2_surge50_ref",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d2_unshared_c2_surge50_ref.cir' -o '../logs/x1_d2_unshared_c2_surge50_ref.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d2_shared_od_step40_250",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d2_shared_od_step40_250.cir' -o '../logs/x1_d2_shared_od_step40_250.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d2_shared_pp_step40_250",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d2_shared_pp_step40_250.cir' -o '../logs/x1_d2_shared_pp_step40_250.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d2_unshared_c2_step40_250_ref",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d2_unshared_c2_step40_250_ref.cir' -o '../logs/x1_d2_unshared_c2_step40_250_ref.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d3_od_light_wcmindrop_0c",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d3_od_light_wcmindrop_0c.cir' -o '../logs/x1_d3_od_light_wcmindrop_0c.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d3_od_light_wcmindrop_60c",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d3_od_light_wcmindrop_60c.cir' -o '../logs/x1_d3_od_light_wcmindrop_60c.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d3_pp_light_wcmindrop_60c",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d3_pp_light_wcmindrop_60c.cir' -o '../logs/x1_d3_pp_light_wcmindrop_60c.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d3_od_dcrev_wcrevlate_60c",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d3_od_dcrev_wcrevlate_60c.cir' -o '../logs/x1_d3_od_dcrev_wcrevlate_60c.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d3_pp_dcrev_wcrevlate_60c",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d3_pp_dcrev_wcrevlate_60c.cir' -o '../logs/x1_d3_pp_dcrev_wcrevlate_60c.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d3_od_dcrev_wcrevlate_0c",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d3_od_dcrev_wcrevlate_0c.cir' -o '../logs/x1_d3_od_dcrev_wcrevlate_0c.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d4_od_bounce_cloc4p7u_10nH_600ns_60c",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d4_od_bounce_cloc4p7u_10nH_600ns_60c.cir' -o '../logs/x1_d4_od_bounce_cloc4p7u_10nH_600ns_60c.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d4_od_bounce_cloc2p2u_10nH_600ns_60c",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d4_od_bounce_cloc2p2u_10nH_600ns_60c.cir' -o '../logs/x1_d4_od_bounce_cloc2p2u_10nH_600ns_60c.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d4_od_bounce_cloc1p8u_10nH_600ns_60c",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d4_od_bounce_cloc1p8u_10nH_600ns_60c.cir' -o '../logs/x1_d4_od_bounce_cloc1p8u_10nH_600ns_60c.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d4_od_bounce_cloc1p8u_10nH_600ns_0c",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d4_od_bounce_cloc1p8u_10nH_600ns_0c.cir' -o '../logs/x1_d4_od_bounce_cloc1p8u_10nH_600ns_0c.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d4_pp_bounce_cloc2p2u_10nH_600ns_60c",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d4_pp_bounce_cloc2p2u_10nH_600ns_60c.cir' -o '../logs/x1_d4_pp_bounce_cloc2p2u_10nH_600ns_60c.log'",
+      "rc": 0
+    },
+    {
+      "case_id": "x1_d4_pp_bounce_cloc1p8u_10nH_600ns_60c",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x1_d4_pp_bounce_cloc1p8u_10nH_600ns_60c.cir' -o '../logs/x1_d4_pp_bounce_cloc1p8u_10nH_600ns_60c.log'",
+      "rc": 0
+    }
+  ]
+}

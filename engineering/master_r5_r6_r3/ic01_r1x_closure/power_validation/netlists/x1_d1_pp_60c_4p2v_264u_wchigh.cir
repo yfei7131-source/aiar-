@@ -1,0 +1,32 @@
+* X1 Fast-CL Loop Stability (Resistive Step into & out of 38.1mA CL): x1_d1_pp_60c_4p2v_264u_wchigh
+.include ../lib/halo_ic01_r1w_eval.lib
+.temp 60.0
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_b n_b0 0 DC 4.20
+R_b n_b0 n_b 0.871
+V_ref vref 0 DC 1.250
+X_br n_b vbus vref 0 HALO_BRANCH_W1_K2_PP_0P50 PARAMS: RSENSE=0.32439 VOS_ERR=0.0035
+C_load vbus 0 264u
+* Resistive base load 220 ohm (~14-19mA linear) + switched 75 ohm parallel (~58-72mA demanded -> settles in true steady DC CL at ~2.1V!)
+R_base vbus 0 220
+V_sw n_sw 0 PWL(0 0 1.0m 0 1.01m 5 10.0m 5 10.01m 0 36.0m 0)
+S_ld vbus n_rstep n_sw 0 SW_CLSTAB
+.model SW_CLSTAB SW(Ron=0.05 Roff=10Meg Vt=2.5 Vh=0.2)
+R_step n_rstep 0 75
+.tran 5u 36.0m 0.5m 5u
+.control
+run
+let i_b = -i(V_b)
+let vgs_rev = v(x_br.x_diode.gate_rev) - v(vbus)
+let vgs_lim = v(x_br.gate_lim) - v(x_br.csa_in)
+meas tran i_pk_step MAX i_b FROM=1.00m TO=1.50m
+meas tran i_cl_ss AVG i_b FROM=7.00m TO=9.80m
+meas tran i_cl_pp PP i_b FROM=7.00m TO=9.80m
+meas tran vglim_pp_cl PP vgs_lim FROM=7.00m TO=9.80m
+meas tran vgrev_pp_cl PP vgs_rev FROM=7.00m TO=9.80m
+meas tran vbus_cl_ss AVG v(vbus) FROM=7.00m TO=9.80m
+meas tran vglim_pp_rec PP vgs_lim FROM=31.0m TO=35.5m
+meas tran vgrev_pp_rec PP vgs_rev FROM=31.0m TO=35.5m
+quit
+.endc
+.end
