@@ -1,3 +1,11 @@
+# ZYD HALO — IC01-R1-Z Codex实际提交确认（2026-12-12 UTC+8）
+- 负责人明确确认唯一Codex统一执行提示词已实际手动提交，入口1/1；SUBMITTED_BY_OWNER / PREFLIGHT_REQUIRED / LOCAL_EXECUTION_UNVERIFIED。四角色00→02→04→05串行，最大活跃角色1，禁止重复下发、Antigravity重复执行或新增窗口。入口提交不等于四角色执行完成。
+- 本次实际远端HEAD核查4/4仍为固定工程父：00 ee3afb9047511f90f721842d8a38535f746364a5；02 c9eb00fadb57df8638746f88c568bddbc5ca0fff；04 fc87a044cb28d9666f4b2b67eabf18cf1f6850e2；05 001fd2a2ccd0e1c0116f87d5d6874956dc61fe17。新增远端工程0/4，双层交付核验0/4；本地模型、预检及实际执行进度未核。
+- 原任务合同固定于79cb1b4f9c3a069f1e85aa75ef2aed9c532f1b1e，Blob d9a7a1b5f33faff8e6bbb7df3f6eee3857949452；Codex调度合同固定于bac36330b54efba88e126e4b0e221e3ad867aebb，Blob 3387157fa2a01152ba5e9cbe4fc9b193d7596cb1。原角色与联合文本95/100及单入口增量95/100估评保留，PQ07/10本地预检未核。各角色独立写权、固定输入、Commit、ZIP及SHA256，不消费Z动态HEAD。后续优先核查四工程分支、授权差分、SIGNOFF、清单及原始证据，实际交付后开展中央独立验收。
+- 负责人要求更换GPT中央研发管理窗口；仅追加提交状态，不更改原合同、研发阶段、进度及决策。DEC-01～144、下一DEC-145待审批；INT-02 / IC01-R1-Z，A0 WBS36/100、正式2/11=18.18%、上一轮REWORK、全部技术门禁、停止规则、01隔离/03 HOLD/06只读/INFRA BLOCKED、SNAP-1 BLOCKED、NOT FROZEN/NOT FOR FAB保持。不新增生产、采购、实体、部署、资源、阶段晋升授权。
+---
+以下完整保留上一中央STATE原文，其中入口0/1为历史快照。
+
 # ZYD HALO — IC01-R1-Z Codex单窗口临时调度（2026-12-12 UTC+8）
 负责人明确要求临时切换Codex开发（用户指定“6.3atraa”，实际模型选择及本地能力未核），仅一个执行窗口；00→02→04→05串行，最大活跃角色1。仅调整本轮执行器及调度，不修改原技术合同、不新增正式研发决策，累计144、下一DEC-145待审批。原Antigravity任务停止下发；先核查已有交付、禁止重复执行。单入口提示词1/1已编制、实际提交未确认0/1；四角色计划4/4、远端新增0/4、交付0/4，OWNER_AUTHORIZED / PREFLIGHT_REQUIRED / LOCAL_EXECUTION_UNVERIFIED。
 - 调度补充合同 research/INT-02/CR01-R5-R6-R3/IC01-R1-Z/CODEX_SINGLE_WINDOW_OVERRIDE.md 固定Commit ef412ef7958d04640cd2bc02eaea1b1e32c4d8fa Blob 3387157fa2a01152ba5e9cbe4fc9b193d7596cb1；原中央 79cb1b4f9c3a069f1e85aa75ef2aed9c532f1b1e、原STATE a4b828fecea651c762cdbb5a2c2dcdadab59c606、原执行合同Blob d9a7a1b5f33faff8e6bbb7df3f6eee3857949452及原PROMPT-QA保留。四角色固定父HEAD已实际核对一致；各自授权目录、独立工程提交、双层ZIP及独立SHA256不变。不消费Z动态HEAD，不合并写权，不覆盖本地工作区。单入口增量文本复核95/100估评，PQ07/10需Codex本地预检；不代表全面APPROVED。
