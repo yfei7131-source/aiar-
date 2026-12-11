@@ -1,3 +1,12 @@
+# ZYD HALO — DEC-139～144最新中央研发状态（2026-12-12 UTC+8）
+负责人明确批准DEC-139限定验收、140根因登记、141数量候选限定冻结、142功能驱动电源专项、143同版ME/SCM准入、144治理/独立复验规划；累计144，下一DEC-145待审批。INT-02 / IC01-R1-Z。R1-Y提示词2/2、工程远端2/2、双层交付2/2，归档PASS，00 REWORK_SCOPED、02 CONDITIONAL、联合REWORK / SCOPED_RESULTS_RETAINED。R1-Z四角色合同编制4/4，文本预审95/100，实际提交待确认0/4、新增工程0/4；OWNER_AUTHORIZED / PREFLIGHT_REQUIRED / LOCAL_EXECUTION_UNVERIFIED。最多两窗口同时运行，建议00/02后04/05错峰，固定输入独立，禁止动态消费或重复下发。
+- 中央前状态 48731d40b048148b82d450bbdcecd00c328e1a3b，STATE 49592acb300b9f42a8c436a980eb60a8add8067b；本次治理文件固定于 d94a701076fb8ff72770b55c697af66ea5337c81：research/INT-02/CR01-R5-R6-R3/IC01-R1-Y/CENTRAL_REVIEW.md Blob fba9513592febddb7a77157f92058286d5f15945；research/INT-02/CR01-R5-R6-R3/IC01-R1-Z/TASK_PLAN_AND_PROMPTS.md Blob d9a7a1b5f33faff8e6bbb7df3f6eee3857949452；research/INT-02/CR01-R5-R6-R3/IC01-R1-Z/PROMPT_QA_REPORT.md Blob 094efff1024f700bb496571c3699a300f64f1b05。本STATE追加后以实际中央Commit为入口，原历史完整保留。
+- 00 ee3afb9047511f90f721842d8a38535f746364a5、02 c9eb00fadb57df8638746f88c568bddbc5ca0fff、04 fc87a044cb28d9666f4b2b67eabf18cf1f6850e2、05 001fd2a2ccd0e1c0116f87d5d6874956dc61fe17；实际HEAD四个核查一致。R1-Y compare各ahead1/behind0，92+15=107授权内/0外；112内层文件，独立SHA2/2、CRC4/4，13/13关键Blob及上轮405账本/31网表日志/16电压复核保留。原始ZIP未上传main，独立原生复验/实体未完成，ngspice中央缺失。
+- OD367(208/143/16、贴装357)/PP363(206/141/16、贴装353)限定交换输入，各10非元件；旧363/359幽灵扣减撤销、371/367仅虚拟应力。五项中央问题及六项FW反例登记关联历史根因，保持OPEN/REVIEW，不重复登记、不提前关闭。真实MPN/XYZ缺证及功率域差异保留。155mW非整机功耗；330mW峰值反例、最大正向1747.132mA模型、SOA/低OD MAX/DC-bias及五主机反例缺独立原生/实体；Route A/B须同工况比较。00/02功能需求/峰值/能量研究；04/05固定R1-Y同版增量，不消费Z动态结果。01隔离、03 HOLD、06只读、INFRA BLOCKED；原合法RFQ保留，RFQ0/5，采购未授权。
+- A0 WBS36/100、未挣得64，正式2/11=18.18%、AR40%及82/100历史；38门禁6/29/1/1/1，正式PCB338/86/0/815/189。M09 FAIL/T02 OPEN、D08-B/35ms/2ms/4ms/135/155mW未冻、SNAP-1 BLOCKED、FINAL未生成、NOT FROZEN/NOT FOR FAB、formal_routing_authorized=false。四电池/外观/≤50g硬门禁/<40g优化/2000元硬门禁1500目标/普通通孔优先/独立光学保持；PERF-00 CONDITIONAL/0/7、100×未证明。禁止正式ECO、布线、制造、采购、部署、PR合并、阶段晋升；继承DEC-133～138及停止规则。PQ07/10本地预检未核，非全面APPROVED。未选事项待审批。
+---
+以下完整保留上一中央STATE原文，旧轮状态仅历史快照。
+
 # ZYD HALO — IC01-R1-Y 最新实际提交状态（2026-12-12 UTC+8）
 - 负责人明确确认IC01-R1-Y-00（00 MASTER）及IC01-R1-Y-02（02 FW）两份Antigravity执行提示词均已实际手动提交，2/2；SUBMITTED_BY_OWNER / PREFLIGHT_REQUIRED / LOCAL_EXECUTION_UNVERIFIED。禁止重复下发；不将负责人提交确认等同于本地预检通过、工程完成或中央验收。
 - 本次实际远端HEAD回读2/2：agent/master-r5-r6-r3 = f0ac7309ec43d36bec79cb2855eaa23c5c39159f；agent/fw-02 = 6bc91a2ed1dcd1a616feef259c6fa7ef05f1c188。均与固定工程父版本一致，R1-Y新增远端工程0/2，双层ZIP交付核验0/2；不推断本地实际运行进度。
