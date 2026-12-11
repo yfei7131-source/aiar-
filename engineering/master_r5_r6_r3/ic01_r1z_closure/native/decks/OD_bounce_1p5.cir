@@ -1,0 +1,69 @@
+* IC01-R1-Z-00 | OD_bounce_1p5 | MODEL ONLY. Parent deck follows with documented deltas.
+* IC01-R1-Y-00 Y1 C_LOC Extreme DC-Bias Bounce (1.0u, V_LR=4.35V, 60C, 10nH, 600ns): y1_19_od_bounce_cloc1p0u_4p35v_600ns
+.include ../lib/halo_ic01_r1y_eval.lib
+.temp 60.0
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 cshunt=1e-12 itl1=400 itl4=250 trtol=7
+V_rb n_rb0 0 DC 3.20
+R_rb n_rb0 n_rb 0.440
+V_rr n_rr0 0 DC 3.35
+R_rr n_rr0 n_rr 0.550
+V_lb n_lb0 0 DC 3.80
+R_lb n_lb0 n_lb 0.400
+V_lr n_lr0 0 DC 4.35
+R_lr n_lr0 n_lr 0.480
+V_ref_cl vref_cl 0 DC 1.250
+X_br_rb n_rb n_r_out vref_cl 0 HALO_BRANCH_Y0_K2_OD PARAMS: RSENSE=0.330 TPD_NS=600.0 IQ_CMP_UA=16.0 R_SM_T=20.2k R_SM_B=172.26k R_FP_T=19.98k R_FP_B=200.2k R_FM_T=20.02k R_FM_B=199.8k VOS_SRV=0.0016 VOS_CMP=0.002 C_SM_B_PF=0.0
+X_br_rr n_rr n_r_out vref_cl 0 HALO_BRANCH_Y0_K2_OD PARAMS: RSENSE=0.215 TPD_NS=600.0 IQ_CMP_UA=16.0 R_SM_T=20.2k R_SM_B=172.26k R_FP_T=19.98k R_FP_B=200.2k R_FM_T=20.02k R_FM_B=199.8k VOS_SRV=0.0016 VOS_CMP=0.002 C_SM_B_PF=0.0
+X_br_lb n_lb n_l_out vref_cl 0 HALO_BRANCH_Y0_K2_OD PARAMS: RSENSE=0.330 TPD_NS=600.0 IQ_CMP_UA=16.0 R_SM_T=20.2k R_SM_B=172.26k R_FP_T=19.98k R_FP_B=200.2k R_FM_T=20.02k R_FM_B=199.8k VOS_SRV=0.0016 VOS_CMP=0.002 C_SM_B_PF=0.0
+X_br_lr n_lr n_l_out vref_cl 0 HALO_BRANCH_Y0_K2_OD PARAMS: RSENSE=0.215 TPD_NS=600.0 IQ_CMP_UA=16.0 R_SM_T=20.2k R_SM_B=172.26k R_FP_T=19.98k R_FP_B=200.2k R_FM_T=20.02k R_FM_B=199.8k VOS_SRV=0.0016 VOS_CMP=0.002 C_SM_B_PF=0.0
+R_loc_r n_r_out n_loc_r 0.015
+C_loc_r n_loc_r 0 1.5u
+R_loc_l n_l_out n_loc_l 0.015
+C_loc_l n_loc_l 0 1.5u
+R_pogo_r n_r_out n_rp 0.050
+L_pogo_r n_rp vbus_r 10n
+V_hp_ctrl n_hp 0 PWL(0 0 0.300m 0 0.301m 3.3 0.350m 3.3 0.351m 0 0.400m 0 0.401m 3.3 0.450m 3.3 0.451m 0 0.500m 0 0.501m 3.3 0.550m 3.3 0.551m 0 0.600m 0 0.601m 3.3 0.900m 3.3)
+S_pogo_l n_l_out n_lp n_hp 0 SW_Y1B
+.model SW_Y1B SW(Ron=0.050 Roff=100Meg Vt=1.65 Vh=-0.5)
+L_pogo_l n_lp vbus_l 10n
+C_bus_r vbus_r n_esr_r 131.0u
+R_esr_r n_esr_r 0 0.020
+C_bus_l vbus_l n_esr_l 131.0u
+R_esr_l n_esr_l 0 0.020
+R_fpc_vsys vbus_r n_fpc_mid 0.180
+L_fpc_vsys n_fpc_mid vbus_l 15n
+R_sys_idle vbus_r 0 82.0
+.tran 5n 0.900m 0.295m 5n
+.control
+run
+let i_rb = -i(V_rb)
+let i_rr = -i(V_rr)
+let i_lb = -i(V_lb)
+let i_lr = -i(V_lr)
+meas tran pk_rb MIN i_rb FROM=0.295m TO=0.900m
+meas tran pk_rr MIN i_rr FROM=0.295m TO=0.900m
+meas tran pk_lb MIN i_lb FROM=0.295m TO=0.900m
+meas tran pk_lr MIN i_lr FROM=0.295m TO=0.900m
+meas tran fwd_lr MAX i_lr FROM=0.295m TO=0.900m
+let pos_rb = (abs(i_rb) + i_rb)/2
+let sq_rb = pos_rb*pos_rb
+meas tran fwd_rb MAX i_rb FROM=0.295m TO=0.900m
+meas tran q_rb INTEG pos_rb FROM=0.295m TO=0.900m
+meas tran i2t_rb INTEG sq_rb FROM=0.295m TO=0.900m
+let pos_rr = (abs(i_rr) + i_rr)/2
+let sq_rr = pos_rr*pos_rr
+meas tran fwd_rr MAX i_rr FROM=0.295m TO=0.900m
+meas tran q_rr INTEG pos_rr FROM=0.295m TO=0.900m
+meas tran i2t_rr INTEG sq_rr FROM=0.295m TO=0.900m
+let pos_lb = (abs(i_lb) + i_lb)/2
+let sq_lb = pos_lb*pos_lb
+meas tran fwd_lb MAX i_lb FROM=0.295m TO=0.900m
+meas tran q_lb INTEG pos_lb FROM=0.295m TO=0.900m
+meas tran i2t_lb INTEG sq_lb FROM=0.295m TO=0.900m
+let pos_lr = (abs(i_lr) + i_lr)/2
+let sq_lr = pos_lr*pos_lr
+meas tran q_lr INTEG pos_lr FROM=0.295m TO=0.900m
+meas tran i2t_lr INTEG sq_lr FROM=0.295m TO=0.900m
+quit
+.endc
+.end
