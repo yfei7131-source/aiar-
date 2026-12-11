@@ -1,3 +1,9 @@
+# ZYD HALO — DEC-145～150 R1-Z中央限定验收及集中攻关规划（2026-12-12 UTC+8）
+负责人明确批准DEC-145限定验收、146候选审查关联、147停止重复电源研究、148统一事实源规划、149原厂/RFQ规划、150治理同步及独立验证规划。累计150，下一DEC-151。INT-02 / IC01-R1-Z REVIEW，归档PASS，联合REWORK / WAIT_EVIDENCE，A0 WBS36/100、正式2/11=18.18%不变。四工程交付4/4、远端工程4/4，固定00 d1cd3a86388016a6d096040155975e49e383674a、02 f28ec13c13c37384be4ed271557de725e2f30a07、04 7889353b38a07405ac89578a6fae5d43aa3c576d、05 041676c78a0b888867cb842455f3af4437ca25e2。149内层文件、CRC8/8、独立SHA4/4、Manifest141/141、SHA256SUMS145/145、145授权内/0外、重建路径Blob摘要4/4。原始ZIP未上传main；独立原生SPICE/CAD/完整目标编译及实体未完成。详见 research/INT-02/CR01-R5-R6-R3/IC01-R1-Z/CENTRAL_REVIEW.md、CENTRAL_EVIDENCE_INDEX.json、CONVERGENCE_ADMISSION_PLAN.md。
+R1Z-GPT-01～05候选关联历史根因；成本低估5.46纠偏，历史缺陷不提前关闭。电源停止无新证据重复研究；统一事实源优先U38/U39/U40_G12/R_SHED及221未确认贴装位；RFQ WAIT_SEND，实际现金UNKNOWN。新任务及执行器另批，不下发。全部DEC-01～144、正式PCB338/86/0/815/189、38门禁6/29/1/1/1、M09 FAIL/T02 OPEN、D08-B未冻结、TB6严格<10mA绝对峰值、SNAP-1 BLOCKED、FINAL未生成、NOT FROZEN/NOT FOR FAB、formal_routing_authorized=false、01隔离/03 HOLD/06只读/INFRA BLOCKED、PERF-00 CONDITIONAL/0/7及全部产品约束保持。不授权ECO、正式布线、采购、制造、部署、PR合并、实体带电或阶段晋升。
+---
+以下保留上一中央STATE完整原文，旧入口状态为历史快照。
+
 # ZYD HALO — IC01-R1-Z Codex实际提交确认（2026-12-12 UTC+8）
 - 负责人明确确认唯一Codex统一执行提示词已实际手动提交，入口1/1；SUBMITTED_BY_OWNER / PREFLIGHT_REQUIRED / LOCAL_EXECUTION_UNVERIFIED。四角色00→02→04→05串行，最大活跃角色1，禁止重复下发、Antigravity重复执行或新增窗口。入口提交不等于四角色执行完成。
 - 本次实际远端HEAD核查4/4仍为固定工程父：00 ee3afb9047511f90f721842d8a38535f746364a5；02 c9eb00fadb57df8638746f88c568bddbc5ca0fff；04 fc87a044cb28d9666f4b2b67eabf18cf1f6850e2；05 001fd2a2ccd0e1c0116f87d5d6874956dc61fe17。新增远端工程0/4，双层交付核验0/4；本地模型、预检及实际执行进度未核。
