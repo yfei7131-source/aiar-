@@ -1,3 +1,10 @@
+# ZYD HALO — IC01-R1-Z Codex单窗口临时调度（2026-12-12 UTC+8）
+负责人明确要求临时切换Codex开发（用户指定“6.3atraa”，实际模型选择及本地能力未核），仅一个执行窗口；00→02→04→05串行，最大活跃角色1。仅调整本轮执行器及调度，不修改原技术合同、不新增正式研发决策，累计144、下一DEC-145待审批。原Antigravity任务停止下发；先核查已有交付、禁止重复执行。单入口提示词1/1已编制、实际提交未确认0/1；四角色计划4/4、远端新增0/4、交付0/4，OWNER_AUTHORIZED / PREFLIGHT_REQUIRED / LOCAL_EXECUTION_UNVERIFIED。
+- 调度补充合同 research/INT-02/CR01-R5-R6-R3/IC01-R1-Z/CODEX_SINGLE_WINDOW_OVERRIDE.md 固定Commit ef412ef7958d04640cd2bc02eaea1b1e32c4d8fa Blob 3387157fa2a01152ba5e9cbe4fc9b193d7596cb1；原中央 79cb1b4f9c3a069f1e85aa75ef2aed9c532f1b1e、原STATE a4b828fecea651c762cdbb5a2c2dcdadab59c606、原执行合同Blob d9a7a1b5f33faff8e6bbb7df3f6eee3857949452及原PROMPT-QA保留。四角色固定父HEAD已实际核对一致；各自授权目录、独立工程提交、双层ZIP及独立SHA256不变。不消费Z动态HEAD，不合并写权，不覆盖本地工作区。单入口增量文本复核95/100估评，PQ07/10需Codex本地预检；不代表全面APPROVED。
+- INT-02 / IC01-R1-Z、A0 WBS36/100、正式18.18%、R1-Y REWORK、全部DEC-01～144、技术门禁及停止规则保持；01隔离、03 HOLD、06只读、INFRA BLOCKED、SNAP-1 BLOCKED、NOT FROZEN/NOT FOR FAB。无新增生产、采购、实体、部署或资源授权；独立验收仍由中央裁定。
+---
+以下完整保留上一中央STATE原文，其中双窗口上限/Antigravity调度为历史记录，本轮实际采用单Codex窗口。
+
 # ZYD HALO — DEC-139～144最新中央研发状态（2026-12-12 UTC+8）
 负责人明确批准DEC-139限定验收、140根因登记、141数量候选限定冻结、142功能驱动电源专项、143同版ME/SCM准入、144治理/独立复验规划；累计144，下一DEC-145待审批。INT-02 / IC01-R1-Z。R1-Y提示词2/2、工程远端2/2、双层交付2/2，归档PASS，00 REWORK_SCOPED、02 CONDITIONAL、联合REWORK / SCOPED_RESULTS_RETAINED。R1-Z四角色合同编制4/4，文本预审95/100，实际提交待确认0/4、新增工程0/4；OWNER_AUTHORIZED / PREFLIGHT_REQUIRED / LOCAL_EXECUTION_UNVERIFIED。最多两窗口同时运行，建议00/02后04/05错峰，固定输入独立，禁止动态消费或重复下发。
 - 中央前状态 48731d40b048148b82d450bbdcecd00c328e1a3b，STATE 49592acb300b9f42a8c436a980eb60a8add8067b；本次治理文件固定于 d94a701076fb8ff72770b55c697af66ea5337c81：research/INT-02/CR01-R5-R6-R3/IC01-R1-Y/CENTRAL_REVIEW.md Blob fba9513592febddb7a77157f92058286d5f15945；research/INT-02/CR01-R5-R6-R3/IC01-R1-Z/TASK_PLAN_AND_PROMPTS.md Blob d9a7a1b5f33faff8e6bbb7df3f6eee3857949452；research/INT-02/CR01-R5-R6-R3/IC01-R1-Z/PROMPT_QA_REPORT.md Blob 094efff1024f700bb496571c3699a300f64f1b05。本STATE追加后以实际中央Commit为入口，原历史完整保留。
