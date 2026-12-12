@@ -1,3 +1,9 @@
+# ZYD HALO — DEC-167～172｜CONV-01限定验收及ARCH-01集中技术攻关（2026-12-12 UTC+8）
+负责人明确批准六项：167限定联合验收、168 WBS加分、169集中根因、170第一性原理极简架构、171最小功能闭环/成熟技术、172统一执行及治理。累计172，下一DEC-173。中央记录 research/INT-02/CR01-R5-R6-R3/IC01-CONV-01/CENTRAL_REVIEW.md；CONV-01两包2/2、远端2/2，CRC4/4、SHA2/2、Manifest49/49、SUMS51/51，51授权内0外；00固定08ec3b7b9fc9417b6ee7d754c1715c036daec95d，05固定6413ffaf2c5bbd38785ba6894979b796e631a1f4；16/16原测试中央复现，3新增反例复现并归并CONV01-GPT-FACT-01 P1/OPEN，联合REWORK_SCOPED、归档PASS。原厂原件、05完整原生复验、SPICE/CAD/实体尚未全面验证。38门禁不变，电源WAIT_EVIDENCE、RFQ WAIT_SEND。
+A02.3信用0→0.5，+2权重，A0 WBS38/100（剩余62），正式2/11=18.18%；权威WBS research/GOVERNANCE/RD-REFORM-V1/WBS_EVIDENCE_V1.json 更新。现INT-02 / IC01-CONV-02 / ARCH-01（新研究步骤，非阶段晋升），唯一合同 research/INT-02/CR01-R5-R6-R3/IC01-CONV-02/ARCH_01_CONTRACT_AND_PROMPT_QA.md；Codex单窗口00固定父08ec3b7b9fc9417b6ee7d754c1715c036daec95d，仅 engineering/master_r5_r6_r3/convergence_01/fact_01/arch_01/，05只读固定6413ffaf2c5bbd38785ba6894979b796e631a1f4；原账本、候选、工程文件不改。文本95/100条件授权，PQ07/PQ10本地实际待证，唯一入口待提交确认0/1、新工程0/1、ZIP0/1。继承全部历史约束、安全门禁、生产禁止事项；不启动新电源仿真，不重复CONV-01、不扩大工程权限，不提前采购、制造或布线，SNAP-1 BLOCKED、NOT FROZEN/NOT FOR FAB。仅中央治理与获准研究合同更新。
+---
+以下完整保留上一中央STATE原文，旧进度及任务状态为历史快照。
+
 # ZYD HALO — DEC-166｜IC01-CONV-01纳入集中技术攻关（2026-12-12 UTC+8）
 负责人明确要求将IC01-CONV-01现有工程任务纳入DEC-166；已批准管理归并，累计166，下一DEC-167。权威记录 research/GOVERNANCE/RD-REFORM-V1/DEC-160_165_SIMPLIFICATION.md 末节，继承V2.0、DEC-01～165及DEC-159固定正式入口，不更改原技术合同或授权，不重复下发、重启或新增任务。00 FACT-01→05 EVIDENCE-01串行、GPT VERIFY-01独立验收，最大活跃工程角色1。实际远端两个工程父保持一致，无新增工程；正式入口编制1/1、实际提交未确认0/1、准入/启动证据0/2、远端新增0/2、ZIP交付0/2；PQ07/PQ10未全面核实，文本95/100。INT-02 / IC01-CONV-01，A0 WBS36/100，正式2/11=18.18%，REWORK，电源WAIT_EVIDENCE，RFQ WAIT_SEND，SNAP-1 BLOCKED。全部技术安全门禁、产品约束、工程及生产权限不变；架构复审等新增工程合同待实际验收及另行授权。
 ---

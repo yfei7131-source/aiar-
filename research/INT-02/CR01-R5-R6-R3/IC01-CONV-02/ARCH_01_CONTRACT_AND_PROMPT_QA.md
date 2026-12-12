@@ -1,0 +1,34 @@
+# HALO-ARCH-01｜IC01-CONV-02｜DEC-169～172唯一执行合同
+OWNER_AUTHORIZED / CONDITIONAL_DISPATCH；日期2026-12-12 UTC+8。仅研究与独立校验器候选，不是ECO或制造准入。
+## 1. 目标、权限及固定输入
+Codex单窗口，仅00 MASTER一个活跃角色。branch agent/master-r5-r6-r3，固定父 08ec3b7b9fc9417b6ee7d754c1715c036daec95d，唯一写目录 engineering/master_r5_r6_r3/convergence_01/fact_01/arch_01/（原获准研究目录内新增子目录，保护全部旧文件）；05固定 6413ffaf2c5bbd38785ba6894979b796e631a1f4 只读，不另启窗口。绝不更改生产PCB、网表、BOM、固件、历史账本/原校验器或main。中央验收详见同一中央提交 research/INT-02/CR01-R5-R6-R3/IC01-CONV-01/CENTRAL_REVIEW.md；其SHA由实际冻结入口提供。
+固定必要文件（仅按需读，不重扫全库；同一固定commit的其他必要原件按源索引追溯并记录path/blob）：
+- https://github.com/yfei7131-source/aiar-/blob/08ec3b7b9fc9417b6ee7d754c1715c036daec95d/engineering/master_r5_r6_r3/convergence_01/fact_01/FACT_01_LEDGER.json | Blob 9c0896df6ee6e1076247539109fcc621fbfddc87
+- https://github.com/yfei7131-source/aiar-/blob/08ec3b7b9fc9417b6ee7d754c1715c036daec95d/engineering/master_r5_r6_r3/convergence_01/fact_01/FACT_01_CONFLICTS.json | Blob 323e2be2298ca70d1fafbd73b50903223e126cbc
+- https://github.com/yfei7131-source/aiar-/blob/08ec3b7b9fc9417b6ee7d754c1715c036daec95d/engineering/master_r5_r6_r3/convergence_01/fact_01/FACT_01_SOURCE_INDEX.json | Blob b1c065202aa2072c56adb7b9f8f4acd2b44d4c7f
+- https://github.com/yfei7131-source/aiar-/blob/08ec3b7b9fc9417b6ee7d754c1715c036daec95d/engineering/master_r5_r6_r3/convergence_01/fact_01/validate_fact_ledger.py | Blob 92f9b6c94a13d31c36e34a5ac545dab51de1bf1d
+- https://github.com/yfei7131-source/aiar-/blob/08ec3b7b9fc9417b6ee7d754c1715c036daec95d/engineering/master_r5_r6_r3/convergence_01/fact_01/VALIDATION_RESULTS.json | Blob fe88a303dde170d29096ef0c325742a429cf242b
+- https://github.com/yfei7131-source/aiar-/blob/6413ffaf2c5bbd38785ba6894979b796e631a1f4/sourcing/convergence_01/evidence_01/EVIDENCE_01_REGISTER.json | Blob 780179fe4406f81b2ab49832366b95b8d52dac96
+- https://github.com/yfei7131-source/aiar-/blob/6413ffaf2c5bbd38785ba6894979b796e631a1f4/sourcing/convergence_01/evidence_01/EVIDENCE_01_SOURCE_INDEX.json | Blob ba4b441b15e19e66620356ee7ea57d74c5644b78
+- https://github.com/yfei7131-source/aiar-/blob/6413ffaf2c5bbd38785ba6894979b796e631a1f4/sourcing/convergence_01/evidence_01/CASH_EVIDENCE_DELTA.json | Blob 5aa59cd594d08d4c4d9325749ac0ce1882ffea60
+- https://github.com/yfei7131-source/aiar-/blob/6413ffaf2c5bbd38785ba6894979b796e631a1f4/sourcing/convergence_01/evidence_01/RFQ_01_05_READINESS.json | Blob b2414d8d76b470dac3d2500fcdb912c85b7087db
+- https://github.com/yfei7131-source/aiar-/blob/d1cd3a86388016a6d096040155975e49e383674a/engineering/master_r5_r6_r3/ic01_r1z_closure/Z0_FUNCTION_POWER_DOMAIN_CONTRACT.json | Blob ae0b771967d1fd5f09a2dc91d89b33e4ee4822ae
+- https://github.com/yfei7131-source/aiar-/blob/d1cd3a86388016a6d096040155975e49e383674a/engineering/master_r5_r6_r3/ic01_r1z_closure/Z1_ENERGY_AND_SAFETY_FEASIBILITY.json | Blob 0b4cc40d93c94bf5c29f3e4deb44e4eded14f014
+- https://github.com/yfei7131-source/aiar-/blob/39f49b5d626d61816af25beea0b21a4319105ee5/research/GOVERNANCE/RD-REFORM-V1/DEC-160_165_SIMPLIFICATION.md | Blob 9cc4ba3637801962902c90d7c23b5e021add92b9
+- https://github.com/yfei7131-source/aiar-/blob/98622a5ba2def0882f2a435cea3d8b994c524ea1/research/PROMPT-QA/PROMPT_QA_V1.0.md | Blob dd034304425696daa5f3883c36d4a04ef03fffae
+继承DEC-01～172、V2.0、DEC-135/147/158/159停止与准入原则、PROMPT-QA V1.0、原38门禁、产品约束及双层交付。A0无显示、四电池、双侧快拆、独立充电、USB-C、眉框FPC、冻结外观及01005下限、普通通孔优先、整机≤50g/<40g优化、最终双目光学6～8g独立、A0实际现金≤2000/1500优化、240耗材150预备。M09 FAIL/T02 OPEN、D08-B未冻、TB6严格<10mA绝对峰值/支路；正式PCB338/86/0/815/189，SNAP-1 BLOCKED，FINAL未生成，formal_routing_authorized=false，NOT FROZEN / NOT FOR FAB。01隔离、02/03 HOLD、04 WAIT_PIN、05无新任务、06只读、INFRA BLOCKED、PERF-00 CONDITIONAL/0/7；WBS38/100、正式2/11。禁止生产改版、正式ECO/布线、采购付款、RFQ新发送、制造、部署、实体带电、外发私有资料、PR合并、阶段晋升、安装或清理环境、强推/reset；不得新增活跃候选，OD/PP为仅有两个现存活跃研究候选。
+## 2. 执行顺序（统一入口）
+A0 增量准入：核实实际repo、当前分支/固定父、目标子目录不存在且无旧成果覆盖、固定必要输入Blob、工作区干净及独立、Python/JSON/CSV/ZIP/SHA能力、资源及现有合法写入/普通推送权限。复用CONV-01真实且适用未变化证据，仅核查变化与缺口；记录必要命令、退出码、工具版本、权限/资源证据。不得做写入探针、读取无关凭据或重复完整预检。核心不明或安全/版本/权限变化需中央裁定则BLOCKED，勿写工程；原厂资料缺项只阻塞对应项。条件实际满足直接开展下述任务，不另等例行中央审批。
+A1 校验器最小修复（CONV01-GPT-FACT-01）：在新子目录生成独立候选，读取固定旧账本/索引/冲突，不修改原始文件。根据逐条真实记录重新计算summary全部可验证字段（分板记录与贴装、历史未知及分类、当前未知、尺寸、来源绑定等按原字段真实定义）；生产批准数强制与逐条order_approval/procurement.approved一致且为0；顶层scope/task必须精确绑定固定研究候选授权语义，非任意文本；拒绝额外/缺失必需汇总字段、非法类型与相邻不一致；无法证明某字段定义则记录缺口，不凭空重定义。重放固定16原测试（原正例/15原负例）与中央三个反例：OD order_releases=1、OD audit.three_axis_body_limits=357、scope="PRODUCTION_APPROVED"，均需明确拒绝，增加PP对称及相关边界/类型测试；记录真实输入哈希、命令、rc、预期/实际、原始输出，保留原拒绝语义。不能以改测试来通过，不生成新生产事实源；新validator仅研究候选。测试失败如实REWORK。
+A2 第一性原理架构复审：先从固定Z0及产品约束提取必须功能、可退化功能、研发工具与产品功能分离；建立功能→物理需求→当前器件/板/电源域→必要性→可验证证据映射。以OD/PP及当前四电池/三板作为既有基准，分析电池管理、隔离/保护、快拆供电、集成PMIC/成熟模块、板间接口与功能分配是否有结构性减量机会。冻结约束内可评估概念简化；若研究发现改变电池数量/板架构/外观等可能有益，单列变更提案、收益与代价，标WAIT_APPROVAL，不作为正式选择或新增活跃工程候选。概念只比较、不得建新电路/网表/PCB/生产固件或运行新电源仿真。至少覆盖当前方案、冻结约束内简化概念、需要另批的结构性简化概念（若不能成立，明确淘汰理由）。逐项对比功能覆盖、持续/峰值供电及保护、故障/热插拔风险、面积/厚度、重量、成本、制造、可用性、可靠性、资产复用。只在固定来源充分时计算量化增量或区间，严格区分模型、推算、典型、保证、实体；证据不足UNKNOWN，禁止拼接不同工况PASS或按少器件直接宣布安全。复用失败证据；无新的可证假设/外部证据即停止。
+A3 成熟技术及最小功能闭环：按供电保护、主控、音频、摄像头、通信、AI交互拆解端到端最小验证功能；定义输入、输出、量化验收判据、依赖、证据等级、测试阶段和停止条件。对确有必要的成熟器件/模块/原生EDA能力进行资料级比较，优先复用已有05索引，只补新关键公开原厂资料（精确型号/版次/页/链接/原始hash/保证或典型/适用范围/生命周期）；不得披露私有数据、发送新RFQ、采购或未经批准做实体试验。NRND与10处高度审查、原厂7缺口只关联具体下一证据责任和优先级，不自动选料或重做全部账本。保留真实供电、功能及安全不确定性；设计可证伪的分层验证计划（现有资料→原厂→独立原生→获准安全台架→样机），任何实体与正式工程实施另批。
+A4 集中收口：用一张对比矩阵给出保留/待证/淘汰/待审批结论，不强制推荐新方案；列明确下一轮最少必要任务与证据、可停止的重复工作和当前限制。仅记录可获取wall time、Token/额度、返工及必要回归；不可获取UNKNOWN，不虚报提效。禁止自动晋升、改变WBS或关历史缺陷。
+## 3. 必要交付与验收
+- ARCH_01_REVIEW.json：需求/功能到器件映射、现有基线与两类概念比较、各指标数值/区间或UNKNOWN、源证据及安全/产品约束差异、候选裁定、必要下一动作。
+- MVP_VALIDATION_PLAN.json：六类最小功能及端到端验收、前置条件、证据等级、停止条件；不得将规划当实体结果。
+- validate_fact_ledger_candidate.py、必要最小配套测试及 VALIDATION_RESULTS.json（16原测试+3中央反例及对称/邻接必要增量）；不复制大体量旧账本或伪造签认。
+- SOURCE_INDEX.json（必要原厂增量、固定输入、来源/哈希/证据级与缺口）、SIGNOFF.json（实际准入、结果、限制、命令/原始日志、效能可得项）、必要原始增量文件。
+- 继承冻结双层交付：授权差分→MANIFEST/SHA256SUMS（自引用排除）→普通Commit及实际远端回读→关闭最终内层ZYD_HALO_CONV_02_ARCH_00.zip→计算独立同名.sha256→封装ZYD_HALO_CONV_02_ARCH_00_DELIVERY.zip→验证路径安全、重复项、CRC、哈希；运输与提交清单差异明确。无法推送或打包如实保留合法成果及BLOCKED，不造回执、不空包。只交一份外层ZIP，不额外总包。GPT独立验收，不将自测冒充中央通过。
+## 4. PROMPT-QA V1.0（实际文本审核，不是工程准入）
+原始任务草案（审查对象）：“重新研究四电池、电源、集成模块和三板，修复校验器，建立最小功能闭环并交付ZIP。” 原稿估评A(8,4,3,2)=17、B(3,1,2)=6、C(3,2,2,2)=9、D(2,2,1,2)=7、E(2,1,2,1)=6；45/100 REJECTED。问题：P1固定输入/写入范围/验收/依赖未定义，P1未规定安全及异常退出，P2可能重复科研；原稿仅内部审查，不下发。一次定向重构为以上统一执行合同。
+最终文本复评按实际19个计分项（规范正文称20项，实际表列19项，合计100，不改规则）：A(8,6,6,4)=24；B(5,5,5)=15；C(5,5,5,5)=20；D(5,5,5,4)=19；E(5,5,3,4)=17；95/100。A4部分外部证据可得性未知，D4真实工程交付待发生，E3本地实际资源/权限与原厂资料未证，E4中央原生复验仍待；保留扣分。固定链接指向实际核查的远端目录/Blob及已实际读取固定资料；不声称所有原厂内容独立复验。PQ01～06 PASS（目标、复用、简洁、固定定位及版本）；PQ07 UNVERIFIED（实际本地条件及研究新参数待证，技术文本判据明确）；PQ08/09 PASS（单角色、无共享写权、无动态依赖）；PQ10 UNVERIFIED（本地工具、资源、写权需内嵌核查）；PQ11～15 PASS（授权、真实性、验收、交付、退出）。V01～08未发现文本否决项；原稿P1/P2文本缺陷已定向修复，工程既有缺陷仍OPEN。最终 TEXT_PRECHECK 95/100 / CONDITIONAL_DISPATCH_AUTHORIZED，未全面APPROVED；按已批准DEC-158/159及V2.0，仅关键实际准入通过且无必须中央裁定事项后执行。唯一入口引用本合同冻结Commit和Blob，最终链接实际回读后才下发。
