@@ -1,3 +1,10 @@
+# ZYD HALO — DEC-179～184｜REQ-CONV-01限定验收及SAFETY-ICD-01集中攻关（2026-12-12 UTC+8）
+负责人明确批准DEC-179～184共六项。累计184，下一DEC-185。中央验收 research/INT-02/CR01-R5-R6-R3/IC01-CONV-03/CENTRAL_REVIEW.md：归档PASS，联合REWORK_SCOPED；00固定d25f68e908f91cd8f4fb0341f8173818b3308e68 / Tree 52b009d891ec61361869aa373c344b096f89dd7a，15授权新增0外，CRC2/2、独立SHA PASS、Manifest13/13、SUMS14/14、本地Git Blob比对15/15、中央实际guard9/9及三个反例复现。登记CONV03-GPT-01～03研究验证审查，保留原件及全部历史安全缺陷；TB6历史方向表述变化仅限定证据，不修改10mA现行绝对峰值门禁；电池、Pogo、摄像及逐支路观测待证。
+当前INT-02 / IC01-CONV-04 / HALO-SAFETY-ICD-01，唯一合同 research/INT-02/CR01-R5-R6-R3/IC01-CONV-04/SAFETY_ICD_01_CONTRACT_AND_PROMPT_QA.md；原00 Codex单窗口固定父d25f68e908f91cd8f4fb0341f8173818b3308e68，仅新增engineering/master_r5_r6_r3/convergence_01/fact_01/arch_01/req_conv_01/safety_icd_01/；05固定6413ffaf2c5bbd38785ba6894979b796e631a1f4只读。EDA-KNOWLEDGE-01纳入同一合同，外部固定520aa88857800a600cb3229bfc8223d1f6255095，不接生产工具、不新增窗口。文本95/100，PQ07/10实际待证，条件下发；正式入口编制1/1，负责人实际提交未确认0/1，本地启动证据0/1，远端新增0/1，交付0/1。禁止重复下发；实际关键准入通过后执行。
+继承DEC-01～184、研发流程V2.0、38门禁6/29/1/1/1、WBS38/100、正式2/11=18.18%、电源WAIT_EVIDENCE、RFQ WAIT_SEND、SNAP-1 BLOCKED、FINAL未生成、正式布线false、NOT FROZEN/NOT FOR FAB。M09 FAIL/T02 OPEN/D08-B未冻，OD367/PP363唯一活跃研究候选，S0～S5 PLAN_ONLY。仅中央治理及获准研究合同更新，无生产权限、门禁调整或阶段晋升。
+---
+以下保留上一中央STATE原文，旧任务状态仅作历史快照。
+
 # ZYD HALO — IC01-CONV-03 / REQ-CONV-01｜唯一正式任务已实际提交（2026-12-12）
 负责人明确确认唯一Codex正式研发提示词已实际手动提交；提交1/1（OWNER_CONFIRMED），禁止重复下发。固定合同 fb00989fd5a67d1a0d77a1944e51833000e89252 / research/INT-02/CR01-R5-R6-R3/IC01-CONV-03/REQ_CONV_01_CONTRACT_AND_PROMPT_QA.md / Blob 6554c20cd0123d53414d99b78c24963c50b77608 不变。Codex单00窗口，固定父1b78cec742ff84356350b0ecdfce3bf2640a2064，仅原授权新增目录；05固定6413ffaf2c5bbd38785ba6894979b796e631a1f4只读。中央实际远端核查两工程HEAD仍为固定父及只读基线；新任务实际准入/启动未获独立证据0/1、远端新增0/1、ZIP交付0/1。提交确认不等于实际准入或完成；PQ07/PQ10待证，文本95/100条件授权不变。
 继承DEC-01～178及V2.0、全部38项技术门禁；WBS38/100、正式2/11=18.18%、电源WAIT_EVIDENCE、RFQ WAIT_SEND、SNAP-1 BLOCKED、TB6逐支路绝对峰值严格<10mA及历史失败不变。无新增工程任务/权限、无阶段晋升。收到实际工程交付后开展中央独立验收，下一DEC-179。
