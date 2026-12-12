@@ -1,0 +1,44 @@
+{
+  "task": "HALO-CONV-01-EVIDENCE-05",
+  "date_local": "2026-12-12",
+  "notes": "Connector operations have no shell exit code. result counts are matching IDs in this profile only. No credentials, message bodies or sender address retained. No sending/drafting or change to mail. A profile is not project-specific sender authorization.",
+  "operations": [
+    {
+      "tool": "Gmail.get_profile",
+      "connector_ok": false,
+      "rc": null,
+      "status": "Initial transport error. No message or profile content retained.",
+      "outbound": false
+    },
+    {
+      "tool": "Gmail.search_email_ids",
+      "query": "in:sent {subject:GRP220535 subject:GRP220550 subject:LP400718 subject:\"IC01-R1-X\" subject:\"IC01-R1-Z\"}",
+      "rc": null,
+      "result": 0
+    },
+    {
+      "tool": "Gmail.get_profile",
+      "reason": "Recheck once after sent-mail query returned a normal result",
+      "rc": null,
+      "connector_profile_available": true,
+      "authority_to_send": "UNVERIFIED",
+      "status": "OK, address not exported"
+    },
+    {
+      "tool": "Gmail.search_email_ids",
+      "rc": null,
+      "query": "in:sent {to:info@grepow.com to:EEMBAsia@eemb.com to:cfe@cfeconn.com to:support@jlcpcb.com to:info@soberton.com} {RFQ 询价 报价 \"LP400718\" \"GRP220535\" \"0712\" \"WSON-8\" \"pogo\"}",
+      "result": 0
+    },
+    {
+      "tool": "Gmail.search_email_ids",
+      "rc": null,
+      "query": "{from:grepow.com from:eemb.com from:cfeconn.com from:jlcpcb.com from:soberton.com} {GRP220535 GRP220550 LP400718 \"IC01-R1-X\" \"IC01-R1-Z\" \"RFQ-03\" \"RFQ-04\" \"RFQ-05\"}",
+      "result": 0
+    }
+  ],
+  "project_sender": "UNVERIFIED",
+  "outbound_test": "NOT_RUN",
+  "sent": 0,
+  "private_upload": 0
+}
