@@ -1,0 +1,32 @@
+# HALO-REQ-CONV-01｜IC01-CONV-03｜DEC-175～178 唯一执行合同
+OWNER_AUTHORIZED / CONDITIONAL_DISPATCH；2026-12-12 UTC+8。目标：明确系统需求物理边界与接口约束，形成下一决策可验证证据，不实施新架构。单Codex窗口00 MASTER，最大活跃角色1；分支agent/master-r5-r6-r3，固定父1b78cec742ff84356350b0ecdfce3bf2640a2064，仅新增engineering/master_r5_r6_r3/convergence_01/fact_01/arch_01/req_conv_01/；05固定6413ffaf2c5bbd38785ba6894979b796e631a1f4只读。保护历史账本、候选、原校验器及ARCH-01原件；不写main或其他目录。中央验收在同一冻结中央提交research/INT-02/CR01-R5-R6-R3/IC01-CONV-02/CENTRAL_REVIEW.md，由正式入口提供commit/blob。
+## 固定输入及追溯
+- https://github.com/yfei7131-source/aiar-/blob/1b78cec742ff84356350b0ecdfce3bf2640a2064/engineering/master_r5_r6_r3/convergence_01/fact_01/arch_01/ARCH_01_REVIEW.json | Blob dc6f29b65b93931bf3a69f48553c8339c5537402
+- https://github.com/yfei7131-source/aiar-/blob/1b78cec742ff84356350b0ecdfce3bf2640a2064/engineering/master_r5_r6_r3/convergence_01/fact_01/arch_01/MVP_VALIDATION_PLAN.json | Blob ec3ee1b9a5fc85f5a206c06e0e97e11e06bdf665
+- https://github.com/yfei7131-source/aiar-/blob/1b78cec742ff84356350b0ecdfce3bf2640a2064/engineering/master_r5_r6_r3/convergence_01/fact_01/arch_01/SOURCE_INDEX.json | Blob baa556cbe0897dced845ef2543b0ab1bfccb641e
+- https://github.com/yfei7131-source/aiar-/blob/1b78cec742ff84356350b0ecdfce3bf2640a2064/engineering/master_r5_r6_r3/convergence_01/fact_01/arch_01/SIGNOFF.json | Blob 042a142e70dfb44fd1a14e700fd102d88460984b
+- https://github.com/yfei7131-source/aiar-/blob/1b78cec742ff84356350b0ecdfce3bf2640a2064/engineering/master_r5_r6_r3/convergence_01/fact_01/arch_01/VALIDATION_RESULTS.json | Blob 66df9065af2b1a8b8715583ea313a047b7dd1132
+- https://github.com/yfei7131-source/aiar-/blob/83baa4157eb2c09a72e2a367e8540275b40b68e3/STATE.md | Blob a66bc138db51108d44d319c1cdb4599b7a588eec
+- https://github.com/yfei7131-source/aiar-/blob/83baa4157eb2c09a72e2a367e8540275b40b68e3/research/INT-02/CR01-R5-R6-R3/IC01-CONV-02/ARCH_01_CONTRACT_AND_PROMPT_QA.md | Blob 62e30b23c4733743fb8f40dd18da7e43fd4a559a
+- https://github.com/yfei7131-source/aiar-/blob/d1cd3a86388016a6d096040155975e49e383674a/engineering/master_r5_r6_r3/ic01_r1z_closure/Z0_FUNCTION_POWER_DOMAIN_CONTRACT.json | Blob ae0b771967d1fd5f09a2dc91d89b33e4ee4822ae
+- https://github.com/yfei7131-source/aiar-/blob/d1cd3a86388016a6d096040155975e49e383674a/engineering/master_r5_r6_r3/ic01_r1z_closure/Z1_ENERGY_AND_SAFETY_FEASIBILITY.json | Blob 0b4cc40d93c94bf5c29f3e4deb44e4eded14f014
+- https://github.com/yfei7131-source/aiar-/blob/6413ffaf2c5bbd38785ba6894979b796e631a1f4/sourcing/convergence_01/evidence_01/RFQ_01_05_READINESS.json | Blob b2414d8d76b470dac3d2500fcdb912c85b7087db
+- https://github.com/yfei7131-source/aiar-/blob/6413ffaf2c5bbd38785ba6894979b796e631a1f4/sourcing/convergence_01/evidence_01/EVIDENCE_01_REGISTER.json | Blob 780179fe4406f81b2ab49832366b95b8d52dac96
+- https://github.com/yfei7131-source/aiar-/blob/98622a5ba2def0882f2a435cea3d8b994c524ea1/research/PROMPT-QA/PROMPT_QA_V1.0.md | Blob dd034304425696daa5f3883c36d4a04ef03fffae
+仅按需读取；ARCH-01 SOURCE_INDEX内I01～I15、additional及关联原件按commit/path/blob核验，具体历史TB6来源从固定STATE及其指向的历史中央审查、批准记录、原始试验合同和原模型逐级追溯；新增发现必须记录不可变commit/path/blob/行或JSON路径，不消费动态HEAD；不能证明原始来源时写UNKNOWN及最小补证请求，不猜测。原有效证据复用，不重复全库审计。
+## A0 增量准入
+继承DEC-158/159，核查当前分支固定父、旧成果未被修改、目标目录不存在、工作区、必要输入、Python/JSON/ZIP/SHA、实际资源及合法目录/普通推送权限。只补变化和缺口，记录命令/rc/工具及权限证据；不做写入探针、不读无关凭据、不安装/清理/强推。实际关键条件通过直接执行，否则BLOCKED；有重大安全、版本/权限变化或需中央裁定事项停止相应操作；资料缺项仅阻塞该项，不造空交付。
+## A1 TB6需求与物理边界（优先）
+建立批准链时间顺序：最早可证需求、后续修改、技术门禁、工程模型、判定代码及中央裁定，分别列出原文及不可变来源。对每版识别测量节点/电流方向/绝对或单向/触发事件/时窗起止/持续或瞬态/采样、带宽及不确定度/各支路、合计/工况与限值；原文缺项UNKNOWN。禁止把历史反向专用口径自动继承为当前门禁，当前仍逐支路绝对峰值严格<10mA。把固定Y/Z波形记录、原判据及电源功能合同同测点对齐，区分电芯端、开关支路、触点、母线、储能，区分正常持续、充电、插拔及故障；不混用工况。只用既有固定证据及可复现解析计算，给出条件不等式P端=ΣViIi、端电压上界、供电支路数量、储能/额外能源边界，复算128/64mW与历史功率参考，说明A0无显示与旧光学假负载差别，不预扣未证负载。若适用范围不能确定，不判定TB6错误。列出互斥解释与支持/反证、独立电芯SOA/DCIR/保护及热约束、所需原厂保证与测试测量定义、最小澄清提案（WAIT_APPROVAL）；不改门槛、测点或原FAIL，不新跑SPICE，不选新架构。缺证即WAIT_EVIDENCE。
+## A2 充电槽位和Pogo接口
+从固定FACT索引、原理图/网表/PCB及原厂资料追溯RB/RR/LB/LR四槽位、电芯身份/电压/保护/NTC/ISET及VSET，区分额定与保证及条件、公差和温度。比较PACK142/149及混装/错配的风险，输出槽位兼容性矩阵、充电策略证据缺口和需审批提案。只做纸面/解析复核，不改设定、不接电。Pogo建立板端焊盘→连接器端→配对面/镜像→供应商触点映射，记录左右面、方向、机械公差及接触先后与原厂证据；重点DET5/GND7与RFQ7缩进；无原厂图纸则UNKNOWN，不能猜配对。对错配、开短路、弹跳、独立保护列可验证失效条件；不改图/连接器、不发送RFQ、不做带电试验。
+## A3 摄像完整链路及隐私
+用固定网表/原理图/引脚及FPC索引追溯传感器身份、数据路径/别名/桥接、时钟、供电、采集权限与撤销、独立硬件关断/安全失效、状态反馈。区分时序信号与完整数据通道；未知不填假GPIO、不宣称可采集或不可采集。只设计合法、知情授权的隐私保护和后续可验证测试定义（合成数据、受控本地），不得实现采集、绕过联锁、隐藏告知或外发私有数据；保持冻结外观但不弱化隐私。四支路与两侧汇总观测不可辨识需单独证据，禁止把汇总当逐支路保证。
+## A4 候选与最小路径保护
+保留OD367/PP363仅两活跃研究候选、S0～S5 PLAN_ONLY；仅在新的可证关键问题时补公开原厂资料或局部集成机会，不重复BQ25120A单片四节/ESP32-S3-MINI-1直接平贴已淘汰筛查，不淘汰裸芯片或整个PMIC系列，不启动新候选。汇总需求矛盾与接口证据为一张根因/必要下一动作表，每项区分KNOWN/UNKNOWN/CONFLICT/WAIT_APPROVAL/WAIT_EVIDENCE，给出最少下一工程授权和验证门禁。不得批准新路线、自动关闭缺陷或提升WBS。复用已关闭校验器结果，不重跑82项。只记录实际可得wall time、Token/额度、等待和证据增量，不可得UNKNOWN。
+## 必要输出与验收
+REQ_TRACE.json（TB6批准链、原始引用、测点/时窗/方向/适用范围、冲突及缺口）；POWER_FEASIBILITY.json及最小可复现解析源码/真实命令和输出（同边界功率必要条件、量纲/边界控制及不确定性，禁止新仿真）；INTERFACE_CONVERGENCE.json（四槽位、两侧Pogo配对和摄像数据/隐私三项，逐项固定证据和待决事项）；NEXT_ACTIONS.json（根因、证据优先级、方案保护、验证及待审批）；SOURCE_INDEX.json（不可变输入、原厂新证据的精确型号/版次/页/链接/hash/适用范围及缺口）；SIGNOFF.json（实际准入、状态、原始证据、限制、效能记录）。必要最小增量测试：对严格<、单位、测点/时窗未知、历史方向混用、缺失证据和槽位/Pogo不确定性等验证拒绝误判，记录输入、命令/rc、预期/实际；不伪造原始记录或要求无意义测试数量。无证据不能PASS。
+交付继承DEC-159：仅授权新增路径、MANIFEST/SHA256SUMS自引用排除、普通commit及实际远端回读、关闭最终内层ZYD_HALO_CONV_03_REQ_00.zip后独立计算同名.sha256，外层ZYD_HALO_CONV_03_REQ_00_DELIVERY.zip内含两者，核查路径/重复/CRC/hash，运输清单差异明确。不造回执、不造空包，不额外总包，GPT独立验收。
+全部DEC-01～178、V2.0与38门禁不变：A0无显示、四电池、双侧快拆、独立充电、USB-C、眉框FPC、冻结外观、01005下限、普通通孔优先、≤50g硬/<40g优化、双目6～8g独立、实际现金≤2000/1500目标（240耗材/150预备各一次）；G26≤41°C，M09 FAIL/T02 OPEN/D08-B未冻，TB6绝对峰值严格<10mA；正式PCB338/86/0/815/189、SNAP-1 BLOCKED、FINAL未生成、NOT FROZEN/NOT FOR FAB、formal_routing_authorized=false，01隔离/02、03 HOLD/04 WAIT_PIN/05无新任务/06只读/INFRA BLOCKED、PERF-00 CONDITIONAL/0/7。禁正式ECO、布线、生产固件、采购付款、制造、部署、实体带电、RFQ发送、扩大披露、PR合并、阶段晋升；不新仿真、不放宽安全要求。
+## PROMPT-QA V1.0
+原始内部草案：“研究TB6、电芯槽位、Pogo、摄像头及极简路径，提交结果。”文本估评A(8,4,3,2)=17 B(3,1,2)=6 C(3,2,2,2)=9 D(2,2,1,2)=7 E(2,1,2,1)=6，总45/100 REJECTED。P1缺固定输入、测点与时窗语义、权限及退出/验收；P2重复研究风险。一次定向重构为本合同。最终按规范表实际19计分项（文字称20，表合计100）：A(8,6,6,4)=24 B(5,5,5)=15 C(5,5,5,5)=20 D(5,5,5,4)=19 E(5,5,3,4)=17，总95/100。扣分：原始历史溯源与外部资料可得性未知、实际交付待发生、本地资源权限与具体技术原件待核、中央复验待发生。PQ01～06 PASS（固定入口/版本已核、按需溯源不把未知来源当已核）；PQ07 UNVERIFIED（历史测点语义及原件、本地实际条件）；PQ08/09 PASS（单窗口无动态依赖）；PQ10 UNVERIFIED（本地真实工具/资源/权限）；PQ11～15 PASS（权限、真实性、验收、交付、退出）；未发现V01～08文本否决项。原稿文本缺陷已定向修复，真实技术缺陷未关闭。TEXT_PRECHECK 95/100 / CONDITIONAL_DISPATCH_AUTHORIZED，非全面APPROVED。按DEC-159实际关键准入后执行，不预判技术结论。
