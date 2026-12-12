@@ -1,0 +1,18 @@
+* R2 Affected Regression: r2_p03_r1r_u40_por_typ20ms (U40 TPS3808G12DRVR CT=Open 20.0ms + 2x RB521 D_VDD_OR)
+.include ../lib/halo_ic01_r1r_portable.lib
+.option method=gear reltol=1e-3 abstol=1e-9
+V_sys vsys 0 DC 3.80
+V_3v3 v3v3 0 DC 3.30
+V_r1  vr1  0 PWL(0 1.250 5m 1.250 5.01m 0.500 10m 0.500 10.01m 1.250 50m 1.250)
+V_r2  vr2  0 DC 2.500
+V_dl  dlsw 0 DC 5
+V_dr  drsw 0 DC 5
+X_sh vsys v3v3 vr2 vr1 dlsw drsw hws hwl sdr sdl opt detl detr 0 HALO_HW_FAST_SHED_R1R PARAMS: TD_U40=20.0 TD_U39=20.0
+.tran 20u 50m 0 20u
+.control
+run
+meas tran t_rel WHEN v(hws)=1.65 RISE=1 TD=10.1m
+meas tran hws_fault MIN v(hws) FROM=6m TO=10m
+quit
+.endc
+.end

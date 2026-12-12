@@ -1,0 +1,76 @@
+{
+  "schema": "zyd_halo_ic01_r1j_master_signoff_v1",
+  "task_id": "IC01-R1-J-00",
+  "window": "ZYD-HALO-00-MASTER",
+  "generated_utc": "2026-12-07T11:22:33.778820+00:00",
+  "governance_status": "NOT FROZEN / NOT FOR FAB",
+  "repository": "https://github.com/yfei7131-source/aiar-",
+  "branch": "agent/master-r5-r6-r3",
+  "starting_head": "cd3015648d24e9dcad156cdf813907c7d0162c7d",
+  "pr_url": "https://github.com/yfei7131-source/aiar-/pull/14",
+  "pr_merge_authorized": false,
+  "overall_verdict": "ISOLATED_ELECTRICAL_CANDIDATE_READY_FOR_INDEPENDENT_VERIFICATION",
+  "self_signing_prohibition": "00_MASTER DOES NOT self-sign independent 01_QA verification, 04_ME 3D placement, 05_SCM cash/sourcing signoff, 02_FW boot timing, or Owner/Formal gates.",
+  "task_verdicts": {
+    "T01_counterexample_reproduction": {
+      "status": "PASS",
+      "summary": "Faithfully reproduced all QA R1-I D1..D7 REF dynamic failures (D1=2.0959ms, D2=0.9749ms, D3=0.5087ms, D4=permanent 2.76348V, D5=1.6468ms, D6=0.03591V false trip, D7=2.7159V repower glitch), Option C MCP6566 -10mV reverse conduction (-116.8075 mA @ 4.2V, -105.9003 mA @ 3.2V), and 10p vs 100n surrogate masking in native ngspice-42 (rc=0)."
+    },
+    "T02_ref_dynamic_and_cmrr": {
+      "status": "PASS_ISOLATED_ELECTRICAL_CANDIDATE__CMRR_HONESTLY_BLOCKED",
+      "selected_candidate": "Candidate T02-B: Dual-Layer Fixed-Ref 100ns U19 Ch2 (49.9k/51.1k vs PCB1 U12 REF3312 1.250V, V_th=2.4706V) + U39 TI TPS3808G25DRVR (WSON-6 0.80mm MAX, 2.33V, 20ms POR, open-drain).",
+      "rejected_candidate": "Candidate T02-A (Schottky-only discharge): proved still fails D4 (2.76348V permanent), D6 (0.03607V false trip), and D1/D2 ordering.",
+      "defect_verdicts": {
+        "R1H-HW-REF-DYNAMIC-01": "CLOSED_IN_ISOLATED_ELECTRICAL_CANDIDATE_PENDING_QA_VERIFY",
+        "R1F-HW-CMRR-01": "BLOCKED_PENDING_PHYSICAL_3V08_EVT_BENCH_CHARACTERIZATION"
+      }
+    },
+    "T03_option_c_ideal_diode": {
+      "status": "CONDITIONAL_ISOLATED_ELECTRICAL_CANDIDATE_WITH_BOUNDARY_DISCLOSURE",
+      "selected_candidate": "Candidate T03-B2: TI TLV9021IDCKR (SC70-5 pin-for-pin drop-in) + Option C 0402 0.1% (20.0k / 205k / 187k) + 3.0M 0201.",
+      "rejected_candidates": [
+        "Base MCP6566 (-116.79/-105.87 mA FAIL)",
+        "T03-A MCP6566 shifted 174k (59.4 mV dropout @ 250 mA)",
+        "T03-B1 TLV9021 + 200k (-116.81 mA FAIL @ 50 dB 4.2 V)",
+        "T03-C TLV1821 420ns (TB6-ALL4 0.547 uC > 0.20 uC FAIL + no CMRR min)",
+        "T03-D TS3121A (no guaranteed CMRR min, higher Iq)"
+      ],
+      "defect_verdicts": {
+        "OPTC-U505F-IDEAL-DIODE-ELECTRICAL": "CLOSED_FOR_M15MV_H05_TB7_TB6CHARGE_IN_ISOLATED_CANDIDATE_T03B2__CONDITIONAL_ON_OWNER_QA_TB6_ACTIVE_ON_PEAK_AND_40MA_BOUNDARY_RULING"
+      },
+      "pcb_layout_pass_claimed": false
+    },
+    "T04_affected_regressions_and_impact": {
+      "status": "PASS_ISOLATED_ELECTRICAL_REGRESSION",
+      "summary": "Verified F03 2c DET_L/DET_R (V3V3_min=3.054794V PASS), decomposed 5.738us into 10us mech DET ramp (5.35us cross -> 5.73us HWS) vs 0.38..0.58us true electrical latency (<6us labeled candidate criterion only), verified 1c 100mW PASS (3.117303V) vs 120mW FAIL (2.662685V), and strictly separated M09 historical (2.330011V FAIL) from H04 new model (0.361824V FAIL with real T02-B; 0.327858V in H00-B)."
+    }
+  },
+  "frozen_governance_preserved": {
+    "total_formal_gates": 38,
+    "formal_gate_counts": {
+      "PASS": 6,
+      "OPEN": 29,
+      "CONDITIONAL": 1,
+      "FAIL": 1,
+      "BLOCKED": 1
+    },
+    "T02": "OPEN",
+    "D08_B": "UNAPPROVED",
+    "SNAP_1": "BLOCKED",
+    "FINAL_generated": false,
+    "physical_timing_soa_actual_cmrr": "BLOCKED",
+    "progress_anchors": {
+      "AR_pct": 40,
+      "A0_pct": 75,
+      "formal_gates_pass": "2/11 = 18.2%",
+      "historical_score": "82/100"
+    }
+  },
+  "required_downstream_reviews_before_any_pcb_eco": [
+    "01_QA: Independent ngspice-42 audit of T02-B (D1..D7, double-fault, 50/54/60dB) & T03-B2 (-15mV, TB6-ALL4 boundary, 40mA V_SD) & T04 regressions.",
+    "Owner + 01_QA: Boundary ruling on T03-B2 active-ON TB6-ALL4 -V_OS_wc peak (-76.5 mA / 0.079 uC) & 40 mA +V_OS_wc V_SD (38.7..42.8 mV) vs discrete-comparator REWORK.",
+    "04_ME: 3D B-Rep placement & Z-stack check for U39 (WSON-6 2.0x2.0x0.80mm) + R_VM1/R_VM2 on dense PCB1 alongside Option C + APG_R Variant B2 & R1I-ME-DSBGA-01.",
+    "05_SCM: Authoritative A0 cash ledger update (+CNY 102.38 net DigiKey cart delta) & live stock verification for TPS3808G25DRVR, TLV9021IDCKR, RT0402BRD0751K1L, RT0402BRD07205KL.",
+    "02_FW: Confirm 20 ms U39 cold-boot HW_SHED_N POR hold compatibility (or specify C_CT value)."
+  ]
+}

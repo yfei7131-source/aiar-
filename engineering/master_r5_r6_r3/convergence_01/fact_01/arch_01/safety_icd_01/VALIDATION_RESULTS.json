@@ -1,0 +1,412 @@
+{
+  "document_id": "IC01_CONV_04_CANDIDATE_VALIDATOR_RESULTS",
+  "task_id": "IC01-CONV-04 / HALO-SAFETY-ICD-01",
+  "decision_ref": "DEC-179, DEC-183",
+  "timestamp_utc": "2026-12-12T16:06:43.158052+00:00",
+  "scope_note": "Independent positive & counterexample tests for CONV03-GPT-01/02/03 + synthetic EDA-KNOWLEDGE-01 rule guard ONLY. Does NOT re-run closed 82 ARCH-01 validator tests and does NOT modify original REQ-CONV-01 validators.",
+  "wall_time_ms": 82.82,
+  "total_tests": 18,
+  "passed": 18,
+  "failed": 0,
+  "all_pass": true,
+  "tests": [
+    {
+      "id": "G01_01_readonly_archive_pass_and_immutable",
+      "group": "CONV03-GPT-01",
+      "kind": "POSITIVE",
+      "description": "Read-only archive verification passes and mutates 0 bytes",
+      "input": {
+        "archive": "synthetic_archive"
+      },
+      "expected": [
+        true,
+        true,
+        0
+      ],
+      "actual": [
+        true,
+        true,
+        0
+      ],
+      "pass": true
+    },
+    {
+      "id": "G01_02_isolated_reval_preserves_archive_hashes",
+      "group": "CONV03-GPT-01",
+      "kind": "POSITIVE",
+      "description": "verify -> isolated_reval(external_dir) -> verify succeeds with zero hash drift",
+      "input": {
+        "external_dir_outside_archive": true
+      },
+      "expected": [
+        "PASS",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "PASS",
+        true,
+        true,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "id": "G01_03_reject_output_inside_archive",
+      "group": "CONV03-GPT-01",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "Writing revalidation output into archive_dir or a subdirectory MUST be rejected",
+      "input": {
+        "same_dir": true,
+        "nested_subdir": true
+      },
+      "expected": [
+        "REJECT_OUTPUT_INSIDE_ARCHIVE",
+        "REJECT_OUTPUT_INSIDE_ARCHIVE"
+      ],
+      "actual": [
+        "REJECT_OUTPUT_INSIDE_ARCHIVE",
+        "REJECT_OUTPUT_INSIDE_ARCHIVE"
+      ],
+      "pass": true
+    },
+    {
+      "id": "G01_04_detect_tampered_archive_hash_mismatch",
+      "group": "CONV03-GPT-01",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "Tampered file inside archive MUST fail MANIFEST & SHA256SUMS read-only check",
+      "input": {
+        "tampered_file": "SAMPLE_DATA.json"
+      },
+      "expected": [
+        false,
+        true
+      ],
+      "actual": [
+        false,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "id": "G01_05_real_parent_req_conv_01_readonly_immutability",
+      "group": "CONV03-GPT-01",
+      "kind": "POSITIVE_REAL_ARCHIVE",
+      "description": "Live isolated revalidation on real parent req_conv_01 (15 files) preserves 100% of original hashes",
+      "input": {
+        "parent_archive": "req_conv_01",
+        "file_count": 15
+      },
+      "expected": [
+        "PASS",
+        true,
+        true
+      ],
+      "actual": [
+        "PASS",
+        true,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "id": "G02_01_reject_nan_and_inf_counterexample",
+      "group": "CONV03-GPT-02",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "Central counterexample (1, NaN) plus +Inf/-Inf MUST return REJECT_INVALID_INPUT (never PASS)",
+      "input": {
+        "nan": [
+          1,
+          "NaN"
+        ],
+        "pos_inf": [
+          "+Inf",
+          0.5
+        ],
+        "neg_inf": [
+          1.0,
+          "-Inf"
+        ]
+      },
+      "expected": [
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT"
+      ],
+      "actual": [
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT"
+      ],
+      "pass": true
+    },
+    {
+      "id": "G02_02_reject_illegal_types_none_bool_str_nanlimit",
+      "group": "CONV03-GPT-02",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "None, Python bool (True/False), str, and NaN limit_mA MUST return REJECT_INVALID_INPUT",
+      "input": {
+        "none": null,
+        "bool": [
+          true,
+          false
+        ],
+        "str": "1.0",
+        "limit_nan": "NaN"
+      },
+      "expected": [
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT"
+      ],
+      "actual": [
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT"
+      ],
+      "pass": true
+    },
+    {
+      "id": "G02_03_reject_missing_or_unknown_node_and_window",
+      "group": "CONV03-GPT-02",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "Missing/blank/UNKNOWN measurement_node or time_window MUST return UNKNOWN_REJECT_PASS",
+      "input": {
+        "node_unknown": "UNKNOWN",
+        "win_blank": "",
+        "node_none": null
+      },
+      "expected": [
+        "UNKNOWN_REJECT_PASS",
+        "UNKNOWN_REJECT_PASS",
+        "UNKNOWN_REJECT_PASS"
+      ],
+      "actual": [
+        "UNKNOWN_REJECT_PASS",
+        "UNKNOWN_REJECT_PASS",
+        "UNKNOWN_REJECT_PASS"
+      ],
+      "pass": true
+    },
+    {
+      "id": "G02_04_strict_lt_10mA_boundary_positive_and_negative",
+      "group": "CONV03-GPT-02",
+      "kind": "BOUNDARY",
+      "description": "Exact +10.0/-10.0 mA MUST FAIL strict '< 10.0 mA'; 9.9999/-2.817775 mA PASSES",
+      "input": {
+        "fwd_10": 10.0,
+        "rev_neg10": -10.0,
+        "below_10": [
+          9.9999,
+          -2.817775
+        ]
+      },
+      "expected": [
+        "FAIL",
+        "FAIL",
+        "PASS"
+      ],
+      "actual": [
+        "FAIL",
+        "FAIL",
+        "PASS"
+      ],
+      "pass": true
+    },
+    {
+      "id": "G02_05_reverse_subcheck_cannot_override_standing_fail",
+      "group": "CONV03-GPT-02",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "Z1 PP_bounce_1p0 (fwd=1742.94 mA, rev=-0.469729 mA): reverse subcheck PASS MUST NOT override standing FAIL",
+      "input": {
+        "fwd_mA": 1742.94,
+        "rev_mA": -0.469729
+      },
+      "expected": [
+        "FAIL",
+        "PASS",
+        false
+      ],
+      "actual": [
+        "FAIL",
+        "PASS",
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "G03_01_reject_pin_equality_and_boolean_flag_shortcut",
+      "group": "CONV03-GPT-03",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "Central counterexample (board_det_pad=5, rfq_recess=5, drawing_exists=True) MUST return UNKNOWN_WAIT_EVIDENCE",
+      "input": {
+        "board_det_pad": 5,
+        "rfq_recess_contact": 5,
+        "signed_vendor_drawing_exists": true
+      },
+      "expected": [
+        "UNKNOWN_WAIT_EVIDENCE",
+        false
+      ],
+      "actual": [
+        "UNKNOWN_WAIT_EVIDENCE",
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "G03_02_halo_current_missing_drawing_is_unknown",
+      "group": "CONV03-GPT-03",
+      "kind": "NEGATIVE_REAL_STATE",
+      "description": "Current HALO bilateral Pogo state without signed vendor drawing MUST return UNKNOWN_WAIT_EVIDENCE",
+      "input": {
+        "halo_current_det": 5,
+        "halo_current_gnd": [
+          7,
+          8
+        ],
+        "rfq_recess": 7
+      },
+      "expected": [
+        "UNKNOWN_WAIT_EVIDENCE",
+        false
+      ],
+      "actual": [
+        "UNKNOWN_WAIT_EVIDENCE",
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "G03_03_valid_synthetic_bilateral_4hop_passes",
+      "group": "CONV03-GPT-03",
+      "kind": "POSITIVE",
+      "description": "Complete synthetic bilateral L/R 4-hop proof (signed hash, bijections, mirror, sequence, margin>0) PASSES",
+      "input": {
+        "sides": [
+          "left",
+          "right"
+        ],
+        "recess_min_mm": 0.13,
+        "skew_mm": 0.08
+      },
+      "expected": [
+        "VERIFIED_SAFE_MATING",
+        true
+      ],
+      "actual": [
+        "VERIFIED_SAFE_MATING",
+        true
+      ],
+      "pass": true
+    },
+    {
+      "id": "G03_04_detect_recessed_pin_on_gnd_hazard",
+      "group": "CONV03-GPT-03",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "If recessed contact 7 maps to GND pad 7 on right side, MUST return CONFLICT_UNSAFE_MATING",
+      "input": {
+        "right_map": "identity_1_to_8",
+        "recessed_contact": 7,
+        "gnd_pads": [
+          7,
+          8
+        ]
+      },
+      "expected": [
+        "CONFLICT_UNSAFE_MATING",
+        false
+      ],
+      "actual": [
+        "CONFLICT_UNSAFE_MATING",
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "G03_05_detect_negative_tilt_tolerance_margin",
+      "group": "CONV03-GPT-03",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "When worst-case tilt/coplanarity (0.15 mm) >= recess_min (0.13 mm), MUST return CONFLICT_UNSAFE_MATING",
+      "input": {
+        "recess_min_mm": 0.13,
+        "worst_case_skew_coplanarity_mm": 0.15
+      },
+      "expected": [
+        "CONFLICT_UNSAFE_MATING",
+        false
+      ],
+      "actual": [
+        "CONFLICT_UNSAFE_MATING",
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "G03_06_reject_unverified_right_mirror_orientation",
+      "group": "CONV03-GPT-03",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "Unverified sagittal mirror orientation on right temple MUST return UNKNOWN_WAIT_EVIDENCE",
+      "input": {
+        "right_sagittal_mirror_verified": false
+      },
+      "expected": [
+        "UNKNOWN_WAIT_EVIDENCE",
+        false
+      ],
+      "actual": [
+        "UNKNOWN_WAIT_EVIDENCE",
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "G04_01_mandatory_safety_immune_to_single_scene_topk",
+      "group": "EDA-KNOWLEDGE-01",
+      "kind": "POSITIVE_AND_COUNTEREXAMPLE",
+      "description": "Naive single-scene Top-2 omits all 3 mandatory safety rules; HALO-safe engine loads 3/3 mandatory rules across all domains",
+      "input": {
+        "naive_k": 2,
+        "mandatory_count": 3
+      },
+      "expected": [
+        0,
+        3,
+        "PASS_SYNTHETIC_CHECK"
+      ],
+      "actual": [
+        0,
+        3,
+        "PASS_SYNTHETIC_CHECK"
+      ],
+      "pass": true
+    },
+    {
+      "id": "G04_02_unknown_mandatory_rule_blocks_pass",
+      "group": "EDA-KNOWLEDGE-01",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "Mandatory safety rule with UNKNOWN applicability MUST return BLOCKED_UNKNOWN_APPLICABILITY (never PASS)",
+      "input": {
+        "unknown_rule": "SYN-USB-SAFE-01"
+      },
+      "expected": [
+        "BLOCKED_UNKNOWN_APPLICABILITY",
+        false,
+        [
+          "SYN-USB-SAFE-01"
+        ]
+      ],
+      "actual": [
+        "BLOCKED_UNKNOWN_APPLICABILITY",
+        false,
+        [
+          "SYN-USB-SAFE-01"
+        ]
+      ],
+      "pass": true
+    }
+  ]
+}

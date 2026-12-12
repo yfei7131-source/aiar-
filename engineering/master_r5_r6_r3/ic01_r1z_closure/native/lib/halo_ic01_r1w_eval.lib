@@ -1,0 +1,374 @@
+* ==============================================================================
+* ZYD HALO IC01-R1-W-00 Isolated Power Safety & Complexity Evaluation Library
+* Target Simulator: ngspice-42 (WSL2 / Ubuntu 24.04)
+* Governance: NOT FROZEN / NOT FOR FAB — Isolated Engineering Research Only
+*
+* Inherits ALL 13 portable frozen libraries from ic01_r1v_closure without
+* modifying any prior library file.
+*
+* Contents:
+*   1. HALO_BRANCH_W0_PARAM_C2: Bit-equivalent to HALO_BRANCH_V0_C2_TOL (and
+*      HALO_BRANCH_U1_C1 at default tolerance) exposing ONLY current-limit loop
+*      time constants (R_CSA_F, C_FILT_F, C_FB_F, R_G_F) for W0 Factor-2
+*      single-variable causal isolation of Pogo contact-bounce backfeed.
+*   2. HALO_BRANCH_W1_FLIM_C2: Adds fast hardware overcurrent pre-clamp
+*      (Q_oc NPN sensing csa_out vs existing vref_in=1.25V, pulling existing
+*      Q_hp1 base hp_b1 LOW whenever I_branch > ~1.5x DC limit -> clamps
+*      inrush within ~1.5-2.5 us with 0.000 uA quiescent current and 0.000%
+*      DC current-limit shift!). Parameterized for both C2 (OD) and C3 (PP).
+* ==============================================================================
+
+.include halo_ic01_r1v_eval.lib
+
+* 1. W0 Parameterized Current-Limit Loop Diagnostic Branch (Bit-Exact to C2 at defaults)
+.subckt HALO_BRANCH_W0_PARAM_C2 vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.330 GAIN_CSA=100.0 VOS_CSA=0.0 VOS_ERR=0.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0 TPD_NS=80.0 R_SP_T=20k R_SP_B=200k R_SM_T=20k R_SM_B=178k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0 R_CSA_F=47k C_FILT_F=4.7n C_FB_F=4.7n R_G_F=4.7k
+V_ish   vbat_sw n_sh_in DC 0
+R_shunt n_sh_in csa_in  {RSENSE}
+X_csa   n_sh_in csa_in  csa_out vbat_sw gnd SGM8199A2_V0_TOL PARAMS: GAIN_CSA={GAIN_CSA} VOS={VOS_CSA}
+R_csa   csa_out err_inp {R_CSA_F}
+C_filt  err_inp gnd     {C_FILT_F}
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm {C_FB_F}
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1 PARAMS: VOS_OP={VOS_ERR}
+R_g     op_out  gate_lim {R_G_F}
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_B54_W0C2
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_PNP_W0C2
+Q_hp2   err_inp  hp_b2  csa_in Q_PNP_W0C2
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+X_diode drain vbus gnd P02_C2_U1_C1_DC_CLAMP PARAMS: R_SP_T={R_SP_T} R_SP_B={R_SP_B} R_SM_T={R_SM_T} R_SM_B={R_SM_B} R_FP_T={R_FP_T} R_FP_B={R_FP_B} R_FM_T={R_FM_T} R_FM_B={R_FM_B} R_HYS_F={R_HYS_F} VOS_SRV={VOS_SRV} VOS_CMP={VOS_CMP} IQ_SRV_UA={IQ_SRV_UA} IQ_CMP_UA={IQ_CMP_UA} TPD_NS={TPD_NS}
+.model D_B54_W0C2 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_W0C2 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_W0_PARAM_C2
+
+* 2. Fast Hardware Overcurrent Pre-Clamp Branch (Q_oc NPN -> existing Q_hp1 PNP)
+*    - Senses csa_out vs existing vref_in (1.25V) via Q_oc (BC847B / MMBT3904 class)
+*    - Zero conduction (I_B < 1nA) when csa_out <= 1.25V (100% normal & DC-limit ops)
+*    - Clamps inrush surge within ~1.5-2.5 us by pulling hp_b1 LOW -> Q_hp1 lifts gate_lim
+*    - Optional faster R_csa/C_filt/C_fb allows TLV9041 loop to hand over smoothly
+.subckt HALO_BRANCH_W1_FLIM_OD vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.330 GAIN_CSA=100.0 VOS_CSA=0.0 VOS_ERR=0.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0 TPD_NS=80.0 R_SP_T=20k R_SP_B=200k R_SM_T=20k R_SM_B=178k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0 R_CSA_F=47k C_FILT_F=4.7n C_FB_F=4.7n R_G_F=4.7k R_OC_B=4.7k R_OC_C=4.7k C_OC_FF=22p
+V_ish   vbat_sw n_sh_in DC 0
+R_shunt n_sh_in csa_in  {RSENSE}
+X_csa   n_sh_in csa_in  csa_out vbat_sw gnd SGM8199A2_V0_TOL PARAMS: GAIN_CSA={GAIN_CSA} VOS={VOS_CSA}
+R_csa   csa_out err_inp {R_CSA_F}
+C_filt  err_inp gnd     {C_FILT_F}
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm {C_FB_F}
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1 PARAMS: VOS_OP={VOS_ERR}
+R_g     op_out  gate_lim {R_G_F}
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_B54_W1F
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_PNP_W1F
+Q_hp2   err_inp  hp_b2  csa_in Q_PNP_W1F
+* Fast overcurrent pre-clamp: active ONLY when csa_out > vref_in + V_BE (~1.85V)
+R_oc_b  csa_out n_oc_b  {R_OC_B}
+C_oc_ff csa_out n_oc_b  {C_OC_FF}
+R_oc_c  hp_b1   n_oc_c  {R_OC_C}
+Q_oc    n_oc_c  n_oc_b  vref_in Q_NPN_W1F
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+X_diode drain vbus gnd P02_C2_U1_C1_DC_CLAMP PARAMS: R_SP_T={R_SP_T} R_SP_B={R_SP_B} R_SM_T={R_SM_T} R_SM_B={R_SM_B} R_FP_T={R_FP_T} R_FP_B={R_FP_B} R_FM_T={R_FM_T} R_FM_B={R_FM_B} R_HYS_F={R_HYS_F} VOS_SRV={VOS_SRV} VOS_CMP={VOS_CMP} IQ_SRV_UA={IQ_SRV_UA} IQ_CMP_UA={IQ_CMP_UA} TPD_NS={TPD_NS}
+.model D_B54_W1F D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_W1F PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.model Q_NPN_W1F NPN(Is=6.73f Bf=250 Br=4.0 Vaf=74.0 Ikf=0.067 Ise=6.73f Ne=1.26 Rb=10 Rc=1.0 Re=0.5 Cje=4.5p Cjc=3.6p Tf=0.30n Tr=46n)
+.ends HALO_BRANCH_W1_FLIM_OD
+
+* ==============================================================================
+* 3. W1-K1: Minimal Electrical Fix on C2 Two-Stage (Fast RC CL Loop, Value-Only)
+*    - Same C2 ideal diode (P02_C2_U1_C1_DC_CLAMP) + value-only fast CL loop
+*      (R_csa=4.7k, C_filt=470p, C_fb=470p, R_g=470 -> 100x faster RC settling)
+*    - Paired externally with native 0.015 ohm MLCC ESR (deletes R_loc 0.22 ohm)
+*      and reallocated C_loc inside exact 264.0 uF frozen bus.
+* ==============================================================================
+.subckt HALO_BRANCH_W1_K1_FASTCL vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.330 GAIN_CSA=100.0 VOS_CSA=0.0 VOS_ERR=0.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0 TPD_NS=80.0 R_SP_T=20k R_SP_B=200k R_SM_T=20k R_SM_B=178k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0 R_CSA_F=4.7k C_FILT_F=470p C_FB_F=470p R_G_F=470
+X_k1 vbat_sw vbus vref_in gnd HALO_BRANCH_W0_PARAM_C2 PARAMS: RSENSE={RSENSE} GAIN_CSA={GAIN_CSA} VOS_CSA={VOS_CSA} VOS_ERR={VOS_ERR} IQ_SRV_UA={IQ_SRV_UA} IQ_CMP_UA={IQ_CMP_UA} TPD_NS={TPD_NS} R_SP_T={R_SP_T} R_SP_B={R_SP_B} R_SM_T={R_SM_T} R_SM_B={R_SM_B} R_FP_T={R_FP_T} R_FP_B={R_FP_B} R_FM_T={R_FM_T} R_FM_B={R_FM_B} R_HYS_F={R_HYS_F} VOS_SRV={VOS_SRV} VOS_CMP={VOS_CMP} R_CSA_F={R_CSA_F} C_FILT_F={C_FILT_F} C_FB_F={C_FB_F} R_G_F={R_G_F}
+.ends HALO_BRANCH_W1_K1_FASTCL
+
+* ==============================================================================
+* 4. W1-K2: Two-Stage 0.50mm-Pitch Ordinary-TH + Shared vout Divider + 1% 0201
+*    Servo Divider (TLV9022DSGR + TLV9002IDSGR, ZERO 0.40mm X2QFN ICs!)
+*    - Shares R_fp_t/R_fp_b/C_fp_t/C_fp_b between Stage-1 X_servo (srv_inp) and
+*      Stage-2 X_cmp (cmp_inm): deletes 8x 0402 resistors + 4x 0201 caps (-12 FPs!)
+*      AND provides positive reverse-surge feed-forward to X_servo!
+*    - Downgrades remaining 8x Stage-1 R_sm_t/R_sm_b to standard 1% 0201 (20k/174k,
+*      nom +45..+55mV servo drop -> [+25..+75mV] under +/-1% WC -> ZERO chatter!)
+*    - Keeps exact 16x 0.1% 0402 precision dividers on Stage-2 X_cmp (20k/200k).
+* ==============================================================================
+.subckt P02_W1_K2_SHARED_DIV vin vout gnd PARAMS: R_SM_T=20k R_SM_B=174k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0 GBW_MHZ=1.0 SR_VUS=2.0 IQ_SRV_UA=60.0 TPD_NS=80.0 IQ_CMP_UA=16.0 C_PAR_PF=2.0 L_PAR_NH=5.0 C_COMP_PF=220.0 R_COMP=4.7k CINP_F_PF=330.0 CINM_F_PF=47.0
+L_trace   vin     vin_i   {{L_PAR_NH}*1e-9 + 1e-12}
+D_sup_in  vin_i   vcc_id  D_B54_W1K2
+D_sup_out vout    vcc_id  D_B54_W1K2
+C_sup     vcc_id  gnd     100n
+R_sup_bl  vcc_id  gnd     10Meg
+
+* Shared vout precision divider (0.1% 0402) feeding BOTH cmp_inm AND srv_inp!
+R_fp_t    vout    cmp_inm {R_FP_T}
+C_fp_t    vout    cmp_inm {{CINP_F_PF}*1e-12}
+R_fp_b    cmp_inm gnd     {R_FP_B}
+C_fp_b    cmp_inm gnd     {{4.7 + C_PAR_PF}*1e-12}
+
+* Stage 1: Linear Gate-Drive Servo (TLV9002IDSGR 0.50mm WSON-8) with 1% 0201 R_sm
+R_sm_t    vin_i   srv_inm {R_SM_T}
+R_sm_b    srv_inm gnd     {R_SM_B}
+C_sm_b    srv_inm gnd     4.7p
+R_comp    srv_out n_cmpc  {R_COMP}
+C_comp    n_cmpc  srv_inm {{C_COMP_PF}*1e-12}
+X_servo   cmp_inm srv_inm srv_out vcc_id gnd OPAMP_SERVO_O01 PARAMS: VOS_OP={VOS_SRV} GBW_MHZ={GBW_MHZ} SR_VUS={SR_VUS} IQ_UA={IQ_SRV_UA}
+R_srv_g   gate_rev n_dsrv 2.2k
+D_srv     n_dsrv   srv_out D_SI_W1K2
+R_gsrev   gate_rev vout    33k
+
+* Stage 2: Open-Drain Comparator (TLV9022DSGR 0.50mm WSON-8, existing BOM SKU U19!)
+R_fm_t    vin_i   cmp_inp {R_FM_T}
+C_fm_t    vin_i   cmp_inp {{CINM_F_PF}*1e-12}
+R_fm_b    cmp_inp gnd     {R_FM_B}
+C_fm_b    cmp_inp gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_hys_f   cmp_out cmp_inp {R_HYS_F}
+X_cmp     cmp_inp cmp_inm cmp_out vcc_id gnd OD_CMP_EXACT_TPD_P02 PARAMS: VOS_CMP={VOS_CMP} VHYST=0.0 TPD_NS={TPD_NS} V_UVLO=1.65 RON_OD=45.0 IQ_UA={IQ_CMP_UA}
+
+R_pu_f    vout    cmp_out 220k
+R_bp_ser  cmp_out n_bp_c  150
+C_bp_f    n_bp_c  n_bp    150p
+R_cp_f    cmp_out n_bp    68k
+R_ebp_f   vout    n_bp    150k
+Q_p_f     n_qpc   n_bp    vout    Q_PNP_W1K2
+R_pcol_f  n_qpc   gate_rev 100
+
+X_qrev    vin_i   gate_rev vout   NTS4101P_IC01R1
+
+.model D_B54_W1K2 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model D_SI_W1K2  D(Is=2.5e-9 N=1.75 Rs=0.8 Cjo=2p Tt=4n)
+.model Q_PNP_W1K2 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends P02_W1_K2_SHARED_DIV
+
+.subckt HALO_BRANCH_W1_K2_2STG_0P50 vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.330 GAIN_CSA=100.0 VOS_CSA=0.0 VOS_ERR=0.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0 TPD_NS=80.0 R_SM_T=20k R_SM_B=174k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0 R_CSA_F=4.7k C_FILT_F=470p C_FB_F=470p R_G_F=470
+V_ish   vbat_sw n_sh_in DC 0
+R_shunt n_sh_in csa_in  {RSENSE}
+X_csa   n_sh_in csa_in  csa_out vbat_sw gnd SGM8199A2_V0_TOL PARAMS: GAIN_CSA={GAIN_CSA} VOS={VOS_CSA}
+R_csa   csa_out err_inp {R_CSA_F}
+C_filt  err_inp gnd     {C_FILT_F}
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm {C_FB_F}
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1 PARAMS: VOS_OP={VOS_ERR}
+R_g     op_out  gate_lim {R_G_F}
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_B54_BK2
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_PNP_BK2
+Q_hp2   err_inp  hp_b2  csa_in Q_PNP_BK2
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+X_diode drain vbus gnd P02_W1_K2_SHARED_DIV PARAMS: R_SM_T={R_SM_T} R_SM_B={R_SM_B} R_FP_T={R_FP_T} R_FP_B={R_FP_B} R_FM_T={R_FM_T} R_FM_B={R_FM_B} R_HYS_F={R_HYS_F} VOS_SRV={VOS_SRV} VOS_CMP={VOS_CMP} IQ_SRV_UA={IQ_SRV_UA} IQ_CMP_UA={IQ_CMP_UA} TPD_NS={TPD_NS}
+.model D_B54_BK2 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_BK2 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_W1_K2_2STG_0P50
+
+* ==============================================================================
+* 5. W1-K3: Single-Stage Hysteretic 0.50mm TLV9022DSGR Ideal Diode Sensing
+*    Upstream vbat_sw vs vbus (DELETES ENTIRE STAGE-1 SERVO: -44 FPs vs C2-377!)
+*    - Tests honestly whether eliminating Stage-1 servo can pass ALL gates:
+*      40/100/250mA forward, 6.25mA/cell light-load 4-cell sharing, DC reverse
+*      <15mV & <10mA, 50mV/us TB6, monotonic hot-plug, AND 4-cycle Pogo bounce!
+* ==============================================================================
+.subckt HALO_BRANCH_W1_K3_1STG_OD vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.330 GAIN_CSA=100.0 VOS_CSA=0.0 VOS_ERR=0.0 IQ_CMP_UA=16.0 TPD_NS=80.0 R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=4.7Meg VOS_CMP=0.0 R_CSA_F=4.7k C_FILT_F=470p C_FB_F=470p R_G_F=470 C_PAR_PF=2.0 L_PAR_NH=5.0 CINP_F_PF=330.0 CINM_F_PF=47.0
+V_ish   vbat_sw n_sh_in DC 0
+R_shunt n_sh_in csa_in  {RSENSE}
+X_csa   n_sh_in csa_in  csa_out vbat_sw gnd SGM8199A2_V0_TOL PARAMS: GAIN_CSA={GAIN_CSA} VOS={VOS_CSA}
+R_csa   csa_out err_inp {R_CSA_F}
+C_filt  err_inp gnd     {C_FILT_F}
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm {C_FB_F}
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1 PARAMS: VOS_OP={VOS_ERR}
+R_g     op_out  gate_lim {R_G_F}
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_B54_BK3
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_PNP_BK3
+Q_hp2   err_inp  hp_b2  csa_in Q_PNP_BK3
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+
+* Single-stage fast comparator ideal diode (senses vbat_sw vs vbus across R_shunt + Q_lim + Q_rev!)
+L_trace   drain   vin_i   {{L_PAR_NH}*1e-9 + 1e-12}
+D_sup_in  n_sh_in vcc_id  D_B54_BK3
+D_sup_out vbus    vcc_id  D_B54_BK3
+C_sup     vcc_id  gnd     100n
+R_sup_bl  vcc_id  gnd     10Meg
+
+R_fp_t    vbus    cmp_inm {R_FP_T}
+C_fp_t    vbus    cmp_inm {{CINP_F_PF}*1e-12}
+R_fp_b    cmp_inm gnd     {R_FP_B}
+C_fp_b    cmp_inm gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_fm_t    n_sh_in cmp_inp {R_FM_T}
+C_fm_t    n_sh_in cmp_inp {{CINM_F_PF}*1e-12}
+R_fm_b    cmp_inp gnd     {R_FM_B}
+C_fm_b    cmp_inp gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_hys_f   cmp_out cmp_inp {R_HYS_F}
+X_cmp     cmp_inp cmp_inm cmp_out vcc_id gnd OD_CMP_EXACT_TPD_P02 PARAMS: VOS_CMP={VOS_CMP} VHYST=0.0 TPD_NS={TPD_NS} V_UVLO=1.65 RON_OD=45.0 IQ_UA={IQ_CMP_UA}
+
+R_pu_f    vbus    cmp_out 220k
+R_bp_ser  cmp_out n_bp_c  150
+C_bp_f    n_bp_c  n_bp    150p
+R_cp_f    cmp_out n_bp    68k
+R_ebp_f   vbus    n_bp    150k
+Q_p_f     n_qpc   n_bp    vbus    Q_PNP_BK3
+R_pcol_f  n_qpc   gate_rev 100
+R_g_pd    gate_rev gnd    330k
+
+X_qrev    vin_i   gate_rev vbus   NTS4101P_IC01R1
+
+.model D_B54_BK3 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_BK3 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_W1_K3_1STG_OD
+
+* ==============================================================================
+* 6. W1-K4: Single-Stage Push-Pull 0.50mm TLV9032DSGR Variant (-48 FPs vs C2-377)
+*    - Deletes 4x R_pu_f; retains SNOSDA3H Sec 6.4.3 ESD diode caveat.
+* ==============================================================================
+.subckt HALO_BRANCH_W1_K4_1STG_PP vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.330 GAIN_CSA=100.0 VOS_CSA=0.0 VOS_ERR=0.0 IQ_CMP_UA=16.0 TPD_NS=80.0 R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=4.7Meg VOS_CMP=0.0 R_CSA_F=4.7k C_FILT_F=470p C_FB_F=470p R_G_F=470 C_PAR_PF=2.0 L_PAR_NH=5.0 CINP_F_PF=330.0 CINM_F_PF=47.0
+V_ish   vbat_sw n_sh_in DC 0
+R_shunt n_sh_in csa_in  {RSENSE}
+X_csa   n_sh_in csa_in  csa_out vbat_sw gnd SGM8199A2_V0_TOL PARAMS: GAIN_CSA={GAIN_CSA} VOS={VOS_CSA}
+R_csa   csa_out err_inp {R_CSA_F}
+C_filt  err_inp gnd     {C_FILT_F}
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm {C_FB_F}
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1 PARAMS: VOS_OP={VOS_ERR}
+R_g     op_out  gate_lim {R_G_F}
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_B54_BK4
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_PNP_BK4
+Q_hp2   err_inp  hp_b2  csa_in Q_PNP_BK4
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+
+L_trace   drain   vin_i   {{L_PAR_NH}*1e-9 + 1e-12}
+D_sup_in  n_sh_in vcc_id  D_B54_BK4
+D_sup_out vbus    vcc_id  D_B54_BK4
+C_sup     vcc_id  gnd     100n
+R_sup_bl  vcc_id  gnd     10Meg
+
+R_fp_t    vbus    cmp_inm {R_FP_T}
+C_fp_t    vbus    cmp_inm {{CINP_F_PF}*1e-12}
+R_fp_b    cmp_inm gnd     {R_FP_B}
+C_fp_b    cmp_inm gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_fm_t    n_sh_in cmp_inp {R_FM_T}
+C_fm_t    n_sh_in cmp_inp {{CINM_F_PF}*1e-12}
+R_fm_b    cmp_inp gnd     {R_FM_B}
+C_fm_b    cmp_inp gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_hys_f   cmp_out cmp_inp {R_HYS_F}
+X_cmp     cmp_inp cmp_inm cmp_out vcc_id gnd PP_CMP_EXACT_TPD_U1 PARAMS: VOS_CMP={VOS_CMP} VHYST=0.0 TPD_NS={TPD_NS} V_UVLO=1.65 RON_N=43.75 RON_P=43.75 IQ_UA={IQ_CMP_UA}
+
+R_bp_ser  cmp_out n_bp_c  150
+C_bp_f    n_bp_c  n_bp    150p
+R_cp_f    cmp_out n_bp    68k
+R_ebp_f   vbus    n_bp    150k
+Q_p_f     n_qpc   n_bp    vbus    Q_PNP_BK4
+R_pcol_f  n_qpc   gate_rev 100
+R_g_pd    gate_rev gnd    330k
+
+X_qrev    vin_i   gate_rev vbus   NTS4101P_IC01R1
+
+.model D_B54_BK4 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_BK4 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_W1_K4_1STG_PP
+
+* ==============================================================================
+* 7. W1-K2-PP: Two-Stage 0.50mm-Pitch Push-Pull (TLV9032DSGR + TLV9002IDSGR)
+*    + Shared vout Divider + 1% 0201 R_sm + Fast RC CL Loop (-18 FPs vs C2-377)
+*    - Deletes 4x R_pu_f vs W1-K2-OD; retains SNOSDA3H Sec 6.4.3 ESD diode caveat.
+* ==============================================================================
+.subckt P02_W1_K2_PP_SHARED_DIV vin vout gnd PARAMS: R_SM_T=20k R_SM_B=174k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0 GBW_MHZ=1.0 SR_VUS=2.0 IQ_SRV_UA=60.0 TPD_NS=80.0 IQ_CMP_UA=16.0 C_PAR_PF=2.0 L_PAR_NH=5.0 C_COMP_PF=220.0 R_COMP=4.7k CINP_F_PF=330.0 CINM_F_PF=47.0
+L_trace   vin     vin_i   {{L_PAR_NH}*1e-9 + 1e-12}
+D_sup_in  vin_i   vcc_id  D_B54_W1K2P
+D_sup_out vout    vcc_id  D_B54_W1K2P
+C_sup     vcc_id  gnd     100n
+R_sup_bl  vcc_id  gnd     10Meg
+
+R_fp_t    vout    cmp_inm {R_FP_T}
+C_fp_t    vout    cmp_inm {{CINP_F_PF}*1e-12}
+R_fp_b    cmp_inm gnd     {R_FP_B}
+C_fp_b    cmp_inm gnd     {{4.7 + C_PAR_PF}*1e-12}
+
+R_sm_t    vin_i   srv_inm {R_SM_T}
+R_sm_b    srv_inm gnd     {R_SM_B}
+C_sm_b    srv_inm gnd     4.7p
+R_comp    srv_out n_cmpc  {R_COMP}
+C_comp    n_cmpc  srv_inm {{C_COMP_PF}*1e-12}
+X_servo   cmp_inm srv_inm srv_out vcc_id gnd OPAMP_SERVO_O01 PARAMS: VOS_OP={VOS_SRV} GBW_MHZ={GBW_MHZ} SR_VUS={SR_VUS} IQ_UA={IQ_SRV_UA}
+R_srv_g   gate_rev n_dsrv 2.2k
+D_srv     n_dsrv   srv_out D_SI_W1K2P
+R_gsrev   gate_rev vout    33k
+
+R_fm_t    vin_i   cmp_inp {R_FM_T}
+C_fm_t    vin_i   cmp_inp {{CINM_F_PF}*1e-12}
+R_fm_b    cmp_inp gnd     {R_FM_B}
+C_fm_b    cmp_inp gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_hys_f   cmp_out cmp_inp {R_HYS_F}
+X_cmp     cmp_inp cmp_inm cmp_out vcc_id gnd PP_CMP_EXACT_TPD_U1 PARAMS: VOS_CMP={VOS_CMP} VHYST=0.0 TPD_NS={TPD_NS} V_UVLO=1.65 RON_N=43.75 RON_P=43.75 IQ_UA={IQ_CMP_UA}
+
+R_bp_ser  cmp_out n_bp_c  150
+C_bp_f    n_bp_c  n_bp    150p
+R_cp_f    cmp_out n_bp    68k
+R_ebp_f   vout    n_bp    150k
+Q_p_f     n_qpc   n_bp    vout    Q_PNP_W1K2P
+R_pcol_f  n_qpc   gate_rev 100
+
+X_qrev    vin_i   gate_rev vout   NTS4101P_IC01R1
+
+.model D_B54_W1K2P D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model D_SI_W1K2P  D(Is=2.5e-9 N=1.75 Rs=0.8 Cjo=2p Tt=4n)
+.model Q_PNP_W1K2P PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends P02_W1_K2_PP_SHARED_DIV
+
+.subckt HALO_BRANCH_W1_K2_PP_0P50 vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.330 GAIN_CSA=100.0 VOS_CSA=0.0 VOS_ERR=0.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0 TPD_NS=80.0 R_SM_T=20k R_SM_B=174k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0 R_CSA_F=4.7k C_FILT_F=470p C_FB_F=470p R_G_F=470
+V_ish   vbat_sw n_sh_in DC 0
+R_shunt n_sh_in csa_in  {RSENSE}
+X_csa   n_sh_in csa_in  csa_out vbat_sw gnd SGM8199A2_V0_TOL PARAMS: GAIN_CSA={GAIN_CSA} VOS={VOS_CSA}
+R_csa   csa_out err_inp {R_CSA_F}
+C_filt  err_inp gnd     {C_FILT_F}
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm {C_FB_F}
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1 PARAMS: VOS_OP={VOS_ERR}
+R_g     op_out  gate_lim {R_G_F}
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_B54_BK2P
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_PNP_BK2P
+Q_hp2   err_inp  hp_b2  csa_in Q_PNP_BK2P
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+X_diode drain vbus gnd P02_W1_K2_PP_SHARED_DIV PARAMS: R_SM_T={R_SM_T} R_SM_B={R_SM_B} R_FP_T={R_FP_T} R_FP_B={R_FP_B} R_FM_T={R_FM_T} R_FM_B={R_FM_B} R_HYS_F={R_HYS_F} VOS_SRV={VOS_SRV} VOS_CMP={VOS_CMP} IQ_SRV_UA={IQ_SRV_UA} IQ_CMP_UA={IQ_CMP_UA} TPD_NS={TPD_NS}
+.model D_B54_BK2P D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_BK2P PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_W1_K2_PP_0P50
+
+

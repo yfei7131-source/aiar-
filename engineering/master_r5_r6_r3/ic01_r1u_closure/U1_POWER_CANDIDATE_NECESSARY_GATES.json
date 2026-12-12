@@ -1,0 +1,2205 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-U-00-U1-POWER-CANDIDATE-NECESSARY-GATES",
+  "timestamp_utc": "2026-12-10T01:08:26.833489+00:00",
+  "simulator": "** ngspice-42 : Circuit level simulation program",
+  "governance": {
+    "status": "NOT FROZEN / NOT FOR FAB — ISOLATED NECESSARY-CONDITIONS AUDIT ONLY",
+    "formal_pcb_1db37ef3_unmodified": true,
+    "formal_fw_unmodified": true,
+    "dec97_lm66200_stopped": "2x TI LM66200DRLR (and all 7 R1-T monolithic peers + 2 R1-U external-FET controllers LM74700-Q1 & LTC4412 = 10/10 commercial ideal-diode ICs audited) remain ELIMINATED_STOP_LAYOUT.",
+    "tb6_gate": "STRICT per-branch |I_rev_peak| < 10.0 mA (never waived; never replaced by charge or typ delay).",
+    "manufacturer_max_guarantee_blockers": [
+      "BLOCKED: TI TLV902x/TLV903x (SNOSDA3H) has NO guaranteed MAX t_PD at 10-20 mV low overdrive (only typ 100 ns @ 100 mV OD and typ curves ~250-350 ns @ 10-20 mV OD).",
+      "BLOCKED: U40 TPS3808G12DRVR t_pd MAX (only typ 20 us; CT=Open 12/20/28 ms reset delay IS guaranteed).",
+      "BLOCKED: U19 TLV9022 CMRR at 3.08 V operating point."
+    ],
+    "physical_not_run_blockers": [
+      "NOT_RUN: Physical EVM bench verification of low-OD t_PD, metallic Pogo bounce, and reverse peak.",
+      "NOT_RUN: Real PACK-142 / PACK-149 cell SOA, physical DET_L/R timing, thermal & weighing tests."
+    ],
+    "historical_failures_and_unfrozen_gates_retained": [
+      "M09 historical RR 2.330011 V FAIL",
+      "H04 0.327858 V FAIL",
+      "A120 / A180 / B100 / B120 / B180 FAIL",
+      "Dual-small RB+LB 215 mW Route A UNSAFE (<5% margin) & Route B collapse FAIL (~1.05 V)",
+      "Non-DET UVLO negative margin (-7.35% Route A / -10.82% Route B)",
+      "T02 OPEN",
+      "D08-B (190/170 mW, 35 ms, GPIO35) UNAPPROVED / UNFROZEN"
+    ]
+  },
+  "first_principles_candidate_comparison_matrix": [
+    {
+      "candidate_id": "U1-C1-DC-OD-DSG",
+      "name": "Minimal Discrete DC-Coupled Open-Drain (2x TLV9022DSGR 0.80mm WSON-8)",
+      "key_changes_vs_r1t_p02c2": "R_cp_f 220k->68k, R_ebp_f 47k->150k, R_pu_f 100k->220k, R_srv_g 220->2.2k, R_FM_B 187k->200k (MATCHED existing BOM RT0402BRD07200KL — deletes 187k SKU! Note: initial 205k draft tripped at +13.8mV WC reverse and failed 24/50mV/us LR at -10.37..-16.82mA; matched 200k holds WC reverse <=+3.8mV <<15mV, preserves +24mV deadband below servo min -> ZERO chatter, and passes TB6 <10mA up to 600ns!), reallocate 1.0uF (+0.22ohm) from each 132uF bus bank to temple-side Pogo nodes (131+1=132uF/side = exact 264.0uF total). Note: MCP6566 (+/-10mV V_OS) is DISQUALIFIED for tight DC reverse+chatter window; TLV902x/TLV903x (+/-2.0mV MAX) REQUIRED.",
+      "4cell_parallel_sharing": "PASS (4/4 cells)",
+      "fwd_zero_chatter_wc60c": "PASS (0 false trips, <1 mVpp gate ripple)",
+      "dc_rev_block_lt_15mV_wc4v2_60c": "PASS (4.48 mV < 15.0 mV)",
+      "tb6_24_50mvus_80_to_600ns": "PASS_MODEL_SCOPED (max 7.313 mA/br < 10 mA; LOW_OD_MAX_TPD BLOCKED)",
+      "hotplug_t1_19_20_21_and_short": "PASS_MODEL_SCOPED (max 0.635 mA/br < 10 mA!)",
+      "a100_b80_520ms_energy_closure": "PASS_MODEL_SCOPED (A100 & B80 both stable >3.28V, residual <0.5%)",
+      "pcb1_spatial_expectation": "PROVED_INFEASIBLE on frozen PCB1 Z2 (TLV9022DSGR 0.80mm forces 3 tall packages in Z2 for Route B / 4 for Route A)",
+      "electrical_necessary_gate_verdict": "PASS_MODEL_SCOPED_WITH_LOW_OD_TPD_BLOCKED",
+      "proceed_to_u2_joint_matrix": true
+    },
+    {
+      "candidate_id": "U1-C2-DC-OD-RUC",
+      "name": "PRIMARY RECOMMENDED ISOLATED CANDIDATE: Ultra-Thin Open-Drain DC-Coupled (2x TI TLV9024RUCR X2QFN-14 2.10x2.10x0.40mm MAX!)",
+      "key_changes_vs_u1_c1": "Replaces 2x TLV9022DSGR (0.80mm WSON-8) with 2x TI TLV9024RUCR (Active Production, SNOSDA3H RUC0014B X2QFN-14 0.40mm MAX height, identical silicon/electrical spec +/-2.0mV MAX V_OS, 16uA/ch, fail-safe open-drain, 2 spare channels tied safely per SNOSDA3H Sec 7.3). Identical SPICE electrical behavior to U1-C1, HALF Z-height -> moves U_CMP_R OUT of PCB1 B.Cu Z2 into B.Cu Z3 (<=0.75mm)!",
+      "4cell_parallel_sharing": "PASS (4/4 cells)",
+      "fwd_zero_chatter_wc60c": "PASS",
+      "dc_rev_block_lt_15mV_wc4v2_60c": "PASS (4.48 mV < 15.0 mV)",
+      "tb6_24_50mvus_80_to_600ns": "PASS_MODEL_SCOPED (max 7.313 mA/br < 10 mA; LOW_OD_MAX_TPD BLOCKED)",
+      "hotplug_t1_19_20_21_and_short": "PASS_MODEL_SCOPED (max 0.635 mA/br < 10 mA!)",
+      "a100_b80_520ms_energy_closure": "PASS_MODEL_SCOPED (A100 & B80 both stable >3.28V, residual <0.5%)",
+      "pcb1_spatial_expectation": "UNLOCKS FROZEN PCB1 ROUTE B! U_CMP_R_RUC (0.40mm) moves to B.Cu Z3 (<=0.75mm), leaving only U40+U41 in B.Cu Z2 (verified in U2!). Route A still has 3 tall (U40+U41+L_1V8).",
+      "electrical_necessary_gate_verdict": "PASS_MODEL_SCOPED_WITH_LOW_OD_TPD_BLOCKED",
+      "open_dfm_and_scm_items": "0.40mm pitch X2QFN-14 (same pitch as existing TLV9002SIRUGR) requires ordinary-TH fanout DFM check; real domestic stock/pricing unquoted (RFQ 0/5).",
+      "proceed_to_u2_joint_matrix": true
+    },
+    {
+      "candidate_id": "U1-C3-DC-PP-RUC",
+      "name": "Push-Pull Low-FP Variant (2x TI TLV9034RUCR X2QFN-14 0.40mm MAX, deletes 4x R_pu_f)",
+      "key_changes_vs_u1_c2": "Push-pull TLV9034RUCR deletes 4x R_pu_f (100k, -4 FPs across 4 branches, saves ~33uA/blocked-branch pull-up drain). Caution: SNOSDA3H Sec 6.4.3 p.23 warns push-pull has internal ESD clamp diode to V+ (must stay powered by OR'd vcc_id).",
+      "4cell_parallel_sharing": "PASS (4/4 cells)",
+      "fwd_zero_chatter_wc60c": "PASS_ZERO_CHATTER_AND_ZERO_FALSE_TRIP",
+      "tb6_50mvus_80_and_600ns": "PASS_MODEL_SCOPED (max 7.466 mA/br < 10 mA; LOW_OD_MAX_TPD BLOCKED)",
+      "hotplug_t1_19_20_21": "PASS_MODEL_SCOPED (max 2.050 mA/br < 10 mA!)",
+      "b80_520ms_energy_closure": "PASS_520MS_STABLE_AND_ENERGY_CLOSED",
+      "electrical_necessary_gate_verdict": "PASS_MODEL_SCOPED_WITH_LOW_OD_TPD_BLOCKED",
+      "proceed_to_u2_joint_matrix": true
+    },
+    {
+      "candidate_id": "IC-09-LM74700-Q1",
+      "name": "4x TI LM74700-Q1 External-NFET Ideal Diode Controller",
+      "electrical_necessary_gate_verdict": "FAIL_ELIMINATED_STOP_LAYOUT",
+      "failure_summary": "V_ANODE POR rising 3.90V MAX fails 1S Li-Ion startup (bus collapses via 0.7V body diode) + 1.10/1.45mm height fails PCB1.",
+      "proceed_to_u2_joint_matrix": false
+    },
+    {
+      "candidate_id": "IC-10-LTC4412",
+      "name": "4x ADI LTC4412 External-PFET Ideal Diode Controller",
+      "electrical_necessary_gate_verdict": "FAIL_ELIMINATED_STOP_LAYOUT",
+      "failure_summary": "t_G(OFF)=13/22us MAX + V_RTO=32mV MAX drives >1A reverse current under 50 mV/us + 4x 1.00mm TSOT-23-6 height fails PCB1.",
+      "proceed_to_u2_joint_matrix": false
+    },
+    {
+      "candidate_id": "IC-01-to-08-R1T-RETAINED",
+      "name": "2x LM66200DRLR + 7 Monolithic Peers (TPS2116/LM66100/LM73100/TPS25210/LTC4415/LTC4413/MAX40200)",
+      "electrical_necessary_gate_verdict": "FAIL_ELIMINATED_STOP_LAYOUT (DEC-97 retained from R1-T)",
+      "proceed_to_u2_joint_matrix": false
+    }
+  ],
+  "new_primary_manufacturer_pdfs_verified_in_r1u": [
+    {
+      "mpn": "TI TLV9022DSGR / TLV9024RUCR / TLV9032DSGR / TLV9034RUCR",
+      "doc_id": "TI SNOSDA3H",
+      "revision_date": "NOVEMBER 2025 (Package Addendum 2-Dec-2026)",
+      "pdf_sha256": "0a2409559fef33672a86614153f74034743883581abda8635c04d89879e852bd",
+      "verified_specs": {
+        "supply_V": "1.65 to 5.5 V (-40..+125 C)",
+        "vos_max_mV": "+/-0.3 mV typ, +/-1.5 mV MAX (25C), +/-2.0 mV MAX (-40..+125C, pp.11 & 13)",
+        "iq_per_ch_uA": "16 uA typ, 35 uA MAX (-40..+125C, pp.11 & 13)",
+        "vol_voh_max_mV_at_4mA": "75 mV typ, 175 mV MAX (R_ON <= 43.75 ohm, pp.11 & 13)",
+        "tpd_typ_ns": "100 ns typ (H->L, -100mV OD), 115 ns typ PP / 150 ns typ OD (L->H, +100mV OD); Fig 5-19/5-20 typ curves: ~250ns @ 20mV OD, ~350ns @ 10mV OD, ~500ns @ 5mV OD",
+        "tpd_max_guarantee": "BLOCKED — NO MAX t_PD guaranteed in Table 5.10/5.12 (pp.12, 14)! Low-OD 10/20mV MAX t_PD requires physical bench/EVM verification.",
+        "packages_verified": {
+          "TLV9022DSGR_and_TLV9032DSGR": "Active Production, WSON-8 (DSG0008A), 2.10 x 2.10 x 0.80 mm MAX, 0.50 mm pitch (p.71/Addendum)",
+          "TLV9024RUCR_and_TLV9034RUCR": "Active Production, X2QFN-14 (RUC0014B), 2.10 x 2.10 x 0.40 mm MAX, 0.40 mm pitch, NO thermal pad (p.69/Addendum)"
+        },
+        "esd_output_note": "TLV902x open-drain has fail-safe Hi-Z output up to 5.5 V; TLV903x push-pull has internal ESD clamp diode to V+ (Sec 6.4.3 p.23)."
+      }
+    },
+    {
+      "mpn": "TI LM74700-Q1 (LM74700QDBVRQ1 / LM74700QDDFRQ1)",
+      "doc_id": "TI SNOSD17G",
+      "revision_date": "DECEMBER 2020",
+      "pdf_sha256": "e16b3a8c0023201fafa5825436f5f2dd6f885b92b84e65602b3f50d741c58b6f",
+      "verified_specs": {
+        "v_anode_operating_V": "4.0 to 60 V (p.6 Sec 6.5)",
+        "v_anode_por_rising_V": "3.9 V MAX (p.6 Sec 6.5 — DISQUALIFIES 1S Li-Ion 3.2..3.8 V startup!)",
+        "v_anode_por_falling_V": "2.2..3.1 V (3.1 V MAX)",
+        "v_ak_rev_mV": "-17 mV min, -11 mV typ, -2 mV max (p.6)",
+        "t_reverse_delay_us": "0.45 us typ, 0.75 us MAX (at +/-100 mV step, p.7 — TI does guarantee MAX here, unlike monolithic MUXes!)",
+        "iq_uA": "80 uA typ, 130 uA max (4x = 520 uA max)",
+        "packages": "SOT-23-6 (DBV 1.45 mm MAX) / SOT-23-8 (DDF 1.10 mm MAX)"
+      },
+      "disposition": "FAIL_ELIMINATED_STOP_LAYOUT (1S Li-Ion 3.9V POR failure + 1.10/1.45mm height failure)"
+    },
+    {
+      "mpn": "ADI LTC4412ES6#PBF",
+      "doc_id": "ADI 4412fb",
+      "revision_date": "Rev B, 02/2015",
+      "pdf_sha256": "9e5d0918afdb461330d0e1f463df09422bd26b069ee7dcfd9e2f741f7525060e",
+      "verified_specs": {
+        "supply_V": "2.5 to 28 V (p.3)",
+        "v_rto_mV": "10 mV min, 20 mV typ, 32 mV MAX (p.3)",
+        "t_g_off_us": "13 us typ, 22 us MAX (C_GATE=1nF, +200 mV step, p.3 — CATASTROPHIC TB6 FAIL!)",
+        "iq_uA": "11 uA typ, 19 uA max (4x = 76 uA max)",
+        "package": "TSOT-23-6 (2.90 x 2.80 x 1.00 mm MAX)"
+      },
+      "disposition": "FAIL_ELIMINATED_STOP_LAYOUT (13/22 us turn-off drives >1 A TB6 failure + 1.00 mm height failure)"
+    }
+  ],
+  "native_ngspice42_verification": {
+    "group_a_external_fet_controllers_elimination": {
+      "u1_a01_lm74700_1s_3v5_por_startup_fail": {
+        "candidate": "4x TI LM74700-Q1 (SNOSD17G Rev Dec 2020 pp.6-7)",
+        "verdict": "FAIL_ELIMINATED_STOP_LAYOUT",
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_a01_lm74700_1s_3v5_por_startup_fail.cir",
+        "log": "power_validation/logs/u1_a01_lm74700_1s_3v5_por_startup_fail.log",
+        "ngspice_meas": {
+          "vbus_r_end": 2.92627,
+          "vdrop_rb": 0.5499973
+        },
+        "failure_reason": "At 3.50 V 1S Li-Ion (< V_ANODE_POR_RISE=3.90 V MAX), charge pump stays OFF; body-diode drop 550.0 mV collapses V_SYS to 2.9263 V (< 3.05 V UVLO!). Also SOT-23-6/8 1.10-1.45 mm height fails PCB1."
+      },
+      "u1_a02_ltc4412_tb6_50mvus_22us_fail": {
+        "candidate": "4x ADI LTC4412 (4412fb Rev B p.3)",
+        "verdict": "FAIL_ELIMINATED_STOP_LAYOUT",
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_a02_ltc4412_tb6_50mvus_22us_fail.cir",
+        "log": "power_validation/logs/u1_a02_ltc4412_tb6_50mvus_22us_fail.log",
+        "waveform_dat": "power_validation/waveforms/u1_a02_ltc4412_tb6_50mvus_22us_fail.dat",
+        "metrics": {
+          "samples": 2508,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 1720.1663,
+              "min_signed_mA": -1720.1663,
+              "t_rev_peak_us": 325.775,
+              "fwd_peak_mA": 42.1453,
+              "ss_avg_mA": 0.01898,
+              "strict_lt_10mA_pass": false
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 1416.6216,
+              "min_signed_mA": -1416.6216,
+              "t_rev_peak_us": 327.825,
+              "fwd_peak_mA": 66.5327,
+              "ss_avg_mA": 0.01898,
+              "strict_lt_10mA_pass": false
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 914.5905,
+              "min_signed_mA": -914.5905,
+              "t_rev_peak_us": 339.725,
+              "fwd_peak_mA": 65.1959,
+              "ss_avg_mA": 0.01892,
+              "strict_lt_10mA_pass": false
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 818.3093,
+              "min_signed_mA": -818.3093,
+              "t_rev_peak_us": 343.775,
+              "fwd_peak_mA": 91.5965,
+              "ss_avg_mA": 0.01892,
+              "strict_lt_10mA_pass": false
+            }
+          },
+          "worst_branch": "RB",
+          "max_single_branch_abs_reverse_peak_mA": 1720.1663,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 4290.8071,
+          "tb6_strict_lt_10mA_pass": false
+        },
+        "failure_reason": "Slow t_G(OFF)=13us typ / 22us MAX + V_RTO=32mV MAX drives -1720.2 mA/branch (4br sum -4290.8 mA, >100x above TB6 <10mA!). Also 4x TSOT-23-6 1.00 mm height fails PCB1."
+      }
+    },
+    "group_b_parallel_sharing_chatter_and_dc_reverse_gate": {
+      "u1_b01_u1c12_4cell_400mW_parallel_pass": {
+        "requirement": "4 asymmetric cells simultaneously sharing 400 mW across finite Brow-FPC (LM66200 failed at 2 cells & collapsed)",
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_b01_u1c12_4cell_400mW_parallel_pass.cir",
+        "log": "power_validation/logs/u1_b01_u1c12_4cell_400mW_parallel_pass.log",
+        "waveform_dat": "power_validation/waveforms/u1_b01_u1c12_4cell_400mW_parallel_pass.dat",
+        "simultaneously_sharing_cells": 4,
+        "ngspice_meas": {
+          "vbus_r_min": 3.335768,
+          "vbus_r_end": 3.335809,
+          "i_rb_avg": 0.0381328,
+          "i_rr_avg": 0.02578863,
+          "i_lb_avg": 0.03814325,
+          "i_lr_avg": 0.03532156,
+          "i_tot_avg": 0.1373862
+        },
+        "verdict": "PASS_4CELL_SIMULTANEOUS_SHARING"
+      },
+      "u1_b02_u1c12_od_fwd_chatter_40_100_250mA_wc60c": {
+        "candidate": "U1-C1/C2 Open-Drain (TLV9022/TLV9024)",
+        "corner": "60C, V_in=3.20V, C_bus=10uF, 40->100->250mA step, worst-case 0.1% resistors + V_OS_CMP=-2.0mV (raises inn_os, closest to forward!) + V_OS_SRV=-1.6mV",
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_b02_u1c12_od_fwd_chatter_40_100_250mA_wc60c.cir",
+        "log": "power_validation/logs/u1_b02_u1c12_od_fwd_chatter_40_100_250mA_wc60c.log",
+        "waveform_dat": "power_validation/waveforms/u1_b02_u1c12_od_fwd_chatter_40_100_250mA_wc60c.dat",
+        "ngspice_meas": {
+          "vco_min": 3.024106,
+          "vfwd_40ma": 0.03584351,
+          "vfwd_100ma": 0.03557062,
+          "vfwd_250ma": 0.03491888,
+          "veb_qpf_max": 0.003526608,
+          "vg_pp_40ma": 7.056578e-13,
+          "vg_pp_100ma": 2.142286e-12,
+          "vg_pp_250ma": 0.001566796
+        },
+        "zero_false_trip_verified": true,
+        "zero_gate_chatter_verified": true,
+        "qpf_off_margin_60c_v_eb_max_V": 0.00353,
+        "verdict": "PASS_ZERO_CHATTER_AND_ZERO_FALSE_TRIP"
+      },
+      "u1_b03_u1c3_pp_fwd_chatter_40_100_250mA_wc60c": {
+        "candidate": "U1-C3 Push-Pull (TLV9034RUCR)",
+        "corner": "60C, V_in=3.20V, C_bus=10uF, 40->100->250mA step, worst-case 0.1% resistors + V_OS_CMP=-2.0mV (raises inn_os, closest to forward!) + V_OS_SRV=-1.6mV",
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_b03_u1c3_pp_fwd_chatter_40_100_250mA_wc60c.cir",
+        "log": "power_validation/logs/u1_b03_u1c3_pp_fwd_chatter_40_100_250mA_wc60c.log",
+        "waveform_dat": "power_validation/waveforms/u1_b03_u1c3_pp_fwd_chatter_40_100_250mA_wc60c.dat",
+        "ngspice_meas": {
+          "vco_min": 3.029403,
+          "vfwd_40ma": 0.03584351,
+          "vfwd_100ma": 0.03557062,
+          "vfwd_250ma": 0.03491888,
+          "veb_qpf_max": 0.005386197,
+          "vg_pp_40ma": 1.269207e-12,
+          "vg_pp_100ma": 2.102762e-12,
+          "vg_pp_250ma": 0.001566796
+        },
+        "zero_false_trip_verified": true,
+        "zero_gate_chatter_verified": true,
+        "qpf_off_margin_60c_v_eb_max_V": 0.00539,
+        "verdict": "PASS_ZERO_CHATTER_AND_ZERO_FALSE_TRIP"
+      },
+      "u1_b04_u1c12_dc_reverse_block_wc_4v2_60c": {
+        "corner": "4.20V, 60C, worst-case hardest-to-trip 0.1% resistors + TI SNOSDA3H V_OS_CMP=+2.0mV MAX (lowers inn_os)",
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_b04_u1c12_dc_reverse_block_wc_4v2_60c.cir",
+        "log": "power_validation/logs/u1_b04_u1c12_dc_reverse_block_wc_4v2_60c.log",
+        "waveform_dat": "power_validation/waveforms/u1_b04_u1c12_dc_reverse_block_wc_4v2_60c.dat",
+        "dc_reverse_trip_threshold_mV": 4.481,
+        "v_sg_at_15mV_reverse_V": 0.00661,
+        "static_reverse_leakage_at_20mV_uA": -71.4892,
+        "gate_lt_15mV_pass": true,
+        "verdict": "PASS_LT_15MV_WC_REVERSE_BLOCKING"
+      }
+    },
+    "group_c_asymmetric_finite_bus_tb6_sweeps": {
+      "u1_c01_u1c12_tb6_24mvus_80ns_27c": {
+        "subckt": "P02_C2_U1_C1_DC_CLAMP",
+        "slew_mV_us": 24.0,
+        "tpd_ns": 80.0,
+        "temp_C": 27.0,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_c01_u1c12_tb6_24mvus_80ns_27c.cir",
+        "log": "power_validation/logs/u1_c01_u1c12_tb6_24mvus_80ns_27c.log",
+        "waveform_dat": "power_validation/waveforms/u1_c01_u1c12_tb6_24mvus_80ns_27c.dat",
+        "metrics": {
+          "samples": 11638,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 0.426,
+              "min_signed_mA": -0.426,
+              "t_rev_peak_us": 301.9532,
+              "fwd_peak_mA": 0.627,
+              "ss_avg_mA": 0.03032,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 1.0093,
+              "min_signed_mA": -1.0093,
+              "t_rev_peak_us": 302.98,
+              "fwd_peak_mA": 19.6369,
+              "ss_avg_mA": 0.03052,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 1.2376,
+              "min_signed_mA": -1.2376,
+              "t_rev_peak_us": 311.1622,
+              "fwd_peak_mA": 26.8259,
+              "ss_avg_mA": 0.0289,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 2.0239,
+              "min_signed_mA": -2.0239,
+              "t_rev_peak_us": 313.5262,
+              "fwd_peak_mA": 64.0123,
+              "ss_avg_mA": 0.02909,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LR",
+          "max_single_branch_abs_reverse_peak_mA": 2.0239,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 2.0583,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "model_epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_BLOCKED",
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      },
+      "u1_c02_u1c12_tb6_50mvus_80ns_0c": {
+        "subckt": "P02_C2_U1_C1_DC_CLAMP",
+        "slew_mV_us": 50.0,
+        "tpd_ns": 80.0,
+        "temp_C": 0.0,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_c02_u1c12_tb6_50mvus_80ns_0c.cir",
+        "log": "power_validation/logs/u1_c02_u1c12_tb6_50mvus_80ns_0c.log",
+        "waveform_dat": "power_validation/waveforms/u1_c02_u1c12_tb6_50mvus_80ns_0c.dat",
+        "metrics": {
+          "samples": 9774,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 0.2102,
+              "min_signed_mA": -0.2102,
+              "t_rev_peak_us": 301.0376,
+              "fwd_peak_mA": 0.5228,
+              "ss_avg_mA": 0.03046,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 0.8967,
+              "min_signed_mA": -0.8967,
+              "t_rev_peak_us": 301.5547,
+              "fwd_peak_mA": 19.6312,
+              "ss_avg_mA": 0.03065,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 1.2247,
+              "min_signed_mA": -1.2247,
+              "t_rev_peak_us": 307.078,
+              "fwd_peak_mA": 26.8218,
+              "ss_avg_mA": 0.02905,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 1.3892,
+              "min_signed_mA": -1.3892,
+              "t_rev_peak_us": 308.5727,
+              "fwd_peak_mA": 64.0102,
+              "ss_avg_mA": 0.02925,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LR",
+          "max_single_branch_abs_reverse_peak_mA": 1.3892,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 1.4566,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "model_epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_BLOCKED",
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      },
+      "u1_c03_u1c12_tb6_50mvus_80ns_27c": {
+        "subckt": "P02_C2_U1_C1_DC_CLAMP",
+        "slew_mV_us": 50.0,
+        "tpd_ns": 80.0,
+        "temp_C": 27.0,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_c03_u1c12_tb6_50mvus_80ns_27c.cir",
+        "log": "power_validation/logs/u1_c03_u1c12_tb6_50mvus_80ns_27c.log",
+        "waveform_dat": "power_validation/waveforms/u1_c03_u1c12_tb6_50mvus_80ns_27c.dat",
+        "metrics": {
+          "samples": 9777,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 0.1927,
+              "min_signed_mA": -0.1927,
+              "t_rev_peak_us": 301.0376,
+              "fwd_peak_mA": 0.5215,
+              "ss_avg_mA": 0.03037,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 0.9464,
+              "min_signed_mA": -0.9464,
+              "t_rev_peak_us": 301.555,
+              "fwd_peak_mA": 19.6369,
+              "ss_avg_mA": 0.03056,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 1.2001,
+              "min_signed_mA": -1.2001,
+              "t_rev_peak_us": 307.0789,
+              "fwd_peak_mA": 26.8259,
+              "ss_avg_mA": 0.02896,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 1.4345,
+              "min_signed_mA": -1.4345,
+              "t_rev_peak_us": 308.5727,
+              "fwd_peak_mA": 64.0123,
+              "ss_avg_mA": 0.02915,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LR",
+          "max_single_branch_abs_reverse_peak_mA": 1.4345,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 1.4914,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "model_epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_BLOCKED",
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      },
+      "u1_c04_u1c12_tb6_50mvus_80ns_60c": {
+        "subckt": "P02_C2_U1_C1_DC_CLAMP",
+        "slew_mV_us": 50.0,
+        "tpd_ns": 80.0,
+        "temp_C": 60.0,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_c04_u1c12_tb6_50mvus_80ns_60c.cir",
+        "log": "power_validation/logs/u1_c04_u1c12_tb6_50mvus_80ns_60c.log",
+        "waveform_dat": "power_validation/waveforms/u1_c04_u1c12_tb6_50mvus_80ns_60c.dat",
+        "metrics": {
+          "samples": 9731,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 0.1804,
+              "min_signed_mA": -0.1804,
+              "t_rev_peak_us": 301.0373,
+              "fwd_peak_mA": 0.5217,
+              "ss_avg_mA": 0.02451,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 0.9802,
+              "min_signed_mA": -0.9802,
+              "t_rev_peak_us": 301.5544,
+              "fwd_peak_mA": 19.6437,
+              "ss_avg_mA": 0.02471,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 1.204,
+              "min_signed_mA": -1.204,
+              "t_rev_peak_us": 307.0737,
+              "fwd_peak_mA": 26.8309,
+              "ss_avg_mA": 0.02309,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 1.466,
+              "min_signed_mA": -1.466,
+              "t_rev_peak_us": 308.5725,
+              "fwd_peak_mA": 64.0148,
+              "ss_avg_mA": 0.02329,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LR",
+          "max_single_branch_abs_reverse_peak_mA": 1.466,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 1.538,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "model_epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_BLOCKED",
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      },
+      "u1_c05_u1c12_tb6_50mvus_250ns_27c": {
+        "subckt": "P02_C2_U1_C1_DC_CLAMP",
+        "slew_mV_us": 50.0,
+        "tpd_ns": 250.0,
+        "temp_C": 27.0,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_c05_u1c12_tb6_50mvus_250ns_27c.cir",
+        "log": "power_validation/logs/u1_c05_u1c12_tb6_50mvus_250ns_27c.log",
+        "waveform_dat": "power_validation/waveforms/u1_c05_u1c12_tb6_50mvus_250ns_27c.dat",
+        "metrics": {
+          "samples": 9588,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 0.0518,
+              "min_signed_mA": -0.0518,
+              "t_rev_peak_us": 301.7359,
+              "fwd_peak_mA": 0.2657,
+              "ss_avg_mA": 0.03037,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 2.8788,
+              "min_signed_mA": -2.8788,
+              "t_rev_peak_us": 301.726,
+              "fwd_peak_mA": 19.6369,
+              "ss_avg_mA": 0.03056,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 1.5141,
+              "min_signed_mA": -1.5141,
+              "t_rev_peak_us": 307.2297,
+              "fwd_peak_mA": 26.8259,
+              "ss_avg_mA": 0.02896,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 3.3281,
+              "min_signed_mA": -3.3281,
+              "t_rev_peak_us": 308.7371,
+              "fwd_peak_mA": 64.0123,
+              "ss_avg_mA": 0.02915,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LR",
+          "max_single_branch_abs_reverse_peak_mA": 3.3281,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 3.1931,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "model_epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_BLOCKED",
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      },
+      "u1_c06_u1c12_tb6_50mvus_400ns_27c": {
+        "subckt": "P02_C2_U1_C1_DC_CLAMP",
+        "slew_mV_us": 50.0,
+        "tpd_ns": 400.0,
+        "temp_C": 27.0,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_c06_u1c12_tb6_50mvus_400ns_27c.cir",
+        "log": "power_validation/logs/u1_c06_u1c12_tb6_50mvus_400ns_27c.log",
+        "waveform_dat": "power_validation/waveforms/u1_c06_u1c12_tb6_50mvus_400ns_27c.dat",
+        "metrics": {
+          "samples": 9724,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 0.1231,
+              "min_signed_mA": -0.1231,
+              "t_rev_peak_us": 301.8876,
+              "fwd_peak_mA": 0.2656,
+              "ss_avg_mA": 0.03037,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 4.5991,
+              "min_signed_mA": -4.5991,
+              "t_rev_peak_us": 301.8714,
+              "fwd_peak_mA": 19.6369,
+              "ss_avg_mA": 0.03056,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 2.1882,
+              "min_signed_mA": -2.1882,
+              "t_rev_peak_us": 307.3846,
+              "fwd_peak_mA": 26.8259,
+              "ss_avg_mA": 0.02896,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 5.0135,
+              "min_signed_mA": -5.0135,
+              "t_rev_peak_us": 308.8827,
+              "fwd_peak_mA": 64.0123,
+              "ss_avg_mA": 0.02915,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LR",
+          "max_single_branch_abs_reverse_peak_mA": 5.0135,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 4.8797,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "model_epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_BLOCKED",
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      },
+      "u1_c07_u1c12_tb6_50mvus_600ns_27c": {
+        "subckt": "P02_C2_U1_C1_DC_CLAMP",
+        "slew_mV_us": 50.0,
+        "tpd_ns": 600.0,
+        "temp_C": 27.0,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_c07_u1c12_tb6_50mvus_600ns_27c.cir",
+        "log": "power_validation/logs/u1_c07_u1c12_tb6_50mvus_600ns_27c.log",
+        "waveform_dat": "power_validation/waveforms/u1_c07_u1c12_tb6_50mvus_600ns_27c.dat",
+        "metrics": {
+          "samples": 9842,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 0.1815,
+              "min_signed_mA": -0.1815,
+              "t_rev_peak_us": 302.0821,
+              "fwd_peak_mA": 0.3335,
+              "ss_avg_mA": 0.03037,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 6.5701,
+              "min_signed_mA": -6.5701,
+              "t_rev_peak_us": 302.0653,
+              "fwd_peak_mA": 19.6369,
+              "ss_avg_mA": 0.03056,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 3.0124,
+              "min_signed_mA": -3.0124,
+              "t_rev_peak_us": 307.5782,
+              "fwd_peak_mA": 26.8259,
+              "ss_avg_mA": 0.02896,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 7.313,
+              "min_signed_mA": -7.313,
+              "t_rev_peak_us": 309.0848,
+              "fwd_peak_mA": 64.0123,
+              "ss_avg_mA": 0.02915,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LR",
+          "max_single_branch_abs_reverse_peak_mA": 7.313,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 7.1764,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "model_epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_BLOCKED",
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      },
+      "u1_c08_u1c3_pp_tb6_50mvus_80ns_60c": {
+        "subckt": "P02_C2_U1_C2_PP_RUC",
+        "slew_mV_us": 50.0,
+        "tpd_ns": 80.0,
+        "temp_C": 60.0,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_c08_u1c3_pp_tb6_50mvus_80ns_60c.cir",
+        "log": "power_validation/logs/u1_c08_u1c3_pp_tb6_50mvus_80ns_60c.log",
+        "waveform_dat": "power_validation/waveforms/u1_c08_u1c3_pp_tb6_50mvus_80ns_60c.dat",
+        "metrics": {
+          "samples": 9721,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 0.1471,
+              "min_signed_mA": -0.1471,
+              "t_rev_peak_us": 301.0384,
+              "fwd_peak_mA": 0.4994,
+              "ss_avg_mA": 0.02451,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 0.9843,
+              "min_signed_mA": -0.9843,
+              "t_rev_peak_us": 301.5548,
+              "fwd_peak_mA": 19.6437,
+              "ss_avg_mA": 0.02471,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 1.2863,
+              "min_signed_mA": -1.2863,
+              "t_rev_peak_us": 307.0741,
+              "fwd_peak_mA": 26.8309,
+              "ss_avg_mA": 0.02309,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 1.4587,
+              "min_signed_mA": -1.4587,
+              "t_rev_peak_us": 308.5718,
+              "fwd_peak_mA": 64.0148,
+              "ss_avg_mA": 0.02329,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LR",
+          "max_single_branch_abs_reverse_peak_mA": 1.4587,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 1.5596,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "model_epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_BLOCKED",
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      },
+      "u1_c09_u1c3_pp_tb6_50mvus_600ns_27c": {
+        "subckt": "P02_C2_U1_C2_PP_RUC",
+        "slew_mV_us": 50.0,
+        "tpd_ns": 600.0,
+        "temp_C": 27.0,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_c09_u1c3_pp_tb6_50mvus_600ns_27c.cir",
+        "log": "power_validation/logs/u1_c09_u1c3_pp_tb6_50mvus_600ns_27c.log",
+        "waveform_dat": "power_validation/waveforms/u1_c09_u1c3_pp_tb6_50mvus_600ns_27c.dat",
+        "metrics": {
+          "samples": 9842,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 0.1761,
+              "min_signed_mA": -0.1761,
+              "t_rev_peak_us": 302.0918,
+              "fwd_peak_mA": 0.3356,
+              "ss_avg_mA": 0.03037,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 6.6925,
+              "min_signed_mA": -6.6925,
+              "t_rev_peak_us": 302.0748,
+              "fwd_peak_mA": 19.6369,
+              "ss_avg_mA": 0.03056,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 3.0599,
+              "min_signed_mA": -3.0599,
+              "t_rev_peak_us": 307.5876,
+              "fwd_peak_mA": 26.8259,
+              "ss_avg_mA": 0.02896,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 7.4658,
+              "min_signed_mA": -7.4658,
+              "t_rev_peak_us": 309.0918,
+              "fwd_peak_mA": 64.0123,
+              "ss_avg_mA": 0.02915,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LR",
+          "max_single_branch_abs_reverse_peak_mA": 7.4658,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 7.3258,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "model_epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_BLOCKED",
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      }
+    },
+    "group_d_real_async_hotplug_and_short_fault": {
+      "u1_d01_u1c12_hp_t1_19_1us_80ns": {
+        "description": "t1_19 1us 80ns",
+        "branch_subckt": "HALO_BRANCH_U1_C1",
+        "tpd_ns": 80.0,
+        "t_close_us": 1.0,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_d01_u1c12_hp_t1_19_1us_80ns.cir",
+        "log": "power_validation/logs/u1_d01_u1c12_hp_t1_19_1us_80ns.log",
+        "waveform_dat": "power_validation/waveforms/u1_d01_u1c12_hp_t1_19_1us_80ns.dat",
+        "metrics": {
+          "samples": 13953,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 0.2988,
+              "min_signed_mA": -0.2988,
+              "t_rev_peak_us": 334.2575,
+              "fwd_peak_mA": 0.6119,
+              "ss_avg_mA": 0.15614,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 0.2995,
+              "min_signed_mA": -0.2995,
+              "t_rev_peak_us": 334.252,
+              "fwd_peak_mA": 40.3774,
+              "ss_avg_mA": 0.15905,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 0.4878,
+              "min_signed_mA": -0.4878,
+              "t_rev_peak_us": 513.8838,
+              "fwd_peak_mA": 270.7732,
+              "ss_avg_mA": 0.16811,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 0.0,
+              "min_signed_mA": 0.4933,
+              "t_rev_peak_us": 300.3463,
+              "fwd_peak_mA": 717.0607,
+              "ss_avg_mA": 268.40728,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LB",
+          "max_single_branch_abs_reverse_peak_mA": 0.4878,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "ss_lr_forward_mA": 268.41,
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      },
+      "u1_d02_u1c12_hp_t1_20_1us_600ns": {
+        "description": "t1_20 1us 600ns",
+        "branch_subckt": "HALO_BRANCH_U1_C1",
+        "tpd_ns": 600.0,
+        "t_close_us": 1.0,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_d02_u1c12_hp_t1_20_1us_600ns.cir",
+        "log": "power_validation/logs/u1_d02_u1c12_hp_t1_20_1us_600ns.log",
+        "waveform_dat": "power_validation/waveforms/u1_d02_u1c12_hp_t1_20_1us_600ns.dat",
+        "metrics": {
+          "samples": 12640,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 0.0,
+              "min_signed_mA": 0.12,
+              "t_rev_peak_us": 334.6647,
+              "fwd_peak_mA": 0.1957,
+              "ss_avg_mA": 0.15614,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 0.5958,
+              "min_signed_mA": -0.5958,
+              "t_rev_peak_us": 334.6648,
+              "fwd_peak_mA": 40.3774,
+              "ss_avg_mA": 0.15905,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 0.5531,
+              "min_signed_mA": -0.5531,
+              "t_rev_peak_us": 514.2475,
+              "fwd_peak_mA": 270.7738,
+              "ss_avg_mA": 0.16812,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 0.0,
+              "min_signed_mA": 0.4933,
+              "t_rev_peak_us": 300.3463,
+              "fwd_peak_mA": 717.06,
+              "ss_avg_mA": 268.39514,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "RR",
+          "max_single_branch_abs_reverse_peak_mA": 0.5958,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "ss_lr_forward_mA": 268.404,
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      },
+      "u1_d03_u1c12_hp_t1_21_50ns_80ns": {
+        "description": "t1_21 50ns 80ns",
+        "branch_subckt": "HALO_BRANCH_U1_C1",
+        "tpd_ns": 80.0,
+        "t_close_us": 0.05,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_d03_u1c12_hp_t1_21_50ns_80ns.cir",
+        "log": "power_validation/logs/u1_d03_u1c12_hp_t1_21_50ns_80ns.log",
+        "waveform_dat": "power_validation/waveforms/u1_d03_u1c12_hp_t1_21_50ns_80ns.dat",
+        "metrics": {
+          "samples": 32815,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 0.562,
+              "min_signed_mA": -0.562,
+              "t_rev_peak_us": 323.5303,
+              "fwd_peak_mA": 9.2255,
+              "ss_avg_mA": 0.15807,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 0.4233,
+              "min_signed_mA": -0.4233,
+              "t_rev_peak_us": 330.3239,
+              "fwd_peak_mA": 31.0226,
+              "ss_avg_mA": 0.15846,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 0.4799,
+              "min_signed_mA": -0.4799,
+              "t_rev_peak_us": 518.2945,
+              "fwd_peak_mA": 287.4217,
+              "ss_avg_mA": 0.16838,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 0.0,
+              "min_signed_mA": 0.4933,
+              "t_rev_peak_us": 300.0174,
+              "fwd_peak_mA": 734.0242,
+              "ss_avg_mA": 271.90947,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "RB",
+          "max_single_branch_abs_reverse_peak_mA": 0.562,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "ss_lr_forward_mA": 271.914,
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      },
+      "u1_d04_u1c12_hp_t1_21_50ns_600ns": {
+        "description": "t1_21 50ns 600ns",
+        "branch_subckt": "HALO_BRANCH_U1_C1",
+        "tpd_ns": 600.0,
+        "t_close_us": 0.05,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_d04_u1c12_hp_t1_21_50ns_600ns.cir",
+        "log": "power_validation/logs/u1_d04_u1c12_hp_t1_21_50ns_600ns.log",
+        "waveform_dat": "power_validation/waveforms/u1_d04_u1c12_hp_t1_21_50ns_600ns.dat",
+        "metrics": {
+          "samples": 31056,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 0.598,
+              "min_signed_mA": -0.598,
+              "t_rev_peak_us": 324.0286,
+              "fwd_peak_mA": 9.2255,
+              "ss_avg_mA": 0.15807,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 0.613,
+              "min_signed_mA": -0.613,
+              "t_rev_peak_us": 330.8194,
+              "fwd_peak_mA": 31.0226,
+              "ss_avg_mA": 0.15846,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 0.5814,
+              "min_signed_mA": -0.5814,
+              "t_rev_peak_us": 518.6559,
+              "fwd_peak_mA": 287.4216,
+              "ss_avg_mA": 0.16838,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 0.0,
+              "min_signed_mA": 0.4933,
+              "t_rev_peak_us": 300.0174,
+              "fwd_peak_mA": 734.0239,
+              "ss_avg_mA": 271.91478,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "RR",
+          "max_single_branch_abs_reverse_peak_mA": 0.613,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "ss_lr_forward_mA": 271.916,
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      },
+      "u1_d05_u1c12_hp_rr_shorted_0v_fault": {
+        "description": "Asym Fault: RR=0V Short + 50ns Hot-Plug 600ns",
+        "branch_subckt": "HALO_BRANCH_U1_C1",
+        "tpd_ns": 600.0,
+        "t_close_us": 0.05,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_d05_u1c12_hp_rr_shorted_0v_fault.cir",
+        "log": "power_validation/logs/u1_d05_u1c12_hp_rr_shorted_0v_fault.log",
+        "waveform_dat": "power_validation/waveforms/u1_d05_u1c12_hp_rr_shorted_0v_fault.dat",
+        "metrics": {
+          "samples": 30932,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 0.5279,
+              "min_signed_mA": -0.5279,
+              "t_rev_peak_us": 335.9151,
+              "fwd_peak_mA": 38.0976,
+              "ss_avg_mA": 0.15238,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 0.0337,
+              "min_signed_mA": -0.0337,
+              "t_rev_peak_us": 335.9138,
+              "fwd_peak_mA": 0.0,
+              "ss_avg_mA": -0.0169,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 0.6351,
+              "min_signed_mA": -0.6351,
+              "t_rev_peak_us": 550.954,
+              "fwd_peak_mA": 411.4682,
+              "ss_avg_mA": 0.14038,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 0.0,
+              "min_signed_mA": 0.4933,
+              "t_rev_peak_us": 300.0174,
+              "fwd_peak_mA": 864.4816,
+              "ss_avg_mA": 301.58242,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LB",
+          "max_single_branch_abs_reverse_peak_mA": 0.6351,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "ss_lr_forward_mA": 300.006,
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      },
+      "u1_d06_u1c3_pp_hp_t1_19_1us_80ns": {
+        "description": "U1-C3 PP t1_19 1us 80ns",
+        "branch_subckt": "HALO_BRANCH_U1_C2",
+        "tpd_ns": 80.0,
+        "t_close_us": 1.0,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_d06_u1c3_pp_hp_t1_19_1us_80ns.cir",
+        "log": "power_validation/logs/u1_d06_u1c3_pp_hp_t1_19_1us_80ns.log",
+        "waveform_dat": "power_validation/waveforms/u1_d06_u1c3_pp_hp_t1_19_1us_80ns.dat",
+        "metrics": {
+          "samples": 14544,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 0.6477,
+              "min_signed_mA": -0.6477,
+              "t_rev_peak_us": 334.2312,
+              "fwd_peak_mA": 0.9676,
+              "ss_avg_mA": 0.15614,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 1.4966,
+              "min_signed_mA": -1.4966,
+              "t_rev_peak_us": 334.1659,
+              "fwd_peak_mA": 40.3849,
+              "ss_avg_mA": 0.15905,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 2.0499,
+              "min_signed_mA": -2.0499,
+              "t_rev_peak_us": 513.7537,
+              "fwd_peak_mA": 270.7112,
+              "ss_avg_mA": 0.17056,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 0.0,
+              "min_signed_mA": 0.4746,
+              "t_rev_peak_us": 300.3463,
+              "fwd_peak_mA": 717.088,
+              "ss_avg_mA": 268.38465,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LB",
+          "max_single_branch_abs_reverse_peak_mA": 2.0499,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "ss_lr_forward_mA": 268.395,
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      },
+      "u1_d07_u1c3_pp_hp_t1_20_1us_600ns": {
+        "description": "U1-C3 PP t1_20 1us 600ns",
+        "branch_subckt": "HALO_BRANCH_U1_C2",
+        "tpd_ns": 600.0,
+        "t_close_us": 1.0,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_d07_u1c3_pp_hp_t1_20_1us_600ns.cir",
+        "log": "power_validation/logs/u1_d07_u1c3_pp_hp_t1_20_1us_600ns.log",
+        "waveform_dat": "power_validation/waveforms/u1_d07_u1c3_pp_hp_t1_20_1us_600ns.dat",
+        "metrics": {
+          "samples": 12761,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 0.0,
+              "min_signed_mA": 0.0835,
+              "t_rev_peak_us": 334.6626,
+              "fwd_peak_mA": 0.2304,
+              "ss_avg_mA": 0.15614,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 0.6099,
+              "min_signed_mA": -0.6099,
+              "t_rev_peak_us": 334.6567,
+              "fwd_peak_mA": 40.3849,
+              "ss_avg_mA": 0.15905,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 0.6569,
+              "min_signed_mA": -0.6569,
+              "t_rev_peak_us": 514.2288,
+              "fwd_peak_mA": 270.7097,
+              "ss_avg_mA": 0.17016,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 0.0,
+              "min_signed_mA": 0.4746,
+              "t_rev_peak_us": 300.3463,
+              "fwd_peak_mA": 717.0849,
+              "ss_avg_mA": 268.37595,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LB",
+          "max_single_branch_abs_reverse_peak_mA": 0.6569,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "ss_lr_forward_mA": 268.39,
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      },
+      "u1_d08_u1c3_pp_hp_t1_21_50ns_80ns": {
+        "description": "U1-C3 PP t1_21 50ns 80ns",
+        "branch_subckt": "HALO_BRANCH_U1_C2",
+        "tpd_ns": 80.0,
+        "t_close_us": 0.05,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_d08_u1c3_pp_hp_t1_21_50ns_80ns.cir",
+        "log": "power_validation/logs/u1_d08_u1c3_pp_hp_t1_21_50ns_80ns.log",
+        "waveform_dat": "power_validation/waveforms/u1_d08_u1c3_pp_hp_t1_21_50ns_80ns.dat",
+        "metrics": {
+          "samples": 33359,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 1.5065,
+              "min_signed_mA": -1.5065,
+              "t_rev_peak_us": 323.5408,
+              "fwd_peak_mA": 9.2255,
+              "ss_avg_mA": 0.15807,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 1.5297,
+              "min_signed_mA": -1.5297,
+              "t_rev_peak_us": 330.3278,
+              "fwd_peak_mA": 31.0226,
+              "ss_avg_mA": 0.15846,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 2.0407,
+              "min_signed_mA": -2.0407,
+              "t_rev_peak_us": 518.1673,
+              "fwd_peak_mA": 287.3985,
+              "ss_avg_mA": 0.17098,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 0.0,
+              "min_signed_mA": 0.4746,
+              "t_rev_peak_us": 300.0174,
+              "fwd_peak_mA": 734.097,
+              "ss_avg_mA": 271.90584,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LB",
+          "max_single_branch_abs_reverse_peak_mA": 2.0407,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "ss_lr_forward_mA": 271.913,
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      },
+      "u1_d09_u1c3_pp_hp_t1_21_50ns_600ns": {
+        "description": "U1-C3 PP t1_21 50ns 600ns",
+        "branch_subckt": "HALO_BRANCH_U1_C2",
+        "tpd_ns": 600.0,
+        "t_close_us": 0.05,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_d09_u1c3_pp_hp_t1_21_50ns_600ns.cir",
+        "log": "power_validation/logs/u1_d09_u1c3_pp_hp_t1_21_50ns_600ns.log",
+        "waveform_dat": "power_validation/waveforms/u1_d09_u1c3_pp_hp_t1_21_50ns_600ns.dat",
+        "metrics": {
+          "samples": 31166,
+          "per_branch": {
+            "RB": {
+              "abs_reverse_peak_mA": 0.6024,
+              "min_signed_mA": -0.6024,
+              "t_rev_peak_us": 324.0342,
+              "fwd_peak_mA": 9.2255,
+              "ss_avg_mA": 0.15807,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "abs_reverse_peak_mA": 0.6033,
+              "min_signed_mA": -0.6033,
+              "t_rev_peak_us": 330.8266,
+              "fwd_peak_mA": 31.0226,
+              "ss_avg_mA": 0.15846,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "abs_reverse_peak_mA": 0.6689,
+              "min_signed_mA": -0.6689,
+              "t_rev_peak_us": 518.6482,
+              "fwd_peak_mA": 287.3951,
+              "ss_avg_mA": 0.17051,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "abs_reverse_peak_mA": 0.0,
+              "min_signed_mA": 0.4746,
+              "t_rev_peak_us": 300.0174,
+              "fwd_peak_mA": 734.0958,
+              "ss_avg_mA": 271.90765,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LB",
+          "max_single_branch_abs_reverse_peak_mA": 0.6689,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "ss_lr_forward_mA": 271.913,
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+      }
+    },
+    "group_e_quiescent_and_blocked_branch_power": {
+      "u1_e01_u1c12_od_iq_3v80_fwd_and_3blocked": {
+        "candidate": "U1-C1/C2 Open-Drain (TLV9022/TLV9024)",
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_e01_u1c12_od_iq_3v80_fwd_and_3blocked.cir",
+        "log": "power_validation/logs/u1_e01_u1c12_od_iq_3v80_fwd_and_3blocked.log",
+        "single_branch_active_iq_uA": 170.545,
+        "four_branch_active_quiescent_mW_at_3v80": 2.5923,
+        "single_branch_blocked_bus_drain_uA": 174.731,
+        "single_branch_blocked_cell_current_uA": 30.831,
+        "single_branch_blocked_power_mW": 0.7626,
+        "four_branch_1active_3blocked_total_mW_at_3v80": 2.936,
+        "note": "In 4-active mode cmp_out=HIGH (0 uA in R_cp_f/R_pu_f); in 1-active/3-blocked single-cell mode, 3 reverse-blocked comparators pull LOW so R_cp_f=47k (and R_pu_f=100k for OD) draws bounded static hold current."
+      },
+      "u1_e02_u1c3_pp_iq_3v80_fwd_and_3blocked": {
+        "candidate": "U1-C3 Push-Pull (TLV9034RUCR)",
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_e02_u1c3_pp_iq_3v80_fwd_and_3blocked.cir",
+        "log": "power_validation/logs/u1_e02_u1c3_pp_iq_3v80_fwd_and_3blocked.log",
+        "single_branch_active_iq_uA": 170.545,
+        "four_branch_active_quiescent_mW_at_3v80": 2.5923,
+        "single_branch_blocked_bus_drain_uA": 157.484,
+        "single_branch_blocked_cell_current_uA": 30.831,
+        "single_branch_blocked_power_mW": 0.6971,
+        "four_branch_1active_3blocked_total_mW_at_3v80": 2.7394,
+        "note": "In 4-active mode cmp_out=HIGH (0 uA in R_cp_f/R_pu_f); in 1-active/3-blocked single-cell mode, 3 reverse-blocked comparators pull LOW so R_cp_f=47k (and R_pu_f=100k for OD) draws bounded static hold current."
+      }
+    },
+    "group_f_affected_system_regressions_and_energy_ledger": {
+      "u1_f01_u1c12_a100_520ms_energy_ledger": {
+        "description": "U1-C1/C2 Route A 100 mW single-cell 520 ms dwell",
+        "route": "A",
+        "branch_subckt": "HALO_BRANCH_U1_C1",
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_f01_u1c12_a100_520ms_energy_ledger.cir",
+        "log": "power_validation/logs/u1_f01_u1c12_a100_520ms_energy_ledger.log",
+        "waveform_dat": "power_validation/waveforms/u1_f01_u1c12_a100_520ms_energy_ledger.dat.gz",
+        "energy_and_rail_audit": {
+          "dwell_window_ms": [
+            30.0,
+            550.0
+          ],
+          "dwell_duration_ms": 520.0,
+          "samples_integrated": 104286,
+          "v3v3_min_V": 3.10804,
+          "v3v3_ss_avg_V": 3.10804,
+          "vbus_min_V": 3.11592,
+          "vbus_ss_avg_V": 3.11592,
+          "i_rb_ss_avg_mA": 35.7161,
+          "p_load_eff_ss_mW": 100.0,
+          "p_4br_loss_ss_mW": 4.2719,
+          "energy_ledger_mJ": {
+            "E_in_batt_mJ": 59.415294,
+            "E_in_refs_mJ": 0.094762,
+            "E_in_total_mJ": 59.510056,
+            "E_load_eff_mJ": 52.000568,
+            "E_loss_passives_mJ": 0.691414,
+            "E_loss_conv_mJ": 1.952247,
+            "E_loss_4br_port_mJ": 2.220994,
+            "E_loss_o02_port_mJ": 2.662513,
+            "dE_stor_top_mJ": -0.017682,
+            "dE_stor_int_mJ": -7.7e-05,
+            "E_accounted_total_mJ": 59.509978,
+            "independent_residual_uJ": 0.0784,
+            "relative_closure_error_pct": 0.00013
+          },
+          "energy_closure_lt_0p5pct_pass": true,
+          "rail_stable_v3v3_gt_3p0V": true
+        },
+        "verdict": "PASS_520MS_STABLE_AND_ENERGY_CLOSED",
+        "waveform_lossless_gzip_note": {
+          "raw_uncompressed_bytes": 53554122,
+          "raw_uncompressed_sha256": "ce76ec89f92b3eb7e56c8b14aebacf3a41b8450dc8c84431a9603a415a8f3a0f",
+          "gzip_compressed_bytes": 4592469,
+          "gzip_compressed_sha256": "28472216b31f5491a4ffecfbabd673eb6a7417ebb5d8dc0ea55e9fae89b1a582",
+          "lossless_bit_exact_reconstructable": true
+        }
+      },
+      "u1_f02_u1c12_b80_520ms_energy_ledger": {
+        "description": "U1-C1/C2 Route B 80 mW single-cell 520 ms dwell",
+        "route": "B",
+        "branch_subckt": "HALO_BRANCH_U1_C1",
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_f02_u1c12_b80_520ms_energy_ledger.cir",
+        "log": "power_validation/logs/u1_f02_u1c12_b80_520ms_energy_ledger.log",
+        "waveform_dat": "power_validation/waveforms/u1_f02_u1c12_b80_520ms_energy_ledger.dat.gz",
+        "energy_and_rail_audit": {
+          "dwell_window_ms": [
+            30.0,
+            550.0
+          ],
+          "dwell_duration_ms": 520.0,
+          "samples_integrated": 104290,
+          "v3v3_min_V": 3.11056,
+          "v3v3_ss_avg_V": 3.11056,
+          "vbus_min_V": 3.11985,
+          "vbus_ss_avg_V": 3.11985,
+          "i_rb_ss_avg_mA": 32.8352,
+          "p_load_eff_ss_mW": 80.0,
+          "p_4br_loss_ss_mW": 4.0795,
+          "energy_ledger_mJ": {
+            "E_in_batt_mJ": 54.626915,
+            "E_in_refs_mJ": 0.094762,
+            "E_in_total_mJ": 54.721677,
+            "E_load_eff_mJ": 41.600619,
+            "E_loss_passives_mJ": 0.609517,
+            "E_loss_conv_mJ": 7.736073,
+            "E_loss_4br_port_mJ": 2.121079,
+            "E_loss_o02_port_mJ": 2.667042,
+            "dE_stor_top_mJ": -0.012655,
+            "dE_stor_int_mJ": -6.4e-05,
+            "E_accounted_total_mJ": 54.72161,
+            "independent_residual_uJ": 0.0666,
+            "relative_closure_error_pct": 0.00012
+          },
+          "energy_closure_lt_0p5pct_pass": true,
+          "rail_stable_v3v3_gt_3p0V": true
+        },
+        "verdict": "PASS_520MS_STABLE_AND_ENERGY_CLOSED",
+        "waveform_lossless_gzip_note": {
+          "raw_uncompressed_bytes": 53556174,
+          "raw_uncompressed_sha256": "47f28232e30cfd19ad6a1de6928d9e4662a6ae2b30b444d4cd7a627a47cdd7bd",
+          "gzip_compressed_bytes": 4542796,
+          "gzip_compressed_sha256": "b3e2c2acb67ca63c2d7a23efcd3094d2967925f36505a30b4892d880ca992659",
+          "lossless_bit_exact_reconstructable": true
+        }
+      },
+      "u1_f03_u1c3_pp_b80_520ms_energy_ledger": {
+        "description": "U1-C3 Push-Pull Route B 80 mW single-cell 520 ms dwell",
+        "route": "B",
+        "branch_subckt": "HALO_BRANCH_U1_C2",
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_f03_u1c3_pp_b80_520ms_energy_ledger.cir",
+        "log": "power_validation/logs/u1_f03_u1c3_pp_b80_520ms_energy_ledger.log",
+        "waveform_dat": "power_validation/waveforms/u1_f03_u1c3_pp_b80_520ms_energy_ledger.dat.gz",
+        "energy_and_rail_audit": {
+          "dwell_window_ms": [
+            30.0,
+            550.0
+          ],
+          "dwell_duration_ms": 520.0,
+          "samples_integrated": 104390,
+          "v3v3_min_V": 3.11062,
+          "v3v3_ss_avg_V": 3.11062,
+          "vbus_min_V": 3.11991,
+          "vbus_ss_avg_V": 3.11991,
+          "i_rb_ss_avg_mA": 32.7924,
+          "p_load_eff_ss_mW": 80.0,
+          "p_4br_loss_ss_mW": 3.9442,
+          "energy_ledger_mJ": {
+            "E_in_batt_mJ": 54.555751,
+            "E_in_refs_mJ": 0.094762,
+            "E_in_total_mJ": 54.650513,
+            "E_load_eff_mJ": 41.600619,
+            "E_loss_passives_mJ": 0.608225,
+            "E_loss_conv_mJ": 7.736409,
+            "E_loss_4br_port_mJ": 2.050716,
+            "E_loss_o02_port_mJ": 2.667144,
+            "dE_stor_top_mJ": -0.012603,
+            "dE_stor_int_mJ": -6.4e-05,
+            "E_accounted_total_mJ": 54.650446,
+            "independent_residual_uJ": 0.0663,
+            "relative_closure_error_pct": 0.00012
+          },
+          "energy_closure_lt_0p5pct_pass": true,
+          "rail_stable_v3v3_gt_3p0V": true
+        },
+        "verdict": "PASS_520MS_STABLE_AND_ENERGY_CLOSED",
+        "waveform_lossless_gzip_note": {
+          "raw_uncompressed_bytes": 53607474,
+          "raw_uncompressed_sha256": "a87306d6ce4bf47839e5113620be1060875843ccafdcf0334784bcbec13726fc",
+          "gzip_compressed_bytes": 4495137,
+          "gzip_compressed_sha256": "676afdb9e991ef3ae00306c7ffc411365924fa7c0198d1c39d0c153123530769",
+          "lossless_bit_exact_reconstructable": true
+        }
+      },
+      "u1_f04_u1c12_true_detl_215mW_route_a": {
+        "description": "True DET_L detach (RB+RR=96.02mA cap) 215 mW Route A",
+        "route": "A",
+        "mode": "true_detl_rbrr",
+        "current_cap_mA": 96.02,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_f04_u1c12_true_detl_215mW_route_a.cir",
+        "log": "power_validation/logs/u1_f04_u1c12_true_detl_215mW_route_a.log",
+        "v3_min_V": 3.07717,
+        "v3_ss_V": 3.09992,
+        "itot_avg_40_50ms_mA": 73.2998,
+        "itot_ss_avg_mA": 73.2998,
+        "itot_peak_post34_mA": 75.2208,
+        "margin_40_50ms_pct": 23.66,
+        "margin_ss_pct": 23.66,
+        "verdict": "PASS_MODEL_SCOPED"
+      },
+      "u1_f05_u1c12_true_detl_215mW_route_b": {
+        "description": "True DET_L detach (RB+RR=96.02mA cap) 215 mW Route B",
+        "route": "B",
+        "mode": "true_detl_rbrr",
+        "current_cap_mA": 96.02,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_f05_u1c12_true_detl_215mW_route_b.cir",
+        "log": "power_validation/logs/u1_f05_u1c12_true_detl_215mW_route_b.log",
+        "v3_min_V": 3.066,
+        "v3_ss_V": 3.09033,
+        "itot_avg_40_50ms_mA": 79.8762,
+        "itot_ss_avg_mA": 79.8708,
+        "itot_peak_post34_mA": 82.2911,
+        "margin_40_50ms_pct": 16.81,
+        "margin_ss_pct": 16.82,
+        "verdict": "PASS_MODEL_SCOPED"
+      },
+      "u1_f06_u1c12_dual_small_rblb_215mW_route_a_retained_unsafe": {
+        "description": "Retained Dual-Small RB+LB 215 mW Route A (cap 75.76mA -> <5% UNSAFE!)",
+        "route": "A",
+        "mode": "dual_small_rblb",
+        "current_cap_mA": 75.76,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_f06_u1c12_dual_small_rblb_215mW_route_a_retained_unsafe.cir",
+        "log": "power_validation/logs/u1_f06_u1c12_dual_small_rblb_215mW_route_a_retained_unsafe.log",
+        "v3_min_V": 3.02297,
+        "v3_ss_V": 3.09693,
+        "itot_avg_40_50ms_mA": 74.2871,
+        "itot_ss_avg_mA": 73.0607,
+        "itot_peak_post34_mA": 76.1539,
+        "margin_40_50ms_pct": 1.94,
+        "margin_ss_pct": 3.56,
+        "verdict": "UNSAFE_MARGIN_LT_5PCT_RETAINED"
+      },
+      "u1_f07_u1c12_dual_small_rblb_215mW_route_b_retained_fail": {
+        "description": "Retained Dual-Small RB+LB 215 mW Route B (collapse FAIL!)",
+        "route": "B",
+        "mode": "dual_small_rblb",
+        "current_cap_mA": 75.76,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_f07_u1c12_dual_small_rblb_215mW_route_b_retained_fail.cir",
+        "log": "power_validation/logs/u1_f07_u1c12_dual_small_rblb_215mW_route_b_retained_fail.log",
+        "v3_min_V": 1.05983,
+        "v3_ss_V": 1.05983,
+        "itot_avg_40_50ms_mA": 76.2057,
+        "itot_ss_avg_mA": 76.2045,
+        "itot_peak_post34_mA": 76.2065,
+        "margin_40_50ms_pct": -0.59,
+        "margin_ss_pct": -0.59,
+        "verdict": "FAIL_COLLAPSE_RETAINED"
+      },
+      "u1_f08_u1c12_dual_small_190mW_route_a_unfrozen": {
+        "description": "Unfrozen research candidate: Dual-Small RB+LB 190 mW Route A",
+        "route": "A",
+        "mode": "dual_small_rblb",
+        "current_cap_mA": 75.76,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_f08_u1c12_dual_small_190mW_route_a_unfrozen.cir",
+        "log": "power_validation/logs/u1_f08_u1c12_dual_small_190mW_route_a_unfrozen.log",
+        "v3_min_V": 3.05039,
+        "v3_ss_V": 3.10499,
+        "itot_avg_40_50ms_mA": 64.8404,
+        "itot_ss_avg_mA": 64.8404,
+        "itot_peak_post34_mA": 74.2226,
+        "margin_40_50ms_pct": 14.41,
+        "margin_ss_pct": 14.41,
+        "verdict": "PASS_MODEL_SCOPED_UNFROZEN_CANDIDATE"
+      },
+      "u1_f09_u1c12_dual_small_170mW_route_b_unfrozen": {
+        "description": "Unfrozen research candidate: Dual-Small RB+LB 170 mW Route B",
+        "route": "B",
+        "mode": "dual_small_rblb",
+        "current_cap_mA": 75.76,
+        "rc": 0,
+        "netlist": "power_validation/netlists/u1_f09_u1c12_dual_small_170mW_route_b_unfrozen.cir",
+        "log": "power_validation/logs/u1_f09_u1c12_dual_small_170mW_route_b_unfrozen.log",
+        "v3_min_V": 2.98258,
+        "v3_ss_V": 3.10156,
+        "itot_avg_40_50ms_mA": 64.8506,
+        "itot_ss_avg_mA": 64.8503,
+        "itot_peak_post34_mA": 76.1272,
+        "margin_40_50ms_pct": 14.4,
+        "margin_ss_pct": 14.4,
+        "verdict": "FAIL_COLLAPSE_RETAINED"
+      }
+    }
+  },
+  "command_logs": [
+    {
+      "case_id": "u1_a01_lm74700_1s_3v5_por_startup_fail",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_a01_lm74700_1s_3v5_por_startup_fail.cir' -o '../logs/u1_a01_lm74700_1s_3v5_por_startup_fail.log'",
+      "netlist_rel": "power_validation/netlists/u1_a01_lm74700_1s_3v5_por_startup_fail.cir",
+      "log_rel": "power_validation/logs/u1_a01_lm74700_1s_3v5_por_startup_fail.log",
+      "netlist_sha256": "c2d3cdccd75d42c706c0251ceb1ba978d4bbe71465eae99e0508e72f6ec27eb4",
+      "log_sha256": "5a42b1b09ddbe49ee2be9768e702b9c6d9e29d0e4810036d5f1fab3058c011bf",
+      "stdout_tail": "pyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_a01_lm74700_1s_3v5_por_startup_fail.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "vbus_r_end": 2.92627,
+        "vdrop_rb": 0.5499973
+      }
+    },
+    {
+      "case_id": "u1_a02_ltc4412_tb6_50mvus_22us_fail",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_a02_ltc4412_tb6_50mvus_22us_fail.cir' -o '../logs/u1_a02_ltc4412_tb6_50mvus_22us_fail.log'",
+      "netlist_rel": "power_validation/netlists/u1_a02_ltc4412_tb6_50mvus_22us_fail.cir",
+      "log_rel": "power_validation/logs/u1_a02_ltc4412_tb6_50mvus_22us_fail.log",
+      "netlist_sha256": "82eb2ec9727b83753e1e8ee91fd8ae57cf947822d85a3923f0f426b9e69228af",
+      "log_sha256": "e7cd863f53f38843dbb4162e402eebd13e0568c2117207a41ce8ef2db3535ceb",
+      "stdout_tail": " Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_a02_ltc4412_tb6_50mvus_22us_fail.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -1.720166,
+        "pk_rr": -1.416622,
+        "pk_lb": -0.9145905,
+        "pk_lr": -0.8183093
+      }
+    },
+    {
+      "case_id": "u1_b01_u1c12_4cell_400mW_parallel_pass",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_b01_u1c12_4cell_400mW_parallel_pass.cir' -o '../logs/u1_b01_u1c12_4cell_400mW_parallel_pass.log'",
+      "netlist_rel": "power_validation/netlists/u1_b01_u1c12_4cell_400mW_parallel_pass.cir",
+      "log_rel": "power_validation/logs/u1_b01_u1c12_4cell_400mW_parallel_pass.log",
+      "netlist_sha256": "70bc6898acadeff21842f676fa097c97af60df58a91921ed80d7b3d6c0958f8e",
+      "log_sha256": "d152480203b456076992c4e60c21b22518bb27f94c271c4fc22bebc56af6c651",
+      "stdout_tail": "pyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_b01_u1c12_4cell_400mW_parallel_pass.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "vbus_r_min": 3.335768,
+        "vbus_r_end": 3.335809,
+        "i_rb_avg": 0.0381328,
+        "i_rr_avg": 0.02578863,
+        "i_lb_avg": 0.03814325,
+        "i_lr_avg": 0.03532156,
+        "i_tot_avg": 0.1373862
+      }
+    },
+    {
+      "case_id": "u1_b02_u1c12_od_fwd_chatter_40_100_250mA_wc60c",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_b02_u1c12_od_fwd_chatter_40_100_250mA_wc60c.cir' -o '../logs/u1_b02_u1c12_od_fwd_chatter_40_100_250mA_wc60c.log'",
+      "netlist_rel": "power_validation/netlists/u1_b02_u1c12_od_fwd_chatter_40_100_250mA_wc60c.cir",
+      "log_rel": "power_validation/logs/u1_b02_u1c12_od_fwd_chatter_40_100_250mA_wc60c.log",
+      "netlist_sha256": "9d312e40958b050c83ce669b204c41cc5a88542d46dbab56cef27bd38fb7b053",
+      "log_sha256": "b363189e05590c92fe55add807cca6bdddc077c2e78949eb0e576009eea7e3e7",
+      "stdout_tail": "2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_b02_u1c12_od_fwd_chatter_40_100_250mA_wc60c.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "vco_min": 3.024106,
+        "vfwd_40ma": 0.03584351,
+        "vfwd_100ma": 0.03557062,
+        "vfwd_250ma": 0.03491888,
+        "veb_qpf_max": 0.003526608,
+        "vg_pp_40ma": 7.056578e-13,
+        "vg_pp_100ma": 2.142286e-12,
+        "vg_pp_250ma": 0.001566796
+      }
+    },
+    {
+      "case_id": "u1_b03_u1c3_pp_fwd_chatter_40_100_250mA_wc60c",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_b03_u1c3_pp_fwd_chatter_40_100_250mA_wc60c.cir' -o '../logs/u1_b03_u1c3_pp_fwd_chatter_40_100_250mA_wc60c.log'",
+      "netlist_rel": "power_validation/netlists/u1_b03_u1c3_pp_fwd_chatter_40_100_250mA_wc60c.cir",
+      "log_rel": "power_validation/logs/u1_b03_u1c3_pp_fwd_chatter_40_100_250mA_wc60c.log",
+      "netlist_sha256": "f0053432d925fd76f6a1163bc2ea84aee00c77323152085df9903912fd12b819",
+      "log_sha256": "43abe9ddbebe0cb32990310891c1ffbff95250ad50870d2f532eb76b0428d91c",
+      "stdout_tail": " 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_b03_u1c3_pp_fwd_chatter_40_100_250mA_wc60c.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "vco_min": 3.029403,
+        "vfwd_40ma": 0.03584351,
+        "vfwd_100ma": 0.03557062,
+        "vfwd_250ma": 0.03491888,
+        "veb_qpf_max": 0.005386197,
+        "vg_pp_40ma": 1.269207e-12,
+        "vg_pp_100ma": 2.102762e-12,
+        "vg_pp_250ma": 0.001566796
+      }
+    },
+    {
+      "case_id": "u1_b04_u1c12_dc_reverse_block_wc_4v2_60c",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_b04_u1c12_dc_reverse_block_wc_4v2_60c.cir' -o '../logs/u1_b04_u1c12_dc_reverse_block_wc_4v2_60c.log'",
+      "netlist_rel": "power_validation/netlists/u1_b04_u1c12_dc_reverse_block_wc_4v2_60c.cir",
+      "log_rel": "power_validation/logs/u1_b04_u1c12_dc_reverse_block_wc_4v2_60c.log",
+      "netlist_sha256": "ef1366d9917c48b8881f2c2845025be12ff5fc0dfa099d19a33c2cdf1e6537a2",
+      "log_sha256": "7bd0714bb1dff0513c7c5cf1151ce682d673473298ef20d9bd0e48dddd4adaf2",
+      "stdout_tail": "right 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_b04_u1c12_dc_reverse_block_wc_4v2_60c.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "t_trip": 0.02996205,
+        "vrev_at_trip": 0.004481025,
+        "vsg_at_15mv": 0.006614941,
+        "irev_ua_at_20mv": -71.48918
+      }
+    },
+    {
+      "case_id": "u1_c01_u1c12_tb6_24mvus_80ns_27c",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_c01_u1c12_tb6_24mvus_80ns_27c.cir' -o '../logs/u1_c01_u1c12_tb6_24mvus_80ns_27c.log'",
+      "netlist_rel": "power_validation/netlists/u1_c01_u1c12_tb6_24mvus_80ns_27c.cir",
+      "log_rel": "power_validation/logs/u1_c01_u1c12_tb6_24mvus_80ns_27c.log",
+      "netlist_sha256": "2e88f078f7e5e2df1bad45332794a8ee7fb8370c98939764cf32a2aee279f720",
+      "log_sha256": "6ce5856d598f94588cf4b91fc4ecf52a9df2e6f63405f9ee6e745ec0f52feca6",
+      "stdout_tail": "\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_c01_u1c12_tb6_24mvus_80ns_27c.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.0004260295,
+        "pk_rr": -0.001009259,
+        "pk_lb": -0.00123758,
+        "pk_lr": -0.00202389
+      }
+    },
+    {
+      "case_id": "u1_c02_u1c12_tb6_50mvus_80ns_0c",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_c02_u1c12_tb6_50mvus_80ns_0c.cir' -o '../logs/u1_c02_u1c12_tb6_50mvus_80ns_0c.log'",
+      "netlist_rel": "power_validation/netlists/u1_c02_u1c12_tb6_50mvus_80ns_0c.cir",
+      "log_rel": "power_validation/logs/u1_c02_u1c12_tb6_50mvus_80ns_0c.log",
+      "netlist_sha256": "bf31434b7fe24c6413b951d3c51ab1e54e2227298341e7acbe0f0ea76afcc0a5",
+      "log_sha256": "78c13aa97a273eafefc062c9d3c46d327ae5a3f4b36eab16c90ceea61992bb4f",
+      "stdout_tail": ".\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_c02_u1c12_tb6_50mvus_80ns_0c.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.0002101829,
+        "pk_rr": -0.000896673,
+        "pk_lb": -0.001224688,
+        "pk_lr": -0.00138919
+      }
+    },
+    {
+      "case_id": "u1_c03_u1c12_tb6_50mvus_80ns_27c",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_c03_u1c12_tb6_50mvus_80ns_27c.cir' -o '../logs/u1_c03_u1c12_tb6_50mvus_80ns_27c.log'",
+      "netlist_rel": "power_validation/netlists/u1_c03_u1c12_tb6_50mvus_80ns_27c.cir",
+      "log_rel": "power_validation/logs/u1_c03_u1c12_tb6_50mvus_80ns_27c.log",
+      "netlist_sha256": "3cdd1b3d5fa4fd76b9c096e0762980a86884c9a6c4f3242d15ded156b82f7e69",
+      "log_sha256": "0d6f1a1a4283dc0b456ce6b86d36534121c377025ed8c7da48f18af86b7ac88f",
+      "stdout_tail": "\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_c03_u1c12_tb6_50mvus_80ns_27c.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.0001926581,
+        "pk_rr": -0.0009463621,
+        "pk_lb": -0.001200116,
+        "pk_lr": -0.00143453
+      }
+    },
+    {
+      "case_id": "u1_c04_u1c12_tb6_50mvus_80ns_60c",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_c04_u1c12_tb6_50mvus_80ns_60c.cir' -o '../logs/u1_c04_u1c12_tb6_50mvus_80ns_60c.log'",
+      "netlist_rel": "power_validation/netlists/u1_c04_u1c12_tb6_50mvus_80ns_60c.cir",
+      "log_rel": "power_validation/logs/u1_c04_u1c12_tb6_50mvus_80ns_60c.log",
+      "netlist_sha256": "093548c78dde435db83cc982036ab0f1021c3ef426ed38bf136ad49b1332c350",
+      "log_sha256": "21504f8162f14990a65daca1bda1cf3fad43f98e3202e1699923db777315a3d4",
+      "stdout_tail": "\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_c04_u1c12_tb6_50mvus_80ns_60c.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.0001803905,
+        "pk_rr": -0.0009801537,
+        "pk_lb": -0.001204018,
+        "pk_lr": -0.001466041
+      }
+    },
+    {
+      "case_id": "u1_c05_u1c12_tb6_50mvus_250ns_27c",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_c05_u1c12_tb6_50mvus_250ns_27c.cir' -o '../logs/u1_c05_u1c12_tb6_50mvus_250ns_27c.log'",
+      "netlist_rel": "power_validation/netlists/u1_c05_u1c12_tb6_50mvus_250ns_27c.cir",
+      "log_rel": "power_validation/logs/u1_c05_u1c12_tb6_50mvus_250ns_27c.log",
+      "netlist_sha256": "61044fc8549ef5819726d03a3cd90145512cf7dc461ee557cd2d107a18493cd9",
+      "log_sha256": "ce25afb29d523c034bc23fc6bbcbf38e9422791230e3a6f836d189604bca7adb",
+      "stdout_tail": "** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_c05_u1c12_tb6_50mvus_250ns_27c.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -5.18015e-05,
+        "pk_rr": -0.002878807,
+        "pk_lb": -0.001514085,
+        "pk_lr": -0.003328095
+      }
+    },
+    {
+      "case_id": "u1_c06_u1c12_tb6_50mvus_400ns_27c",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_c06_u1c12_tb6_50mvus_400ns_27c.cir' -o '../logs/u1_c06_u1c12_tb6_50mvus_400ns_27c.log'",
+      "netlist_rel": "power_validation/netlists/u1_c06_u1c12_tb6_50mvus_400ns_27c.cir",
+      "log_rel": "power_validation/logs/u1_c06_u1c12_tb6_50mvus_400ns_27c.log",
+      "netlist_sha256": "3aece8ed0d52676e69d4917520a81bb450fb3be644504e5050dfe5d08778503f",
+      "log_sha256": "6da3632675b3a1f6fffd075fd88e82fa5ac45835db3a65fc6b4d442989cd2b52",
+      "stdout_tail": "** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_c06_u1c12_tb6_50mvus_400ns_27c.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.0001231083,
+        "pk_rr": -0.00459913,
+        "pk_lb": -0.002188243,
+        "pk_lr": -0.005013516
+      }
+    },
+    {
+      "case_id": "u1_c07_u1c12_tb6_50mvus_600ns_27c",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_c07_u1c12_tb6_50mvus_600ns_27c.cir' -o '../logs/u1_c07_u1c12_tb6_50mvus_600ns_27c.log'",
+      "netlist_rel": "power_validation/netlists/u1_c07_u1c12_tb6_50mvus_600ns_27c.cir",
+      "log_rel": "power_validation/logs/u1_c07_u1c12_tb6_50mvus_600ns_27c.log",
+      "netlist_sha256": "19a12b88658bb4bfede2049133e50a9b08cd99f680ef1640862b5a84c8feeb14",
+      "log_sha256": "dd8a95870fb9b7781362768a353d57aff1659585330b34d5ed842e0efe96c708",
+      "stdout_tail": "** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_c07_u1c12_tb6_50mvus_600ns_27c.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.000181478,
+        "pk_rr": -0.006570052,
+        "pk_lb": -0.003012444,
+        "pk_lr": -0.007312966
+      }
+    },
+    {
+      "case_id": "u1_c08_u1c3_pp_tb6_50mvus_80ns_60c",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_c08_u1c3_pp_tb6_50mvus_80ns_60c.cir' -o '../logs/u1_c08_u1c3_pp_tb6_50mvus_80ns_60c.log'",
+      "netlist_rel": "power_validation/netlists/u1_c08_u1c3_pp_tb6_50mvus_80ns_60c.cir",
+      "log_rel": "power_validation/logs/u1_c08_u1c3_pp_tb6_50mvus_80ns_60c.log",
+      "netlist_sha256": "35035a8560845785e827f6754993151e8bf2e46266e1b9c4a702d25ea59417c5",
+      "log_sha256": "6f7cc82868cbf888045fb6f6d10086a0ef1f754ecc19dae30ea478d09aba9e62",
+      "stdout_tail": "* Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_c08_u1c3_pp_tb6_50mvus_80ns_60c.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.0001470903,
+        "pk_rr": -0.0009843223,
+        "pk_lb": -0.001286279,
+        "pk_lr": -0.001458695
+      }
+    },
+    {
+      "case_id": "u1_c09_u1c3_pp_tb6_50mvus_600ns_27c",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_c09_u1c3_pp_tb6_50mvus_600ns_27c.cir' -o '../logs/u1_c09_u1c3_pp_tb6_50mvus_600ns_27c.log'",
+      "netlist_rel": "power_validation/netlists/u1_c09_u1c3_pp_tb6_50mvus_600ns_27c.cir",
+      "log_rel": "power_validation/logs/u1_c09_u1c3_pp_tb6_50mvus_600ns_27c.log",
+      "netlist_sha256": "445337e81b6277c576f047e88364bf6349a7c55a20cdb8eeb4405f3b51b68d56",
+      "log_sha256": "fa87a92bf24d28f022c50b5d5a5e05992ab99c889f4e2c6fd22c072cf3847f65",
+      "stdout_tail": " Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_c09_u1c3_pp_tb6_50mvus_600ns_27c.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.0001761361,
+        "pk_rr": -0.006692468,
+        "pk_lb": -0.003059895,
+        "pk_lr": -0.007465847
+      }
+    },
+    {
+      "case_id": "u1_d01_u1c12_hp_t1_19_1us_80ns",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_d01_u1c12_hp_t1_19_1us_80ns.cir' -o '../logs/u1_d01_u1c12_hp_t1_19_1us_80ns.log'",
+      "netlist_rel": "power_validation/netlists/u1_d01_u1c12_hp_t1_19_1us_80ns.cir",
+      "log_rel": "power_validation/logs/u1_d01_u1c12_hp_t1_19_1us_80ns.log",
+      "netlist_sha256": "ab591c74674e73c09768914049c13ad80316154589d14f7e3956bc8912e648eb",
+      "log_sha256": "e1da355d2a7eae7b83e55c791a1a4bc7657e5274395fe9d4874d23e343e73d89",
+      "stdout_tail": "a.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_d01_u1c12_hp_t1_19_1us_80ns.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.0002988196,
+        "pk_rr": -0.0002995415,
+        "pk_lb": -0.0004877802,
+        "pk_lr": 0.0004932663,
+        "ss_lr": 0.2684104
+      }
+    },
+    {
+      "case_id": "u1_d02_u1c12_hp_t1_20_1us_600ns",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_d02_u1c12_hp_t1_20_1us_600ns.cir' -o '../logs/u1_d02_u1c12_hp_t1_20_1us_600ns.log'",
+      "netlist_rel": "power_validation/netlists/u1_d02_u1c12_hp_t1_20_1us_600ns.cir",
+      "log_rel": "power_validation/logs/u1_d02_u1c12_hp_t1_20_1us_600ns.log",
+      "netlist_sha256": "32b4ced0aeaed0906396dc716372b826409548efd3873d1721cc41ec3ba37319",
+      "log_sha256": "4db827d212774e22078cdcf6238b3b815bec1cacc3e48a0ea34015317e55e63c",
+      "stdout_tail": ".\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_d02_u1c12_hp_t1_20_1us_600ns.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": 0.0001200358,
+        "pk_rr": -0.0005958098,
+        "pk_lb": -0.000553082,
+        "pk_lr": 0.0004932663,
+        "ss_lr": 0.2684044
+      }
+    },
+    {
+      "case_id": "u1_d03_u1c12_hp_t1_21_50ns_80ns",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_d03_u1c12_hp_t1_21_50ns_80ns.cir' -o '../logs/u1_d03_u1c12_hp_t1_21_50ns_80ns.log'",
+      "netlist_rel": "power_validation/netlists/u1_d03_u1c12_hp_t1_21_50ns_80ns.cir",
+      "log_rel": "power_validation/logs/u1_d03_u1c12_hp_t1_21_50ns_80ns.log",
+      "netlist_sha256": "9df8365452b8e54756e6102d2c672626ce36aef04218a23e225b5ab6aa8e8ca9",
+      "log_sha256": "33a436c4723b3c9739f9578770f582047e851da430cd5bdd6210158adb8cc55e",
+      "stdout_tail": ".\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_d03_u1c12_hp_t1_21_50ns_80ns.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.0005619819,
+        "pk_rr": -0.0004232608,
+        "pk_lb": -0.0004798965,
+        "pk_lr": 0.0004932618,
+        "ss_lr": 0.2719138
+      }
+    },
+    {
+      "case_id": "u1_d04_u1c12_hp_t1_21_50ns_600ns",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_d04_u1c12_hp_t1_21_50ns_600ns.cir' -o '../logs/u1_d04_u1c12_hp_t1_21_50ns_600ns.log'",
+      "netlist_rel": "power_validation/netlists/u1_d04_u1c12_hp_t1_21_50ns_600ns.cir",
+      "log_rel": "power_validation/logs/u1_d04_u1c12_hp_t1_21_50ns_600ns.log",
+      "netlist_sha256": "094b15a09f7046888743edfb3212e3f747ab37b93f864f6b3343e3bf4a250460",
+      "log_sha256": "427c68a89779c5609dce57011ea12857da201651e5510a111df9babf3ce5d9f6",
+      "stdout_tail": "\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_d04_u1c12_hp_t1_21_50ns_600ns.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.0005979524,
+        "pk_rr": -0.0006129893,
+        "pk_lb": -0.0005813764,
+        "pk_lr": 0.0004932618,
+        "ss_lr": 0.271916
+      }
+    },
+    {
+      "case_id": "u1_d05_u1c12_hp_rr_shorted_0v_fault",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_d05_u1c12_hp_rr_shorted_0v_fault.cir' -o '../logs/u1_d05_u1c12_hp_rr_shorted_0v_fault.log'",
+      "netlist_rel": "power_validation/netlists/u1_d05_u1c12_hp_rr_shorted_0v_fault.cir",
+      "log_rel": "power_validation/logs/u1_d05_u1c12_hp_rr_shorted_0v_fault.log",
+      "netlist_sha256": "fc380eaed66d2cbf8e780d5b071aba4076f818b38af0fea4d648b620012754c0",
+      "log_sha256": "773b925a556249fe233fe64de84f48e75c8f6e28f8f408e093e495126d953c9d",
+      "stdout_tail": " Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_d05_u1c12_hp_rr_shorted_0v_fault.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.0005278645,
+        "pk_rr": -3.37486e-05,
+        "pk_lb": -0.0006350979,
+        "pk_lr": 0.000493268,
+        "ss_lr": 0.3000058
+      }
+    },
+    {
+      "case_id": "u1_d06_u1c3_pp_hp_t1_19_1us_80ns",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_d06_u1c3_pp_hp_t1_19_1us_80ns.cir' -o '../logs/u1_d06_u1c3_pp_hp_t1_19_1us_80ns.log'",
+      "netlist_rel": "power_validation/netlists/u1_d06_u1c3_pp_hp_t1_19_1us_80ns.cir",
+      "log_rel": "power_validation/logs/u1_d06_u1c3_pp_hp_t1_19_1us_80ns.log",
+      "netlist_sha256": "e4c8612a455722d9df54411042f4d2713b2e125304fd5a6f498a434458329ee6",
+      "log_sha256": "96f240d0404c49a89b4b48f502bcd1220bee9f2b16711825cbca1d704025c20c",
+      "stdout_tail": "\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_d06_u1c3_pp_hp_t1_19_1us_80ns.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.0006477038,
+        "pk_rr": -0.001496631,
+        "pk_lb": -0.00204989,
+        "pk_lr": 0.0004746419,
+        "ss_lr": 0.2683946
+      }
+    },
+    {
+      "case_id": "u1_d07_u1c3_pp_hp_t1_20_1us_600ns",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_d07_u1c3_pp_hp_t1_20_1us_600ns.cir' -o '../logs/u1_d07_u1c3_pp_hp_t1_20_1us_600ns.log'",
+      "netlist_rel": "power_validation/netlists/u1_d07_u1c3_pp_hp_t1_20_1us_600ns.cir",
+      "log_rel": "power_validation/logs/u1_d07_u1c3_pp_hp_t1_20_1us_600ns.log",
+      "netlist_sha256": "7d1c058386ff0b3e8182af67c3e2a96cbda762494d03b1280177734c76a45e2c",
+      "log_sha256": "09c2919ee87982af443706633c553eba297f65e302a7bbbeaf2b499f903a54a5",
+      "stdout_tail": "** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_d07_u1c3_pp_hp_t1_20_1us_600ns.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": 8.350356e-05,
+        "pk_rr": -0.000609888,
+        "pk_lb": -0.0006569269,
+        "pk_lr": 0.0004746419,
+        "ss_lr": 0.2683898
+      }
+    },
+    {
+      "case_id": "u1_d08_u1c3_pp_hp_t1_21_50ns_80ns",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_d08_u1c3_pp_hp_t1_21_50ns_80ns.cir' -o '../logs/u1_d08_u1c3_pp_hp_t1_21_50ns_80ns.log'",
+      "netlist_rel": "power_validation/netlists/u1_d08_u1c3_pp_hp_t1_21_50ns_80ns.cir",
+      "log_rel": "power_validation/logs/u1_d08_u1c3_pp_hp_t1_21_50ns_80ns.log",
+      "netlist_sha256": "afda4b2a89ba309f705db51acb9fc66a9d61302e5931071acd236fed289e2a29",
+      "log_sha256": "e5b7809f466114f4b94f0ffcbf2cdc17b767a5b3539f606ec97a5b201a7c77b9",
+      "stdout_tail": "** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_d08_u1c3_pp_hp_t1_21_50ns_80ns.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.001506468,
+        "pk_rr": -0.001529706,
+        "pk_lb": -0.002040713,
+        "pk_lr": 0.0004746375,
+        "ss_lr": 0.2719127
+      }
+    },
+    {
+      "case_id": "u1_d09_u1c3_pp_hp_t1_21_50ns_600ns",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_d09_u1c3_pp_hp_t1_21_50ns_600ns.cir' -o '../logs/u1_d09_u1c3_pp_hp_t1_21_50ns_600ns.log'",
+      "netlist_rel": "power_validation/netlists/u1_d09_u1c3_pp_hp_t1_21_50ns_600ns.cir",
+      "log_rel": "power_validation/logs/u1_d09_u1c3_pp_hp_t1_21_50ns_600ns.log",
+      "netlist_sha256": "5988e2e9ac3ea8fb470e5658e427c055736206901c4251197a61710b23b37aa5",
+      "log_sha256": "5dff8110a70daa53dd663475b2da2a0f95494b0b3c7a04dc2753915a07875fd7",
+      "stdout_tail": "* Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_d09_u1c3_pp_hp_t1_21_50ns_600ns.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.000602427,
+        "pk_rr": -0.0006032824,
+        "pk_lb": -0.0006688609,
+        "pk_lr": 0.0004746375,
+        "ss_lr": 0.2719126
+      }
+    },
+    {
+      "case_id": "u1_e01_u1c12_od_iq_3v80_fwd_and_3blocked",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_e01_u1c12_od_iq_3v80_fwd_and_3blocked.cir' -o '../logs/u1_e01_u1c12_od_iq_3v80_fwd_and_3blocked.log'",
+      "netlist_rel": "power_validation/netlists/u1_e01_u1c12_od_iq_3v80_fwd_and_3blocked.cir",
+      "log_rel": "power_validation/logs/u1_e01_u1c12_od_iq_3v80_fwd_and_3blocked.log",
+      "netlist_sha256": "50e67e9a7d34920a8c07a56034e0a220c97eb471a90556f19b1048bc3347d27b",
+      "log_sha256": "b6ed5e92fb87564b610ff242440a0cf64b0c6e74cbfbd309d4424e7807eee74a",
+      "stdout_tail": "right 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_e01_u1c12_od_iq_3v80_fwd_and_3blocked.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "iq_act1_ua": 170.5449,
+        "pq_act1_mw": 1.490754,
+        "pq_blk1_mw": 0.7626372,
+        "iq_blk1_bus_ua": 174.7312,
+        "iq_blk1_cell_ua": 30.83082
+      }
+    },
+    {
+      "case_id": "u1_e02_u1c3_pp_iq_3v80_fwd_and_3blocked",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_e02_u1c3_pp_iq_3v80_fwd_and_3blocked.cir' -o '../logs/u1_e02_u1c3_pp_iq_3v80_fwd_and_3blocked.log'",
+      "netlist_rel": "power_validation/netlists/u1_e02_u1c3_pp_iq_3v80_fwd_and_3blocked.cir",
+      "log_rel": "power_validation/logs/u1_e02_u1c3_pp_iq_3v80_fwd_and_3blocked.log",
+      "netlist_sha256": "84b8241b6eb67e805a6ba9be155bbe0a2ca100d5061606bb67edcf8533f08f53",
+      "log_sha256": "265d9ef35dec3b6dff318c78be822e1543e5e8b61467a6b712bc06fa5a8fa952",
+      "stdout_tail": "yright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_e02_u1c3_pp_iq_3v80_fwd_and_3blocked.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "iq_act1_ua": 170.5449,
+        "pq_act1_mw": 1.490754,
+        "pq_blk1_mw": 0.6970968,
+        "iq_blk1_bus_ua": 157.4837,
+        "iq_blk1_cell_ua": 30.83089
+      }
+    },
+    {
+      "case_id": "u1_f01_u1c12_a100_520ms_energy_ledger",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_f01_u1c12_a100_520ms_energy_ledger.cir' -o '../logs/u1_f01_u1c12_a100_520ms_energy_ledger.log'",
+      "netlist_rel": "power_validation/netlists/u1_f01_u1c12_a100_520ms_energy_ledger.cir",
+      "log_rel": "power_validation/logs/u1_f01_u1c12_a100_520ms_energy_ledger.log",
+      "netlist_sha256": "b4f38c38b3c567d730ae2953296b237104af599062311323624497f17c6b8a8f",
+      "log_sha256": "c7113d99e05b91dd152d7253211de7118fa1517c95d96e64ea13f67f511bcce5",
+      "stdout_tail": "opyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_f01_u1c12_a100_520ms_energy_ledger.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "v3_min": 3.10804,
+        "v3_ss": 3.10804,
+        "vbus_ss": 3.115924,
+        "irb_ss": 0.03571608
+      }
+    },
+    {
+      "case_id": "u1_f02_u1c12_b80_520ms_energy_ledger",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_f02_u1c12_b80_520ms_energy_ledger.cir' -o '../logs/u1_f02_u1c12_b80_520ms_energy_ledger.log'",
+      "netlist_rel": "power_validation/netlists/u1_f02_u1c12_b80_520ms_energy_ledger.cir",
+      "log_rel": "power_validation/logs/u1_f02_u1c12_b80_520ms_energy_ledger.log",
+      "netlist_sha256": "df43092b14a00dd15f8d13d1c1f917f6d0a8c74ff3cfccfbadc9d6119149d740",
+      "log_sha256": "264eb3ec401697d712086722a334d14215ecf9fa6e2d70dcf854bb48cd50c551",
+      "stdout_tail": "Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_f02_u1c12_b80_520ms_energy_ledger.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "v3_min": 3.110562,
+        "v3_ss": 3.110562,
+        "vbus_ss": 3.119853,
+        "irb_ss": 0.03283522
+      }
+    },
+    {
+      "case_id": "u1_f03_u1c3_pp_b80_520ms_energy_ledger",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_f03_u1c3_pp_b80_520ms_energy_ledger.cir' -o '../logs/u1_f03_u1c3_pp_b80_520ms_energy_ledger.log'",
+      "netlist_rel": "power_validation/netlists/u1_f03_u1c3_pp_b80_520ms_energy_ledger.cir",
+      "log_rel": "power_validation/logs/u1_f03_u1c3_pp_b80_520ms_energy_ledger.log",
+      "netlist_sha256": "f867206e8c39af50c30cceeb6fb2f7ec4f3a999c07a2d07f071fd7490d530746",
+      "log_sha256": "a24242338261e8b330d5a697d966af793c7a3cf0e6c7958dd7ce20804f254423",
+      "stdout_tail": "pyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_f03_u1c3_pp_b80_520ms_energy_ledger.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "v3_min": 3.11062,
+        "v3_ss": 3.11062,
+        "vbus_ss": 3.119911,
+        "irb_ss": 0.03279242
+      }
+    },
+    {
+      "case_id": "u1_f04_u1c12_true_detl_215mW_route_a",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_f04_u1c12_true_detl_215mW_route_a.cir' -o '../logs/u1_f04_u1c12_true_detl_215mW_route_a.log'",
+      "netlist_rel": "power_validation/netlists/u1_f04_u1c12_true_detl_215mW_route_a.cir",
+      "log_rel": "power_validation/logs/u1_f04_u1c12_true_detl_215mW_route_a.log",
+      "netlist_sha256": "20b6f512e72d61b68bf28b39bf139d3a687002be3b61e4018daac53c15f1dca9",
+      "log_sha256": "9a24b8075c5dca55a6547e869fc5dae345facfa4d50039b6ca991a48218b3113",
+      "stdout_tail": "Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_f04_u1c12_true_detl_215mW_route_a.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "v3_min": 3.077169,
+        "v3_ss": 3.099924,
+        "vbus_min": 3.102019,
+        "vbus_ss": 3.117886,
+        "itot_avg_40_50ms": 0.07329979,
+        "itot_at_50ms": 0.07329979,
+        "itot_avg_530_545ms": 0.07329979,
+        "itot_ss_avg": 0.07329979,
+        "itot_peak_post34": 0.07522079
+      }
+    },
+    {
+      "case_id": "u1_f05_u1c12_true_detl_215mW_route_b",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_f05_u1c12_true_detl_215mW_route_b.cir' -o '../logs/u1_f05_u1c12_true_detl_215mW_route_b.log'",
+      "netlist_rel": "power_validation/netlists/u1_f05_u1c12_true_detl_215mW_route_b.cir",
+      "log_rel": "power_validation/logs/u1_f05_u1c12_true_detl_215mW_route_b.log",
+      "netlist_sha256": "ef6bf4d0f94333b15bc81f3191a1ba5cdb986ae28bc89938c9f07eea43135da0",
+      "log_sha256": "60ac187de1974fee48658d490e1666a682276ecc0d7103ae13547afe017825c8",
+      "stdout_tail": "Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_f05_u1c12_true_detl_215mW_route_b.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "v3_min": 3.065999,
+        "v3_ss": 3.090334,
+        "vbus_min": 3.096001,
+        "vbus_ss": 3.113695,
+        "itot_avg_40_50ms": 0.07987621,
+        "itot_at_50ms": 0.07987079,
+        "itot_avg_530_545ms": 0.07987079,
+        "itot_ss_avg": 0.07987079,
+        "itot_peak_post34": 0.08229108
+      }
+    },
+    {
+      "case_id": "u1_f06_u1c12_dual_small_rblb_215mW_route_a_retained_unsafe",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_f06_u1c12_dual_small_rblb_215mW_route_a_retained_unsafe.cir' -o '../logs/u1_f06_u1c12_dual_small_rblb_215mW_route_a_retained_unsafe.log'",
+      "netlist_rel": "power_validation/netlists/u1_f06_u1c12_dual_small_rblb_215mW_route_a_retained_unsafe.cir",
+      "log_rel": "power_validation/logs/u1_f06_u1c12_dual_small_rblb_215mW_route_a_retained_unsafe.log",
+      "netlist_sha256": "0f0316fcd9132c16e1004dab46a8c8111090ac9e002174a2f5f68dfe37570bcb",
+      "log_sha256": "00d0282779534442e2bb2962daeb8fe7738a463c3d570ce6b572f3f9b0da9f08",
+      "stdout_tail": "he ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_f06_u1c12_dual_small_rblb_215mW_route_a_retained_unsafe.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "v3_min": 3.022966,
+        "v3_ss": 3.096927,
+        "vbus_min": 3.041787,
+        "vbus_ss": 3.114814,
+        "itot_avg_40_50ms": 0.0742871,
+        "itot_at_50ms": 0.07325039,
+        "itot_avg_530_545ms": 0.07306068,
+        "itot_ss_avg": 0.07306068,
+        "itot_peak_post34": 0.07615388
+      }
+    },
+    {
+      "case_id": "u1_f07_u1c12_dual_small_rblb_215mW_route_b_retained_fail",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_f07_u1c12_dual_small_rblb_215mW_route_b_retained_fail.cir' -o '../logs/u1_f07_u1c12_dual_small_rblb_215mW_route_b_retained_fail.log'",
+      "netlist_rel": "power_validation/netlists/u1_f07_u1c12_dual_small_rblb_215mW_route_b_retained_fail.cir",
+      "log_rel": "power_validation/logs/u1_f07_u1c12_dual_small_rblb_215mW_route_b_retained_fail.log",
+      "netlist_sha256": "20ad0a8ea8b7048e289dd9c9fc70e28940ca301c941d22be42baa240214e59d3",
+      "log_sha256": "011e8d6c0200b64bff4a0b84f6fe2d4aeecff30f4df105eed0e91174da3072bc",
+      "stdout_tail": " The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_f07_u1c12_dual_small_rblb_215mW_route_b_retained_fail.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "v3_min": 1.059834,
+        "v3_ss": 1.059834,
+        "vbus_min": 2.004675,
+        "vbus_ss": 2.004675,
+        "itot_avg_40_50ms": 0.07620565,
+        "itot_at_50ms": 0.07620632,
+        "itot_avg_530_545ms": 0.07620454,
+        "itot_ss_avg": 0.07620454,
+        "itot_peak_post34": 0.07620651
+      }
+    },
+    {
+      "case_id": "u1_f08_u1c12_dual_small_190mW_route_a_unfrozen",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_f08_u1c12_dual_small_190mW_route_a_unfrozen.cir' -o '../logs/u1_f08_u1c12_dual_small_190mW_route_a_unfrozen.log'",
+      "netlist_rel": "power_validation/netlists/u1_f08_u1c12_dual_small_190mW_route_a_unfrozen.cir",
+      "log_rel": "power_validation/logs/u1_f08_u1c12_dual_small_190mW_route_a_unfrozen.log",
+      "netlist_sha256": "71240a0b775958a6ac256cb3fb6d42efd9c9648d1b0771e76d0e80f660a550a1",
+      "log_sha256": "caffa84a0c7d8b877200aed7b76b8df97633d418516fc72f47bfeebe287919bd",
+      "stdout_tail": "2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_f08_u1c12_dual_small_190mW_route_a_unfrozen.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "v3_min": 3.050386,
+        "v3_ss": 3.104991,
+        "vbus_min": 3.06921,
+        "vbus_ss": 3.120419,
+        "itot_avg_40_50ms": 0.06484044,
+        "itot_at_50ms": 0.06484042,
+        "itot_avg_530_545ms": 0.0648404,
+        "itot_ss_avg": 0.0648404,
+        "itot_peak_post34": 0.07422257
+      }
+    },
+    {
+      "case_id": "u1_f09_u1c12_dual_small_170mW_route_b_unfrozen",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1u_closure/power_validation/netlists' && ngspice -b 'u1_f09_u1c12_dual_small_170mW_route_b_unfrozen.cir' -o '../logs/u1_f09_u1c12_dual_small_170mW_route_b_unfrozen.log'",
+      "netlist_rel": "power_validation/netlists/u1_f09_u1c12_dual_small_170mW_route_b_unfrozen.cir",
+      "log_rel": "power_validation/logs/u1_f09_u1c12_dual_small_170mW_route_b_unfrozen.log",
+      "netlist_sha256": "9dfc74287fe2ae7dfcd192e1ba253b69dc093cb5282ffb41c52dc7e0330e1381",
+      "log_sha256": "d44f2dc1cf4d2a2bbce092f1ae9553c7fb1f63811f7283ab1c2f2b618d0b1d11",
+      "stdout_tail": "2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/u1_f09_u1c12_dual_small_170mW_route_b_unfrozen.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "v3_min": 2.98258,
+        "v3_ss": 3.101556,
+        "vbus_min": 3.004995,
+        "vbus_ss": 3.120412,
+        "itot_avg_40_50ms": 0.06485062,
+        "itot_at_50ms": 0.06485038,
+        "itot_avg_530_545ms": 0.06485034,
+        "itot_ss_avg": 0.06485034,
+        "itot_peak_post34": 0.07612715
+      }
+    }
+  ]
+}

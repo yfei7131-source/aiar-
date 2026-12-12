@@ -1,0 +1,221 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-T-00-NATIVE-COMMAND-EXECUTION-LOG",
+  "timestamp_utc": "2026-12-09T22:47:21.897293+00:00",
+  "toolchain": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.6",
+    "scipy": "1.18.1",
+    "numpy": "2.5.0",
+    "shapely": "2.2.0",
+    "ngspice": "** ngspice-42 : Circuit level simulation program",
+    "freecad": "FreeCAD 1.1.3 Revision: 20260725 (Git shallow)",
+    "freecad_occ": "7.9.3",
+    "git": "git version 2.56.0.windows.4",
+    "gh": "gh version 2.103.3 (2026-10-26)"
+  },
+  "stage_commands": [
+    {
+      "stage": "T0_CONTINUOUS_GEOMETRY_AND_EXACT_RATIONAL_CERTS",
+      "cmd": "python engineering/master_r5_r6_r3/ic01_r1t_closure/scripts/run_t0_geometry_regression.py",
+      "rc": 0,
+      "output_file": "T0_GEOMETRY_REGRESSION.json",
+      "output_sha256": "1658037242a886be66b7b2d0b1d76df56b4647a41538500a6f0323a9029e5945",
+      "summary": "Reproduced R1S-GPT-HW-01 & HW-02 on pinned 759df70a; verified CE01..CE12 (all PASS); re-audited 21 PCB1 fixed models with zero-FP Fraction certificates."
+    },
+    {
+      "stage": "T0_FREECAD_1_1_3_3D_CLEARANCE_AUDIT",
+      "cmd": "wsl /mnt/d/ZYD-Toolchain/freecad/bin/freecadcmd /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/scripts/run_t0_freecad_3d_verify.py",
+      "rc": 0,
+      "output_file": "geometry_proof/T0_FREECAD_1_1_3_CLEARANCE_AUDIT.json",
+      "output_sha256": "fde1ee2786243cb1b35a6e972d1ba1d875135d8c7a9402a6897681ad50f8e41b",
+      "summary": "Native FreeCAD 1.1.3 / OCC 7.9.3 distToShape() audit across 4 witnesses (0.00mm touching Z2, 0.05mm no-0201 edge=0.00mm bound, LM66200 B.Cu Z2/Z3 positive clearances)."
+    },
+    {
+      "stage": "T1_INTEGRATED_POWER_AND_ASYM_FINITE_BUS_NGSPICE42",
+      "cmd": "python engineering/master_r5_r6_r3/ic01_r1t_closure/scripts/run_t1_integrated_power_gates.py",
+      "rc": 0,
+      "output_file": "T1_INTEGRATED_POWER_NECESSARY_GATES.json",
+      "output_sha256": "f8e4c5fa9b3a645879c292a5da451d0f965065b5daa1083846fb717add371e89",
+      "ngspice_runs_count": 21,
+      "all_rc_zero": true,
+      "ngspice_subcommands": [
+        {
+          "case_id": "t1_01_lm66200_4cell_400mW_parallel_fail",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_01_lm66200_4cell_400mW_parallel_fail.cir' -o '../logs/t1_01_lm66200_4cell_400mW_parallel_fail.log'",
+          "netlist_sha256": "da86e04b86ddd5ace9bb193ef368e056852fd8bac21fad960dde2298544d8fdf",
+          "log_sha256": "b6c2e7d5e3e0ca2013ba87d7341a84a5bdecde0b8ad27f2e21dbdc418a9fb9ce"
+        },
+        {
+          "case_id": "t1_02_lm66200_2cell_190mW_detach_fail",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_02_lm66200_2cell_190mW_detach_fail.cir' -o '../logs/t1_02_lm66200_2cell_190mW_detach_fail.log'",
+          "netlist_sha256": "a64bff7b4a6201ca3c1fac7b05a584aac6b4404b7562d46bbb6fd7b0fe918a06",
+          "log_sha256": "e9f73f36c52c59835e2d39d86f0196fef0d265b1496240fc4b6d0253846601d5"
+        },
+        {
+          "case_id": "t1_03_lm66200_tb6_24mvus_42mv_2us_typ",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_03_lm66200_tb6_24mvus_42mv_2us_typ.cir' -o '../logs/t1_03_lm66200_tb6_24mvus_42mv_2us_typ.log'",
+          "netlist_sha256": "fd54d617d44ea4f02103162afb9bc5b580ddc18926cdb7ffdbe4ec32f6c0f8ba",
+          "log_sha256": "c30b3cde34445d770691e665a94fbeac57ecb65f91d488da4e6dcd4482c5ae07"
+        },
+        {
+          "case_id": "t1_04_lm66200_tb6_50mvus_42mv_2us_typ",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_04_lm66200_tb6_50mvus_42mv_2us_typ.cir' -o '../logs/t1_04_lm66200_tb6_50mvus_42mv_2us_typ.log'",
+          "netlist_sha256": "c386950bccd3e1cb0af05d93f27f9298464deb762cf39131d29f45b51bcbc029",
+          "log_sha256": "a511a71851be81323d33ba20cfef6ba007c30da2110c81e4f4a905f861ebf82b"
+        },
+        {
+          "case_id": "t1_05_lm66200_tb6_50mvus_70mv_2us_wc",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_05_lm66200_tb6_50mvus_70mv_2us_wc.cir' -o '../logs/t1_05_lm66200_tb6_50mvus_70mv_2us_wc.log'",
+          "netlist_sha256": "434c248cd06f06fddccbd64807d4d75eff760637c88e091c744f343ad78150d7",
+          "log_sha256": "c8a19e1a61debe552189f94407f9712d01a68bc3fc4dcaf5097b8cb3e64e771a"
+        },
+        {
+          "case_id": "t1_06_lm66200_tb6_50mvus_70mv_4us_stress",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_06_lm66200_tb6_50mvus_70mv_4us_stress.cir' -o '../logs/t1_06_lm66200_tb6_50mvus_70mv_4us_stress.log'",
+          "netlist_sha256": "65e408ec99e53a685a34b7eb4a4372a2fdc05c9b8c6bcc345596fac388c90afd",
+          "log_sha256": "ca4698c68ea5979576ad4a6a29bd92873589fcab49ade66b317861d1e51483d0"
+        },
+        {
+          "case_id": "t1_07_lm66200_tb6_50mvus_70mv_6us_stress",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_07_lm66200_tb6_50mvus_70mv_6us_stress.cir' -o '../logs/t1_07_lm66200_tb6_50mvus_70mv_6us_stress.log'",
+          "netlist_sha256": "6a63b6d83491caaf85615e8cc1ac5b46a4f4a71d3706da7ffe718b92a51d8fc3",
+          "log_sha256": "083ecd318bb6cb4a064576a252b03a6f1dec36edbe0a1100e02569f7dd77a056"
+        },
+        {
+          "case_id": "t1_08_lm66200_tb6_asym_hotplug_4v15_into_3v20",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_08_lm66200_tb6_asym_hotplug_4v15_into_3v20.cir' -o '../logs/t1_08_lm66200_tb6_asym_hotplug_4v15_into_3v20.log'",
+          "netlist_sha256": "ee6566681afcf413b9df8aeca17a0ed45ee65fc4465bcb4059555ea844dc138b",
+          "log_sha256": "8cedf8b402d9fcf3f8b85340436beb95c72e4e2cb5e6280b6b83fd8a42cfc48e"
+        },
+        {
+          "case_id": "t1_09_lm66100_tb6_50mvus_80mv_2us",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_09_lm66100_tb6_50mvus_80mv_2us.cir' -o '../logs/t1_09_lm66100_tb6_50mvus_80mv_2us.log'",
+          "netlist_sha256": "e8d802518c7084d841ce85b32be26cb15b4dbf7d6ebd5141b2791ad857a45afa",
+          "log_sha256": "434e1170ccbba179452471bada24b2489df5696ecae70637991c2ec42d707fd2"
+        },
+        {
+          "case_id": "t1_10_lm73100_tb6_50mvus_36p5mv_1us",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_10_lm73100_tb6_50mvus_36p5mv_1us.cir' -o '../logs/t1_10_lm73100_tb6_50mvus_36p5mv_1us.log'",
+          "netlist_sha256": "c2c79bb034a2dde51f4d472a7343fe58db61530d3e556fb9a18b016ca1589a41",
+          "log_sha256": "4e1f8afbbcb9539f365b8af24854d0544eafdb3bde5fda74fb59f24d65b55423"
+        },
+        {
+          "case_id": "t1_11_ltc4415_tb6_50mvus_50mv_2us",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_11_ltc4415_tb6_50mvus_50mv_2us.cir' -o '../logs/t1_11_ltc4415_tb6_50mvus_50mv_2us.log'",
+          "netlist_sha256": "ce7b346528aac6962574fae34907ccce01bd40c962bfb606c63c214116f50143",
+          "log_sha256": "b878a2d31a4e151f755cfc52c4caebb300fbd63c0d6ac283c724b109d350e8af"
+        },
+        {
+          "case_id": "t1_12_ltc4413_tb6_50mvus_10mv_4us",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_12_ltc4413_tb6_50mvus_10mv_4us.cir' -o '../logs/t1_12_ltc4413_tb6_50mvus_10mv_4us.log'",
+          "netlist_sha256": "a98df801e88507ce1ee675e4633d8d10a052efa405a1fc769e5eaed8a15b7a99",
+          "log_sha256": "845d7c571c1e2f3ec40f0ce89c1a09cfa38ead000dd33d936a26976cf7d87c6a"
+        },
+        {
+          "case_id": "t1_13_max40200_tb6_50mvus_20mv_65us",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_13_max40200_tb6_50mvus_20mv_65us.cir' -o '../logs/t1_13_max40200_tb6_50mvus_20mv_65us.log'",
+          "netlist_sha256": "6f9172796d6ad375bc7e3ef9cb77817149e7752f4d6a6837362db63925793e8a",
+          "log_sha256": "79ce637f2f639e4a9d6e988cd344ba08393a9c78469cb439866816a1fe8996de"
+        },
+        {
+          "case_id": "t1_14_p02c2_asym_finite_bus_24mvus_80ns_27c",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_14_p02c2_asym_finite_bus_24mvus_80ns_27c.cir' -o '../logs/t1_14_p02c2_asym_finite_bus_24mvus_80ns_27c.log'",
+          "netlist_sha256": "d9347b8853994515450f7022144f9ddd73bdd50aec108732b1b7265c865546df",
+          "log_sha256": "e9f5d5a7eac53e33db6551103cf6538883e7d71e322b3263251681f20c3bddf0"
+        },
+        {
+          "case_id": "t1_15_p02c2_asym_finite_bus_50mvus_80ns_0c",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_15_p02c2_asym_finite_bus_50mvus_80ns_0c.cir' -o '../logs/t1_15_p02c2_asym_finite_bus_50mvus_80ns_0c.log'",
+          "netlist_sha256": "35f08ef8d89b56e9831a53abdc9d1f9a85b59085d714030e3b1115563e78e650",
+          "log_sha256": "3a710782a6e15ccca926dfa5f895934b3b703cc53ffc03ac0399700be147e353"
+        },
+        {
+          "case_id": "t1_16_p02c2_asym_finite_bus_50mvus_80ns_27c",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_16_p02c2_asym_finite_bus_50mvus_80ns_27c.cir' -o '../logs/t1_16_p02c2_asym_finite_bus_50mvus_80ns_27c.log'",
+          "netlist_sha256": "a6df691a44e02e45f3ca408a0711205945015929cc3c9098aa06972c6126b58a",
+          "log_sha256": "1e11a86ab26fa639156080be4bc64ad7e9d2eb306cb3f1c1bf070467ba4c8292"
+        },
+        {
+          "case_id": "t1_17_p02c2_asym_finite_bus_50mvus_400ns_27c",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_17_p02c2_asym_finite_bus_50mvus_400ns_27c.cir' -o '../logs/t1_17_p02c2_asym_finite_bus_50mvus_400ns_27c.log'",
+          "netlist_sha256": "c041a6e908b3dc81f8b51d4fcfaee8172edb7954806fba8eb4fe918f813590ac",
+          "log_sha256": "8b10ca9309b5284c3e103dcc82ced2aea41201fe72915ccd64140136a3472b8c"
+        },
+        {
+          "case_id": "t1_18_p02c2_asym_finite_bus_50mvus_600ns_27c",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_18_p02c2_asym_finite_bus_50mvus_600ns_27c.cir' -o '../logs/t1_18_p02c2_asym_finite_bus_50mvus_600ns_27c.log'",
+          "netlist_sha256": "6a84f5299accfd2e9ea938d6a49279e24417cdb0525245ae821a9850f3db9520",
+          "log_sha256": "ad4a15ecd26550a829445db9939fa2a4a5647ab725afa4e055fc6d751591398b"
+        },
+        {
+          "case_id": "t1_19_p02c2_fullbranch_hotplug_smooth1us_80ns",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_19_p02c2_fullbranch_hotplug_smooth1us_80ns.cir' -o '../logs/t1_19_p02c2_fullbranch_hotplug_smooth1us_80ns.log'",
+          "netlist_sha256": "fcf44ff412026a845cd535d5203be01f09e79845ab11c4e577fb9aae97c0a176",
+          "log_sha256": "c2de2053767f31f2595bc28d056ec1d7ac29b90d2138a0063fbe0551583fec78"
+        },
+        {
+          "case_id": "t1_20_p02c2_fullbranch_hotplug_smooth1us_600ns",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_20_p02c2_fullbranch_hotplug_smooth1us_600ns.cir' -o '../logs/t1_20_p02c2_fullbranch_hotplug_smooth1us_600ns.log'",
+          "netlist_sha256": "2452f21935b07bd6957963e6c7cddea1402bb8411e5dc0f602595a3daf0d8504",
+          "log_sha256": "974d538eb63e02ee53bb062a43bb1141fbafeaba992d2120a38a489b33cf8258"
+        },
+        {
+          "case_id": "t1_21_p02c2_fullbranch_hotplug_fast50ns_80ns",
+          "rc": 0,
+          "tran_aborted": false,
+          "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_21_p02c2_fullbranch_hotplug_fast50ns_80ns.cir' -o '../logs/t1_21_p02c2_fullbranch_hotplug_fast50ns_80ns.log'",
+          "netlist_sha256": "79882dde59ed89fcc874b0eb81e0f3703819e749a2617c1b166710499e45de4e",
+          "log_sha256": "680bbeefab8cf46f75747f0d0ed81d496ce71874139b6fd46644870e5aec14e3"
+        }
+      ]
+    },
+    {
+      "stage": "T2_JOINT_CANDIDATE_MATRIX_AND_LEDGER",
+      "cmd": "python engineering/master_r5_r6_r3/ic01_r1t_closure/scripts/run_t2_joint_matrix_and_ledger.py",
+      "rc": 0,
+      "output_file": "T2_CANDIDATE_JOINT_MATRIX.json",
+      "output_sha256": "c2a82cdf39bfcdbdd2bd0f9977841f4db76cb9b1d7e7a33c4107c12da61bcb5f",
+      "summary": "Reconciled per-refdes physical vs behavioral ledger (+25/+21/+27/+23, U41 +1 conditional, 24x 0402), audited -112 FP claim (arithmetically real, electrically invalidated), corrected 215 mW intervals, built 5-row joint matrix."
+    }
+  ]
+}

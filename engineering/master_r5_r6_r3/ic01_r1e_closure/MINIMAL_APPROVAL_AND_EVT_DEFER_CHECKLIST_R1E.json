@@ -1,0 +1,38 @@
+{
+  "schema": "zyd_halo_ic01_r1e_minimal_approval_and_evt_defer_checklist_v1",
+  "task_id": "IC01-R1-E-00",
+  "date": "2026-12-06",
+  "note": "Actionable decision menu for Central Owner & 01_QA \u2014 00_MASTER has NOT self-approved any item.",
+  "must_decide_before_snap1_and_routing": [
+    {
+      "id": "DEC-01",
+      "topic": "3 Surviving Legacy 0.35/0.20mm Vias (1 VIP on PCB1 R_HYS_RB.2) & PCB Process Policy",
+      "options": "Option A (Recommended, \u00a5560 TH, \u00a50 extra): Authorize 3-via dog-bone/enlargement whitelist to 0.40/0.20mm (0 VIPs); Option B (+\u00a560): Conditional 6L Paid POFV on PCB1/PCB2.",
+      "blocks": "SNAP-1 / post-SNAP-1 formal routing"
+    },
+    {
+      "id": "DEC-02",
+      "topic": "06_EDA v3.2.2 Independent QA Admission (V321-API-01, V321-FS-01) & Central Infra Trust-Root Deployment (V321-DEPLOY-01)",
+      "options": "06_EDA closes V321-API-01/FS-01; Central Infra deploys root-owned 0444 /etc/zyd-halo/trust_root/master_trust_root.json; 01_QA signs QA_ADMISSION.json.",
+      "blocks": "Authorized automated PCB routing"
+    },
+    {
+      "id": "DEC-03",
+      "topic": "D08-B Candidate Power Thresholds & PACK-142 Priority Lock (Interim Conditional A0 Acceptance)",
+      "options": "Approve conditional A0 candidate envelope (PACK-142 4c<=400mW, 3c<=320mW, 2c<=220mW w/ <6us HW shed + <=3.5ms FW ISR, 1c<=100mW, 3.00V floor) while keeping M09 FAIL & T02 OPEN until EVT physical bench.",
+      "blocks": "SNAP-1 power-envelope freeze (NOT T02 closure!)"
+    },
+    {
+      "id": "DEC-04",
+      "topic": "CD-ECO-02 (Recommended -\u00a526.22, 0 mech risk) vs CD-ECO-03 (-\u00a528.27, high B.Cu mech risk) & \u00a53,000 Cap Variance (+\u00a556.45)",
+      "options": "Approve CD-ECO-02 only (or authorize RFQ-01..05 release to obtain real market pricing before locking cost gate G14/G15).",
+      "blocks": "Prototype BOM cost convergence"
+    }
+  ],
+  "deferred_to_evt_physical_gate_cannot_close_in_simulation": [
+    "T02 physical brownout & pulse-SOA bench (requires real LP400718 / GRP220535 cells + vendor SOA datasheets from RFQ-01/02)",
+    "02_FW real ESP32-S3FH4R2 Wi-Fi TX RF PA cessation latency <= 3.5 ms measured on oscilloscope via HW_SHED_N GPIO35 IRQ + full ESP-IDF flashable image",
+    "G14/G15 formal cost gates (5/5 external vendor RFQs & 20/66 UNDER_REWORK lines)",
+    "G13/G16 physical weighing, G26 35\u00b0C skin thermal IR calibration (TH_SKIN_R empirical offset), G29 acoustic SNR/SPL, G32 10k-cycle hinge/FPC fatigue, G33 thin-wall PA12/TR90 drop/rigidity"
+  ]
+}

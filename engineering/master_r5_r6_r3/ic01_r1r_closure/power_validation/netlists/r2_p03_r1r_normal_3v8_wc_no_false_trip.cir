@@ -1,0 +1,19 @@
+* R2 Affected Regression: Normal 3.80V WC Tolerance Corner (E96 49.9k/51.1k +-0.1%, SSM3K15 Vth=0.80V min)
+.include ../lib/halo_ic01_r1r_portable.lib
+.option method=gear reltol=1e-3 abstol=1e-9
+V_sys vsys 0 DC 3.80
+V_3v3 v3v3 0 DC 3.30
+* Worst-case VREF2V5 low (-0.2% = 2.495V), VREF1V25 high (+0.2% = 1.2525V), RP1 high (+0.1%), RP2 low (-0.1%)
+V_r1  vr1  0 DC 1.2525
+V_r2  vr2  0 DC 2.4950
+V_dl  dlsw 0 DC 5
+V_dr  drsw 0 DC 5
+X_sh vsys v3v3 vr2 vr1 dlsw drsw hws hwl sdr sdl opt detl detr 0 HALO_HW_FAST_SHED_R1R PARAMS: RP1_VAL=49.9499k RP2_VAL=51.0489k VTH_NMOS=0.80 VOS_U41=10u
+.tran 50u 10m 0 50u
+.control
+run
+meas tran hws_ss AVG v(hws) FROM=5m TO=10m
+meas tran u41_out_ss AVG v(x_sh.u41_out) FROM=5m TO=10m
+quit
+.endc
+.end

@@ -1,0 +1,2647 @@
+{
+  "task": "HALO-ARCH-01",
+  "contract": "I14",
+  "central_review": "I15",
+  "phase": "RESEARCH_ONLY / WAIT_EVIDENCE",
+  "limitations": {
+    "product": "A0无显示，四电池，双侧快拆，独立充电，USB-C，眉框FPC，冻结外观。最终双目6–8 g独立。仅OD和PP为现有研究候选。",
+    "mass": "整机≤50 g，优化<40 g。旧模型已含一次8%余量。",
+    "cash": "单套A0含座和未装材料≤2000元，优化1500元。耗材240含验证100，预备150，各一次。其余1610/1110。八个组合未取得有效付款依据。",
+    "manufacturing": "普通通孔优先，01005下限。不得改板框、加厚、改工艺或放松公差。",
+    "safety": "逐支路绝对峰值严格<10 mA，G26 ≤41°C，独立硬件失效安全、充电保护和隐私贯穿各模式。原38项6/29/1/1/1全部保留。M09 FAIL，T02 OPEN，D08-B未冻。",
+    "baseline": "PCB338/86/0/815/189。SNAP-1 BLOCKED。FINAL未生成。NOT FROZEN / NOT FOR FAB。",
+    "formal_routing_authorized": false
+  },
+  "conclusion": "现有OD和PP只保留为对照。优先核实同一测点下的功率可行性、配对编号和图像数据通路。冻结内分段准入或感测集成需新证据。当前没有可直接替换或新增的工程方案。",
+  "A1": {
+    "defect": "CONV01-GPT-FACT-01 P1 OPEN",
+    "cause": "逐行哈希没有约束汇总及授权语义。旧程序只核对历史分类和当前缺名数，未绑定全部汇总。",
+    "repair": "冻结TASK及完整SCOPE，索引和冲突原始摘要锁定。旧逐行拒绝先执行，批准必须均为布尔false且计数等于零。双候选严格键集、类型与数值相等。",
+    "definitions": "I01 + 固定build.py。按design_qty分板统计1与0，0类无记录的PCB3键省略。历史缺名按history_unconfirmed及分类，当前缺名仅贴装UNKNOWN。来源按uid命中I03.crosscheck=MATCH。三轴按贴装且本体上界均已知，参数变化按EXCHANGE_PARAMETER_DELTA。来源绑定继续使用每行规范化SHA256。汇总没有新增字段。",
+    "definition_gaps": [],
+    "replay": "VALIDATION_RESULTS.json",
+    "candidate_only": true
+  },
+  "function_map": {
+    "common_dependencies": [
+      "PACK",
+      "ISOLATE",
+      "RAIL",
+      "SAFE",
+      "OBS",
+      "PORT"
+    ],
+    "functions": [
+      {
+        "id": "G01",
+        "requirement_I10": "I2S mic capture + BLE/Wi-Fi audio upload + TTS playback",
+        "role": "正常模式保留，G03及G07仅A0音频反馈",
+        "low_study": "本地唤醒待证，停云端",
+        "critical": "拒绝新请求，安全退出；写入须预先证明完整不可中断段",
+        "physical_block_ids": [
+          "CPU",
+          "AUDIO",
+          "RADIO",
+          "LINK"
+        ],
+        "reference_profiles": [
+          "local",
+          "bleTX",
+          "wifi"
+        ],
+        "actual_load": {
+          "avg_mW": "UNKNOWN",
+          "peak_mW": "UNKNOWN",
+          "duration_ms": "UNKNOWN",
+          "energy_uJ": "UNKNOWN"
+        }
+      },
+      {
+        "id": "G02",
+        "requirement_I10": "Camera capture + PSRAM JPEG + Wi-Fi 4 SoftAP/STA transfer",
+        "role": "正常模式保留，G03及G07仅A0音频反馈",
+        "low_study": "拒拍摄和传输",
+        "critical": "拒绝新请求，安全退出；写入须预先证明完整不可中断段",
+        "physical_block_ids": [
+          "CAM",
+          "CPU",
+          "RADIO",
+          "LINK"
+        ],
+        "reference_profiles": [
+          "cam",
+          "wifi"
+        ],
+        "actual_load": {
+          "avg_mW": "UNKNOWN",
+          "peak_mW": "UNKNOWN",
+          "duration_ms": "UNKNOWN",
+          "energy_uJ": "UNKNOWN"
+        }
+      },
+      {
+        "id": "G03",
+        "requirement_I10": "Continuous mic streaming + wireless upload + AR/audio feedback",
+        "role": "正常模式保留，G03及G07仅A0音频反馈",
+        "low_study": "暂停流式",
+        "critical": "拒绝新请求，安全退出；写入须预先证明完整不可中断段",
+        "physical_block_ids": [
+          "AUDIO",
+          "CPU",
+          "RADIO",
+          "LINK"
+        ],
+        "reference_profiles": [
+          "local",
+          "bleTX",
+          "wifi"
+        ],
+        "actual_load": {
+          "avg_mW": "UNKNOWN",
+          "peak_mW": "UNKNOWN",
+          "duration_ms": "UNKNOWN",
+          "energy_uJ": "UNKNOWN"
+        }
+      },
+      {
+        "id": "G04",
+        "requirement_I10": "NimBLE GATT / ANCS notifications + <= 5 s background reconnect",
+        "role": "正常模式保留，G03及G07仅A0音频反馈",
+        "low_study": "短包未获准，断链",
+        "critical": "拒绝新请求，安全退出；写入须预先证明完整不可中断段",
+        "physical_block_ids": [
+          "CPU",
+          "RADIO"
+        ],
+        "reference_profiles": [
+          "bleRX",
+          "bleTX"
+        ],
+        "actual_load": {
+          "avg_mW": "UNKNOWN",
+          "peak_mW": "UNKNOWN",
+          "duration_ms": "UNKNOWN",
+          "energy_uJ": "UNKNOWN"
+        }
+      },
+      {
+        "id": "G05",
+        "requirement_I10": "Dual I2S mic capture + local Flash/PSRAM buffer + wireless offload",
+        "role": "正常模式保留，G03及G07仅A0音频反馈",
+        "low_study": "仅挥发缓存待证，拒写",
+        "critical": "拒绝新请求，安全退出；写入须预先证明完整不可中断段",
+        "physical_block_ids": [
+          "AUDIO",
+          "CPU",
+          "RADIO",
+          "LINK"
+        ],
+        "reference_profiles": [
+          "local",
+          "flash",
+          "wifi"
+        ],
+        "actual_load": {
+          "avg_mW": "UNKNOWN",
+          "peak_mW": "UNKNOWN",
+          "duration_ms": "UNKNOWN",
+          "energy_uJ": "UNKNOWN"
+        }
+      },
+      {
+        "id": "G06",
+        "requirement_I10": "Camera frame capture + Wi-Fi/BLE cloud upload + audio response",
+        "role": "正常模式保留，G03及G07仅A0音频反馈",
+        "low_study": "禁拍摄和上传",
+        "critical": "拒绝新请求，安全退出；写入须预先证明完整不可中断段",
+        "physical_block_ids": [
+          "CAM",
+          "CPU",
+          "RADIO",
+          "AUDIO",
+          "LINK"
+        ],
+        "reference_profiles": [
+          "cam",
+          "wifi"
+        ],
+        "actual_load": {
+          "avg_mW": "UNKNOWN",
+          "peak_mW": "UNKNOWN",
+          "duration_ms": "UNKNOWN",
+          "energy_uJ": "UNKNOWN"
+        }
+      },
+      {
+        "id": "G07",
+        "requirement_I10": "BLE GATT updates + audio prompts (A0) / AR display (A1)",
+        "role": "正常模式保留，G03及G07仅A0音频反馈",
+        "low_study": "停联网导航",
+        "critical": "拒绝新请求，安全退出；写入须预先证明完整不可中断段",
+        "physical_block_ids": [
+          "RADIO",
+          "CPU",
+          "AUDIO"
+        ],
+        "reference_profiles": [
+          "bleRX",
+          "local"
+        ],
+        "actual_load": {
+          "avg_mW": "UNKNOWN",
+          "peak_mW": "UNKNOWN",
+          "duration_ms": "UNKNOWN",
+          "energy_uJ": "UNKNOWN"
+        }
+      },
+      {
+        "id": "G08",
+        "requirement_I10": "A0 S3FH4R2 already hardware-limited to MJPEG pre-research (full 1080p30 H.264 requires N657)",
+        "role": "预研限定，A0不承诺完整视频编码",
+        "low_study": "停止录像",
+        "critical": "拒绝新请求，安全退出；写入须预先证明完整不可中断段",
+        "physical_block_ids": [
+          "CAM",
+          "CPU",
+          "LINK"
+        ],
+        "reference_profiles": [
+          "cam",
+          "flash"
+        ],
+        "actual_load": {
+          "avg_mW": "UNKNOWN",
+          "peak_mW": "UNKNOWN",
+          "duration_ms": "UNKNOWN",
+          "energy_uJ": "UNKNOWN"
+        }
+      },
+      {
+        "id": "G09",
+        "requirement_I10": "BMI270 tap/gesture + physical buttons + BLE status",
+        "role": "正常模式保留，G03及G07仅A0音频反馈",
+        "low_study": "只保留本地键控，唤醒待证",
+        "critical": "拒绝新请求，安全退出；写入须预先证明完整不可中断段",
+        "physical_block_ids": [
+          "INPUT",
+          "CPU",
+          "RADIO"
+        ],
+        "reference_profiles": [
+          "sensor",
+          "bleTX"
+        ],
+        "actual_load": {
+          "avg_mW": "UNKNOWN",
+          "peak_mW": "UNKNOWN",
+          "duration_ms": "UNKNOWN",
+          "energy_uJ": "UNKNOWN"
+        }
+      },
+      {
+        "id": "G10",
+        "requirement_I10": "Hardware-blocked on bare ESP32-S3FH4R2 (no BR/EDR; requires external AC6965A/CYW43012)",
+        "role": "A0能力边界，排除在本机交付声明之外",
+        "low_study": "A0能力阻塞",
+        "critical": "拒绝新请求，安全退出；写入须预先证明完整不可中断段",
+        "physical_block_ids": [
+          "CPU",
+          "RADIO",
+          "AUDIO"
+        ],
+        "reference_profiles": [],
+        "actual_load": {
+          "avg_mW": "UNKNOWN",
+          "peak_mW": "UNKNOWN",
+          "duration_ms": "UNKNOWN",
+          "energy_uJ": "UNKNOWN"
+        }
+      },
+      {
+        "id": "G11",
+        "requirement_I10": "Hardware-ceilinged to A1/N657+CYW43012+optics (A0 has no display)",
+        "role": "A0能力边界，排除在本机交付声明之外",
+        "low_study": "A0无显示",
+        "critical": "拒绝新请求，安全退出；写入须预先证明完整不可中断段",
+        "physical_block_ids": [
+          "LINK",
+          "CPU"
+        ],
+        "reference_profiles": [],
+        "actual_load": {
+          "avg_mW": "UNKNOWN",
+          "peak_mW": "UNKNOWN",
+          "duration_ms": "UNKNOWN",
+          "energy_uJ": "UNKNOWN"
+        }
+      },
+      {
+        "id": "G12",
+        "requirement_I10": "Hardware-ceilinged to A1/N657+CYW43012 (sustained camera + Wi-Fi TX)",
+        "role": "A0能力边界，排除在本机交付声明之外",
+        "low_study": "A0阻塞",
+        "critical": "拒绝新请求，安全退出；写入须预先证明完整不可中断段",
+        "physical_block_ids": [
+          "CAM",
+          "CPU",
+          "RADIO"
+        ],
+        "reference_profiles": [
+          "cam",
+          "wifi"
+        ],
+        "actual_load": {
+          "avg_mW": "UNKNOWN",
+          "peak_mW": "UNKNOWN",
+          "duration_ms": "UNKNOWN",
+          "energy_uJ": "UNKNOWN"
+        }
+      },
+      {
+        "id": "R-OTA",
+        "requirement_I10": "Wi-Fi/USB-C image write + SPI Flash erase/program",
+        "role": "维护功能，受写入门禁约束",
+        "low_study": "禁止提交",
+        "critical": "拒绝新请求，安全退出；写入须预先证明完整不可中断段",
+        "physical_block_ids": [
+          "CPU",
+          "RADIO",
+          "PORT"
+        ],
+        "reference_profiles": [
+          "flash",
+          "wifi"
+        ],
+        "actual_load": {
+          "avg_mW": "UNKNOWN",
+          "peak_mW": "UNKNOWN",
+          "duration_ms": "UNKNOWN",
+          "energy_uJ": "UNKNOWN"
+        }
+      },
+      {
+        "id": "R-PRIV / R-SAFE",
+        "requirement_I10": "Autonomous HW protection + GPIO35/34/11/12/13 + <1 us RTC_NOINIT latch",
+        "role": "贯穿全部电量的硬约束",
+        "low_study": "持续硬件保护",
+        "critical": "保护持续，故障锁存",
+        "physical_block_ids": [
+          "SAFE",
+          "PORT",
+          "INPUT",
+          "CPU",
+          "ISOLATE"
+        ],
+        "reference_profiles": [
+          "sensor"
+        ],
+        "actual_load": {
+          "avg_mW": "UNKNOWN",
+          "peak_mW": "UNKNOWN",
+          "duration_ms": "UNKNOWN",
+          "energy_uJ": "UNKNOWN"
+        }
+      }
+    ],
+    "blocks": {
+      "PACK": {
+        "physical": "四节独立充电、温度检测、支路关断，快拆后保留双基座。",
+        "domains": "VBUS_5V → 四个VBAT_SW，电芯返回与NTC",
+        "bindings": [
+          {
+            "uid": "PCB1:U7",
+            "source_part": "BQ25170DSGR",
+            "MPN_OD": "BQ25170DSGR",
+            "MPN_PP": "BQ25170DSGR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U8",
+            "source_part": "BQ25170DSGR",
+            "MPN_OD": "BQ25170DSGR",
+            "MPN_PP": "BQ25170DSGR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:U22",
+            "source_part": "BQ25170DSGR",
+            "MPN_OD": "BQ25170DSGR",
+            "MPN_PP": "BQ25170DSGR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:U23",
+            "source_part": "BQ25170DSGR",
+            "MPN_OD": "BQ25170DSGR",
+            "MPN_PP": "BQ25170DSGR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U9",
+            "source_part": "BQ29700DSER",
+            "MPN_OD": "BQ29700DSER",
+            "MPN_PP": "BQ29700DSER",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U10",
+            "source_part": "BQ29703DSER",
+            "MPN_OD": "BQ29703DSER",
+            "MPN_PP": "BQ29703DSER",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:U24",
+            "source_part": "BQ29700DSER",
+            "MPN_OD": "BQ29700DSER",
+            "MPN_PP": "BQ29700DSER",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:U25",
+            "source_part": "BQ29703DSER",
+            "MPN_OD": "BQ29703DSER",
+            "MPN_PP": "BQ29703DSER",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:Q1",
+            "source_part": "CSD85301Q2",
+            "MPN_OD": "CSD85301Q2",
+            "MPN_PP": "CSD85301Q2",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:Q2",
+            "source_part": "CSD85301Q2",
+            "MPN_OD": "CSD85301Q2",
+            "MPN_PP": "CSD85301Q2",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:Q5",
+            "source_part": "CSD85301Q2",
+            "MPN_OD": "CSD85301Q2",
+            "MPN_PP": "CSD85301Q2",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:Q6",
+            "source_part": "CSD85301Q2",
+            "MPN_OD": "CSD85301Q2",
+            "MPN_PP": "CSD85301Q2",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:J_BAT_RB",
+            "source_part": "NON_COMPONENT_PCB_FEATURE",
+            "MPN_OD": "NA",
+            "MPN_PP": "NA",
+            "scope": "BOARD_FEATURE"
+          },
+          {
+            "uid": "PCB2:J_BAT_LB",
+            "source_part": "NON_COMPONENT_PCB_FEATURE",
+            "MPN_OD": "NA",
+            "MPN_PP": "NA",
+            "scope": "BOARD_FEATURE"
+          }
+        ],
+        "necessity": "每节独立监控，充电管理不能代替保护。",
+        "required_evidence": "charge.channels + I06 PACK-HV / PACK-BASE。每槽电压与PCM、终止、欠温/过温及反接按实物签认。"
+      },
+      "ISOLATE": {
+        "physical": "限反灌、过流与正向浪涌，隔离故障电芯，支持同时拔出。",
+        "domains": "VBAT_SW → VSYS_SRC_R/L → VSYS",
+        "bindings": [
+          {
+            "uid": "PCB1:U13",
+            "source_part": "SGM8199A2XC6G/TR",
+            "MPN_OD": "SGM8199A2XC6G/TR",
+            "MPN_PP": "SGM8199A2XC6G/TR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U16",
+            "source_part": "SGM8199A2XC6G/TR",
+            "MPN_OD": "SGM8199A2XC6G/TR",
+            "MPN_PP": "SGM8199A2XC6G/TR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:U29",
+            "source_part": "SGM8199A2XC6G/TR",
+            "MPN_OD": "SGM8199A2XC6G/TR",
+            "MPN_PP": "SGM8199A2XC6G/TR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:U32",
+            "source_part": "SGM8199A2XC6G/TR",
+            "MPN_OD": "SGM8199A2XC6G/TR",
+            "MPN_PP": "SGM8199A2XC6G/TR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U14",
+            "source_part": "TLV9041IDCKR",
+            "MPN_OD": "TLV9041IDCKR",
+            "MPN_PP": "TLV9041IDCKR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U17",
+            "source_part": "TLV9041IDCKR",
+            "MPN_OD": "TLV9041IDCKR",
+            "MPN_PP": "TLV9041IDCKR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:U30",
+            "source_part": "TLV9041IDCKR",
+            "MPN_OD": "TLV9041IDCKR",
+            "MPN_PP": "TLV9041IDCKR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:U33",
+            "source_part": "TLV9041IDCKR",
+            "MPN_OD": "TLV9041IDCKR",
+            "MPN_PP": "TLV9041IDCKR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:Q3",
+            "source_part": "DMG2301L-7",
+            "MPN_OD": "DMG2301L-7",
+            "MPN_PP": "DMG2301L-7",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:Q4",
+            "source_part": "DMG2301L-7",
+            "MPN_OD": "DMG2301L-7",
+            "MPN_PP": "DMG2301L-7",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:Q7",
+            "source_part": "DMG2301L-7",
+            "MPN_OD": "DMG2301L-7",
+            "MPN_PP": "DMG2301L-7",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:Q8",
+            "source_part": "DMG2301L-7",
+            "MPN_OD": "DMG2301L-7",
+            "MPN_PP": "DMG2301L-7",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:Q_HP_RB",
+            "source_part": "MMDT3906V-7",
+            "MPN_OD": "MMDT3906V-7",
+            "MPN_PP": "MMDT3906V-7",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:Q_HP_RR",
+            "source_part": "MMDT3906V-7",
+            "MPN_OD": "MMDT3906V-7",
+            "MPN_PP": "MMDT3906V-7",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:Q_HP_LB",
+            "source_part": "MMDT3906V-7",
+            "MPN_OD": "MMDT3906V-7",
+            "MPN_PP": "MMDT3906V-7",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:Q_HP_LR",
+            "source_part": "MMDT3906V-7",
+            "MPN_OD": "MMDT3906V-7",
+            "MPN_PP": "MMDT3906V-7",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:Q_REV_RB",
+            "source_part": "NTS4101PT1G",
+            "MPN_OD": "NTS4101PT1G",
+            "MPN_PP": "NTS4101PT1G",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:Q_REV_RR",
+            "source_part": "NTS4101PT1G",
+            "MPN_OD": "NTS4101PT1G",
+            "MPN_PP": "NTS4101PT1G",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:Q_REV_LB",
+            "source_part": "NTS4101PT1G",
+            "MPN_OD": "NTS4101PT1G",
+            "MPN_PP": "NTS4101PT1G",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:Q_REV_LR",
+            "source_part": "NTS4101PT1G",
+            "MPN_OD": "NTS4101PT1G",
+            "MPN_PP": "NTS4101PT1G",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:Q_OFF_RB",
+            "source_part": "NST3946DXV6T1G",
+            "MPN_OD": "NST3946DXV6T1G",
+            "MPN_PP": "NST3946DXV6T1G",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:Q_OFF_RR",
+            "source_part": "NST3946DXV6T1G",
+            "MPN_OD": "NST3946DXV6T1G",
+            "MPN_PP": "NST3946DXV6T1G",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:Q_OFF_LB",
+            "source_part": "NST3946DXV6T1G",
+            "MPN_OD": "NST3946DXV6T1G",
+            "MPN_PP": "NST3946DXV6T1G",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:Q_OFF_LR",
+            "source_part": "NST3946DXV6T1G",
+            "MPN_OD": "NST3946DXV6T1G",
+            "MPN_PP": "NST3946DXV6T1G",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U_CMP_R",
+            "source_part": "TI TLV9022DSGR (K2-OD) / TI TLV9032DSGR (K2-PP)",
+            "MPN_OD": "TLV9022DSGR",
+            "MPN_PP": "TLV9032DSGR",
+            "scope": "ADDED_NO_FORMAL_NETLIST"
+          },
+          {
+            "uid": "PCB2:U_CMP_L",
+            "source_part": "TI TLV9022DSGR (K2-OD) / TI TLV9032DSGR (K2-PP)",
+            "MPN_OD": "TLV9022DSGR",
+            "MPN_PP": "TLV9032DSGR",
+            "scope": "ADDED_NO_FORMAL_NETLIST"
+          },
+          {
+            "uid": "PCB1:U_SRV_R",
+            "source_part": "TI TLV9002IDSGR (SBOS833)",
+            "MPN_OD": "TLV9002IDSGR",
+            "MPN_PP": "TLV9002IDSGR",
+            "scope": "ADDED_NO_FORMAL_NETLIST"
+          },
+          {
+            "uid": "PCB2:U_SRV_L",
+            "source_part": "TI TLV9002IDSGR (SBOS833)",
+            "MPN_OD": "TLV9002IDSGR",
+            "MPN_PP": "TLV9002IDSGR",
+            "scope": "ADDED_NO_FORMAL_NETLIST"
+          }
+        ],
+        "necessity": "保留独立硬件失效边界。列出历史通道与新增K2角色，不将两代连接叠加成已建电路。",
+        "required_evidence": "I03 + Y2 + I11。逐支路时序、双向波形、过驱最大延时、SOA及无固件故障隔离。"
+      },
+      "OBS": {
+        "physical": "电量可观测，承认单支路电流未必可测。",
+        "domains": "VSYS_SRC_R/L，I²C及四路ADC",
+        "bindings": [
+          {
+            "uid": "PCB1:U6",
+            "source_part": "BQ27427YZFR",
+            "MPN_OD": "BQ27427YZFR",
+            "MPN_PP": "BQ27427YZFR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:U21",
+            "source_part": "BQ27427YZFR",
+            "MPN_OD": "BQ27427YZFR",
+            "MPN_PP": "BQ27427YZFR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U1",
+            "source_part": "ESP32-S3FH4R2",
+            "MPN_OD": "ESP32-S3FH4R2",
+            "MPN_PP": "ESP32-S3FH4R2",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U2",
+            "source_part": "TCA6408ARSVR",
+            "MPN_OD": "TCA6408ARSVR",
+            "MPN_PP": "TCA6408ARSVR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          }
+        ],
+        "necessity": "保留带置信度的观测。区分累计电荷、端电压与单体可交付功率。",
+        "required_evidence": "I03 C2/C3与ADC_VBAT。电量计拓扑、方向、校准、温度老化及换电重置。"
+      },
+      "RAIL": {
+        "physical": "主电源转换及外部图像设备供电。",
+        "domains": "VSYS → U4 → 3V3 → U5 → 1V8，历史B路径",
+        "bindings": [
+          {
+            "uid": "PCB1:U4",
+            "source_part": "TPS62A01DRLR",
+            "MPN_OD": "TPS62A01DRLR",
+            "MPN_PP": "TPS62A01DRLR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U5",
+            "source_part": "LP5907SNX-1.8/NOPB",
+            "MPN_OD": "LP5907SNX-1.8/NOPB",
+            "MPN_PP": "LP5907SNX-1.8/NOPB",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:C_LOC_R",
+            "source_part": "Murata GRM155R61A106ME44D",
+            "MPN_OD": "UNKNOWN",
+            "MPN_PP": "UNKNOWN",
+            "scope": "ADDED_NO_FORMAL_NETLIST"
+          },
+          {
+            "uid": "PCB2:C_LOC_L",
+            "source_part": "Murata GRM155R61A106ME44D",
+            "MPN_OD": "UNKNOWN",
+            "MPN_PP": "UNKNOWN",
+            "scope": "ADDED_NO_FORMAL_NETLIST"
+          },
+          {
+            "uid": "PCB1:J_FPC_R1",
+            "source_part": "FH35C-25S-0.3SHW(50)",
+            "MPN_OD": "FH35C-25S-0.3SHW(50)",
+            "MPN_PP": "FH35C-25S-0.3SHW(50)",
+            "scope": "FORMAL_SOURCE_MATCH"
+          }
+        ],
+        "necessity": "低压掉压、转换与热损耗不可按理想效率删除。U5输入及使能在历史源同接3V3。",
+        "required_evidence": "I10 reconciliation + I11 events + I06 C_LOC。实际电容、负载、纹波、欠压、相位、启动同时观测。"
+      },
+      "SAFE": {
+        "physical": "自主卸载、复位、参考与断言锁存。",
+        "domains": "VSYS、3V3、HW_SHED_N、SDMODE、监控参考",
+        "bindings": [
+          {
+            "uid": "PCB1:U12",
+            "source_part": "REF3312AIDBZR",
+            "MPN_OD": "REF3312AIDBZR",
+            "MPN_PP": "REF3312AIDBZR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U19",
+            "source_part": "TLV9022DSGR",
+            "MPN_OD": "TLV9022DSGR",
+            "MPN_PP": "TLV9022DSGR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:R_SHED_V1",
+            "source_part": "Susumu RG1005P-203-B-T5 / RG1005P-1372-B-T5 (or formal 11.5k/49.9k 0.1% 0402 per R1-F/R1-R)",
+            "MPN_OD": "UNKNOWN",
+            "MPN_PP": "UNKNOWN",
+            "scope": "CONFLICT"
+          },
+          {
+            "uid": "PCB1:R_SHED_V2",
+            "source_part": "Susumu RG1005P-203-B-T5 / RG1005P-1372-B-T5 (or formal 11.5k/49.9k 0.1% 0402 per R1-F/R1-R)",
+            "MPN_OD": "UNKNOWN",
+            "MPN_PP": "UNKNOWN",
+            "scope": "CONFLICT"
+          },
+          {
+            "uid": "PCB1:U38",
+            "source_part": "TI TPS3840DL30DBVR / REF2V5 supervisor",
+            "MPN_OD": "UNKNOWN",
+            "MPN_PP": "UNKNOWN",
+            "scope": "CONFLICT"
+          },
+          {
+            "uid": "PCB1:U39",
+            "source_part": "TI TLV9022DSGR / WSON-6 supervisor",
+            "MPN_OD": "UNKNOWN",
+            "MPN_PP": "UNKNOWN",
+            "scope": "CONFLICT"
+          },
+          {
+            "uid": "PCB1:U40_G12",
+            "source_part": "TI TPS3840PL18 / WSON-6",
+            "MPN_OD": "UNKNOWN",
+            "MPN_PP": "UNKNOWN",
+            "scope": "CONFLICT"
+          },
+          {
+            "uid": "PCB1:U41_OPA2333",
+            "source_part": "TI OPA2333PIDSGR (SBOS908A)",
+            "MPN_OD": "OPA2333PIDSGR",
+            "MPN_PP": "OPA2333PIDSGR",
+            "scope": "ADDED_NO_FORMAL_NETLIST"
+          },
+          {
+            "uid": "PCB1:Q_SHED_DET",
+            "source_part": "NST3946DXV6T1G",
+            "MPN_OD": "NST3946DXV6T1G",
+            "MPN_PP": "NST3946DXV6T1G",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:Q_SHED_R",
+            "source_part": "NST3946DXV6T1G",
+            "MPN_OD": "NST3946DXV6T1G",
+            "MPN_PP": "NST3946DXV6T1G",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:Q_SHED_L",
+            "source_part": "NST3946DXV6T1G",
+            "MPN_OD": "NST3946DXV6T1G",
+            "MPN_PP": "NST3946DXV6T1G",
+            "scope": "FORMAL_SOURCE_MATCH"
+          }
+        ],
+        "necessity": "硬件关断不能依赖联网、MCU或可擦写状态。五组冲突未选料。",
+        "required_evidence": "I02、I06、I11。1.25 V与2.5 V链路及不同阻值不可拼接。确认独立供电、阈值、残压、共因失效和安全默认。"
+      },
+      "PORT": {
+        "physical": "双侧快拆、入口防湿、USB-C连接与独立充电供电。",
+        "domains": "VBUS_5V、VSYS、CC、USB D±、DET、WET",
+        "bindings": [
+          {
+            "uid": "PCB3:J_USB",
+            "source_part": "USB4505-03-0-A",
+            "MPN_OD": "USB4505-03-0-A",
+            "MPN_PP": "USB4505-03-0-A",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB3:U35",
+            "source_part": "TUSB320LAIRWBR",
+            "MPN_OD": "TUSB320LAIRWBR",
+            "MPN_PP": "TUSB320LAIRWBR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB3:J_TAIL_3",
+            "source_part": "DF40C-10DS-0.4V(51)",
+            "MPN_OD": "UNKNOWN",
+            "MPN_PP": "UNKNOWN",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:J_TAIL_1",
+            "source_part": "DF40C-10DP-0.4V(51)",
+            "MPN_OD": "DF40C-10DP-0.4V(51)",
+            "MPN_PP": "DF40C-10DP-0.4V(51)",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:J_POGO_L",
+            "source_part": "CN-8PIN-MAG-QR-SET",
+            "MPN_OD": "UNKNOWN",
+            "MPN_PP": "UNKNOWN",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB3:J_POGO_R",
+            "source_part": "CN-8PIN-MAG-QR-SET",
+            "MPN_OD": "UNKNOWN",
+            "MPN_PP": "UNKNOWN",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:U27",
+            "source_part": "TLV7031DCKR",
+            "MPN_OD": "TLV7031DCKR",
+            "MPN_PP": "TLV7031DCKR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:U28",
+            "source_part": "TPS22919DCKR",
+            "MPN_OD": "TPS22919DCKR",
+            "MPN_PP": "TPS22919DCKR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB3:U36",
+            "source_part": "TLV7031DCKR",
+            "MPN_OD": "TLV7031DCKR",
+            "MPN_PP": "TLV7031DCKR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB3:U37",
+            "source_part": "TPS22919DCKR",
+            "MPN_OD": "TPS22919DCKR",
+            "MPN_PP": "TPS22919DCKR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:D_WET_L",
+            "source_part": "RB521CM-30T2R",
+            "MPN_OD": "RB521CM-30T2R",
+            "MPN_PP": "RB521CM-30T2R",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB3:D_WET_R",
+            "source_part": "RB521CM-30T2R",
+            "MPN_OD": "RB521CM-30T2R",
+            "MPN_PP": "RB521CM-30T2R",
+            "scope": "FORMAL_SOURCE_MATCH"
+          }
+        ],
+        "necessity": "PCB3承载右侧湿检和USB入口。左侧U27在3V3，右侧U36在VSYS。禁止按左右复制电源假设。",
+        "required_evidence": "ports，I09 RFQ-03。核对插合视图、接地先后、触点回跳、磨损、防湿短路和断电反供。"
+      },
+      "CPU": {
+        "physical": "时钟、调度、PSRAM、启动及非易失事务。",
+        "domains": "3V3、VDD_SPI_U1",
+        "bindings": [
+          {
+            "uid": "PCB1:U1",
+            "source_part": "ESP32-S3FH4R2",
+            "MPN_OD": "ESP32-S3FH4R2",
+            "MPN_PP": "ESP32-S3FH4R2",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:Y1",
+            "source_part": "7D040000E01",
+            "MPN_OD": "UNKNOWN",
+            "MPN_PP": "UNKNOWN",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U2",
+            "source_part": "TCA6408ARSVR",
+            "MPN_OD": "TCA6408ARSVR",
+            "MPN_PP": "TCA6408ARSVR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          }
+        ],
+        "necessity": "保留主控与复位。无线与Flash在主控内部，VSYS音频卸载不能切断它们。",
+        "required_evidence": "chip，I10、I11 risks。验证时钟切换、复位世代、掉电原子性、RTC锁存。"
+      },
+      "RADIO": {
+        "physical": "BLE GATT、通知及Wi-Fi上行。",
+        "domains": "主控3V3、RF_50OHM至天线匹配域",
+        "bindings": [
+          {
+            "uid": "PCB1:U1",
+            "source_part": "ESP32-S3FH4R2",
+            "MPN_OD": "ESP32-S3FH4R2",
+            "MPN_PP": "ESP32-S3FH4R2",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:ANT1",
+            "source_part": "2450AT18A100E",
+            "MPN_OD": "2450AT18A100E",
+            "MPN_PP": "2450AT18A100E",
+            "scope": "FORMAL_SOURCE_MATCH"
+          }
+        ],
+        "necessity": "音频、通知和图像传输依赖。禁止用占空平均代替任何瞬时准入。",
+        "required_evidence": "I10 profiles + chip。射频包络、共存、天线净空、断连与重试上界。"
+      },
+      "AUDIO": {
+        "physical": "双路麦克风、I²S时序、双侧播放。",
+        "domains": "3V3采集，VSYS功放，I²S经眉框",
+        "bindings": [
+          {
+            "uid": "PCB1:MK1",
+            "source_part": "DMM-4026-B-I2S-R",
+            "MPN_OD": "DMM-4026-B-I2S-R",
+            "MPN_PP": "DMM-4026-B-I2S-R",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:MK2",
+            "source_part": "DMM-4026-B-I2S-R",
+            "MPN_OD": "DMM-4026-B-I2S-R",
+            "MPN_PP": "DMM-4026-B-I2S-R",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U11",
+            "source_part": "MAX98357AETE+T",
+            "MPN_OD": "MAX98357AETE+T",
+            "MPN_PP": "MAX98357AETE+T",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:U20",
+            "source_part": "MAX98357AETE+T",
+            "MPN_OD": "MAX98357AETE+T",
+            "MPN_PP": "MAX98357AETE+T",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:J_SPK_R",
+            "source_part": "NON_COMPONENT_PCB_FEATURE",
+            "MPN_OD": "NA",
+            "MPN_PP": "NA",
+            "scope": "BOARD_FEATURE"
+          },
+          {
+            "uid": "PCB2:J_SPK_L",
+            "source_part": "NON_COMPONENT_PCB_FEATURE",
+            "MPN_OD": "NA",
+            "MPN_PP": "NA",
+            "scope": "BOARD_FEATURE"
+          },
+          {
+            "uid": "PCB1:J_FPC_R2",
+            "source_part": "FH35C-25S-0.3SHW(50)",
+            "MPN_OD": "FH35C-25S-0.3SHW(50)",
+            "MPN_PP": "FH35C-25S-0.3SHW(50)",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:J_FPC_L1",
+            "source_part": "FH35C-25S-0.3SHW(50)",
+            "MPN_OD": "FH35C-25S-0.3SHW(50)",
+            "MPN_PP": "FH35C-25S-0.3SHW(50)",
+            "scope": "FORMAL_SOURCE_MATCH"
+          }
+        ],
+        "necessity": "本地唤醒与无线流分开。焊盘不构成已购扬声器。",
+        "required_evidence": "I03 MK1/MK2引脚1分接3V3/GND。需按原厂声道时隙、时钟、回授、掉电静音复验。"
+      },
+      "CAM": {
+        "physical": "鼻梁图像传感、隐私联锁、帧缓存与JPEG。",
+        "domains": "1V8、3V3、眉框及PSRAM",
+        "bindings": [
+          {
+            "uid": "PCB1:J_FPC_R1",
+            "source_part": "FH35C-25S-0.3SHW(50)",
+            "MPN_OD": "FH35C-25S-0.3SHW(50)",
+            "MPN_PP": "FH35C-25S-0.3SHW(50)",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:J_FPC_R2",
+            "source_part": "FH35C-25S-0.3SHW(50)",
+            "MPN_OD": "FH35C-25S-0.3SHW(50)",
+            "MPN_PP": "FH35C-25S-0.3SHW(50)",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U5",
+            "source_part": "LP5907SNX-1.8/NOPB",
+            "MPN_OD": "LP5907SNX-1.8/NOPB",
+            "MPN_PP": "LP5907SNX-1.8/NOPB",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U2",
+            "source_part": "TCA6408ARSVR",
+            "MPN_OD": "TCA6408ARSVR",
+            "MPN_PP": "TCA6408ARSVR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U1",
+            "source_part": "ESP32-S3FH4R2",
+            "MPN_OD": "ESP32-S3FH4R2",
+            "MPN_PP": "ESP32-S3FH4R2",
+            "scope": "FORMAL_SOURCE_MATCH"
+          }
+        ],
+        "necessity": "外部传感器MPN、数据通道和关断漏电UNKNOWN。隐私条件无效时禁止采集。",
+        "required_evidence": "ports.camera_names + I10。取得FPC全引脚表、载荷方向、帧同步、遮断与指示反馈。"
+      },
+      "INPUT": {
+        "physical": "手势、按键、隐私状态、温度与警示。",
+        "domains": "3V3、I²C及眉框",
+        "bindings": [
+          {
+            "uid": "PCB1:U3",
+            "source_part": "BMI270",
+            "MPN_OD": "UNKNOWN",
+            "MPN_PP": "UNKNOWN",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U2",
+            "source_part": "TCA6408ARSVR",
+            "MPN_OD": "TCA6408ARSVR",
+            "MPN_PP": "TCA6408ARSVR",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:U1",
+            "source_part": "ESP32-S3FH4R2",
+            "MPN_OD": "ESP32-S3FH4R2",
+            "MPN_PP": "ESP32-S3FH4R2",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:J_FPC_R1",
+            "source_part": "FH35C-25S-0.3SHW(50)",
+            "MPN_OD": "FH35C-25S-0.3SHW(50)",
+            "MPN_PP": "FH35C-25S-0.3SHW(50)",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:J_FPC_R2",
+            "source_part": "FH35C-25S-0.3SHW(50)",
+            "MPN_OD": "FH35C-25S-0.3SHW(50)",
+            "MPN_PP": "FH35C-25S-0.3SHW(50)",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:TH_SKIN_R",
+            "source_part": "NCP15XH103F03RC",
+            "MPN_OD": "NCP15XH103F03RC",
+            "MPN_PP": "NCP15XH103F03RC",
+            "scope": "FORMAL_SOURCE_MATCH"
+          }
+        ],
+        "necessity": "BMI270为历史名，精确订货仍缺证。低电量只研究本地操作。",
+        "required_evidence": "I03 IMU_INT1、BTN_MAIN、PRIVACY_LED_SENSE及皮温。按键事件、温度校准及故障闭锁。"
+      },
+      "LINK": {
+        "physical": "跨侧数据与供电，局部布置音频和湿检。",
+        "domains": "VSYS、VBUS、3V3、1V8、I²S、I²C1、ADC及控制",
+        "bindings": [
+          {
+            "uid": "PCB1:J_FPC_R1",
+            "source_part": "FH35C-25S-0.3SHW(50)",
+            "MPN_OD": "FH35C-25S-0.3SHW(50)",
+            "MPN_PP": "FH35C-25S-0.3SHW(50)",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB1:J_FPC_R2",
+            "source_part": "FH35C-25S-0.3SHW(50)",
+            "MPN_OD": "FH35C-25S-0.3SHW(50)",
+            "MPN_PP": "FH35C-25S-0.3SHW(50)",
+            "scope": "FORMAL_SOURCE_MATCH"
+          },
+          {
+            "uid": "PCB2:J_FPC_L1",
+            "source_part": "FH35C-25S-0.3SHW(50)",
+            "MPN_OD": "FH35C-25S-0.3SHW(50)",
+            "MPN_PP": "FH35C-25S-0.3SHW(50)",
+            "scope": "FORMAL_SOURCE_MATCH"
+          }
+        ],
+        "necessity": "眉框接口冻结。保留回流路径、铰链应变及声孔净空。",
+        "required_evidence": "ports.left_to_right_same_name + ME.native。配对表、耐弯、压降、串扰及实体间距。"
+      }
+    },
+    "trace": "I10.functions in order, I01 (variant,uid), I03.electrical_by_uid. Source strings describe historical roles only. UNKNOWN stays open. An identifier is not an order or an assembled part.",
+    "profiles_illustrative_only": {
+      "local": [
+        "local I2S + MCU, RF off",
+        120,
+        4,
+        "conditional engineering upper illustration, no wake bound"
+      ],
+      "bleRX": [
+        "BLE receive",
+        307,
+        0.4,
+        "rounded historical Y0, hypothetical short event"
+      ],
+      "bleTX": [
+        "BLE 0 dBm",
+        580.8,
+        0.4,
+        "3.3 V × 176 mA, hypothetical event"
+      ],
+      "wifi": [
+        "11b 21 dBm",
+        1122,
+        4,
+        "3.3 V × 340 mA, illustrative hold"
+      ],
+      "cam": [
+        "camera MCU+DMA estimate only",
+        363,
+        4,
+        "1V8 adds 120..250 mW estimate, overlap UNKNOWN"
+      ],
+      "flash": [
+        "write/erase estimate",
+        380,
+        4,
+        "example segment only, hold time UNKNOWN"
+      ],
+      "sensor": [
+        "sensors only",
+        5,
+        4,
+        "excludes MCU, RF and VSYS"
+      ]
+    },
+    "A0": "本地采集与控制、无线链路、音频反馈、图像、隐私及安全必须分别验证。云端或伴侣端的推理、授权、延迟和网络可用性单列。无显示，G10至G12边界不承诺，G08仅预研。低电量动作只作待证策略。临界电量拒绝新负载，安全链持续，不能依靠事后抢写。",
+    "engineering_only": "调试串口、台架激励、模型光学假负载、日志回放、原生EDA与校验脚本是研发手段。USB-C、充电、安全观测以及获准更新能力仍是产品约束。不从研发工具的删除推导产品节电。"
+  },
+  "board_partition": {
+    "PCB1": "右主板承担U1、射频、U4/U5、双侧监督接口、右侧两槽与音频。高峰和低噪声检测同域，需确认供电返回与热耦合。",
+    "PCB2": "左板保留近端采音播放、两槽、左侧快拆及湿检。集中回右侧会把模拟长线、故障隔离和负载电流移至活动FPC。",
+    "PCB3": "右尾板保留USB-C、CC、右快拆、湿检及受控5 V。合板可以去掉板间配对，但不能删除十个已见电气职责。",
+    "gauge": "历史源U6和U21各跨侧汇流点。只给左右总量时，支路增量(+δ,−δ,0,0)或(0,0,+δ,−δ)不可区分。四端电压不能在内阻、温度与老化未知时唯一恢复各支路瞬态电流。不得以一只总表或两个侧表代替逐支路SOA。"
+  },
+  "inventory": {
+    "by_variant": {
+      "OD-367": {
+        "mounts": 357,
+        "boards": {
+          "mounted": {
+            "PCB1": 201,
+            "PCB2": 140,
+            "PCB3": 16
+          },
+          "non_component": {
+            "PCB1": 7,
+            "PCB2": 3
+          }
+        },
+        "scope_counts": {
+          "FORMAL_SOURCE_MATCH": 274,
+          "EXCHANGE_PARAMETER_DELTA": 36,
+          "BOARD_FEATURE": 10,
+          "CONFLICT": 5,
+          "ADDED_NO_FORMAL_NETLIST": 42
+        },
+        "exact_name_open_by_board": {
+          "PCB1": 126,
+          "PCB2": 83,
+          "PCB3": 8
+        },
+        "known_body_only": 84,
+        "branch_tagged_mounts": {
+          "RB": 43,
+          "RR": 43,
+          "LB": 43,
+          "LR": 43
+        },
+        "branch_tagged_total": 172,
+        "body_model_mass_g_with_legacy_allowance_once": 39.1037,
+        "net_model_mass_g": 36.2071,
+        "Lab_conditional_CNY": "2636.89",
+        "case_count": 4,
+        "source_topology": "Two-stage 0.50mm WSON-8 Open-Drain Ideal Diode (TLV9022DSGR + TLV9002IDSGR, shared vout 0.1% 0402 divider, 1% 0201 R_SM, fast-CL 4.7k/470p, C_LOC 10uF 0402 direct native ESR, mandatory C_U41_VDD, 4x R_COMP+4x C_COMP retained, 4x C_SM_B proven virtual parasitic only)"
+      },
+      "PP-363": {
+        "mounts": 353,
+        "boards": {
+          "mounted": {
+            "PCB1": 199,
+            "PCB2": 138,
+            "PCB3": 16
+          },
+          "non_component": {
+            "PCB1": 7,
+            "PCB2": 3
+          }
+        },
+        "scope_counts": {
+          "FORMAL_SOURCE_MATCH": 274,
+          "EXCHANGE_PARAMETER_DELTA": 32,
+          "BOARD_FEATURE": 10,
+          "CONFLICT": 5,
+          "ADDED_NO_FORMAL_NETLIST": 42
+        },
+        "exact_name_open_by_board": {
+          "PCB1": 126,
+          "PCB2": 83,
+          "PCB3": 8
+        },
+        "known_body_only": 80,
+        "branch_tagged_mounts": {
+          "RB": 42,
+          "RR": 42,
+          "LB": 42,
+          "LR": 42
+        },
+        "branch_tagged_total": 168,
+        "body_model_mass_g_with_legacy_allowance_once": 39.1024,
+        "net_model_mass_g": 36.2059,
+        "Lab_conditional_CNY": "2660.19",
+        "case_count": 4,
+        "source_topology": "Push-Pull variant (TLV9032DSGR + TLV9002IDSGR, deletes 4x R_PU 220k 0201, retains TI SNOSDA3H Sec 6.4.3 ESD diode caveat)"
+      }
+    },
+    "OD_only": [
+      "PCB1:R_PU_RB",
+      "PCB1:R_PU_RR",
+      "PCB2:R_PU_LB",
+      "PCB2:R_PU_LR"
+    ],
+    "replaced_names": [
+      "PCB1:U_CMP_R",
+      "PCB2:U_CMP_L"
+    ],
+    "PP_minus_OD": {
+      "mounted": -4,
+      "bodies_only_removed_sum_max_rectangles_mm2": 0.8316,
+      "model_mass_g": -0.0013,
+      "Lab_proxy_CNY": "23.30"
+    },
+    "evidence": "I01 + Y2 + ME + I08. Suffix count only for mounted refs ending _RB/_RR/_LB/_LR. It omits numeric IC names and shared functions. No saving follows from tag counts or bounding rectangles. Equal max comparator body sizes do not certify land or assembly compatibility. Physical mass, released area, actual cash UNKNOWN."
+  },
+  "charge": {
+    "channels": [
+      {
+        "tag": "RB",
+        "charger": "PCB1:U7",
+        "external_protection": [
+          "PCB1:U9",
+          "PCB1:Q1"
+        ],
+        "control_observation": [
+          "PCB1:U13",
+          "PCB1:Q3",
+          "PCB1:Q_REV_RB",
+          "PCB1:Q_HP_RB",
+          "PCB1:U6"
+        ],
+        "NTC": "NTC_RB",
+        "RVSET_uid": "PCB1:R_VSET_RB",
+        "VSET_net": [
+          "PCB1:R_VSET_RB.1",
+          "PCB1:U7.7"
+        ],
+        "RVSET_kohm": 27.0,
+        "policy_V": 4.2,
+        "regulation_range_if_full_T_accuracy_V": [
+          4.1664,
+          4.2336
+        ],
+        "RISET_uid": "PCB1:R_ISET_RB",
+        "ISET_net": [
+          "PCB1:R_ISET_RB.1",
+          "PCB1:U7.2"
+        ],
+        "RISET_kohm": 15.0,
+        "fast_charge_calc_mA_min_nom_max": [
+          17.82178,
+          20.0,
+          22.22222
+        ],
+        "resistor_exact_MPN": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ]
+      },
+      {
+        "tag": "RR",
+        "charger": "PCB1:U8",
+        "external_protection": [
+          "PCB1:U10",
+          "PCB1:Q2"
+        ],
+        "control_observation": [
+          "PCB1:U16",
+          "PCB1:Q4",
+          "PCB1:Q_REV_RR",
+          "PCB1:Q_HP_RR",
+          "PCB1:U6"
+        ],
+        "NTC": "NTC_RR",
+        "RVSET_uid": "PCB1:R_VSET_RR",
+        "VSET_net": [
+          "PCB1:R_VSET_RR.1",
+          "PCB1:U8.7"
+        ],
+        "RVSET_kohm": 24.0,
+        "policy_V": 4.35,
+        "regulation_range_if_full_T_accuracy_V": [
+          4.3152,
+          4.3848
+        ],
+        "RISET_uid": "PCB1:R_ISET_RR",
+        "ISET_net": [
+          "PCB1:R_ISET_RR.1",
+          "PCB1:U8.2"
+        ],
+        "RISET_kohm": 19.1,
+        "fast_charge_calc_mA_min_nom_max": [
+          13.99616,
+          15.70681,
+          17.45201
+        ],
+        "resistor_exact_MPN": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ]
+      },
+      {
+        "tag": "LB",
+        "charger": "PCB2:U22",
+        "external_protection": [
+          "PCB2:U24",
+          "PCB2:Q5"
+        ],
+        "control_observation": [
+          "PCB2:U29",
+          "PCB2:Q7",
+          "PCB2:Q_REV_LB",
+          "PCB2:Q_HP_LB",
+          "PCB2:U21"
+        ],
+        "NTC": "NTC_LB",
+        "RVSET_uid": "PCB2:R_VSET_LB",
+        "VSET_net": [
+          "PCB2:R_VSET_LB.1",
+          "PCB2:U22.7"
+        ],
+        "RVSET_kohm": 27.0,
+        "policy_V": 4.2,
+        "regulation_range_if_full_T_accuracy_V": [
+          4.1664,
+          4.2336
+        ],
+        "RISET_uid": "PCB2:R_ISET_LB",
+        "ISET_net": [
+          "PCB2:R_ISET_LB.1",
+          "PCB2:U22.2"
+        ],
+        "RISET_kohm": 15.0,
+        "fast_charge_calc_mA_min_nom_max": [
+          17.82178,
+          20.0,
+          22.22222
+        ],
+        "resistor_exact_MPN": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ]
+      },
+      {
+        "tag": "LR",
+        "charger": "PCB2:U23",
+        "external_protection": [
+          "PCB2:U25",
+          "PCB2:Q6"
+        ],
+        "control_observation": [
+          "PCB2:U32",
+          "PCB2:Q8",
+          "PCB2:Q_REV_LR",
+          "PCB2:Q_HP_LR",
+          "PCB2:U21"
+        ],
+        "NTC": "NTC_LR",
+        "RVSET_uid": "PCB2:R_VSET_LR",
+        "VSET_net": [
+          "PCB2:R_VSET_LR.1",
+          "PCB2:U23.7"
+        ],
+        "RVSET_kohm": 24.0,
+        "policy_V": 4.35,
+        "regulation_range_if_full_T_accuracy_V": [
+          4.3152,
+          4.3848
+        ],
+        "RISET_uid": "PCB2:R_ISET_LR",
+        "ISET_net": [
+          "PCB2:R_ISET_LR.1",
+          "PCB2:U23.2"
+        ],
+        "RISET_kohm": 19.1,
+        "fast_charge_calc_mA_min_nom_max": [
+          13.99616,
+          15.70681,
+          17.45201
+        ],
+        "resistor_exact_MPN": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ]
+      }
+    ],
+    "evidence": "I01/I03 source pin roles + TI SLUSDJ8A pp3,4,6,14. Table 7-1 VSET class. KISET 270/300/330 AΩ at 10<ICHG<800 mA, ±1% resistor string only. mA = KISET / R(kΩ), worst endpoints with 1.01 / 0.99. Voltage regulation ±0.8% at junction −40..125°C under §6.5 conditions. Independent component screens only, never simultaneous system limits.",
+    "limit": "All four ISET nets in the fixed footprint index have only charger and resistor. All nominal settings <50 mA, p14 suggests added RC for stability in this region. Verify stability, termination with parallel load, cold starts, tolerance including tempco, NTC and PCM limits. Absence in this index alone is no proof of installed hardware. No circuitry or settings changed.",
+    "sets": [
+      {
+        "variant": "PACK-142",
+        "installed": {
+          "LP400718": 2,
+          "GRP220535": 2,
+          "GRP220550": 0
+        },
+        "requested_samples_not_order": {
+          "LP400718": 5,
+          "GRP220535": 4,
+          "GRP220550": 0
+        },
+        "excess_at_sample_qty": {
+          "LP400718": 3,
+          "GRP220535": 2,
+          "GRP220550": 0
+        },
+        "actual_taxed_CNY": "UNKNOWN",
+        "order_qty": "UNKNOWN"
+      },
+      {
+        "variant": "PACK-149",
+        "installed": {
+          "LP400718": 1,
+          "GRP220535": 2,
+          "GRP220550": 1
+        },
+        "requested_samples_not_order": {
+          "LP400718": 5,
+          "GRP220535": 4,
+          "GRP220550": 2
+        },
+        "excess_at_sample_qty": {
+          "LP400718": 4,
+          "GRP220535": 2,
+          "GRP220550": 1
+        },
+        "actual_taxed_CNY": "UNKNOWN",
+        "order_qty": "UNKNOWN"
+      }
+    ],
+    "class_count": {
+      "indexed_4V20": 2,
+      "indexed_4V35": 2,
+      "PACK142_required": [
+        2,
+        2
+      ],
+      "PACK149_required": [
+        1,
+        3
+      ]
+    },
+    "finding": "I06 nominal part families only. PACK-142 class cardinalities match but cells are not locked to slots. PACK-149 needs a third HV position to claim full 4.35 V charge. A 4.20 V position cannot supply that setting. A lower end voltage needs separate factory consent and delivered-energy validation. No capacity credit, interchangeable slots or changed settings authorized. Reverse mismatch of a 4.20 V cell with a 4.35 V position is excluded.",
+    "safety": "No validation from nominal agreement. Include regulation spread and PCM limits. The 20 mA LP400718 listing in I06 is not a charge ceiling guarantee. Fast-charge currents are not the TB6 waveforms. Keep directional isolation and charge protections independently witnessed."
+  },
+  "ports": {
+    "source": "I03.electrical_by_uid staging PCB pads matched against historical SCH/NET. No continuity or mating claim.",
+    "pogo": {
+      "PCB2:J_POGO_L": {
+        "1": "V5_POGO_L",
+        "2": "VBAT_SW_LR",
+        "3": "BAT_LR_N",
+        "4": "NTC_LR",
+        "5": "DET_L_REM",
+        "6": "WET_PAD_L",
+        "7": "GND",
+        "8": "GND"
+      },
+      "PCB3:J_POGO_R": {
+        "1": "V5_POGO_R",
+        "2": "VBAT_SW_RR",
+        "3": "BAT_RR_N",
+        "4": "NTC_RR",
+        "5": "DET_R_REM",
+        "6": "WET_PAD_R",
+        "7": "GND",
+        "8": "GND"
+      }
+    },
+    "RFQ03_source": "I09 groups[2] + I06 POGO",
+    "issue": "Each side has DET on board pad 5, GND on 7. RFQ-03 specifies setback on contact 7, I06 associates DET with setback. Mating face, mirror and vendor numbering UNKNOWN. With identity numbering setback would be on ground. Require signed plug-to-target-to-land map including make/break precedence, tolerances, both orientations and bounce before technical release. No RFQ edit or send.",
+    "right_tail_same_number": {
+      "1": "VBUS_5V",
+      "2": "VSYS",
+      "3": "GND",
+      "4": "USB_DP",
+      "5": "USB_DM",
+      "6": "VBAT_SW_RR",
+      "7": "NTC_RR",
+      "8": "DET_R_REM",
+      "9": "WET_INT",
+      "10": "BAT_RR_N"
+    },
+    "tail_limit": "Both tails share ten labels in pad order including return, NTC and wet interrupt. Mechanical pair numbering, FPC orientation, USB impedance and current loops unproved. Removing the connector moves these obligations.",
+    "left_to_right_same_name": {
+      "3V3": {
+        "left": "11",
+        "right": "R1.11"
+      },
+      "ADC_SKIN_L": {
+        "left": "17",
+        "right": "R1.17"
+      },
+      "ADC_VBAT_LB": {
+        "left": "14",
+        "right": "R1.14"
+      },
+      "ADC_VBAT_LR": {
+        "left": "15",
+        "right": "R1.15"
+      },
+      "DET_L_REM": {
+        "left": "10",
+        "right": "R2.8"
+      },
+      "HW_SHED_N": {
+        "left": "18",
+        "right": "R1.20"
+      },
+      "I2C1_SCL": {
+        "left": "13",
+        "right": "R1.13"
+      },
+      "I2C1_SDA": {
+        "left": "12",
+        "right": "R1.12"
+      },
+      "I2S_BCLK": {
+        "left": "6",
+        "right": "R2.4"
+      },
+      "I2S_DIN": {
+        "left": "9",
+        "right": "R2.7"
+      },
+      "I2S_DOUT": {
+        "left": "8",
+        "right": "R2.6"
+      },
+      "I2S_LRCLK": {
+        "left": "7",
+        "right": "R2.5"
+      },
+      "VBUS_5V": {
+        "left": "2",
+        "right": "R1.2"
+      },
+      "VSYS": {
+        "left": "1",
+        "right": "R1.1"
+      },
+      "WET_EN_L": {
+        "left": "16",
+        "right": "R1.16"
+      }
+    },
+    "fpc_limit": "Name matches across two right entries and one left entry, not a straight-through harness. I2S and left DET enter R2 while power, I2C1, sense and HW_SHED_N use R1. Do not remove a flex or repurpose unknown pads.",
+    "camera_names": [
+      "CAM_HREF",
+      "CAM_PCLK",
+      "CAM_VSYNC"
+    ],
+    "camera_limits": "R2.1–3 and U1.19/21/22 show timing only. No CAM_D* payload, XCLK or CAM_PWDN net established under CAM_ naming. Aliases, serial bridge or external flex may exist. Need sensor identity, data lane and clock map, privacy interlock and measured off-state before capture. No proof of a working stream.",
+    "safety_pin_nets": {
+      "WET_EN_R": [
+        "PCB3:D_WET_R.1",
+        "PCB3:U36.1",
+        "PCB3:U37.3"
+      ],
+      "WET_EN_L": [
+        "PCB1:D_WET_L.1",
+        "PCB1:J_FPC_R1.16",
+        "PCB1:U2.8",
+        "PCB2:J_FPC_L1.16",
+        "PCB2:U27.1",
+        "PCB2:U28.3"
+      ],
+      "HW_SHED_N": [
+        "PCB1:D_SHED_OPT.1",
+        "PCB1:J_FPC_R1.20",
+        "PCB1:Q_SHED_DET.3",
+        "PCB1:R_SHED_HYS.2",
+        "PCB1:R_SHED_PB.1",
+        "PCB1:R_SHED_PU.2",
+        "PCB1:U1.40",
+        "PCB1:U19.1",
+        "PCB2:J_FPC_L1.18",
+        "PCB2:R_SHED_PBL.1",
+        "PCB2:R_SHED_PDL.1"
+      ],
+      "PRIVACY_LED_SENSE": [
+        "PCB1:J_FPC_R2.10",
+        "PCB1:R_PRIV_PD.1",
+        "PCB1:U2.4"
+      ],
+      "DET_R_REM": [
+        "PCB1:D_SHED_DETR.2",
+        "PCB1:J_TAIL_1.8",
+        "PCB1:R_DETR_PU.2",
+        "PCB1:U1.16",
+        "PCB1:U2.2",
+        "PCB3:D3_DET.1",
+        "PCB3:J_POGO_R.5",
+        "PCB3:J_TAIL_3.8"
+      ],
+      "DET_L_REM": [
+        "PCB1:D_SHED_DETL.2",
+        "PCB1:J_FPC_R2.8",
+        "PCB1:R_DETL_PU.2",
+        "PCB1:U1.17",
+        "PCB1:U2.3",
+        "PCB2:D1.3",
+        "PCB2:D1.4",
+        "PCB2:J_FPC_L1.10",
+        "PCB2:J_POGO_L.5"
+      ],
+      "WET_INT": [
+        "PCB1:D_WET_L.2",
+        "PCB1:J_FPC_R2.9",
+        "PCB1:J_TAIL_1.9",
+        "PCB1:R_WET_INT_PU.2",
+        "PCB1:U1.18",
+        "PCB3:D_WET_R.2",
+        "PCB3:J_TAIL_3.9"
+      ]
+    },
+    "fault": "WET_EN_L includes U2 and U27 via flex and feeds U28. Right WET_EN_R stays on PCB3. Prove safe unpowered levels and noninterference at reset, MCU stuck, wet short and split flex. Wet VBUS switch is not proof of battery isolation. U2 privacy sense is not proof of independent denial."
+  },
+  "power": {
+    "source": "I10 reconciliation + historical_domains, I11 events / surges, I06 stress_gap. Historical model and algebra only.",
+    "reconciliation": {
+      "case": "y1_02_od_b170_155mW_step4ms_ctrl",
+      "direct3_mW": 155,
+      "load18_mW": 35,
+      "VSYS_mW": 105.3644,
+      "useful_mW": 295.3644,
+      "LDO_loss_mW": 25.3629,
+      "terminal_mW": 334.5984,
+      "ideal_source_mW": 337.6296,
+      "FW_plane_estimate_mW": 117.0,
+      "FW_effective_mW": 307.0,
+      "limit": "3V3直载与U4总输出、三域有效功率、电池端和理想源分开。1V8经U5时不得把U4输出重复计入。模型带光学假负载，额定估值用全开，A0无显示，不能预扣光学负载作真实节省。独立源、夹位和转换余量待同版实测。"
+    },
+    "TB6": {
+      "rule": "每支路双向绝对峰值严格小于10 mA。任何方向触线即失败。未经负责人裁定不缩窄窗口或改测点。",
+      "fixed_record_failures": 16,
+      "worst_by_statistic": {
+        "fwd_mA": {
+          "case": "PP_bounce_1p0",
+          "cell": "lr",
+          "reverse_mA": 0.469729,
+          "fwd_mA": 1742.9399999999998,
+          "TB6_reverse_only": true,
+          "absolute_all_direction_lt10": false,
+          "positive_uC": 91.84060000000001,
+          "positive_A2s": 7.6338e-05,
+          "SOA": "BLOCKED"
+        },
+        "reverse_mA": {
+          "case": "PP_bounce_1p0",
+          "cell": "lb",
+          "reverse_mA": 2.8177749999999997,
+          "fwd_mA": 902.2971,
+          "TB6_reverse_only": true,
+          "absolute_all_direction_lt10": false,
+          "positive_uC": 45.253699999999995,
+          "positive_A2s": 1.26009e-05,
+          "SOA": "BLOCKED"
+        },
+        "positive_uC": {
+          "case": "OD_bounce_1p0",
+          "cell": "lr",
+          "reverse_mA": 1.576659,
+          "fwd_mA": 1645.1290000000001,
+          "TB6_reverse_only": true,
+          "absolute_all_direction_lt10": false,
+          "positive_uC": 93.19839999999999,
+          "positive_A2s": 8.05434e-05,
+          "SOA": "BLOCKED"
+        },
+        "positive_A2s": {
+          "case": "OD_bounce_1p0",
+          "cell": "lr",
+          "reverse_mA": 1.576659,
+          "fwd_mA": 1645.1290000000001,
+          "TB6_reverse_only": true,
+          "absolute_all_direction_lt10": false,
+          "positive_uC": 93.19839999999999,
+          "positive_A2s": 8.05434e-05,
+          "SOA": "BLOCKED"
+        }
+      },
+      "conditions": "Y1-19/20. 0.295..0.900 ms incl 4 closures, 60 C, 3.2/3.35/3.80/4.35 V RB/RR/LB/LR; R 0.44/0.55/0.4/0.48 ohm. Integral of positive current and its square over whole sequence, not one pulse width. Fixed 131+131 uF, varies C_LOC separately; dt max 5 ns. TB6 historical reverse only; if unqualified absolute current applies, also report failure. No absolute sign-off.",
+      "surge_note": "固定电容假设、时延600 ns、10 nH、正向积分跨四次闭合。最大正向峰值与最大正向电荷及I²t分属不同工况。反向子项小于10 mA不能覆盖正向。禁止把支路峰值直接指定为电芯端或单触点规格。",
+      "terminal_necessary_condition": [
+        {
+          "variant": "OD-367",
+          "Z0_id": "y1_02_od_b170_155mW_step4ms_ctrl",
+          "state": "pre",
+          "n": 4,
+          "OCV_V": 3.2,
+          "archived_terminal_mW": 334.5984,
+          "TB6_strict_upper_mW": 128.0,
+          "at_least_one_required_mA_lower_bound_truncated": 26.14,
+          "compatible_if_same_boundary": false
+        },
+        {
+          "variant": "OD-367",
+          "Z0_id": "y1_02_od_b170_155mW_step4ms_ctrl",
+          "state": "referenced_post",
+          "n": 2,
+          "OCV_V": 3.2,
+          "archived_terminal_mW": 205.785,
+          "TB6_strict_upper_mW": 64.0,
+          "at_least_one_required_mA_lower_bound_truncated": 32.153,
+          "compatible_if_same_boundary": false
+        },
+        {
+          "variant": "PP-363",
+          "Z0_id": "y1_03_pp_b170_155mW_step4ms_ctrl",
+          "state": "pre",
+          "n": 4,
+          "OCV_V": 3.2,
+          "archived_terminal_mW": 334.5984,
+          "TB6_strict_upper_mW": 128.0,
+          "at_least_one_required_mA_lower_bound_truncated": 26.14,
+          "compatible_if_same_boundary": false
+        },
+        {
+          "variant": "PP-363",
+          "Z0_id": "y1_03_pp_b170_155mW_step4ms_ctrl",
+          "state": "referenced_post",
+          "n": 2,
+          "OCV_V": 3.2,
+          "archived_terminal_mW": 205.696,
+          "TB6_strict_upper_mW": 64.0,
+          "at_least_one_required_mA_lower_bound_truncated": 32.14,
+          "compatible_if_same_boundary": false
+        }
+      ],
+      "derivation": "条件推导。若TB6覆盖供电全时段且测点等同这些电池端，仅被动放电，V端≤给定OCV，则 P端=ΣViIi < N·OCV·10mA。至少一支路的峰值≥P端/(N·OCV)。适用于同一边界的瞬时值或其时间均值，无需假设均流。post为原模型参考值，不宣称稳态。若测点不同或有其他能量源，需逐点重新对齐，此必要条件不得直接当作实测。",
+      "consequence": "在上述边界下两种候选既有持续点都无解。另有与模型无关的必要上限，3.2 V 双电池时严格低于64 mW，4节时低于128 mW。即使无损，单靠重排芯片也无法持续满足170 mW负载。储能只能搬移有限时窗。保留原门禁，先由中央核对节点、方向、计时与持续服务要求。"
+    },
+    "voltage": {
+      "archived_I11": "OD Y1-07 A and Y1-06 B power paths, identical 135+35 mW direct+1V8, VSYS hardware clamp retained. No FW. Four equal sources lose both removable cells at ~30 ms. Constant power 400 us envelope inc 1 us each ramp. Integral 30..30.4 ms, min 30..80 ms. Combined corner changes both OCV and R/temp, cannot attribute solely to temperature. No SOC% inferred.",
+      "fixed_points": [
+        {
+          "id": "A_OD_307_aged",
+          "inputs": {
+            "route": "A",
+            "branch": "OD",
+            "ocv_V": 3.2,
+            "temp_C": 60,
+            "base_removable_DCR_ohm": [
+              1.1323,
+              1.0478
+            ],
+            "idle3_mW": 135,
+            "load1_mW": 35,
+            "peak3_command_mW": 307,
+            "window_us": 400,
+            "ramp_each_us": 1,
+            "FW": false
+          },
+          "min3_V": 3.034378,
+          "status": "FAIL_MARGIN",
+          "one_event_in_1s_mean3_mW": 135.068628,
+          "actual_model_3_uJ": 122.628,
+          "load_minus_terminal_uJ": 43.88353000000001
+        },
+        {
+          "id": "B_OD_307_aged",
+          "inputs": {
+            "route": "B",
+            "branch": "OD",
+            "ocv_V": 3.2,
+            "temp_C": 60,
+            "base_removable_DCR_ohm": [
+              1.1323,
+              1.0478
+            ],
+            "idle3_mW": 135,
+            "load1_mW": 35,
+            "peak3_command_mW": 307,
+            "window_us": 400,
+            "ramp_each_us": 1,
+            "FW": false
+          },
+          "min3_V": 3.017391,
+          "status": "FAIL_MARGIN",
+          "one_event_in_1s_mean3_mW": 135.068628,
+          "actual_model_3_uJ": 122.628,
+          "load_minus_terminal_uJ": 42.03057000000001
+        },
+        {
+          "id": "A_OD_617_aged",
+          "inputs": {
+            "route": "A",
+            "branch": "OD",
+            "ocv_V": 3.2,
+            "temp_C": 60,
+            "base_removable_DCR_ohm": [
+              1.1323,
+              1.0478
+            ],
+            "idle3_mW": 135,
+            "load1_mW": 35,
+            "peak3_command_mW": 617,
+            "window_us": 400,
+            "ramp_each_us": 1,
+            "FW": false
+          },
+          "min3_V": 2.856146,
+          "status": "FAIL_3V",
+          "one_event_in_1s_mean3_mW": 135.192318,
+          "actual_model_3_uJ": 246.31799999999998,
+          "load_minus_terminal_uJ": 163.63118999999998
+        },
+        {
+          "id": "B_OD_617_aged",
+          "inputs": {
+            "route": "B",
+            "branch": "OD",
+            "ocv_V": 3.2,
+            "temp_C": 60,
+            "base_removable_DCR_ohm": [
+              1.1323,
+              1.0478
+            ],
+            "idle3_mW": 135,
+            "load1_mW": 35,
+            "peak3_command_mW": 617,
+            "window_us": 400,
+            "ramp_each_us": 1,
+            "FW": false
+          },
+          "min3_V": 2.837049,
+          "status": "FAIL_3V",
+          "one_event_in_1s_mean3_mW": 135.192318,
+          "actual_model_3_uJ": 246.31799999999998,
+          "load_minus_terminal_uJ": 163.04746999999998
+        },
+        {
+          "id": "A_OD_580.8_aged",
+          "inputs": {
+            "route": "A",
+            "branch": "OD",
+            "ocv_V": 3.2,
+            "temp_C": 60,
+            "base_removable_DCR_ohm": [
+              1.1323,
+              1.0478
+            ],
+            "idle3_mW": 135,
+            "load1_mW": 35,
+            "peak3_command_mW": 580.8,
+            "window_us": 400,
+            "ramp_each_us": 1,
+            "FW": false
+          },
+          "min3_V": 2.878117,
+          "status": "FAIL_3V",
+          "one_event_in_1s_mean3_mW": 135.1778742,
+          "actual_model_3_uJ": 231.874,
+          "load_minus_terminal_uJ": 149.35269999999997
+        },
+        {
+          "id": "B_OD_580.8_aged",
+          "inputs": {
+            "route": "B",
+            "branch": "OD",
+            "ocv_V": 3.2,
+            "temp_C": 60,
+            "base_removable_DCR_ohm": [
+              1.1323,
+              1.0478
+            ],
+            "idle3_mW": 135,
+            "load1_mW": 35,
+            "peak3_command_mW": 580.8,
+            "window_us": 400,
+            "ramp_each_us": 1,
+            "FW": false
+          },
+          "min3_V": 2.859149,
+          "status": "FAIL_3V",
+          "one_event_in_1s_mean3_mW": 135.1778742,
+          "actual_model_3_uJ": 231.874,
+          "load_minus_terminal_uJ": 148.73318
+        },
+        {
+          "id": "A_OD_307_combined",
+          "inputs": {
+            "route": "A",
+            "branch": "OD",
+            "ocv_V": 3.1,
+            "temp_C": 0,
+            "base_removable_DCR_ohm": [
+              1.742,
+              1.612
+            ],
+            "idle3_mW": 135,
+            "load1_mW": 35,
+            "peak3_command_mW": 307,
+            "window_us": 400,
+            "ramp_each_us": 1,
+            "FW": false
+          },
+          "min3_V": 2.921298,
+          "status": "FAIL_3V",
+          "one_event_in_1s_mean3_mW": 135.068628,
+          "actual_model_3_uJ": 122.628,
+          "load_minus_terminal_uJ": 56.48970000000001
+        },
+        {
+          "id": "B_OD_307_combined",
+          "inputs": {
+            "route": "B",
+            "branch": "OD",
+            "ocv_V": 3.1,
+            "temp_C": 0,
+            "base_removable_DCR_ohm": [
+              1.742,
+              1.612
+            ],
+            "idle3_mW": 135,
+            "load1_mW": 35,
+            "peak3_command_mW": 307,
+            "window_us": 400,
+            "ramp_each_us": 1,
+            "FW": false
+          },
+          "min3_V": 2.906498,
+          "status": "FAIL_3V",
+          "one_event_in_1s_mean3_mW": 135.068628,
+          "actual_model_3_uJ": 122.628,
+          "load_minus_terminal_uJ": 52.669100000000014
+        }
+      ],
+      "margin_fail": 2,
+      "below_3V": 6,
+      "older_avg155_burst_id_and_minV": [
+        [
+          "y1_10_od_b170_avg155_burst330_2ms_FAIL",
+          2.621163
+        ],
+        [
+          "y1_11_od_b170_avg155_burst330_4ms_FAIL",
+          1.333083
+        ],
+        [
+          "y1_12_pp_b170_avg155_burst330_2ms_FAIL",
+          2.621369
+        ],
+        [
+          "y1_13_od_b170_avg155_burst250_1ms",
+          2.975801
+        ]
+      ],
+      "limits": "8个事件均为OD。307 mW老化点仍按原FAIL_MARGIN处理。combined同时变化OCV、温度和内阻。不可把OD瞬态移给PP，或用低平均功率覆盖单次峰值。旧库重定义及瞬态工作点回退待独立环境复核。"
+    },
+    "necessary": "每个事件前缀同时满足各轨瞬时下限、裕量与∫(负载+损耗−端功率)dt ≤ 可释放储能−保留量。先锁定参考面、源、回流和时钟。负载减端功率不是电容实测。禁止把独立电容模型与3V3事件拼接。",
+    "unknown_actual": {
+      "rail_joint_traces": "UNKNOWN",
+      "sustained_mW": "UNKNOWN",
+      "peak_duration_and_repetition": "UNKNOWN",
+      "cold_aged_SOA": "UNKNOWN",
+      "cell_identity_by_slot": "UNKNOWN",
+      "effective_capacitance": "UNKNOWN",
+      "PVT_delay": "UNKNOWN",
+      "physical_thermal_margin": "UNKNOWN",
+      "TB6_node_equivalence": "UNKNOWN"
+    },
+    "physical": "NOT_RUN",
+    "independent": "NOT_RUN",
+    "new_simulation": false
+  },
+  "mechanical": {
+    "historical_only": "ME from I03.objects. Edge point span is a static read, PCB3 arc extrema not certified. No native run or placement.",
+    "stage_mm": {
+      "PCB1": {
+        "source": "PCB1_Right_Main_r6r3_eco_staging.kicad_pcb",
+        "edge_entities": 8,
+        "arcs": 0,
+        "XY_sample_span_mm": [
+          42.0,
+          7.8
+        ]
+      },
+      "PCB2": {
+        "source": "PCB2_Left_Sub_30mm_r6r3_eco_staging.kicad_pcb",
+        "edge_entities": 8,
+        "arcs": 0,
+        "XY_sample_span_mm": [
+          30.0,
+          7.4
+        ]
+      },
+      "PCB3": {
+        "source": "PCB3_Right_Tail_USBC_r6r3_eco_staging.kicad_pcb",
+        "edge_entities": 14,
+        "arcs": 2,
+        "XY_sample_span_mm": [
+          17.0,
+          7.4
+        ]
+      }
+    },
+    "OD_X1_height_reviews": [
+      {
+        "uid": "PCB1:MK1",
+        "MPN": "DMM-4026-B-I2S-R",
+        "max_body_Z_mm": 1.1,
+        "vs_X1_mm": 0.1,
+        "sources": [
+          "PUI"
+        ]
+      },
+      {
+        "uid": "PCB2:MK2",
+        "MPN": "DMM-4026-B-I2S-R",
+        "max_body_Z_mm": 1.1,
+        "vs_X1_mm": 0.1,
+        "sources": [
+          "PUI"
+        ]
+      },
+      {
+        "uid": "PCB2:D1",
+        "MPN": "USBLC6-2SC6",
+        "max_body_Z_mm": 1.45,
+        "vs_X1_mm": 0.35,
+        "sources": [
+          "USBLC"
+        ]
+      },
+      {
+        "uid": "PCB1:Q_SHED_DET",
+        "MPN": "NST3946DXV6T1G",
+        "max_body_Z_mm": 0.6,
+        "vs_X1_mm": 0.05,
+        "sources": [
+          "NST",
+          "463A"
+        ]
+      },
+      {
+        "uid": "PCB1:Q_SHED_R",
+        "MPN": "NST3946DXV6T1G",
+        "max_body_Z_mm": 0.6,
+        "vs_X1_mm": 0.05,
+        "sources": [
+          "NST",
+          "463A"
+        ]
+      },
+      {
+        "uid": "PCB1:Q_OFF_RB",
+        "MPN": "NST3946DXV6T1G",
+        "max_body_Z_mm": 0.6,
+        "vs_X1_mm": 0.05,
+        "sources": [
+          "NST",
+          "463A"
+        ]
+      },
+      {
+        "uid": "PCB1:Q_OFF_RR",
+        "MPN": "NST3946DXV6T1G",
+        "max_body_Z_mm": 0.6,
+        "vs_X1_mm": 0.05,
+        "sources": [
+          "NST",
+          "463A"
+        ]
+      },
+      {
+        "uid": "PCB2:Q_SHED_L",
+        "MPN": "NST3946DXV6T1G",
+        "max_body_Z_mm": 0.6,
+        "vs_X1_mm": 0.05,
+        "sources": [
+          "NST",
+          "463A"
+        ]
+      },
+      {
+        "uid": "PCB2:Q_OFF_LR",
+        "MPN": "NST3946DXV6T1G",
+        "max_body_Z_mm": 0.6,
+        "vs_X1_mm": 0.05,
+        "sources": [
+          "NST",
+          "463A"
+        ]
+      },
+      {
+        "uid": "PCB2:Q_OFF_LB",
+        "MPN": "NST3946DXV6T1G",
+        "max_body_Z_mm": 0.6,
+        "vs_X1_mm": 0.05,
+        "sources": [
+          "NST",
+          "463A"
+        ]
+      }
+    ],
+    "PP": "未取得PP同版位置。不得复制OD干涉结论。",
+    "NRND_shared": [
+      "PCB1:Q_HP_RB",
+      "PCB1:Q_HP_RR",
+      "PCB2:Q_HP_LB",
+      "PCB2:Q_HP_LR"
+    ],
+    "fit": {
+      "native_previous": {
+        "J_FPC_R1": {
+          "stroked_crtyard": 0.04,
+          "centerline": 0.09,
+          "copper_bbox": 1.32
+        },
+        "J_FPC_R2": {
+          "stroked_crtyard": 0.04,
+          "centerline": 0.09,
+          "copper_bbox": 1.32
+        }
+      },
+      "strict_0p05": "FAIL",
+      "available_slot_mm": 0.85,
+      "required_slot_mm": 0.87,
+      "WSON_0p8_residual_mm": {
+        "PCB1_Z2": 0.45,
+        "PCB1_APG": -0.06,
+        "PCB1_tail": -0.38,
+        "PCB1_speaker": -0.05
+      },
+      "process": {
+        "via_drill_diameter": [
+          0.3,
+          0.5
+        ],
+        "via_pair_edge_at_0p5_pitch": 0.0,
+        "annular_radial_mm": 0.1,
+        "mask_web_lead_EP_at_70um": 0.085,
+        "stencil_AR_at_125um": 0.6875,
+        "stencil_AR_at_100um": 0.85937,
+        "release": "BLOCKED EP path, six layers, opposing lands, stencil/mask registration, rework, AXI. No routing; no change to process."
+      },
+      "interpretation": "0.040 mm是含线宽的庭院间隙，非铜间隙或实体碰撞。0.85 mm槽小于0.87 mm所需宽度，单靠居中无法满足两侧各0.05 mm。ME示例0.30/0.50孔径与盘径，I09的0.20/0.40预询另案，不得互证。"
+    },
+    "thermal": "ME.thermal 的520 ms损耗不等于稳态皮温，工况不跨用。G26 ≤41°C 未实测，APG历史−0.080 mm WC仍OPEN。保护及充电热源、皮肤、软排与接触热阻需同工况。"
+  },
+  "screens": {
+    "discrete": {
+      "part": "BQ25170DSGR",
+      "source": "charger + lifecycle_C",
+      "decision": "保留为比较基准。四个本地充电通道已有接口基础，保护、温感、反灌、充电终止和电芯限值仍须分别验证。"
+    },
+    "pmic": {
+      "part": "BQ25120AYFPR",
+      "source": "pmic + lifecycle_P vs chip",
+      "single_cell_channels": 1,
+      "independent_needed": 4,
+      "SW_DC_max_recommended_mA": 300,
+      "MCU_single_supply_min_recommended_mA": 500,
+      "shortfall_to_host_source_recommendation_mA": 200,
+      "decision": "淘汰单片包办四路或单独以其降压输出供现有主控的直接替换。独立电芯端不足，单电源供电能力也不符。500 mA是供电建议，非持续耗电。多片加外部稳压会重新引入均流、启动态、I²C寻址、掉电默认值和共因故障。0.4 mm DSBGA的扇出与检测未获普通通孔证明，不从集成度推断面积或良率。"
+    },
+    "module": {
+      "part": "ESP32-S3-MINI-1-N4R2",
+      "source": "module pp3,9,10,28,42,45 vs I03 PCB1 Edge.Cuts",
+      "nominal_mm": [
+        15.4,
+        20.5,
+        2.4
+      ],
+      "tolerance_mm": [
+        0.2,
+        0.2,
+        0.15
+      ],
+      "minimum_projected_width_any_flat_rotation_mm": 15.2,
+      "minimum_excess_over_PCB1_width_mm": 7.4,
+      "body_thickness_min_mm": 2.25,
+      "decision": "淘汰现有主板内平贴直换。对于任意平面角，短方向投影为a|cosθ|+b|sinθ|，下界为短边。即使忽略天线净空和焊盘，最小短边仍超限。模块可减少独立射频匹配开发，但不证明供电、引脚、音频时钟或天线可复用。开发载板仅作为待批协议替身，不能替代整机。"
+    },
+    "native_eda": {
+      "source": "EDA_DOCUMENT.json + ME.native",
+      "benefit": "优先用KiCad 9的sch erc、pcb drc --schematic-parity和--exit-code-violations检查同版工程。自研脚本限于跨候选来源、产品门禁、插合编号和预算。",
+      "boundary": "文档能力与旧KiCad/FreeCAD见证独立记录。当前PATH未定位CLI，外部官方页本地GET未取得有效原文哈希。原生执行NOT_RUN。后续须锁定程序、库、项目、排除项和规则。工具无违规仍不证明接触次序、公差、负载实测或保护独立。"
+    }
+  },
+  "comparison_matrix": [
+    {
+      "study": "OD-367",
+      "existing_candidate": true,
+      "decision": "RETAIN_BASELINE / WAIT_EVIDENCE",
+      "function_cover": "保留A0功能目标和当前四节三板边界，功能尚未实证。",
+      "sustained": "Z0 B路径参考，故障前端334.5984 mW，事后端参考205.785 mW。见TB6条件推导。",
+      "peak": "Z1八组OD电压均失败，正向积分和I²t最大在OD。",
+      "protection": "四路保护与双级控制。开漏上拉及掉电时序待证。",
+      "fault_and_hotplug": "双拔、回跳、参考失效和触点顺序未闭合。16个支路记录中该候选8个均未过绝对值门禁。",
+      "area_and_height": "357个贴装位，双比较器本体上界均2.1×2.1×0.8 mm。OD十处高度待核。",
+      "mass": "39.1037 g历史模型，未称量。",
+      "cost": "2636.89 元条件估算超限，非下界。",
+      "manufacturing": "普通通孔、EPAD、反面焊盘及0.040 mm庭院问题未过。",
+      "availability": "217处精确身份待证，四处NRND，报价缺失。",
+      "reliability": "每节短路、湿检和独立复位需覆盖，寿命与皮温未证。",
+      "reuse": "历史PCB、分板BOM和反例可追溯。42项新增无正式网表，5项冲突。",
+      "evidence": "I01–03,I06–11,Y2,ME",
+      "decision_test": "先对齐TB6及保护实证，不能以历史优先级自动胜出。",
+      "actual_same_version": {
+        "power_mW": "UNKNOWN",
+        "peak_mA": "UNKNOWN",
+        "area_available_mm2": "UNKNOWN",
+        "stack_margin_mm": "UNKNOWN",
+        "mass_g": "UNKNOWN",
+        "taxed_cash_CNY": "UNKNOWN",
+        "yield": "UNKNOWN",
+        "field_failure_rate": "UNKNOWN",
+        "delivery_date": "UNKNOWN"
+      },
+      "release": false
+    },
+    {
+      "study": "PP-363",
+      "existing_candidate": true,
+      "decision": "RETAIN_BASELINE / WAIT_EVIDENCE",
+      "function_cover": "保留A0功能目标和当前四节三板边界，功能尚未实证。",
+      "sustained": "Z0 B路径参考，故障前端334.5984 mW，事后端参考205.696 mW。见TB6条件推导。",
+      "peak": "Z1正向峰值最大在PP。只有旧均值突发反例可对照，禁止沿用OD八组电压结果。",
+      "protection": "四路保护与双级控制。推挽输出去四上拉，钳位、失电回灌及争用待证。",
+      "fault_and_hotplug": "双拔、回跳、参考失效和触点顺序未闭合。16个支路记录中该候选8个均未过绝对值门禁。",
+      "area_and_height": "353个贴装位，双比较器本体上界均2.1×2.1×0.8 mm。少四个上拉，矩形上界和0.8316 mm²，未证可用面积。无同版定位。",
+      "mass": "39.1024 g历史模型，未称量。",
+      "cost": "2660.19 元条件估算超限，非下界。",
+      "manufacturing": "普通通孔、EPAD、反面焊盘及0.040 mm庭院问题未过。",
+      "availability": "217处精确身份待证，四处NRND，报价缺失。",
+      "reliability": "每节短路、湿检和独立复位需覆盖，寿命与皮温未证。",
+      "reuse": "历史PCB、分板BOM和反例可追溯。42项新增无正式网表，5项冲突。",
+      "evidence": "I01–03,I06–11,Y2,ME",
+      "decision_test": "先对齐TB6及保护实证，不能以历史优先级自动胜出。",
+      "actual_same_version": {
+        "power_mW": "UNKNOWN",
+        "peak_mA": "UNKNOWN",
+        "area_available_mm2": "UNKNOWN",
+        "stack_margin_mm": "UNKNOWN",
+        "mass_g": "UNKNOWN",
+        "taxed_cash_CNY": "UNKNOWN",
+        "yield": "UNKNOWN",
+        "field_failure_rate": "UNKNOWN",
+        "delivery_date": "UNKNOWN"
+      },
+      "release": false
+    },
+    {
+      "study": "冻结内研究 · 峰值准入和分段任务",
+      "existing_candidate": false,
+      "decision": "WAIT_EVIDENCE",
+      "function_cover": "按键与安全常驻。正常拍照、JPEG缓存、上传和播放按资源预约，连续语音按有界帧队列。不得承诺用离线替代正常联网。",
+      "sustained": "不改四路和三轨。分段会延长唤醒时间，未证降低能耗。",
+      "peak": "不叠加摄像与大包发送的假设只能减少重合，单个580.8 mW事件已有欠压反例。低电量拒RF、拍摄、写入和新OTA。",
+      "protection": "准入必须发生在启动前。RF/Flash不能由音频卸载独立切断。硬件保护与锁存不变。",
+      "fault_and_hotplug": "拔出、热、缺样、世代变化使预约失效。已开始的不可中断写须预留完整窗口。",
+      "area_and_height": "概念不动硬件。帧队列容量、PSRAM余量和时限待测。",
+      "mass": "无物料删除主张。",
+      "cost": "无现金节省主张。",
+      "manufacturing": "全部旧DFM问题保留。",
+      "availability": "需同版任务与电源测量。",
+      "reliability": "缓冲溢出、重试和时钟重置可破坏时限。",
+      "reuse": "复用设备与Z0准入边界。",
+      "evidence": "I10,I11,ports",
+      "decision_test": "只有全部允许事件前缀满足电压、储能、TB6和服务时限才保留。单事件失败或积压无界即淘汰该模式。",
+      "actual_same_version": {
+        "power_mW": "UNKNOWN",
+        "peak_mA": "UNKNOWN",
+        "area_available_mm2": "UNKNOWN",
+        "stack_margin_mm": "UNKNOWN",
+        "mass_g": "UNKNOWN",
+        "taxed_cash_CNY": "UNKNOWN",
+        "yield": "UNKNOWN",
+        "field_failure_rate": "UNKNOWN",
+        "delivery_date": "UNKNOWN"
+      },
+      "release": false
+    },
+    {
+      "study": "冻结内研究 · 同侧双通道模拟集成",
+      "existing_candidate": false,
+      "decision": "WAIT_EVIDENCE",
+      "function_cover": "只比较两侧成对电流感测通道的封装合并。保留四个独立感测、保护、充电及硬件关断。",
+      "sustained": "U13/16、U29/32各由自己的VBAT_SW供电，双通道共电源可能改变故障边界。静耗与损耗未知。",
+      "peak": "要求单路饱和或掉电时另一通道仍有完整共模、建立时间与输出范围。",
+      "protection": "独立关断不得经过共享控制器。无法证明失电高阻及故障隔离则淘汰。",
+      "fault_and_hotplug": "一侧插拔或断供可能污染另一测量、经输入回供。",
+      "area_and_height": "仅若每侧两个单通道可由一个等效双通道覆盖，感测封装4→2。外围、散热及实际净面积未知。",
+      "mass": "净减重未知。",
+      "cost": "双通道价、补偿、检测费用未知。",
+      "manufacturing": "需普通通孔条件、两对Kelvin走线与公差验证。",
+      "availability": "无已验证的精确双通道MPN，停止选型。",
+      "reliability": "共同基准、地和封装失效是新增共因。",
+      "reuse": "复用分支测点与两侧板职责，不动K2既有双路伺服及比较器。",
+      "evidence": "I03 U13/16/29/32, Y2",
+      "decision_test": "先取双通道独立供电或失效隔离证明、输入反向电流和最坏误差界。不得把4→2算作已省BOM。",
+      "actual_same_version": {
+        "power_mW": "UNKNOWN",
+        "peak_mA": "UNKNOWN",
+        "area_available_mm2": "UNKNOWN",
+        "stack_margin_mm": "UNKNOWN",
+        "mass_g": "UNKNOWN",
+        "taxed_cash_CNY": "UNKNOWN",
+        "yield": "UNKNOWN",
+        "field_failure_rate": "UNKNOWN",
+        "delivery_date": "UNKNOWN"
+      },
+      "release": false
+    },
+    {
+      "study": "冻结内反证 · 单片BQ25120AYFPR统管并直供",
+      "existing_candidate": false,
+      "decision": "ELIMINATE_DIRECT",
+      "function_cover": "独立充电要求四个电芯边界，单节接口不覆盖。",
+      "sustained": "SW直流上限300 mA，低于单电源建议500 mA。",
+      "peak": "未证电池掉压、时延和脉冲。",
+      "protection": "电源路径管理不提供四组独立隔离。",
+      "fault_and_hotplug": "共因掉电和上电默认值不可忽略。",
+      "area_and_height": "YFP 25球，0.4 mm节距，0.5 mm最大本体高度。",
+      "mass": "外围未知。",
+      "cost": "无真实报价。",
+      "manufacturing": "扇出和检测未证。",
+      "availability": "TI该订货号Active，库存未知。",
+      "reliability": "单点故障同时影响充电和主控。",
+      "reuse": "数字配置和上电链需要重验。",
+      "evidence": "screens.pmic",
+      "decision_test": "已有必要条件失败，停止直接替换。",
+      "actual_same_version": {
+        "power_mW": "UNKNOWN",
+        "peak_mA": "UNKNOWN",
+        "area_available_mm2": "UNKNOWN",
+        "stack_margin_mm": "UNKNOWN",
+        "mass_g": "UNKNOWN",
+        "taxed_cash_CNY": "UNKNOWN",
+        "yield": "UNKNOWN",
+        "field_failure_rate": "UNKNOWN",
+        "delivery_date": "UNKNOWN"
+      },
+      "release": false
+    },
+    {
+      "study": "冻结内反证 · 主控射频模块平贴",
+      "existing_candidate": false,
+      "decision": "ELIMINATE_DIRECT",
+      "function_cover": "ESP32-S3-MINI-1-N4R2具有匹配的存储容量，不能自动补齐摄像、蓝牙经典或显示。",
+      "sustained": "主控和无线峰值仍在同一供电域。",
+      "peak": "模块工况不移给裸片。",
+      "protection": "保留独立保护和隐私控制。",
+      "fault_and_hotplug": "复位、天线及快拆电源行为未知。",
+      "area_and_height": "短边至少15.2 mm，对PCB1超7.4 mm，厚度至少2.25 mm。",
+      "mass": "模块质量未知。",
+      "cost": "无整机报价。",
+      "manufacturing": "板宽必要条件失败。",
+      "availability": "原厂列出精确版本，生命周期和现货待证。",
+      "reliability": "天线净空、射频及热路径必须重验。",
+      "reuse": "仅可待批作外部协议替身，不能作整机证明。",
+      "evidence": "screens.module",
+      "decision_test": "禁止改板框，终止板载替代。",
+      "actual_same_version": {
+        "power_mW": "UNKNOWN",
+        "peak_mA": "UNKNOWN",
+        "area_available_mm2": "UNKNOWN",
+        "stack_margin_mm": "UNKNOWN",
+        "mass_g": "UNKNOWN",
+        "taxed_cash_CNY": "UNKNOWN",
+        "yield": "UNKNOWN",
+        "field_failure_rate": "UNKNOWN",
+        "delivery_date": "UNKNOWN"
+      },
+      "release": false
+    },
+    {
+      "study": "结构变更 · 双基座供电，快拆端无储能",
+      "existing_candidate": false,
+      "decision": "WAIT_APPROVAL / NOT_EQUIVALENT",
+      "function_cover": "改变四节及快拆供电，失去两节能量贡献和四变二保证。",
+      "sustained": "按PACK-142名义算术142→80 mAh，减少62 mAh。电压不同，不能当作Wh或续航。",
+      "peak": "双基座承担全部突发，3.2 V下TB6条件上限仍<64 mW。",
+      "protection": "理论上少两个电芯保护和充电职责，其余隔离不得删除。",
+      "fault_and_hotplug": "少两条带电换电支路，但USB、湿检、接口误接风险仍在。",
+      "area_and_height": "空间或可释放，尺寸收益未知。",
+      "mass": "电芯、配重及续航补偿未知。",
+      "cost": "省料无法冲抵改模和重验成本。",
+      "manufacturing": "需重验堆叠、触点及热。",
+      "availability": "无同功能电芯证据。",
+      "reliability": "冗余、寿命和故障续航下降风险。",
+      "reuse": "可复用应用需求及基座测试方法，原供电证据失配。",
+      "evidence": "I06 PACK-142,I11",
+      "decision_test": "仅负责人变更约束且同等续航与安全另证后重新评估。不得纳入现选。",
+      "actual_same_version": {
+        "power_mW": "UNKNOWN",
+        "peak_mA": "UNKNOWN",
+        "area_available_mm2": "UNKNOWN",
+        "stack_margin_mm": "UNKNOWN",
+        "mass_g": "UNKNOWN",
+        "taxed_cash_CNY": "UNKNOWN",
+        "yield": "UNKNOWN",
+        "field_failure_rate": "UNKNOWN",
+        "delivery_date": "UNKNOWN"
+      },
+      "release": false
+    },
+    {
+      "study": "结构变更 · 合并右侧主板和尾板",
+      "existing_candidate": false,
+      "decision": "WAIT_APPROVAL",
+      "function_cover": "三板变两板。须保留尾部USB、右快拆、湿检及连接位置。",
+      "sustained": "配对接口可能减少，回流和压降未知。",
+      "peak": "插拔扰动及RF耦合需重新验证。",
+      "protection": "不得移除端口局部保护。",
+      "fault_and_hotplug": "板弯、端口机械负荷及液体故障可传播至主板。",
+      "area_and_height": "仅可假设取消一对10针连接器，铰接与禁布区断面未知。",
+      "mass": "配对件与加固净重未知。",
+      "cost": "重布、测试、装配与良率未知。",
+      "manufacturing": "刚柔、拼板和装配均未准入。",
+      "availability": "配对座J_TAIL_3精确订货身份仍缺。",
+      "reliability": "插接点减少，弯折应力与整板报废风险增加。",
+      "reuse": "左板功能可沿用，右侧几何、SI、EMC、热与DFM证据失配。",
+      "evidence": "I03 J_TAIL_1/3,ports,ME",
+      "decision_test": "先获板架构变更批准，再比较装配路径、USB回流、端口寿命与现金。",
+      "actual_same_version": {
+        "power_mW": "UNKNOWN",
+        "peak_mA": "UNKNOWN",
+        "area_available_mm2": "UNKNOWN",
+        "stack_margin_mm": "UNKNOWN",
+        "mass_g": "UNKNOWN",
+        "taxed_cash_CNY": "UNKNOWN",
+        "yield": "UNKNOWN",
+        "field_failure_rate": "UNKNOWN",
+        "delivery_date": "UNKNOWN"
+      },
+      "release": false
+    }
+  ],
+  "conflicts_still_open": [
+    "U38",
+    "U39",
+    "U40_G12",
+    "R_SHED_V1",
+    "R_SHED_V2"
+  ],
+  "RFQ": "I09 WAIT_SEND, 0 sent. No new contact or disclosure.",
+  "cost": "I08 8/8 BLOCKED, payable UNKNOWN. PACK-142和149分别核算。Lab和AXI互斥。条件估算不作下界。",
+  "evidence_queue": [
+    {
+      "id": "PACK-HV",
+      "priority": "P0",
+      "responsibility": "电芯厂与05取证，00核槽位",
+      "request_internal_only": "GRP220535/550含PCM与极耳的签认图、反向与重复脉冲SOA、0/25/45/60°C及SOC 100/50/20/5%新旧电芯DCIR，另证实际低温边界。",
+      "status": "WAIT_EVIDENCE",
+      "binding": "I06 items/PACK-HV/uid_links",
+      "trace": "I07 public or I07 fixed (inherited numbering only)",
+      "source_keys": [
+        "BAT01",
+        "I12"
+      ]
+    },
+    {
+      "id": "PACK-BASE",
+      "priority": "P0",
+      "responsibility": "电芯厂、05与00",
+      "request_internal_only": "锁定LP400718有无PCM、NTC、外部保护协调、最大允许充电区间、终止、折弯尺寸及同矩阵脉冲恢复。",
+      "status": "WAIT_EVIDENCE",
+      "binding": "I06 items/PACK-BASE/uid_links",
+      "trace": "I07 public or I07 fixed (inherited numbering only)",
+      "source_keys": [
+        "BAT02",
+        "I12"
+      ]
+    },
+    {
+      "id": "TLV9022DSGR",
+      "priority": "P0",
+      "responsibility": "TI与00",
+      "request_internal_only": "10/20 mV双向过驱、实际共模、拉升阻抗、负载、斜率与全PVT最大延时，含U19与两侧OD，排除U39。",
+      "status": "WAIT_EVIDENCE",
+      "binding": "I06 items/TLV9022DSGR/uid_links",
+      "trace": "I07 public or I07 fixed (inherited numbering only)",
+      "source_keys": [
+        "ESD-TI",
+        "I12"
+      ]
+    },
+    {
+      "id": "TLV9032DSGR",
+      "priority": "P0",
+      "responsibility": "TI与00",
+      "request_internal_only": "同过驱条件下推挽双向最大延时、掉电钳位及争用，关联PP两侧。不得沿用OD或典型值。",
+      "status": "WAIT_EVIDENCE",
+      "binding": "I06 items/TLV9032DSGR/uid_links",
+      "trace": "I07 public or I07 fixed (inherited numbering only)",
+      "source_keys": [
+        "ESD-TI",
+        "I12"
+      ]
+    },
+    {
+      "id": "POGO",
+      "priority": "P0",
+      "responsibility": "00与04核配对，05取原厂图",
+      "request_internal_only": "先核5/7针视图，再取目标8针型号、插拔次序、弹跳分布、力、寿命后电阻及脉冲边界。",
+      "status": "WAIT_EVIDENCE",
+      "binding": "I06 items/POGO/uid_links",
+      "trace": "I07 public or I07 fixed (inherited numbering only)",
+      "source_keys": [
+        "Pogo",
+        "CFE-drawing",
+        "I13"
+      ]
+    },
+    {
+      "id": "C_LOC",
+      "priority": "P0",
+      "responsibility": "制造商与05，00核储能",
+      "request_internal_only": "GRM155R61A106ME44D精确后缀的偏压4.20/4.35 V、温度、老化、容差与频率联合下限及ESR/ESL。",
+      "status": "WAIT_EVIDENCE",
+      "binding": "I06 items/C_LOC/uid_links",
+      "trace": "I07 public or I07 fixed (inherited numbering only)",
+      "source_keys": [
+        "MLCC",
+        "I12"
+      ]
+    },
+    {
+      "id": "TH-DFM",
+      "priority": "P1",
+      "responsibility": "04及板厂，05取书证",
+      "request_internal_only": "同一叠层的孔盘、开窗、EPAD、双面背靠、钢网和检测书面能力及有效含税报价。",
+      "status": "WAIT_EVIDENCE",
+      "binding": "I06 items/TH-DFM/uid_links",
+      "trace": "I07 public or I07 fixed (inherited numbering only)",
+      "source_keys": [
+        "JLC-via",
+        "JLC-capability",
+        "JLC-spacing",
+        "I13"
+      ]
+    },
+    {
+      "id": "NRND",
+      "priority": "P1",
+      "responsibility": "05核生命周期，00核电气，04核封装",
+      "request_internal_only": "I03 MMDT3906V-7四处共用一次原厂状态、PCN、可供及等价性证明。不得自动选替代。",
+      "status": "WAIT_EVIDENCE",
+      "binding": "mechanical.NRND_shared"
+    },
+    {
+      "id": "OD_Z10",
+      "priority": "P1",
+      "responsibility": "04待授权复核",
+      "request_internal_only": "I06图纸版次、引脚跨距、焊高与壳体最坏堆叠逐点核对。PP须另取定位，禁止把增高当干涉。",
+      "status": "WAIT_EVIDENCE",
+      "binding": "mechanical.OD_X1_height_reviews"
+    }
+  ],
+  "next_minimum": [
+    "中央独立复验候选校验器，并裁定TB6对应的电流测点、绝对值窗口及持续功能要求是否可同时满足。先取得带节点和时间基准的需求对照，门禁保持不变。",
+    "00仅在获准后核对Pogo配对图、三类电芯槽位、五项冲突、摄像数据路径与隐私安全默认。按证据队列索取能改变判断的最少原厂条件。05本轮只读，不发询价。",
+    "具备独立环境及授权后按MVP分层核对。缺乏新边界时停止电源重跑、重复抄录730行、无报价重估、机械挪件和备选拓扑扩张。所有工程实施另批。"
+  ]
+}

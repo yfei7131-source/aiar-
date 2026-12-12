@@ -1,0 +1,2271 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-T-00-T1-INTEGRATED-POWER-NECESSARY-GATES",
+  "timestamp_utc": "2026-12-09T22:45:07.095221+00:00",
+  "simulator": "** ngspice-42 : Circuit level simulation program",
+  "governance": {
+    "status": "NOT FROZEN / NOT FOR FAB — ISOLATED NECESSARY-CONDITIONS AUDIT ONLY",
+    "formal_pcb_1db37ef3_unmodified": true,
+    "formal_fw_unmodified": true,
+    "tb6_frozen_gate": "STRICT per-branch |I_rev_peak| < 10.0 mA (never waived; never substituted with typ t_RCB)",
+    "physical_evm_and_cell_soa": "NOT_RUN (model verification NEVER substitutes for physical bench / EVM / cell SOA)",
+    "vendor_spice_models_and_max_trcb": "BLOCKED (0/8 audited commercial ideal-diode ICs guarantee MAX t_RCB or low-OD 10-20mV MAX t_PD or supply unencrypted ngspice models)",
+    "d08_b_status": "UNAPPROVED (190/170 mW & 35 ms remain unfrozen research candidates)",
+    "historical_failures_retained": [
+      "M09 historical RR 2.330011 V FAIL",
+      "H04 0.327858 V FAIL",
+      "A120 / A180 / B100 / B120 / B180 FAIL",
+      "215 mW RB+LB Route B 1.055149 V collapse FAIL",
+      "215 mW RB+LB Route A UNSAFE (<5% margin: AVG 40..50ms 75.1791 mA / +1.0209 mA; pt 50ms 73.9060 mA / +2.2940 mA; AVG 530..545ms 73.3883 mA / +2.8117 mA; peak 76.1754 mA)",
+      "Non-DET UVLO negative margin (-7.35% RA / -10.82% RB)",
+      "T02 OPEN"
+    ]
+  },
+  "four_battery_functional_equivalence_matrix": {
+    "frozen_system_requirements": {
+      "F1_4cell_independent_charging": "4x independent chargers (2x PCB1 + 2x PCB2; BQ25170DSGR baseline, separate from ideal-diode block).",
+      "F2_4cell_independent_protection_and_38p1mA_clim": "4x BQ2970x + CSD85301Q2 primary pack protection AND 4x 38.1 mA active hardware current limiters (SGM8199A2 + TLV9041 + DMG2301L) MUST remain intact upstream of ideal diodes — NO commercial ideal diode IC offers 38.1 mA precision limiting.",
+      "F3_simultaneous_4cell_parallel_load_sharing": "All 4 cells (4x38.1=152.4 mA for 400 mW), any 3 cells (114.3 mA for 320 mW), and any 2 cells on one temple (76.2 mA for 190/170 mW) MUST simultaneously share load without ping-pong collapse.",
+      "F4_strict_per_branch_tb6_lt_10mA": "Every individual branch (RB, RR, LB, LR) MUST maintain |I_rev_peak| < 10.0 mA under DC, asymmetric voltages/DCIR, finite bus impedance, async hot-plug/detach, and 24/50 mV/us pressure, plus <= -15 mV steady reverse blocking.",
+      "F5_dual_quick_release_and_hw_fast_shed": "Mechanical DET_L/DET_R + U19/U39/U40/U41 hardware fast-shed chain remains independent; ideal-diode IC ST pin does NOT replace DET or UVLO fast-shed.",
+      "F6_frozen_264uF_bus_and_low_iq": "Must be stable on frozen 264 uF split bus (132+132 uF across Brow FPC) and not worsen single-cell 80/100 mW static budget (>2.58 mW).",
+      "F7_pcb1_pcb2_geometry_and_ordinary_th": "Must fit PCB1/PCB2 Z-height (APG_R <=0.74mm, Z3 <=0.75mm, F.Cu Front <=0.86mm) and ordinary-TH-first DFM (no 0.35 mm WLP/HDI)."
+    },
+    "candidate_gate_matrix": [
+      {
+        "candidate": "Discrete P02-C2 (Opt1 TLV9022 / Opt2 MCP6566)",
+        "F1": "PASS",
+        "F2": "PASS",
+        "F3_parallel_4cell": "PASS",
+        "F4_tb6_model_and_guarantee": "MIXED / NEW_HOTPLUG_FAIL (24/50mV/us asym finite-bus 2.65-3.49 mA PASS; REAL 4.15V->3.20/3.35V hot-plug FAILS at -82.55/-83.86 mA on RR & -26.85 mA on RB due to AC-clamp pre-trip defect R1T-HW-P02C2-ACCLAMP-PRETRIP-01; 50ns fast bounce LB=-35.68 mA; LOW_OD_MAX_TPD BLOCKED!)",
+        "F5": "PASS",
+        "F6_bus_iq": "PASS (2.58 mW)",
+        "F7_pcb1_geom": "PROVED_INFEASIBLE_ON_FROZEN_PCB1_Z2",
+        "overall": "RETAIN_ISOLATED_WITH_BLOCKERS_AND_NEW_HOTPLUG_DEFECT"
+      },
+      {
+        "candidate": "2x TI LM66200DRLR (05_SCM SYS-IC-02)",
+        "F1": "PASS",
+        "F2": "REQUIRES_4x_CLIM_RETAINED",
+        "F3_parallel_4cell": "FAIL (Single-Active-Channel Priority MUX -> max 2 cells total / 1 cell per temple!)",
+        "F4_tb6_model_and_guarantee": "FAIL (DC trip 1.05-1.46 A = V_RCB/R_ON; Permanent DC latch <1.46A; Transient 1.06-1.59 A; t_RCB MAX ABSENT)",
+        "F5": "PASS_WITH_EXT_SHED",
+        "F6_bus_iq": "PASS (0.03 mW)",
+        "F7_pcb1_geom": "PASS_B_CU_Z2_Z3_ONLY",
+        "overall": "FAIL_ELIMINATED_STOP_LAYOUT"
+      },
+      {
+        "candidate": "2x TI TPS2116DRLR",
+        "F1": "PASS",
+        "F2": "REQUIRES_4x_CLIM_RETAINED",
+        "F3_parallel_4cell": "FAIL (Single-Active-Channel Priority MUX)",
+        "F4_tb6_model_and_guarantee": "FAIL (DC trip 1.05-1.46 A; t_RCB MAX ABSENT)",
+        "F5": "PASS_WITH_EXT_SHED",
+        "F6_bus_iq": "PASS (0.03 mW)",
+        "F7_pcb1_geom": "PASS_B_CU_Z2_Z3_ONLY",
+        "overall": "FAIL_ELIMINATED_STOP_LAYOUT"
+      },
+      {
+        "candidate": "4x TI LM66100DCKR",
+        "F1": "PASS",
+        "F2": "REQUIRES_4x_CLIM_RETAINED",
+        "F3_parallel_4cell": "CONDITIONAL (-150/-250 mV turn-on hysteresis)",
+        "F4_tb6_model_and_guarantee": "FAIL (DC trip 443-842 mA; Transient ~979 mA; t_OFF MAX ABSENT)",
+        "F5": "PASS_WITH_EXT_SHED",
+        "F6_bus_iq": "PASS (0.02 mW)",
+        "F7_pcb1_geom": "FAIL (1.10 mm height)",
+        "overall": "FAIL_ELIMINATED_STOP_LAYOUT"
+      },
+      {
+        "candidate": "4x TI LM73100RPWR",
+        "F1": "PASS",
+        "F2": "REQUIRES_4x_CLIM_RETAINED",
+        "F3_parallel_4cell": "PASS (Active ORing)",
+        "F4_tb6_model_and_guarantee": "FAIL (DC trip 760-1046 mA; Transient ~794 mA; t_RCB MAX ABSENT)",
+        "F5": "PASS_WITH_EXT_SHED",
+        "F6_bus_iq": "FAIL (5.1-7.3 mW > discrete!)",
+        "F7_pcb1_geom": "FAIL (1.00 mm height x2 PCB1)",
+        "overall": "FAIL_ELIMINATED_STOP_LAYOUT"
+      },
+      {
+        "candidate": "4x TI TPS25210A/LRPWR",
+        "F1": "PASS",
+        "F2": "REQUIRES_4x_CLIM_RETAINED",
+        "F3_parallel_4cell": "PASS (Active ORing)",
+        "F4_tb6_model_and_guarantee": "FAIL (DC trip 760-1039 mA; Transient ~794 mA; t_RCB MAX ABSENT)",
+        "F5": "PASS_WITH_EXT_SHED",
+        "F6_bus_iq": "FAIL (6.1-8.8 mW > discrete!)",
+        "F7_pcb1_geom": "FAIL (1.00 mm height x2 PCB1)",
+        "overall": "FAIL_ELIMINATED_STOP_LAYOUT"
+      },
+      {
+        "candidate": "2x ADI LTC4415EDHC",
+        "F1": "PASS",
+        "F2": "REQUIRES_4x_CLIM_RETAINED",
+        "F3_parallel_4cell": "PASS (Dual Independent)",
+        "F4_tb6_model_and_guarantee": "FAIL (DC trip 600-667 mA; Transient ~816 mA; t_OFF MAX ABSENT)",
+        "F5": "PASS_WITH_EXT_SHED",
+        "F6_bus_iq": "PASS (0.55 mW; +8x 4.7uF caps)",
+        "F7_pcb1_geom": "FAIL (5.10x3.10x0.80 mm > Z2 CMER)",
+        "overall": "FAIL_ELIMINATED_STOP_LAYOUT"
+      },
+      {
+        "candidate": "2x ADI LTC4413EDD",
+        "F1": "PASS",
+        "F2": "REQUIRES_4x_CLIM_RETAINED",
+        "F3_parallel_4cell": "PASS (Dual Independent)",
+        "F4_tb6_model_and_guarantee": "FAIL (DC trip 71-100 mA; Slow 4 us typ turn-off ~281 mA; p.8 warns against fast slew!)",
+        "F5": "PASS_WITH_EXT_SHED",
+        "F6_bus_iq": "PASS (0.30 mW; +8 caps)",
+        "F7_pcb1_geom": "FAIL (3.10x3.10x0.80 mm > Z2 CMER)",
+        "overall": "FAIL_ELIMINATED_STOP_LAYOUT"
+      },
+      {
+        "candidate": "4x ADI MAX40200",
+        "F1": "PASS",
+        "F2": "REQUIRES_4x_CLIM_RETAINED",
+        "F3_parallel_4cell": "PASS",
+        "F4_tb6_model_and_guarantee": "FAIL (DC trip 167 mA typ; No t_RCB; 65us-1.6ms turn-off -> ~1.71 A reverse peak!)",
+        "F5": "PASS_WITH_EXT_SHED",
+        "F6_bus_iq": "FAIL (C_OUT max 100 uF < 264 uF!)",
+        "F7_pcb1_geom": "FAIL (0.35 mm WLP=HDI / SOT23=1.45 mm)",
+        "overall": "FAIL_ELIMINATED_STOP_LAYOUT"
+      }
+    ]
+  },
+  "primary_manufacturer_datasheet_ledger": [
+    {
+      "candidate_id": "IC-01-LM66200DRLR",
+      "role": "05_SCM SYS-IC-02 Primary Research Candidate (2x Dual-Input Power MUX)",
+      "mpn": "TI LM66200DRLR",
+      "qty_4cell_system": 2,
+      "primary_pdf": {
+        "filename": "TI_LM66200.pdf",
+        "doc_id": "SLVSG04",
+        "revision_date": "NOVEMBER 2021 (Package DRL0008A rev 4224486/G 11/2024)",
+        "sha256": "0a70747e607286b215b82b35244d60eca9eba0a50728d83a96cbbc7fade75d85",
+        "scm_citation_audit_note": "05_SCM S1 cited 'TI SLVSFZ5' alongside SHA256 0a70747e...; actual primary TI PDF matching SHA256 0a70747e... is SLVSG04 (November 2021)."
+      },
+      "package_and_pins": {
+        "package": "SOT-5X3-8 (DRL0008A)",
+        "max_xyz_mm": [
+          2.2,
+          1.7,
+          0.6
+        ],
+        "body_nominal_mm": [
+          2.1,
+          1.6,
+          0.55
+        ],
+        "pitch_mm": 0.5,
+        "page_ref": "p.3 Table 5-1, p.18 Mechanical Data",
+        "pinout": "1,5=GND; 2,7=VOUT; 3=VIN1; 4=ON_N; 6=VIN2; 8=ST (open-drain channel select indicator)",
+        "pcb1_z2_apgr_fit": "Height 0.60mm MAX passes APG_R (<=0.74mm) & Z1/Z2/Z3; 2.50x2.00mm CrtYd fits B.Cu Z2/Z3 (FreeCAD 1.1.3 verified min_edge=1.47mm, min_obs=0.05mm, min_mech=0.15mm), PROVED_INFEASIBLE under F.Cu APG_R."
+      },
+      "ratings_and_thermal": {
+        "abs_max_V": "-0.3 to 6.0 V (VIN1, VIN2, VOUT, ON_N, ST), I_MAX = 2.5 A",
+        "operating_V": "1.6 to 5.5 V",
+        "operating_Tj_C": "-40 to +125 C (electrical tables guaranteed -40..+85 C / -40..+105 C as noted)",
+        "esd": "+/-2000 V HBM, +/-500 V CDM",
+        "thermal_RthetaJA_C_per_W": 111.5,
+        "thermal_RthetaJB_C_per_W": 35.8,
+        "page_ref": "p.4 Sec 6.1-6.4"
+      },
+      "electrical_and_rcb_guarantees": {
+        "iq_typ_max_uA": "1.32/1.35 uA typ, 3.6/3.7 uA max (-40..85C, VIN=3.6V)",
+        "isd_typ_max_uA": "0.05..0.1 uA typ, 1.3 uA max",
+        "ron_3v3_mOhm": "40 mOhm typ, 48 mOhm max (25C), 55 mOhm max (-40..85C)",
+        "v_rcb_rise_mV": "42 mV typ, 70 mV MAX (-40..105C, p.6 Sec 6.5)",
+        "v_rcb_fall_mV": "17 mV min, 40 mV typ (p.6 Sec 6.5)",
+        "i_rcb_peak_datasheet_A": "1.4 A typ, 4.0 A MAX (p.6 Sec 6.5)",
+        "t_rcb_us": "2.0 us TYP ONLY — NO MAX GUARANTEED! Tested ONLY at VOUT > VINx + 1 V (p.6 Sec 6.6)",
+        "low_overdrive_10_20mV_guarantee": "BLOCKED / NONE (comparator does not even trigger until V_OUT - V_IN >= 42 mV typ / 70 mV MAX!)",
+        "por_uvlo_and_failure_mode": "Operating min 1.6 V; Sec 7.4 p.10 warns input collapse > 1 V/10 us when backup < 2.5 V forces device reset for t_D + t_SS = 2.5 ms blackout! No independent 38.1 mA current limiting (I_MAX=2.5 A).",
+        "parallel_4cell_load_sharing": "FAIL — Sec 7.3.1 p.9 & Sec 7.4 p.10: single-active-channel automatic priority MUX (VIN1>VIN2 -> VOUT=VIN1; VIN2>VIN1 -> VOUT=VIN2; t_SW = 6.2 us typ, NO MAX). Cannot simultaneously share VIN1+VIN2 -> caps 4-cell pack at 2 active cells (76.2 mA max) and single-temple at 1 active cell (38.1 mA max)!",
+        "dc_reverse_current_before_trip_mA": {
+          "physics_formula": "I_rev,trip = V_RCB,R / R_ON (IC senses V_OUT - V_IN across its OWN internal R_ON; upstream battery DCIR 0.44-0.55 ohm HIDES reverse drop from the IC comparator!)",
+          "typ_42mV_over_40mOhm_mA": 1050.0,
+          "max_70mV_over_48mOhm_mA": 1458.3,
+          "matches_datasheet_I_RCB": "TI SLVSG04 p.6 explicitly specifies I_RCB = 1.4 A typ / 4.0 A MAX!",
+          "permanent_nontrip_dc_latch_risk": "Any reverse current < 1.458 A (e.g. -1.378 A on LR in T1-05!) NEVER reaches V_RCB,R = 70 mV MAX across 48 mOhm -> LM66200 stays permanently latched ON in DC reverse conduction!",
+          "vs_tb6_10mA_gate": "CATASTROPHIC FAIL (105x to 146x ABOVE 10 mA EVEN AT ZERO dV/dt DC!)"
+        },
+        "mandatory_external_caps": "SLVSG04 Sec 9 p.13 recommends 1 uF on VIN1, VIN2, VOUT (adds >=4x C_IN 0201/0402).",
+        "vendor_ngspice_model_available": false
+      },
+      "necessary_conditions_verdict": "FAIL_ELIMINATED_STOP_LAYOUT",
+      "fatal_failure_reasons": [
+        "TOPOLOGY_FAIL: Single-active-channel priority MUX breaks frozen 4-cell 400 mW (needs 4 cells), 3-cell 320 mW (needs 3 cells), and single-temple 2-cell 190/170 mW (needs 2 cells).",
+        "TB6_DC_AND_TRANSIENT_FAIL: V_RCB,R = 42 mV typ / 70 mV MAX across internal R_ON = 40..48 mOhm requires I_rev,trip = 1.05..1.46 A DC JUST TO TRIP (matching TI SLVSG04 p.6 I_RCB = 1.4 A typ / 4.0 A MAX!); upstream battery DCIR hides reverse drop so reverse currents < 1.46 A stay permanently latched ON in DC reverse conduction, and transient peaks reach 1.06..1.59 A (>100x over TB6 < 10 mA)!",
+        "GUARANTEE_BLOCKED: t_RCB MAX, t_SW MAX, low-OD response, and unencrypted ngspice SPICE model are ALL absent."
+      ]
+    },
+    {
+      "candidate_id": "IC-02-TPS2116DRLR",
+      "role": "TI Pin/Silicon Peer to LM66200 (2x Dual-Input Power MUX)",
+      "mpn": "TI TPS2116DRLR",
+      "qty_4cell_system": 2,
+      "primary_pdf": {
+        "filename": "TI_TPS2116.pdf",
+        "doc_id": "SLVSFG1A",
+        "revision_date": "MAY 2021 (Rev A)",
+        "sha256": "5babd88afb84e2e65c9c0da23b75f85758c0c730e34102a0fb746ac9573ed1d5"
+      },
+      "package_and_pins": {
+        "package": "SOT-5X3-8 (DRL0008A)",
+        "max_xyz_mm": [
+          2.2,
+          1.7,
+          0.6
+        ],
+        "pitch_mm": 0.5,
+        "page_ref": "p.3, p.22",
+        "pinout": "1=GND; 2,7=VOUT; 3=VIN1; 4=PR1; 5=MODE; 6=VIN2; 8=ST",
+        "pcb1_z2_apgr_fit": "Same DRL0008A 2.20x1.70x0.60mm MAX as LM66200."
+      },
+      "ratings_and_thermal": {
+        "abs_max_V": "-0.3 to 6.0 V, I_MAX = 2.5 A",
+        "operating_V": "1.6 to 5.5 V",
+        "operating_Tj_C": "-40 to +125 C",
+        "thermal_RthetaJA_C_per_W": 111.5,
+        "page_ref": "p.4-5"
+      },
+      "electrical_and_rcb_guarantees": {
+        "iq_typ_max_uA": "1.32 uA typ, 3.6 uA max",
+        "ron_3v3_mOhm": "40 mOhm typ, 48 mOhm max (25C) / 55 mOhm max (-40..85C)",
+        "v_rcb_rise_mV": "42 mV typ, 70 mV MAX (p.6)",
+        "i_rcb_peak_datasheet_A": "1.4 A typ, 4.0 A MAX (p.6)",
+        "t_rcb_us": "2.0 us TYP ONLY — NO MAX GUARANTEED! (p.7)",
+        "low_overdrive_10_20mV_guarantee": "BLOCKED / NONE",
+        "por_uvlo_and_failure_mode": "Same single-active-channel break-before-make priority MUX silicon family as LM66200 (p.10-12).",
+        "parallel_4cell_load_sharing": "FAIL — Single-active-channel priority MUX (cannot load-share VIN1+VIN2).",
+        "dc_reverse_current_before_trip_mA": {
+          "typ_42mV_over_40mOhm_mA": 1050.0,
+          "max_70mV_over_48mOhm_mA": 1458.3,
+          "matches_datasheet_I_RCB": "1.4 A typ / 4.0 A MAX"
+        },
+        "vendor_ngspice_model_available": false
+      },
+      "necessary_conditions_verdict": "FAIL_ELIMINATED_STOP_LAYOUT",
+      "fatal_failure_reasons": [
+        "Identical silicon topology & RCB failures as LM66200DRLR (single-active-channel MUX + V_RCB,R 42/70 mV + unguaranteed t_RCB 2 us typ)."
+      ]
+    },
+    {
+      "candidate_id": "IC-03-LM66100DCKR",
+      "role": "Single-Channel Integrated Ideal Diode Peer (4x)",
+      "mpn": "TI LM66100DCKR",
+      "qty_4cell_system": 4,
+      "primary_pdf": {
+        "filename": "TI_LM66100.pdf",
+        "doc_id": "SLVSEZ8A",
+        "revision_date": "JUNE 2019 (Rev A)",
+        "sha256": "83c17370a97b85ecebe20605da0b955d4ff6f9a474e9692b611a6685d7ad0f00"
+      },
+      "package_and_pins": {
+        "package": "SC-70-6 (DCK0006A)",
+        "max_xyz_mm": [
+          2.15,
+          2.4,
+          1.1
+        ],
+        "pitch_mm": 0.65,
+        "page_ref": "p.3, p.20",
+        "pinout": "1=CE_N; 2=GND; 3=ST; 4=VOUT; 5=VOUT; 6=VIN",
+        "pcb1_z2_apgr_fit": "FAIL HEIGHT: 1.10 mm MAX violates APG_R (<=0.74mm), Z3 (<=0.75mm), F.Cu Front (<=0.86mm), and Z2 tall-budget."
+      },
+      "ratings_and_thermal": {
+        "abs_max_V": "-0.3 to 6.0 V, I_MAX = 1.5 A",
+        "operating_V": "1.5 to 5.5 V",
+        "operating_Tj_C": "-40 to +125 C",
+        "thermal_RthetaJA_C_per_W": 212.9,
+        "page_ref": "p.4"
+      },
+      "electrical_and_rcb_guarantees": {
+        "iq_typ_max_uA": "0.15 uA typ, 1.3 uA max (4x = 5.2 uA max -> very low Iq)",
+        "ron_3v3_mOhm": "79 mOhm typ, 95 mOhm max",
+        "v_rcb_rise_mV": "V_OFF = 35 mV typ, 80 mV MAX (p.5 Sec 6.5)",
+        "v_on_re_enable_mV": "V_ON = -250 mV min, -150 mV typ, -80 mV max (body diode 0.5-1.1 V conducts during onset!)",
+        "i_rcb_peak_datasheet_A": "0.5 A typ, 1.0 A MAX (p.5)",
+        "t_rcb_us": "t_OFF = 2.0 us TYP ONLY — NO MAX GUARANTEED! (p.6)",
+        "low_overdrive_10_20mV_guarantee": "BLOCKED / NONE",
+        "parallel_4cell_load_sharing": "CONDITIONAL_PASS (4 independent channels can share, but -150/-250 mV turn-on hysteresis degrades sharing threshold).",
+        "dc_reverse_current_before_trip_mA": {
+          "typ_35mV_over_79mOhm_mA": 443.0,
+          "max_80mV_over_95mOhm_mA": 842.1,
+          "matches_datasheet_I_RCB": "0.5 A typ / 1.0 A MAX"
+        },
+        "vendor_ngspice_model_available": false
+      },
+      "necessary_conditions_verdict": "FAIL_ELIMINATED_STOP_LAYOUT",
+      "fatal_failure_reasons": [
+        "TB6_DC_AND_TRANSIENT_FAIL: V_OFF = 35 typ / 80 mV MAX across R_ON = 79..95 mOhm requires 443..842 mA DC just to trip (matching SLVSEZ8A I_RCB = 0.5/1.0 A) and hits ~979 mA transient at t_OFF = 2 us typ (NO MAX).",
+        "HEIGHT_FAIL: 1.10 mm MAX SC-70-6 violates APG_R / Z3 / F.Cu Front and requires 4 tall packages (2 per board)."
+      ]
+    },
+    {
+      "candidate_id": "IC-04-LM73100RPWR",
+      "role": "Single-Channel Active-ORing Ideal Diode / eFuse Peer (4x)",
+      "mpn": "TI LM73100RPWR",
+      "qty_4cell_system": 4,
+      "primary_pdf": {
+        "filename": "TI_LM7310.pdf",
+        "doc_id": "SNOSDC0A",
+        "revision_date": "DECEMBER 2020 (Rev A)",
+        "sha256": "ebb2f673f8cf94c426618d00222b697fb7d2b1c1f2f1449ad4ca11388f10333d"
+      },
+      "package_and_pins": {
+        "package": "VQFN-HR 10-pin (RPW0010A)",
+        "max_xyz_mm": [
+          2.1,
+          2.1,
+          1.0
+        ],
+        "pitch_mm": 0.4,
+        "page_ref": "p.3, p.49",
+        "pinout": "1,2=IN; 3=EN/UVLO; 4=OVLO; 5=GND; 6=PG_N; 7=IMON; 8=ILIM; 9,10=OUT",
+        "pcb1_z2_apgr_fit": "FAIL HEIGHT & AREA: 2.10x2.10x1.00 mm MAX fails APG_R/Z3/F.Cu Front and requires 2 tall 2.50x2.50 CrtYd packages on PCB1 Z2 (already 2/4 full!)."
+      },
+      "ratings_and_thermal": {
+        "abs_max_V": "-0.3 to 28 V (IN/OUT), I_LIM = 0.6..5.5 A (cannot set 38.1 mA!)",
+        "operating_V": "2.7 to 23 V",
+        "operating_Tj_C": "-40 to +125 C",
+        "thermal_RthetaJA_C_per_W": 60.4,
+        "page_ref": "p.5"
+      },
+      "electrical_and_rcb_guarantees": {
+        "iq_typ_max_uA": "I_Q(ON) = 347 uA typ / 492 uA max @ 2.7 V + I_OUTLKG(RCB) = 247.6 / 322 uA (p.6) -> 4x = 1.39..1.97 mA (~5.1..7.3 mW, WORSE than discrete 2.58 mW!)",
+        "ron_3v3_mOhm": "28 mOhm typ, 48 mOhm max",
+        "v_rcb_rise_mV": "V_REVTH = -29.3 mV typ, -36.5 mV MAX (p.6)",
+        "t_rcb_us": "t_RCB = 1.0 us TYP ONLY — NO MAX GUARANTEED! (p.7)",
+        "low_overdrive_10_20mV_guarantee": "BLOCKED / NONE",
+        "parallel_4cell_load_sharing": "PASS (Active ORing supported, p.32).",
+        "dc_reverse_current_before_trip_mA": {
+          "typ_29p3mV_over_28mOhm_mA": 1046.4,
+          "max_36p5mV_over_48mOhm_mA": 760.4
+        },
+        "vendor_ngspice_model_available": false
+      },
+      "necessary_conditions_verdict": "FAIL_ELIMINATED_STOP_LAYOUT",
+      "fatal_failure_reasons": [
+        "TB6_DC_AND_TRANSIENT_FAIL: V_REVTH = 29.3 typ / 36.5 mV MAX across R_ON = 28..48 mOhm requires 760..1046 mA DC to trip and hits ~794 mA transient at t_RCB = 1 us typ (NO MAX).",
+        "IQ_REGRESSION_FAIL: 4x quiescent power 5.1..7.3 mW exceeds discrete P02-C2 (2.58 mW) and worsens single-cell 80/100 mW power budget!",
+        "HEIGHT_AND_AREA_FAIL: 2.10x2.10x1.00 mm MAX x2 on PCB1 fails Z2/APG_R/Z3."
+      ]
+    },
+    {
+      "candidate_id": "IC-05-TPS25210RPWR",
+      "role": "Single-Channel Ideal Diode / eFuse Peer (4x)",
+      "mpn": "TI TPS25210A/LRPWR",
+      "qty_4cell_system": 4,
+      "primary_pdf": {
+        "filename": "TI_TPS2521.pdf",
+        "doc_id": "SLVSFX8A",
+        "revision_date": "MARCH 2022 (Rev A)",
+        "sha256": "cc2cce7abd8ac2deea3e81b950c874f3e2a58073c66f7b62f97235b0acc53e10"
+      },
+      "package_and_pins": {
+        "package": "VQFN-HR 10-pin (RPW0010A)",
+        "max_xyz_mm": [
+          2.1,
+          2.1,
+          1.0
+        ],
+        "pitch_mm": 0.4,
+        "page_ref": "p.4, p.47",
+        "pinout": "1,2=IN; 3=EN/UVLO; 4=OVLO; 5=GND; 6=PG_N; 7=IMON; 8=ILIM; 9,10=OUT",
+        "pcb1_z2_apgr_fit": "FAIL HEIGHT & AREA (same 2.10x2.10x1.00 mm MAX RPW0010A as LM73100)."
+      },
+      "ratings_and_thermal": {
+        "abs_max_V": "-0.3 to 20 V, I_LIM min = 0.5 A",
+        "operating_V": "2.7 to 18 V",
+        "operating_Tj_C": "-40 to +125 C",
+        "thermal_RthetaJA_C_per_W": 60.4,
+        "page_ref": "p.5-6"
+      },
+      "electrical_and_rcb_guarantees": {
+        "iq_typ_max_uA": "I_Q(ON) = 411 uA typ / 593 uA max (p.7) -> 4x = 6.1..8.8 mW (WORSE than discrete 2.58 mW!)",
+        "ron_3v3_mOhm": "28 mOhm typ, 48 mOhm max",
+        "v_rcb_rise_mV": "V_REVTH = -29.1 mV typ, -36.5 mV MAX (p.8)",
+        "t_rcb_us": "t_RCB = 1.0 us TYP ONLY — NO MAX GUARANTEED! (p.9)",
+        "low_overdrive_10_20mV_guarantee": "BLOCKED / NONE",
+        "parallel_4cell_load_sharing": "PASS",
+        "dc_reverse_current_before_trip_mA": {
+          "typ_29p1mV_over_28mOhm_mA": 1039.3,
+          "max_36p5mV_over_48mOhm_mA": 760.4
+        },
+        "vendor_ngspice_model_available": false
+      },
+      "necessary_conditions_verdict": "FAIL_ELIMINATED_STOP_LAYOUT",
+      "fatal_failure_reasons": [
+        "Same TB6 DC/transient FAIL (V_REVTH 29.1/36.5 mV, t_RCB 1 us typ NO MAX), worse Iq (6.1..8.8 mW), and 1.00 mm height FAIL as LM73100."
+      ]
+    },
+    {
+      "candidate_id": "IC-06-LTC4415EDHC",
+      "role": "Dual Independent Ideal Diode Peer (2x)",
+      "mpn": "ADI LTC4415EDHC#PBF",
+      "qty_4cell_system": 2,
+      "primary_pdf": {
+        "filename": "ADI_LTC4415.pdf",
+        "doc_id": "4415fa",
+        "revision_date": "Rev A, 04/2012",
+        "sha256": "e35970b1d556a4ba92a5770a6e2cef88ab9e538e3f6fd580e2da9e8defd34831"
+      },
+      "package_and_pins": {
+        "package": "DFN-16 (DHC)",
+        "max_xyz_mm": [
+          5.1,
+          3.1,
+          0.8
+        ],
+        "pitch_mm": 0.5,
+        "page_ref": "p.2, p.17",
+        "pinout": "Dual independent IN1/OUT1 & IN2/OUT2 + EN1/EN2_N + CLIM1/2 + STAT1/2 + WARN1/2 + EPAD GND",
+        "pcb1_z2_apgr_fit": "FAIL GEOMETRY: 5.10 x 3.10 x 0.80 mm MAX exceeds PCB1 Z2 CMER (2.64 x 3.105 mm) AND APG_R (<=0.74mm) / Z3 (<=0.75mm)!"
+      },
+      "ratings_and_thermal": {
+        "abs_max_V": "-0.3 to 6.0 V, I_LIM programmable 0.5..4.0 A (cannot set 38.1 mA)",
+        "operating_V": "1.7 to 5.5 V",
+        "operating_Tj_C": "-40 to +125 C",
+        "thermal_RthetaJA_C_per_W": 43.0,
+        "page_ref": "p.2"
+      },
+      "electrical_and_rcb_guarantees": {
+        "iq_typ_max_uA": "44 uA typ, 75 uA max per IC (2x = 150 uA max ~0.55 mW)",
+        "ron_3v3_mOhm": "50 mOhm typ, 75 mOhm max",
+        "v_rcb_rise_mV": "V_RTO = -50 mV min, -30 mV typ, -10 mV max (p.3 -> up to 50 mV reverse voltage before turn-off!)",
+        "t_rcb_us": "t_OFF = 2.0 us TYP ONLY — NO MAX GUARANTEED! (p.3)",
+        "low_overdrive_10_20mV_guarantee": "BLOCKED / NONE",
+        "parallel_4cell_load_sharing": "PASS (dual independent ideal diodes support load sharing, p.15 Fig 8).",
+        "dc_reverse_current_before_trip_mA": {
+          "typ_30mV_over_50mOhm_mA": 600.0,
+          "max_50mV_over_75mOhm_mA": 666.7
+        },
+        "mandatory_external_caps": "Requires 4.7 uF ceramic on EVERY IN and OUT pin (p.7 -> +8 caps!).",
+        "vendor_ngspice_model_available": false
+      },
+      "necessary_conditions_verdict": "FAIL_ELIMINATED_STOP_LAYOUT",
+      "fatal_failure_reasons": [
+        "TB6_DC_AND_TRANSIENT_FAIL: V_RTO up to 50 mV across R_ON = 50..75 mOhm requires 600..667 mA DC to trip and hits ~816 mA transient at t_OFF = 2 us typ (NO MAX).",
+        "GEOMETRY_FAIL: 5.10 x 3.10 x 0.80 mm MAX cannot physically fit PCB1 Z2 CMER (2.64 x 3.105 mm)."
+      ]
+    },
+    {
+      "candidate_id": "IC-07-LTC4413EDD",
+      "role": "Dual Independent Low-Iq Ideal Diode Peer (2x)",
+      "mpn": "ADI LTC4413EDD#PBF",
+      "qty_4cell_system": 2,
+      "primary_pdf": {
+        "filename": "ADI_LTC4413.pdf",
+        "doc_id": "4413fd",
+        "revision_date": "Rev D, 07/2015",
+        "sha256": "5cae088218f6f6787378b4c5d2007c739c4ff1a56bfe6a071bc42b93554f70db"
+      },
+      "package_and_pins": {
+        "package": "DFN-10 (DD 3mm x 3mm)",
+        "max_xyz_mm": [
+          3.1,
+          3.1,
+          0.8
+        ],
+        "pitch_mm": 0.5,
+        "page_ref": "p.2, p.12",
+        "pinout": "1=INA; 2=ENBA; 3,11(EPAD)=GND; 4=ENBB; 5=INB; 6=OUTB; 7,8=NC; 9=STAT; 10=OUTA",
+        "pcb1_z2_apgr_fit": "FAIL GEOMETRY: 3.10 x 3.10 x 0.80 mm MAX (pad span 3.55 mm) exceeds PCB1 Z2 CMER (2.64 x 3.105 mm) AND APG_R (<=0.74mm) / Z3 (<=0.75mm)!"
+      },
+      "ratings_and_thermal": {
+        "abs_max_V": "-0.3 to 6.0 V, I_OC = 1.8 A min (2.6 A typ)",
+        "operating_V": "2.5 to 5.5 V (UVLO turn-on <= 2.4 V, turn-off >= 1.7 V, p.2)",
+        "operating_Tj_C": "-40 to +85 C guaranteed (0..85C spec, p.3 Note 2)",
+        "thermal_RthetaJA_C_per_W": 40.0,
+        "page_ref": "p.2-3"
+      },
+      "electrical_and_rcb_guarantees": {
+        "iq_typ_max_uA": "I_QF = 25 uA typ, 40 uA max (2x = 80 uA max ~0.30 mW)",
+        "ileak_rev_uA": "-1..+1 uA (V_IN=0, V_OUT=5.5V, p.3)",
+        "ron_3v6_mOhm": "100 mOhm typ / 140 mOhm max (R_FWD reg), 140/200 mOhm (R_ON @ 1A), V_FWD = 28/38 mV",
+        "v_rcb_rise_mV": "V_RTO = -5 mV min, +10 mV MAX (V_OUT - V_IN @ 3.6 V, p.3)",
+        "t_rcb_us": "t_OFF = 4.0 us TYP ONLY (Note 7 guaranteed by design, NO MAX! p.3; p.5 G12 ENB turn-off 16 us; p.8 'Slow Response Time' EXPLICITLY WARNS: should NOT be used in high slew rate / fast transient environments!)",
+        "low_overdrive_10_20mV_guarantee": "BLOCKED / NONE (datasheet p.8 explicitly disqualifies high slew-rate transients)",
+        "parallel_4cell_load_sharing": "PASS (dual independent ideal diodes support load sharing, p.9 Table 1 & p.10 Fig 3).",
+        "dc_reverse_current_before_trip_mA": {
+          "max_10mV_over_140mOhm_mA": 71.4,
+          "max_10mV_over_100mOhm_mA": 100.0
+        },
+        "mandatory_external_caps": "p.6 requires >=1 uF on INA/INB and >=4.7 uF (>=1 mOhm ESR) on OUTA/OUTB + slew < 0.5 V/us.",
+        "vendor_ngspice_model_available": false
+      },
+      "necessary_conditions_verdict": "FAIL_ELIMINATED_STOP_LAYOUT",
+      "fatal_failure_reasons": [
+        "TB6_DC_AND_TRANSIENT_FAIL: Even with V_RTO <= 10 mV across R_FWD = 100..140 mOhm, DC trip current is 71..100 mA (>7x over 10 mA!), and slow 4 us typ turn-off (NO MAX; p.8 explicitly warns against fast slew rates) drives ~281 mA peak under 50 mV/us!",
+        "GEOMETRY_FAIL: 3.10 x 3.10 x 0.80 mm MAX (3.55 mm pad span) exceeds PCB1 Z2 CMER (2.64 x 3.105 mm)."
+      ]
+    },
+    {
+      "candidate_id": "IC-08-MAX40200",
+      "role": "Ultra-Small Single-Channel Ideal Diode Peer (4x)",
+      "mpn": "ADI MAX40200ANS+ / MAX40200AUK+",
+      "qty_4cell_system": 4,
+      "primary_pdf": {
+        "filename": "ADI_MAX40200.pdf",
+        "doc_id": "19-8728",
+        "revision_date": "Rev 4, 02/2023",
+        "sha256": "fb6e606b8093cb6db8644e9e320b35c36d4a3486dd7ed09b625b0b718ff49c46"
+      },
+      "package_and_pins": {
+        "package": "4-WLP (0.73x0.73x0.50 mm, 0.35 mm pitch -> POFV/HDI!) OR SOT23-5 (2.95x3.00x1.45 mm MAX)",
+        "max_xyz_mm": [
+          0.73,
+          0.73,
+          0.5
+        ],
+        "alt_sot23_max_xyz_mm": [
+          2.95,
+          3.0,
+          1.45
+        ],
+        "pitch_mm": 0.35,
+        "page_ref": "p.1, p.10-12",
+        "pinout": "A1=VDD; A2=EN; B1=OUT; B2=GND (WLP-4)",
+        "pcb1_z2_apgr_fit": "4-WLP 0.35 mm bump pitch requires POFV/HDI (violates ordinary-TH-first); SOT23-5 1.45 mm FAILS height everywhere!"
+      },
+      "ratings_and_thermal": {
+        "abs_max_V": "-0.3 to 6.0 V, I_MAX = 1.0 A",
+        "operating_V": "1.5 to 5.5 V",
+        "operating_Tj_C": "-40 to +125 C",
+        "thermal_RthetaJA_C_per_W": 115.0,
+        "page_ref": "p.2"
+      },
+      "electrical_and_rcb_guarantees": {
+        "iq_typ_max_uA": "7 uA typ, 18 uA max @ 3.3 V (4x = 72 uA max ~0.26 mW)",
+        "ron_3v3_mOhm": "120 mOhm typ (V_FWD ~ 43 mV @ 100 mA)",
+        "v_rcb_rise_mV": "V_OFF_REV = 20 mV TYP ONLY (NO MAX! p.2)",
+        "t_rcb_us": "NO t_RCB SPECIFIED! Enable = 65 us typ, Disable = 1.6 ms typ (p.3; p.9 states reverse turn-off time is comparable to enable/disable -> massive >1 A reverse surge!)",
+        "cout_max_stability_uF": "MAX 100 uF (p.3) — VIOLATES frozen 264 uF system bus capacitance!",
+        "low_overdrive_10_20mV_guarantee": "BLOCKED / NONE",
+        "parallel_4cell_load_sharing": "PASS (4 independent channels), but C_OUT <= 100 uF stability limit FAILS 264 uF bus!",
+        "dc_reverse_current_before_trip_mA": {
+          "typ_20mV_over_120mOhm_mA": 166.7,
+          "max": "UNSPECIFIED"
+        },
+        "vendor_ngspice_model_available": false
+      },
+      "necessary_conditions_verdict": "FAIL_ELIMINATED_STOP_LAYOUT",
+      "fatal_failure_reasons": [
+        "TB6_CATASTROPHIC_FAIL: No t_RCB spec (65 us..1.6 ms turn-off) + unguaranteed 20 mV typ V_OFF drives >1 A reverse current under 24/50 mV/us!",
+        "BUS_CAP_STABILITY_FAIL: Datasheet p.3 limits C_OUT <= 100 uF vs frozen 264 uF bus.",
+        "DFM_OR_HEIGHT_FAIL: 0.35 mm WLP forces POFV/HDI; SOT23-5 1.45 mm violates all height zones."
+      ]
+    }
+  ],
+  "native_ngspice42_verification": {
+    "group_a_lm66200_parallel_sharing_topology": {
+      "t1_01_lm66200_4cell_400mW_parallel_fail": {
+        "requirement": "4-cell 400 mW (~135 mA required; 4x38.1=152.4 mA available if all 4 share)",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_01_lm66200_4cell_400mW_parallel_fail.cir",
+        "log": "power_validation/logs/t1_01_lm66200_4cell_400mW_parallel_fail.log",
+        "waveform_dat": "power_validation/waveforms/t1_01_lm66200_4cell_400mW_parallel_fail.dat",
+        "ngspice_meas": {
+          "vbus_r_min": 1.145306,
+          "vbus_r_end": 1.145306,
+          "vbus_l_min": 1.15215,
+          "i_tot_avg": 0.0764939,
+          "i_rb_avg": 0.03810824,
+          "i_rr_avg": 0.0001275492,
+          "i_lb_avg": 0.03813037,
+          "i_lr_avg": 0.000127743
+        },
+        "waveform_analysis": {
+          "samples_in_eval_window": 851,
+          "max_simultaneously_conducting_cells_gt_5mA": 2,
+          "right_lm66200_ping_pong_channel_flips": 0,
+          "vbus_r_min_V": 1.14531,
+          "vbus_r_end_V": 1.14531,
+          "vbus_l_min_V": 1.15215,
+          "itot_max_mA": 76.496,
+          "itot_avg_mA": 76.494
+        },
+        "topology_gate_verdict": "FAIL_COLLAPSE_SINGLE_ACTIVE_CHANNEL_MUX"
+      },
+      "t1_02_lm66200_2cell_190mW_detach_fail": {
+        "requirement": "Single-temple detach 190 mW (~61 mA required; 2x38.1=76.2 mA available if 2 share)",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_02_lm66200_2cell_190mW_detach_fail.cir",
+        "log": "power_validation/logs/t1_02_lm66200_2cell_190mW_detach_fail.log",
+        "waveform_dat": "power_validation/waveforms/t1_02_lm66200_2cell_190mW_detach_fail.dat",
+        "ngspice_meas": {
+          "vbus_r_min": 1.148739,
+          "vbus_r_end": 1.148766,
+          "vbus_l_min": 1.148739,
+          "i_tot_avg": 0.03849251,
+          "i_rb_avg": 0.03810524,
+          "i_rr_avg": 0.0001275406,
+          "i_lb_avg": 0.00013201,
+          "i_lr_avg": 0.0001277149
+        },
+        "waveform_analysis": {
+          "samples_in_eval_window": 851,
+          "max_simultaneously_conducting_cells_gt_5mA": 1,
+          "right_lm66200_ping_pong_channel_flips": 0,
+          "vbus_r_min_V": 1.14874,
+          "vbus_r_end_V": 1.14874,
+          "vbus_l_min_V": 1.14874,
+          "itot_max_mA": 38.497,
+          "itot_avg_mA": 38.493
+        },
+        "topology_gate_verdict": "FAIL_COLLAPSE_SINGLE_ACTIVE_CHANNEL_MUX"
+      }
+    },
+    "group_b_lm66200_asymmetric_finite_bus_tb6": {
+      "t1_03_lm66200_tb6_24mvus_42mv_2us_typ": {
+        "condition": "24 mV/us, V_RCBR=42mV typ, t_RCB=2.0us typ (NOT a MAX guarantee!)",
+        "model_epistemic_tag": "BEHAVIORAL_DATASHEET_MODEL_NO_VENDOR_SPICE_AND_NO_MAX_TRCB",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_03_lm66200_tb6_24mvus_42mv_2us_typ.cir",
+        "log": "power_validation/logs/t1_03_lm66200_tb6_24mvus_42mv_2us_typ.log",
+        "waveform_dat": "power_validation/waveforms/t1_03_lm66200_tb6_24mvus_42mv_2us_typ.dat",
+        "ngspice_meas": {
+          "pk_rb": -1.162951e-08,
+          "pk_rr": -1.063839,
+          "pk_lb": -1.003117e-08,
+          "pk_lr": -1.029277,
+          "pk_4br_sum": -1.481719,
+          "ss_4br_sum": 7.357229e-06
+        },
+        "metrics": {
+          "waveform_samples": 5010,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -0.0,
+              "abs_reverse_peak_mA": 0.0,
+              "t_peak_us": 395.0,
+              "ss_current_uA_signed": -0.012,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "min_current_mA_signed": -1063.8389,
+              "abs_reverse_peak_mA": 1063.8389,
+              "t_peak_us": 333.2111,
+              "ss_current_uA_signed": 3.688,
+              "strict_lt_10mA_pass": false
+            },
+            "LB": {
+              "min_current_mA_signed": -0.0,
+              "abs_reverse_peak_mA": 0.0,
+              "t_peak_us": 395.0,
+              "ss_current_uA_signed": -0.01,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "min_current_mA_signed": -1029.2769,
+              "abs_reverse_peak_mA": 1029.2769,
+              "t_peak_us": 356.51,
+              "ss_current_uA_signed": 3.69,
+              "strict_lt_10mA_pass": false
+            }
+          },
+          "worst_branch": "RR",
+          "max_single_branch_abs_reverse_peak_mA": 1063.8389,
+          "tb6_per_branch_strict_lt_10mA_pass": false,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 1481.7192,
+          "t_4branch_sum_peak_us": 333.2711,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.15084,
+            "vbus_r_max_V": 4.34295,
+            "vbus_l_min_V": 3.15885,
+            "vbus_l_max_V": 4.22316,
+            "vbus_r_peak_slew_mV_per_us": 37.388,
+            "vbus_l_coupled_peak_slew_mV_per_us": 51.782
+          }
+        },
+        "verdict": "FAIL_EXCEEDS_TB6_10MA"
+      },
+      "t1_04_lm66200_tb6_50mvus_42mv_2us_typ": {
+        "condition": "50 mV/us, V_RCBR=42mV typ, t_RCB=2.0us typ (NOT a MAX guarantee!)",
+        "model_epistemic_tag": "BEHAVIORAL_DATASHEET_MODEL_NO_VENDOR_SPICE_AND_NO_MAX_TRCB",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_04_lm66200_tb6_50mvus_42mv_2us_typ.cir",
+        "log": "power_validation/logs/t1_04_lm66200_tb6_50mvus_42mv_2us_typ.log",
+        "waveform_dat": "power_validation/waveforms/t1_04_lm66200_tb6_50mvus_42mv_2us_typ.dat",
+        "ngspice_meas": {
+          "pk_rb": -1.163317e-08,
+          "pk_rr": -1.141912,
+          "pk_lb": -1.009692e-08,
+          "pk_lr": -1.029584,
+          "pk_4br_sum": -1.433998,
+          "ss_4br_sum": 7.357042e-06
+        },
+        "metrics": {
+          "waveform_samples": 4271,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -0.0,
+              "abs_reverse_peak_mA": 0.0,
+              "t_peak_us": 380.0,
+              "ss_current_uA_signed": -0.012,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "min_current_mA_signed": -1141.9123,
+              "abs_reverse_peak_mA": 1141.9123,
+              "t_peak_us": 317.7914,
+              "ss_current_uA_signed": 3.688,
+              "strict_lt_10mA_pass": false
+            },
+            "LB": {
+              "min_current_mA_signed": -0.0,
+              "abs_reverse_peak_mA": 0.0,
+              "t_peak_us": 380.0,
+              "ss_current_uA_signed": -0.01,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "min_current_mA_signed": -1029.5837,
+              "abs_reverse_peak_mA": 1029.5837,
+              "t_peak_us": 340.07,
+              "ss_current_uA_signed": 3.69,
+              "strict_lt_10mA_pass": false
+            }
+          },
+          "worst_branch": "RR",
+          "max_single_branch_abs_reverse_peak_mA": 1141.9123,
+          "tb6_per_branch_strict_lt_10mA_pass": false,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 1433.9984,
+          "t_4branch_sum_peak_us": 317.8314,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.15084,
+            "vbus_r_max_V": 4.34332,
+            "vbus_l_min_V": 3.15885,
+            "vbus_l_max_V": 4.22969,
+            "vbus_r_peak_slew_mV_per_us": 63.358,
+            "vbus_l_coupled_peak_slew_mV_per_us": 51.824
+          }
+        },
+        "verdict": "FAIL_EXCEEDS_TB6_10MA"
+      },
+      "t1_05_lm66200_tb6_50mvus_70mv_2us_wc": {
+        "condition": "50 mV/us, V_RCBR=70mV MAX, t_RCB=2.0us typ",
+        "model_epistemic_tag": "BEHAVIORAL_DATASHEET_MODEL_NO_VENDOR_SPICE_AND_NO_MAX_TRCB",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_05_lm66200_tb6_50mvus_70mv_2us_wc.cir",
+        "log": "power_validation/logs/t1_05_lm66200_tb6_50mvus_70mv_2us_wc.log",
+        "waveform_dat": "power_validation/waveforms/t1_05_lm66200_tb6_50mvus_70mv_2us_wc.dat",
+        "ngspice_meas": {
+          "pk_rb": -1.153359e-08,
+          "pk_rr": -1.54089,
+          "pk_lb": -7.477919e-09,
+          "pk_lr": -1.378393,
+          "pk_4br_sum": -2.060845,
+          "ss_4br_sum": -1.348577
+        },
+        "metrics": {
+          "waveform_samples": 4274,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -0.0,
+              "abs_reverse_peak_mA": 0.0,
+              "t_peak_us": 380.0,
+              "ss_current_uA_signed": -0.012,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "min_current_mA_signed": -1540.8898,
+              "abs_reverse_peak_mA": 1540.8898,
+              "t_peak_us": 323.3795,
+              "ss_current_uA_signed": 3.688,
+              "strict_lt_10mA_pass": false
+            },
+            "LB": {
+              "min_current_mA_signed": -0.0,
+              "abs_reverse_peak_mA": 0.0,
+              "t_peak_us": 380.0,
+              "ss_current_uA_signed": -0.007,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "min_current_mA_signed": -1378.3932,
+              "abs_reverse_peak_mA": 1378.3932,
+              "t_peak_us": 380.0,
+              "ss_current_uA_signed": -1348593.788,
+              "strict_lt_10mA_pass": false
+            }
+          },
+          "worst_branch": "RR",
+          "max_single_branch_abs_reverse_peak_mA": 1540.8898,
+          "tb6_per_branch_strict_lt_10mA_pass": false,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 2060.8446,
+          "t_4branch_sum_peak_us": 323.4395,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.15084,
+            "vbus_r_max_V": 4.33336,
+            "vbus_l_min_V": 3.15886,
+            "vbus_l_max_V": 4.03672,
+            "vbus_r_peak_slew_mV_per_us": 69.006,
+            "vbus_l_coupled_peak_slew_mV_per_us": 27.844
+          }
+        },
+        "verdict": "FAIL_EXCEEDS_TB6_10MA"
+      },
+      "t1_06_lm66200_tb6_50mvus_70mv_4us_stress": {
+        "condition": "50 mV/us, V_RCBR=70mV MAX, t_RCB=4.0us unguaranteed PVT stress",
+        "model_epistemic_tag": "BEHAVIORAL_DATASHEET_MODEL_NO_VENDOR_SPICE_AND_NO_MAX_TRCB",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_06_lm66200_tb6_50mvus_70mv_4us_stress.cir",
+        "log": "power_validation/logs/t1_06_lm66200_tb6_50mvus_70mv_4us_stress.log",
+        "waveform_dat": "power_validation/waveforms/t1_06_lm66200_tb6_50mvus_70mv_4us_stress.dat",
+        "ngspice_meas": {
+          "pk_rb": -1.16057e-08,
+          "pk_rr": -1.495259,
+          "pk_lb": -9.602232e-09,
+          "pk_lr": -1.250893,
+          "pk_4br_sum": -1.998137,
+          "ss_4br_sum": 7.201825e-06
+        },
+        "metrics": {
+          "waveform_samples": 4272,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -0.0,
+              "abs_reverse_peak_mA": 0.0,
+              "t_peak_us": 380.0,
+              "ss_current_uA_signed": -0.012,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "min_current_mA_signed": -1495.2591,
+              "abs_reverse_peak_mA": 1495.2591,
+              "t_peak_us": 323.0904,
+              "ss_current_uA_signed": 3.688,
+              "strict_lt_10mA_pass": false
+            },
+            "LB": {
+              "min_current_mA_signed": -0.0,
+              "abs_reverse_peak_mA": 0.0,
+              "t_peak_us": 380.0,
+              "ss_current_uA_signed": -0.009,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "min_current_mA_signed": -1250.8927,
+              "abs_reverse_peak_mA": 1250.8927,
+              "t_peak_us": 358.67,
+              "ss_current_uA_signed": 3.532,
+              "strict_lt_10mA_pass": false
+            }
+          },
+          "worst_branch": "RR",
+          "max_single_branch_abs_reverse_peak_mA": 1495.2591,
+          "tb6_per_branch_strict_lt_10mA_pass": false,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 1998.1375,
+          "t_4branch_sum_peak_us": 323.1904,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.15084,
+            "vbus_r_max_V": 4.34057,
+            "vbus_l_min_V": 3.15886,
+            "vbus_l_max_V": 4.18022,
+            "vbus_r_peak_slew_mV_per_us": 57.899,
+            "vbus_l_coupled_peak_slew_mV_per_us": 31.143
+          }
+        },
+        "verdict": "FAIL_EXCEEDS_TB6_10MA"
+      },
+      "t1_07_lm66200_tb6_50mvus_70mv_6us_stress": {
+        "condition": "50 mV/us, V_RCBR=70mV MAX, t_RCB=6.0us unguaranteed PVT stress",
+        "model_epistemic_tag": "BEHAVIORAL_DATASHEET_MODEL_NO_VENDOR_SPICE_AND_NO_MAX_TRCB",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_07_lm66200_tb6_50mvus_70mv_6us_stress.cir",
+        "log": "power_validation/logs/t1_07_lm66200_tb6_50mvus_70mv_6us_stress.log",
+        "waveform_dat": "power_validation/waveforms/t1_07_lm66200_tb6_50mvus_70mv_6us_stress.dat",
+        "ngspice_meas": {
+          "pk_rb": -1.159896e-08,
+          "pk_rr": -1.585493,
+          "pk_lb": -9.480637e-09,
+          "pk_lr": -1.267902,
+          "pk_4br_sum": -2.157793,
+          "ss_4br_sum": -0.0004794271
+        },
+        "metrics": {
+          "waveform_samples": 4272,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -0.0,
+              "abs_reverse_peak_mA": 0.0,
+              "t_peak_us": 380.0,
+              "ss_current_uA_signed": -0.012,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "min_current_mA_signed": -1585.4934,
+              "abs_reverse_peak_mA": 1585.4934,
+              "t_peak_us": 324.63,
+              "ss_current_uA_signed": 3.688,
+              "strict_lt_10mA_pass": false
+            },
+            "LB": {
+              "min_current_mA_signed": -0.0,
+              "abs_reverse_peak_mA": 0.0,
+              "t_peak_us": 380.0,
+              "ss_current_uA_signed": -0.009,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "min_current_mA_signed": -1267.9015,
+              "abs_reverse_peak_mA": 1267.9015,
+              "t_peak_us": 360.95,
+              "ss_current_uA_signed": -491.545,
+              "strict_lt_10mA_pass": false
+            }
+          },
+          "worst_branch": "RR",
+          "max_single_branch_abs_reverse_peak_mA": 1585.4934,
+          "tb6_per_branch_strict_lt_10mA_pass": false,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 2157.7928,
+          "t_4branch_sum_peak_us": 324.95,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.15084,
+            "vbus_r_max_V": 4.3399,
+            "vbus_l_min_V": 3.15886,
+            "vbus_l_max_V": 4.16806,
+            "vbus_r_peak_slew_mV_per_us": 47.984,
+            "vbus_l_coupled_peak_slew_mV_per_us": 25.905
+          }
+        },
+        "verdict": "FAIL_EXCEEDS_TB6_10MA"
+      },
+      "t1_08_lm66200_tb6_asym_hotplug_4v15_into_3v20": {
+        "condition": "Real async hot-plug: Left temple (LB=3.80V, LR=4.15V) hot-plugs into Right bus (RB=3.20V, RR=3.35V) via Pogo+Brow FPC (NO PWL ramp!)",
+        "model_epistemic_tag": "BEHAVIORAL_DATASHEET_MODEL_NO_VENDOR_SPICE_AND_NO_MAX_TRCB",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_08_lm66200_tb6_asym_hotplug_4v15_into_3v20.cir",
+        "log": "power_validation/logs/t1_08_lm66200_tb6_asym_hotplug_4v15_into_3v20.log",
+        "waveform_dat": "power_validation/waveforms/t1_08_lm66200_tb6_asym_hotplug_4v15_into_3v20.dat",
+        "ngspice_meas": {
+          "pk_rb": -4.553127e-09,
+          "pk_rr": -0.5105561,
+          "pk_lb": -3.499983e-09,
+          "pk_lr": 3.711763e-06,
+          "pk_4br_sum": 0.04054072,
+          "ss_4br_sum": 0.1435221
+        },
+        "metrics": {
+          "waveform_samples": 15271,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -0.0,
+              "abs_reverse_peak_mA": 0.0,
+              "t_peak_us": 600.0,
+              "ss_current_uA_signed": -0.004,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "min_current_mA_signed": -510.5574,
+              "abs_reverse_peak_mA": 510.5574,
+              "t_peak_us": 600.0,
+              "ss_current_uA_signed": -497893.358,
+              "strict_lt_10mA_pass": false
+            },
+            "LB": {
+              "min_current_mA_signed": -0.0,
+              "abs_reverse_peak_mA": 0.0,
+              "t_peak_us": 300.0,
+              "ss_current_uA_signed": -0.0,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "min_current_mA_signed": 0.0037,
+              "abs_reverse_peak_mA": 0.0,
+              "t_peak_us": 300.0,
+              "ss_current_uA_signed": 641406.011,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "RR",
+          "max_single_branch_abs_reverse_peak_mA": 510.5574,
+          "tb6_per_branch_strict_lt_10mA_pass": false,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+          "t_4branch_sum_peak_us": null,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.32373,
+            "vbus_r_max_V": 3.68084,
+            "vbus_l_min_V": 3.32373,
+            "vbus_l_max_V": 3.78735,
+            "vbus_r_peak_slew_mV_per_us": 28.025,
+            "vbus_l_coupled_peak_slew_mV_per_us": 1885.001
+          }
+        },
+        "verdict": "FAIL_EXCEEDS_TB6_10MA"
+      }
+    },
+    "group_c_peer_integrated_ics_asymmetric_finite_bus_tb6": {
+      "t1_09_lm66100_tb6_50mvus_80mv_2us": {
+        "condition": "4x TI LM66100DCKR (SLVSEZ8A: V_OFF=80mV MAX, t_OFF=2.0us typ NO MAX)",
+        "model_epistemic_tag": "BEHAVIORAL_DATASHEET_MODEL_NO_VENDOR_SPICE_AND_NO_MAX_TRCB",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_09_lm66100_tb6_50mvus_80mv_2us.cir",
+        "log": "power_validation/logs/t1_09_lm66100_tb6_50mvus_80mv_2us.log",
+        "waveform_dat": "power_validation/waveforms/t1_09_lm66100_tb6_50mvus_80mv_2us.dat",
+        "ngspice_meas": {
+          "pk_rb": -0.9443012,
+          "pk_rr": -0.9794153,
+          "pk_lb": -0.8470112,
+          "pk_lr": -0.8564793,
+          "pk_4br_sum": -2.065888,
+          "ss_4br_sum": 5.157291e-06
+        },
+        "metrics": {
+          "waveform_samples": 4260,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -944.3012,
+              "abs_reverse_peak_mA": 944.3012,
+              "t_peak_us": 314.53,
+              "ss_current_uA_signed": 1.288,
+              "strict_lt_10mA_pass": false
+            },
+            "RR": {
+              "min_current_mA_signed": -979.4153,
+              "abs_reverse_peak_mA": 979.4153,
+              "t_peak_us": 316.747,
+              "ss_current_uA_signed": 1.288,
+              "strict_lt_10mA_pass": false
+            },
+            "LB": {
+              "min_current_mA_signed": -847.0112,
+              "abs_reverse_peak_mA": 847.0112,
+              "t_peak_us": 335.27,
+              "ss_current_uA_signed": 1.29,
+              "strict_lt_10mA_pass": false
+            },
+            "LR": {
+              "min_current_mA_signed": -856.4793,
+              "abs_reverse_peak_mA": 856.4793,
+              "t_peak_us": 338.4119,
+              "ss_current_uA_signed": 1.29,
+              "strict_lt_10mA_pass": false
+            }
+          },
+          "worst_branch": "RR",
+          "max_single_branch_abs_reverse_peak_mA": 979.4153,
+          "tb6_per_branch_strict_lt_10mA_pass": false,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 2065.8882,
+          "t_4branch_sum_peak_us": 314.65,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.15261,
+            "vbus_r_max_V": 4.34304,
+            "vbus_l_min_V": 3.18042,
+            "vbus_l_max_V": 4.22476,
+            "vbus_r_peak_slew_mV_per_us": 61.768,
+            "vbus_l_coupled_peak_slew_mV_per_us": 49.169
+          }
+        },
+        "verdict": "FAIL_EXCEEDS_TB6_10MA"
+      },
+      "t1_10_lm73100_tb6_50mvus_36p5mv_1us": {
+        "condition": "4x TI LM73100RPWR (SNOSDC0A: V_REVTH=36.5mV MAX, t_RCB=1.0us typ NO MAX)",
+        "model_epistemic_tag": "BEHAVIORAL_DATASHEET_MODEL_NO_VENDOR_SPICE_AND_NO_MAX_TRCB",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_10_lm73100_tb6_50mvus_36p5mv_1us.cir",
+        "log": "power_validation/logs/t1_10_lm73100_tb6_50mvus_36p5mv_1us.log",
+        "waveform_dat": "power_validation/waveforms/t1_10_lm73100_tb6_50mvus_36p5mv_1us.dat",
+        "ngspice_meas": {
+          "pk_rb": -0.7935542,
+          "pk_rr": -0.7940811,
+          "pk_lb": -0.7398257,
+          "pk_lr": -0.7459061,
+          "pk_4br_sum": -1.634905,
+          "ss_4br_sum": 0.001967956
+        },
+        "metrics": {
+          "waveform_samples": 4257,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -793.5542,
+              "abs_reverse_peak_mA": 793.5542,
+              "t_peak_us": 311.65,
+              "ss_current_uA_signed": 491.988,
+              "strict_lt_10mA_pass": false
+            },
+            "RR": {
+              "min_current_mA_signed": -794.0811,
+              "abs_reverse_peak_mA": 794.0811,
+              "t_peak_us": 313.1868,
+              "ss_current_uA_signed": 491.988,
+              "strict_lt_10mA_pass": false
+            },
+            "LB": {
+              "min_current_mA_signed": -739.8257,
+              "abs_reverse_peak_mA": 739.8257,
+              "t_peak_us": 328.49,
+              "ss_current_uA_signed": 491.99,
+              "strict_lt_10mA_pass": false
+            },
+            "LR": {
+              "min_current_mA_signed": -745.9061,
+              "abs_reverse_peak_mA": 745.9061,
+              "t_peak_us": 330.6687,
+              "ss_current_uA_signed": 491.99,
+              "strict_lt_10mA_pass": false
+            }
+          },
+          "worst_branch": "RR",
+          "max_single_branch_abs_reverse_peak_mA": 794.0811,
+          "tb6_per_branch_strict_lt_10mA_pass": false,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 1634.905,
+          "t_4branch_sum_peak_us": 311.71,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.15274,
+            "vbus_r_max_V": 4.34375,
+            "vbus_l_min_V": 3.18179,
+            "vbus_l_max_V": 4.23752,
+            "vbus_r_peak_slew_mV_per_us": 68.904,
+            "vbus_l_coupled_peak_slew_mV_per_us": 77.122
+          }
+        },
+        "verdict": "FAIL_EXCEEDS_TB6_10MA"
+      },
+      "t1_11_ltc4415_tb6_50mvus_50mv_2us": {
+        "condition": "2x ADI LTC4415EDHC (4415fa: V_RTO=50mV MAX, t_OFF=2.0us typ NO MAX)",
+        "model_epistemic_tag": "BEHAVIORAL_DATASHEET_MODEL_NO_VENDOR_SPICE_AND_NO_MAX_TRCB",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_11_ltc4415_tb6_50mvus_50mv_2us.cir",
+        "log": "power_validation/logs/t1_11_ltc4415_tb6_50mvus_50mv_2us.log",
+        "waveform_dat": "power_validation/waveforms/t1_11_ltc4415_tb6_50mvus_50mv_2us.dat",
+        "ngspice_meas": {
+          "pk_rb": -0.7735427,
+          "pk_rr": -0.816064,
+          "pk_lb": -0.6902626,
+          "pk_lr": -0.7104655,
+          "pk_4br_sum": -1.616628,
+          "ss_4br_sum": 0.0001499567
+        },
+        "metrics": {
+          "waveform_samples": 4257,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -773.5427,
+              "abs_reverse_peak_mA": 773.5427,
+              "t_peak_us": 311.89,
+              "ss_current_uA_signed": 37.488,
+              "strict_lt_10mA_pass": false
+            },
+            "RR": {
+              "min_current_mA_signed": -816.064,
+              "abs_reverse_peak_mA": 816.064,
+              "t_peak_us": 313.99,
+              "ss_current_uA_signed": 37.488,
+              "strict_lt_10mA_pass": false
+            },
+            "LB": {
+              "min_current_mA_signed": -690.2626,
+              "abs_reverse_peak_mA": 690.2626,
+              "t_peak_us": 327.87,
+              "ss_current_uA_signed": 37.49,
+              "strict_lt_10mA_pass": false
+            },
+            "LR": {
+              "min_current_mA_signed": -710.4655,
+              "abs_reverse_peak_mA": 710.4655,
+              "t_peak_us": 330.43,
+              "ss_current_uA_signed": 37.49,
+              "strict_lt_10mA_pass": false
+            }
+          },
+          "worst_branch": "RR",
+          "max_single_branch_abs_reverse_peak_mA": 816.064,
+          "tb6_per_branch_strict_lt_10mA_pass": false,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 1616.6283,
+          "t_4branch_sum_peak_us": 312.01,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.15267,
+            "vbus_r_max_V": 4.34379,
+            "vbus_l_min_V": 3.18102,
+            "vbus_l_max_V": 4.23814,
+            "vbus_r_peak_slew_mV_per_us": 59.105,
+            "vbus_l_coupled_peak_slew_mV_per_us": 47.789
+          }
+        },
+        "verdict": "FAIL_EXCEEDS_TB6_10MA"
+      },
+      "t1_12_ltc4413_tb6_50mvus_10mv_4us": {
+        "condition": "2x ADI LTC4413EDD (4413fd: V_RTO=10mV MAX, t_OFF=4.0us typ NO MAX, p.8 slow warn)",
+        "model_epistemic_tag": "BEHAVIORAL_DATASHEET_MODEL_NO_VENDOR_SPICE_AND_NO_MAX_TRCB",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_12_ltc4413_tb6_50mvus_10mv_4us.cir",
+        "log": "power_validation/logs/t1_12_ltc4413_tb6_50mvus_10mv_4us.log",
+        "waveform_dat": "power_validation/waveforms/t1_12_ltc4413_tb6_50mvus_10mv_4us.dat",
+        "ngspice_meas": {
+          "pk_rb": -0.2809969,
+          "pk_rr": -0.2723229,
+          "pk_lb": -0.1534819,
+          "pk_lr": -0.1734996,
+          "pk_4br_sum": -0.4764308,
+          "ss_4br_sum": 7.99568e-05
+        },
+        "metrics": {
+          "waveform_samples": 4257,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -280.9969,
+              "abs_reverse_peak_mA": 280.9969,
+              "t_peak_us": 305.77,
+              "ss_current_uA_signed": 19.988,
+              "strict_lt_10mA_pass": false
+            },
+            "RR": {
+              "min_current_mA_signed": -272.3229,
+              "abs_reverse_peak_mA": 272.3229,
+              "t_peak_us": 306.69,
+              "ss_current_uA_signed": 19.988,
+              "strict_lt_10mA_pass": false
+            },
+            "LB": {
+              "min_current_mA_signed": -153.4819,
+              "abs_reverse_peak_mA": 153.4819,
+              "t_peak_us": 313.13,
+              "ss_current_uA_signed": 19.99,
+              "strict_lt_10mA_pass": false
+            },
+            "LR": {
+              "min_current_mA_signed": -173.4996,
+              "abs_reverse_peak_mA": 173.4996,
+              "t_peak_us": 315.15,
+              "ss_current_uA_signed": 19.99,
+              "strict_lt_10mA_pass": false
+            }
+          },
+          "worst_branch": "RB",
+          "max_single_branch_abs_reverse_peak_mA": 280.9969,
+          "tb6_per_branch_strict_lt_10mA_pass": false,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 476.4308,
+          "t_4branch_sum_peak_us": 306.01,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.15248,
+            "vbus_r_max_V": 4.3444,
+            "vbus_l_min_V": 3.17915,
+            "vbus_l_max_V": 4.24927,
+            "vbus_r_peak_slew_mV_per_us": 48.841,
+            "vbus_l_coupled_peak_slew_mV_per_us": 29.664
+          }
+        },
+        "verdict": "FAIL_EXCEEDS_TB6_10MA"
+      },
+      "t1_13_max40200_tb6_50mvus_20mv_65us": {
+        "condition": "4x ADI MAX40200 (19-8728: V_OFF=20mV typ NO MAX, t_OFF~65us typ vs 1.6ms disable)",
+        "model_epistemic_tag": "BEHAVIORAL_DATASHEET_MODEL_NO_VENDOR_SPICE_AND_NO_MAX_TRCB",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_13_max40200_tb6_50mvus_20mv_65us.cir",
+        "log": "power_validation/logs/t1_13_max40200_tb6_50mvus_20mv_65us.log",
+        "waveform_dat": "power_validation/waveforms/t1_13_max40200_tb6_50mvus_20mv_65us.dat",
+        "ngspice_meas": {
+          "pk_rb": -1.707678,
+          "pk_rr": -1.398203,
+          "pk_lb": -1.0745,
+          "pk_lr": -0.9085591,
+          "pk_4br_sum": -5.005709,
+          "ss_4br_sum": 3.509804e-05
+        },
+        "metrics": {
+          "waveform_samples": 3310,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -1707.6778,
+              "abs_reverse_peak_mA": 1707.6778,
+              "t_peak_us": 350.225,
+              "ss_current_uA_signed": 13.796,
+              "strict_lt_10mA_pass": false
+            },
+            "RR": {
+              "min_current_mA_signed": -1398.2031,
+              "abs_reverse_peak_mA": 1398.2031,
+              "t_peak_us": 351.975,
+              "ss_current_uA_signed": 13.341,
+              "strict_lt_10mA_pass": false
+            },
+            "LB": {
+              "min_current_mA_signed": -1074.4995,
+              "abs_reverse_peak_mA": 1074.4995,
+              "t_peak_us": 368.075,
+              "ss_current_uA_signed": 5.81,
+              "strict_lt_10mA_pass": false
+            },
+            "LR": {
+              "min_current_mA_signed": -908.5591,
+              "abs_reverse_peak_mA": 908.5591,
+              "t_peak_us": 371.575,
+              "ss_current_uA_signed": 2.194,
+              "strict_lt_10mA_pass": false
+            }
+          },
+          "worst_branch": "RB",
+          "max_single_branch_abs_reverse_peak_mA": 1707.6778,
+          "tb6_per_branch_strict_lt_10mA_pass": false,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 5005.7091,
+          "t_4branch_sum_peak_us": 359.275,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.15254,
+            "vbus_r_max_V": 4.34836,
+            "vbus_l_min_V": 3.1797,
+            "vbus_l_max_V": 4.3205,
+            "vbus_r_peak_slew_mV_per_us": 47.25,
+            "vbus_l_coupled_peak_slew_mV_per_us": 22.96
+          }
+        },
+        "verdict": "FAIL_EXCEEDS_TB6_10MA"
+      }
+    },
+    "group_d_discrete_p02c2_asymmetric_finite_bus_affected_regression": {
+      "t1_14_p02c2_asym_finite_bus_24mvus_80ns_27c": {
+        "condition": "Discrete P02-C2 Asymmetric + Finite Brow-FPC Bus, 24 mV/us, t_pd=80ns, 27C",
+        "model_epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_STILL_BLOCKED",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_14_p02c2_asym_finite_bus_24mvus_80ns_27c.cir",
+        "log": "power_validation/logs/t1_14_p02c2_asym_finite_bus_24mvus_80ns_27c.log",
+        "waveform_dat": "power_validation/waveforms/t1_14_p02c2_asym_finite_bus_24mvus_80ns_27c.dat",
+        "ngspice_meas": {
+          "pk_rb": -0.001408258,
+          "pk_rr": -0.002647776,
+          "pk_lb": -0.001952821,
+          "pk_lr": -0.00230344,
+          "pk_4br_sum": -0.003616278,
+          "ss_4br_sum": 0.0001223558
+        },
+        "metrics": {
+          "waveform_samples": 14134,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -1.4083,
+              "abs_reverse_peak_mA": 1.4083,
+              "t_peak_us": 301.9929,
+              "ss_current_uA_signed": 31.194,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "min_current_mA_signed": -2.6478,
+              "abs_reverse_peak_mA": 2.6478,
+              "t_peak_us": 301.9844,
+              "ss_current_uA_signed": 31.394,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "min_current_mA_signed": -1.9528,
+              "abs_reverse_peak_mA": 1.9528,
+              "t_peak_us": 308.5238,
+              "ss_current_uA_signed": 29.784,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "min_current_mA_signed": -2.3034,
+              "abs_reverse_peak_mA": 2.3034,
+              "t_peak_us": 316.8953,
+              "ss_current_uA_signed": 29.984,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "RR",
+          "max_single_branch_abs_reverse_peak_mA": 2.6478,
+          "tb6_per_branch_strict_lt_10mA_pass": true,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 3.6163,
+          "t_4branch_sum_peak_us": 311.433,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.15119,
+            "vbus_r_max_V": 4.3442,
+            "vbus_l_min_V": 3.16838,
+            "vbus_l_max_V": 4.24565,
+            "vbus_r_peak_slew_mV_per_us": 34.059,
+            "vbus_l_coupled_peak_slew_mV_per_us": 58.287
+          }
+        },
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA_PER_BRANCH"
+      },
+      "t1_15_p02c2_asym_finite_bus_50mvus_80ns_0c": {
+        "condition": "Discrete P02-C2 Asymmetric + Finite Brow-FPC Bus, 50 mV/us, t_pd=80ns, 0C",
+        "model_epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_STILL_BLOCKED",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_15_p02c2_asym_finite_bus_50mvus_80ns_0c.cir",
+        "log": "power_validation/logs/t1_15_p02c2_asym_finite_bus_50mvus_80ns_0c.log",
+        "waveform_dat": "power_validation/waveforms/t1_15_p02c2_asym_finite_bus_50mvus_80ns_0c.dat",
+        "ngspice_meas": {
+          "pk_rb": -0.002236003,
+          "pk_rr": -0.002185125,
+          "pk_lb": -0.002851341,
+          "pk_lr": -0.003494332,
+          "pk_4br_sum": -0.004467647,
+          "ss_4br_sum": 0.0001229324
+        },
+        "metrics": {
+          "waveform_samples": 12194,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -2.236,
+              "abs_reverse_peak_mA": 2.236,
+              "t_peak_us": 301.0235,
+              "ss_current_uA_signed": 31.329,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "min_current_mA_signed": -2.1851,
+              "abs_reverse_peak_mA": 2.1851,
+              "t_peak_us": 301.0235,
+              "ss_current_uA_signed": 31.529,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "min_current_mA_signed": -2.8513,
+              "abs_reverse_peak_mA": 2.8513,
+              "t_peak_us": 305.3113,
+              "ss_current_uA_signed": 29.938,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "min_current_mA_signed": -3.4943,
+              "abs_reverse_peak_mA": 3.4943,
+              "t_peak_us": 306.5224,
+              "ss_current_uA_signed": 30.137,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LR",
+          "max_single_branch_abs_reverse_peak_mA": 3.4943,
+          "tb6_per_branch_strict_lt_10mA_pass": true,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 4.4676,
+          "t_4branch_sum_peak_us": 307.0464,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.15119,
+            "vbus_r_max_V": 4.34439,
+            "vbus_l_min_V": 3.16838,
+            "vbus_l_max_V": 4.24902,
+            "vbus_r_peak_slew_mV_per_us": 55.643,
+            "vbus_l_coupled_peak_slew_mV_per_us": 74.643
+          }
+        },
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA_PER_BRANCH"
+      },
+      "t1_16_p02c2_asym_finite_bus_50mvus_80ns_27c": {
+        "condition": "Discrete P02-C2 Asymmetric + Finite Brow-FPC Bus, 50 mV/us, t_pd=80ns, 27C",
+        "model_epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_STILL_BLOCKED",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_16_p02c2_asym_finite_bus_50mvus_80ns_27c.cir",
+        "log": "power_validation/logs/t1_16_p02c2_asym_finite_bus_50mvus_80ns_27c.log",
+        "waveform_dat": "power_validation/waveforms/t1_16_p02c2_asym_finite_bus_50mvus_80ns_27c.dat",
+        "ngspice_meas": {
+          "pk_rb": -0.001738124,
+          "pk_rr": -0.002670579,
+          "pk_lb": -0.002481312,
+          "pk_lr": -0.003161055,
+          "pk_4br_sum": -0.003341477,
+          "ss_4br_sum": 0.0001225663
+        },
+        "metrics": {
+          "waveform_samples": 12223,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -1.7381,
+              "abs_reverse_peak_mA": 1.7381,
+              "t_peak_us": 301.0156,
+              "ss_current_uA_signed": 31.239,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "min_current_mA_signed": -2.6706,
+              "abs_reverse_peak_mA": 2.6706,
+              "t_peak_us": 301.0231,
+              "ss_current_uA_signed": 31.44,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "min_current_mA_signed": -2.4813,
+              "abs_reverse_peak_mA": 2.4813,
+              "t_peak_us": 305.2967,
+              "ss_current_uA_signed": 29.844,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "min_current_mA_signed": -3.1611,
+              "abs_reverse_peak_mA": 3.1611,
+              "t_peak_us": 307.0323,
+              "ss_current_uA_signed": 30.043,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LR",
+          "max_single_branch_abs_reverse_peak_mA": 3.1611,
+          "tb6_per_branch_strict_lt_10mA_pass": true,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 3.3415,
+          "t_4branch_sum_peak_us": 306.5114,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.15119,
+            "vbus_r_max_V": 4.34439,
+            "vbus_l_min_V": 3.16838,
+            "vbus_l_max_V": 4.24901,
+            "vbus_r_peak_slew_mV_per_us": 54.549,
+            "vbus_l_coupled_peak_slew_mV_per_us": 57.556
+          }
+        },
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA_PER_BRANCH"
+      },
+      "t1_17_p02c2_asym_finite_bus_50mvus_400ns_27c": {
+        "condition": "Discrete P02-C2 Asymmetric + Finite Brow-FPC Bus, 50 mV/us, t_pd=400ns, 27C",
+        "model_epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_STILL_BLOCKED",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_17_p02c2_asym_finite_bus_50mvus_400ns_27c.cir",
+        "log": "power_validation/logs/t1_17_p02c2_asym_finite_bus_50mvus_400ns_27c.log",
+        "waveform_dat": "power_validation/waveforms/t1_17_p02c2_asym_finite_bus_50mvus_400ns_27c.dat",
+        "ngspice_meas": {
+          "pk_rb": -0.0007095686,
+          "pk_rr": -0.001887693,
+          "pk_lb": -0.002582596,
+          "pk_lr": -0.003103323,
+          "pk_4br_sum": -0.004095994,
+          "ss_4br_sum": 0.000122566
+        },
+        "metrics": {
+          "waveform_samples": 10973,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -0.7096,
+              "abs_reverse_peak_mA": 0.7096,
+              "t_peak_us": 301.3373,
+              "ss_current_uA_signed": 31.239,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "min_current_mA_signed": -1.8877,
+              "abs_reverse_peak_mA": 1.8877,
+              "t_peak_us": 301.3284,
+              "ss_current_uA_signed": 31.44,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "min_current_mA_signed": -2.5826,
+              "abs_reverse_peak_mA": 2.5826,
+              "t_peak_us": 305.607,
+              "ss_current_uA_signed": 29.844,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "min_current_mA_signed": -3.1033,
+              "abs_reverse_peak_mA": 3.1033,
+              "t_peak_us": 306.8195,
+              "ss_current_uA_signed": 30.043,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LR",
+          "max_single_branch_abs_reverse_peak_mA": 3.1033,
+          "tb6_per_branch_strict_lt_10mA_pass": true,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 4.096,
+          "t_4branch_sum_peak_us": 306.8201,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.15119,
+            "vbus_r_max_V": 4.34439,
+            "vbus_l_min_V": 3.16838,
+            "vbus_l_max_V": 4.24902,
+            "vbus_r_peak_slew_mV_per_us": 48.834,
+            "vbus_l_coupled_peak_slew_mV_per_us": 67.169
+          }
+        },
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA_PER_BRANCH"
+      },
+      "t1_18_p02c2_asym_finite_bus_50mvus_600ns_27c": {
+        "condition": "Discrete P02-C2 Asymmetric + Finite Brow-FPC Bus, 50 mV/us, t_pd=600ns stress, 27C",
+        "model_epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_STILL_BLOCKED",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_18_p02c2_asym_finite_bus_50mvus_600ns_27c.cir",
+        "log": "power_validation/logs/t1_18_p02c2_asym_finite_bus_50mvus_600ns_27c.log",
+        "waveform_dat": "power_validation/waveforms/t1_18_p02c2_asym_finite_bus_50mvus_600ns_27c.dat",
+        "ngspice_meas": {
+          "pk_rb": -0.0002637428,
+          "pk_rr": -0.001401991,
+          "pk_lb": -0.00238388,
+          "pk_lr": -0.003059764,
+          "pk_4br_sum": -0.003644652,
+          "ss_4br_sum": 0.0001225663
+        },
+        "metrics": {
+          "waveform_samples": 10165,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -0.2637,
+              "abs_reverse_peak_mA": 0.2637,
+              "t_peak_us": 301.5339,
+              "ss_current_uA_signed": 31.239,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "min_current_mA_signed": -1.402,
+              "abs_reverse_peak_mA": 1.402,
+              "t_peak_us": 301.5126,
+              "ss_current_uA_signed": 31.44,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "min_current_mA_signed": -2.3839,
+              "abs_reverse_peak_mA": 2.3839,
+              "t_peak_us": 305.8017,
+              "ss_current_uA_signed": 29.844,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "min_current_mA_signed": -3.0598,
+              "abs_reverse_peak_mA": 3.0598,
+              "t_peak_us": 307.014,
+              "ss_current_uA_signed": 30.043,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LR",
+          "max_single_branch_abs_reverse_peak_mA": 3.0598,
+          "tb6_per_branch_strict_lt_10mA_pass": true,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 3.6447,
+          "t_4branch_sum_peak_us": 307.0145,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.15119,
+            "vbus_r_max_V": 4.34439,
+            "vbus_l_min_V": 3.16838,
+            "vbus_l_max_V": 4.24902,
+            "vbus_r_peak_slew_mV_per_us": 48.834,
+            "vbus_l_coupled_peak_slew_mV_per_us": 58.774
+          }
+        },
+        "verdict": "PASS_MODEL_SCOPED_LT_10MA_PER_BRANCH"
+      },
+      "t1_19_p02c2_fullbranch_hotplug_smooth1us_80ns": {
+        "condition": "Complete Discrete Branch (frozen Vref=1.25V CLIM + P02-C2) Real Async Hot-Plug: Left (3.80/4.15V) into Right (3.2/3.35V) via Pogo+Brow FPC, t_close=1.0us, t_pd=80.0ns, 27C",
+        "model_epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_STILL_BLOCKED",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_19_p02c2_fullbranch_hotplug_smooth1us_80ns.cir",
+        "log": "power_validation/logs/t1_19_p02c2_fullbranch_hotplug_smooth1us_80ns.log",
+        "waveform_dat": "power_validation/waveforms/t1_19_p02c2_fullbranch_hotplug_smooth1us_80ns.dat",
+        "ngspice_meas": {
+          "pk_rb": -0.02684583,
+          "pk_rr": -0.08255168,
+          "pk_lb": -0.001402689,
+          "pk_lr": 0.0002486435,
+          "pk_4br_sum": 0.1489805,
+          "ss_4br_sum": 0.2868475
+        },
+        "metrics": {
+          "waveform_samples": 19854,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -26.8458,
+              "abs_reverse_peak_mA": 26.8458,
+              "t_peak_us": 339.6375,
+              "ss_current_uA_signed": 157.709,
+              "strict_lt_10mA_pass": false
+            },
+            "RR": {
+              "min_current_mA_signed": -82.5517,
+              "abs_reverse_peak_mA": 82.5517,
+              "t_peak_us": 411.0875,
+              "ss_current_uA_signed": 153.22,
+              "strict_lt_10mA_pass": false
+            },
+            "LB": {
+              "min_current_mA_signed": -1.4027,
+              "abs_reverse_peak_mA": 1.4027,
+              "t_peak_us": 458.0464,
+              "ss_current_uA_signed": 126.49,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "min_current_mA_signed": 0.2486,
+              "abs_reverse_peak_mA": 0.0,
+              "t_peak_us": 298.5243,
+              "ss_current_uA_signed": 286382.75,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "RR",
+          "max_single_branch_abs_reverse_peak_mA": 82.5517,
+          "tb6_per_branch_strict_lt_10mA_pass": false,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+          "t_4branch_sum_peak_us": null,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.12808,
+            "vbus_r_max_V": 3.79767,
+            "vbus_l_min_V": 3.11577,
+            "vbus_l_max_V": 3.82533,
+            "vbus_r_peak_slew_mV_per_us": 10.553,
+            "vbus_l_coupled_peak_slew_mV_per_us": 4916.381
+          }
+        },
+        "verdict": "FAIL_EXCEEDS_TB6_10MA"
+      },
+      "t1_20_p02c2_fullbranch_hotplug_smooth1us_600ns": {
+        "condition": "Complete Discrete Branch (frozen Vref=1.25V CLIM + P02-C2) Real Async Hot-Plug: Left (3.80/4.15V) into Right (3.2/3.35V) via Pogo+Brow FPC, t_close=1.0us, t_pd=600.0ns, 27C",
+        "model_epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_STILL_BLOCKED",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_20_p02c2_fullbranch_hotplug_smooth1us_600ns.cir",
+        "log": "power_validation/logs/t1_20_p02c2_fullbranch_hotplug_smooth1us_600ns.log",
+        "waveform_dat": "power_validation/waveforms/t1_20_p02c2_fullbranch_hotplug_smooth1us_600ns.dat",
+        "ngspice_meas": {
+          "pk_rb": -0.02645591,
+          "pk_rr": -0.08385638,
+          "pk_lb": -0.001522665,
+          "pk_lr": 0.0003037235,
+          "pk_4br_sum": 0.1495677,
+          "ss_4br_sum": 0.2867616
+        },
+        "metrics": {
+          "waveform_samples": 16733,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -26.4559,
+              "abs_reverse_peak_mA": 26.4559,
+              "t_peak_us": 339.2353,
+              "ss_current_uA_signed": 157.696,
+              "strict_lt_10mA_pass": false
+            },
+            "RR": {
+              "min_current_mA_signed": -83.8564,
+              "abs_reverse_peak_mA": 83.8564,
+              "t_peak_us": 411.4603,
+              "ss_current_uA_signed": 153.239,
+              "strict_lt_10mA_pass": false
+            },
+            "LB": {
+              "min_current_mA_signed": -1.5227,
+              "abs_reverse_peak_mA": 1.5227,
+              "t_peak_us": 458.9969,
+              "ss_current_uA_signed": 149.395,
+              "strict_lt_10mA_pass": true
+            },
+            "LR": {
+              "min_current_mA_signed": 0.3037,
+              "abs_reverse_peak_mA": 0.0,
+              "t_peak_us": 295.193,
+              "ss_current_uA_signed": 286274.03,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "RR",
+          "max_single_branch_abs_reverse_peak_mA": 83.8564,
+          "tb6_per_branch_strict_lt_10mA_pass": false,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+          "t_4branch_sum_peak_us": null,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.12802,
+            "vbus_r_max_V": 3.79801,
+            "vbus_l_min_V": 3.11575,
+            "vbus_l_max_V": 3.82566,
+            "vbus_r_peak_slew_mV_per_us": 12.449,
+            "vbus_l_coupled_peak_slew_mV_per_us": 2701.489
+          }
+        },
+        "verdict": "FAIL_EXCEEDS_TB6_10MA"
+      },
+      "t1_21_p02c2_fullbranch_hotplug_fast50ns_80ns": {
+        "condition": "Complete Discrete Branch (frozen Vref=1.25V CLIM + P02-C2) Real Async Hot-Plug: Left (3.80/4.15V) into Right (3.3/3.32V) via Pogo+Brow FPC, t_close=0.05us, t_pd=80.0ns, 27C",
+        "model_epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_STILL_BLOCKED",
+        "rc": 0,
+        "netlist": "power_validation/netlists/t1_21_p02c2_fullbranch_hotplug_fast50ns_80ns.cir",
+        "log": "power_validation/logs/t1_21_p02c2_fullbranch_hotplug_fast50ns_80ns.log",
+        "waveform_dat": "power_validation/waveforms/t1_21_p02c2_fullbranch_hotplug_fast50ns_80ns.dat",
+        "ngspice_meas": {
+          "pk_rb": -0.001443912,
+          "pk_rr": -0.00230096,
+          "pk_lb": -0.03567499,
+          "pk_lr": 0.0004822424,
+          "pk_4br_sum": 0.04090151,
+          "ss_4br_sum": 0.2736023
+        },
+        "metrics": {
+          "waveform_samples": 41720,
+          "per_branch": {
+            "RB": {
+              "min_current_mA_signed": -1.4439,
+              "abs_reverse_peak_mA": 1.4439,
+              "t_peak_us": 320.9009,
+              "ss_current_uA_signed": 159.006,
+              "strict_lt_10mA_pass": true
+            },
+            "RR": {
+              "min_current_mA_signed": -2.301,
+              "abs_reverse_peak_mA": 2.301,
+              "t_peak_us": 319.4055,
+              "ss_current_uA_signed": 159.407,
+              "strict_lt_10mA_pass": true
+            },
+            "LB": {
+              "min_current_mA_signed": -35.675,
+              "abs_reverse_peak_mA": 35.675,
+              "t_peak_us": 300.0249,
+              "ss_current_uA_signed": 168.48,
+              "strict_lt_10mA_pass": false
+            },
+            "LR": {
+              "min_current_mA_signed": 0.4822,
+              "abs_reverse_peak_mA": 0.0,
+              "t_peak_us": 300.0174,
+              "ss_current_uA_signed": 273107.258,
+              "strict_lt_10mA_pass": true
+            }
+          },
+          "worst_branch": "LB",
+          "max_single_branch_abs_reverse_peak_mA": 35.675,
+          "tb6_per_branch_strict_lt_10mA_pass": false,
+          "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+          "t_4branch_sum_peak_us": null,
+          "bus_coupling_observed": {
+            "vbus_r_min_V": 3.25305,
+            "vbus_r_max_V": 3.82481,
+            "vbus_l_min_V": 3.25305,
+            "vbus_l_max_V": 3.85179,
+            "vbus_r_peak_slew_mV_per_us": 98.079,
+            "vbus_l_coupled_peak_slew_mV_per_us": 4283.642
+          }
+        },
+        "verdict": "FAIL_EXCEEDS_TB6_10MA"
+      }
+    }
+  },
+  "t1_engineering_conclusion": {
+    "lm66200drlr_sys_ic_02_disposition": "ELIMINATED_STOP_LAYOUT",
+    "all_8_audited_commercial_integrated_ics_disposition": "ALL_8_FAIL_NECESSARY_CONDITIONS_ELIMINATED_STOP_LAYOUT",
+    "primary_reasons_lm66200_eliminated": [
+      "1. Structural Topology Failure (SLVSG04 Sec 7.3.1/7.4 + native ngspice T1-01/T1-02): single-active-channel priority MUX cannot share VIN1+VIN2 simultaneously -> caps 4-cell pack at 2 cells (76.2 mA max < 135 mA for 400 mW) and single-temple at 1 cell (38.1 mA < 61 mA for 190 mW), causing ping-pong oscillation and V_SYS collapse.",
+      "2. First-Principles & Native SPICE TB6 < 10 mA Failure (SLVSG04 Sec 6.5/6.6 + native ngspice T1-03..T1-08): LM66200 senses V_OUT - V_IN across its own internal R_ON = 40..48 mOhm (upstream battery DCIR hides reverse voltage from the IC!), requiring I_rev,trip = V_RCB,R / R_ON = 1.05 A typ / 1.46 A MAX JUST TO TRIP (matching TI SLVSG04 p.6 I_RCB = 1.4 A typ / 4.0 A MAX!). Reverse currents below 1.46 A (e.g. -1.378 A on LR in T1-05) NEVER trip the comparator and stay permanently latched ON in DC reverse conduction; transient peaks reach 1.06..1.59 A (>100x above TB6 < 10 mA) and real async hot-plug hits ~480+ mA!",
+      "3. Unresolved Manufacturer Guarantee & Model Blockers: t_RCB MAX, t_SW MAX, low-OD response, and unencrypted ngspice SPICE model are ALL absent -> BLOCKED."
+    ],
+    "discrete_p02c2_asymmetric_finite_bus_status": "MIXED / NEW P0 DEFECT EXPOSED (R1T-HW-P02C2-ACCLAMP-PRETRIP-01): Under 24/50 mV/us asymmetric finite-Brow-FPC ramps (T1-14..T1-18), P02-C2 stays at 2.65..3.49 mA/branch (4br sum 3.34..4.47 mA). HOWEVER, under REAL physical asymmetric temple hot-plug (4.15V Left -> 3.20/3.35V Right, complete HALO_BRANCH_R1R_E96, T1-19/T1-20), RR peaks at -82.55 mA (80ns) / -83.86 mA (600ns) and RB peaks at -26.85 mA because the 187k/200k comparator threshold (+20 mV forward) pre-trips cmp_out LOW during normal +14 mV forward conduction (v_co_298 = 1.96 mV!), pre-depleting the AC-coupled C_bp_f=150pF fast PNP clamp before the surge arrives! Under fast 50ns Pogo snap (T1-21), LB also exhibits a -35.68 mA displacement/LC spike. Formal TB6 remains NOT_PASSED, low-OD MAX t_PD remains BLOCKED, physical EVM/SOA remain NOT_RUN, and discrete PCB1 Z2 placement remains PROVED_INFEASIBLE on frozen PCB1 footprints.",
+    "new_defects_discovered_in_t1": [
+      {
+        "defect_id": "R1T-HW-P02C2-ACCLAMP-PRETRIP-01",
+        "severity": "P0",
+        "scope": "Isolated discrete P02-C2 (P02_C2_R1R_E96_IDEAL_DIODE) under real asymmetric hot-plug",
+        "evidence": "T1-19 (RR=-82.5517 mA @ 411.09 us, RB=-26.8458 mA @ 339.64 us), T1-20 (RR=-83.8564 mA), T1-21 (LB=-35.6750 mA @ 300.03 us under 50ns Pogo closure)",
+        "root_cause": "R_FM_B=187k vs R_FP_B=200k places X_cmp trip at +20 mV forward; when servo/load forward drop is <20 mV (e.g. +14 mV in T1-19), X_cmp pre-trips LOW (v_co=1.96 mV) BEFORE the reverse event, depleting AC-coupled C_bp_f=150pF so Q_p_f fast PNP clamp never fires during slow/medium hot-plug bus rise (+2.5 mV/us). Requires DC-coupled or threshold-separated fast clamp redesign before any discrete TB6 pass."
+      }
+    ],
+    "downstream_layout_gate": "STOPPED — Do NOT proceed to 4-layer PCB routing, formal ECO, or SYS-IC-02 layout on LM66200DRLR or any failed peer."
+  },
+  "command_logs": [
+    {
+      "case_id": "t1_01_lm66200_4cell_400mW_parallel_fail",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_01_lm66200_4cell_400mW_parallel_fail.cir' -o '../logs/t1_01_lm66200_4cell_400mW_parallel_fail.log'",
+      "netlist_rel": "power_validation/netlists/t1_01_lm66200_4cell_400mW_parallel_fail.cir",
+      "log_rel": "power_validation/logs/t1_01_lm66200_4cell_400mW_parallel_fail.log",
+      "netlist_sha256": "da86e04b86ddd5ace9bb193ef368e056852fd8bac21fad960dde2298544d8fdf",
+      "log_sha256": "b6c2e7d5e3e0ca2013ba87d7341a84a5bdecde0b8ad27f2e21dbdc418a9fb9ce",
+      "stdout_tail": "4, Regents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_01_lm66200_4cell_400mW_parallel_fail.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "vbus_r_min": 1.145306,
+        "vbus_r_end": 1.145306,
+        "vbus_l_min": 1.15215,
+        "i_tot_avg": 0.0764939,
+        "i_rb_avg": 0.03810824,
+        "i_rr_avg": 0.0001275492,
+        "i_lb_avg": 0.03813037,
+        "i_lr_avg": 0.000127743
+      }
+    },
+    {
+      "case_id": "t1_02_lm66200_2cell_190mW_detach_fail",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_02_lm66200_2cell_190mW_detach_fail.cir' -o '../logs/t1_02_lm66200_2cell_190mW_detach_fail.log'",
+      "netlist_rel": "power_validation/netlists/t1_02_lm66200_2cell_190mW_detach_fail.cir",
+      "log_rel": "power_validation/logs/t1_02_lm66200_2cell_190mW_detach_fail.log",
+      "netlist_sha256": "a64bff7b4a6201ca3c1fac7b05a584aac6b4404b7562d46bbb6fd7b0fe918a06",
+      "log_sha256": "e9f73f36c52c59835e2d39d86f0196fef0d265b1496240fc4b6d0253846601d5",
+      "stdout_tail": "994, Regents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_02_lm66200_2cell_190mW_detach_fail.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "vbus_r_min": 1.148739,
+        "vbus_r_end": 1.148766,
+        "vbus_l_min": 1.148739,
+        "i_tot_avg": 0.03849251,
+        "i_rb_avg": 0.03810524,
+        "i_rr_avg": 0.0001275406,
+        "i_lb_avg": 0.00013201,
+        "i_lr_avg": 0.0001277149
+      }
+    },
+    {
+      "case_id": "t1_03_lm66200_tb6_24mvus_42mv_2us_typ",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_03_lm66200_tb6_24mvus_42mv_2us_typ.cir' -o '../logs/t1_03_lm66200_tb6_24mvus_42mv_2us_typ.log'",
+      "netlist_rel": "power_validation/netlists/t1_03_lm66200_tb6_24mvus_42mv_2us_typ.cir",
+      "log_rel": "power_validation/logs/t1_03_lm66200_tb6_24mvus_42mv_2us_typ.log",
+      "netlist_sha256": "fd54d617d44ea4f02103162afb9bc5b580ddc18926cdb7ffdbe4ec32f6c0f8ba",
+      "log_sha256": "c30b3cde34445d770691e665a94fbeac57ecb65f91d488da4e6dcd4482c5ae07",
+      "stdout_tail": "994, Regents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_03_lm66200_tb6_24mvus_42mv_2us_typ.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -1.162951e-08,
+        "pk_rr": -1.063839,
+        "pk_lb": -1.003117e-08,
+        "pk_lr": -1.029277,
+        "pk_4br_sum": -1.481719,
+        "ss_4br_sum": 7.357229e-06
+      }
+    },
+    {
+      "case_id": "t1_04_lm66200_tb6_50mvus_42mv_2us_typ",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_04_lm66200_tb6_50mvus_42mv_2us_typ.cir' -o '../logs/t1_04_lm66200_tb6_50mvus_42mv_2us_typ.log'",
+      "netlist_rel": "power_validation/netlists/t1_04_lm66200_tb6_50mvus_42mv_2us_typ.cir",
+      "log_rel": "power_validation/logs/t1_04_lm66200_tb6_50mvus_42mv_2us_typ.log",
+      "netlist_sha256": "c386950bccd3e1cb0af05d93f27f9298464deb762cf39131d29f45b51bcbc029",
+      "log_sha256": "a511a71851be81323d33ba20cfef6ba007c30da2110c81e4f4a905f861ebf82b",
+      "stdout_tail": "994, Regents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_04_lm66200_tb6_50mvus_42mv_2us_typ.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -1.163317e-08,
+        "pk_rr": -1.141912,
+        "pk_lb": -1.009692e-08,
+        "pk_lr": -1.029584,
+        "pk_4br_sum": -1.433998,
+        "ss_4br_sum": 7.357042e-06
+      }
+    },
+    {
+      "case_id": "t1_05_lm66200_tb6_50mvus_70mv_2us_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_05_lm66200_tb6_50mvus_70mv_2us_wc.cir' -o '../logs/t1_05_lm66200_tb6_50mvus_70mv_2us_wc.log'",
+      "netlist_rel": "power_validation/netlists/t1_05_lm66200_tb6_50mvus_70mv_2us_wc.cir",
+      "log_rel": "power_validation/logs/t1_05_lm66200_tb6_50mvus_70mv_2us_wc.log",
+      "netlist_sha256": "434c248cd06f06fddccbd64807d4d75eff760637c88e091c744f343ad78150d7",
+      "log_sha256": "c8a19e1a61debe552189f94407f9712d01a68bc3fc4dcaf5097b8cb3e64e771a",
+      "stdout_tail": "1994, Regents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_05_lm66200_tb6_50mvus_70mv_2us_wc.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -1.153359e-08,
+        "pk_rr": -1.54089,
+        "pk_lb": -7.477919e-09,
+        "pk_lr": -1.378393,
+        "pk_4br_sum": -2.060845,
+        "ss_4br_sum": -1.348577
+      }
+    },
+    {
+      "case_id": "t1_06_lm66200_tb6_50mvus_70mv_4us_stress",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_06_lm66200_tb6_50mvus_70mv_4us_stress.cir' -o '../logs/t1_06_lm66200_tb6_50mvus_70mv_4us_stress.log'",
+      "netlist_rel": "power_validation/netlists/t1_06_lm66200_tb6_50mvus_70mv_4us_stress.cir",
+      "log_rel": "power_validation/logs/t1_06_lm66200_tb6_50mvus_70mv_4us_stress.log",
+      "netlist_sha256": "65e408ec99e53a685a34b7eb4a4372a2fdc05c9b8c6bcc345596fac388c90afd",
+      "log_sha256": "ca4698c68ea5979576ad4a6a29bd92873589fcab49ade66b317861d1e51483d0",
+      "stdout_tail": ", Regents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_06_lm66200_tb6_50mvus_70mv_4us_stress.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -1.16057e-08,
+        "pk_rr": -1.495259,
+        "pk_lb": -9.602232e-09,
+        "pk_lr": -1.250893,
+        "pk_4br_sum": -1.998137,
+        "ss_4br_sum": 7.201825e-06
+      }
+    },
+    {
+      "case_id": "t1_07_lm66200_tb6_50mvus_70mv_6us_stress",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_07_lm66200_tb6_50mvus_70mv_6us_stress.cir' -o '../logs/t1_07_lm66200_tb6_50mvus_70mv_6us_stress.log'",
+      "netlist_rel": "power_validation/netlists/t1_07_lm66200_tb6_50mvus_70mv_6us_stress.cir",
+      "log_rel": "power_validation/logs/t1_07_lm66200_tb6_50mvus_70mv_6us_stress.log",
+      "netlist_sha256": "6a63b6d83491caaf85615e8cc1ac5b46a4f4a71d3706da7ffe718b92a51d8fc3",
+      "log_sha256": "083ecd318bb6cb4a064576a252b03a6f1dec36edbe0a1100e02569f7dd77a056",
+      "stdout_tail": ", Regents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_07_lm66200_tb6_50mvus_70mv_6us_stress.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -1.159896e-08,
+        "pk_rr": -1.585493,
+        "pk_lb": -9.480637e-09,
+        "pk_lr": -1.267902,
+        "pk_4br_sum": -2.157793,
+        "ss_4br_sum": -0.0004794271
+      }
+    },
+    {
+      "case_id": "t1_08_lm66200_tb6_asym_hotplug_4v15_into_3v20",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_08_lm66200_tb6_asym_hotplug_4v15_into_3v20.cir' -o '../logs/t1_08_lm66200_tb6_asym_hotplug_4v15_into_3v20.log'",
+      "netlist_rel": "power_validation/netlists/t1_08_lm66200_tb6_asym_hotplug_4v15_into_3v20.cir",
+      "log_rel": "power_validation/logs/t1_08_lm66200_tb6_asym_hotplug_4v15_into_3v20.log",
+      "netlist_sha256": "ee6566681afcf413b9df8aeca17a0ed45ee65fc4465bcb4059555ea844dc138b",
+      "log_sha256": "8cedf8b402d9fcf3f8b85340436beb95c72e4e2cb5e6280b6b83fd8a42cfc48e",
+      "stdout_tail": "ents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_08_lm66200_tb6_asym_hotplug_4v15_into_3v20.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -4.553127e-09,
+        "pk_rr": -0.5105561,
+        "pk_lb": -3.499983e-09,
+        "pk_lr": 3.711763e-06,
+        "pk_4br_sum": 0.04054072,
+        "ss_4br_sum": 0.1435221
+      }
+    },
+    {
+      "case_id": "t1_09_lm66100_tb6_50mvus_80mv_2us",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_09_lm66100_tb6_50mvus_80mv_2us.cir' -o '../logs/t1_09_lm66100_tb6_50mvus_80mv_2us.log'",
+      "netlist_rel": "power_validation/netlists/t1_09_lm66100_tb6_50mvus_80mv_2us.cir",
+      "log_rel": "power_validation/logs/t1_09_lm66100_tb6_50mvus_80mv_2us.log",
+      "netlist_sha256": "e8d802518c7084d841ce85b32be26cb15b4dbf7d6ebd5141b2791ad857a45afa",
+      "log_sha256": "434e1170ccbba179452471bada24b2489df5696ecae70637991c2ec42d707fd2",
+      "stdout_tail": "85-1994, Regents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_09_lm66100_tb6_50mvus_80mv_2us.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.9443012,
+        "pk_rr": -0.9794153,
+        "pk_lb": -0.8470112,
+        "pk_lr": -0.8564793,
+        "pk_4br_sum": -2.065888,
+        "ss_4br_sum": 5.157291e-06
+      }
+    },
+    {
+      "case_id": "t1_10_lm73100_tb6_50mvus_36p5mv_1us",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_10_lm73100_tb6_50mvus_36p5mv_1us.cir' -o '../logs/t1_10_lm73100_tb6_50mvus_36p5mv_1us.log'",
+      "netlist_rel": "power_validation/netlists/t1_10_lm73100_tb6_50mvus_36p5mv_1us.cir",
+      "log_rel": "power_validation/logs/t1_10_lm73100_tb6_50mvus_36p5mv_1us.log",
+      "netlist_sha256": "c2c79bb034a2dde51f4d472a7343fe58db61530d3e556fb9a18b016ca1589a41",
+      "log_sha256": "4e1f8afbbcb9539f365b8af24854d0544eafdb3bde5fda74fb59f24d65b55423",
+      "stdout_tail": "-1994, Regents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_10_lm73100_tb6_50mvus_36p5mv_1us.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.7935542,
+        "pk_rr": -0.7940811,
+        "pk_lb": -0.7398257,
+        "pk_lr": -0.7459061,
+        "pk_4br_sum": -1.634905,
+        "ss_4br_sum": 0.001967956
+      }
+    },
+    {
+      "case_id": "t1_11_ltc4415_tb6_50mvus_50mv_2us",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_11_ltc4415_tb6_50mvus_50mv_2us.cir' -o '../logs/t1_11_ltc4415_tb6_50mvus_50mv_2us.log'",
+      "netlist_rel": "power_validation/netlists/t1_11_ltc4415_tb6_50mvus_50mv_2us.cir",
+      "log_rel": "power_validation/logs/t1_11_ltc4415_tb6_50mvus_50mv_2us.log",
+      "netlist_sha256": "ce7b346528aac6962574fae34907ccce01bd40c962bfb606c63c214116f50143",
+      "log_sha256": "b878a2d31a4e151f755cfc52c4caebb300fbd63c0d6ac283c724b109d350e8af",
+      "stdout_tail": "85-1994, Regents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_11_ltc4415_tb6_50mvus_50mv_2us.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.7735427,
+        "pk_rr": -0.816064,
+        "pk_lb": -0.6902626,
+        "pk_lr": -0.7104655,
+        "pk_4br_sum": -1.616628,
+        "ss_4br_sum": 0.0001499567
+      }
+    },
+    {
+      "case_id": "t1_12_ltc4413_tb6_50mvus_10mv_4us",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_12_ltc4413_tb6_50mvus_10mv_4us.cir' -o '../logs/t1_12_ltc4413_tb6_50mvus_10mv_4us.log'",
+      "netlist_rel": "power_validation/netlists/t1_12_ltc4413_tb6_50mvus_10mv_4us.cir",
+      "log_rel": "power_validation/logs/t1_12_ltc4413_tb6_50mvus_10mv_4us.log",
+      "netlist_sha256": "a98df801e88507ce1ee675e4633d8d10a052efa405a1fc769e5eaed8a15b7a99",
+      "log_sha256": "845d7c571c1e2f3ec40f0ce89c1a09cfa38ead000dd33d936a26976cf7d87c6a",
+      "stdout_tail": "85-1994, Regents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_12_ltc4413_tb6_50mvus_10mv_4us.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.2809969,
+        "pk_rr": -0.2723229,
+        "pk_lb": -0.1534819,
+        "pk_lr": -0.1734996,
+        "pk_4br_sum": -0.4764308,
+        "ss_4br_sum": 7.99568e-05
+      }
+    },
+    {
+      "case_id": "t1_13_max40200_tb6_50mvus_20mv_65us",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_13_max40200_tb6_50mvus_20mv_65us.cir' -o '../logs/t1_13_max40200_tb6_50mvus_20mv_65us.log'",
+      "netlist_rel": "power_validation/netlists/t1_13_max40200_tb6_50mvus_20mv_65us.cir",
+      "log_rel": "power_validation/logs/t1_13_max40200_tb6_50mvus_20mv_65us.log",
+      "netlist_sha256": "6f9172796d6ad375bc7e3ef9cb77817149e7752f4d6a6837362db63925793e8a",
+      "log_sha256": "79ce637f2f639e4a9d6e988cd344ba08393a9c78469cb439866816a1fe8996de",
+      "stdout_tail": "-1994, Regents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_13_max40200_tb6_50mvus_20mv_65us.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -1.707678,
+        "pk_rr": -1.398203,
+        "pk_lb": -1.0745,
+        "pk_lr": -0.9085591,
+        "pk_4br_sum": -5.005709,
+        "ss_4br_sum": 3.509804e-05
+      }
+    },
+    {
+      "case_id": "t1_14_p02c2_asym_finite_bus_24mvus_80ns_27c",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_14_p02c2_asym_finite_bus_24mvus_80ns_27c.cir' -o '../logs/t1_14_p02c2_asym_finite_bus_24mvus_80ns_27c.log'",
+      "netlist_rel": "power_validation/netlists/t1_14_p02c2_asym_finite_bus_24mvus_80ns_27c.cir",
+      "log_rel": "power_validation/logs/t1_14_p02c2_asym_finite_bus_24mvus_80ns_27c.log",
+      "netlist_sha256": "d9347b8853994515450f7022144f9ddd73bdd50aec108732b1b7265c865546df",
+      "log_sha256": "e9f5d5a7eac53e33db6551103cf6538883e7d71e322b3263251681f20c3bddf0",
+      "stdout_tail": "egents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_14_p02c2_asym_finite_bus_24mvus_80ns_27c.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.001408258,
+        "pk_rr": -0.002647776,
+        "pk_lb": -0.001952821,
+        "pk_lr": -0.00230344,
+        "pk_4br_sum": -0.003616278,
+        "ss_4br_sum": 0.0001223558
+      }
+    },
+    {
+      "case_id": "t1_15_p02c2_asym_finite_bus_50mvus_80ns_0c",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_15_p02c2_asym_finite_bus_50mvus_80ns_0c.cir' -o '../logs/t1_15_p02c2_asym_finite_bus_50mvus_80ns_0c.log'",
+      "netlist_rel": "power_validation/netlists/t1_15_p02c2_asym_finite_bus_50mvus_80ns_0c.cir",
+      "log_rel": "power_validation/logs/t1_15_p02c2_asym_finite_bus_50mvus_80ns_0c.log",
+      "netlist_sha256": "35f08ef8d89b56e9831a53abdc9d1f9a85b59085d714030e3b1115563e78e650",
+      "log_sha256": "3a710782a6e15ccca926dfa5f895934b3b703cc53ffc03ac0399700be147e353",
+      "stdout_tail": "Regents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_15_p02c2_asym_finite_bus_50mvus_80ns_0c.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.002236003,
+        "pk_rr": -0.002185125,
+        "pk_lb": -0.002851341,
+        "pk_lr": -0.003494332,
+        "pk_4br_sum": -0.004467647,
+        "ss_4br_sum": 0.0001229324
+      }
+    },
+    {
+      "case_id": "t1_16_p02c2_asym_finite_bus_50mvus_80ns_27c",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_16_p02c2_asym_finite_bus_50mvus_80ns_27c.cir' -o '../logs/t1_16_p02c2_asym_finite_bus_50mvus_80ns_27c.log'",
+      "netlist_rel": "power_validation/netlists/t1_16_p02c2_asym_finite_bus_50mvus_80ns_27c.cir",
+      "log_rel": "power_validation/logs/t1_16_p02c2_asym_finite_bus_50mvus_80ns_27c.log",
+      "netlist_sha256": "a6df691a44e02e45f3ca408a0711205945015929cc3c9098aa06972c6126b58a",
+      "log_sha256": "1e11a86ab26fa639156080be4bc64ad7e9d2eb306cb3f1c1bf070467ba4c8292",
+      "stdout_tail": "egents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_16_p02c2_asym_finite_bus_50mvus_80ns_27c.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.001738124,
+        "pk_rr": -0.002670579,
+        "pk_lb": -0.002481312,
+        "pk_lr": -0.003161055,
+        "pk_4br_sum": -0.003341477,
+        "ss_4br_sum": 0.0001225663
+      }
+    },
+    {
+      "case_id": "t1_17_p02c2_asym_finite_bus_50mvus_400ns_27c",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_17_p02c2_asym_finite_bus_50mvus_400ns_27c.cir' -o '../logs/t1_17_p02c2_asym_finite_bus_50mvus_400ns_27c.log'",
+      "netlist_rel": "power_validation/netlists/t1_17_p02c2_asym_finite_bus_50mvus_400ns_27c.cir",
+      "log_rel": "power_validation/logs/t1_17_p02c2_asym_finite_bus_50mvus_400ns_27c.log",
+      "netlist_sha256": "c041a6e908b3dc81f8b51d4fcfaee8172edb7954806fba8eb4fe918f813590ac",
+      "log_sha256": "8b10ca9309b5284c3e103dcc82ced2aea41201fe72915ccd64140136a3472b8c",
+      "stdout_tail": "gents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_17_p02c2_asym_finite_bus_50mvus_400ns_27c.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.0007095686,
+        "pk_rr": -0.001887693,
+        "pk_lb": -0.002582596,
+        "pk_lr": -0.003103323,
+        "pk_4br_sum": -0.004095994,
+        "ss_4br_sum": 0.000122566
+      }
+    },
+    {
+      "case_id": "t1_18_p02c2_asym_finite_bus_50mvus_600ns_27c",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_18_p02c2_asym_finite_bus_50mvus_600ns_27c.cir' -o '../logs/t1_18_p02c2_asym_finite_bus_50mvus_600ns_27c.log'",
+      "netlist_rel": "power_validation/netlists/t1_18_p02c2_asym_finite_bus_50mvus_600ns_27c.cir",
+      "log_rel": "power_validation/logs/t1_18_p02c2_asym_finite_bus_50mvus_600ns_27c.log",
+      "netlist_sha256": "6a84f5299accfd2e9ea938d6a49279e24417cdb0525245ae821a9850f3db9520",
+      "log_sha256": "ad4a15ecd26550a829445db9939fa2a4a5647ab725afa4e055fc6d751591398b",
+      "stdout_tail": "gents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_18_p02c2_asym_finite_bus_50mvus_600ns_27c.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.0002637428,
+        "pk_rr": -0.001401991,
+        "pk_lb": -0.00238388,
+        "pk_lr": -0.003059764,
+        "pk_4br_sum": -0.003644652,
+        "ss_4br_sum": 0.0001225663
+      }
+    },
+    {
+      "case_id": "t1_19_p02c2_fullbranch_hotplug_smooth1us_80ns",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_19_p02c2_fullbranch_hotplug_smooth1us_80ns.cir' -o '../logs/t1_19_p02c2_fullbranch_hotplug_smooth1us_80ns.log'",
+      "netlist_rel": "power_validation/netlists/t1_19_p02c2_fullbranch_hotplug_smooth1us_80ns.cir",
+      "log_rel": "power_validation/logs/t1_19_p02c2_fullbranch_hotplug_smooth1us_80ns.log",
+      "netlist_sha256": "fcf44ff412026a845cd535d5203be01f09e79845ab11c4e577fb9aae97c0a176",
+      "log_sha256": "c2de2053767f31f2595bc28d056ec1d7ac29b90d2138a0063fbe0551583fec78",
+      "stdout_tail": "ents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_19_p02c2_fullbranch_hotplug_smooth1us_80ns.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.02684583,
+        "pk_rr": -0.08255168,
+        "pk_lb": -0.001402689,
+        "pk_lr": 0.0002486435,
+        "pk_4br_sum": 0.1489805,
+        "ss_4br_sum": 0.2868475
+      }
+    },
+    {
+      "case_id": "t1_20_p02c2_fullbranch_hotplug_smooth1us_600ns",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_20_p02c2_fullbranch_hotplug_smooth1us_600ns.cir' -o '../logs/t1_20_p02c2_fullbranch_hotplug_smooth1us_600ns.log'",
+      "netlist_rel": "power_validation/netlists/t1_20_p02c2_fullbranch_hotplug_smooth1us_600ns.cir",
+      "log_rel": "power_validation/logs/t1_20_p02c2_fullbranch_hotplug_smooth1us_600ns.log",
+      "netlist_sha256": "2452f21935b07bd6957963e6c7cddea1402bb8411e5dc0f602595a3daf0d8504",
+      "log_sha256": "974d538eb63e02ee53bb062a43bb1141fbafeaba992d2120a38a489b33cf8258",
+      "stdout_tail": "nts of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_20_p02c2_fullbranch_hotplug_smooth1us_600ns.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.02645591,
+        "pk_rr": -0.08385638,
+        "pk_lb": -0.001522665,
+        "pk_lr": 0.0003037235,
+        "pk_4br_sum": 0.1495677,
+        "ss_4br_sum": 0.2867616
+      }
+    },
+    {
+      "case_id": "t1_21_p02c2_fullbranch_hotplug_fast50ns_80ns",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1t_closure/power_validation/netlists' && ngspice -b 't1_21_p02c2_fullbranch_hotplug_fast50ns_80ns.cir' -o '../logs/t1_21_p02c2_fullbranch_hotplug_fast50ns_80ns.log'",
+      "netlist_rel": "power_validation/netlists/t1_21_p02c2_fullbranch_hotplug_fast50ns_80ns.cir",
+      "log_rel": "power_validation/logs/t1_21_p02c2_fullbranch_hotplug_fast50ns_80ns.log",
+      "netlist_sha256": "79882dde59ed89fcc874b0eb81e0f3703819e749a2617c1b166710499e45de4e",
+      "log_sha256": "680bbeefab8cf46f75747f0d0ed81d496ce71874139b6fd46644870e5aec14e3",
+      "stdout_tail": "gents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/t1_21_p02c2_fullbranch_hotplug_fast50ns_80ns.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "pk_rb": -0.001443912,
+        "pk_rr": -0.00230096,
+        "pk_lb": -0.03567499,
+        "pk_lr": 0.0004822424,
+        "pk_4br_sum": 0.04090151,
+        "ss_4br_sum": 0.2736023
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+* K03-2: 10ns Latency Decomposition on REAL K02-B (10us Mech DET Slope vs True Electrical Response)
+.include ../lib/halo_ic01_r1k_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+
+V_vsys vsys 0 DC 3.20
+V_v3v3 v3v3 0 DC 3.30
+V_ref2 ref2 0 DC 2.500
+V_ref1 ref1 0 DC 1.250
+V_dr   dr   0 DC 3.30
+
+V_dl_mech dl_mech 0 PWL(0 3.3 30.0000m 3.3 30.0100m 0.0 31.0m 0.0)
+X_mech vsys v3v3 ref2 ref1 dl_mech dr hws_m hwsl_m sdr_m sdl_m opt_m detlm detrm 0 HALO_HW_FAST_SHED_K02B
+
+V_dl_elec dl_elec 0 PWL(0 3.3 30.0000m 3.3 30.0001m 0.0 31.0m 0.0)
+X_elec vsys v3v3 ref2 ref1 dl_elec dr hws_e hwsl_e sdr_e sdl_e opt_e detle detre 0 HALO_HW_FAST_SHED_K02B
+
+.tran 20n 30.03m 29.99m 20n
+.control
+run
+meas tran mech_t_det WHEN v(detlm)=1.65 RISE=1 TD=29.995m
+meas tran mech_t_hws WHEN v(hws_m)=0.80 FALL=1 TD=29.995m
+meas tran mech_t_sdr WHEN v(sdr_m)=0.16 FALL=1 TD=29.995m
+meas tran mech_t_sdl WHEN v(sdl_m)=0.16 FALL=1 TD=29.995m
+meas tran mech_t_opt WHEN v(opt_m)=0.40 FALL=1 TD=29.995m
+meas tran elec_t_det WHEN v(detle)=1.65 RISE=1 TD=29.995m
+meas tran elec_t_hws WHEN v(hws_e)=0.80 FALL=1 TD=29.995m
+meas tran elec_t_sdr WHEN v(sdr_e)=0.16 FALL=1 TD=29.995m
+meas tran elec_t_sdl WHEN v(sdl_e)=0.16 FALL=1 TD=29.995m
+meas tran elec_t_opt WHEN v(opt_e)=0.40 FALL=1 TD=29.995m
+quit
+.endc
+.end

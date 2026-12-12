@@ -1,0 +1,47 @@
+* C2 primary 50mV/us 600ns 60C WC V_OS=+2.0mV & 0.1% res
+.include ../lib/halo_ic01_r1v_eval.lib
+.temp 60.0
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_rb n_rb0 0 DC 3.18
+R_rb n_rb0 n_rb 0.440
+V_rr n_rr0 0 DC 3.20
+R_rr n_rr0 n_rr 0.550
+V_lb n_lb0 0 DC 3.22
+R_lb n_lb0 n_lb 0.400
+V_lr n_lr0 0 DC 3.24
+R_lr n_lr0 n_lr 0.480
+X_d_rb n_rb n_r_out 0 P02_C2_U1_C1_DC_CLAMP PARAMS: TPD_NS=600.0 IQ_CMP_UA=16.0 R_FP_T=20020 R_FP_B=199800 R_FM_T=19980 R_FM_B=200200 VOS_SRV=-0.0016 VOS_CMP=0.0020
+X_d_rr n_rr n_r_out 0 P02_C2_U1_C1_DC_CLAMP PARAMS: TPD_NS=600.0 IQ_CMP_UA=16.0 R_FP_T=20020 R_FP_B=199800 R_FM_T=19980 R_FM_B=200200 VOS_SRV=-0.0016 VOS_CMP=0.0020
+X_d_lb n_lb n_l_out 0 P02_C2_U1_C1_DC_CLAMP PARAMS: TPD_NS=600.0 IQ_CMP_UA=16.0 R_FP_T=20020 R_FP_B=199800 R_FM_T=19980 R_FM_B=200200 VOS_SRV=-0.0016 VOS_CMP=0.0020
+X_d_lr n_lr n_l_out 0 P02_C2_U1_C1_DC_CLAMP PARAMS: TPD_NS=600.0 IQ_CMP_UA=16.0 R_FP_T=20020 R_FP_B=199800 R_FM_T=19980 R_FM_B=200200 VOS_SRV=-0.0016 VOS_CMP=0.0020
+R_loc_r n_r_out n_loc_r 0.22
+C_loc_r n_loc_r 0 1.0u
+R_loc_l n_l_out n_loc_l 0.22
+C_loc_l n_loc_l 0 1.0u
+R_pogo_r n_r_out n_rp 0.050
+L_pogo_r n_rp vbus_r 3n
+R_pogo_l n_l_out n_lp 0.050
+L_pogo_l n_lp vbus_l 3n
+C_bus_r vbus_r n_esr_r 131u
+R_esr_r n_esr_r 0 0.020
+C_bus_l vbus_l n_esr_l 131u
+R_esr_l n_esr_l 0 0.020
+R_fpc_vsys vbus_r n_fpc_mid 0.180
+L_fpc_vsys n_fpc_mid vbus_l 15n
+V_surge n_src 0 PWL(0 3.15 0.300m 3.15 0.324m 4.35 0.400m 4.35)
+R_src n_src vbus_r 0.010
+.tran 10n 0.380m 0.295m 10n
+.control
+run
+let i_rb = -i(V_rb)
+let i_rr = -i(V_rr)
+let i_lb = -i(V_lb)
+let i_lr = -i(V_lr)
+meas tran pk_rb MIN i_rb FROM=0.295m TO=0.380m
+meas tran pk_rr MIN i_rr FROM=0.295m TO=0.380m
+meas tran pk_lb MIN i_lb FROM=0.295m TO=0.380m
+meas tran pk_lr MIN i_lr FROM=0.295m TO=0.380m
+wrdata ../waveforms/v1_c06_c2_tb6_50mvus_600ns_60c_wcvos.dat i_rb i_rr i_lb i_lr v(vbus_r) v(vbus_l)
+quit
+.endc
+.end

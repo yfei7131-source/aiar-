@@ -1,0 +1,83 @@
+* ==============================================================================
+* ZYD HALO IC01-R1-V-00 Isolated Evaluation Library
+* Target Simulator: ngspice-42 (WSL2 / Ubuntu 24.04)
+* Governance: NOT FROZEN / NOT FOR FAB — Isolated Engineering Evaluation Only
+*
+* Inherits ALL 12 portable frozen libraries from ic01_r1u_closure without
+* modifying any prior library file. Adds:
+*   1. SGM8199A2_V0_TOL: bit-equivalent to SGM8199A2_R6R1 at defaults
+*      (GAIN_CSA=100.0, VOS=0.0), exposing real datasheet gain error (+/-0.4%)
+*      and V_OS (+/-250 uV) for V0 current-limit tolerance stack verification.
+*   2. HALO_BRANCH_V0_C2_TOL & HALO_BRANCH_V0_C3_TOL: bit-equivalent to
+*      HALO_BRANCH_U1_C1 (C2 primary open-drain TLV9024RUCR / C1 ref TLV9022DSGR)
+*      and HALO_BRANCH_U1_C2 (C3 secondary push-pull TLV9034RUCR) at nominal
+*      defaults, inserting zero-volt shunt ammeter V_ish strictly between
+*      vbat_sw and R_shunt so I_shunt and I_batt are independently measured
+*      without ever conflating 75.76 mA (shunt) vs 76.20 mA (battery terminal).
+* ==============================================================================
+
+.include halo_ic01_r1u_eval.lib
+
+* Tolerance-parameterized SGM8199A2 (identical to SGM8199A2_R6R1 at GAIN_CSA=100, VOS=0)
+.subckt SGM8199A2_V0_TOL inp inn out vcc gnd PARAMS: GAIN_CSA=100.0 VOS=0.0
+V_vos inp inp_os DC {VOS}
+B_csa n_pole gnd V={min(max(0.0, V(vcc)), max(0.0, {GAIN_CSA} * (V(inp_os) - V(inn))))}
+R_pole n_pole out 2.34k
+C_pole out gnd 1.0n
+R_bleed out gnd 10Meg
+B_iq vcc gnd I={85u * tanh(max(0.0, V(vcc)) / 0.5)}
+.ends SGM8199A2_V0_TOL
+
+* C2 (Primary Open-Drain TLV9024RUCR) / C1 (Reference TLV9022DSGR) with Tolerance & Shunt Ammeter
+.subckt HALO_BRANCH_V0_C2_TOL vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.330 GAIN_CSA=100.0 VOS_CSA=0.0 VOS_ERR=0.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0 TPD_NS=80.0 R_SP_T=20k R_SP_B=200k R_SM_T=20k R_SM_B=178k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0
+V_ish   vbat_sw n_sh_in DC 0
+R_shunt n_sh_in csa_in  {RSENSE}
+X_csa   n_sh_in csa_in  csa_out vbat_sw gnd SGM8199A2_V0_TOL PARAMS: GAIN_CSA={GAIN_CSA} VOS={VOS_CSA}
+R_csa   csa_out err_inp 47k
+C_filt  err_inp gnd     4.7n
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm 4.7n
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1 PARAMS: VOS_OP={VOS_ERR}
+R_g     op_out  gate_lim 4.7k
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_B54_BV0C2
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_PNP_BV0C2
+Q_hp2   err_inp  hp_b2  csa_in Q_PNP_BV0C2
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+X_diode drain vbus gnd P02_C2_U1_C1_DC_CLAMP PARAMS: R_SP_T={R_SP_T} R_SP_B={R_SP_B} R_SM_T={R_SM_T} R_SM_B={R_SM_B} R_FP_T={R_FP_T} R_FP_B={R_FP_B} R_FM_T={R_FM_T} R_FM_B={R_FM_B} R_HYS_F={R_HYS_F} VOS_SRV={VOS_SRV} VOS_CMP={VOS_CMP} IQ_SRV_UA={IQ_SRV_UA} IQ_CMP_UA={IQ_CMP_UA} TPD_NS={TPD_NS}
+.model D_B54_BV0C2 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_BV0C2 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_V0_C2_TOL
+
+* C3 (Secondary Push-Pull TLV9034RUCR) with Tolerance & Shunt Ammeter
+.subckt HALO_BRANCH_V0_C3_TOL vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.330 GAIN_CSA=100.0 VOS_CSA=0.0 VOS_ERR=0.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0 TPD_NS=80.0 R_SP_T=20k R_SP_B=200k R_SM_T=20k R_SM_B=178k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0
+V_ish   vbat_sw n_sh_in DC 0
+R_shunt n_sh_in csa_in  {RSENSE}
+X_csa   n_sh_in csa_in  csa_out vbat_sw gnd SGM8199A2_V0_TOL PARAMS: GAIN_CSA={GAIN_CSA} VOS={VOS_CSA}
+R_csa   csa_out err_inp 47k
+C_filt  err_inp gnd     4.7n
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm 4.7n
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1 PARAMS: VOS_OP={VOS_ERR}
+R_g     op_out  gate_lim 4.7k
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_B54_BV0C3
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_PNP_BV0C3
+Q_hp2   err_inp  hp_b2  csa_in Q_PNP_BV0C3
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+X_diode drain vbus gnd P02_C2_U1_C2_PP_RUC PARAMS: R_SP_T={R_SP_T} R_SP_B={R_SP_B} R_SM_T={R_SM_T} R_SM_B={R_SM_B} R_FP_T={R_FP_T} R_FP_B={R_FP_B} R_FM_T={R_FM_T} R_FM_B={R_FM_B} R_HYS_F={R_HYS_F} VOS_SRV={VOS_SRV} VOS_CMP={VOS_CMP} IQ_SRV_UA={IQ_SRV_UA} IQ_CMP_UA={IQ_CMP_UA} TPD_NS={TPD_NS}
+.model D_B54_BV0C3 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_BV0C3 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_V0_C3_TOL

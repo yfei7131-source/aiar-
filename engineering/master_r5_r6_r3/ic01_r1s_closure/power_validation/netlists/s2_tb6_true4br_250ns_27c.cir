@@ -1,0 +1,34 @@
+* S2 True Simultaneous 4-Branch TB6 Audit: s2_tb6_true4br_250ns_27c (50mV/us, R_br=0.440 ohm x4, R_FM_B=187k E96 WC, R_HYS_F=10M WC, T=27.0C, TPD=250.0ns)
+.include ../lib/halo_ic01_r1r_portable.lib
+.temp 27.0
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_bus vbus 0 PWL(0 3.15 0.3m 3.15 0.324000m 4.35 0.410000m 4.35)
+V_rb n_rb0 0 DC 3.20
+R_rb n_rb0 n_rb 0.440
+X_rb n_rb vbus 0 P02_C2_R1R_E96_IDEAL_DIODE PARAMS: R_SP_T=20038 R_SP_B=199620 R_SM_T=19962 R_SM_B=178338 R_FP_T=20038 R_FP_B=199620 R_FM_T=19962 R_FM_B=187355 R_HYS_F=9900000 VOS_SRV=-0.00160 VOS_CMP=0.00650 TPD_NS=250.0 IQ_CMP_UA=16.0
+V_rr n_rr0 0 DC 3.20
+R_rr n_rr0 n_rr 0.440
+X_rr n_rr vbus 0 P02_C2_R1R_E96_IDEAL_DIODE PARAMS: R_SP_T=20038 R_SP_B=199620 R_SM_T=19962 R_SM_B=178338 R_FP_T=20038 R_FP_B=199620 R_FM_T=19962 R_FM_B=187355 R_HYS_F=9900000 VOS_SRV=-0.00160 VOS_CMP=0.00650 TPD_NS=250.0 IQ_CMP_UA=16.0
+V_lb n_lb0 0 DC 3.20
+R_lb n_lb0 n_lb 0.440
+X_lb n_lb vbus 0 P02_C2_R1R_E96_IDEAL_DIODE PARAMS: R_SP_T=20038 R_SP_B=199620 R_SM_T=19962 R_SM_B=178338 R_FP_T=20038 R_FP_B=199620 R_FM_T=19962 R_FM_B=187355 R_HYS_F=9900000 VOS_SRV=-0.00160 VOS_CMP=0.00650 TPD_NS=250.0 IQ_CMP_UA=16.0
+V_lr n_lr0 0 DC 3.20
+R_lr n_lr0 n_lr 0.440
+X_lr n_lr vbus 0 P02_C2_R1R_E96_IDEAL_DIODE PARAMS: R_SP_T=20038 R_SP_B=199620 R_SM_T=19962 R_SM_B=178338 R_FP_T=20038 R_FP_B=199620 R_FM_T=19962 R_FM_B=187355 R_HYS_F=9900000 VOS_SRV=-0.00160 VOS_CMP=0.00650 TPD_NS=250.0 IQ_CMP_UA=16.0
+.tran 5n 0.3600m 0.295m 5n
+.control
+run
+let i_rb = -i(V_rb)
+let i_rr = -i(V_rr)
+let i_lb = -i(V_lb)
+let i_lr = -i(V_lr)
+let i_sum = i_rb + i_rr + i_lb + i_lr
+meas tran pk_rb MIN i_rb FROM=0.295m TO=0.3600m
+meas tran pk_rr MIN i_rr FROM=0.295m TO=0.3600m
+meas tran pk_lb MIN i_lb FROM=0.295m TO=0.3600m
+meas tran pk_lr MIN i_lr FROM=0.295m TO=0.3600m
+meas tran pk_4br_sum MIN i_sum FROM=0.295m TO=0.3600m
+meas tran ss_4br_sum AVG i_sum FROM=0.345m TO=0.3600m
+quit
+.endc
+.end

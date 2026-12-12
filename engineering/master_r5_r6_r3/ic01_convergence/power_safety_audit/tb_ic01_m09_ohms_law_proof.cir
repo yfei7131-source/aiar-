@@ -1,0 +1,47 @@
+* IC01 M09 Mathematical & Native SPICE Ohm's Law Proof (TB3-A unchanged vs TB3-B)
+.include /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_convergence/power_safety_audit/halo_ic01_power_safety_ext.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+* Circuit A: Exact unmodified R5-R5 TB3-A stimulus (R_LD0=200 || R_LD1=58 = 44.9612 Ohm stays ON!)
+V_BAT_A  n_oca  0 DC 4.35
+R_CELL_A n_oca  vbata 0.620
+V_REF_A  n_refa 0 DC 1.2519
+X_LIM_A  vbata  vouta n_refa 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.21285 VOS=-0.00025
+C_OUT_A  vouta  0 47u
+R_LD0_A  vouta  0 200
+V_SW1_A  c1a    0 PWL(0 0 1.99m 0 2.01m 5 14m 5)
+S_LD1_A  vouta  nr1a c1a 0 SW_LD
+R_LD1_A  nr1a   0 58
+V_SW2_A  c2a    0 PWL(0 0 4.99m 0 5.01m 5 7.99m 5 8.01m 0 14m 0)
+S_LD2_A  vouta  nr2a c2a 0 SW_LD
+R_LD2_A  nr2a   0 12
+
+* Circuit B: True nominal recovery TB3-B (both 58 & 12 Ohm clear at 8.0ms -> R_LD0=200 Ohm)
+V_BAT_B  n_ocb  0 DC 4.35
+R_CELL_B n_ocb  vbatb 0.620
+V_REF_B  n_refb 0 DC 1.2519
+X_LIM_B  vbatb  voutb n_refb 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.21285 VOS=-0.00025
+C_OUT_B  voutb  0 47u
+R_LD0_B  voutb  0 200
+V_SW1_B  c1b    0 PWL(0 0 1.99m 0 2.01m 5 7.99m 5 8.01m 0 14m 0)
+S_LD1_B  voutb  nr1b c1b 0 SW_LD
+R_LD1_B  nr1b   0 58
+V_SW2_B  c2b    0 PWL(0 0 4.99m 0 5.01m 5 7.99m 5 8.01m 0 14m 0)
+S_LD2_B  voutb  nr2b c2b 0 SW_LD
+R_LD2_B  nr2b   0 12
+
+.model SW_LD SW(Ron=0.1 Roff=10Meg Vt=2.5 Vh=0.2)
+.tran 2u 14m 0 5u
+.control
+run
+let ia = -i(V_BAT_A)
+let ib = -i(V_BAT_B)
+let r_eff_a = v(vouta) / max(ia, 1e-9)
+meas tran tb3a_vout_rec AVG v(vouta) from=11m to=13.8m
+meas tran tb3a_i_rec    AVG ia       from=11m to=13.8m
+meas tran tb3a_reff_ohm AVG r_eff_a  from=11m to=13.8m
+meas tran tb3b_vout_rec AVG v(voutb) from=11m to=13.8m
+meas tran tb3b_i_rec    AVG ib       from=11m to=13.8m
+quit
+.endc
+.end

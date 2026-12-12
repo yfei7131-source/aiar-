@@ -1,0 +1,18 @@
+* X1 Tolerance Slow DC Reverse (3.20V): x1_d3_od_dcrev_wcrevlate_0c
+.include ../lib/halo_ic01_r1w_eval.lib
+.temp 0.0
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_b n_b0 0 DC 3.20
+R_b n_b0 n_b 0.480
+V_ref vref 0 DC 1.250
+X_br n_b vbus vref 0 HALO_BRANCH_W1_K2_2STG_0P50 PARAMS: RSENSE=0.215 R_SM_T=20.2k R_SM_B=172.26k R_FP_T=19.98k R_FP_B=200.2k R_FM_T=20.02k R_FM_B=199.8k VOS_SRV=0.0016 VOS_CMP=0.002
+V_bus vbus 0 PWL(0 3.180 0.5m 3.180 2.5m 3.240 3.0m 3.240)
+.tran 1u 3.0m 0.4m 1u
+.control
+run
+let ib = -i(V_b)
+meas tran min_ib MIN ib FROM=0.5m TO=3.0m
+meas tran ss_ib AVG ib FROM=2.7m TO=3.0m
+quit
+.endc
+.end

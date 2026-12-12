@@ -1,0 +1,312 @@
+{
+  "schema": "zyd_halo_ic01_r1f_joint_handoff_v1",
+  "task_id": "IC01-R1-F-00",
+  "executed_date": "2026-12-07",
+  "governance_status": "NOT FROZEN / NOT FOR FAB / SNAP-1 BLOCKED",
+  "master_artifact_sha256_bindings": {
+    "PCB1_pcb_sha256": "abed0ebf47b8d891922ed7cb42e1b18c27c5a78d0ee14041ad258e8ad21ab82a",
+    "PCB1_sch_sha256": "a91d1231f9cb575f2fbb09b21a4e33443688c2d54ae442bec778b52537e11282",
+    "PCB1_net_sha256": "4f275319432f43c94d5a5fc517c06697945824c57718b8517d09db84255926c0",
+    "PCB1_dru_sha256": "a048bd4648b495c2a861c864f879d2839c6315f6735dfc8a524f06ab339db717",
+    "PCB1_pro_sha256": "8af65c6c9ab0d868462687f0e5ef945203647df22efbfc6590404ba5955db806",
+    "PCB2_pcb_sha256": "77a64da48157af348d54e1c003367c4d295fc9e6e3d46d2754e649162c859f9f",
+    "PCB2_sch_sha256": "27198d00e83a3306f9d8b99bb077ba7a55a4071df414d82752ab8378f619931a",
+    "PCB2_net_sha256": "633e88ecb35d8e3fdd4ac96f9ea51160d4f57f3f2f86745c2137fea0a195b9f3",
+    "PCB2_dru_sha256": "415a01d07e8e0f92c80556723380d2409be3f8c8fcafacd161975b515ee51bfb",
+    "PCB2_pro_sha256": "ea4cfc85f49632e7d272972b5a123b006fd5ba0493f54fee287c275bfe176ed8",
+    "PCB3_pcb_sha256": "86c5c84f3a42c59dab76a3557afff309b4793eb9af85261aef14b4e9c2281ab1",
+    "PCB3_sch_sha256": "0e6c2228ca84209879e6f7c1e1a1499cc0212852a09b538d2a0f4e2abf584690",
+    "PCB3_net_sha256": "69f45c2cdc605b66e04f59ce2cf602e589e123c7bb5fcca14afd69d2ec4268ea",
+    "PCB3_dru_sha256": "5ea170acc3a73ce48e7beb8b0550f202ea48a314712cb3f3982adb41898e0791",
+    "PCB3_pro_sha256": "c2aefa059207b87cf42ea8f0d907c0a8cc45f1944aa90a69f46b4e26d634e248",
+    "WSON8_TLV9022DSGR_IPC_sha256": "73878d0cda9456f1c19047375f09d32446f489f9b0b51c046e15401dca9d1c5b",
+    "HALO_IC01_sym_sha256": "aaa5100bd85bce9208d805fd3bbeaf81cd79443c8eeb3e4a2d19ce03324922e1",
+    "UPDATED_BOM_sha256": "d2123419594908f53322e69ee1e93220b75679a53184fc3b2e20c4eac32d0aaa",
+    "PLACEMENT_AND_HEIGHT_R1F_sha256": "32c46020a6c6def721e2c3fface4a24b9bac403b35c20b176a05d7582b6cb1ba"
+  },
+  "handoff_to_02_FW": {
+    "impact_summary": "ZERO MCU GPIO, I2C, SPI, I2S, UART, or protocol pinout change! All ESP32-S3FH4R2 pins (incl. U1.40 GPIO35 = HW_SHED_N, U1.39 GPIO34 = U2_INT_N), BQ27427 dual-I2C topology, and candidate 100mW/t0..t5 semantics are 100% preserved.",
+    "electrical_improvement_note": "U19 upgraded to TI TLV9022DSGR guarantees 0..60C HW_SHED_N trip/release in 3.0531..3.0977V with reliable 3.12V release (HW_SHED_N = 2.9216V > 2.34V ESP32 VIH; +22.30mV margin, eliminating MCP6566 latch-up). 02_FW proceeds cleanly on FW02-R1E-GAP-01/02 without waiting for any hardware pin change."
+  },
+  "handoff_to_04_ME": {
+    "impact_summary": "MINIMAL 8-component PCB1 placement/height delta + 1 PCB2 value-only sync (PCB3 100% byte-identical; 0 shell/enclosure change!). Completely CLOSES MON-ME-R1E-01 (C_FG_VDD_R removed from Z3 TAIL_FPC corridor) and avoids Thermal_APG_Spreader_R (1.070mm) by selecting WSON-8 TLV9022DSGR (0.80mm MAX) over SC-70-5 TLV9021DCKR (1.10mm MAX).",
+    "requested_incremental_checks": [
+      "Verify U19 TI TLV9022DSGR WSON-8 (2.00x2.00x0.80mm MAX, reuse existing IC_WSON8_BQ25170.step) at PCB1 F.Cu (35.700, 5.780) rot=90 clears Thermal_APG_Spreader_R (1.070mm -> +0.270mm MAX / +0.230mm WC paste).",
+      "Verify C_FG_VDD_R Samsung CL05A475MP5NRNC (0402 1.00x0.50x0.65mm MAX) relocated OUT of Z3 TAIL_FPC to PCB1 F.Cu (0.670, 5.020) rot=90 (Z2 F.Cu cap=1.05mm, outside ANT1 y=4.10 & outside APG x=6.50 -> +0.400mm cap / +0.550mm outer shell, edge=0.420mm) -> closes MON-ME-R1E-01!",
+      "Verify R_SHED_V2 Susumu RG1005P-1372-B-T5 (0402 1.00x0.50x0.40mm MAX) in vacated Z3 B.Cu slot (34.605, 4.705) rot=90 (+0.250mm cap / +0.300mm TAIL_FPC nom / +0.260mm WC paste) and C_U19_VDD (0201 0.33mm MAX) at B.Cu (37.400, 4.800) rot=0 (+0.320mm cap).",
+      "Verify R_SHED_V1 (0402 0.40mm) at F.Cu (34.090, 6.490) rot=90, R_INMT_RR (0201 0.33mm) at F.Cu (38.800, 7.240) rot=0 (edge=0.410mm), and R_I2C0_SDA (0201 0.33mm) at F.Cu (5.000, 4.650) rot=90 (outside ANT1 y=4.10).",
+      "Confirm net mass delta = +0.008g (+4mg WSON8 vs SC70-5, +4mg 2x0402 vs 2x0201, +0.3mg C_U19_VDD) is negligible against 40g D09-W01 / 50g hard gate."
+    ],
+    "affected_component_table": [
+      {
+        "board": "PCB1",
+        "ref": "U19",
+        "mpn": "TI TLV9022DSGR",
+        "pkg": "WSON-8 DSG",
+        "dims_mm": [
+          2.0,
+          2.0,
+          0.8
+        ],
+        "layer": "F.Cu",
+        "xy_mm": [
+          35.7,
+          5.78
+        ],
+        "rot": 90.0,
+        "zone_clearance_note": "+0.270mm to APG_R (1.07mm), +0.300mm to Z3 F.Cu cap (1.10mm), edge=1.020mm"
+      },
+      {
+        "board": "PCB1",
+        "ref": "C_U19_VDD",
+        "mpn": "CL03A104KP3NNNC (100nF)",
+        "pkg": "0201",
+        "dims_mm": [
+          0.6,
+          0.3,
+          0.33
+        ],
+        "layer": "B.Cu",
+        "xy_mm": [
+          37.4,
+          4.8
+        ],
+        "rot": 0.0,
+        "zone_clearance_note": "+0.320mm to Z3 TAIL_FPC 0.65mm cap (+0.370mm to TAIL_FPC)"
+      },
+      {
+        "board": "PCB1",
+        "ref": "R_SHED_V1",
+        "mpn": "Susumu RG1005P-203-B-T5 (20.0k)",
+        "pkg": "0402",
+        "dims_mm": [
+          1.0,
+          0.5,
+          0.4
+        ],
+        "layer": "F.Cu",
+        "xy_mm": [
+          34.09,
+          6.49
+        ],
+        "rot": 90.0,
+        "zone_clearance_note": "+0.670mm to APG_R, edge=0.810mm"
+      },
+      {
+        "board": "PCB1",
+        "ref": "R_SHED_V2",
+        "mpn": "Susumu RG1005P-1372-B-T5 (13.7k)",
+        "pkg": "0402",
+        "dims_mm": [
+          1.0,
+          0.5,
+          0.4
+        ],
+        "layer": "B.Cu",
+        "xy_mm": [
+          34.605,
+          4.705
+        ],
+        "rot": 90.0,
+        "zone_clearance_note": "+0.250mm to Z3 TAIL_FPC 0.65mm cap (+0.300mm to TAIL_FPC / +0.260mm WC paste)"
+      },
+      {
+        "board": "PCB1",
+        "ref": "C_FG_VDD_R",
+        "mpn": "Samsung CL05A475MP5NRNC (4.7uF 10V)",
+        "pkg": "0402",
+        "dims_mm": [
+          1.0,
+          0.5,
+          0.65
+        ],
+        "layer": "F.Cu",
+        "xy_mm": [
+          0.67,
+          5.02
+        ],
+        "rot": 90.0,
+        "zone_clearance_note": "REMOVED FROM Z3 TAIL_FPC! Z2 F.Cu cap=1.05mm (+0.400mm), outside ANT1 y=4.10 & APG x=6.50 (+0.550mm to outer shell), edge=0.420mm"
+      },
+      {
+        "board": "PCB1",
+        "ref": "R_INMT_RR",
+        "mpn": "Existing 0201",
+        "pkg": "0201",
+        "dims_mm": [
+          0.6,
+          0.3,
+          0.33
+        ],
+        "layer": "F.Cu",
+        "xy_mm": [
+          38.8,
+          7.24
+        ],
+        "rot": 0.0,
+        "zone_clearance_note": "Untracked 0201 shifted to free slot; edge=0.410mm"
+      },
+      {
+        "board": "PCB1",
+        "ref": "R_I2C0_SDA",
+        "mpn": "Existing 0201",
+        "pkg": "0201",
+        "dims_mm": [
+          0.6,
+          0.3,
+          0.33
+        ],
+        "layer": "F.Cu",
+        "xy_mm": [
+          5.0,
+          4.65
+        ],
+        "rot": 90.0,
+        "zone_clearance_note": "Untracked 0201 shifted beside U1; outside ANT1 y=4.10 (y0=4.35mm)"
+      },
+      {
+        "board": "PCB2",
+        "ref": "C_FG_VDD_L",
+        "mpn": "Samsung CL05A475MP5NRNC (4.7uF 10V)",
+        "pkg": "0402",
+        "dims_mm": [
+          1.0,
+          0.5,
+          0.65
+        ],
+        "layer": "B.Cu",
+        "xy_mm": [
+          6.085,
+          6.285
+        ],
+        "rot": 90.0,
+        "zone_clearance_note": "Unmoved; PCB2 B.Cu cap=1.85mm (+1.200mm clearance)"
+      }
+    ],
+    "estimated_mass_delta_g": 0.008
+  },
+  "handoff_to_05_SCM": {
+    "impact_summary": "Minimal 4-line incremental BOM delta to close R1E-SCM-01, R1E-SCM-02, and DEC-03; NO adoption of CD-ECO-02 (candidate only) or rejected CD-ECO-03; \u00a580 rework consumables (U5-39) preserved untouched.",
+    "delta_bom_lines_for_quote_verification": [
+      {
+        "bom_id": "U5-05R",
+        "action": "ADD",
+        "mpn": "TI TLV9022DSGR",
+        "alts": [],
+        "qty": 1,
+        "moq_buy_with_spare": 2,
+        "est_unit_cny_vat": 15.4,
+        "est_moq_cny_vat": 30.8,
+        "public_stock_evidence": "DigiKey 1,903+ & Mouser 2,563+ ($1.88 @1); SNOSDA3H Rev H Nov 2025"
+      },
+      {
+        "bom_id": "U5-05A",
+        "action": "REDUCE_QTY",
+        "mpn": "MCP6566T-E/LT",
+        "qty": "5->4",
+        "moq_buy_with_spare": "6->5",
+        "est_moq_delta_cny": -5.24,
+        "note": "Preserves +1 attrition spare on DigiKey-only SKU"
+      },
+      {
+        "bom_id": "U5-05Q",
+        "action": "ADD",
+        "mpn": "Susumu RG1005P-203-B-T5 (20.0k) & RG1005P-1372-B-T5 (13.7k) (0402 0.1% 25ppm H_max=0.40mm)",
+        "alts": [
+          "Yageo RT0402BRD0720KL / RT0402BRD0713K7L",
+          "Vishay TNPW040220K0BEED / TNPW040213K7BEED"
+        ],
+        "qty": 2,
+        "moq_buy_with_spare": 20,
+        "est_unit_cny_vat": 0.9,
+        "est_moq_cny_vat": 18.0,
+        "public_stock_evidence": "DigiKey 131k+ & 5.8k+ stock"
+      },
+      {
+        "bom_id": "U5-05P",
+        "action": "REPLACE_OOS_MPN",
+        "mpn": "Samsung CL05A475MP5NRNC (LCSC C23733, 0402 4.7uF 10V X5R H_max=0.65mm)",
+        "alts": [
+          "TDK C1005X5R1A475M050BC",
+          "Taiyo Yuden LMK105BBJ475MVLF"
+        ],
+        "qty": 2,
+        "moq_buy_with_spare": 50,
+        "est_moq_cny_vat": 4.0,
+        "est_moq_delta_cny": -2.21,
+        "public_stock_evidence": "LCSC C23733 1.45M+ stock; >=2.56uF WC @ 1.8V >= 2.2uF TI SLUSEB5B min"
+      },
+      {
+        "bom_id": "U5-05F",
+        "action": "FLAG_LEGACY_VERIFY",
+        "mpn": "Legacy 16x R6-R1 150k/1.40M/1.50M 0201 dividers",
+        "qty": "18->16",
+        "moq_buy_with_spare": "70->50",
+        "est_moq_delta_cny": -4.4,
+        "note": "Non-existent ERA-1A strings removed; flagged CANDIDATE_PENDING_SCM_VERIFY for 05_SCM 0402 0.1% or 0201 1% substitution check on non-U19 ideal-diode branches."
+      },
+      {
+        "bom_id": "U5-23",
+        "action": "QTY_PLUS_1_ZERO_CASH",
+        "mpn": "CL03A104KP3NNNC (100nF 0201 C_U19_VDD)",
+        "qty": "75->76",
+        "moq_buy_with_spare": 100,
+        "est_moq_delta_cny": 0.0
+      }
+    ],
+    "full_updated_bom_moq_cash_cny": 3398.91,
+    "r1e_full_updated_bom_moq_cash_cny": 3361.96,
+    "r1f_hardware_eco_moq_cash_delta_cny": 36.95,
+    "projected_s2c_real_exec_plus_r1f_delta_before_lrcd_cny": 3093.4,
+    "budget_governance_note": "Full 69-line UPDATED_BOM.csv MOQ cash (incl. Dock \u00a5166.48 + Reserve \u00a5150 + Rework/Val \u00a5180 + Logistics \u00a560) = \u00a53398.91 vs R1-E \u00a53361.96 (exact R1-F ECO delta = +36.95 CNY, 0.0000 rounding drift). Applied to 05_SCM R1E-S2C-REAL-EXEC baseline (\u00a53,056.45), projected pre-LR-CD cash = \u00a53093.40. 05_SCM owns LR-CD-01..03 optimization & RFQ-01..05 reconciliation against \u00a53,000 hard cap / \u00a52,000 target."
+  },
+  "handoff_to_independent_INFRA_and_Owner_Offline_Signing": {
+    "security_redline_compliance": {
+      "master_generated_or_read_production_private_key": false,
+      "master_uploaded_any_secret_or_key": false,
+      "master_modified_06_eda_v322_code": false,
+      "public_key_fingerprint_status": "PENDING_OWNER_OFFLINE_KEYGEN_AND_01_QA_OOB_VERIFICATION",
+      "required_offline_flow": "1) Owner generates Ed25519 production keypair strictly offline/HSM; 2) Owner exports PUBLIC-ONLY master_trust_root.json (schema=halo_trust_root_v2, root_purpose=PRODUCTION_MASTER_TRUST_ROOT, key_id NOT starting with TEST); 3) 01_QA verifies SHA-256 fingerprint out-of-band and GPT locks public fingerprint on central main; 4) Independent INFRA installs root:root 0444 non-symlink /etc/zyd-halo/trust_root/master_trust_root.json on native POSIX ext4."
+    },
+    "pinned_eda_executor_baseline": {
+      "version": "3.2.2",
+      "commit": "215e90f86ca5869c6278d7cc8cea434b7d8d9e04",
+      "formal_paths_must_be_kernel_readonly": [
+        "engineering/master_r5_r6_r3/",
+        "contracts/",
+        "engineering/eda/EDA-03/tools/"
+      ],
+      "replay_ledger_path": "/var/lib/zyd-halo/replay_ledger.json (native ext4, halo_exec:halo_exec 0700)"
+    },
+    "stage3_controlled_non_formal_test_snapshot_public_signing_request": {
+      "signing_status": "UNSIGNED_PUBLIC_REQUEST_AWAITING_OWNER_OFFLINE_SIGNATURE",
+      "snapshot_class": "NON_FORMAL_TEST_SNAPSHOT_STAGE3_PLATFORM_CAPABILITY_ONLY",
+      "formal_routing_authorized": false,
+      "must_be_isolated_from_formal_paths": true,
+      "isolated_writable_target_dir_requirement": "/var/lib/zyd-halo/stage3_nonformal_targets/ (native POSIX ext4, separate from kernel-RO formal repo!)",
+      "approval_id_namespace": "MASTER-STAGE3-NONFORMAL-CAPTEST-001 (matches v3.2.2 ^MASTER-[A-Z0-9][A-Z0-9_-]{3,63}$; strictly segregated from formal Stage 6/7 MASTER-SNAP1-* IDs)",
+      "v322_domain_tags": {
+        "target_manifest": "ZYD-HALO-V320-TARGET-MANIFEST-V1",
+        "auth_grant": "ZYD-HALO-V320-AUTH-GRANT-V1",
+        "trusted_baseline": "ZYD-HALO-V320-TRUSTED-BASELINE-V1"
+      },
+      "source_snapshot_payload_sha256_for_stage3_copy": {
+        "snapshot_version": "NON_FORMAL_TEST_SNAPSHOT_STAGE3_CAPTEST_R1F_ONLY",
+        "target_pcb_name": "PCB1_Right_Main_r6r3_eco_staging.kicad_pcb",
+        "target_pcb_sha256": "abed0ebf47b8d891922ed7cb42e1b18c27c5a78d0ee14041ad258e8ad21ab82a",
+        "target_sch_sha256": "a91d1231f9cb575f2fbb09b21a4e33443688c2d54ae442bec778b52537e11282",
+        "target_pro_sha256": "8af65c6c9ab0d868462687f0e5ef945203647df22efbfc6590404ba5955db806",
+        "target_dru_sha256": "a048bd4648b495c2a861c864f879d2839c6315f6735dfc8a524f06ab339db717",
+        "allowed_operations_stage3_test": [
+          "add_track_test_only_in_isolated_target"
+        ],
+        "copper_ripup_authorized_in_stage3": false
+      }
+    },
+    "v322_schema_fail_closed_gap_disclosure": {
+      "finding": "MINIMAL_GOVERNANCE_SCHEMA_GAP_DETECTED_IN_FIXED_V322",
+      "evidence": "Direct inspection of pinned 06_EDA 215e90f8 (halo_patch_engine_v3.py & halo_trust_core.py) confirms halo_target_manifest_v1 and halo_master_authorization_v2 enforce Ed25519 signatures, nonce replay protection, and APPROVAL_ID_RE, but do NOT yet implement an engine-enforced `snapshot_class` ('NON_FORMAL_TEST_SNAPSHOT' vs 'FORMAL_SNAP1_TARGET') or `formal_routing_authorized` credential-split validator.",
+      "fail_closed_policy": "Per Central 7-Stage Admission Guard 6, 00_MASTER DOES NOT modify 06_EDA v3.2.2 code and DOES NOT masquerade any Stage 3 non-formal test snapshot as a formal SNAP-1 target. INFRA and 01_QA MUST fail closed and request Owner ruling on whether (a) OS-level kernel-RO formal repo mount + isolated Stage 3 writable target path + separate Stage 4 QA_PLATFORM_CAPABILITY_ADMISSION.json (formal_routing_authorized=false) satisfies Stage 3-4, OR (b) a bounded v3.2.3 schema/verifier patch adding cryptographic `snapshot_class` checking is required prior to Stage 3 signing."
+    }
+  }
+}

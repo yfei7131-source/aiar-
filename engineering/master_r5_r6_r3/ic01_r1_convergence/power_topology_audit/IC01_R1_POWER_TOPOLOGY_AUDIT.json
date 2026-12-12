@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0.0-ic01-r1",
+  "simulator": "** ngspice-42 : Circuit level simulation program",
+  "governance": "NOT FROZEN / NOT FOR FAB / HISTORICAL M09 TB3-A (2.330V FAIL) PRESERVED UNMODIFIED / D08-B UNAPPROVED / T02 OPEN",
+  "runs": {
+    "m09_single_vs_4branch_loadshare": {
+      "rc": 0,
+      "meas": {
+        "hist_tb3a_single_vout_rec": 2.330011,
+        "hist_tb3a_single_i_rec": 0.05818119,
+        "sys4_tb3a_vsys_rec": 4.327598,
+        "sys4_tb3a_vsys_min_ovl": 2.528433,
+        "sys4_tb3a_itot_rec": 0.09804457,
+        "sys4_tb3a_irb_rec": 0.02275668,
+        "sys4_tb3a_irr_rec": 0.0215452,
+        "sys4_tb3a_ilb_rec": 0.03219748,
+        "sys4_tb3a_ilr_rec": 0.0215452,
+        "sys4_tb3a_irr_max": 0.1159692
+      },
+      "failed_meas": [],
+      "waveform": {
+        "file": "wf_r1_m09_single_vs_4branch.dat",
+        "rows": 2940,
+        "non_finite": 0,
+        "t_first_s": 0.0,
+        "t_last_s": 0.014,
+        "coverage_pct": 100.0,
+        "wf_sampling_status": "PASS"
+      }
+    },
+    "nts4101p_tb5_tb7": {
+      "rc": 0,
+      "meas": {
+        "tb5_nts4101_v3v3_min": 2.976108,
+        "tb5_nts4101_vsys_min": 3.018108,
+        "tb5_dmp2160_v3v3_min": 2.975047,
+        "tb5_dmp2160_vsys_min": 3.017047,
+        "tb5_dmp2240_v3v3_min": 2.97102,
+        "tb5_dmp2240_vsys_min": 3.01302,
+        "tb7_nts4101_irev_pk_4v35": -2.087345e-05,
+        "tb7_nts4101_irev_ss_4v35": -5.316153e-07,
+        "tb7_nts4101_irev_pk_5v50": -3.446839e-06,
+        "tb7_nts4101_irev_ss_5v50": -6.511037e-07
+      },
+      "failed_meas": [],
+      "waveform": {
+        "file": "wf_r1_nts4101p_tb5_tb7.dat",
+        "rows": 1129,
+        "non_finite": 0,
+        "t_first_s": 0.0,
+        "t_last_s": 0.005,
+        "coverage_pct": 100.0,
+        "wf_sampling_status": "PASS"
+      }
+    },
+    "wet_cutoff_f1_f2_f3": {
+      "rc": 0,
+      "meas": {
+        "dry_wet_int_max": 3.310582,
+        "dry_wet_en_r_v": 4.349984,
+        "dry_wet_en_l_v": 3.300008,
+        "r_wet_en_r_low_v": 0.002543922,
+        "r_wet_int_irq_v": 0.1404135,
+        "r_wet_en_l_iso_v": 3.299984,
+        "l_wet_en_l_low_v": 0.002544005,
+        "l_wet_int_irq_v": 0.1404145,
+        "l_wet_en_r_iso_v": 4.349984,
+        "rec_dry_wet_int_v": 3.310582
+      },
+      "failed_meas": [],
+      "waveform": {
+        "file": "wf_r1_wet_cutoff_f1_f2_f3.dat",
+        "rows": 1326,
+        "non_finite": 0,
+        "t_first_s": 0.0,
+        "t_last_s": 0.006,
+        "coverage_pct": 100.0,
+        "wf_sampling_status": "PASS"
+      }
+    }
+  },
+  "conclusions": {
+    "m09_historical_single_branch_tb3a": {
+      "vout_rec_V": 2.330011,
+      "threshold_V": 3.9,
+      "verdict": "FAIL (PRESERVED UNMODIFIED \u2014 Ohm's Law bound 58.5mA * 44.96 Ohm = 2.63V; T02 stays OPEN, D08-B UNAPPROVED)"
+    },
+    "m09_real_4branch_parallel_under_same_tb3a_load": {
+      "vsys_rec_V": 4.327598,
+      "vsys_min_during_12ohm_ovl_V": 2.528433,
+      "total_load_current_mA": 98.045,
+      "per_cell_mA": {
+        "RB": 22.757,
+        "RR": 21.545,
+        "LB": 32.197,
+        "LR": 21.545
+      },
+      "rr_peak_mA_vs_62mA_2c_cap": 115.969,
+      "verdict": "PASS_TOPOLOGY_PROOF (Does NOT substitute for historical single-branch TB3-A gate or approve D08-B!)"
+    },
+    "u5_05b_nts4101pt1g_verification": {
+      "tb5_v3v3_min_nts4101_V": 2.976108,
+      "tb5_v3v3_min_dmp2160_nrnd_V": 2.975047,
+      "tb5_v3v3_min_dmp2240_alt_V": 2.97102,
+      "tb5_vsys_min_nts4101_V": 3.018108,
+      "improvement_vs_nrnd_mV": 1.061,
+      "tb7_irev_peak_4v35_uA": -20.8734,
+      "tb7_irev_ss_5v50_uA": -0.6511,
+      "verdict": "PASS (Active -20V, 0.90mm <= 0.95mm, LOWER Rds_on than NRND DMP2160UW-7!)"
+    },
+    "fw02_f1_f2_f3_wet_cutoff_and_irq": {
+      "dry_wet_int_max_V": 3.3106,
+      "zero_backfeed_overvoltage_to_3v3_mcu": true,
+      "right_wet_en_r_V": 0.0025,
+      "right_wet_int_irq_V": 0.1404,
+      "right_wet_left_isolated_V": 3.3,
+      "left_wet_en_l_V": 0.0025,
+      "left_wet_int_irq_V": 0.1404,
+      "left_wet_right_isolated_V": 4.35,
+      "verdict": "PASS"
+    }
+  }
+}

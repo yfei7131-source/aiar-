@@ -1,0 +1,89 @@
+* IC01-R1-Y-00 Y1 Pre-Fault Power Boundary: y1_12_pp_b170_avg155_burst330_2ms_FAIL
+.include ../lib/halo_ic01_r1y_eval.lib
+.temp 60.0
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+.model SW_EX_Y1 SW(Ron=0.01 Roff=10Meg Vt=2.5 Vh=0.2)
+V_ex c_ex 0 PWL(0 5 0.0299900 5 0.0300100 0 0.0440 0)
+V_con c_on 0 DC 5
+V_ref1 n_ref1 0 DC 1.2468
+V_ref2 n_ref2 0 DC 2.500000
+V_rb n_rbo 0 DC 3.200
+R_rb n_rbo n_rbp 1.1323
+V_lb n_lbo 0 DC 3.200
+R_lb n_lbo n_lbp 1.1323
+V_rr n_rro 0 DC 3.200
+R_rr n_rro n_rrp 1.0478
+V_lr n_lro 0 DC 3.200
+R_lr n_lro n_lrp 1.0478
+S_rb n_rbp n_rbsw c_on 0 SW_EX_Y1
+S_lb n_lbp n_lbsw c_on 0 SW_EX_Y1
+S_rr n_rrp n_rrsw c_ex 0 SW_EX_Y1
+S_lr n_lrp n_lrsw c_ex 0 SW_EX_Y1
+V_dl dlsw 0 PWL(0 5 0.0299900 5 0.0300100 0 0.0440 0)
+V_dr drsw 0 PWL(0 5 0.0299900 5 0.0300100 0 0.0440 0)
+V_p3 np3 0 PWL(0 0.155000 0.029980 0.155000 0.030000 0.330000 0.032000 0.330000 0.032020 0.135000 0.0440 0.135000)
+V_p1 np1 0 PWL(0 0.035000 0.032000 0.035000 0.032020 0.032000 0.0440 0.032000)
+V_iaudr vbus vbus_ar DC 0
+B_audr vbus_ar 0 I={0.5*(1.0 + tanh(10.0*(V(vbus) - 0.80))) * (0.001000 + max(0.0, min(1.0, (V(sdr)-0.40)/0.80))*0.040) / max(1.8, V(vbus))}
+V_iaudl vbus vbus_al DC 0
+B_audl vbus_al 0 I={0.5*(1.0 + tanh(10.0*(V(vbus) - 0.80))) * (0.001000 + max(0.0, min(1.0, (V(sdl)-0.40)/0.80))*0.040) / max(1.8, V(vbus))}
+V_iopt vbus vbus_op DC 0
+B_opt vbus_op 0 I={0.5*(1.0 + tanh(10.0*(V(vbus) - 0.80))) * (0.001000 + max(0.0, min(1.0, (V(opt)-0.40)/0.80))*0.034) / max(1.8, V(vbus))}
+X_rb n_rbsw vsrc_r n_ref1 0 HALO_BRANCH_Y0_K2_PP PARAMS: RSENSE=0.33561 GAIN_CSA=100.4 VOS_CSA=-0.000250 VOS_ERR=-0.0035 TPD_NS=80.0 C_SM_B_PF=0.0
+X_rr n_rrsw vsrc_r n_ref1 0 HALO_BRANCH_Y0_K2_PP PARAMS: RSENSE=0.21866 GAIN_CSA=100.4 VOS_CSA=-0.000250 VOS_ERR=-0.0035 TPD_NS=80.0 C_SM_B_PF=0.0
+R_loc_r vsrc_r n_loc_r 0.015
+C_loc_r n_loc_r 0 4.7u
+R_fgr vsrc_r vbus 0.007
+X_lb n_lbsw vsrc_l n_ref1 0 HALO_BRANCH_Y0_K2_PP PARAMS: RSENSE=0.33561 GAIN_CSA=100.4 VOS_CSA=-0.000250 VOS_ERR=-0.0035 TPD_NS=80.0 C_SM_B_PF=0.0
+X_lr n_lrsw vsrc_l n_ref1 0 HALO_BRANCH_Y0_K2_PP PARAMS: RSENSE=0.21866 GAIN_CSA=100.4 VOS_CSA=-0.000250 VOS_ERR=-0.0035 TPD_NS=80.0 C_SM_B_PF=0.0
+R_loc_l vsrc_l n_loc_l 0.015
+C_loc_l n_loc_l 0 4.7u
+R_fgl vsrc_l vbus 0.007
+R_po vbus ncp 0.050
+C_po ncp 0 200u
+C_ml vbus 0 54.6u
+R_bl vbus 0 100k
+X_bk vbus sw dm 0 TPS62A01_3V3_P04 PARAMS: R_L_DCR_EST=0.120
+R_l1 sw l1 0.120
+L_1 l1 v3v3 2.2u
+C_3v v3v3 0 22u
+V_ildo v3v3 vldoin DC 0
+X_18 vldoin v1v8 0 LP5907_CORE_1V8_R6R1
+C_1v v1v8 0 2.2u
+V_il3 v3v3 v3v3_ld DC 0
+B_l3 v3v3_ld 0 I={0.5*(1.0 + tanh(10.0*(V(v3v3) - 0.80))) * V(np3) / max(1.8, V(v3v3))}
+V_il1 v1v8 v1v8_ld DC 0
+B_l1 v1v8_ld 0 I={0.5*(1.0 + tanh(10.0*(V(v1v8) - 0.60))) * V(np1) / max(1.0, V(v1v8))}
+X_sh vbus v3v3 n_ref2 n_ref1 dlsw drsw hws hwl sdr sdl opt detl detr 0 HALO_HW_FAST_SHED_R1R PARAMS: VOS_CMP=0.0 R1_VAL=11500.0 R2_VAL=49900.0 RHYS_VAL=10.0Meg TPD_U39=50.0 TPD_U40=50.0
+.tran 10u 44.0m 29.5m 10u
+.control
+run
+let i_rb = -i(V_rb)
+let i_lb = -i(V_lb)
+let p_3v3_load = v(v3v3)*i(V_il3)
+let p_3v3_buck_out = v(v3v3)*(i(V_il3) + i(V_ildo))
+let p_1v8_load = v(v1v8)*i(V_il1)
+let p_plane_a = v(vbus)*(i(V_iaudr) + i(V_iaudl) + i(V_iopt))
+let p_batt_ideal_src = 3.200*(-i(V_rb) - i(V_rr) - i(V_lb) - i(V_lr))
+let p_batt_term = v(n_rbp)*(-i(V_rb)) + v(n_rrp)*(-i(V_rr)) + v(n_lbp)*(-i(V_lb)) + v(n_lrp)*(-i(V_lr))
+
+meas tran v3_min MIN v(v3v3) FROM=30.0m TO=44.0m
+meas tran t_v3_min MIN_AT v(v3v3) FROM=30.0m TO=44.0m
+meas tran vbus_min MIN v(vbus) FROM=30.0m TO=44.0m
+meas tran v3_ss AVG v(v3v3) FROM=40.0m TO=44.0m
+meas tran irb_pk_post MAX i_rb FROM=30.015m TO=44.0m
+
+meas tran p3_pre AVG p_3v3_load FROM=29.6m TO=29.95m
+meas tran p3_buck_pre AVG p_3v3_buck_out FROM=29.6m TO=29.95m
+meas tran p1_pre AVG p_1v8_load FROM=29.6m TO=29.95m
+meas tran pa_pre AVG p_plane_a FROM=29.6m TO=29.95m
+meas tran pbatt_term_pre AVG p_batt_term FROM=29.6m TO=29.95m
+meas tran pbatt_src_pre AVG p_batt_ideal_src FROM=29.6m TO=29.95m
+
+meas tran p3_post AVG p_3v3_load FROM=40.0m TO=44.0m
+meas tran p1_post AVG p_1v8_load FROM=40.0m TO=44.0m
+meas tran pa_post AVG p_plane_a FROM=40.0m TO=44.0m
+meas tran pbatt_term_post AVG p_batt_term FROM=40.0m TO=44.0m
+quit
+.endc
+.end

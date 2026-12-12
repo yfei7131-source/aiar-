@@ -1,0 +1,70 @@
+* T1-01 LM66200 4-Cell 400mW Parallel Sharing Topology Failure Proof
+.include ../lib/halo_ic01_r1t_integrated_eval.lib
+.temp 27.0
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 cshunt=1e-12 trtol=7
+
+* Reference for frozen PACK-142 active hardware current limiters (Vref_cl = 1.250 V, SGM8199A2 gain=100 V/V:
+* RB/LB mini cells RSENSE=0.330 ohm -> 37.88 mA; RR/LR main cells RSENSE=0.215 ohm -> 58.14 mA; matches R1-S/R1-R!)
+V_ref_cl vref_cl 0 DC 1.250
+
+* Right Temple (PCB1): Asymmetric voltages & DCIR + SLVSG04 p.13 mandatory 1uF VIN1/VIN2 bypass + Pogo
+V_rb n_rb0 0 DC 3.45
+R_rb n_rb0 n_rb_in 0.440
+X_cl_rb n_rb_in n_rb_cl vref_cl 0 HALO_BRANCH_CLIM_ONLY PARAMS: RSENSE=0.330
+C_in_rb n_rb_cl 0 1u
+V_rr n_rr0 0 DC 3.40
+R_rr n_rr0 n_rr_in 0.550
+X_cl_rr n_rr_in n_rr_cl vref_cl 0 HALO_BRANCH_CLIM_ONLY PARAMS: RSENSE=0.215
+C_in_rr n_rr_cl 0 1u
+X_lm_r n_rb_cl n_rr_cl n_r_out 0 LM66200_BEHAV_SLVSG04 PARAMS: RON=0.048 VRCBR=0.042 VRCBF=0.017 TRCB_US=2.0 TSW_US=6.2 VHYST=0.020 IQ_UA=3.7
+R_pogo_r n_r_out n_r_pogo 0.050
+L_pogo_r n_r_pogo vbus_r 3n
+
+* Left Temple (PCB2): Asymmetric voltages & DCIR + SLVSG04 p.13 mandatory 1uF VIN1/VIN2 bypass + Pogo + detach
+V_lb n_lb0 0 DC 3.48
+R_lb n_lb0 n_lb_in 0.400
+X_cl_lb n_lb_in n_lb_cl vref_cl 0 HALO_BRANCH_CLIM_ONLY PARAMS: RSENSE=0.330
+C_in_lb n_lb_cl 0 1u
+V_lr n_lr0 0 DC 3.42
+R_lr n_lr0 n_lr_in 0.480
+X_cl_lr n_lr_in n_lr_cl vref_cl 0 HALO_BRANCH_CLIM_ONLY PARAMS: RSENSE=0.215
+C_in_lr n_lr_cl 0 1u
+X_lm_l n_lb_cl n_lr_cl n_l_out 0 LM66200_BEHAV_SLVSG04 PARAMS: RON=0.048 VRCBR=0.042 VRCBF=0.017 TRCB_US=2.0 TSW_US=6.2 VHYST=0.020 IQ_UA=3.7
+V_l_det n_ldet 0 DC 3.3
+S_det_l n_l_out n_l_sw n_ldet 0 SW_DET_T1
+.model SW_DET_T1 SW(Ron=0.050 Roff=100Meg Vt=1.65 Vh=-0.3)
+L_pogo_l n_l_sw vbus_l 3n
+
+* Real Finite Coupled Bus (264uF frozen total = 132uF PCB1 + 132uF PCB2 across Brow FPC 0.18 ohm / 15 nH)
+C_bus_r vbus_r n_esr_r 132u
+R_esr_r n_esr_r 0 0.020
+C_bus_l vbus_l n_esr_l 132u
+R_esr_l n_esr_l 0 0.020
+R_fpc_vsys vbus_r n_fpc_mid 0.180
+L_fpc_vsys n_fpc_mid vbus_l 15n
+
+* Constant-power system load on PCB1 V_SYS (ramps smoothly 0 -> 0.4 W over 2..4ms after CLIM settle, ~88% DCDC effective)
+V_p_en n_pen 0 PWL(0 0 2.0m 0 4.0m 1.0 30m 1.0)
+B_load vbus_r 0 I={ V(n_pen) * (0.4 / 0.88) / max(V(vbus_r), 1.5) * (0.5 + 0.5*tanh((V(vbus_r)-1.2)/0.1)) }
+
+.tran 20u 25m 0 20u
+.control
+run
+let i_rb = -i(V_rb)
+let i_rr = -i(V_rr)
+let i_lb = -i(V_lb)
+let i_lr = -i(V_lr)
+let i_tot = i_rb + i_rr + i_lb + i_lr
+meas tran vbus_r_min MIN v(vbus_r) FROM=2.0m TO=25.0m
+meas tran vbus_r_end AVG v(vbus_r) FROM=20.0m TO=25.0m
+meas tran vbus_l_min MIN v(vbus_l) FROM=2.0m TO=25.0m
+meas tran i_tot_avg AVG i_tot FROM=8.0m TO=25.0m
+meas tran i_rb_avg AVG i_rb FROM=8.0m TO=25.0m
+meas tran i_rr_avg AVG i_rr FROM=8.0m TO=25.0m
+meas tran i_lb_avg AVG i_lb FROM=8.0m TO=25.0m
+meas tran i_lr_avg AVG i_lr FROM=8.0m TO=25.0m
+set wr_vecnames
+wrdata ../waveforms/t1_01_lm66200_4cell_400mW_parallel_fail.dat i_rb i_rr i_lb i_lr v(vbus_r) v(vbus_l)
+quit
+.endc
+.end

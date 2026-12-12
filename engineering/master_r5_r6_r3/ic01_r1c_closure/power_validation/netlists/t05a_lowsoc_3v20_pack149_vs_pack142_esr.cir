@@ -1,0 +1,229 @@
+* T05A: Low-SOC 3.20V Steady Ceiling Comparison — PACK-149 (243mA) vs PACK-142 (192mA) & +30% Aged ESR Dispersion
+.include ../lib/halo_ic01_r1c_portable.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+V_REF n_ref 0 DC 1.250
+.model SW_EX SW(Ron=0.01 Roff=10Meg Vt=2.5 Vh=0.2)
+* Low-SOC Scenario p149_4c_nom (drop=NONE, shed=Nonems -> 545mW, ESRx1.0)
+V_EX_p149_4c_nom c_ex_p149_4c_nom 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_p149_4c_nom n_rb_o_p149_4c_nom 0 DC 3.20
+V_LB_p149_4c_nom n_lb_o_p149_4c_nom 0 DC 3.20
+V_RR_p149_4c_nom n_rr_o_p149_4c_nom 0 DC 3.20
+V_LR_p149_4c_nom n_lr_o_p149_4c_nom 0 DC 3.20
+R_RB_p149_4c_nom n_rb_o_p149_4c_nom n_rb_p_p149_4c_nom 0.67
+R_LB_p149_4c_nom n_lb_o_p149_4c_nom n_lb_p_p149_4c_nom 0.44
+R_RR_p149_4c_nom n_rr_o_p149_4c_nom n_rr_p_p149_4c_nom 0.62
+R_LR_p149_4c_nom n_lr_o_p149_4c_nom n_lr_p_p149_4c_nom 0.62
+R_EX_LB_p149_4c_nom n_lb_p_p149_4c_nom n_lb_sw_p149_4c_nom 1m
+R_EX_LR_p149_4c_nom n_lr_p_p149_4c_nom n_lr_sw_p149_4c_nom 1m
+X_RB_p149_4c_nom n_rb_p_p149_4c_nom  vbus_p149_4c_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_p149_4c_nom n_lb_sw_p149_4c_nom vbus_p149_4c_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.14
+X_RR_p149_4c_nom n_rr_p_p149_4c_nom  vbus_p149_4c_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_p149_4c_nom n_lr_sw_p149_4c_nom vbus_p149_4c_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_p149_4c_nom vbus_p149_4c_nom ncp_p149_4c_nom 0.050
+C_PO_p149_4c_nom ncp_p149_4c_nom  0 200u
+C_ML_p149_4c_nom vbus_p149_4c_nom 0 64u
+R_BL_p149_4c_nom vbus_p149_4c_nom 0 100k
+X_BK_p149_4c_nom vbus_p149_4c_nom sw_p149_4c_nom dm_p149_4c_nom 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_p149_4c_nom sw_p149_4c_nom   l1_p149_4c_nom 0.120
+L_1_p149_4c_nom  l1_p149_4c_nom   v3v3_p149_4c_nom 2.2u
+C_3V_p149_4c_nom v3v3_p149_4c_nom 0 22u
+X_LD_p149_4c_nom v3v3_p149_4c_nom v1v8_p149_4c_nom 0 LP5907_CORE_1V8_R6R1
+C_1V_p149_4c_nom v1v8_p149_4c_nom 0 2.2u
+V_P3_p149_4c_nom np3_p149_4c_nom  0 PWL(0 0.140 0.8m 0.3652 16m 0.3652)
+V_P1_p149_4c_nom np1_p149_4c_nom  0 PWL(0 0.030 0.8m 0.0600 16m 0.0600)
+V_PA_p149_4c_nom npa_p149_4c_nom  0 PWL(0 0.050 0.8m 0.1199 16m 0.1199)
+B_L3_p149_4c_nom v3v3_p149_4c_nom 0 I={V(np3_p149_4c_nom) / max(1.8, V(v3v3_p149_4c_nom))}
+B_L1_p149_4c_nom v1v8_p149_4c_nom 0 I={V(np1_p149_4c_nom) / max(1.0, V(v1v8_p149_4c_nom))}
+B_LA_p149_4c_nom vbus_p149_4c_nom 0 I={V(npa_p149_4c_nom) / max(1.8, V(vbus_p149_4c_nom))}
+
+* Low-SOC Scenario p149_4c_esr130 (drop=NONE, shed=Nonems -> 545mW, ESRx1.3)
+V_EX_p149_4c_esr130 c_ex_p149_4c_esr130 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_p149_4c_esr130 n_rb_o_p149_4c_esr130 0 DC 3.20
+V_LB_p149_4c_esr130 n_lb_o_p149_4c_esr130 0 DC 3.20
+V_RR_p149_4c_esr130 n_rr_o_p149_4c_esr130 0 DC 3.20
+V_LR_p149_4c_esr130 n_lr_o_p149_4c_esr130 0 DC 3.20
+R_RB_p149_4c_esr130 n_rb_o_p149_4c_esr130 n_rb_p_p149_4c_esr130 0.871
+R_LB_p149_4c_esr130 n_lb_o_p149_4c_esr130 n_lb_p_p149_4c_esr130 0.572
+R_RR_p149_4c_esr130 n_rr_o_p149_4c_esr130 n_rr_p_p149_4c_esr130 0.806
+R_LR_p149_4c_esr130 n_lr_o_p149_4c_esr130 n_lr_p_p149_4c_esr130 0.806
+R_EX_LB_p149_4c_esr130 n_lb_p_p149_4c_esr130 n_lb_sw_p149_4c_esr130 1m
+R_EX_LR_p149_4c_esr130 n_lr_p_p149_4c_esr130 n_lr_sw_p149_4c_esr130 1m
+X_RB_p149_4c_esr130 n_rb_p_p149_4c_esr130  vbus_p149_4c_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_p149_4c_esr130 n_lb_sw_p149_4c_esr130 vbus_p149_4c_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.14
+X_RR_p149_4c_esr130 n_rr_p_p149_4c_esr130  vbus_p149_4c_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_p149_4c_esr130 n_lr_sw_p149_4c_esr130 vbus_p149_4c_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_p149_4c_esr130 vbus_p149_4c_esr130 ncp_p149_4c_esr130 0.050
+C_PO_p149_4c_esr130 ncp_p149_4c_esr130  0 200u
+C_ML_p149_4c_esr130 vbus_p149_4c_esr130 0 64u
+R_BL_p149_4c_esr130 vbus_p149_4c_esr130 0 100k
+X_BK_p149_4c_esr130 vbus_p149_4c_esr130 sw_p149_4c_esr130 dm_p149_4c_esr130 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_p149_4c_esr130 sw_p149_4c_esr130   l1_p149_4c_esr130 0.120
+L_1_p149_4c_esr130  l1_p149_4c_esr130   v3v3_p149_4c_esr130 2.2u
+C_3V_p149_4c_esr130 v3v3_p149_4c_esr130 0 22u
+X_LD_p149_4c_esr130 v3v3_p149_4c_esr130 v1v8_p149_4c_esr130 0 LP5907_CORE_1V8_R6R1
+C_1V_p149_4c_esr130 v1v8_p149_4c_esr130 0 2.2u
+V_P3_p149_4c_esr130 np3_p149_4c_esr130  0 PWL(0 0.140 0.8m 0.3652 16m 0.3652)
+V_P1_p149_4c_esr130 np1_p149_4c_esr130  0 PWL(0 0.030 0.8m 0.0600 16m 0.0600)
+V_PA_p149_4c_esr130 npa_p149_4c_esr130  0 PWL(0 0.050 0.8m 0.1199 16m 0.1199)
+B_L3_p149_4c_esr130 v3v3_p149_4c_esr130 0 I={V(np3_p149_4c_esr130) / max(1.8, V(v3v3_p149_4c_esr130))}
+B_L1_p149_4c_esr130 v1v8_p149_4c_esr130 0 I={V(np1_p149_4c_esr130) / max(1.0, V(v1v8_p149_4c_esr130))}
+B_LA_p149_4c_esr130 vbus_p149_4c_esr130 0 I={V(npa_p149_4c_esr130) / max(1.8, V(vbus_p149_4c_esr130))}
+
+* Low-SOC Scenario p142_4c_545mw (drop=NONE, shed=Nonems -> 545mW, ESRx1.0)
+V_EX_p142_4c_545mw c_ex_p142_4c_545mw 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_p142_4c_545mw n_rb_o_p142_4c_545mw 0 DC 3.20
+V_LB_p142_4c_545mw n_lb_o_p142_4c_545mw 0 DC 3.20
+V_RR_p142_4c_545mw n_rr_o_p142_4c_545mw 0 DC 3.20
+V_LR_p142_4c_545mw n_lr_o_p142_4c_545mw 0 DC 3.20
+R_RB_p142_4c_545mw n_rb_o_p142_4c_545mw n_rb_p_p142_4c_545mw 0.67
+R_LB_p142_4c_545mw n_lb_o_p142_4c_545mw n_lb_p_p142_4c_545mw 0.67
+R_RR_p142_4c_545mw n_rr_o_p142_4c_545mw n_rr_p_p142_4c_545mw 0.62
+R_LR_p142_4c_545mw n_lr_o_p142_4c_545mw n_lr_p_p142_4c_545mw 0.62
+R_EX_LB_p142_4c_545mw n_lb_p_p142_4c_545mw n_lb_sw_p142_4c_545mw 1m
+R_EX_LR_p142_4c_545mw n_lr_p_p142_4c_545mw n_lr_sw_p142_4c_545mw 1m
+X_RB_p142_4c_545mw n_rb_p_p142_4c_545mw  vbus_p142_4c_545mw n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_p142_4c_545mw n_lb_sw_p142_4c_545mw vbus_p142_4c_545mw n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.33
+X_RR_p142_4c_545mw n_rr_p_p142_4c_545mw  vbus_p142_4c_545mw n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_p142_4c_545mw n_lr_sw_p142_4c_545mw vbus_p142_4c_545mw n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_p142_4c_545mw vbus_p142_4c_545mw ncp_p142_4c_545mw 0.050
+C_PO_p142_4c_545mw ncp_p142_4c_545mw  0 200u
+C_ML_p142_4c_545mw vbus_p142_4c_545mw 0 64u
+R_BL_p142_4c_545mw vbus_p142_4c_545mw 0 100k
+X_BK_p142_4c_545mw vbus_p142_4c_545mw sw_p142_4c_545mw dm_p142_4c_545mw 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_p142_4c_545mw sw_p142_4c_545mw   l1_p142_4c_545mw 0.120
+L_1_p142_4c_545mw  l1_p142_4c_545mw   v3v3_p142_4c_545mw 2.2u
+C_3V_p142_4c_545mw v3v3_p142_4c_545mw 0 22u
+X_LD_p142_4c_545mw v3v3_p142_4c_545mw v1v8_p142_4c_545mw 0 LP5907_CORE_1V8_R6R1
+C_1V_p142_4c_545mw v1v8_p142_4c_545mw 0 2.2u
+V_P3_p142_4c_545mw np3_p142_4c_545mw  0 PWL(0 0.140 0.8m 0.3652 16m 0.3652)
+V_P1_p142_4c_545mw np1_p142_4c_545mw  0 PWL(0 0.030 0.8m 0.0600 16m 0.0600)
+V_PA_p142_4c_545mw npa_p142_4c_545mw  0 PWL(0 0.050 0.8m 0.1199 16m 0.1199)
+B_L3_p142_4c_545mw v3v3_p142_4c_545mw 0 I={V(np3_p142_4c_545mw) / max(1.8, V(v3v3_p142_4c_545mw))}
+B_L1_p142_4c_545mw v1v8_p142_4c_545mw 0 I={V(np1_p142_4c_545mw) / max(1.0, V(v1v8_p142_4c_545mw))}
+B_LA_p142_4c_545mw vbus_p142_4c_545mw 0 I={V(npa_p142_4c_545mw) / max(1.8, V(vbus_p142_4c_545mw))}
+
+* Low-SOC Scenario p142_4c_450mw (drop=NONE, shed=Nonems -> 450mW, ESRx1.0)
+V_EX_p142_4c_450mw c_ex_p142_4c_450mw 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_p142_4c_450mw n_rb_o_p142_4c_450mw 0 DC 3.20
+V_LB_p142_4c_450mw n_lb_o_p142_4c_450mw 0 DC 3.20
+V_RR_p142_4c_450mw n_rr_o_p142_4c_450mw 0 DC 3.20
+V_LR_p142_4c_450mw n_lr_o_p142_4c_450mw 0 DC 3.20
+R_RB_p142_4c_450mw n_rb_o_p142_4c_450mw n_rb_p_p142_4c_450mw 0.67
+R_LB_p142_4c_450mw n_lb_o_p142_4c_450mw n_lb_p_p142_4c_450mw 0.67
+R_RR_p142_4c_450mw n_rr_o_p142_4c_450mw n_rr_p_p142_4c_450mw 0.62
+R_LR_p142_4c_450mw n_lr_o_p142_4c_450mw n_lr_p_p142_4c_450mw 0.62
+R_EX_LB_p142_4c_450mw n_lb_p_p142_4c_450mw n_lb_sw_p142_4c_450mw 1m
+R_EX_LR_p142_4c_450mw n_lr_p_p142_4c_450mw n_lr_sw_p142_4c_450mw 1m
+X_RB_p142_4c_450mw n_rb_p_p142_4c_450mw  vbus_p142_4c_450mw n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_p142_4c_450mw n_lb_sw_p142_4c_450mw vbus_p142_4c_450mw n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.33
+X_RR_p142_4c_450mw n_rr_p_p142_4c_450mw  vbus_p142_4c_450mw n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_p142_4c_450mw n_lr_sw_p142_4c_450mw vbus_p142_4c_450mw n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_p142_4c_450mw vbus_p142_4c_450mw ncp_p142_4c_450mw 0.050
+C_PO_p142_4c_450mw ncp_p142_4c_450mw  0 200u
+C_ML_p142_4c_450mw vbus_p142_4c_450mw 0 64u
+R_BL_p142_4c_450mw vbus_p142_4c_450mw 0 100k
+X_BK_p142_4c_450mw vbus_p142_4c_450mw sw_p142_4c_450mw dm_p142_4c_450mw 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_p142_4c_450mw sw_p142_4c_450mw   l1_p142_4c_450mw 0.120
+L_1_p142_4c_450mw  l1_p142_4c_450mw   v3v3_p142_4c_450mw 2.2u
+C_3V_p142_4c_450mw v3v3_p142_4c_450mw 0 22u
+X_LD_p142_4c_450mw v3v3_p142_4c_450mw v1v8_p142_4c_450mw 0 LP5907_CORE_1V8_R6R1
+C_1V_p142_4c_450mw v1v8_p142_4c_450mw 0 2.2u
+V_P3_p142_4c_450mw np3_p142_4c_450mw  0 PWL(0 0.140 0.8m 0.3015 16m 0.3015)
+V_P1_p142_4c_450mw np1_p142_4c_450mw  0 PWL(0 0.030 0.8m 0.0495 16m 0.0495)
+V_PA_p142_4c_450mw npa_p142_4c_450mw  0 PWL(0 0.050 0.8m 0.0990 16m 0.0990)
+B_L3_p142_4c_450mw v3v3_p142_4c_450mw 0 I={V(np3_p142_4c_450mw) / max(1.8, V(v3v3_p142_4c_450mw))}
+B_L1_p142_4c_450mw v1v8_p142_4c_450mw 0 I={V(np1_p142_4c_450mw) / max(1.0, V(v1v8_p142_4c_450mw))}
+B_LA_p142_4c_450mw vbus_p142_4c_450mw 0 I={V(npa_p142_4c_450mw) / max(1.8, V(vbus_p142_4c_450mw))}
+
+* Low-SOC Scenario p142_4c_400mw (drop=NONE, shed=Nonems -> 400mW, ESRx1.0)
+V_EX_p142_4c_400mw c_ex_p142_4c_400mw 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_p142_4c_400mw n_rb_o_p142_4c_400mw 0 DC 3.20
+V_LB_p142_4c_400mw n_lb_o_p142_4c_400mw 0 DC 3.20
+V_RR_p142_4c_400mw n_rr_o_p142_4c_400mw 0 DC 3.20
+V_LR_p142_4c_400mw n_lr_o_p142_4c_400mw 0 DC 3.20
+R_RB_p142_4c_400mw n_rb_o_p142_4c_400mw n_rb_p_p142_4c_400mw 0.67
+R_LB_p142_4c_400mw n_lb_o_p142_4c_400mw n_lb_p_p142_4c_400mw 0.67
+R_RR_p142_4c_400mw n_rr_o_p142_4c_400mw n_rr_p_p142_4c_400mw 0.62
+R_LR_p142_4c_400mw n_lr_o_p142_4c_400mw n_lr_p_p142_4c_400mw 0.62
+R_EX_LB_p142_4c_400mw n_lb_p_p142_4c_400mw n_lb_sw_p142_4c_400mw 1m
+R_EX_LR_p142_4c_400mw n_lr_p_p142_4c_400mw n_lr_sw_p142_4c_400mw 1m
+X_RB_p142_4c_400mw n_rb_p_p142_4c_400mw  vbus_p142_4c_400mw n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_p142_4c_400mw n_lb_sw_p142_4c_400mw vbus_p142_4c_400mw n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.33
+X_RR_p142_4c_400mw n_rr_p_p142_4c_400mw  vbus_p142_4c_400mw n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_p142_4c_400mw n_lr_sw_p142_4c_400mw vbus_p142_4c_400mw n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_p142_4c_400mw vbus_p142_4c_400mw ncp_p142_4c_400mw 0.050
+C_PO_p142_4c_400mw ncp_p142_4c_400mw  0 200u
+C_ML_p142_4c_400mw vbus_p142_4c_400mw 0 64u
+R_BL_p142_4c_400mw vbus_p142_4c_400mw 0 100k
+X_BK_p142_4c_400mw vbus_p142_4c_400mw sw_p142_4c_400mw dm_p142_4c_400mw 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_p142_4c_400mw sw_p142_4c_400mw   l1_p142_4c_400mw 0.120
+L_1_p142_4c_400mw  l1_p142_4c_400mw   v3v3_p142_4c_400mw 2.2u
+C_3V_p142_4c_400mw v3v3_p142_4c_400mw 0 22u
+X_LD_p142_4c_400mw v3v3_p142_4c_400mw v1v8_p142_4c_400mw 0 LP5907_CORE_1V8_R6R1
+C_1V_p142_4c_400mw v1v8_p142_4c_400mw 0 2.2u
+V_P3_p142_4c_400mw np3_p142_4c_400mw  0 PWL(0 0.140 0.8m 0.2680 16m 0.2680)
+V_P1_p142_4c_400mw np1_p142_4c_400mw  0 PWL(0 0.030 0.8m 0.0440 16m 0.0440)
+V_PA_p142_4c_400mw npa_p142_4c_400mw  0 PWL(0 0.050 0.8m 0.0880 16m 0.0880)
+B_L3_p142_4c_400mw v3v3_p142_4c_400mw 0 I={V(np3_p142_4c_400mw) / max(1.8, V(v3v3_p142_4c_400mw))}
+B_L1_p142_4c_400mw v1v8_p142_4c_400mw 0 I={V(np1_p142_4c_400mw) / max(1.0, V(v1v8_p142_4c_400mw))}
+B_LA_p142_4c_400mw vbus_p142_4c_400mw 0 I={V(npa_p142_4c_400mw) / max(1.8, V(vbus_p142_4c_400mw))}
+
+* Low-SOC Scenario p142_4c_400_130 (drop=NONE, shed=Nonems -> 400mW, ESRx1.3)
+V_EX_p142_4c_400_130 c_ex_p142_4c_400_130 0 PWL(0 5 2.99m 5 3.01m 0 16m 0)
+V_RB_p142_4c_400_130 n_rb_o_p142_4c_400_130 0 DC 3.20
+V_LB_p142_4c_400_130 n_lb_o_p142_4c_400_130 0 DC 3.20
+V_RR_p142_4c_400_130 n_rr_o_p142_4c_400_130 0 DC 3.20
+V_LR_p142_4c_400_130 n_lr_o_p142_4c_400_130 0 DC 3.20
+R_RB_p142_4c_400_130 n_rb_o_p142_4c_400_130 n_rb_p_p142_4c_400_130 0.871
+R_LB_p142_4c_400_130 n_lb_o_p142_4c_400_130 n_lb_p_p142_4c_400_130 0.871
+R_RR_p142_4c_400_130 n_rr_o_p142_4c_400_130 n_rr_p_p142_4c_400_130 0.806
+R_LR_p142_4c_400_130 n_lr_o_p142_4c_400_130 n_lr_p_p142_4c_400_130 0.806
+R_EX_LB_p142_4c_400_130 n_lb_p_p142_4c_400_130 n_lb_sw_p142_4c_400_130 1m
+R_EX_LR_p142_4c_400_130 n_lr_p_p142_4c_400_130 n_lr_sw_p142_4c_400_130 1m
+X_RB_p142_4c_400_130 n_rb_p_p142_4c_400_130  vbus_p142_4c_400_130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_LB_p142_4c_400_130 n_lb_sw_p142_4c_400_130 vbus_p142_4c_400_130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.33
+X_RR_p142_4c_400_130 n_rr_p_p142_4c_400_130  vbus_p142_4c_400_130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_LR_p142_4c_400_130 n_lr_sw_p142_4c_400_130 vbus_p142_4c_400_130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_PO_p142_4c_400_130 vbus_p142_4c_400_130 ncp_p142_4c_400_130 0.050
+C_PO_p142_4c_400_130 ncp_p142_4c_400_130  0 200u
+C_ML_p142_4c_400_130 vbus_p142_4c_400_130 0 64u
+R_BL_p142_4c_400_130 vbus_p142_4c_400_130 0 100k
+X_BK_p142_4c_400_130 vbus_p142_4c_400_130 sw_p142_4c_400_130 dm_p142_4c_400_130 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_L1_p142_4c_400_130 sw_p142_4c_400_130   l1_p142_4c_400_130 0.120
+L_1_p142_4c_400_130  l1_p142_4c_400_130   v3v3_p142_4c_400_130 2.2u
+C_3V_p142_4c_400_130 v3v3_p142_4c_400_130 0 22u
+X_LD_p142_4c_400_130 v3v3_p142_4c_400_130 v1v8_p142_4c_400_130 0 LP5907_CORE_1V8_R6R1
+C_1V_p142_4c_400_130 v1v8_p142_4c_400_130 0 2.2u
+V_P3_p142_4c_400_130 np3_p142_4c_400_130  0 PWL(0 0.140 0.8m 0.2680 16m 0.2680)
+V_P1_p142_4c_400_130 np1_p142_4c_400_130  0 PWL(0 0.030 0.8m 0.0440 16m 0.0440)
+V_PA_p142_4c_400_130 npa_p142_4c_400_130  0 PWL(0 0.050 0.8m 0.0880 16m 0.0880)
+B_L3_p142_4c_400_130 v3v3_p142_4c_400_130 0 I={V(np3_p142_4c_400_130) / max(1.8, V(v3v3_p142_4c_400_130))}
+B_L1_p142_4c_400_130 v1v8_p142_4c_400_130 0 I={V(np1_p142_4c_400_130) / max(1.0, V(v1v8_p142_4c_400_130))}
+B_LA_p142_4c_400_130 vbus_p142_4c_400_130 0 I={V(npa_p142_4c_400_130) / max(1.8, V(vbus_p142_4c_400_130))}
+
+.tran 10u 16m 0 15u
+.control
+run
+set wr_vecnames
+wrdata ../waveforms/t05a_lowsoc_3v20_pack149_vs_pack142_esr.dat v(v3v3_p149_4c_nom) v(vbus_p149_4c_nom) v(v3v3_p149_4c_esr130) v(vbus_p149_4c_esr130) v(v3v3_p142_4c_545mw) v(vbus_p142_4c_545mw) v(v3v3_p142_4c_450mw) v(vbus_p142_4c_450mw) v(v3v3_p142_4c_400mw) v(vbus_p142_4c_400mw) v(v3v3_p142_4c_400_130) v(vbus_p142_4c_400_130)
+meas tran p149_4c_nom_v3v3_min MIN v(v3v3_p149_4c_nom) from=2m to=15.5m
+meas tran p149_4c_nom_vbus_min MIN v(vbus_p149_4c_nom) from=2m to=15.5m
+meas tran p149_4c_nom_v3v3_end AVG v(v3v3_p149_4c_nom) from=13m to=15.5m
+meas tran p149_4c_esr130_v3v3_min MIN v(v3v3_p149_4c_esr130) from=2m to=15.5m
+meas tran p149_4c_esr130_vbus_min MIN v(vbus_p149_4c_esr130) from=2m to=15.5m
+meas tran p149_4c_esr130_v3v3_end AVG v(v3v3_p149_4c_esr130) from=13m to=15.5m
+meas tran p142_4c_545mw_v3v3_min MIN v(v3v3_p142_4c_545mw) from=2m to=15.5m
+meas tran p142_4c_545mw_vbus_min MIN v(vbus_p142_4c_545mw) from=2m to=15.5m
+meas tran p142_4c_545mw_v3v3_end AVG v(v3v3_p142_4c_545mw) from=13m to=15.5m
+meas tran p142_4c_450mw_v3v3_min MIN v(v3v3_p142_4c_450mw) from=2m to=15.5m
+meas tran p142_4c_450mw_vbus_min MIN v(vbus_p142_4c_450mw) from=2m to=15.5m
+meas tran p142_4c_450mw_v3v3_end AVG v(v3v3_p142_4c_450mw) from=13m to=15.5m
+meas tran p142_4c_400mw_v3v3_min MIN v(v3v3_p142_4c_400mw) from=2m to=15.5m
+meas tran p142_4c_400mw_vbus_min MIN v(vbus_p142_4c_400mw) from=2m to=15.5m
+meas tran p142_4c_400mw_v3v3_end AVG v(v3v3_p142_4c_400mw) from=13m to=15.5m
+meas tran p142_4c_400_130_v3v3_min MIN v(v3v3_p142_4c_400_130) from=2m to=15.5m
+meas tran p142_4c_400_130_vbus_min MIN v(vbus_p142_4c_400_130) from=2m to=15.5m
+meas tran p142_4c_400_130_v3v3_end AVG v(v3v3_p142_4c_400_130) from=13m to=15.5m
+quit
+.endc
+.end

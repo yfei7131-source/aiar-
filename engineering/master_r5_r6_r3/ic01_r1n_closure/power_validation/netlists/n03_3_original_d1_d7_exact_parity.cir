@@ -1,0 +1,86 @@
+* K01-2: EXACT Original QA R1-I D1..D7 Stimuli Parity (H00-B Baseline vs R1-K Candidate K02-B)
+* Identical PWL stimuli, initial states, slopes, and 49.5..60.0ms window to t01a_d1_d7_and_10p_vs_100n_repro.cir!
+* K02-B is stressed at 50us WC supervisor t_PD AND 50dB Ch2 WC VOS (+-10mV)!
+.include ../lib/halo_ic01_r1n_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+
+V_r125_nom r125_nom 0 DC 1.250
+V_dl_hi dl_hi 0 DC 3.3
+V_dr_hi dr_hi 0 DC 3.3
+
+* --- D1: VSYS=2.95V, 3V3=2.95V, VREF 2.50->0V @ 50.00..50.01ms ---
+V_vsys_d1 vsys_d1 0 DC 2.95
+V_3v3_d1  v3v3_d1 0 DC 2.95
+V_ref_d1  vref_d1 0 PWL(0 2.50 50.0m 2.50 50.01m 0.0 60.0m 0.0)
+X_h00b_d1 vsys_d1 v3v3_d1 vref_d1 dl_hi dr_hi h00b_d1 hwl_h1 sdr_h1 sdl_h1 opt_h1 dl_h1 dr_h1 0 HALO_HW_FAST_SHED_H00B PARAMS: GAIN_K=5e5 CVREFG_VAL=100n
+X_k02b_d1 vsys_d1 v3v3_d1 vref_d1 r125_nom dl_hi dr_hi k02b_d1 hwl_k1 sdr_k1 sdl_k1 opt_k1 dl_k1 dr_k1 0 HALO_HW_FAST_SHED_N03 PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+* --- D2: VSYS=3.00V, 3V3=3.30V, VREF 2.50->0V @ 50.00..50.01ms ---
+V_vsys_d2 vsys_d2 0 DC 3.00
+V_3v3_d2  v3v3_d2 0 DC 3.30
+V_ref_d2  vref_d2 0 PWL(0 2.50 50.0m 2.50 50.01m 0.0 60.0m 0.0)
+X_h00b_d2 vsys_d2 v3v3_d2 vref_d2 dl_hi dr_hi h00b_d2 hwl_h2 sdr_h2 sdl_h2 opt_h2 dl_h2 dr_h2 0 HALO_HW_FAST_SHED_H00B PARAMS: GAIN_K=5e5 CVREFG_VAL=100n
+X_k02b_d2 vsys_d2 v3v3_d2 vref_d2 r125_nom dl_hi dr_hi k02b_d2 hwl_k2 sdr_k2 sdl_k2 opt_k2 dl_k2 dr_k2 0 HALO_HW_FAST_SHED_N03 PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+* --- D3 (EXACT ORIGINAL!): VSYS=2.95V, 3V3=2.95V, VREF 500us pulse drop (50.00->50.01ms) THEN RECOVER (50.50->50.51ms)! ---
+V_vsys_d3 vsys_d3 0 DC 2.95
+V_3v3_d3  v3v3_d3 0 DC 2.95
+V_ref_d3  vref_d3 0 PWL(0 2.50 50.0m 2.50 50.01m 0.0 50.50m 0.0 50.51m 2.50 60.0m 2.50)
+X_h00b_d3 vsys_d3 v3v3_d3 vref_d3 dl_hi dr_hi h00b_d3 hwl_h3 sdr_h3 sdl_h3 opt_h3 dl_h3 dr_h3 0 HALO_HW_FAST_SHED_H00B PARAMS: GAIN_K=5e5 CVREFG_VAL=100n
+X_k02b_d3 vsys_d3 v3v3_d3 vref_d3 r125_nom dl_hi dr_hi k02b_d3 hwl_k3 sdr_k3 sdl_k3 opt_k3 dl_k3 dr_k3 0 HALO_HW_FAST_SHED_N03 PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+* --- D4: VSYS=2.95V, 3V3=2.95V, VREF partial droop 2.50->2.15V @ 50.00..50.01ms ---
+V_vsys_d4 vsys_d4 0 DC 2.95
+V_3v3_d4  v3v3_d4 0 DC 2.95
+V_ref_d4  vref_d4 0 PWL(0 2.50 50.0m 2.50 50.01m 2.15 60.0m 2.15)
+X_h00b_d4 vsys_d4 v3v3_d4 vref_d4 dl_hi dr_hi h00b_d4 hwl_h4 sdr_h4 sdl_h4 opt_h4 dl_h4 dr_h4 0 HALO_HW_FAST_SHED_H00B PARAMS: GAIN_K=5e5 CVREFG_VAL=100n
+X_k02b_d4 vsys_d4 v3v3_d4 vref_d4 r125_nom dl_hi dr_hi k02b_d4 hwl_k4 sdr_k4 sdl_k4 opt_k4 dl_k4 dr_k4 0 HALO_HW_FAST_SHED_N03 PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+* --- D5 (EXACT ORIGINAL!): VREF fails FIRST at 50.00..50.01ms, THEN 400us LATER VSYS/3V3 brownout at 50.40..50.45ms! ---
+V_vsys_d5 vsys_d5 0 PWL(0 3.80 50.40m 3.80 50.45m 2.95 60.0m 2.95)
+V_3v3_d5  v3v3_d5 0 PWL(0 3.30 50.40m 3.30 50.45m 2.95 60.0m 2.95)
+V_ref_d5  vref_d5 0 PWL(0 2.50 50.0m 2.50 50.01m 0.0 60.0m 0.0)
+X_h00b_d5 vsys_d5 v3v3_d5 vref_d5 dl_hi dr_hi h00b_d5 hwl_h5 sdr_h5 sdl_h5 opt_h5 dl_h5 dr_h5 0 HALO_HW_FAST_SHED_H00B PARAMS: GAIN_K=5e5 CVREFG_VAL=100n
+X_k02b_d5 vsys_d5 v3v3_d5 vref_d5 r125_nom dl_hi dr_hi k02b_d5 hwl_k5 sdr_k5 sdl_k5 opt_k5 dl_k5 dr_k5 0 HALO_HW_FAST_SHED_N03 PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+* --- D6 (EXACT ORIGINAL! + WC VREF_min 2.4959V on K02-B): VSYS=3.80V, 3V3 overshoot 3.30->3.65V @ 50.0..52.0ms ---
+V_vsys_d6 vsys_d6 0 DC 3.80
+V_3v3_d6  v3v3_d6 0 PWL(0 3.30 50.0m 3.30 50.05m 3.65 52.0m 3.65 52.05m 3.30 60.0m 3.30)
+V_ref_d6  vref_d6 0 DC 2.50
+V_ref_d6w vref_d6w 0 DC 2.495915
+X_h00b_d6 vsys_d6 v3v3_d6 vref_d6 dl_hi dr_hi h00b_d6 hwl_h6 sdr_h6 sdl_h6 opt_h6 dl_h6 dr_h6 0 HALO_HW_FAST_SHED_H00B PARAMS: GAIN_K=5e5 CVREFG_VAL=100n
+X_k02b_d6 vsys_d6 v3v3_d6 vref_d6w r125_nom dl_hi dr_hi k02b_d6 hwl_k6 sdr_k6 sdl_k6 opt_k6 dl_k6 dr_k6 0 HALO_HW_FAST_SHED_N03 PARAMS: VOS_CH2=-0.010 TPD_U39=50.0 TPD_U40=50.0
+
+* --- D7 (EXACT ORIGINAL!): Fast power-cycle 50.0->50.05ms OFF, 52.0->52.2/52.3ms repower to 2.95V, VREF lags until 53.8..54.0ms ---
+V_vsys_d7 vsys_d7 0 PWL(0 3.80 50.0m 3.80 50.05m 0.0 52.0m 0.0 52.2m 2.95 60.0m 2.95)
+V_3v3_d7  v3v3_d7 0 PWL(0 3.30 50.0m 3.30 50.05m 0.0 52.0m 0.0 52.3m 2.95 60.0m 2.95)
+V_ref_d7  vref_d7 0 PWL(0 2.50 50.0m 2.50 50.05m 0.0 53.8m 0.0 54.0m 2.50 60.0m 2.50)
+V_r125_d7 r125_d7 0 PWL(0 1.25 50.0m 1.25 50.05m 0.0 53.8m 0.0 54.0m 1.25 60.0m 1.25)
+X_h00b_d7 vsys_d7 v3v3_d7 vref_d7 dl_hi dr_hi h00b_d7 hwl_h7 sdr_h7 sdl_h7 opt_h7 dl_h7 dr_h7 0 HALO_HW_FAST_SHED_H00B PARAMS: GAIN_K=5e5 CVREFG_VAL=100n
+X_k02b_d7 vsys_d7 v3v3_d7 vref_d7 r125_d7 dl_hi dr_hi k02b_d7 hwl_k7 sdr_k7 sdl_k7 opt_k7 dl_k7 dr_k7 0 HALO_HW_FAST_SHED_N03 PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+.tran 2u 60m 49.5m 5u
+.control
+run
+set wr_vecnames
+wrdata /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1n_closure/power_validation/waveforms/n03_3_d1_d7.dat v(h00b_d1) v(k02b_d1) v(h00b_d2) v(k02b_d2) v(h00b_d3) v(k02b_d3) v(h00b_d4) v(k02b_d4) v(h00b_d5) v(k02b_d5) v(h00b_d6) v(k02b_d6) v(h00b_d7) v(k02b_d7)
+meas tran h00b_d1_max MAX v(h00b_d1) from=50.0m to=59.5m
+meas tran k02b_d1_max MAX v(k02b_d1) from=50.0m to=59.5m
+meas tran h00b_d2_max MAX v(h00b_d2) from=50.0m to=59.5m
+meas tran k02b_d2_max MAX v(k02b_d2) from=50.0m to=59.5m
+meas tran h00b_d3_max MAX v(h00b_d3) from=50.0m to=59.5m
+meas tran k02b_d3_max MAX v(k02b_d3) from=50.0m to=59.5m
+meas tran h00b_d4_max MAX v(h00b_d4) from=50.0m to=59.5m
+meas tran k02b_d4_max MAX v(k02b_d4) from=50.0m to=59.5m
+meas tran h00b_d5_pre AVG v(h00b_d5) from=49.6m to=49.95m
+meas tran k02b_d5_pre AVG v(k02b_d5) from=49.6m to=49.95m
+meas tran h00b_d5_brn_max MAX v(h00b_d5) from=50.45m to=59.5m
+meas tran k02b_d5_t_fall WHEN v(k02b_d5)=0.8 FALL=1 from=50.0m to=50.4m
+meas tran k02b_d5_brn_max MAX v(k02b_d5) from=50.02m to=59.5m
+meas tran h00b_d6_min MIN v(h00b_d6) from=50.0m to=53.0m
+meas tran k02b_d6_min MIN v(k02b_d6) from=50.0m to=53.0m
+meas tran h00b_d7_max MAX v(h00b_d7) from=52.0m to=59.5m
+meas tran k02b_d7_max MAX v(k02b_d7) from=52.0m to=59.5m
+quit
+.endc
+.end

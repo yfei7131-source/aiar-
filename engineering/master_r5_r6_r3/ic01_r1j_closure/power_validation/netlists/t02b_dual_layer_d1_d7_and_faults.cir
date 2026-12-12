@@ -1,0 +1,104 @@
+* T02-B: Dual-Layer Fixed-Ref 100ns U19 Ch2 + U39 TPS3808G25DRVR (2.33V, 20ms)
+* Tests D1..D7, H03 cold-start (5ms VREF lag @ 2.95V), Double-Fault (U38+U12->0V), and 50dB Ch2 low-threshold WC!
+.include ../lib/halo_ic01_r1j_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+
+* Common steady 1.250V PCB1 U12 REF3312 for single-fault D1..D6
+V_ref125_nom ref125_nom 0 DC 1.250
+
+* D1: Instant VREF drop 2.5->0V @30ms (after 20ms U39 POR settle) during VSYS=2.95V, 3V3=2.95V
+* Worst-case Ch2 low-threshold (50 dB CMRR WC: inn_os = ref125 - VOS_CH2 = 1.240V -> V_th = 2.4508V)
+V_vsys_d1 vsys_d1 0 DC 2.95
+V_v3v3_d1 v3v3_d1 0 DC 2.95
+V_vref_d1 vref_d1 0 PWL(0 2.50 29.999m 2.50 30.000m 0.00 40m 0.00)
+V_detl_d1 detl_d1 0 DC 3.3
+V_detr_d1 detr_d1 0 DC 3.3
+X_d1 vsys_d1 v3v3_d1 vref_d1 ref125_nom detl_d1 detr_d1 hws_d1 hwsl_d1 sdr_d1 sdl_d1 opt_d1 dl_d1 dr_d1 0 HALO_HW_FAST_SHED_T02B PARAMS: VOS_CH2=0.010
+
+* D2: VREF drop 2.5->0V @30ms during VSYS=3.00V, 3V3=3.30V (Ch2 WC low-threshold 2.4508V > VSYS_SNS=2.4381V!)
+V_vsys_d2 vsys_d2 0 DC 3.00
+V_v3v3_d2 v3v3_d2 0 DC 3.30
+V_vref_d2 vref_d2 0 PWL(0 2.50 29.999m 2.50 30.000m 0.00 40m 0.00)
+V_detl_d2 detl_d2 0 DC 3.3
+V_detr_d2 detr_d2 0 DC 3.3
+X_d2 vsys_d2 v3v3_d2 vref_d2 ref125_nom detl_d2 detr_d2 hws_d2 hwsl_d2 sdr_d2 sdl_d2 opt_d2 dl_d2 dr_d2 0 HALO_HW_FAST_SHED_T02B PARAMS: VOS_CH2=0.010
+
+* D3: Slow 1ms VREF ramp 2.5->0V @30..31ms during VSYS=2.95V, 3V3=2.95V
+V_vsys_d3 vsys_d3 0 DC 2.95
+V_v3v3_d3 v3v3_d3 0 DC 2.95
+V_vref_d3 vref_d3 0 PWL(0 2.50 30.000m 2.50 31.000m 0.00 40m 0.00)
+V_detl_d3 detl_d3 0 DC 3.3
+V_detr_d3 detr_d3 0 DC 3.3
+X_d3 vsys_d3 v3v3_d3 vref_d3 ref125_nom detl_d3 detr_d3 hws_d3 hwsl_d3 sdr_d3 sdl_d3 opt_d3 dl_d3 dr_d3 0 HALO_HW_FAST_SHED_T02B PARAMS: VOS_CH2=0.010
+
+* D4: VREF partial droop 2.5->2.15V @30ms during VSYS=2.95V, 3V3=2.95V
+V_vsys_d4 vsys_d4 0 DC 2.95
+V_v3v3_d4 v3v3_d4 0 DC 2.95
+V_vref_d4 vref_d4 0 PWL(0 2.50 29.999m 2.50 30.000m 2.15 40m 2.15)
+V_detl_d4 detl_d4 0 DC 3.3
+V_detr_d4 detr_d4 0 DC 3.3
+X_d4 vsys_d4 v3v3_d4 vref_d4 ref125_nom detl_d4 detr_d4 hws_d4 hwsl_d4 sdr_d4 sdl_d4 opt_d4 dl_d4 dr_d4 0 HALO_HW_FAST_SHED_T02B PARAMS: VOS_CH2=0.010
+
+* D5: Simultaneous VSYS/3V3 brownout 3.8->2.95V + VREF drop 2.5->0V @30ms
+V_vsys_d5 vsys_d5 0 PWL(0 3.80 29.999m 3.80 30.000m 2.95 40m 2.95)
+V_v3v3_d5 v3v3_d5 0 PWL(0 3.30 29.999m 3.30 30.000m 2.95 40m 2.95)
+V_vref_d5 vref_d5 0 PWL(0 2.50 29.999m 2.50 30.000m 0.00 40m 0.00)
+V_detl_d5 detl_d5 0 DC 3.3
+V_detr_d5 detr_d5 0 DC 3.3
+X_d5 vsys_d5 v3v3_d5 vref_d5 ref125_nom detl_d5 detr_d5 hws_d5 hwsl_d5 sdr_d5 sdl_d5 opt_d5 dl_d5 dr_d5 0 HALO_HW_FAST_SHED_T02B PARAMS: VOS_CH2=0.010
+
+* D6: Normal VSYS=3.80V, VREF=2.4959V (REF35250 WC min!), 3V3 overshoots to 3.65V @30..33ms
+* Worst-case Ch2 high-threshold (50 dB CMRR WC: inn_os = ref125 - VOS_CH2 = 1.260V -> V_th = 2.4904V < 2.4959V!)
+V_vsys_d6 vsys_d6 0 DC 3.80
+V_v3v3_d6 v3v3_d6 0 PWL(0 3.30 29.999m 3.30 30.000m 3.65 33.000m 3.65 33.001m 3.30 40m 3.30)
+V_vref_d6 vref_d6 0 DC 2.4959
+V_detl_d6 detl_d6 0 DC 3.3
+V_detr_d6 detr_d6 0 DC 3.3
+X_d6 vsys_d6 v3v3_d6 vref_d6 ref125_nom detl_d6 detr_d6 hws_d6 hwsl_d6 sdr_d6 sdl_d6 opt_d6 dl_d6 dr_d6 0 HALO_HW_FAST_SHED_T02B PARAMS: VOS_CH2=-0.010
+
+* D7: Fast power-cycle repower (off @28..30ms, repower @30ms to VSYS=2.95V while VREF lags by 5ms -> 35ms!)
+V_vsys_d7 vsys_d7 0 PWL(0 3.80 27.99m 3.80 28.00m 0.00 30.00m 0.00 30.10m 2.95 40m 2.95)
+V_v3v3_d7 v3v3_d7 0 PWL(0 3.30 27.99m 3.30 28.00m 0.00 30.00m 0.00 30.10m 2.95 40m 2.95)
+V_vref_d7 vref_d7 0 PWL(0 2.50 27.99m 2.50 28.00m 0.00 35.00m 0.00 35.50m 2.50 40m 2.50)
+V_r125_d7 r125_d7 0 PWL(0 1.25 27.99m 1.25 28.00m 0.00 35.00m 0.00 35.50m 1.25 40m 1.25)
+V_detl_d7 detl_d7 0 DC 3.3
+V_detr_d7 detr_d7 0 DC 3.3
+X_d7 vsys_d7 v3v3_d7 vref_d7 r125_d7 detl_d7 detr_d7 hws_d7 hwsl_d7 sdr_d7 sdl_d7 opt_d7 dl_d7 dr_d7 0 HALO_HW_FAST_SHED_T02B PARAMS: VOS_CH2=0.010
+
+* H03_COLD: Cold startup from 0V to VSYS=2.95V, BOTH U38 (2.5V) & U12 (1.25V) lag by 5ms!
+V_vsys_c0 vsys_c0 0 PWL(0 0.0 0.2m 2.95 40m 2.95)
+V_v3v3_c0 v3v3_c0 0 PWL(0 0.0 0.2m 2.95 40m 2.95)
+V_vref_c0 vref_c0 0 PWL(0 0.0 5.0m 0.0 5.5m 2.50 40m 2.50)
+V_r125_c0 r125_c0 0 PWL(0 0.0 5.0m 0.0 5.5m 1.25 40m 1.25)
+V_detl_c0 detl_c0 0 DC 3.3
+V_detr_c0 detr_c0 0 DC 3.3
+X_c0 vsys_c0 v3v3_c0 vref_c0 r125_c0 detl_c0 detr_c0 hws_c0 hwsl_c0 sdr_c0 sdl_c0 opt_c0 dl_c0 dr_c0 0 HALO_HW_FAST_SHED_T02B
+
+* DBL_FLT: Simultaneous double-fault (BOTH U38 2.5V AND U12 1.25V drop to 0V @30ms during VSYS=2.95V!)
+V_vsys_df vsys_df 0 DC 2.95
+V_v3v3_df v3v3_df 0 DC 2.95
+V_vref_df vref_df 0 PWL(0 2.50 29.999m 2.50 30.000m 0.00 40m 0.00)
+V_r125_df r125_df 0 PWL(0 1.25 29.999m 1.25 30.000m 0.00 40m 0.00)
+V_detl_df detl_df 0 DC 3.3
+V_detr_df detr_df 0 DC 3.3
+X_df vsys_df v3v3_df vref_df r125_df detl_df detr_df hws_df hwsl_df sdr_df sdl_df opt_df dl_df dr_df 0 HALO_HW_FAST_SHED_T02B
+
+.tran 2u 40m 0 2u
+.control
+run
+meas tran d1_max_hws MAX v(hws_d1) from=29.5m to=39.5m
+meas tran d2_max_hws MAX v(hws_d2) from=29.5m to=39.5m
+meas tran d3_max_hws MAX v(hws_d3) from=29.5m to=39.5m
+meas tran d4_max_hws MAX v(hws_d4) from=29.5m to=39.5m
+meas tran d5_pre_hws AVG v(hws_d5) from=25.0m to=29.0m
+meas tran d5_post_max MAX v(hws_d5) from=30.05m to=39.5m
+meas tran d6_pre_hws AVG v(hws_d6) from=25.0m to=29.0m
+meas tran d6_min_hws MIN v(hws_d6) from=30.05m to=32.95m
+meas tran d7_repower_max MAX v(hws_d7) from=30.0m to=39.5m
+meas tran h03_cold_max MAX v(hws_c0) from=0.0m to=39.5m
+meas tran df_max_hws MAX v(hws_df) from=29.5m to=39.5m
+meas tran df_ss_hws AVG v(hws_df) from=31.0m to=39.5m
+wrdata /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1j_closure/power_validation/waveforms/t02b_d1_d7_waveforms.dat v(hws_d1) v(hws_d2) v(hws_d3) v(hws_d4) v(hws_d5) v(hws_d6) v(hws_d7) v(hws_c0) v(hws_df)
+quit
+.endc
+.end

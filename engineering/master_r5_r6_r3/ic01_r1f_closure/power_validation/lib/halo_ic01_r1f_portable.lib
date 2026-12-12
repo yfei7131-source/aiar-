@@ -1,0 +1,104 @@
+* ZYD HALO IC01-R1-F Self-Contained Portable SPICE Library (Relative Includes Only)
+.include halo_ic01_r1_ext.lib
+
+* =============================================================================
+* TI TLV9022DSGR (SNOSDA3H Rev H, Nov 2025) Open-Drain Precision Comparator Ch1
+*   - Supply VS = 1.65V..5.5V (powered from VSYS on PCB1, bypassed by C_U19_VDD=100nF)
+*   - VOS: +-0.3mV typ, +-1.5mV max @ 25C, +-2.0mV max @ -40..+125C (parameterized VOS_CMP)
+*   - Internal hysteresis: 0.0mV (all hysteresis comes cleanly from external R_SHED_HYS=10.0M!)
+*   - Input fault-tolerant to 6V independent of V+ (clamped only to V-/GND per §5.1 Note 2)
+*   - Open-drain VOL <= 175mV @ 4mA (-40..125C) -> RON_MAX=43.75 Ohm (<=14.4mV @ 0.33mA)
+*   - tPD-HL = 100ns typ, tPON = 20us typ, IQ = 32uA (dual total; Ch2 tied IN2+=VSYS, IN2-=GND, OUT2=NC)
+*   - POR intentionally NOT claimed (removed in TI SNOSDA3H Rev H); START_PULL_LOW parameter allows
+*     testing both High-Z (0) and Low-clamped (1) behavior during VS < 1.65V startup!
+* =============================================================================
+.subckt TLV9022_OD_R1F inp inn out vcc gnd PARAMS: VOS_CMP=0.0 RON_OD=43.75 IBIAS_P=5p START_PULL_LOW=0.0
+V_vos     inn      inn_os   DC {VOS_CMP}
+I_bp      inp      gnd      DC {IBIAS_P}
+D_esd_pl  gnd      inp      D_ESD_TLV9022
+D_esd_ml  gnd      inn      D_ESD_TLV9022
+C_in_p    inp      gnd      3p
+C_in_m    inn      gnd      3p
+* Power-on time (t_PON = 20us once VS > 1.65V)
+B_vgood   n_vg     gnd      V={0.5 * (1.0 + tanh((V(vcc) - 1.65) / 0.05))}
+R_pon     n_vg     n_en     20k
+C_pon     n_en     gnd      1n
+* High-gain open-loop comparator stage (0mV internal hyst; smooth tanh(5000) => <0.1mV transition width, clean DC OP!)
+B_cmp     n_raw    gnd      V={V(n_en) * 0.5 * (1.0 + tanh(5000.0 * (V(inn_os) - V(inp)))) + (1.0 - V(n_en)) * {START_PULL_LOW}}
+* 100ns propagation delay filter
+R_pd      n_raw    n_dly    1k
+C_pd      n_dly    gnd      100p
+* Smooth open-drain N-MOS sink (100pA off leakage, RON_OD on resistance)
+B_od      out      gnd      I={0.5 * (V(out) + sqrt(V(out)*V(out) + 1e-8)) * (V(n_dly) / {RON_OD} + 1e-10)}
+D_od_gnd  gnd      out      D_ESD_TLV9022
+* Dual-channel quiescent current (32uA typ)
+B_iq      vcc      gnd      I={32u * tanh(max(0.0, V(vcc)) / 0.5)}
+.model D_ESD_TLV9022 D(Is=1e-13 N=1.05 Rs=20)
+.ends TLV9022_OD_R1F
+
+* =============================================================================
+* IC01-R1-F REAL DISTRIBUTED HARDWARE FAST-SHED ENGINE (EXACT PCB1 + PCB2 + BROW FPC TOPOLOGY)
+*   - U19: TI TLV9022DSGR (WSON-8 DSG, 0.80mm MAX) + C_U19_VDD=100nF (VSYS <-> GND)
+*   - Precision 0402 divider: R_SHED_V1=20.0k (Susumu RG1005P-203-B-T5), R_SHED_V2=13.7k (RG1005P-1372-B-T5)
+*   - External hysteresis: R_SHED_HYS=10.0Meg (Yageo RC0201FR-0710ML), R_SHED_PU=10k -> 3V3
+*   - DET_L_REM + DET_R_REM Wired-OR -> Q_SHED_DET -> HW_SHED_N -> Q_SHED_R (PCB1) & Q_SHED_L (PCB2) + D_SHED_OPT
+* =============================================================================
+.subckt HALO_HW_FAST_SHED_R1F vsys v3v3 vref det_l_sw det_r_sw hw_shed_n hw_shed_l sdmode_r sdmode_l opt_en det_l_node det_r_node gnd PARAMS: VOS_CMP=0.0 R1_VAL=20.0k R2_VAL=13.7k RHYS_VAL=10.0Meg R_FPC_SHED=0.2 R_FPC_3V3=0.2 RON_OD=43.75 IBIAS_P=5p START_PULL_LOW=0.0
+* --- PCB1: External deterministic pull-ups on DET_L_REM & DET_R_REM ---
+R_detl_pu   v3v3       det_l_node  10k
+R_detr_pu   v3v3       det_r_node  10k
+S_pogo_l    det_l_node gnd         det_l_sw  gnd  SW_DET_ATT
+S_pogo_r    det_r_node gnd         det_r_sw  gnd  SW_DET_ATT
+
+* --- PCB1: Global DET_L_REM + DET_R_REM Wired-OR -> Q_SHED_DET NPN -> HW_SHED_N ---
+D_shed_detl det_l_node n_det_or    D_RB521_R1F
+D_shed_detr det_r_node n_det_or    D_RB521_R1F
+R_det_or_b  n_det_or   n_det_or_b  47k
+R_det_or_pd n_det_or_b gnd         220k
+Q_shed_det  hw_shed_n  n_det_or_b  gnd       Q_NST3946_NPN_R1F
+
+* --- PCB1: U19 TI TLV9022DSGR + C_U19_VDD (100nF 0201 bypass per SNOSDA3H §7.3) ---
+C_u19_vdd   vsys       gnd         100n
+R_shed_v1   vsys       vsys_sns    {R1_VAL}
+R_shed_v2   vsys_sns   gnd         {R2_VAL}
+R_shed_hys  vsys_sns   hw_shed_n   {RHYS_VAL}
+R_shed_pu   v3v3       hw_shed_n   10k
+X_u19       vsys_sns   vref        hw_shed_n vsys gnd TLV9022_OD_R1F PARAMS: VOS_CMP={VOS_CMP} RON_OD={RON_OD} IBIAS_P={IBIAS_P} START_PULL_LOW={START_PULL_LOW}
+
+* --- PCB1: Q_SHED_R (Right Speaker MAX98357A U11 SD_MODE Mute) ---
+R_shed_pb   hw_shed_n  n_shed_pb   47k
+Q_shed_rp   n_shed_drv n_shed_pb   v3v3      Q_NST3946_PNP_R1F
+R_shed_nb   n_shed_drv n_shed_nb   10k
+R_shed_npd  n_shed_nb  gnd         100k
+R_sdmode_r  v3v3       sdmode_r    220k
+R_u11_intpd sdmode_r   gnd         100k
+C_sdmode_r  sdmode_r   gnd         15p
+Q_shed_rn   sdmode_r   n_shed_nb   gnd       Q_NST3946_NPN_R1F
+
+* --- PCB1: D_SHED_OPT Optics Enable Clamp ---
+R_opt_ser   v3v3       opt_en      10k
+R_opt_pd    opt_en     gnd         100k
+D_shed_opt  opt_en     hw_shed_n   D_RB521_R1F
+
+* --- Brow FPC Interconnect ---
+R_fpc_sh    hw_shed_n  hw_shed_l   {R_FPC_SHED}
+R_fpc_3v    v3v3       v3v3_l      {R_FPC_3V3}
+R_pcb2_3vld v3v3_l     gnd         15k
+C_pcb2_3v   v3v3_l     gnd         100n
+
+* --- PCB2: Fail-Safe R_SHED_PDL=150k + Q_SHED_L (Left Speaker MAX98357A U20 SD_MODE Mute) ---
+R_shed_pdl  hw_shed_l  gnd         150k
+R_shed_pbl  hw_shed_l  n_shed_pbl  47k
+Q_shed_lp   n_shed_drl n_shed_pbl  v3v3_l    Q_NST3946_PNP_R1F
+R_shed_nbl  n_shed_drl n_shed_nbl  10k
+R_shed_npdl n_shed_nbl gnd         100k
+R_sdmode_l  v3v3_l     sdmode_l    47k
+R_u20_intpd sdmode_l   gnd         100k
+C_sdmode_l  sdmode_l   gnd         15p
+Q_shed_ln   sdmode_l   n_shed_nbl  gnd       Q_NST3946_NPN_R1F
+
+.model SW_DET_ATT SW(Ron=0.5 Roff=100Meg Vt=1.65 Vh=0.1)
+.model D_RB521_R1F D(Is=2e-7 N=1.05 Rs=1.2 Cjo=8p Tt=2n)
+.model Q_NST3946_PNP_R1F PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n)
+.model Q_NST3946_NPN_R1F NPN(Is=6.73f Bf=200 Br=4.0 Vaf=74.0 Ikf=0.10 Rb=10 Rc=2.0 Re=0.5 Cje=8p Cjc=4.5p Tf=0.4n)
+.ends HALO_HW_FAST_SHED_R1F

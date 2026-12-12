@@ -1,0 +1,148 @@
+* ==============================================================================
+* ZYD HALO IC01-R1-R-00 Self-Contained Portable SPICE Library (Isolated Candidate)
+* Target Simulator: ngspice-42 (WSL2 / Windows)
+* Governance: NOT FROZEN / NOT FOR FAB — Isolated Engineering Candidate Only
+*
+* Key R1-R Front-Loaded Real-MPN & Passive Closures (DEC-67..76):
+*   1. Inherits exact R1-P HALO_BRANCH_P02_C2 & HALO_HW_FAST_SHED_O02 verbatim
+*      for R0 apples-to-apples DET_L / DET_R / RB+LB dual-small-cell & U40 audit.
+*   2. P02_C2_R1R_E96_IDEAL_DIODE (Standard In-Stock E96 Thin-Film + Existing BOM):
+*      - R_SP_T/B = 20.0k / 200k, R_SM_T/B = 20.0k / 178k, R_FP_T/B = 20.0k / 200k,
+*        R_FM_T = 20.0k, R_FM_B = 187k (E96 standard Yageo RT0402BRD07187KL,
+*        replacing non-stock E192 189k!). ZERO non-existent 0201 0.1% 178k/200k
+*        and ZERO thick-film RE0201 auto-substitution!
+*      - R_HYS_F = 10.0Meg (existing BOM Yageo RC0201FR-0710ML, replacing
+*        non-standard 15.0Meg 0201!).
+*   3. HALO_HW_FAST_SHED_R1R (U40 TPS3808G12DRVR + E96 R_P1/R_P2 + SSM3K15AMFV):
+*      - U40 = TI TPS3808G12DRVR (SBVS050 Rev. N pp.7-9, fixed V_IT=1.12V direct
+*        on VREF_1V25, CT=Open guaranteed 12.0/20.0/28.0ms, V_POR<=0.80V for
+*        t_rise>=15us/V; explicitly corrects QA TPS3840PL30DBVR mis-citation!).
+*      - R_P1 = 49.9k (existing BOM RT0402BRD0749K9L) / R_P2 = 51.1k (standard
+*        E96 RT0402BRD0751K1L), replacing E192 49.3k / 50.5k!
+*      - Q_U41 = Toshiba SSM3K15AMFV,L3F (SOT-723 0.55mm MAX, in stock DigiKey/
+*        LCSC, V_th=0.8..1.5V, R_DS(on)<=6.0 ohm @ 2.5V), replacing 0-stock
+*        MMBT3904LP-7 DFN1006-3 (0.35mm pitch) and eliminating R_U41_B (-1 FP)!
+*      - D_VDD_OR = 2x existing BOM RB521CM-30T2R (SOD-923 0.40mm MAX, ¥0 extra
+*        MOQ, moves D_VDD_OR OUT of PCB1 B.Cu Z2 into F.Cu APG_R <=0.74mm!).
+* ==============================================================================
+.include halo_ic01_r1p_portable.lib
+
+* ==============================================================================
+* R1-R: Unified P02-C2 Active-Low Ideal Diode with 100% Standard E96 In-Stock
+* Thin-Film RT0402 Dividers & Existing-BOM 10.0M R_HYS_F
+* ==============================================================================
+.subckt P02_C2_R1R_E96_IDEAL_DIODE vin vout gnd PARAMS: R_SP_T=20k R_SP_B=200k R_SM_T=20k R_SM_B=178k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=187k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0 GBW_MHZ=1.0 SR_VUS=2.0 IQ_SRV_UA=60.0 TPD_NS=80.0 IQ_CMP_UA=100.0 C_PAR_PF=2.0 L_PAR_NH=5.0 C_COMP_PF=220.0 R_COMP=4.7k CINP_F_PF=330.0 CINM_F_PF=47.0
+X_core vin vout gnd P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: R_SP_T={R_SP_T} R_SP_B={R_SP_B} R_SM_T={R_SM_T} R_SM_B={R_SM_B} R_FP_T={R_FP_T} R_FP_B={R_FP_B} R_FM_T={R_FM_T} R_FM_B={R_FM_B} R_HYS_F={R_HYS_F} VOS_SRV={VOS_SRV} VOS_CMP={VOS_CMP} GBW_MHZ={GBW_MHZ} SR_VUS={SR_VUS} IQ_SRV_UA={IQ_SRV_UA} TPD_NS={TPD_NS} IQ_CMP_UA={IQ_CMP_UA} C_PAR_PF={C_PAR_PF} L_PAR_NH={L_PAR_NH} C_COMP_PF={C_COMP_PF} R_COMP={R_COMP} CINP_F_PF={CINP_F_PF} CINM_F_PF={CINM_F_PF}
+.ends P02_C2_R1R_E96_IDEAL_DIODE
+
+.subckt HALO_BRANCH_R1R_E96 vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.215 VOS=0.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0 TPD_NS=80.0 R_SP_T=20k R_SP_B=200k R_SM_T=20k R_SM_B=178k R_FM_B=187k R_HYS_F=10.0Meg
+R_shunt vbat_sw csa_in {RSENSE}
+X_csa   vbat_sw csa_in csa_out vbat_sw gnd SGM8199A2_R6R1 PARAMS: VOS={VOS}
+R_csa   csa_out err_inp 47k
+C_filt  err_inp gnd     4.7n
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm 4.7n
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1
+R_g     op_out  gate_lim 4.7k
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_B54_BR1R
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_PNP_BR1R
+Q_hp2   err_inp  hp_b2  csa_in Q_PNP_BR1R
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+X_diode drain vbus gnd P02_C2_R1R_E96_IDEAL_DIODE PARAMS: R_SP_T={R_SP_T} R_SP_B={R_SP_B} R_SM_T={R_SM_T} R_SM_B={R_SM_B} R_FM_B={R_FM_B} R_HYS_F={R_HYS_F} IQ_SRV_UA={IQ_SRV_UA} IQ_CMP_UA={IQ_CMP_UA} TPD_NS={TPD_NS}
+.model D_B54_BR1R D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_BR1R PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_R1R_E96
+
+* ==============================================================================
+* R1-R: Supervisor with E96 R_P1/R_P2 (49.9k/51.1k), In-Stock SSM3K15AMFV NMOS
+* (replaces 0-stock MMBT3904LP-7 & removes R_U41_B), & 2x RB521CM-30T2R D_VDD_OR
+* ==============================================================================
+.subckt HALO_HW_FAST_SHED_R1R vsys v3v3 vref2v5 vref1v25 det_l_sw det_r_sw hw_shed_n hw_shed_l sdmode_r sdmode_l opt_en det_l_node det_r_node gnd PARAMS: VOS_CMP=0.0 VOS_CH2=0.0 VOS_U41=0.0 R1_VAL=11.5k R2_VAL=49.9k RHYS_VAL=10.0Meg RVM1_VAL=47.5k RVM2_VAL=52.3k RP1_VAL=49.9k RP2_VAL=51.1k RF1_VAL=10.0k CF1_VAL=10.0n RH12_VAL=4.7k CH12_VAL=1.0u VIT_U39=2.33 TPD_U39=20.0 TD_U39=20.0 VIT_U40=1.12 TPD_U40=20.0 TD_U40=20.0 VDD_RST_MIN_SUP=0.80 USE_VDD_OR=1 R_FPC_SHED=0.2 R_FPC_3V3=0.2 RON_OD=43.75 IBIAS_P=5p START_PULL_LOW=0.0 GAIN_K=5e5 VTH_NMOS=1.50
+R_detl_pu   v3v3       det_l_node  10k
+R_detr_pu   v3v3       det_r_node  10k
+S_pogo_l    det_l_node gnd         det_l_sw  gnd  SW_DET_R1R
+S_pogo_r    det_r_node gnd         det_r_sw  gnd  SW_DET_R1R
+D_shed_detl det_l_node n_det_or    D_RB521_R1R
+D_shed_detr det_r_node n_det_or    D_RB521_R1R
+R_det_or_b  n_det_or   n_det_or_b  47k
+R_det_or_pd n_det_or_b gnd         220k
+Q_shed_det  hw_shed_n  n_det_or_b  gnd       Q_NPN_R1R
+
+* --- Supervisor Supply OR-ing (2x existing BOM RB521CM-30T2R SOD-923 0.40mm MAX!) ---
+D_sup_vsys  vsys       vdd_or      D_RB521_R1R
+D_sup_3v3   v3v3       vdd_or      D_RB521_R1R
+C_sup_or    vdd_or     gnd         100n
+B_vdd_sel   vdd_sup    gnd         V={ {USE_VDD_OR}*V(vdd_or) + (1 - {USE_VDD_OR})*V(vsys) }
+
+* --- U19 Ch1: Fast UVLO Comparator (10k/10n on IN1- ONLY) ---
+C_u19_vdd   vsys       gnd         100n
+R_shed_v1   vsys       vsys_sns    {R1_VAL}
+R_shed_v2   vsys_sns   gnd         {R2_VAL}
+R_shed_hys  vsys_sns   hw_shed_n   {RHYS_VAL}
+R_shed_pu   v3v3       hw_shed_n   10k
+R_f1_ref    vref2v5    vref2v5_f1  {RF1_VAL}
+C_f1_ref    vref2v5_f1 gnd         {CF1_VAL}
+X_u19_ch1   vsys_sns   vref2v5_f1  hw_shed_n vsys gnd TLV9022_CH_H00B PARAMS: VOS_CMP={VOS_CMP} RON_OD={RON_OD} IBIAS_P={IBIAS_P} START_PULL_LOW={START_PULL_LOW} GAIN_K={GAIN_K} IQ_UA=16.0
+
+* --- Layer 1A: U19 Ch2 Fast 100ns VREF Monitor (47.5k/52.3k) ---
+R_vm1       vref2v5    vref_mon    {RVM1_VAL}
+R_vm2       vref_mon   gnd         {RVM2_VAL}
+R_h12       vref1v25   vref125_h   {RH12_VAL}
+C_h12       vref125_h  gnd         {CH12_VAL}
+X_u19_ch2   vref_mon   vref125_h   hw_shed_n vsys gnd TLV9022_CH_H00B PARAMS: VOS_CMP={VOS_CH2} RON_OD={RON_OD} IBIAS_P={IBIAS_P} START_PULL_LOW={START_PULL_LOW} GAIN_K={GAIN_K} IQ_UA=16.0
+
+* --- Layer 1B: U41 OPA2333PIDSGR + Standard E96 49.9k/51.1k + Toshiba SSM3K15AMFV NMOS ---
+R_p1        vref2v5    vref_pmon   {RP1_VAL}
+R_p2        vref_pmon  gnd         {RP2_VAL}
+X_u41_zd    vref125_h  vref_pmon   u41_out vsys gnd OPAMP_SERVO_O01 PARAMS: VOS_OP={VOS_U41} GBW_MHZ=0.35 SR_VUS=0.16 IQ_UA=17.0 ROUT=100.0
+R_u41_pd    u41_out    gnd         100k
+* Toshiba SSM3K15AMFV worst-case Vth=1.50V (0.8..1.5V spec), Rds_on<=6.0 ohm @ Vgs=2.5V
+M_u41_od    hw_shed_n  u41_out     gnd gnd M_SSM3K15
+.model M_SSM3K15 NMOS(Level=1 Vto={VTH_NMOS} Kp=0.22 Lambda=0.02 Rd=1.5 Rs=1.5 Cgso=6p Cgdo=2p Cbd=5p)
+
+* --- Layer 2A: U39 TI TPS3808G25DRVR (SBVS050: 2.33V, CT=Open 12/20/28ms guaranteed) ---
+X_u39_por   vref2v5    hw_shed_n   vdd_sup gnd SUPERVISOR_REAL_VPOR_R1M PARAMS: VIT_TH={VIT_U39} TPD_US={TPD_U39} TD_MS={TD_U39} VDD_OP_MIN=1.80 VDD_RST_MIN={VDD_RST_MIN_SUP} RON_OD=40.0 IQ_UA=2.4
+
+* --- Layer 2B: U40 TI TPS3808G12DRVR (SBVS050 Rev. N pp.7-9: fixed 1.12V direct on VREF_1V25, CT=Open 12/20/28ms) ---
+X_u40_por   vref1v25   hw_shed_n   vdd_sup gnd SUPERVISOR_REAL_VPOR_R1M PARAMS: VIT_TH={VIT_U40} TPD_US={TPD_U40} TD_MS={TD_U40} VDD_OP_MIN=1.80 VDD_RST_MIN={VDD_RST_MIN_SUP} RON_OD=40.0 IQ_UA=2.4
+
+* --- PCB1: Q_SHED_R + D_SHED_OPT ---
+R_shed_pb   hw_shed_n  n_shed_pb   47k
+Q_shed_rp   n_shed_drv n_shed_pb   v3v3      Q_PNP_R1R
+R_shed_nb   n_shed_drv n_shed_nb   10k
+R_shed_npd  n_shed_nb  gnd         100k
+R_sdmode_r  v3v3       sdmode_r    220k
+R_u11_intpd sdmode_r   gnd         100k
+C_sdmode_r  sdmode_r   gnd         15p
+Q_shed_rn   sdmode_r   n_shed_nb   gnd       Q_NPN_R1R
+R_opt_ser   v3v3       opt_en      10k
+R_opt_pd    opt_en     gnd         100k
+D_shed_opt  opt_en     hw_shed_n   D_RB521_R1R
+
+* --- Brow FPC + PCB2: Fail-Safe R_SHED_PDL + Q_SHED_L ---
+R_fpc_sh    hw_shed_n  hw_shed_l   {R_FPC_SHED}
+R_fpc_3v    v3v3       v3v3_l      {R_FPC_3V3}
+R_pcb2_3vld v3v3_l     gnd         15k
+C_pcb2_3v   v3v3_l     gnd         100n
+R_shed_pdl  hw_shed_l  gnd         150k
+R_shed_pbl  hw_shed_l  n_shed_pbl  47k
+Q_shed_lp   n_shed_drl n_shed_pbl  v3v3_l    Q_PNP_R1R
+R_shed_nbl  n_shed_drl n_shed_nbl  10k
+R_shed_npdl n_shed_nbl gnd         100k
+R_sdmode_l  v3v3_l     sdmode_l    47k
+R_u20_intpd sdmode_l   gnd         100k
+C_sdmode_l  sdmode_l   gnd         15p
+Q_shed_ln   sdmode_l   n_shed_nbl  gnd       Q_NPN_R1R
+
+.model SW_DET_R1R  SW(Ron=0.5 Roff=100Meg Vt=1.65 Vh=0.1)
+.model D_RB521_R1R D(Is=2e-7 N=1.05 Rs=1.2 Cjo=8p Tt=2n)
+.model Q_PNP_R1R   PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n)
+.model Q_NPN_R1R   NPN(Is=6.73f Bf=200 Br=4.0 Vaf=74.0 Ikf=0.10 Rb=10 Rc=2.0 Re=0.5 Cje=4.5p Cjc=3.6p Tf=0.4n)
+.ends HALO_HW_FAST_SHED_R1R

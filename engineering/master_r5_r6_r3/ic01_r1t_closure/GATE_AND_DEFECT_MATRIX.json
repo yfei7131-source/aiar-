@@ -1,0 +1,96 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-T-00-GATE-AND-DEFECT-MATRIX",
+  "timestamp_utc": "2026-12-09T22:47:21.897293+00:00",
+  "frozen_governance_counters_unchanged": {
+    "formal_38_gates": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED",
+    "ar_progress_pct": 40,
+    "a0_progress_pct": 75,
+    "formal_readiness": "2/11 = 18.2%",
+    "historical_score": "82/100",
+    "snap1_status": "BLOCKED",
+    "final_generated": false,
+    "not_frozen_not_for_fab": true,
+    "m09_historical_status": "FAIL (2.330011 V retained)",
+    "t02_status": "OPEN",
+    "d08_b_status": "UNAPPROVED (190/170 mW & 35 ms unfrozen)",
+    "rfq_status": "0/5 BLOCKED",
+    "perf_status": "NOT_STARTED (PERF-01..06 WAIT_APPROVAL)"
+  },
+  "r1t_00_master_defect_closures_and_findings": [
+    {
+      "defect_id": "R1S-GPT-HW-01",
+      "severity": "P1",
+      "title": "Continuous MILP Big-M false infeasibility on overhanging obstacles",
+      "status_in_r1t": "CLOSED_IN_ISOLATION_PENDING_INDEPENDENT_QA",
+      "reproduction": "Reproduced pinned R1-S (759df70a): obs=(0,0,0.05,1) FEASIBLE vs obs=(-100,0,0.05,1) falsely PROVED_INFEASIBLE (status=2, M_x=12.0 < 102.0).",
+      "fix": "Lossless expanded-zone clipping [zx0-c,zx1+c]x[zy0-c,zy1+c] + (0,0)-shifted local frame + exact domain-valid per-constraint Big-M + runtime domain audit + mandatory exact zero-FP fractions.Fraction certificate (FP HiGHS status=2 without cert strictly demoted to UNKNOWN!).",
+      "verification_evidence": "T0_GEOMETRY_REGRESSION.json (CE01..CE12 ALL PASS, incl. 4-dir +-1e5 overhangs, translation invariance, positive clearance external obstacle, rotation/exclusion/subset, NaN/Inf/degenerate, timeout & FP status=2 -> UNKNOWN demotion) + geometry_proof/T0_FREECAD_1_1_3_CLEARANCE_AUDIT.json."
+    },
+    {
+      "defect_id": "R1S-GPT-HW-02",
+      "severity": "P2",
+      "title": "Empty items on valid zone falsely marked PROVED_INFEASIBLE",
+      "status_in_r1t": "CLOSED_IN_ISOLATION_PENDING_INDEPENDENT_QA",
+      "reproduction": "Reproduced pinned R1-S (759df70a): zone=(0,0,1,1), items=[] returned PROVED_INFEASIBLE.",
+      "fix": "Separated empty-items check from degenerate-zone check; valid zone with items=[] returns FEASIBLE_WITNESS_VERIFIED (exact_max_packable=0).",
+      "verification_evidence": "T0_GEOMETRY_REGRESSION.json (REPRO_R1S_GPT_HW_02_empty_items_valid_zone)."
+    },
+    {
+      "defect_id": "R1R-GPT-HW-04",
+      "severity": "P2_WORDING_CLEANUP",
+      "title": "215 mW RB+LB Route A measurement-window shorthand correction ('t=50ms' / 't=540ms')",
+      "status_in_r1t": "CLOSED_WORDING_CORRECTED_IN_T2",
+      "fix": "Explicitly separated AVG(40..50 ms)=75.1791 mA (+1.0209 mA / +1.34%), point AT 50.0 ms=73.9060 mA (+2.2940 mA / +3.01%), AVG(530..545 ms)=73.3883 mA (+2.8117 mA / +3.69%), and post-34ms peak=76.1754 mA (+0.0246 mA). 215 mW UNSAFE conclusion preserved.",
+      "verification_evidence": "T2_CANDIDATE_JOINT_MATRIX.json (r1r_gpt_hw_04_215mW_wording_correction)."
+    },
+    {
+      "defect_id": "R1R-GPT-HW-03",
+      "severity": "P1_PARTIAL",
+      "title": "4-group footprint ledger (+25/+21/+27/+23) & conditional U41 decoupling / 0402 area",
+      "status_in_r1t": "RETAINED_RECONCILED_WITH_CONDITIONAL_ITEMS_OPEN",
+      "remaining_gap": "Conditional C_U41_VDD (+1 0201 if U41 >2mm from C_U19_VDD -> 377/373/379/375) and 24x 0402 RT0402 courtyard area (+19.2 mm2 vs ME_R1Q 0201) remain OPEN pending 04_ME.",
+      "verification_evidence": "T2_CANDIDATE_JOINT_MATRIX.json (physical_refdes_vs_behavioral_model_ledger)."
+    },
+    {
+      "defect_id": "R1T-HW-SYS-IC-02-LM66200-FAIL-01",
+      "severity": "P0_CANDIDATE_ELIMINATED",
+      "title": "2x TI LM66200DRLR (05_SCM SYS-IC-02) & 7 commercial peer ideal-diode ICs fail T1 necessary conditions",
+      "status_in_r1t": "ELIMINATED_STOP_LAYOUT",
+      "root_cause": "LM66200 (TI SLVSG04 Nov 2021, correcting 05_SCM 'SLVSFZ5' citation): (1) single-active-channel priority MUX collapses 4-cell 400 mW (2 cells, 76.5 mA -> 1.145 V) & single-temple 190 mW (1 cell, 38.5 mA -> 1.149 V); (2) senses V_OUT-V_IN across 40..48 mOhm R_ON -> I_rev,trip = 1.05..1.46 A DC (permanent DC reverse latch <1.46 A, transient 1.06..1.59 A, async hot-plug 510.6 mA >> TB6 10 mA!); (3) t_RCB MAX & unencrypted SPICE model absent. All 7 peers also fail TB6 (281..1,708 mA). Invalidates 05_SCM Tier 2a/2b <= ¥2,000 path (-¥600.87).",
+      "verification_evidence": "T1_INTEGRATED_POWER_NECESSARY_GATES.json (T1-01..T1-13) & T2_CANDIDATE_JOINT_MATRIX.json."
+    },
+    {
+      "defect_id": "R1T-HW-P02C2-ACCLAMP-PRETRIP-01",
+      "severity": "P0_NEW_DISCOVERED",
+      "title": "Discrete P02-C2 AC-coupled fast PNP clamp pre-trip depletion under real asymmetric temple hot-plug",
+      "status_in_r1t": "OPEN_P0_REQUIRES_ISOLATED_REDESIGN",
+      "root_cause": "Under real asymmetric temple hot-plug (4.15V Left -> 3.20/3.35V Right, complete HALO_BRANCH_R1R_E96, T1-19/T1-20), R_FM_B=187k vs R_FP_B=200k trips X_cmp at +20 mV forward; during normal +14 mV forward conduction, cmp_out is already LOW (1.96 mV) BEFORE the hot-plug event, depleting AC-coupled C_bp_f=150pF so Q_p_f never fires -> RR peaks at -82.55 mA (80ns) / -83.86 mA (600ns) & RB at -26.85 mA! Additionally, 50ns fast Pogo bounce (T1-21) induces -35.68 mA transient on LB.",
+      "verification_evidence": "T1_INTEGRATED_POWER_NECESSARY_GATES.json (T1-19, T1-20, T1-21) & raw .dat/.log files."
+    },
+    {
+      "defect_id": "R1T-HW-PCB1-Z2-POSCLEAR-01",
+      "severity": "P1_NEW_REFINED",
+      "title": "PCB1 Z2 Opt1 2-WSON witness fails at positive clearance 0.05 mm (even 2/2 fails!)",
+      "status_in_r1t": "OPEN_P1_GEOMETRY_BLOCKER",
+      "root_cause": "Exact fractions.Fraction proof + FreeCAD 1.1.3 audit confirms: while 2 WSONs fit Z2 at clearance=0.00 mm (courtyard touching, FreeCAD min_obs=0.00 mm), the 2nd Z2 pocket is 2.595 mm wide -> at clearance=0.05 mm, 2.595 - 0.10 = 2.495 < 2.50 mm -> PROVED_INFEASIBLE (only 1/3 fits with positive clearance >= 0.05 mm!).",
+      "verification_evidence": "T0_GEOMETRY_REGRESSION.json & geometry_proof/T0_FREECAD_1_1_3_CLEARANCE_AUDIT.json."
+    }
+  ],
+  "retained_inherited_blockers_and_not_run": {
+    "manufacturer_guarantee_blockers": [
+      "0/8 commercial integrated ideal diodes guarantee MAX t_RCB or provide unencrypted ngspice models (BLOCKED)",
+      "TLV9022 & MCP6566 10/20 mV low-OD MAX t_PD (BLOCKED)",
+      "U40 TPS3808G12DRVR t_pd MAX (20 us typ only) & thin WSON stock ~174 pcs (BLOCKED/CONDITIONAL)",
+      "U19 TLV9022 CMRR guaranteed at 3.08 V operating point (BLOCKED)",
+      "0/6 audited 0201 0.1% thin-film catalogs stock 178k/200k; 24x 0402 RT0402 space pending 04_ME (BLOCKED)",
+      "SSM3K15AMFV & 1SS400CMT2R wait 05_SCM primary PDF & quote (BLOCKED)"
+    ],
+    "physical_not_run_blockers": [
+      "Physical EVM bench TB6 reverse-current & hot-plug test (NOT_RUN)",
+      "Real PACK-142 / PACK-149 cell 3..10 ms transient SOA & DCIR curves (NOT_RUN)",
+      "Physical DET mechanical contact timing & bounce profile (NOT_RUN)",
+      "Physical <= 41 C skin-touch thermal test & physical weighing (NOT_RUN)",
+      "Formal RFQ-01..05 signed supplier quotes (0/5 BLOCKED)"
+    ]
+  }
+}

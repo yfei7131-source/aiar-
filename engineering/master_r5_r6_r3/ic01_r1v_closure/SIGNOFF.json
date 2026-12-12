@@ -1,0 +1,82 @@
+{
+  "task_id": "IC01-R1-V-00",
+  "window": "ZYD-HALO-00-MASTER",
+  "timestamp_utc": "2026-12-10T18:28:38.334527+00:00",
+  "repository": "https://github.com/yfei7131-source/aiar-",
+  "branch": "agent/master-r5-r6-r3",
+  "fixed_parent_commit": "c556216f2f7717f63d7bc86a091b681c5fa02a6a",
+  "central_contract_commit": "92b378818bc4a723480d3fed331c60d6405ebfd7",
+  "central_contract_blob": "7a5335134c75b76046ae9ef2d48a48ec3ccaf4b1",
+  "input_commits": {
+    "central_r1v_contract": "92b378818bc4a723480d3fed331c60d6405ebfd7",
+    "master_r1u_parent": "c556216f2f7717f63d7bc86a091b681c5fa02a6a",
+    "me_r1q_pinned": "b54a45ed21193ff29a3e6ce09d01eac3d0c71288",
+    "scm_r1u_pinned": "893949ccc2e9cf6a15259cbad3992c5b35725731",
+    "qa_r1u_pinned_readonly": "037fe3e022048aa2beb657b56c8e37354f2cd8d6",
+    "formal_pcb_anchor_read_only": "1db37ef340f7be0386f54af3e274f8d554732c5b"
+  },
+  "verified_items": [
+    "Preflight: 28/28 pinned Git Blobs verified (incl. 27 contract Blobs + STATE.md); local/remote HEAD matched c556216f; clean worktree; ngspice-42 / Python 3.14.6 / FreeCAD 1.1.3 / gh verified.",
+    "V0 (66/66 native ngspice-42 runs rc=0): Verbatim reproduction of F08 (A190 3.05039V) & F09 (B170 2.98258V, 76.1272mA); exact 75.7576 vs 76.0154 vs 76.2045 mA limit reconciliation; WC tolerance calibration (72.57..79.60mA); 20/5/2us convergence (<=0.025mV); proved BOTH B170 (2.98258V NOM / 2.92277V WC60C+ESR130) AND A190 (2.99690V WC60C+ESR130) FAIL <3.000V under legacy S0 4.0ms shed; proved S1 2.0ms fast shed unlocks >3.050V & >=10.6% shunt headroom across B140..B170 and A160..A190 even in WC60C+ESR130 (520ms 5us independent energy residual <=0.0045 uJ / 0.00001%); retained true DET_L 215mW PASS & dual-small 215mW UNSAFE/FAIL.",
+    "V1 (22/22 native ngspice-42 runs rc=0): Programmatic 11-netlist U0 diff reclassifying SV-3/4B/5/6 combined interventions; 14 true single-variable controls bound to final C2 (200k/68k/150k/220k/2.2k/131+1uF) completing 2x2 factorial dissociation; 50mV/us 600ns 0/60C WC TB6 PASS in model (C2 7.4428mA, C3 7.5792mA < 10mA); DISCOVERED NEW P0 FAILURE R1V-HW-POGO-BOUNCE-BREAK-BACKFEED-01 under 4-cycle metallic Pogo contact bounce (C2 -62.90mA, C3 -38.53mA > 10mA); corrected '>3.28V' R1U-GPT-HW-03 bound directly to archived u1_f01/f02/f03 .dat.gz waveforms (3.108040 / 3.110562 / 3.110620 V) + 3 bonus stale-prose reconciliations.",
+    "V2 (31/31 deterministic tests PASS): Reproduced uncaught OverflowError on 8/8 extreme-int fields in pinned R1-U (571ed3dc); minimal boundary fix rejects 12/12 overflow/span-overflow/non-finite inputs as structured INVALID_INPUT (is_infeasibility_proof=False); retains 9/9 invalid-input & 10/10 legal probes (incl. 1e9/1e12 legal ints & C2 B.Cu Z3 3/3)."
+  ],
+  "closed_defects": [
+    "R1U-GPT-HW-01 (CLOSED_VERIFIED_IN_ISOLATED_R1V_VALIDATOR)",
+    "R1U-GPT-HW-02 (CLOSED_VERIFIED_IN_ISOLATED_R1V)",
+    "R1U-GPT-HW-03 (CLOSED_VERIFIED_IN_ISOLATED_R1V)"
+  ],
+  "remaining_and_newly_discovered_defects": [
+    "R1U-HW-DERATE-B170-01 (P0 OPEN: B170 & A190 FAIL <3.00V under legacy S0 4.0ms in WC60C+ESR130; S1 2.0ms model-feasible but physical ESP32-S3 ISR latency NOT_RUN & D08-B UNFROZEN)",
+    "R1V-HW-POGO-BOUNCE-BREAK-BACKFEED-01 (P0 OPEN — NEWLY DISCOVERED IN V1, LINKED TO HOT-PLUG P0 FAMILY: 5/5 metallic Pogo contact-bounce break cases exceed TB6 <10mA on LB: C2 -21.50..-62.90mA, C3 -38.53mA due to ~500-800mA LR pre-limiter inrush into 1.0uF C_loc_l during Pogo break)",
+    "R1U-HW-POGO-RLC-RING-01 (P0 OPEN — linked to R1T-HW-P02C2-ACCLAMP-PRETRIP-01 & R1V bounce-break; physical EVM NOT_RUN)",
+    "R1T-HW-P02C2-ACCLAMP-PRETRIP-01 (P0 OPEN — low-OD MAX t_PD BLOCKED, physical EVM NOT_RUN)"
+  ],
+  "owner_approval_required": [
+    "DEC-111+: Next-round power remediation for R1V-HW-POGO-BOUNCE-BREAK-BACKFEED-01 (fast hardware inrush pre-limiting on X_qlim or temple-side bulk cap trade-off against 264uF/PCB1 space) before any candidate promotion.",
+    "Owner & 02_FW decision on dual-small shed control requirement (legacy S0 4.0ms fails <3.00V; S1 <=2.0ms fast shed unlocks B140..B170 & A160..A190 in SPICE, physical ESP32-S3 ISR NOT_RUN; D08-B remains UNFROZEN).",
+    "Physical EVM bench authorization for low-OD t_PD, metallic Pogo bounce, SGM8199A2/U19 CMRR, PACK-142/149 cell SOA, thermal <=41C, and weighing."
+  ],
+  "physical_blockers": [
+    "NOT_RUN: Physical EVM bench verification of TB6, low-OD t_PD, metallic Pogo contact bounce, and L_pogo parasitics",
+    "NOT_RUN: Real ESP32-S3 GPIO35 ISR latency & Wi-Fi/BLE load-shed timing (0.5/1.0/2.0/3.5 ms)",
+    "NOT_RUN: Real PACK-142 / PACK-149 cell pulse-SOA (incl. <0.5ms 136mA pre-limiter transient) & aged ESR",
+    "NOT_RUN: Physical DET_L/R timing, PCB shunt Kelvin/solder resistance, thermal <=41C, physical weighing"
+  ],
+  "manufacturer_guarantee_blockers": [
+    "BLOCKED: TI TLV902x/TLV903x (SNOSDA3H) low-OD 10/20 mV MAX t_PD (only typ curves ~250-350ns)",
+    "BLOCKED: SGM8199A2XC6G/TR V_CM=3.2V CMRR & full-temperature MAX V_OS/gain PDF table verification",
+    "BLOCKED: U40 TI TPS3808G12DRVR t_pd MAX (only typ 20us; CT=Open 12/20/28ms IS guaranteed)",
+    "BLOCKED: U19 TLV9022 CMRR @ 3.08 V operating point"
+  ],
+  "governance_assertions": {
+    "not_frozen_not_for_fab": true,
+    "snap1_blocked": true,
+    "final_not_generated": true,
+    "formal_pcb_1db37ef3_unmodified": true,
+    "formal_bom_fw_unmodified": true,
+    "formal_routing_authorized": false,
+    "prior_r1u_files_unmodified": true,
+    "dynamic_main_or_other_r1v_heads_consumed": false,
+    "model_pass_equated_to_physical_pass": false,
+    "perf_started": false,
+    "pr14_merged": false,
+    "real_failures_honestly_reported_without_relaxing_gates": true
+  },
+  "evidence_paths": [
+    "FIXED_INPUT_INDEX.json",
+    "V0_DERATE_SAFETY_BOUNDARY.json",
+    "V1_CAUSAL_AND_REPORT_EVIDENCE.json",
+    "V2_GEOMETRY_INPUT_REGRESSION.json",
+    "GATE_AND_DEFECT_MATRIX.json",
+    "NATIVE_COMMAND_EXECUTION_LOG.json",
+    "power_validation/lib/halo_ic01_r1v_eval.lib",
+    "scripts/run_v0_derate_safety_boundary.py",
+    "scripts/run_v1_causal_and_report_evidence.py",
+    "scripts/run_v2_geometry_input_regression.py",
+    "run_all_ic01_r1v_verify.py",
+    "MANIFEST.json",
+    "SHA256SUMS.txt"
+  ],
+  "verdict": "REWORK_SCOPED_V2_AND_REPORT_CLOSED_REAL_P0_S0_DERATE_AND_POGO_BOUNCE_FAILURES_PROVED"
+}

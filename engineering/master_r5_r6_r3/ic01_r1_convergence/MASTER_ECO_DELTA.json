@@ -1,0 +1,724 @@
+{
+  "schema_version": "1.2.0-ic01-r1",
+  "task_id": "INT-02-CR01-R5-R6-R3-IC01-R1",
+  "owner_window": "00_MASTER",
+  "branch": "agent/master-r5-r6-r3",
+  "pr": "#14 (OPEN — NEVER auto-merge to main)",
+  "governance_status": "NOT FROZEN / NOT FOR FAB / SNAP-1 HELD AT BLOCKED / T02 OPEN / D08-B UNAPPROVED",
+  "central_management_main_commit": "72420069cd2ab8ac27e9b2ac2e45d0053932aa71",
+  "input_head_commit": "284696a2eaba8f5ec571d78a3637cde177cfd4d5",
+  "latest_peer_commits_consumed": {
+    "00_MASTER_input_head": {
+      "branch": "agent/master-r5-r6-r3",
+      "commit": "284696a2eaba8f5ec571d78a3637cde177cfd4d5",
+      "pr": "#14",
+      "state": "IC01_PRE_SNAP1_INPUT"
+    },
+    "01_QA": {
+      "branch": "agent/qa-02",
+      "commit": "23f32b1906c1cc6852b3aa209dce26c4e537d36b",
+      "pr": "#11",
+      "state": "V3_ADMISSION_PENDING"
+    },
+    "02_FW": {
+      "branch": "agent/fw-02",
+      "commit": "9a7a83e9d28686cb756dd8e4893bd07287e12479",
+      "pr": "#12",
+      "state": "HOST_PASS_INTERFACE_PENDING"
+    },
+    "03_SW": {
+      "branch": "agent/sw-02",
+      "commit": "6b7d4934c4ec42394aa3d0737991bcefb84baadf",
+      "pr": "#10",
+      "state": "MOCK_PROTOCOL_PASS"
+    },
+    "04_ME": {
+      "branch": "agent/me-02",
+      "commit": "1fc5cd71f022fb81bed2afdc49448f2cc9be657c",
+      "pr": "#9",
+      "state": "ECO_RECONCILIATION_PENDING"
+    },
+    "05_SCM": {
+      "branch": "agent/scm-02",
+      "commit": "c06ee9d2799cf8aaa89e17522edb2a3563c84f19",
+      "pr": "#8",
+      "state": "RFQ_OPEN"
+    },
+    "06_EDA": {
+      "branch": "agent/eda-03",
+      "commit": "6f13e44cc94765f04e1b8fa7be0f8ee1ddecb02e",
+      "pr": "#13",
+      "state": "V3_1_ADMISSION_BLOCKED"
+    }
+  },
+  "ic01_r1_targeted_rectifications": [
+    {
+      "eco_id": "ECO-R1-01",
+      "source_finding": "02_FW @ 9a7a83e9 FW02-AUDIT-F1 (CRITICAL)",
+      "boards": [
+        "PCB3"
+      ],
+      "change": "Rewired U36.5 (TLV7031, 1.6-5.5V) from undriven 1-pin 3V3 -> VSYS (J_TAIL_3.2).",
+      "status": "IMPLEMENTED_AND_VERIFIED_IN_KICAD9_AND_NGSPICE42"
+    },
+    {
+      "eco_id": "ECO-R1-02",
+      "source_finding": "02_FW @ 9a7a83e9 FW02-AUDIT-F2 (CRITICAL)",
+      "boards": [
+        "PCB2",
+        "PCB3"
+      ],
+      "change": "Instantiated VTH_1V65 dividers + decoupling caps + WET_PAD pull-ups: PCB2 (R_VTH_L1/L2 100k/100k from 3V3, C_VTH_L 100nF, R_WET_SNS_L 100k) and PCB3 (R_VTH_R1/R2 100k/100k ratiometric 0.5*VSYS, C_VTH_R 100nF, R_WET_SNS_R 100k).",
+      "status": "IMPLEMENTED_AND_VERIFIED_IN_KICAD9_AND_NGSPICE42"
+    },
+    {
+      "eco_id": "ECO-R1-03",
+      "source_finding": "02_FW @ 9a7a83e9 FW02-AUDIT-F3 (HIGH)",
+      "boards": [
+        "PCB1",
+        "PCB2",
+        "PCB3"
+      ],
+      "change": "Wired PCB3 WET_EN_R via Schottky D_WET_R (RB521CM-30T2R) to J_TAIL_3.9 WET_INT (blocks 4.35V VSYS back-feed into 3.3V U1.19!); wired PCB2 WET_EN_L via J_FPC_L1.16 -> J_FPC_R1.16 -> U2.10 (L/R isolation!) & D_WET_L -> shared WET_INT + R_WET_INT_PU (100k to 3V3).",
+      "status": "IMPLEMENTED_AND_VERIFIED_IN_KICAD9_AND_NGSPICE42"
+    },
+    {
+      "eco_id": "ECO-R1-04",
+      "source_finding": "02_FW @ 9a7a83e9 FW02-AUDIT-F4 (HIGH)",
+      "boards": [
+        "PCB1",
+        "PCB2"
+      ],
+      "change": "Instantiated 2x 2.2k I2C0 pull-ups (R_I2C0_SDA/SCL on PCB1) and 2x 4.7k I2C1 pull-ups (R_I2C1_SDA/SCL on PCB2 near U21).",
+      "status": "IMPLEMENTED_AND_VERIFIED_IN_KICAD9"
+    },
+    {
+      "eco_id": "ECO-R1-05",
+      "source_finding": "02_FW @ 9a7a83e9 FW02-AUDIT-F5 + 4-Cell ADC1 + 2x Skin NTC + EN_RST",
+      "boards": [
+        "PCB1",
+        "PCB2"
+      ],
+      "change": "Instantiated 4x high-Z 1M/1M+100nF cell dividers (RB/RR on PCB1, LB/LR on PCB2 via J_FPC_L1/R1.14/15 -> U1.33/34/35/37), 2x Skin NTCs (TH_SKIN_R/L + 10k -> U1.38/39), VBUS_DET divider (R_VBUS_DET1/2 -> U2.11), U2.6/7/9/10/11 (PRIVACY_LED_SENSE/OPT_DET/VSYS_OPT_EN/WET_EN_L/VBUS_DET), U1.41/42 (BTN_MAIN, IMU_INT1 <-> U3.4), and ESP32-S3 EN_RST RC (R_EN_PU 10k + C_EN_RST 1uF). Updated ESP32-S3 target GPIO map to move SPI_OPT off GPIO35/36/37 and shift I2C0 -> GPIO9/10.",
+      "status": "IMPLEMENTED_IN_STAGING_AWAITING_02_FW_SIGNOFF_AND_EVT_SILICON"
+    },
+    {
+      "eco_id": "ECO-R1-06",
+      "source_finding": "05_SCM @ c06ee9d2 IC01-CRIT-01 (P0 HARDWARE DOA)",
+      "boards": [
+        "PCB1"
+      ],
+      "change": "Retracted active CMOS oscillator OT201640MJBA4SL on Y1 (would cause 100% ESP32-S3 boot DOA!); replaced with true passive 40MHz +/-10ppm crystal 7D040000E01 (LCSC C648970, alt Epson FA-128) on real IPC-7351 CCW 4-pad footprint XTAL_2016_4P_CCW_IPC (0.75x0.65mm pads).",
+      "status": "IMPLEMENTED_AND_VERIFIED_IN_KICAD9"
+    },
+    {
+      "eco_id": "ECO-R1-07",
+      "source_finding": "04_ME @ 1fc5cd71 IC01-ECO-01 (P0) + 05_SCM @ c06ee9d2 IC01-CRIT-04 (P1)",
+      "boards": [
+        "PCB1",
+        "PCB2"
+      ],
+      "change": "Moved Q_REV_RR completely out of PCB1_Z3 B.Cu (0.2812mm3 TAIL_FPC clash -> 0.0000mm3!) onto PCB1_Z2 F.Cu (<=1.05mm height zone, swapping low-profile 0.55mm Q_HP_RB to B.Cu); replaced NRND DMP2160UW-7 on all 4 Q_REV_* with active -20V 83mOhm 0.90mm onsemi NTS4101PT1G (withdrawing -8V NTS2101PT1G!).",
+      "status": "IMPLEMENTED_AND_VERIFIED_IN_KICAD9_NGSPICE42_AND_FREECAD113"
+    },
+    {
+      "eco_id": "ECO-R1-08",
+      "source_finding": "04_ME @ 1fc5cd71 IC01-ECO-03 & ME-02 v2.1 Datum Alignment",
+      "boards": [
+        "PCB1",
+        "PCB2",
+        "PCB3"
+      ],
+      "change": "Aligned top-edge 1.20x0.45mm datum notches DN_PCB1/2/3_1 to exact ME-02 v2.1 CAD slots (25.50 / 12.00 / 3.50 mm); enforced 0.30-0.35mm edge/rail clearances across all added/moved parts (nudged U15 south 0.25mm clearing DN_PCB1_1; rotated Q_REV_LB/LR 90 deg clearing J_BAT_LB).",
+      "status": "IMPLEMENTED_AND_VERIFIED_IN_KICAD9_AND_FREECAD113"
+    },
+    {
+      "eco_id": "ECO-R1-09",
+      "source_finding": "01_QA @ 23f32b19 M0-BLK-01 + 05_SCM @ c06ee9d2 IC01-CRIT-03",
+      "boards": [
+        "PCB1",
+        "PCB2"
+      ],
+      "change": "Added mandatory center GND thermal EPADs to U1 (Pad 57, 3.40x3.40mm) & U11/U20 (Pad 17, 1.65x1.65mm); upgraded U6/U21 to true 3x3 0.50mm-pitch DSBGA-9 (DSBGA9_BQ27427YZFR_IPC); upgraded U15/U18/U31/U34 to IPC-7351 SC70_5_MCP6566_IPC (fixes lead overhang & legacy TLV3201 naming); upgraded Q_REV_* to IPC SC70-3.",
+      "status": "IMPLEMENTED_AND_VERIFIED_IN_KICAD9"
+    },
+    {
+      "eco_id": "ECO-R1-10",
+      "source_finding": "01_QA @ 23f32b19 M0-BLK-02/03 + 05_SCM @ c06ee9d2 IC01-CRIT-02",
+      "boards": [
+        "PCB1",
+        "PCB2",
+        "PCB3"
+      ],
+      "change": "Generated symbols/HALO_IC01.kicad_sym + sym-lib-table (ERC warnings 234 -> 14, lib_symbol_issues 206 -> 0!); exported 3x native .net netlists via kicad-cli; rewrote board-specific .kicad_dru eliminating dead VBUS_5V_MAIN/VSYS_TRUNK rules & adding R3_DEFAULT_6L_TH_STD 0.40/0.20mm via target warnings; scrubbed all stale BAT54S references from contracts.",
+      "status": "IMPLEMENTED_AND_VERIFIED_IN_KICAD9"
+    }
+  ],
+  "native_kicad9_comparison_vs_284696a2": {
+    "284696a2_totals": {
+      "footprints": 228,
+      "drc_errors": 0,
+      "shorts": 0,
+      "dangling": 0,
+      "parity": 0,
+      "erc_errors": 0,
+      "erc_warnings": 234,
+      "unconnected": 385
+    },
+    "ic01_r1_totals": {
+      "footprints": 263,
+      "drc_errors": 0,
+      "shorts": 0,
+      "dangling": 0,
+      "parity": 0,
+      "erc_errors": 0,
+      "erc_warnings": 14,
+      "unconnected": 525
+    },
+    "kicad10_readonly_parity_root_cause_note": "Verified on Windows KiCad 10.0.7 read-only: KiCad 10 auto-synthesizes `unconnected-(Ref-P#-Pad#)` net labels for no_connect pins and flags `<no net>` pads as `net_conflict` (100% synthetic NC pin naming delta vs KiCad 9.0.9 authoritative 0/0/0 parity)."
+  },
+  "boards_bound_sha256": {
+    "PCB1": {
+      "pcb_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB1_Right_Main_r6r3_eco_staging.kicad_pcb",
+      "pcb_bytes": 363212,
+      "pcb_sha256": "b0c4ae773d61969a7b4e783093ea043d6a225a4c62825e9fbbcb0c03ee6d9259",
+      "sch_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB1_Right_Main_r6r3_eco_staging.kicad_sch",
+      "sch_bytes": 441840,
+      "sch_sha256": "adb5c2a8bfbd890379e6172a54a05ec3382d5639d8f418461d42838557b33cef",
+      "netlist_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB1_Right_Main_r6r3_eco_staging.net",
+      "netlist_bytes": 193618,
+      "netlist_sha256": "5e418f38889ef229b92af0227a1e4521291f74a3cecd4e63cd61d028262955e0",
+      "dru_sha256": "743346d5efb7c3f5b486e548406e457649b9e8b9dbcf4bfdb4f4f1f719946268",
+      "pro_sha256": "8af65c6c9ab0d868462687f0e5ef945203647df22efbfc6590404ba5955db806",
+      "footprint_count": 132,
+      "track_count": 491,
+      "via_count": 61,
+      "drc_errors": 0,
+      "drc_shorts": 0,
+      "drc_warnings": 235,
+      "drc_warnings_by_type": {
+        "warning:via_diameter": 61,
+        "warning:track_width": 57,
+        "warning:lib_footprint_mismatch": 56,
+        "warning:annular_width": 61
+      },
+      "drc_dangling_tracks": 0,
+      "drc_dangling_vias": 0,
+      "drc_unconnected_total": 274,
+      "drc_unconnected_unique_nets": 91,
+      "drc_schematic_parity_conflicts": 0,
+      "erc_errors": 0,
+      "erc_warnings": 11,
+      "erc_by_type": {
+        "warning:global_label_dangling": 11
+      }
+    },
+    "PCB2": {
+      "pcb_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r3_eco_staging.kicad_pcb",
+      "pcb_bytes": 305763,
+      "pcb_sha256": "abd913a6181e695b7d7938dcf9a36d05235c32ba2458d633d8b9617139b10952",
+      "sch_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r3_eco_staging.kicad_sch",
+      "sch_bytes": 356271,
+      "sch_sha256": "f77f5af2aac9a5604d09d100525741df0a7158f25b9fe842fa5acdee4c9f7ca9",
+      "netlist_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r3_eco_staging.net",
+      "netlist_bytes": 164184,
+      "netlist_sha256": "1e110585d9454d562778dd4bd6e3064976a22179affa7ca7164b76eda9ae7802",
+      "dru_sha256": "7f869e2ef42fd730f8c3dc966321038c24e20fbaa9e92b8347c415f199089d79",
+      "pro_sha256": "ea4cfc85f49632e7d272972b5a123b006fd5ba0493f54fee287c275bfe176ed8",
+      "footprint_count": 119,
+      "track_count": 408,
+      "via_count": 43,
+      "drc_errors": 0,
+      "drc_shorts": 0,
+      "drc_warnings": 206,
+      "drc_warnings_by_type": {
+        "warning:via_diameter": 43,
+        "warning:track_width": 67,
+        "warning:lib_footprint_mismatch": 53,
+        "warning:annular_width": 43
+      },
+      "drc_dangling_tracks": 0,
+      "drc_dangling_vias": 0,
+      "drc_unconnected_total": 218,
+      "drc_unconnected_unique_nets": 68,
+      "drc_schematic_parity_conflicts": 0,
+      "erc_errors": 0,
+      "erc_warnings": 2,
+      "erc_by_type": {
+        "warning:global_label_dangling": 2
+      }
+    },
+    "PCB3": {
+      "pcb_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB3_Right_Tail_USBC_r6r3_eco_staging.kicad_pcb",
+      "pcb_bytes": 47975,
+      "pcb_sha256": "97a9f68be843a21fd6cc2364def5f8258d6b7726c2bd0a63ac82b2db5e62fdb7",
+      "sch_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB3_Right_Tail_USBC_r6r3_eco_staging.kicad_sch",
+      "sch_bytes": 55638,
+      "sch_sha256": "6c78291450d53dcb8f87db38a9a259f6a802710e5e55bca174a0e2d009f26b2c",
+      "netlist_path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB3_Right_Tail_USBC_r6r3_eco_staging.net",
+      "netlist_bytes": 22759,
+      "netlist_sha256": "4277632452b39559133deb171ccb1d30ba7dd3eec92037ec6e129b4c9ec75401",
+      "dru_sha256": "6aa8e011999404da74c7e88b52bfdeb9b80acb12ce7a9345123b257f96fa9579",
+      "pro_sha256": "c2aefa059207b87cf42ea8f0d907c0a8cc45f1944aa90a69f46b4e26d634e248",
+      "footprint_count": 12,
+      "track_count": 77,
+      "via_count": 13,
+      "drc_errors": 0,
+      "drc_shorts": 0,
+      "drc_warnings": 37,
+      "drc_warnings_by_type": {
+        "warning:via_diameter": 13,
+        "warning:track_width": 8,
+        "warning:lib_footprint_mismatch": 3,
+        "warning:annular_width": 13
+      },
+      "drc_dangling_tracks": 0,
+      "drc_dangling_vias": 0,
+      "drc_unconnected_total": 33,
+      "drc_unconnected_unique_nets": 14,
+      "drc_schematic_parity_conflicts": 0,
+      "erc_errors": 0,
+      "erc_warnings": 1,
+      "erc_by_type": {
+        "warning:global_label_dangling": 1
+      }
+    }
+  },
+  "libraries_bound_sha256": {
+    "fp_lib_table": "5dc96fed322c5034d032591c96e8a35dbf103450fa51738455b3b39bbe3f848b",
+    "sym_lib_table": "a571abdf64700f54994947b45a8b612683b7001f38d67f000788bcd9d9b23554",
+    "HALO_IC01_kicad_sym": "c0c53f5127bd56c307a81a1ca0ca416d999b205979613f425df1fc043251a0b4",
+    "HALO_R6R3_REAL_pretty": {
+      "DSBGA9_BQ27427YZFR_IPC.kicad_mod": "833a85d9cfab6e5ed501f0536210a3d7a0d0b4a30516d5cf2c1d69f8e6a505db",
+      "NPTH_ACOUSTIC_0P90MM.kicad_mod": "6fe6a3a850b10d1ca029f3c0c09ecee0b1b441a9da2998fe83a3b71ea35e013f",
+      "PASSIVE_0201_0603M_IPC.kicad_mod": "c5a4aff22426d9b51540bbea57fd3da94f8ef5d8bd4e23d045afd3edc9db02ea",
+      "PASSIVE_0402_1005M_IPC.kicad_mod": "e86d695b23ab983908edf2d982b54a802d07956842875e7e25ed8acf5ed7a386",
+      "QFN56_ESP32S3_EPAD_IPC.kicad_mod": "80a030f8d39020cb73a5d5b43868ab6fec01edebe6f5b5073414535661a09e3c",
+      "SC70_5_MCP6566_IPC.kicad_mod": "dba96443fd034a1eab34e5f2daac72f1ff3fb1cd391f8d5dca2a8637c88a212b",
+      "SOD923_VMN2M_ROHM_IPC.kicad_mod": "d849961287c5a67b8bf164cefcccf61a44d81d2bb8900c6549a5dbc709752b1f",
+      "SOT323_SC70_3_NTS4101P_IPC.kicad_mod": "b3007cd930e95a72a9b633f024579faeb58866a972836716af35031b99b09792",
+      "SOT563_NST3946DXV6_IPC.kicad_mod": "14dcd681cbab7aa97bc2e3b9e64a528b15167645c7adb27bd61d28113900bcf3",
+      "TQFN16_MAX98357A_EPAD_IPC.kicad_mod": "febe1a60ec9ef6236995afa14f31c44042d97da64a31be7f5ec2b5b2bd9c7da7",
+      "USB_C_MidMount_16P_GCT_USB4505_IPC.kicad_mod": "b43448ae0962218740fe194e60c75f95163e3ecc71e01ab72e04e15deef51f1e",
+      "XTAL_2016_4P_CCW_IPC.kicad_mod": "982b9d48782171c153b760a0c266af9e24e547b13c1aebf5853d0dd9ecea3151"
+    }
+  },
+  "live_placement_checks": {
+    "pwr36_count": 36,
+    "fw_r1_added_count": 35,
+    "all_added_pad_rail_0p30mm_safe": true,
+    "all_added_pad_rail_0p35mm_safe": true,
+    "all_added_gasket_clear": true,
+    "q_rev_rr_cleared_from_z3_bcu": true,
+    "y1_passive_xtal_verified": true,
+    "u1_u11_u20_epads_verified": true,
+    "u6_u21_dsbga9_verified": true
+  },
+  "key_component_coordinates": {
+    "PCB1:H_MK1_ACOUSTIC": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        35.15,
+        2.1
+      ],
+      "rot_deg": 0.0,
+      "value": "NPTH_0P90_MIC_PORT",
+      "fpid": "HALO_R6R3_REAL:NPTH_ACOUSTIC_0P90MM",
+      "pad_count": 0
+    },
+    "PCB1:J_TAIL_1": {
+      "layer": "B.Cu",
+      "xy_mm": [
+        29.5,
+        3.9
+      ],
+      "rot_deg": 0.0,
+      "value": "DF40C-10DP-0.4V",
+      "fpid": "HALO_R6R2:DF40C_10P",
+      "pad_count": 10
+    },
+    "PCB1:MK1": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        35.9,
+        2.1
+      ],
+      "rot_deg": 0.0,
+      "value": "ICS-43434",
+      "fpid": "HALO_R6R2:ICS43434_MIC",
+      "pad_count": 6
+    },
+    "PCB1:Q_HP_RB": {
+      "layer": "B.Cu",
+      "xy_mm": [
+        38.025,
+        4.795
+      ],
+      "rot_deg": 0.0,
+      "value": "MMDT3906V-7",
+      "fpid": "HALO_R6R2:MMDT3906V_SOT563",
+      "pad_count": 6
+    },
+    "PCB1:Q_REV_RB": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        21.05,
+        6.22
+      ],
+      "rot_deg": 0.0,
+      "value": "NTS4101PT1G",
+      "fpid": "HALO_R6R3_REAL:SOT323_SC70_3_NTS4101P_IPC",
+      "pad_count": 3
+    },
+    "PCB1:Q_REV_RR": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        18.635,
+        5.575
+      ],
+      "rot_deg": 0.0,
+      "value": "NTS4101PT1G",
+      "fpid": "HALO_R6R3_REAL:SOT323_SC70_3_NTS4101P_IPC",
+      "pad_count": 3
+    },
+    "PCB1:U1": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        10.2,
+        3.9
+      ],
+      "rot_deg": 0.0,
+      "value": "ESP32-S3FH4R2",
+      "fpid": "HALO_R6R3_REAL:QFN56_ESP32S3_EPAD_IPC",
+      "pad_count": 57
+    },
+    "PCB1:U11": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        31.6,
+        2.25
+      ],
+      "rot_deg": 0.0,
+      "value": "MAX98357AETE+T",
+      "fpid": "HALO_R6R3_REAL:TQFN16_MAX98357A_EPAD_IPC",
+      "pad_count": 17
+    },
+    "PCB1:U15": {
+      "layer": "B.Cu",
+      "xy_mm": [
+        25.8,
+        2.0
+      ],
+      "rot_deg": 0.0,
+      "value": "MCP6566T-E/LT",
+      "fpid": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+      "pad_count": 5
+    },
+    "PCB1:U18": {
+      "layer": "B.Cu",
+      "xy_mm": [
+        25.8,
+        5.85
+      ],
+      "rot_deg": 0.0,
+      "value": "MCP6566T-E/LT",
+      "fpid": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+      "pad_count": 5
+    },
+    "PCB1:U2": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        15.6,
+        1.5
+      ],
+      "rot_deg": 0.0,
+      "value": "TCA6408ARSVR",
+      "fpid": "HALO_R6R2:TCA6408A",
+      "pad_count": 16
+    },
+    "PCB1:U3": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        15.8,
+        5.6
+      ],
+      "rot_deg": 0.0,
+      "value": "BMI270",
+      "fpid": "HALO_R6R2:BMI270",
+      "pad_count": 14
+    },
+    "PCB1:U6": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        20.8,
+        3.95
+      ],
+      "rot_deg": 0.0,
+      "value": "BQ27427YZFR",
+      "fpid": "HALO_R6R3_REAL:DSBGA9_BQ27427YZFR_IPC",
+      "pad_count": 9
+    },
+    "PCB1:Y1": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        2.2,
+        5.8
+      ],
+      "rot_deg": 0.0,
+      "value": "7D040000E01",
+      "fpid": "HALO_R6R3_REAL:XTAL_2016_4P_CCW_IPC",
+      "pad_count": 4
+    },
+    "PCB2:D1": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        6.2,
+        1.95
+      ],
+      "rot_deg": 0.0,
+      "value": "USBLC6-2SC6",
+      "fpid": "HALO_R6R2:USBLC6",
+      "pad_count": 6
+    },
+    "PCB2:H_MK2_ACOUSTIC": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        23.75,
+        2.0
+      ],
+      "rot_deg": 0.0,
+      "value": "NPTH_0P90_MIC_PORT",
+      "fpid": "HALO_R6R3_REAL:NPTH_ACOUSTIC_0P90MM",
+      "pad_count": 0
+    },
+    "PCB2:MK2": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        24.5,
+        2.0
+      ],
+      "rot_deg": 0.0,
+      "value": "ICS-43434",
+      "fpid": "HALO_R6R2:ICS43434_MIC",
+      "pad_count": 6
+    },
+    "PCB2:Q_HP_LB": {
+      "layer": "B.Cu",
+      "xy_mm": [
+        22.1,
+        4.0
+      ],
+      "rot_deg": 0.0,
+      "value": "MMDT3906V-7",
+      "fpid": "HALO_R6R2:MMDT3906V_SOT563",
+      "pad_count": 6
+    },
+    "PCB2:Q_REV_LB": {
+      "layer": "B.Cu",
+      "xy_mm": [
+        26.6,
+        1.38
+      ],
+      "rot_deg": 90.0,
+      "value": "NTS4101PT1G",
+      "fpid": "HALO_R6R3_REAL:SOT323_SC70_3_NTS4101P_IPC",
+      "pad_count": 3
+    },
+    "PCB2:Q_REV_LR": {
+      "layer": "B.Cu",
+      "xy_mm": [
+        27.6,
+        6.02
+      ],
+      "rot_deg": 90.0,
+      "value": "NTS4101PT1G",
+      "fpid": "HALO_R6R3_REAL:SOT323_SC70_3_NTS4101P_IPC",
+      "pad_count": 3
+    },
+    "PCB2:U20": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        2.3,
+        3.7
+      ],
+      "rot_deg": 0.0,
+      "value": "MAX98357AETE+T",
+      "fpid": "HALO_R6R3_REAL:TQFN16_MAX98357A_EPAD_IPC",
+      "pad_count": 17
+    },
+    "PCB2:U21": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        6.0,
+        5.4
+      ],
+      "rot_deg": 0.0,
+      "value": "BQ27427YZFR",
+      "fpid": "HALO_R6R3_REAL:DSBGA9_BQ27427YZFR_IPC",
+      "pad_count": 9
+    },
+    "PCB2:U27": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        20.6,
+        1.8
+      ],
+      "rot_deg": 0.0,
+      "value": "TLV7031DCKR",
+      "fpid": "HALO_R6R2:TLV7031",
+      "pad_count": 5
+    },
+    "PCB2:U28": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        20.6,
+        5.5
+      ],
+      "rot_deg": 0.0,
+      "value": "TPS22919DCKR",
+      "fpid": "HALO_R6R2:TPS22919",
+      "pad_count": 6
+    },
+    "PCB2:U31": {
+      "layer": "B.Cu",
+      "xy_mm": [
+        19.9,
+        1.8
+      ],
+      "rot_deg": 0.0,
+      "value": "MCP6566T-E/LT",
+      "fpid": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+      "pad_count": 5
+    },
+    "PCB2:U34": {
+      "layer": "B.Cu",
+      "xy_mm": [
+        19.9,
+        5.55
+      ],
+      "rot_deg": 0.0,
+      "value": "MCP6566T-E/LT",
+      "fpid": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+      "pad_count": 5
+    },
+    "PCB3:J_TAIL_3": {
+      "layer": "B.Cu",
+      "xy_mm": [
+        2.4,
+        3.7
+      ],
+      "rot_deg": 0.0,
+      "value": "DF40C-10DP-0.4V",
+      "fpid": "HALO_R6R2:DF40C_10P",
+      "pad_count": 10
+    },
+    "PCB3:J_USB": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        9.35,
+        5.3
+      ],
+      "rot_deg": 0.0,
+      "value": "GCT_USB4505_MIDMOUNT_CAND",
+      "fpid": "HALO_R6R3_REAL:USB_C_MidMount_16P_GCT_USB4505_IPC",
+      "pad_count": 18
+    },
+    "PCB3:U35": {
+      "layer": "F.Cu",
+      "xy_mm": [
+        2.0,
+        1.8
+      ],
+      "rot_deg": 0.0,
+      "value": "TUSB320LAIRWBR",
+      "fpid": "HALO_R6R2:TUSB320LAI",
+      "pad_count": 12
+    },
+    "PCB3:U36": {
+      "layer": "B.Cu",
+      "xy_mm": [
+        15.3,
+        1.75
+      ],
+      "rot_deg": 0.0,
+      "value": "TLV7031DCKR",
+      "fpid": "HALO_R6R2:TLV7031",
+      "pad_count": 5
+    },
+    "PCB3:U37": {
+      "layer": "B.Cu",
+      "xy_mm": [
+        15.3,
+        5.65
+      ],
+      "rot_deg": 0.0,
+      "value": "TPS22919DCKR",
+      "fpid": "HALO_R6R2:TPS22919",
+      "pad_count": 6
+    }
+  },
+  "unconnected_classification_summary": {
+    "historical_385_284696a2": {
+      "POWER": 90,
+      "HIGH_SPEED": 27,
+      "GENERAL_SIGNAL": 157,
+      "GROUND": 111
+    },
+    "historical_385_mfg_blocked": 207,
+    "ic01_r1_525_current": {
+      "POWER": 130,
+      "HIGH_SPEED": 34,
+      "GENERAL_SIGNAL": 228,
+      "GROUND": 133
+    },
+    "ic01_r1_525_mfg_blocked": 267
+  },
+  "power_topology_audit_summary": {
+    "m09_historical_single_branch_tb3a": {
+      "vout_rec_V": 2.330011,
+      "threshold_V": 3.9,
+      "verdict": "FAIL (PRESERVED UNMODIFIED — Ohm's Law bound 58.5mA * 44.96 Ohm = 2.63V; T02 stays OPEN, D08-B UNAPPROVED)"
+    },
+    "m09_real_4branch_parallel_under_same_tb3a_load": {
+      "vsys_rec_V": 4.327598,
+      "vsys_min_during_12ohm_ovl_V": 2.528433,
+      "total_load_current_mA": 98.045,
+      "per_cell_mA": {
+        "RB": 22.757,
+        "RR": 21.545,
+        "LB": 32.197,
+        "LR": 21.545
+      },
+      "rr_peak_mA_vs_62mA_2c_cap": 115.969,
+      "verdict": "PASS_TOPOLOGY_PROOF (Does NOT substitute for historical single-branch TB3-A gate or approve D08-B!)"
+    },
+    "u5_05b_nts4101pt1g_verification": {
+      "tb5_v3v3_min_nts4101_V": 2.976108,
+      "tb5_v3v3_min_dmp2160_nrnd_V": 2.975047,
+      "tb5_v3v3_min_dmp2240_alt_V": 2.97102,
+      "tb5_vsys_min_nts4101_V": 3.018108,
+      "improvement_vs_nrnd_mV": 1.061,
+      "tb7_irev_peak_4v35_uA": -20.8734,
+      "tb7_irev_ss_5v50_uA": -0.6511,
+      "verdict": "PASS (Active -20V, 0.90mm <= 0.95mm, LOWER Rds_on than NRND DMP2160UW-7!)"
+    },
+    "fw02_f1_f2_f3_wet_cutoff_and_irq": {
+      "dry_wet_int_max_V": 3.3106,
+      "zero_backfeed_overvoltage_to_3v3_mcu": true,
+      "right_wet_en_r_V": 0.0025,
+      "right_wet_int_irq_V": 0.1404,
+      "right_wet_left_isolated_V": 3.3,
+      "left_wet_en_l_V": 0.0025,
+      "left_wet_int_irq_V": 0.1404,
+      "left_wet_right_isolated_V": 4.35,
+      "verdict": "PASS"
+    }
+  },
+  "freecad_113_audit_summary": {
+    "verdict": "PASS_FULL90_AND_IC01_ME01A_ME02_ME03_ZERO_COLLISION",
+    "jtail1_vs_spk_r_mm3": 0.0,
+    "qrev_rr_z2_fcu_vs_tailfpc_mm3": 0.0,
+    "pcb3_uslot_vs_usbc_mm3": 0.0,
+    "pcb2_mk2_gasket_vs_jfpc_mm3": 0.0
+  }
+}

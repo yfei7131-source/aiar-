@@ -1,0 +1,25 @@
+* O01-C1 Direct 4-Branch Quiescent Current Audit (3.15V & 3.80V)
+.include ../lib/halo_ic01_r1o_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_315 v315 0 DC 3.150
+X_a1 v315 v315b 0 O01_C1_LOW_IQ_IDEAL_DIODE PARAMS: TPD_NS=80.0
+X_a2 v315 v315b 0 O01_C1_LOW_IQ_IDEAL_DIODE PARAMS: TPD_NS=80.0
+X_a3 v315 v315b 0 O01_C1_LOW_IQ_IDEAL_DIODE PARAMS: TPD_NS=80.0
+X_a4 v315 v315b 0 O01_C1_LOW_IQ_IDEAL_DIODE PARAMS: TPD_NS=80.0
+C_b1 v315b 0 1u
+V_380 v380 0 DC 3.800
+X_b1 v380 v380b 0 O01_C1_LOW_IQ_IDEAL_DIODE PARAMS: TPD_NS=80.0
+X_b2 v380 v380b 0 O01_C1_LOW_IQ_IDEAL_DIODE PARAMS: TPD_NS=80.0
+X_b3 v380 v380b 0 O01_C1_LOW_IQ_IDEAL_DIODE PARAMS: TPD_NS=80.0
+X_b4 v380 v380b 0 O01_C1_LOW_IQ_IDEAL_DIODE PARAMS: TPD_NS=80.0
+C_b2 v380b 0 1u
+.tran 5u 2m 0 5u
+.control
+run
+let i315 = -i(V_315)
+let i380 = -i(V_380)
+meas tran iq_4br_3v15 AVG i315 from=1.0m to=2.0m
+meas tran iq_4br_3v80 AVG i380 from=1.0m to=2.0m
+quit
+.endc
+.end

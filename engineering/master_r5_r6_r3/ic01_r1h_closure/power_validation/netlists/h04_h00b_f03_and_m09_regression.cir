@@ -1,0 +1,227 @@
+* H04: H00-B Affected F03 System Regression + 1-Cell 100mW/120mW + Preserved M09 Baseline
+.include ../lib/halo_ic01_r1h_portable.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+.model SW_EX SW(Ron=0.01 Roff=10Meg Vt=2.5 Vh=0.2)
+* Scenario h04_2c_detl_3p5ms_esr130_wc50
+V_ex_h04_2c_detl_3p5ms_esr130_wc50 c_ex_h04_2c_detl_3p5ms_esr130_wc50 0 PWL(0 5 2.99m 5 3.01m 0 20.0m 0)
+V_ref1_h04_2c_detl_3p5ms_esr130_wc50 n_ref1_h04_2c_detl_3p5ms_esr130_wc50 0 DC 1.25
+V_ref2_h04_2c_detl_3p5ms_esr130_wc50 n_ref2_h04_2c_detl_3p5ms_esr130_wc50 0 DC 2.497263
+V_rb_h04_2c_detl_3p5ms_esr130_wc50 n_rb_o_h04_2c_detl_3p5ms_esr130_wc50 0 DC 3.20
+R_rb_h04_2c_detl_3p5ms_esr130_wc50 n_rb_o_h04_2c_detl_3p5ms_esr130_wc50 n_rb_p_h04_2c_detl_3p5ms_esr130_wc50 0.8710
+V_lb_h04_2c_detl_3p5ms_esr130_wc50 n_lb_o_h04_2c_detl_3p5ms_esr130_wc50 0 DC 3.20
+R_lb_h04_2c_detl_3p5ms_esr130_wc50 n_lb_o_h04_2c_detl_3p5ms_esr130_wc50 n_lb_p_h04_2c_detl_3p5ms_esr130_wc50 0.8710
+V_rr_h04_2c_detl_3p5ms_esr130_wc50 n_rr_o_h04_2c_detl_3p5ms_esr130_wc50 0 DC 3.20
+R_rr_h04_2c_detl_3p5ms_esr130_wc50 n_rr_o_h04_2c_detl_3p5ms_esr130_wc50 n_rr_p_h04_2c_detl_3p5ms_esr130_wc50 0.8060
+V_lr_h04_2c_detl_3p5ms_esr130_wc50 n_lr_o_h04_2c_detl_3p5ms_esr130_wc50 0 DC 3.20
+R_lr_h04_2c_detl_3p5ms_esr130_wc50 n_lr_o_h04_2c_detl_3p5ms_esr130_wc50 n_lr_p_h04_2c_detl_3p5ms_esr130_wc50 0.8060
+R_ex_rb_h04_2c_detl_3p5ms_esr130_wc50 n_rb_p_h04_2c_detl_3p5ms_esr130_wc50 n_rb_sw_h04_2c_detl_3p5ms_esr130_wc50 1m
+R_ex_rr_h04_2c_detl_3p5ms_esr130_wc50 n_rr_p_h04_2c_detl_3p5ms_esr130_wc50 n_rr_sw_h04_2c_detl_3p5ms_esr130_wc50 1m
+S_ex_lb_h04_2c_detl_3p5ms_esr130_wc50 n_lb_p_h04_2c_detl_3p5ms_esr130_wc50 n_lb_sw_h04_2c_detl_3p5ms_esr130_wc50 c_ex_h04_2c_detl_3p5ms_esr130_wc50 0 SW_EX
+S_ex_lr_h04_2c_detl_3p5ms_esr130_wc50 n_lr_p_h04_2c_detl_3p5ms_esr130_wc50 n_lr_sw_h04_2c_detl_3p5ms_esr130_wc50 c_ex_h04_2c_detl_3p5ms_esr130_wc50 0 SW_EX
+V_dl_h04_2c_detl_3p5ms_esr130_wc50 dlsw_h04_2c_detl_3p5ms_esr130_wc50 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+V_dr_h04_2c_detl_3p5ms_esr130_wc50 drsw_h04_2c_detl_3p5ms_esr130_wc50 0 DC 3.3
+X_rb_h04_2c_detl_3p5ms_esr130_wc50 n_rb_sw_h04_2c_detl_3p5ms_esr130_wc50 vsrc_r_h04_2c_detl_3p5ms_esr130_wc50 n_ref1_h04_2c_detl_3p5ms_esr130_wc50 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_h04_2c_detl_3p5ms_esr130_wc50 n_rr_sw_h04_2c_detl_3p5ms_esr130_wc50 vsrc_r_h04_2c_detl_3p5ms_esr130_wc50 n_ref1_h04_2c_detl_3p5ms_esr130_wc50 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgr_h04_2c_detl_3p5ms_esr130_wc50 vsrc_r_h04_2c_detl_3p5ms_esr130_wc50 vbus_h04_2c_detl_3p5ms_esr130_wc50 0.007
+X_lb_h04_2c_detl_3p5ms_esr130_wc50 n_lb_sw_h04_2c_detl_3p5ms_esr130_wc50 vsrc_l_h04_2c_detl_3p5ms_esr130_wc50 n_ref1_h04_2c_detl_3p5ms_esr130_wc50 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_h04_2c_detl_3p5ms_esr130_wc50 n_lr_sw_h04_2c_detl_3p5ms_esr130_wc50 vsrc_l_h04_2c_detl_3p5ms_esr130_wc50 n_ref1_h04_2c_detl_3p5ms_esr130_wc50 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_h04_2c_detl_3p5ms_esr130_wc50 vsrc_l_h04_2c_detl_3p5ms_esr130_wc50 vbus_h04_2c_detl_3p5ms_esr130_wc50 0.007
+R_po_h04_2c_detl_3p5ms_esr130_wc50 vbus_h04_2c_detl_3p5ms_esr130_wc50 ncp_h04_2c_detl_3p5ms_esr130_wc50 0.050
+C_po_h04_2c_detl_3p5ms_esr130_wc50 ncp_h04_2c_detl_3p5ms_esr130_wc50 0 200u
+C_ml_h04_2c_detl_3p5ms_esr130_wc50 vbus_h04_2c_detl_3p5ms_esr130_wc50 0 64u
+R_bl_h04_2c_detl_3p5ms_esr130_wc50 vbus_h04_2c_detl_3p5ms_esr130_wc50 0 100k
+X_bk_h04_2c_detl_3p5ms_esr130_wc50 vbus_h04_2c_detl_3p5ms_esr130_wc50 sw_h04_2c_detl_3p5ms_esr130_wc50 dm_h04_2c_detl_3p5ms_esr130_wc50 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_h04_2c_detl_3p5ms_esr130_wc50 sw_h04_2c_detl_3p5ms_esr130_wc50 l1_h04_2c_detl_3p5ms_esr130_wc50 0.120
+L_1_h04_2c_detl_3p5ms_esr130_wc50 l1_h04_2c_detl_3p5ms_esr130_wc50 v3v3_h04_2c_detl_3p5ms_esr130_wc50 2.2u
+C_3v_h04_2c_detl_3p5ms_esr130_wc50 v3v3_h04_2c_detl_3p5ms_esr130_wc50 0 22u
+X_ld_h04_2c_detl_3p5ms_esr130_wc50 v3v3_h04_2c_detl_3p5ms_esr130_wc50 v1v8_h04_2c_detl_3p5ms_esr130_wc50 0 LP5907_CORE_1V8_R6R1
+C_1v_h04_2c_detl_3p5ms_esr130_wc50 v1v8_h04_2c_detl_3p5ms_esr130_wc50 0 2.2u
+V_p3_h04_2c_detl_3p5ms_esr130_wc50 np3_h04_2c_detl_3p5ms_esr130_wc50 0 PWL(0 0.0500 0.8m 0.2500 6.500m 0.2500 6.650m 0.1750 20.0m 0.1750)
+V_p1_h04_2c_detl_3p5ms_esr130_wc50 np1_h04_2c_detl_3p5ms_esr130_wc50 0 PWL(0 0.0150 0.8m 0.0450 6.500m 0.0450 6.650m 0.0400 20.0m 0.0400)
+B_l3_h04_2c_detl_3p5ms_esr130_wc50 v3v3_h04_2c_detl_3p5ms_esr130_wc50 0 I={V(np3_h04_2c_detl_3p5ms_esr130_wc50) / max(1.8, V(v3v3_h04_2c_detl_3p5ms_esr130_wc50))}
+B_l1_h04_2c_detl_3p5ms_esr130_wc50 v1v8_h04_2c_detl_3p5ms_esr130_wc50 0 I={V(np1_h04_2c_detl_3p5ms_esr130_wc50) / max(1.0, V(v1v8_h04_2c_detl_3p5ms_esr130_wc50))}
+X_sh_h04_2c_detl_3p5ms_esr130_wc50 vbus_h04_2c_detl_3p5ms_esr130_wc50 v3v3_h04_2c_detl_3p5ms_esr130_wc50 n_ref2_h04_2c_detl_3p5ms_esr130_wc50 dlsw_h04_2c_detl_3p5ms_esr130_wc50 drsw_h04_2c_detl_3p5ms_esr130_wc50 hws_h04_2c_detl_3p5ms_esr130_wc50 hwl_h04_2c_detl_3p5ms_esr130_wc50 sdr_h04_2c_detl_3p5ms_esr130_wc50 sdl_h04_2c_detl_3p5ms_esr130_wc50 opt_h04_2c_detl_3p5ms_esr130_wc50 detl_h04_2c_detl_3p5ms_esr130_wc50 detr_h04_2c_detl_3p5ms_esr130_wc50 0 HALO_HW_FAST_SHED_H00B PARAMS: VOS_CMP=0.010106 R1_VAL=11478.4375 R2_VAL=49993.5625 RHYS_VAL=9830000.00 GAIN_K=5e5 CVREFG_VAL=10p
+B_audr_h04_2c_detl_3p5ms_esr130_wc50 vbus_h04_2c_detl_3p5ms_esr130_wc50 0 I={(0.001 + max(0.0, min(1.0, (V(sdr_h04_2c_detl_3p5ms_esr130_wc50)-0.16)/0.61)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_h04_2c_detl_3p5ms_esr130_wc50))}
+B_audl_h04_2c_detl_3p5ms_esr130_wc50 vbus_h04_2c_detl_3p5ms_esr130_wc50 0 I={(0.001 + max(0.0, min(1.0, (V(sdl_h04_2c_detl_3p5ms_esr130_wc50)-0.16)/1.24)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_h04_2c_detl_3p5ms_esr130_wc50))}
+B_opt_h04_2c_detl_3p5ms_esr130_wc50  vbus_h04_2c_detl_3p5ms_esr130_wc50 0 I={(0.001 + max(0.0, min(1.0, (V(opt_h04_2c_detl_3p5ms_esr130_wc50)-0.40)/0.80)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_h04_2c_detl_3p5ms_esr130_wc50))}
+* Scenario h04_2c_detr_3p5ms_esr130_wc50
+V_ex_h04_2c_detr_3p5ms_esr130_wc50 c_ex_h04_2c_detr_3p5ms_esr130_wc50 0 PWL(0 5 2.99m 5 3.01m 0 20.0m 0)
+V_ref1_h04_2c_detr_3p5ms_esr130_wc50 n_ref1_h04_2c_detr_3p5ms_esr130_wc50 0 DC 1.25
+V_ref2_h04_2c_detr_3p5ms_esr130_wc50 n_ref2_h04_2c_detr_3p5ms_esr130_wc50 0 DC 2.497263
+V_rb_h04_2c_detr_3p5ms_esr130_wc50 n_rb_o_h04_2c_detr_3p5ms_esr130_wc50 0 DC 3.20
+R_rb_h04_2c_detr_3p5ms_esr130_wc50 n_rb_o_h04_2c_detr_3p5ms_esr130_wc50 n_rb_p_h04_2c_detr_3p5ms_esr130_wc50 0.8710
+V_lb_h04_2c_detr_3p5ms_esr130_wc50 n_lb_o_h04_2c_detr_3p5ms_esr130_wc50 0 DC 3.20
+R_lb_h04_2c_detr_3p5ms_esr130_wc50 n_lb_o_h04_2c_detr_3p5ms_esr130_wc50 n_lb_p_h04_2c_detr_3p5ms_esr130_wc50 0.8710
+V_rr_h04_2c_detr_3p5ms_esr130_wc50 n_rr_o_h04_2c_detr_3p5ms_esr130_wc50 0 DC 3.20
+R_rr_h04_2c_detr_3p5ms_esr130_wc50 n_rr_o_h04_2c_detr_3p5ms_esr130_wc50 n_rr_p_h04_2c_detr_3p5ms_esr130_wc50 0.8060
+V_lr_h04_2c_detr_3p5ms_esr130_wc50 n_lr_o_h04_2c_detr_3p5ms_esr130_wc50 0 DC 3.20
+R_lr_h04_2c_detr_3p5ms_esr130_wc50 n_lr_o_h04_2c_detr_3p5ms_esr130_wc50 n_lr_p_h04_2c_detr_3p5ms_esr130_wc50 0.8060
+S_ex_rb_h04_2c_detr_3p5ms_esr130_wc50 n_rb_p_h04_2c_detr_3p5ms_esr130_wc50 n_rb_sw_h04_2c_detr_3p5ms_esr130_wc50 c_ex_h04_2c_detr_3p5ms_esr130_wc50 0 SW_EX
+S_ex_rr_h04_2c_detr_3p5ms_esr130_wc50 n_rr_p_h04_2c_detr_3p5ms_esr130_wc50 n_rr_sw_h04_2c_detr_3p5ms_esr130_wc50 c_ex_h04_2c_detr_3p5ms_esr130_wc50 0 SW_EX
+R_ex_lb_h04_2c_detr_3p5ms_esr130_wc50 n_lb_p_h04_2c_detr_3p5ms_esr130_wc50 n_lb_sw_h04_2c_detr_3p5ms_esr130_wc50 1m
+R_ex_lr_h04_2c_detr_3p5ms_esr130_wc50 n_lr_p_h04_2c_detr_3p5ms_esr130_wc50 n_lr_sw_h04_2c_detr_3p5ms_esr130_wc50 1m
+V_dl_h04_2c_detr_3p5ms_esr130_wc50 dlsw_h04_2c_detr_3p5ms_esr130_wc50 0 DC 3.3
+V_dr_h04_2c_detr_3p5ms_esr130_wc50 drsw_h04_2c_detr_3p5ms_esr130_wc50 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+X_rb_h04_2c_detr_3p5ms_esr130_wc50 n_rb_sw_h04_2c_detr_3p5ms_esr130_wc50 vsrc_r_h04_2c_detr_3p5ms_esr130_wc50 n_ref1_h04_2c_detr_3p5ms_esr130_wc50 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_h04_2c_detr_3p5ms_esr130_wc50 n_rr_sw_h04_2c_detr_3p5ms_esr130_wc50 vsrc_r_h04_2c_detr_3p5ms_esr130_wc50 n_ref1_h04_2c_detr_3p5ms_esr130_wc50 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgr_h04_2c_detr_3p5ms_esr130_wc50 vsrc_r_h04_2c_detr_3p5ms_esr130_wc50 vbus_h04_2c_detr_3p5ms_esr130_wc50 0.007
+X_lb_h04_2c_detr_3p5ms_esr130_wc50 n_lb_sw_h04_2c_detr_3p5ms_esr130_wc50 vsrc_l_h04_2c_detr_3p5ms_esr130_wc50 n_ref1_h04_2c_detr_3p5ms_esr130_wc50 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_h04_2c_detr_3p5ms_esr130_wc50 n_lr_sw_h04_2c_detr_3p5ms_esr130_wc50 vsrc_l_h04_2c_detr_3p5ms_esr130_wc50 n_ref1_h04_2c_detr_3p5ms_esr130_wc50 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_h04_2c_detr_3p5ms_esr130_wc50 vsrc_l_h04_2c_detr_3p5ms_esr130_wc50 vbus_h04_2c_detr_3p5ms_esr130_wc50 0.007
+R_po_h04_2c_detr_3p5ms_esr130_wc50 vbus_h04_2c_detr_3p5ms_esr130_wc50 ncp_h04_2c_detr_3p5ms_esr130_wc50 0.050
+C_po_h04_2c_detr_3p5ms_esr130_wc50 ncp_h04_2c_detr_3p5ms_esr130_wc50 0 200u
+C_ml_h04_2c_detr_3p5ms_esr130_wc50 vbus_h04_2c_detr_3p5ms_esr130_wc50 0 64u
+R_bl_h04_2c_detr_3p5ms_esr130_wc50 vbus_h04_2c_detr_3p5ms_esr130_wc50 0 100k
+X_bk_h04_2c_detr_3p5ms_esr130_wc50 vbus_h04_2c_detr_3p5ms_esr130_wc50 sw_h04_2c_detr_3p5ms_esr130_wc50 dm_h04_2c_detr_3p5ms_esr130_wc50 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_h04_2c_detr_3p5ms_esr130_wc50 sw_h04_2c_detr_3p5ms_esr130_wc50 l1_h04_2c_detr_3p5ms_esr130_wc50 0.120
+L_1_h04_2c_detr_3p5ms_esr130_wc50 l1_h04_2c_detr_3p5ms_esr130_wc50 v3v3_h04_2c_detr_3p5ms_esr130_wc50 2.2u
+C_3v_h04_2c_detr_3p5ms_esr130_wc50 v3v3_h04_2c_detr_3p5ms_esr130_wc50 0 22u
+X_ld_h04_2c_detr_3p5ms_esr130_wc50 v3v3_h04_2c_detr_3p5ms_esr130_wc50 v1v8_h04_2c_detr_3p5ms_esr130_wc50 0 LP5907_CORE_1V8_R6R1
+C_1v_h04_2c_detr_3p5ms_esr130_wc50 v1v8_h04_2c_detr_3p5ms_esr130_wc50 0 2.2u
+V_p3_h04_2c_detr_3p5ms_esr130_wc50 np3_h04_2c_detr_3p5ms_esr130_wc50 0 PWL(0 0.0500 0.8m 0.2500 6.500m 0.2500 6.650m 0.1750 20.0m 0.1750)
+V_p1_h04_2c_detr_3p5ms_esr130_wc50 np1_h04_2c_detr_3p5ms_esr130_wc50 0 PWL(0 0.0150 0.8m 0.0450 6.500m 0.0450 6.650m 0.0400 20.0m 0.0400)
+B_l3_h04_2c_detr_3p5ms_esr130_wc50 v3v3_h04_2c_detr_3p5ms_esr130_wc50 0 I={V(np3_h04_2c_detr_3p5ms_esr130_wc50) / max(1.8, V(v3v3_h04_2c_detr_3p5ms_esr130_wc50))}
+B_l1_h04_2c_detr_3p5ms_esr130_wc50 v1v8_h04_2c_detr_3p5ms_esr130_wc50 0 I={V(np1_h04_2c_detr_3p5ms_esr130_wc50) / max(1.0, V(v1v8_h04_2c_detr_3p5ms_esr130_wc50))}
+X_sh_h04_2c_detr_3p5ms_esr130_wc50 vbus_h04_2c_detr_3p5ms_esr130_wc50 v3v3_h04_2c_detr_3p5ms_esr130_wc50 n_ref2_h04_2c_detr_3p5ms_esr130_wc50 dlsw_h04_2c_detr_3p5ms_esr130_wc50 drsw_h04_2c_detr_3p5ms_esr130_wc50 hws_h04_2c_detr_3p5ms_esr130_wc50 hwl_h04_2c_detr_3p5ms_esr130_wc50 sdr_h04_2c_detr_3p5ms_esr130_wc50 sdl_h04_2c_detr_3p5ms_esr130_wc50 opt_h04_2c_detr_3p5ms_esr130_wc50 detl_h04_2c_detr_3p5ms_esr130_wc50 detr_h04_2c_detr_3p5ms_esr130_wc50 0 HALO_HW_FAST_SHED_H00B PARAMS: VOS_CMP=0.010106 R1_VAL=11478.4375 R2_VAL=49993.5625 RHYS_VAL=9830000.00 GAIN_K=5e5 CVREFG_VAL=10p
+B_audr_h04_2c_detr_3p5ms_esr130_wc50 vbus_h04_2c_detr_3p5ms_esr130_wc50 0 I={(0.001 + max(0.0, min(1.0, (V(sdr_h04_2c_detr_3p5ms_esr130_wc50)-0.16)/0.61)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_h04_2c_detr_3p5ms_esr130_wc50))}
+B_audl_h04_2c_detr_3p5ms_esr130_wc50 vbus_h04_2c_detr_3p5ms_esr130_wc50 0 I={(0.001 + max(0.0, min(1.0, (V(sdl_h04_2c_detr_3p5ms_esr130_wc50)-0.16)/1.24)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_h04_2c_detr_3p5ms_esr130_wc50))}
+B_opt_h04_2c_detr_3p5ms_esr130_wc50  vbus_h04_2c_detr_3p5ms_esr130_wc50 0 I={(0.001 + max(0.0, min(1.0, (V(opt_h04_2c_detr_3p5ms_esr130_wc50)-0.40)/0.80)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_h04_2c_detr_3p5ms_esr130_wc50))}
+* Scenario h04_1c_100mw_esr130 (exact 1:1 R1-F 4-cell->1-cell RB counterexample)
+V_ex_h04_1c_100mw_esr130 c_ex_h04_1c_100mw_esr130 0 PWL(0 5 2.99m 5 3.01m 0 20.0m 0)
+V_ref1_h04_1c_100mw_esr130 n_ref1_h04_1c_100mw_esr130 0 DC 1.25
+V_ref2_h04_1c_100mw_esr130 n_ref2_h04_1c_100mw_esr130 0 DC 2.50
+V_rb_h04_1c_100mw_esr130 n_rb_o_h04_1c_100mw_esr130 0 DC 3.20
+R_rb_h04_1c_100mw_esr130 n_rb_o_h04_1c_100mw_esr130 n_rb_p_h04_1c_100mw_esr130 0.8710
+V_lb_h04_1c_100mw_esr130 n_lb_o_h04_1c_100mw_esr130 0 DC 3.20
+R_lb_h04_1c_100mw_esr130 n_lb_o_h04_1c_100mw_esr130 n_lb_p_h04_1c_100mw_esr130 0.8710
+V_rr_h04_1c_100mw_esr130 n_rr_o_h04_1c_100mw_esr130 0 DC 3.20
+R_rr_h04_1c_100mw_esr130 n_rr_o_h04_1c_100mw_esr130 n_rr_p_h04_1c_100mw_esr130 0.8060
+V_lr_h04_1c_100mw_esr130 n_lr_o_h04_1c_100mw_esr130 0 DC 3.20
+R_lr_h04_1c_100mw_esr130 n_lr_o_h04_1c_100mw_esr130 n_lr_p_h04_1c_100mw_esr130 0.8060
+R_ex_rb_h04_1c_100mw_esr130 n_rb_p_h04_1c_100mw_esr130 n_rb_sw_h04_1c_100mw_esr130 1m
+S_ex_rr_h04_1c_100mw_esr130 n_rr_p_h04_1c_100mw_esr130 n_rr_sw_h04_1c_100mw_esr130 c_ex_h04_1c_100mw_esr130 0 SW_EX
+S_ex_lb_h04_1c_100mw_esr130 n_lb_p_h04_1c_100mw_esr130 n_lb_sw_h04_1c_100mw_esr130 c_ex_h04_1c_100mw_esr130 0 SW_EX
+S_ex_lr_h04_1c_100mw_esr130 n_lr_p_h04_1c_100mw_esr130 n_lr_sw_h04_1c_100mw_esr130 c_ex_h04_1c_100mw_esr130 0 SW_EX
+X_rb_h04_1c_100mw_esr130 n_rb_sw_h04_1c_100mw_esr130 vsrc_r_h04_1c_100mw_esr130 n_ref1_h04_1c_100mw_esr130 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_h04_1c_100mw_esr130 n_rr_sw_h04_1c_100mw_esr130 vsrc_r_h04_1c_100mw_esr130 n_ref1_h04_1c_100mw_esr130 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgr_h04_1c_100mw_esr130 vsrc_r_h04_1c_100mw_esr130 vbus_h04_1c_100mw_esr130 0.007
+X_lb_h04_1c_100mw_esr130 n_lb_sw_h04_1c_100mw_esr130 vsrc_l_h04_1c_100mw_esr130 n_ref1_h04_1c_100mw_esr130 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_h04_1c_100mw_esr130 n_lr_sw_h04_1c_100mw_esr130 vsrc_l_h04_1c_100mw_esr130 n_ref1_h04_1c_100mw_esr130 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_h04_1c_100mw_esr130 vsrc_l_h04_1c_100mw_esr130 vbus_h04_1c_100mw_esr130 0.007
+R_po_h04_1c_100mw_esr130 vbus_h04_1c_100mw_esr130 ncp_h04_1c_100mw_esr130 0.050
+C_po_h04_1c_100mw_esr130 ncp_h04_1c_100mw_esr130 0 200u
+C_ml_h04_1c_100mw_esr130 vbus_h04_1c_100mw_esr130 0 64u
+R_bl_h04_1c_100mw_esr130 vbus_h04_1c_100mw_esr130 0 100k
+X_bk_h04_1c_100mw_esr130 vbus_h04_1c_100mw_esr130 sw_h04_1c_100mw_esr130 dm_h04_1c_100mw_esr130 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_h04_1c_100mw_esr130 sw_h04_1c_100mw_esr130 l1_h04_1c_100mw_esr130 0.120
+L_1_h04_1c_100mw_esr130 l1_h04_1c_100mw_esr130 v3v3_h04_1c_100mw_esr130 2.2u
+C_3v_h04_1c_100mw_esr130 v3v3_h04_1c_100mw_esr130 0 22u
+X_ld_h04_1c_100mw_esr130 v3v3_h04_1c_100mw_esr130 v1v8_h04_1c_100mw_esr130 0 LP5907_CORE_1V8_R6R1
+C_1v_h04_1c_100mw_esr130 v1v8_h04_1c_100mw_esr130 0 2.2u
+V_p3_h04_1c_100mw_esr130 np3_h04_1c_100mw_esr130 0 PWL(0 0.0500 0.8m 0.0770 20.0m 0.0770)
+V_p1_h04_1c_100mw_esr130 np1_h04_1c_100mw_esr130 0 PWL(0 0.0150 0.8m 0.0200 20.0m 0.0200)
+B_l3_h04_1c_100mw_esr130 v3v3_h04_1c_100mw_esr130 0 I={V(np3_h04_1c_100mw_esr130) / max(1.8, V(v3v3_h04_1c_100mw_esr130))}
+B_l1_h04_1c_100mw_esr130 v1v8_h04_1c_100mw_esr130 0 I={V(np1_h04_1c_100mw_esr130) / max(1.0, V(v1v8_h04_1c_100mw_esr130))}
+V_dl_h04_1c_100mw_esr130 dlsw_h04_1c_100mw_esr130 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+V_dr_h04_1c_100mw_esr130 drsw_h04_1c_100mw_esr130 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+X_sh_h04_1c_100mw_esr130 vbus_h04_1c_100mw_esr130 v3v3_h04_1c_100mw_esr130 n_ref2_h04_1c_100mw_esr130 dlsw_h04_1c_100mw_esr130 drsw_h04_1c_100mw_esr130 hws_h04_1c_100mw_esr130 hwl_h04_1c_100mw_esr130 sdr_h04_1c_100mw_esr130 sdl_h04_1c_100mw_esr130 opt_h04_1c_100mw_esr130 detl_h04_1c_100mw_esr130 detr_h04_1c_100mw_esr130 0 HALO_HW_FAST_SHED_H00B PARAMS: GAIN_K=5e5 CVREFG_VAL=10p
+B_audr_h04_1c_100mw_esr130 vbus_h04_1c_100mw_esr130 0 I={0.001 / max(1.8, V(vbus_h04_1c_100mw_esr130))}
+B_audl_h04_1c_100mw_esr130 vbus_h04_1c_100mw_esr130 0 I={0.001 / max(1.8, V(vbus_h04_1c_100mw_esr130))}
+B_opt_h04_1c_100mw_esr130  vbus_h04_1c_100mw_esr130 0 I={0.001 / max(1.8, V(vbus_h04_1c_100mw_esr130))}
+* Scenario h04_1c_120mw_esr130 (exact 1:1 R1-F 4-cell->1-cell RB counterexample)
+V_ex_h04_1c_120mw_esr130 c_ex_h04_1c_120mw_esr130 0 PWL(0 5 2.99m 5 3.01m 0 20.0m 0)
+V_ref1_h04_1c_120mw_esr130 n_ref1_h04_1c_120mw_esr130 0 DC 1.25
+V_ref2_h04_1c_120mw_esr130 n_ref2_h04_1c_120mw_esr130 0 DC 2.50
+V_rb_h04_1c_120mw_esr130 n_rb_o_h04_1c_120mw_esr130 0 DC 3.20
+R_rb_h04_1c_120mw_esr130 n_rb_o_h04_1c_120mw_esr130 n_rb_p_h04_1c_120mw_esr130 0.8710
+V_lb_h04_1c_120mw_esr130 n_lb_o_h04_1c_120mw_esr130 0 DC 3.20
+R_lb_h04_1c_120mw_esr130 n_lb_o_h04_1c_120mw_esr130 n_lb_p_h04_1c_120mw_esr130 0.8710
+V_rr_h04_1c_120mw_esr130 n_rr_o_h04_1c_120mw_esr130 0 DC 3.20
+R_rr_h04_1c_120mw_esr130 n_rr_o_h04_1c_120mw_esr130 n_rr_p_h04_1c_120mw_esr130 0.8060
+V_lr_h04_1c_120mw_esr130 n_lr_o_h04_1c_120mw_esr130 0 DC 3.20
+R_lr_h04_1c_120mw_esr130 n_lr_o_h04_1c_120mw_esr130 n_lr_p_h04_1c_120mw_esr130 0.8060
+R_ex_rb_h04_1c_120mw_esr130 n_rb_p_h04_1c_120mw_esr130 n_rb_sw_h04_1c_120mw_esr130 1m
+S_ex_rr_h04_1c_120mw_esr130 n_rr_p_h04_1c_120mw_esr130 n_rr_sw_h04_1c_120mw_esr130 c_ex_h04_1c_120mw_esr130 0 SW_EX
+S_ex_lb_h04_1c_120mw_esr130 n_lb_p_h04_1c_120mw_esr130 n_lb_sw_h04_1c_120mw_esr130 c_ex_h04_1c_120mw_esr130 0 SW_EX
+S_ex_lr_h04_1c_120mw_esr130 n_lr_p_h04_1c_120mw_esr130 n_lr_sw_h04_1c_120mw_esr130 c_ex_h04_1c_120mw_esr130 0 SW_EX
+X_rb_h04_1c_120mw_esr130 n_rb_sw_h04_1c_120mw_esr130 vsrc_r_h04_1c_120mw_esr130 n_ref1_h04_1c_120mw_esr130 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_h04_1c_120mw_esr130 n_rr_sw_h04_1c_120mw_esr130 vsrc_r_h04_1c_120mw_esr130 n_ref1_h04_1c_120mw_esr130 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgr_h04_1c_120mw_esr130 vsrc_r_h04_1c_120mw_esr130 vbus_h04_1c_120mw_esr130 0.007
+X_lb_h04_1c_120mw_esr130 n_lb_sw_h04_1c_120mw_esr130 vsrc_l_h04_1c_120mw_esr130 n_ref1_h04_1c_120mw_esr130 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_h04_1c_120mw_esr130 n_lr_sw_h04_1c_120mw_esr130 vsrc_l_h04_1c_120mw_esr130 n_ref1_h04_1c_120mw_esr130 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_h04_1c_120mw_esr130 vsrc_l_h04_1c_120mw_esr130 vbus_h04_1c_120mw_esr130 0.007
+R_po_h04_1c_120mw_esr130 vbus_h04_1c_120mw_esr130 ncp_h04_1c_120mw_esr130 0.050
+C_po_h04_1c_120mw_esr130 ncp_h04_1c_120mw_esr130 0 200u
+C_ml_h04_1c_120mw_esr130 vbus_h04_1c_120mw_esr130 0 64u
+R_bl_h04_1c_120mw_esr130 vbus_h04_1c_120mw_esr130 0 100k
+X_bk_h04_1c_120mw_esr130 vbus_h04_1c_120mw_esr130 sw_h04_1c_120mw_esr130 dm_h04_1c_120mw_esr130 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_h04_1c_120mw_esr130 sw_h04_1c_120mw_esr130 l1_h04_1c_120mw_esr130 0.120
+L_1_h04_1c_120mw_esr130 l1_h04_1c_120mw_esr130 v3v3_h04_1c_120mw_esr130 2.2u
+C_3v_h04_1c_120mw_esr130 v3v3_h04_1c_120mw_esr130 0 22u
+X_ld_h04_1c_120mw_esr130 v3v3_h04_1c_120mw_esr130 v1v8_h04_1c_120mw_esr130 0 LP5907_CORE_1V8_R6R1
+C_1v_h04_1c_120mw_esr130 v1v8_h04_1c_120mw_esr130 0 2.2u
+V_p3_h04_1c_120mw_esr130 np3_h04_1c_120mw_esr130 0 PWL(0 0.0500 0.8m 0.0970 20.0m 0.0970)
+V_p1_h04_1c_120mw_esr130 np1_h04_1c_120mw_esr130 0 PWL(0 0.0150 0.8m 0.0200 20.0m 0.0200)
+B_l3_h04_1c_120mw_esr130 v3v3_h04_1c_120mw_esr130 0 I={V(np3_h04_1c_120mw_esr130) / max(1.8, V(v3v3_h04_1c_120mw_esr130))}
+B_l1_h04_1c_120mw_esr130 v1v8_h04_1c_120mw_esr130 0 I={V(np1_h04_1c_120mw_esr130) / max(1.0, V(v1v8_h04_1c_120mw_esr130))}
+V_dl_h04_1c_120mw_esr130 dlsw_h04_1c_120mw_esr130 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+V_dr_h04_1c_120mw_esr130 drsw_h04_1c_120mw_esr130 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+X_sh_h04_1c_120mw_esr130 vbus_h04_1c_120mw_esr130 v3v3_h04_1c_120mw_esr130 n_ref2_h04_1c_120mw_esr130 dlsw_h04_1c_120mw_esr130 drsw_h04_1c_120mw_esr130 hws_h04_1c_120mw_esr130 hwl_h04_1c_120mw_esr130 sdr_h04_1c_120mw_esr130 sdl_h04_1c_120mw_esr130 opt_h04_1c_120mw_esr130 detl_h04_1c_120mw_esr130 detr_h04_1c_120mw_esr130 0 HALO_HW_FAST_SHED_H00B PARAMS: GAIN_K=5e5 CVREFG_VAL=10p
+B_audr_h04_1c_120mw_esr130 vbus_h04_1c_120mw_esr130 0 I={0.001 / max(1.8, V(vbus_h04_1c_120mw_esr130))}
+B_audl_h04_1c_120mw_esr130 vbus_h04_1c_120mw_esr130 0 I={0.001 / max(1.8, V(vbus_h04_1c_120mw_esr130))}
+B_opt_h04_1c_120mw_esr130  vbus_h04_1c_120mw_esr130 0 I={0.001 / max(1.8, V(vbus_h04_1c_120mw_esr130))}
+* Scenario h04_m09_orig_180mw (exact 1:1 R1-F 4-cell->1-cell RB counterexample)
+V_ex_h04_m09_orig_180mw c_ex_h04_m09_orig_180mw 0 PWL(0 5 2.99m 5 3.01m 0 20.0m 0)
+V_ref1_h04_m09_orig_180mw n_ref1_h04_m09_orig_180mw 0 DC 1.25
+V_ref2_h04_m09_orig_180mw n_ref2_h04_m09_orig_180mw 0 DC 2.50
+V_rb_h04_m09_orig_180mw n_rb_o_h04_m09_orig_180mw 0 DC 3.20
+R_rb_h04_m09_orig_180mw n_rb_o_h04_m09_orig_180mw n_rb_p_h04_m09_orig_180mw 0.6700
+V_lb_h04_m09_orig_180mw n_lb_o_h04_m09_orig_180mw 0 DC 3.20
+R_lb_h04_m09_orig_180mw n_lb_o_h04_m09_orig_180mw n_lb_p_h04_m09_orig_180mw 0.6700
+V_rr_h04_m09_orig_180mw n_rr_o_h04_m09_orig_180mw 0 DC 3.20
+R_rr_h04_m09_orig_180mw n_rr_o_h04_m09_orig_180mw n_rr_p_h04_m09_orig_180mw 0.6200
+V_lr_h04_m09_orig_180mw n_lr_o_h04_m09_orig_180mw 0 DC 3.20
+R_lr_h04_m09_orig_180mw n_lr_o_h04_m09_orig_180mw n_lr_p_h04_m09_orig_180mw 0.6200
+R_ex_rb_h04_m09_orig_180mw n_rb_p_h04_m09_orig_180mw n_rb_sw_h04_m09_orig_180mw 1m
+S_ex_rr_h04_m09_orig_180mw n_rr_p_h04_m09_orig_180mw n_rr_sw_h04_m09_orig_180mw c_ex_h04_m09_orig_180mw 0 SW_EX
+S_ex_lb_h04_m09_orig_180mw n_lb_p_h04_m09_orig_180mw n_lb_sw_h04_m09_orig_180mw c_ex_h04_m09_orig_180mw 0 SW_EX
+S_ex_lr_h04_m09_orig_180mw n_lr_p_h04_m09_orig_180mw n_lr_sw_h04_m09_orig_180mw c_ex_h04_m09_orig_180mw 0 SW_EX
+X_rb_h04_m09_orig_180mw n_rb_sw_h04_m09_orig_180mw vsrc_r_h04_m09_orig_180mw n_ref1_h04_m09_orig_180mw 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_h04_m09_orig_180mw n_rr_sw_h04_m09_orig_180mw vsrc_r_h04_m09_orig_180mw n_ref1_h04_m09_orig_180mw 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgr_h04_m09_orig_180mw vsrc_r_h04_m09_orig_180mw vbus_h04_m09_orig_180mw 0.007
+X_lb_h04_m09_orig_180mw n_lb_sw_h04_m09_orig_180mw vsrc_l_h04_m09_orig_180mw n_ref1_h04_m09_orig_180mw 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_h04_m09_orig_180mw n_lr_sw_h04_m09_orig_180mw vsrc_l_h04_m09_orig_180mw n_ref1_h04_m09_orig_180mw 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_h04_m09_orig_180mw vsrc_l_h04_m09_orig_180mw vbus_h04_m09_orig_180mw 0.007
+R_po_h04_m09_orig_180mw vbus_h04_m09_orig_180mw ncp_h04_m09_orig_180mw 0.050
+C_po_h04_m09_orig_180mw ncp_h04_m09_orig_180mw 0 200u
+C_ml_h04_m09_orig_180mw vbus_h04_m09_orig_180mw 0 64u
+R_bl_h04_m09_orig_180mw vbus_h04_m09_orig_180mw 0 100k
+X_bk_h04_m09_orig_180mw vbus_h04_m09_orig_180mw sw_h04_m09_orig_180mw dm_h04_m09_orig_180mw 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_h04_m09_orig_180mw sw_h04_m09_orig_180mw l1_h04_m09_orig_180mw 0.120
+L_1_h04_m09_orig_180mw l1_h04_m09_orig_180mw v3v3_h04_m09_orig_180mw 2.2u
+C_3v_h04_m09_orig_180mw v3v3_h04_m09_orig_180mw 0 22u
+X_ld_h04_m09_orig_180mw v3v3_h04_m09_orig_180mw v1v8_h04_m09_orig_180mw 0 LP5907_CORE_1V8_R6R1
+C_1v_h04_m09_orig_180mw v1v8_h04_m09_orig_180mw 0 2.2u
+V_p3_h04_m09_orig_180mw np3_h04_m09_orig_180mw 0 PWL(0 0.0500 0.8m 0.1570 20.0m 0.1570)
+V_p1_h04_m09_orig_180mw np1_h04_m09_orig_180mw 0 PWL(0 0.0150 0.8m 0.0200 20.0m 0.0200)
+B_l3_h04_m09_orig_180mw v3v3_h04_m09_orig_180mw 0 I={V(np3_h04_m09_orig_180mw) / max(1.8, V(v3v3_h04_m09_orig_180mw))}
+B_l1_h04_m09_orig_180mw v1v8_h04_m09_orig_180mw 0 I={V(np1_h04_m09_orig_180mw) / max(1.0, V(v1v8_h04_m09_orig_180mw))}
+V_dl_h04_m09_orig_180mw dlsw_h04_m09_orig_180mw 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+V_dr_h04_m09_orig_180mw drsw_h04_m09_orig_180mw 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+X_sh_h04_m09_orig_180mw vbus_h04_m09_orig_180mw v3v3_h04_m09_orig_180mw n_ref2_h04_m09_orig_180mw dlsw_h04_m09_orig_180mw drsw_h04_m09_orig_180mw hws_h04_m09_orig_180mw hwl_h04_m09_orig_180mw sdr_h04_m09_orig_180mw sdl_h04_m09_orig_180mw opt_h04_m09_orig_180mw detl_h04_m09_orig_180mw detr_h04_m09_orig_180mw 0 HALO_HW_FAST_SHED_H00B PARAMS: GAIN_K=5e5 CVREFG_VAL=10p
+B_audr_h04_m09_orig_180mw vbus_h04_m09_orig_180mw 0 I={0.001 / max(1.8, V(vbus_h04_m09_orig_180mw))}
+B_audl_h04_m09_orig_180mw vbus_h04_m09_orig_180mw 0 I={0.001 / max(1.8, V(vbus_h04_m09_orig_180mw))}
+B_opt_h04_m09_orig_180mw  vbus_h04_m09_orig_180mw 0 I={0.001 / max(1.8, V(vbus_h04_m09_orig_180mw))}
+.tran 10u 20m 0 10u
+.control
+run
+meas tran detl_wc50_v3v3_min MIN v(v3v3_h04_2c_detl_3p5ms_esr130_wc50) from=3.0m to=19.5m
+meas tran detl_wc50_tshed_hws WHEN v(hws_h04_2c_detl_3p5ms_esr130_wc50)=0.8 FALL=1 from=2.99m to=4.0m
+meas tran detr_wc50_v3v3_min MIN v(v3v3_h04_2c_detr_3p5ms_esr130_wc50) from=3.0m to=19.5m
+meas tran detr_wc50_tshed_hws WHEN v(hws_h04_2c_detr_3p5ms_esr130_wc50)=0.8 FALL=1 from=2.99m to=4.0m
+meas tran c1_100mw_esr130_v3v3_min MIN v(v3v3_h04_1c_100mw_esr130) from=3.0m to=19.5m
+meas tran c1_120mw_esr130_v3v3_min MIN v(v3v3_h04_1c_120mw_esr130) from=3.0m to=19.5m
+meas tran m09_orig_v3v3_min MIN v(v3v3_h04_m09_orig_180mw) from=3.0m to=19.5m
+quit
+.endc
+.end

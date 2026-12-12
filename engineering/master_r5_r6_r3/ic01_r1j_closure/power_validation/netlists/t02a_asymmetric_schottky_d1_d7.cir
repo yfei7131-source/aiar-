@@ -1,0 +1,47 @@
+* T02-A: Asymmetric Schottky Fast-Discharge ONLY across R_VREFG_RC (Proves Residual D4/D6/D1 Failures)
+.include ../lib/halo_ic01_r1j_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+
+* D1: Instant VREF drop 2.5->0V @25ms during VSYS=2.95V brownout
+V_vsys_d1 vsys_d1 0 DC 2.95
+V_v3v3_d1 v3v3_d1 0 DC 2.95
+V_vref_d1 vref_d1 0 PWL(0 2.50 24.999m 2.50 25.000m 0.00 35m 0.00)
+V_detl_d1 detl_d1 0 DC 3.3
+V_detr_d1 detr_d1 0 DC 3.3
+X_d1 vsys_d1 v3v3_d1 vref_d1 detl_d1 detr_d1 hws_d1 hwsl_d1 sdr_d1 sdl_d1 opt_d1 dl_d1 dr_d1 0 HALO_HW_FAST_SHED_T02A
+
+* D2: VREF drop 2.5->0V @25ms during VSYS=3.00V, 3V3=3.30V
+V_vsys_d2 vsys_d2 0 DC 3.00
+V_v3v3_d2 v3v3_d2 0 DC 3.30
+V_vref_d2 vref_d2 0 PWL(0 2.50 24.999m 2.50 25.000m 0.00 35m 0.00)
+V_detl_d2 detl_d2 0 DC 3.3
+V_detr_d2 detr_d2 0 DC 3.3
+X_d2 vsys_d2 v3v3_d2 vref_d2 detl_d2 detr_d2 hws_d2 hwsl_d2 sdr_d2 sdl_d2 opt_d2 dl_d2 dr_d2 0 HALO_HW_FAST_SHED_T02A
+
+* D4: VREF partial droop 2.5->2.15V @25ms during VSYS=2.95V, 3V3=2.95V
+V_vsys_d4 vsys_d4 0 DC 2.95
+V_v3v3_d4 v3v3_d4 0 DC 2.95
+V_vref_d4 vref_d4 0 PWL(0 2.50 24.999m 2.50 25.000m 2.15 35m 2.15)
+V_detl_d4 detl_d4 0 DC 3.3
+V_detr_d4 detr_d4 0 DC 3.3
+X_d4 vsys_d4 v3v3_d4 vref_d4 detl_d4 detr_d4 hws_d4 hwsl_d4 sdr_d4 sdl_d4 opt_d4 dl_d4 dr_d4 0 HALO_HW_FAST_SHED_T02A
+
+* D6: Normal VSYS=3.80V, VREF=2.50V, 3V3 overshoots to 3.65V @25..28ms
+V_vsys_d6 vsys_d6 0 DC 3.80
+V_v3v3_d6 v3v3_d6 0 PWL(0 3.30 24.999m 3.30 25.000m 3.65 28.000m 3.65 28.001m 3.30 35m 3.30)
+V_vref_d6 vref_d6 0 DC 2.50
+V_detl_d6 detl_d6 0 DC 3.3
+V_detr_d6 detr_d6 0 DC 3.3
+X_d6 vsys_d6 v3v3_d6 vref_d6 detl_d6 detr_d6 hws_d6 hwsl_d6 sdr_d6 sdl_d6 opt_d6 dl_d6 dr_d6 0 HALO_HW_FAST_SHED_T02A
+
+.tran 2u 35m 0 2u
+.control
+run
+meas tran d1_max_hws MAX v(hws_d1) from=24.9m to=34m
+meas tran d2_max_hws MAX v(hws_d2) from=24.9m to=34m
+meas tran d4_max_hws MAX v(hws_d4) from=24.9m to=34m
+meas tran d4_ss_hws AVG v(hws_d4) from=30m to=34m
+meas tran d6_min_hws MIN v(hws_d6) from=25.1m to=27.9m
+quit
+.endc
+.end

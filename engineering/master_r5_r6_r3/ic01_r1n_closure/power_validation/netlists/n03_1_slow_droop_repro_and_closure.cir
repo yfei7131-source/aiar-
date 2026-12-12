@@ -1,0 +1,50 @@
+* N03-1: R1M-GPT-HW-03 Slow-Droop Counterexample Repro (M03) vs Closure (N03 U41 TLV333)
+.include ../lib/halo_ic01_r1n_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_dl dl_hi 0 DC 3.3
+V_dr dr_hi 0 DC 3.3
+V_vsys vsys 0 DC 3.00
+V_3v3  v3v3 0 DC 3.00
+* Worst-case LOW U12 (-0.50% = 1.24375V) pushes trip threshold LOWEST (hardest to trip before Ch1 releases!)
+V_r12_lo r12_lo 0 DC 1.24375
+
+* 10us, 100us, 1ms, 5ms, 50ms slow VREF_2V5 droops + DC stuck-at-2.445V & 2.438V checks!
+V_r25_10u  r25_10u  0 PWL(0 2.50 10.0m 2.50 10.010m 0.0 75m 0.0)
+V_r25_100u r25_100u 0 PWL(0 2.50 10.0m 2.50 10.100m 0.0 75m 0.0)
+V_r25_1m   r25_1m   0 PWL(0 2.50 10.0m 2.50 11.000m 0.0 75m 0.0)
+V_r25_5m   r25_5m   0 PWL(0 2.50 10.0m 2.50 15.000m 0.0 75m 0.0)
+V_r25_50m  r25_50m  0 PWL(0 2.50 10.0m 2.50 60.000m 0.0 75m 0.0)
+V_r25_dc   r25_dc   0 DC 2.438
+
+* Baseline M03 reproduction (R1M-GPT-HW-03 P0 counterexample)
+X_m03_10u  vsys v3v3 r25_10u  r12_lo dl_hi dr_hi hm_10u  hml_10u  smr_10u  sml_10u  om_10u  dm1_10u  dm2_10u  0 HALO_HW_FAST_SHED_M03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+X_m03_100u vsys v3v3 r25_100u r12_lo dl_hi dr_hi hm_100u hml_100u smr_100u sml_100u om_100u dm1_100u dm2_100u 0 HALO_HW_FAST_SHED_M03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+X_m03_1m   vsys v3v3 r25_1m   r12_lo dl_hi dr_hi hm_1m   hml_1m   smr_1m   sml_1m   om_1m   dm1_1m   dm2_1m   0 HALO_HW_FAST_SHED_M03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+X_m03_5m   vsys v3v3 r25_5m   r12_lo dl_hi dr_hi hm_5m   hml_5m   smr_5m   sml_5m   om_5m   dm1_5m   dm2_5m   0 HALO_HW_FAST_SHED_M03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+* N03 Closure (U41 TLV333 + 49.3k/50.5k WC low trip: RP1 -0.2375% = 49182.91, RP2 +0.2375% = 50619.94, VOS_U41 = -50uV hardest to trip!)
+X_n03_10u  vsys v3v3 r25_10u  r12_lo dl_hi dr_hi hn_10u  hnl_10u  snr_10u  snl_10u  on_10u  dn1_10u  dn2_10u  0 HALO_HW_FAST_SHED_N03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 RP1_VAL=49182.91 RP2_VAL=50619.94 VOS_CH2=0.010 VOS_U41=-0.00005 TPD_U39=50.0 TPD_U40=50.0
+X_n03_100u vsys v3v3 r25_100u r12_lo dl_hi dr_hi hn_100u hnl_100u snr_100u snl_100u on_100u dn1_100u dn2_100u 0 HALO_HW_FAST_SHED_N03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 RP1_VAL=49182.91 RP2_VAL=50619.94 VOS_CH2=0.010 VOS_U41=-0.00005 TPD_U39=50.0 TPD_U40=50.0
+X_n03_1m   vsys v3v3 r25_1m   r12_lo dl_hi dr_hi hn_1m   hnl_1m   snr_1m   snl_1m   on_1m   dn1_1m   dn2_1m   0 HALO_HW_FAST_SHED_N03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 RP1_VAL=49182.91 RP2_VAL=50619.94 VOS_CH2=0.010 VOS_U41=-0.00005 TPD_U39=50.0 TPD_U40=50.0
+X_n03_5m   vsys v3v3 r25_5m   r12_lo dl_hi dr_hi hn_5m   hnl_5m   snr_5m   snl_5m   on_5m   dn1_5m   dn2_5m   0 HALO_HW_FAST_SHED_N03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 RP1_VAL=49182.91 RP2_VAL=50619.94 VOS_CH2=0.010 VOS_U41=-0.00005 TPD_U39=50.0 TPD_U40=50.0
+X_n03_50m  vsys v3v3 r25_50m  r12_lo dl_hi dr_hi hn_50m  hnl_50m  snr_50m  snl_50m  on_50m  dn1_50m  dn2_50m  0 HALO_HW_FAST_SHED_N03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 RP1_VAL=49182.91 RP2_VAL=50619.94 VOS_CH2=0.010 VOS_U41=-0.00005 TPD_U39=50.0 TPD_U40=50.0
+X_n03_dc   vsys v3v3 r25_dc   r12_lo dl_hi dr_hi hn_dc   hnl_dc   snr_dc   snl_dc   on_dc   dn1_dc   dn2_dc   0 HALO_HW_FAST_SHED_N03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 RP1_VAL=49182.91 RP2_VAL=50619.94 VOS_CH2=0.010 VOS_U41=-0.00005 TPD_U39=50.0 TPD_U40=50.0
+
+.tran 5u 75m 9.5m 10u
+.control
+run
+set wr_vecnames
+meas tran m03_10u_max  MAX v(hm_10u)  from=9.9m to=74.0m
+meas tran m03_100u_max MAX v(hm_100u) from=9.9m to=74.0m
+meas tran m03_1m_max   MAX v(hm_1m)   from=9.9m to=74.0m
+meas tran m03_5m_max   MAX v(hm_5m)   from=9.9m to=74.0m
+meas tran n03_10u_max  MAX v(hn_10u)  from=9.9m to=74.0m
+meas tran n03_100u_max MAX v(hn_100u) from=9.9m to=74.0m
+meas tran n03_1m_max   MAX v(hn_1m)   from=9.9m to=74.0m
+meas tran n03_5m_max   MAX v(hn_5m)   from=9.9m to=74.0m
+meas tran n03_50m_max  MAX v(hn_50m)  from=9.9m to=74.0m
+meas tran n03_dc_max   MAX v(hn_dc)   from=10.0m to=74.0m
+wrdata /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1n_closure/power_validation/waveforms/n03_1_slow_droop.dat v(hm_100u) v(hm_1m) v(hm_5m) v(hn_10u) v(hn_100u) v(hn_1m) v(hn_5m) v(hn_50m)
+quit
+.endc
+.end

@@ -1,0 +1,42 @@
+* ZYD HALO INT-02-CR01-R5-R6-R1 — TB3-A: Exact Unmodified R5-R5 Stimulus Regression (+4.27% Corner, 14ms)
+* NOTE: Preserves R5-R5 exact stimulus (R_LD1=58 Ohm remains ON after 8.0ms in parallel with R_LD0=200 Ohm => 44.96 Ohm).
+* By Ohm's Law, a physically valid 58.5mA CC limiter produces V_out <= 58.5mA * 44.96 Ohm = 2.63V while 58 Ohm stays ON;
+* R5-R5 only saw 4.069V because its limiter failed and oscillated at 310mA avg / 951mA peak!
+* See tb3b_r6r1_overload_and_true_recovery.cir for true post-fault recovery to nominal (<58mA) load.
+.include ../lib/halo_real_devices_r6r3.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+V_BAT  n_oc   0 DC 4.35
+R_CELL n_oc   vbat 0.620
+V_REF  n_vref 0 DC 1.2519
+X_LIM  vbat vout n_vref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.21285 VOS=-0.00025
+
+C_OUT  vout 0 47u
+R_LD0  vout 0 200
+* Exact R5-R5 S_LD1: 58 Ohm stays ON 2.0ms..14.0ms (44.96 Ohm = 96mA unconstrained -> exceeds 58mA CC limit!)
+V_SW1  c1 0 PWL(0 0 1.99m 0 2.01m 5 14m 5)
+S_LD1  vout n_r1 c1 0 SW_LD
+R_LD1  n_r1 0 58
+* 12-Ohm hard overload fault: ON 5.0ms..8.0ms
+V_SW2  c2 0 PWL(0 0 4.99m 0 5.01m 5 7.99m 5 8.01m 0 14m 0)
+S_LD2  vout n_r2 c2 0 SW_LD
+R_LD2  n_r2 0 12
+.model SW_LD SW(Ron=0.1 Roff=10Meg Vt=2.5 Vh=0.2)
+
+.tran 2u 14m 0 5u
+.control
+set wr_vecnames
+run
+let i_bat = -i(V_BAT)
+let p_pass = (v(vbat) - v(vout)) * i_bat
+wrdata ../raw_outputs/tb3a_r6r3_exact_r5r5_stimulus.txt i_bat v(vout) p_pass
+meas tran i_pk_step  MAX i_bat   from=0 to=8m
+meas tran i_ss_ovl   AVG i_bat   from=5.5m to=7.8m
+meas tran vout_ovl   AVG v(vout) from=5.5m to=7.8m
+meas tran p_pass_ovl AVG p_pass  from=5.5m to=7.8m
+meas tran i_pk_rec   MAX i_bat   from=8.0m to=14m
+meas tran vout_rec   AVG v(vout) from=11m to=13.8m
+meas tran i_min      MIN i_bat   from=0 to=14m
+quit
+.endc
+.end

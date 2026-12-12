@@ -1,0 +1,80 @@
+{
+  "schema_version": "IC01_R1X_MASTER_SIGNOFF_v1.0",
+  "task_id": "IC01-R1-X-00",
+  "window": "ZYD-HALO-00-MASTER",
+  "decision_ref": "DEC-121, DEC-125",
+  "timestamp_utc": "2026-12-11T10:51:18.409348+00:00",
+  "verdict": "REWORK_SCOPED_EVIDENCE_DELIVERED",
+  "verdict_explanation": "All authorized IC01-R1-X-00 engineering analyses (X0: 14 runs, X1: 49 runs, total 63/63 ngspice-42 rc=0; X2: research-exchange ledger & regressions) are genuinely executed and verified. Overall program status strictly remains REWORK / NOT FROZEN / NOT FOR FAB because: (1) X1 pin-level audit FALSIFIED the R1-W assumption of a 95-115 mW independently hardware-cuttable non-MCU 3V3 load on the real PCB (real external 3V3 loads max ~13 mW -> FAIL 2.875 V; ESP32-S3 on-chip RF cannot be cut; U5 1V8 EN-gate still <3.00 V & I/O-audit BLOCKED); (2) Under 02 FW Step-and-Hold (1.60x deficit) at 250 mW pre-fault 3V3, 2.0 ms FW shed FAILS (<3.00 V) on BOTH K2-OD & K2-PP; (3) PACK-142/149 cell pulse-SOA (incl. 661-713 mA microsecond Pogo bounce forward peak), TLV9022/9032 low-OD MAX TPD, U19 CMRR, U40 POR, and 02 FW real abort latency remain BLOCKED / WAIT_PIN / EVT_PHYSICAL.",
+  "branch": "agent/master-r5-r6-r3",
+  "parent_commit": "f622db77cc5403b9196087eaa0163da0236c3ec5",
+  "central_contract_commit": "b6aaf3e4ef70d7cab3f0fd939d7c1caf4faedb11",
+  "central_contract_blob": "7fd8c9404cf74af4cd30b9bbf439a1372b3b7fdf",
+  "authorized_write_dir": "engineering/master_r5_r6_r3/ic01_r1x_closure/",
+  "formal_pcb_1db37ef3_untouched": true,
+  "standing_gates_preserved": {
+    "formal_38_gates": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED",
+    "ar_progress_pct": 40,
+    "a0_progress_pct": 75,
+    "formal_gate_ratio": "2/11 = 18.18%",
+    "historical_score": "82/100",
+    "snap1_status": "BLOCKED",
+    "final_generated": false,
+    "formal_pcb_1db37ef3": "UNTOUCHED (338 FPs / 86 tracks / 0 vias / 815 unrouted / 189 DRC warnings)",
+    "m09_historical": "FAIL (2.330011 V historical; 0.327858 V H04)",
+    "t02_gate": "OPEN",
+    "d08b_2ms_35ms": "UNFROZEN",
+    "perf_track": "NOT_STARTED",
+    "cost_gate_v2_0": "<= 2000 CNY hard / <= 1500 CNY opt (owned by 05 SCM)",
+    "mass_gate": "<= 50 g hard / < 40 g opt (owned by 04 ME)"
+  },
+  "key_numeric_findings": {
+    "total_ngspice_runs": 63,
+    "all_ngspice_rc_zero": true,
+    "x0_w1_c05_136p78mA_reconciled": "4-branch pre-disconnect sum at t=30.000ms (~34 mA/cell x4), NOT single-cell current; true post-disconnect RB peak = 33.37 mA (ideal HW ctrl) / 42.59 mA (WC_LOW S1) / 45.36 mA OD & 45.35 mA PP (WC_HIGH S1, 3.08ms > 38.1mA)",
+    "x0_s1_2ms_failure_cause_mV": {
+      "total_vs_legacy_C2": -90.1,
+      "fast_cl_removing_overcurrent_borrowing": -81.7,
+      "r_sm_174k_vs_178k": -7.3
+    },
+    "x1_step_and_hold_2ms_b170_V": {
+      "K2-OD": 2.840105,
+      "K2-PP": 2.840301,
+      "status": "FAIL (<3.00V)"
+    },
+    "x1_real_ext_3v3_13mW_step2ms_V": {
+      "K2-OD": 2.875341,
+      "K2-PP": 2.875526,
+      "status": "FAIL_INSUFFICIENT_REAL_LOAD"
+    },
+    "x1_real_u5_1v8en_gate_step2ms_V": {
+      "K2-OD": 2.994042,
+      "K2-PP": 2.994228,
+      "status": "FAIL (<3.00V) & BLOCKED_IO_AUDIT"
+    },
+    "x1_real_pcb_prefault_cap155mW_step4ms_V": {
+      "K2-OD": 3.071774,
+      "K2-PP": 3.071973,
+      "status": "MODEL_PASS_GE_3P05V_UNFROZEN_CANDIDATE"
+    },
+    "x1_k2_stress_d1_d2_d3_d4": "23/23 MODEL PASS on BOTH K2-OD & K2-PP; 1.8uF MLCC DC-bias + 10nH + 600ns bounce max_rev <= 2.8575 mA << 10.0 mA strict TB6; forward LR bounce spike 661-713 mA flagged for BLOCKED cell pulse-SOA",
+    "x2_four_category_counts": {
+      "K2-OD-BASE": "363 FPs / 353 physical / 10 non-component / 05-owned procurement (20 power-delta 0402 -> 22 whole-board)",
+      "K2-PP-BASE": "359 FPs / 349 physical / 10 non-component / 05-owned procurement",
+      "K2-HW-COORD_115mW": "FALSIFIED_NOT_REALIZABLE_ON_CURRENT_PCB (ideal-switch control only)"
+    }
+  },
+  "evidence_files": [
+    "X0_TRANSIENT_AND_CELL_SOA_BOUNDARY.json",
+    "X1_HW_SHED_AND_WAVEFORM_EVIDENCE.json",
+    "X2_K2_INTERFACE_AND_DELTA_LEDGER.json",
+    "FIXED_INPUT_INDEX.json",
+    "NATIVE_COMMAND_EXECUTION_LOG.json",
+    "GATE_AND_DEFECT_MATRIX.json",
+    "SIGNOFF.json",
+    "README.md",
+    "MANIFEST.json",
+    "SHA256SUMS.txt",
+    "run_all_ic01_r1x_verify.py"
+  ]
+}

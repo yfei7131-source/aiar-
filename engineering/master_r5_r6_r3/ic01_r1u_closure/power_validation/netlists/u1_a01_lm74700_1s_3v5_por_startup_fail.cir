@@ -1,0 +1,32 @@
+* U1-A01: 4x TI LM74700-Q1 (SNOSD17G p.6 V_ANODE_POR_RISE=3.90V MAX) 1S 3.5V Li-Ion Startup Failure
+.include ../lib/halo_ic01_r1u_eval.lib
+.temp 27.0
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9
+V_rb n_rb0 0 DC 3.50
+R_rb n_rb0 n_rb 0.440
+V_rr n_rr0 0 DC 3.50
+R_rr n_rr0 n_rr 0.550
+V_lb n_lb0 0 DC 3.50
+R_lb n_lb0 n_lb 0.400
+V_lr n_lr0 0 DC 3.50
+R_lr n_lr0 n_lr 0.480
+X_rb n_rb n_r_out 0 LM74700_BEHAV_SNOSD17G PARAMS: RON=0.080 VPOR_RISE=3.90 VREV_TH=0.017 TRCB_US=0.75 IQ_UA=130.0
+X_rr n_rr n_r_out 0 LM74700_BEHAV_SNOSD17G PARAMS: RON=0.080 VPOR_RISE=3.90 VREV_TH=0.017 TRCB_US=0.75 IQ_UA=130.0
+X_lb n_lb n_l_out 0 LM74700_BEHAV_SNOSD17G PARAMS: RON=0.080 VPOR_RISE=3.90 VREV_TH=0.017 TRCB_US=0.75 IQ_UA=130.0
+X_lr n_lr n_l_out 0 LM74700_BEHAV_SNOSD17G PARAMS: RON=0.080 VPOR_RISE=3.90 VREV_TH=0.017 TRCB_US=0.75 IQ_UA=130.0
+R_pogo_r n_r_out vbus_r 0.050
+R_pogo_l n_l_out vbus_l 0.050
+R_fpc vbus_r vbus_l 0.180
+C_bus_r vbus_r 0 132u
+C_bus_l vbus_l 0 132u
+* 400 mW system load on V_SYS (135 mA @ 3.3V)
+B_ld vbus_r 0 I={(0.400/0.88)/max(V(vbus_r), 1.5)}
+.tran 20u 10m 0 20u
+.control
+run
+let vdrop_rb_v = v(n_rb) - v(n_r_out)
+meas tran vbus_r_end AVG v(vbus_r) FROM=8m TO=10m
+meas tran vdrop_rb AVG vdrop_rb_v FROM=8m TO=10m
+quit
+.endc
+.end

@@ -1,0 +1,173 @@
+{
+  "schema": "zyd_halo_ic01_r1h_h00b_u505f_closure_study_v1",
+  "defect_id": "R1G-SCM-01",
+  "bom_id": "U5-05F",
+  "scope": "16x historical R6-R1 ideal-diode comparator branch dividers (8x R_INPT/R_INMT 150k, 4x R_INPB 1.50M, 4x R_INMB 1.40M) on U15/U18 (PCB1) & U31/U34 (PCB2)",
+  "root_cause": "0201 0.1% thin-film resistors cap at 10 kOhm (Panasonic ERA-1A) or 75 kOhm (Yageo RT0201); 0402 0.1% 1.40M/1.50M have zero cut-tape stock (Susumu RG1005 caps at 360 kOhm; Yageo RT0402 1M4/1M5 factory lead-time only).",
+  "governance_warning": "1% resistors are NOT equivalent to 0.1% resistors in this circuit; quantitative ngspice-42 proof below explicitly REJECTS Option A (0201 1%).",
+  "ngspice_verification_tool": "** ngspice-42 : Circuit level simulation program",
+  "ngspice_raw_measurements": {
+    "rc": 0,
+    "cmd": "ngspice -b netlists/h05_u505f_ideal_diode_divider_audit.cir",
+    "cases": {
+      "leg_nom": {
+        "R_INPT_ohm": 150000.0,
+        "R_INPB_ohm": 1500000.0,
+        "R_INMT_ohm": 150000.0,
+        "R_INMB_ohm": 1400000.0,
+        "R_HYS_ohm": 22000000.0,
+        "VOS_mV": 0.0,
+        "divider_iq_4branches_uA_at_3p8V": 19.02,
+        "i_rev_at_minus15mV_mA": 0.0395,
+        "i_rev_at_minus100mV_mA": 0.0051,
+        "i_rev_fast_step_peak_mA": -1.693,
+        "i_rev_ss_at_3v0_uA": 1.735,
+        "blocks_minus15mV_reverse_cleanly": true
+      },
+      "leg_0p1_wc": {
+        "R_INPT_ohm": 150285.0,
+        "R_INPB_ohm": 1497150.0,
+        "R_INMT_ohm": 149715.0,
+        "R_INMB_ohm": 1402660.0,
+        "R_HYS_ohm": 21780000.0,
+        "VOS_mV": 0.0,
+        "divider_iq_4branches_uA_at_3p8V": 19.02,
+        "i_rev_at_minus15mV_mA": 0.0395,
+        "i_rev_at_minus100mV_mA": 0.0051,
+        "i_rev_fast_step_peak_mA": -1.693,
+        "i_rev_ss_at_3v0_uA": 1.732,
+        "blocks_minus15mV_reverse_cleanly": true
+      },
+      "opta_1p_wc": {
+        "R_INPT_ohm": 151800.0,
+        "R_INPB_ohm": 1482000.0,
+        "R_INMT_ohm": 148200.0,
+        "R_INMB_ohm": 1416800.0,
+        "R_HYS_ohm": 21780000.0,
+        "VOS_mV": 0.0,
+        "divider_iq_4branches_uA_at_3p8V": 19.02,
+        "i_rev_at_minus15mV_mA": -116.8186,
+        "i_rev_at_minus100mV_mA": 0.0051,
+        "i_rev_fast_step_peak_mA": -1.693,
+        "i_rev_ss_at_3v0_uA": 1.717,
+        "blocks_minus15mV_reverse_cleanly": false
+      },
+      "opta_1p_vos": {
+        "R_INPT_ohm": 151800.0,
+        "R_INPB_ohm": 1482000.0,
+        "R_INMT_ohm": 148200.0,
+        "R_INMB_ohm": 1416800.0,
+        "R_HYS_ohm": 21780000.0,
+        "VOS_mV": -10.0,
+        "divider_iq_4branches_uA_at_3p8V": 19.02,
+        "i_rev_at_minus15mV_mA": -116.8186,
+        "i_rev_at_minus100mV_mA": 0.0051,
+        "i_rev_fast_step_peak_mA": -1.693,
+        "i_rev_ss_at_3v0_uA": 1.717,
+        "blocks_minus15mV_reverse_cleanly": false
+      },
+      "optb_0201_wc": {
+        "R_INPT_ohm": 7514.2,
+        "R_INPB_ohm": 74857.5,
+        "R_INMT_ohm": 7485.8,
+        "R_INMB_ohm": 69932.6,
+        "R_HYS_ohm": 1089000.0,
+        "VOS_mV": 0.0,
+        "divider_iq_4branches_uA_at_3p8V": 380.87,
+        "i_rev_at_minus15mV_mA": 0.0909,
+        "i_rev_at_minus100mV_mA": 0.0554,
+        "i_rev_fast_step_peak_mA": -1.643,
+        "i_rev_ss_at_3v0_uA": 38.55,
+        "blocks_minus15mV_reverse_cleanly": true
+      },
+      "optc_0402_nm": {
+        "R_INPT_ohm": 20000.0,
+        "R_INPB_ohm": 200000.0,
+        "R_INMT_ohm": 20000.0,
+        "R_INMB_ohm": 187000.0,
+        "R_HYS_ohm": 3000000.0,
+        "VOS_mV": 0.0,
+        "divider_iq_4branches_uA_at_3p8V": 142.52,
+        "i_rev_at_minus15mV_mA": 0.057,
+        "i_rev_at_minus100mV_mA": 0.0223,
+        "i_rev_fast_step_peak_mA": -1.676,
+        "i_rev_ss_at_3v0_uA": 14.293,
+        "blocks_minus15mV_reverse_cleanly": true
+      },
+      "optc_0402_wc": {
+        "R_INPT_ohm": 20038.0,
+        "R_INPB_ohm": 199620.0,
+        "R_INMT_ohm": 19962.0,
+        "R_INMB_ohm": 187355.3,
+        "R_HYS_ohm": 2970000.0,
+        "VOS_mV": 0.0,
+        "divider_iq_4branches_uA_at_3p8V": 142.52,
+        "i_rev_at_minus15mV_mA": 0.057,
+        "i_rev_at_minus100mV_mA": 0.0223,
+        "i_rev_fast_step_peak_mA": -1.676,
+        "i_rev_ss_at_3v0_uA": 14.27,
+        "blocks_minus15mV_reverse_cleanly": true
+      }
+    }
+  },
+  "options_comparison": [
+    {
+      "option": "Option_A_0201_1pct_Zero_PCB_Change",
+      "verdict": "REJECTED_FAILS_WORST_CASE_REVERSE_BLOCKING",
+      "mpns": {
+        "150k_x8": "Yageo RC0201FR-07150KL (IN_STOCK DigiKey/LCSC)",
+        "1M4_x4": "Yageo RC0201FR-071M4L (IN_STOCK DigiKey)",
+        "1M5_x4": "Yageo RC0201FR-071M5L (IN_STOCK DigiKey 66k+)"
+      },
+      "package_and_pcb_impact": "0201 (0.28 mm MAX), ZERO PCB change",
+      "tolerance_and_tc": "+-1% / +-200 ppm/C (+-1.2% over 0..60C)",
+      "iq_4branches_uA_at_3p8V": 19.0,
+      "analytical_voff_wc_res_only_mV": -18.16,
+      "analytical_voff_wc_res_plus_10mV_vos_mV": -29.21,
+      "ngspice_measured_irev_at_minus15mV_mA": -116.8186,
+      "ngspice_measured_fast_reversal_peak_mA": -1.693,
+      "est_cash_cny_tax_incl": 12.29,
+      "engineering_finding": "FAIL: Under worst-case 1% divider mismatch alone (zero comparator offset), Q_rev fails to turn off at -15 mV reverse bias and conducts -116.82 mA steady-state reverse cross-charging current between battery branches! Cannot be accepted as equivalent to 0.1%."
+    },
+    {
+      "option": "Option_B_0201_0p1pct_20x_Scaled_Zero_PCB_Change",
+      "verdict": "CONDITIONAL_FALLBACK_HIGH_IQ_AND_THIN_STOCK",
+      "mpns": {
+        "7k5_x8": "Yageo RT0201BRD077K5L (0201 0.1% 25ppm, thin CT stock)",
+        "75k_x4": "Yageo RT0201BRD0775KL (0201 0.1% 25ppm, ceiling of RT0201 series)",
+        "69k8_x4": "Yageo RT0201BRD0769K8L (0201 0.1% 25ppm, limited CT stock / up to 23wk LT)",
+        "R_hys_x4": "1.10M 0201 1% (replaces 22M to preserve ~28 mV turn-on hysteresis)"
+      },
+      "package_and_pcb_impact": "0201 (0.28 mm MAX), ZERO PCB footprint change",
+      "tolerance_and_tc": "+-0.1% / +-25 ppm/C (+-0.1875% over 0..60C)",
+      "iq_4branches_uA_at_3p8V": 380.9,
+      "iq_delta_vs_legacy_uA": 361.9,
+      "analytical_voff_wc_res_only_mV": -0.86,
+      "ngspice_measured_irev_at_minus15mV_mA": 0.0909,
+      "ngspice_measured_fast_reversal_peak_mA": -1.643,
+      "est_cash_cny_tax_incl": 58.0,
+      "engineering_finding": "Blocks reverse current cleanly (+0.091 mA forward bias only, zero reverse), ZERO PCB pad change, BUT increases 4-branch divider quiescent current 20x (19 uA -> 381 uA, +1.38 mW shelf drain) and relies on thin-stock/high-price ($0.35/ea) ceiling-value RT0201 SKUs."
+    },
+    {
+      "option": "Option_C_0402_0p1pct_7p5x_Scaled_Stocked_RECOMMENDED",
+      "verdict": "RECOMMENDED_ISOLATED_ECO_PENDING_OWNER_ME_SCM_APPROVAL",
+      "mpns": {
+        "20k0_x8": "Yageo RT0402BRD0720KL (320k+ DigiKey stock @ $0.12) / Susumu RG1005P-203-B-T5 (133k+ stock @ $0.13)",
+        "200k_x4": "Yageo RT0402BRD07200KL (IN_STOCK DigiKey @ $0.12-0.14) / Susumu RG1005P-204-B-T5",
+        "187k_x4": "Yageo RT0402BRD07187KL (IN_STOCK DigiKey @ $0.12-0.14)",
+        "R_hys_x4": "Yageo RC0201FR-073ML (3.0M 0201 1%, IN_STOCK, preserves ~28 mV hysteresis)"
+      },
+      "package_and_pcb_impact": "0402 (0.35-0.40 mm MAX) -> requires 16x 0201->0402 footprint update across PCB1 (8) & PCB2 (8) + local spacing clearance check (e.g. R_INMB_RB 0.779mm to D_SHED_DETR, R_INMT_RR 1.025mm to R_SHED_HYS). NOT applied to formal H00-A PCBs (requires secondary layout approval).",
+      "tolerance_and_tc": "+-0.1% / +-25 ppm/C (+-0.1875% over 0..60C)",
+      "iq_4branches_uA_at_3p8V": 142.5,
+      "iq_delta_vs_legacy_uA": 123.5,
+      "dynamic_rc_impact": "Keeping C_inp/C_inm = 47pF/4.7pF speeds divider pole 7.5x with exact 10:1 capacitive division preserved; fast-step reversal peak improves to -1.676 mA (<< 10 mA limit).",
+      "ngspice_measured_irev_at_minus15mV_mA": 0.057,
+      "ngspice_measured_fast_reversal_peak_mA": -1.676,
+      "est_cash_cny_tax_incl": 34.8,
+      "cash_delta_vs_r1g_12p29_cny": 22.51,
+      "engineering_finding": "RECOMMENDED: Deeply stocked multi-source 0402 0.1% parts, preserves full 0.1% reverse-blocking accuracy (ZERO reverse conduction at -15 mV; -1.676 mA fast reversal peak), modest +123.5 uA 4-branch Iq (+0.47 mW, <15% of existing 780 uA analog front-end). Requires secondary approval for 16x 0201->0402 layout ECO."
+    }
+  ],
+  "closure_status_in_r1h": "REWORK_PROPOSAL_READY_PENDING_SECONDARY_APPROVAL (Option A disproved by ngspice-42; Option C recommended pending Owner + 04_ME + 05_SCM sign-off on 16x 0201->0402 isolated layout ECO)."
+}

@@ -1,0 +1,78 @@
+* ZYD HALO IC01-R1-E Self-Contained Portable SPICE Library (Relative Includes Only)
+.include halo_ic01_r1_ext.lib
+
+* =============================================================================
+* IC01-R1-E REAL DISTRIBUTED HARDWARE FAST-SHED ENGINE (EXACT PCB1 + PCB2 + BROW FPC TOPOLOGY!)
+*   PCB1:
+*     - U19 (MCP6566T-E/LT): R_SHED_V1=102k(0.1%), R_SHED_V2=69.8k(0.1%), R_SHED_HYS=22M, R_SHED_PU=10k->3V3
+*     - DET OR-Gate: R_DETL_PU=10k->3V3, R_DETR_PU=10k->3V3, D_SHED_DETL/R (RB521CM-30T2R) -> N_DET_OR ->
+*       R_DET_OR_B=47k -> N_DET_OR_B (R_DET_OR_PD=220k->GND) -> Q_SHED_DET NPN (NST3946DXV6T1G) -> global HW_SHED_N!
+*     - Right Audio Mute: Q_SHED_R (NST3946DXV6T1G) driven by HW_SHED_N via R_SHED_PB=47k, R_SHED_NB=10k, R_SHED_NPD=100k
+*       clamps SDMODE_R (pulled to 3V3 via R_SDMODE_R=220k against MAX98357A internal 100k PD -> 1.03V Right-ch nom!)
+*     - Optics Cutoff: D_SHED_OPT (RB521CM-30T2R, K=HW_SHED_N, A=VSYS_OPT_EN), R_OPT_SER=10k from U2.7, R_OPT_EN_PD=100k->GND
+*   BROW FPC (J_FPC_R1.20 <-> J_FPC_L1.18 = HW_SHED_N, J_FPC_R1.11 <-> J_FPC_L1.11 = 3V3):
+*     - Parameterized R_FPC_SHED (0.2 Ohm connected, 100Meg open) & R_FPC_3V3 (0.2 Ohm connected, 100Meg open)!
+*   PCB2:
+*     - Local fail-safe pull-down R_SHED_PDL=150k (HW_SHED_N_L -> GND) so open HW_SHED_N FPC pin forces MUTE!
+*     - Left Audio Mute: Q_SHED_L (NST3946DXV6T1G) driven by HW_SHED_N_L via R_SHED_PBL=47k, R_SHED_NBL=10k, R_SHED_NPDL=100k
+*       clamps SDMODE_L (pulled to 3V3_L via R_SDMODE_L=47k against MAX98357A internal 100k PD -> 2.24V Left-ch nom, 0V on 3V3 loss!)
+* =============================================================================
+.subckt HALO_HW_FAST_SHED_R1E vsys v3v3 vref det_l_sw det_r_sw hw_shed_n hw_shed_l sdmode_r sdmode_l opt_en det_l_node det_r_node gnd PARAMS: VOS_CMP=0.0 R1_VAL=102k R2_VAL=69.8k RHYS_VAL=22Meg R_FPC_SHED=0.2 R_FPC_3V3=0.2
+* --- PCB1: External deterministic pull-ups on DET_L_REM & DET_R_REM (J_POGO_L/R.5 shorts to GND when attached!) ---
+R_detl_pu   v3v3       det_l_node  10k
+R_detr_pu   v3v3       det_r_node  10k
+S_pogo_l    det_l_node gnd         det_l_sw  gnd  SW_DET_ATT
+S_pogo_r    det_r_node gnd         det_r_sw  gnd  SW_DET_ATT
+
+* --- PCB1: Global DET_L_REM + DET_R_REM Wired-OR -> Q_SHED_DET NPN -> global HW_SHED_N ---
+D_shed_detl det_l_node n_det_or    D_RB521_R1E
+D_shed_detr det_r_node n_det_or    D_RB521_R1E
+R_det_or_b  n_det_or   n_det_or_b  47k
+R_det_or_pd n_det_or_b gnd         220k
+Q_shed_det  hw_shed_n  n_det_or_b  gnd       Q_NST3946_NPN_R1E
+
+* --- PCB1: U19 MCP6566T-E/LT Open-Drain Comparator (IN+ = VSYS_SNS, IN- = VREF 1.250V) ---
+R_shed_v1   vsys       vsys_sns    {R1_VAL}
+R_shed_v2   vsys_sns   gnd         {R2_VAL}
+R_shed_hys  vsys_sns   hw_shed_n   {RHYS_VAL}
+R_shed_pu   v3v3       hw_shed_n   10k
+X_u19       vsys_sns   vref        hw_shed_n vsys gnd MCP6566_OD_R6R3 PARAMS: VOS_CMP={VOS_CMP}
+
+* --- PCB1: Q_SHED_R (Right Speaker MAX98357A U11 SD_MODE Mute; R_SDMODE_R=220k to 3V3 + internal 100k PD) ---
+R_shed_pb   hw_shed_n  n_shed_pb   47k
+Q_shed_rp   n_shed_drv n_shed_pb   v3v3      Q_NST3946_PNP_R1E
+R_shed_nb   n_shed_drv n_shed_nb   10k
+R_shed_npd  n_shed_nb  gnd         100k
+R_sdmode_r  v3v3       sdmode_r    220k
+R_u11_intpd sdmode_r   gnd         100k
+C_sdmode_r  sdmode_r   gnd         15p
+Q_shed_rn   sdmode_r   n_shed_nb   gnd       Q_NST3946_NPN_R1E
+
+* --- PCB1: D_SHED_OPT Optics Enable Clamp (U2.7 MCU drives 3V3 via R_OPT_SER=10k) ---
+R_opt_ser   v3v3       opt_en      10k
+R_opt_pd    opt_en     gnd         100k
+D_shed_opt  opt_en     hw_shed_n   D_RB521_R1E
+
+* --- Brow FPC Interconnect (J_FPC_R1.20<->L1.18 HW_SHED_N & J_FPC_R1.11<->L1.11 3V3) ---
+R_fpc_sh    hw_shed_n  hw_shed_l   {R_FPC_SHED}
+R_fpc_3v    v3v3       v3v3_l      {R_FPC_3V3}
+* PCB2 3V3 local loads (MK2 + U27 + I2C1/VTH dividers ~15k equiv) ensure 3V3_L discharges to 0V when Brow FPC disconnects!
+R_pcb2_3vld v3v3_l     gnd         15k
+C_pcb2_3v   v3v3_l     gnd         100n
+
+* --- PCB2: Fail-Safe R_SHED_PDL=150k + Q_SHED_L (Left Speaker MAX98357A U20 SD_MODE Mute; R_SDMODE_L=47k to 3V3_L + internal 100k PD) ---
+R_shed_pdl  hw_shed_l  gnd         150k
+R_shed_pbl  hw_shed_l  n_shed_pbl  47k
+Q_shed_lp   n_shed_drl n_shed_pbl  v3v3_l    Q_NST3946_PNP_R1E
+R_shed_nbl  n_shed_drl n_shed_nbl  10k
+R_shed_npdl n_shed_nbl gnd         100k
+R_sdmode_l  v3v3_l     sdmode_l    47k
+R_u20_intpd sdmode_l   gnd         100k
+C_sdmode_l  sdmode_l   gnd         15p
+Q_shed_ln   sdmode_l   n_shed_nbl  gnd       Q_NST3946_NPN_R1E
+
+.model SW_DET_ATT SW(Ron=0.5 Roff=100Meg Vt=1.65 Vh=0.1)
+.model D_RB521_R1E D(Is=2e-7 N=1.05 Rs=1.2 Cjo=8p Tt=2n)
+.model Q_NST3946_PNP_R1E PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n)
+.model Q_NST3946_NPN_R1E NPN(Is=6.73f Bf=200 Br=4.0 Vaf=74.0 Ikf=0.10 Rb=10 Rc=2.0 Re=0.5 Cje=8p Cjc=4.0p Tf=0.4n)
+.ends HALO_HW_FAST_SHED_R1E

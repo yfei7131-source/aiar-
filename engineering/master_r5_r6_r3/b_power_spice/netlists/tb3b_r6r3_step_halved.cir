@@ -1,0 +1,40 @@
+* ZYD HALO INT-02-CR01-R5-R6-R1 — TB3-B: +4.27% Corner Overload & True Nominal-Load Auto-Recovery (14ms)
+* Identical 2.0ms (58-Ohm) step & 5.0ms (12-Ohm) hard overload fault; at t=8.0ms BOTH overload branches clear,
+* returning to nominal sub-limit load R_LD0=200 Ohm (21.6mA < 58mA CC) to verify genuine non-latching recovery >=3.90V!
+.include ../lib/halo_real_devices_r6r3.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+V_BAT  n_oc   0 DC 4.35
+R_CELL n_oc   vbat 0.620
+V_REF  n_vref 0 DC 1.2519
+X_LIM  vbat vout n_vref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.21285 VOS=-0.00025
+
+C_OUT  vout 0 47u
+R_LD0  vout 0 200
+* Mild overload step 58 Ohm ON 2.0ms..8.0ms, cleared with hard fault at 8.0ms -> returns to nominal 200 Ohm!
+V_SW1  c1 0 PWL(0 0 1.99m 0 2.01m 5 7.99m 5 8.01m 0 14m 0)
+S_LD1  vout n_r1 c1 0 SW_LD
+R_LD1  n_r1 0 58
+* 12-Ohm hard overload fault ON 5.0ms..8.0ms
+V_SW2  c2 0 PWL(0 0 4.99m 0 5.01m 5 7.99m 5 8.01m 0 14m 0)
+S_LD2  vout n_r2 c2 0 SW_LD
+R_LD2  n_r2 0 12
+.model SW_LD SW(Ron=0.1 Roff=10Meg Vt=2.5 Vh=0.2)
+
+.tran 1u 14m 0 2.5u
+.control
+set wr_vecnames
+run
+let i_bat = -i(V_BAT)
+let p_pass = (v(vbat) - v(vout)) * i_bat
+wrdata ../raw_outputs/tb3b_r6r3_step_halved.txt i_bat v(vout) p_pass
+meas tran i_pk_step  MAX i_bat   from=0 to=8m
+meas tran i_ss_ovl   AVG i_bat   from=5.5m to=7.8m
+meas tran vout_ovl   AVG v(vout) from=5.5m to=7.8m
+meas tran p_pass_ovl AVG p_pass  from=5.5m to=7.8m
+meas tran i_pk_rec   MAX i_bat   from=8.0m to=14m
+meas tran vout_rec   AVG v(vout) from=11m to=13.8m
+meas tran i_min      MIN i_bat   from=0 to=14m
+quit
+.endc
+.end

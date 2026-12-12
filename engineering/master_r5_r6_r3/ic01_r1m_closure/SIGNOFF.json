@@ -1,0 +1,157 @@
+{
+  "schema_version": "ZYD_HALO_IC01_R1M_SIGNOFF_v1.0",
+  "task_id": "IC01-R1-M-00",
+  "window": "ZYD-HALO-00-MASTER",
+  "date_utc": "2026-12-08",
+  "repository": "https://github.com/yfei7131-source/aiar-",
+  "branch": "agent/master-r5-r6-r3",
+  "starting_head": "1db37ef340f7be0386f54af3e274f8d554732c5b",
+  "pr_url": "https://github.com/yfei7131-source/aiar-/pull/14",
+  "pr_state": "OPEN",
+  "pr_merge_authorized": false,
+  "writable_scope": "engineering/master_r5_r6_r3/ic01_r1m_closure/ ONLY (formal PCBs, copper bbb4ee3d, formal BOM, DRU, contracts/HARDWARE_INTERFACE.json, H00-B, R1-J, R1-K, other windows, and main 100% untouched)",
+  "governance_status": "NOT FROZEN / NOT FOR FAB",
+  "formal_routing_authorized": false,
+  "inherited_governance_anchors": {
+    "decisions_inherited": "DEC-29..36, D01..D09, D09-W01",
+    "formal_gates_38": {
+      "PASS": 6,
+      "OPEN": 29,
+      "CONDITIONAL": 1,
+      "FAIL": 1,
+      "BLOCKED": 1
+    },
+    "progress": {
+      "AR_pct": 40,
+      "A0_pct": 75,
+      "formal_gates_pass": "2/11 = 18.2%",
+      "historical_score": "82/100"
+    },
+    "frozen_constraints": {
+      "a0_cash_cny": "<=3000 hard / 2000 target (owned by 05_SCM; NOT claiming budget PASS)",
+      "mass_g": "<=50g hard / <40g opt / 6-8g dual-eye optical / 2-3g net struct-battery reduction",
+      "battery_priority": "PACK-142 priority / PACK-149 alt",
+      "pcb_tech": "01005 min std passive, no 008004, ordinary TH 4L preferred, POFV separate approval, no premature HDI",
+      "platform": "KiCad 9.0.9 formal main platform",
+      "gates_unapproved": "D08-B UNAPPROVED, T02 OPEN, M09 FAIL, CMRR/DET/SOA BLOCKED, DEC-11 UNSELECTED, SNAP-1 BLOCKED, FINAL NOT GENERATED"
+    }
+  },
+  "verdict": "CONDITIONAL",
+  "verdict_rationale": "All four IC01-R1-M-00 engineering tasks (M01-M04) completed natively in ngspice-42 (rc=0 across all netlists) strictly inside isolated engineering/master_r5_r6_r3/ic01_r1m_closure/ without modifying any formal or historical files. Exact QA R1-L failures were reproduced 1:1 and root-caused. Model-level engineering closures were achieved for M01 (1.8V buck M01-A2 TPS62A01 reuse / M01-A1 TPS62840 stabilizing 100-105mW for >=500ms at unchanged 38.1mA I_CL; OR zero-HW M01-B <=80mW emergency staging), M02 chatter (M02-B2 linear gate servo eliminating 146.7-1286.7kHz chatter to 0.0kHz & 0.0226V step settling), and all three M03 supervisor defects (CH2-01, POR-01, VPOR-01 with real V_POR=0.80V). Verdict remains honestly CONDITIONAL (not PASS) because R1L-HW-K03D-TPD-01 has NO currently in-stock, low-cost, open-drain SC70-5 comparator with guaranteed <=40-80ns max t_PD at 10mV overdrive, M02-B2/M01-A2 worsen PCB1 spatial saturation (R1L-ME-SAT-01) and A0 cash budget (>¥3,000), and all physical/cross-window/Owner gates remain open.",
+  "input_commits": {
+    "central_r1m_task_plan": "6b5825d3a06540c207c8ac130c3aa1cf268d2896",
+    "central_r1l_review": "bf7def11fdc30d872b2e6f274ac779dfe4d95531",
+    "master_r1k_start": "1db37ef340f7be0386f54af3e274f8d554732c5b",
+    "qa_r1l": "d2cd80bd231419ca82fb305e58c864b41020b3cf",
+    "me_r1l": "3a33999549dc636de5f0bb83446d18856c6ac020",
+    "scm_r1l": "91e7002316ba14df88d6ef40b8f2a89a1e5cabc6",
+    "prompt_qa_v1": "98622a5ba2def0882f2a435cea3d8b994c524ea1",
+    "h00a_copper_anchor": "bbb4ee3d"
+  },
+  "input_sha256": {
+    "6b5825d3:research/INT-02/CR01-R5-R6-R3/IC01-R1-M/TASK_PLAN_AND_PROMPTS.md": "c605adface6d988fb290194fd76468beb6772b18ed91c92178013450faa1dd6d",
+    "bf7def11:research/INT-02/CR01-R5-R6-R3/IC01-R1-L/CENTRAL_REVIEW.md": "30825611eb256de0bd6cab945e8b6b950ef9ecc7e38d6d45aafc67e1b90b21ef",
+    "d2cd80bd:engineering/qa/ic01_r1l/R1L_DEFECT_AND_VERIFICATION_MATRIX.json": "17465934bf6f75bfacdfc4775fdbe47d9fe2965ec93d273cf9bb261008001ab5",
+    "d2cd80bd:engineering/qa/ic01_r1l/R1L_VERIFICATION_EVIDENCE.json": "b8ca10821955a8db6625474ded0260cc8daba8c6813a620bb8662fc3d5106748",
+    "d2cd80bd:engineering/qa/ic01_r1l/R1L_FW_POR_AND_INTERFACE_IMPACT.json": "b611a49265c684d319e5b721fef376dec5872a61902f8b5780b00dfaf98d27eb",
+    "3a339995:engineering/me/ic01_r1l/SIGNOFF.json": "63ae1047ba61ff35eae971f037bea5e8e44eb2ea83bec3f2b6813527e81cb1cb",
+    "91e70023:sourcing/ic01_r1l/SIGNOFF.json": "4fd988c636c605b97bf722222a251e35e7c47bffb7eb70efb67bbaa62ac3f4ef",
+    "98622a5b:research/PROMPT-QA/PROMPT_QA_V1.0.md": "29f64377778e9baeb8e079366b3e31b0655dbdd12b2bc727ffffb0d0015f52f2",
+    "1db37ef3:engineering/master_r5_r6_r3/ic01_r1k_closure/SIGNOFF.json": "b92a6731776132c5bc551a664a9e259b8fea38aa8ebed90a105eeecb9962be86"
+  },
+  "tests": [
+    {
+      "test_id": "T-R1M-M01-SINGLE-CELL-500MS",
+      "tool": "** ngspice-42 : Circuit level simulation program",
+      "exit_code": 0,
+      "status": "CONDITIONAL",
+      "summary": "Exact QA 200ms repro (-0.019037/-0.022470/-0.032675V); full energy ledger; 500ms steady-state closure for M01-A2 (3.1406V @ 100mW, 3.1378V @ 105mW), M01-A1 WC (3.1408V @ 100mW), M01-B (3.1432V @ 80mW, baseline ceiling=95mW); 2us step check.",
+      "evidence": "engineering/master_r5_r6_r3/ic01_r1m_closure/M01_SINGLE_CELL_POWER_CLOSURE.json"
+    },
+    {
+      "test_id": "T-R1M-M02-IDEAL-DIODE-CHATTER-TPD",
+      "tool": "** ngspice-42 : Circuit level simulation program",
+      "exit_code": 0,
+      "status": "CONDITIONAL",
+      "summary": "Repro K03-D 146.7-1286.7kHz chatter & -25.2..-139.7mA t_PD cliff; ruled out M02-A (-196.4mA) & M02-C dedicated ICs (-71.6..-176.8mA); M02-B2 achieves 0.0kHz chatter, 0.0226V step settle, -4.37mA @ 40ns / -9.79mA @ 80ns TB6, -4.69..-5.05mA across 0..60C; residual guaranteed low-OD t_PD & supply/ME/SCM blockers honestly documented.",
+      "evidence": "engineering/master_r5_r6_r3/ic01_r1m_closure/M02_IDEAL_DIODE_CHATTER_AND_TPD_CLOSURE.json"
+    },
+    {
+      "test_id": "T-R1M-M03-SUPERVISOR-CH2-POR-VPOR",
+      "tool": "** ngspice-42 : Circuit level simulation program",
+      "exit_code": 0,
+      "status": "CONDITIONAL",
+      "summary": "Repro & fixed CH2-01 (0.0324V->3.0919V), POR-01 (41.371ms->20.682ms dual / 9.133ms U40 via 2.2nF), VPOR-01 (2.8667V->0.7168V peak / 0.0324V settled with real 0.80V V_POR + BAT54CW OR); preserved D1..D7, DF1..DF9, 60/54/50dB; slow-droop >=100us 3.00V edge transparently logged.",
+      "evidence": "engineering/master_r5_r6_r3/ic01_r1m_closure/M03_SUPERVISOR_POR_VPOR_CLOSURE.json"
+    },
+    {
+      "test_id": "T-R1M-M04-EVAL-AND-IMPACT",
+      "tool": "Python + pinned 04_ME/05_SCM R1-L signoffs + live DigiKey 2026-12-08",
+      "exit_code": 0,
+      "status": "CONDITIONAL",
+      "summary": "Side-by-side candidate matrix covering electrical, efficiency/Iq, area/FP, thermal/mass, same-version BOM cost (05_SCM ¥3,281.45/¥3,359.15 & ¥3,160.90/¥3,238.60 baseline), ME saturation (R1L-ME-SAT-01), and FW POR unmask proposal.",
+      "evidence": "engineering/master_r5_r6_r3/ic01_r1m_closure/M04_CANDIDATE_EVALUATION_AND_IMPACT_REPORT.json"
+    }
+  ],
+  "verified_items": [
+    {
+      "item_id": "M01",
+      "status": "CONDITIONAL",
+      "evidence": "M01_SINGLE_CELL_POWER_CLOSURE.json"
+    },
+    {
+      "item_id": "M02",
+      "status": "CONDITIONAL",
+      "evidence": "M02_IDEAL_DIODE_CHATTER_AND_TPD_CLOSURE.json"
+    },
+    {
+      "item_id": "M03",
+      "status": "CONDITIONAL",
+      "evidence": "M03_SUPERVISOR_POR_VPOR_CLOSURE.json"
+    },
+    {
+      "item_id": "M04",
+      "status": "CONDITIONAL",
+      "evidence": "M04_CANDIDATE_EVALUATION_AND_IMPACT_REPORT.json"
+    }
+  ],
+  "closed_defects": [],
+  "candidate_model_closed_pending_qa_me_scm_owner": [
+    "R1L-HW-WINDOW-100MW-01 (M01-A2/A1 for 100mW or M01-B for <=80mW; 500ms verified)",
+    "R1L-HW-K03D-CHATTER-01 (M02-B2 linear servo hybrid 0.0kHz DC / 0.0226V step)",
+    "R1L-HW-K02B-CH2-01 (M03 47.5k/52.3k + 1k/2.2nF IN1- filter; slow-droop >=100us boundary documented)",
+    "R1L-HW-K02B-POR-01 (M03 U40 C_CT=2.2nF -> U39 12..28ms guaranteed governs)",
+    "R1L-HW-K02B-VPOR-01 (M03 real V_POR=0.80V + BAT54CW VDD OR-ing; sub-0.80V non-guarantee documented)"
+  ],
+  "remaining_defects": [
+    "R1L-HW-K03D-TPD-01 (BLOCKED/CONDITIONAL: no currently in-stock, low-cost, open-drain SC70-5 comparator guarantees <=40-80ns MAX at 10mV OD; MAX9140EXK+T 0-stock & push-pull; NCS2252/MCP6566 require bench low-OD qualification; 50mV/us vs step-margin trade-off)",
+    "R1L-ME-SAT-01 / R1L-ME-ROUTE-01 (PCB1 rear power cluster saturated at 196 FPs; M01-A2 +4 FPs, M02-B2 +16 FPs, M03 +3 FPs require ME placement / board revision)",
+    "R1L-SCM-01 / R1L-SCM-02 (A0 cash baseline ¥3,160.90 Lab / ¥3,238.60 AXI exceeds <=¥3,000 hard gate; RFQ-01..05 WAIT_SEND 0/5; M01-A2 & M02-B2 add incremental BOM cost)",
+    "R1F-HW-CMRR-01 / physical DET / Grepow cell SOA (BLOCKED — physical bench & vendor data required)"
+  ],
+  "owner_approval_required": [
+    "Owner architectural trade-off decision between Package P1 (M01-B <=80mW D08-B + M03 + bench-qualified/revised TB6 gate, minimal area/cost) vs Package P2 (M01-A2 100mW + M02-B2 linear servo + M03, requiring PCB1/structure growth & A0 budget waiver).",
+    "Owner approval of D08-B single-cell emergency ceiling (100 mW via M01-A2 vs <=80 mW via M01-B); D08-B remains UNAPPROVED.",
+    "Independent 01_QA verification, 04_ME 3D CAD/placement audit, 05_SCM same-version BOM/RFQ closure, and 02_FW POR unmask review (>=35ms) prior to any formal PCB ECO or routing authorization.",
+    "No formal ECO, routing, purchasing, fabrication, or PR #14 merge is authorized (formal_routing_authorized=false)."
+  ],
+  "physical_blockers": [
+    "R1F-HW-CMRR-01: Physical bench CMRR characterization of U19 TLV9022.",
+    "Physical DET 10us release & bounce verification.",
+    "Grepow GRP220535/550 & LP400718 signed DCIR vs SOC/temp & 3-10ms transient SOA.",
+    "Physical bench low-overdrive (10-20mV) t_PD characterization if NCS2252 or MCP6566 is selected for M02-B2.",
+    "T02 physical single-cell brownout & 500ms steady-state hardware bench validation."
+  ],
+  "evidence_paths": [
+    "engineering/master_r5_r6_r3/ic01_r1m_closure/PREFLIGHT_CHECK.json",
+    "engineering/master_r5_r6_r3/ic01_r1m_closure/M01_SINGLE_CELL_POWER_CLOSURE.json",
+    "engineering/master_r5_r6_r3/ic01_r1m_closure/M02_IDEAL_DIODE_CHATTER_AND_TPD_CLOSURE.json",
+    "engineering/master_r5_r6_r3/ic01_r1m_closure/M03_SUPERVISOR_POR_VPOR_CLOSURE.json",
+    "engineering/master_r5_r6_r3/ic01_r1m_closure/M04_CANDIDATE_EVALUATION_AND_IMPACT_REPORT.json",
+    "engineering/master_r5_r6_r3/ic01_r1m_closure/R1M_DEFECT_CLOSURE_MATRIX.json",
+    "engineering/master_r5_r6_r3/ic01_r1m_closure/SIGNOFF.json",
+    "engineering/master_r5_r6_r3/ic01_r1m_closure/README.md",
+    "engineering/master_r5_r6_r3/ic01_r1m_closure/run_all_ic01_r1m_verify.py",
+    "engineering/master_r5_r6_r3/ic01_r1m_closure/power_validation/lib/halo_ic01_r1m_portable.lib"
+  ]
+}

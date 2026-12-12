@@ -1,0 +1,37 @@
+* P02 Dual-Channel Shared-VCC Verification: RB conducting 100mA while RR is shorted/detached + Unpowered TB7
+.include ../lib/halo_ic01_r1p_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+
+* Case 1: RB=3.60V supplying 100mA load, RR=0V (shorted to GND via 0.62 ohm) on SHARED dual-IC Vcc rail
+V_rb   n_rb0  0 DC 3.60
+R_rb   n_rb0  n_rb 0.670
+V_rr   n_rr0  0 DC 0.00
+R_rr   n_rr0  n_rr 0.620
+X_du1  n_rb n_rr vbus1 0 P02_C2_DUAL_SHARED_VCC PARAMS: TPD_NS=80.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+C_b1   vbus1  0 47u
+I_ld1  vbus1  0 DC 0.100
+
+* Case 2: Both RB=0V & RR=0V (TB7 unpowered), Vbus=4.35V externally driven
+V_rb2  n_rb20 0 DC 0.00
+R_rb2  n_rb20 n_rb2 0.670
+V_rr2  n_rr20 0 DC 0.00
+R_rr2  n_rr20 n_rr2 0.620
+V_b2   vbus2  0 DC 4.35
+X_du2  n_rb2 n_rr2 vbus2 0 P02_C2_DUAL_SHARED_VCC PARAMS: TPD_NS=80.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+
+.tran 2u 2m 0 5u
+.control
+run
+let i_rr_leak = -i(V_rr)
+let i_rb_fwd  = -i(V_rb)
+let i_tb7_rb  = -i(V_rb2)
+let i_tb7_rr  = -i(V_rr2)
+meas tran vbus1_avg AVG v(vbus1) from=1.0m to=2.0m
+meas tran vcc_sh1_avg AVG v(x_du1.vcc_sh) from=1.0m to=2.0m
+meas tran irb_fwd_avg AVG i_rb_fwd from=1.0m to=2.0m
+meas tran irr_short_leak_min MIN i_rr_leak from=0.5m to=2.0m
+meas tran tb7_rb_min MIN i_tb7_rb from=0.5m to=2.0m
+meas tran tb7_rr_min MIN i_tb7_rr from=0.5m to=2.0m
+quit
+.endc
+.end

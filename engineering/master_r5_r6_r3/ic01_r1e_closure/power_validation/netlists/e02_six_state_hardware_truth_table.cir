@@ -1,0 +1,132 @@
+* E02 (IC01-R1-E Six-State Hardware Truth Table): Normal / DET_L / DET_R / UVLO / FPC Open / Pin Open / 3V3 Fault / Recovery
+.include ../lib/halo_ic01_r1e_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_REF n_ref 0 DC 1.250
+* State s1_normal
+V_vsys_s1_normal vsys_s1_normal 0 DC 3.20
+V_3v3_s1_normal  v3v3_s1_normal 0 DC 3.30
+V_dl_s1_normal   dlsw_s1_normal 0 DC 3.3
+V_dr_s1_normal   drsw_s1_normal 0 DC 3.3
+X_sh_s1_normal vsys_s1_normal v3v3_s1_normal n_ref dlsw_s1_normal drsw_s1_normal hws_s1_normal hwl_s1_normal sdr_s1_normal sdl_s1_normal opt_s1_normal detl_s1_normal detr_s1_normal 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.0 R_FPC_SHED=0.2 R_FPC_3V3=0.2
+
+* State s2_det_l_rem
+V_vsys_s2_det_l_rem vsys_s2_det_l_rem 0 DC 3.20
+V_3v3_s2_det_l_rem  v3v3_s2_det_l_rem 0 DC 3.30
+V_dl_s2_det_l_rem   dlsw_s2_det_l_rem 0 PWL(0 3.3 1.00m 3.3 1.01m 0 5m 0)
+V_dr_s2_det_l_rem   drsw_s2_det_l_rem 0 DC 3.3
+X_sh_s2_det_l_rem vsys_s2_det_l_rem v3v3_s2_det_l_rem n_ref dlsw_s2_det_l_rem drsw_s2_det_l_rem hws_s2_det_l_rem hwl_s2_det_l_rem sdr_s2_det_l_rem sdl_s2_det_l_rem opt_s2_det_l_rem detl_s2_det_l_rem detr_s2_det_l_rem 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.0 R_FPC_SHED=0.2 R_FPC_3V3=0.2
+
+* State s3_det_r_rem
+V_vsys_s3_det_r_rem vsys_s3_det_r_rem 0 DC 3.20
+V_3v3_s3_det_r_rem  v3v3_s3_det_r_rem 0 DC 3.30
+V_dl_s3_det_r_rem   dlsw_s3_det_r_rem 0 DC 3.3
+V_dr_s3_det_r_rem   drsw_s3_det_r_rem 0 PWL(0 3.3 1.00m 3.3 1.01m 0 5m 0)
+X_sh_s3_det_r_rem vsys_s3_det_r_rem v3v3_s3_det_r_rem n_ref dlsw_s3_det_r_rem drsw_s3_det_r_rem hws_s3_det_r_rem hwl_s3_det_r_rem sdr_s3_det_r_rem sdl_s3_det_r_rem opt_s3_det_r_rem detl_s3_det_r_rem detr_s3_det_r_rem 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.0 R_FPC_SHED=0.2 R_FPC_3V3=0.2
+
+* State s4_uvlo_sag
+V_vsys_s4_uvlo_sag vsys_s4_uvlo_sag 0 PWL(0 3.20 1.00m 3.20 1.20m 3.00 5m 3.00)
+V_3v3_s4_uvlo_sag  v3v3_s4_uvlo_sag 0 DC 3.30
+V_dl_s4_uvlo_sag   dlsw_s4_uvlo_sag 0 DC 3.3
+V_dr_s4_uvlo_sag   drsw_s4_uvlo_sag 0 DC 3.3
+X_sh_s4_uvlo_sag vsys_s4_uvlo_sag v3v3_s4_uvlo_sag n_ref dlsw_s4_uvlo_sag drsw_s4_uvlo_sag hws_s4_uvlo_sag hwl_s4_uvlo_sag sdr_s4_uvlo_sag sdl_s4_uvlo_sag opt_s4_uvlo_sag detl_s4_uvlo_sag detr_s4_uvlo_sag 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.0 R_FPC_SHED=0.2 R_FPC_3V3=0.2
+
+* State s5a_brow_fpc_open
+V_vsys_s5a_brow_fpc_open vsys_s5a_brow_fpc_open 0 DC 4.20
+V_3v3_s5a_brow_fpc_open  v3v3_s5a_brow_fpc_open 0 DC 3.30
+V_dl_s5a_brow_fpc_open   dlsw_s5a_brow_fpc_open 0 DC 0.0
+V_dr_s5a_brow_fpc_open   drsw_s5a_brow_fpc_open 0 DC 3.3
+X_sh_s5a_brow_fpc_open vsys_s5a_brow_fpc_open v3v3_s5a_brow_fpc_open n_ref dlsw_s5a_brow_fpc_open drsw_s5a_brow_fpc_open hws_s5a_brow_fpc_open hwl_s5a_brow_fpc_open sdr_s5a_brow_fpc_open sdl_s5a_brow_fpc_open opt_s5a_brow_fpc_open detl_s5a_brow_fpc_open detr_s5a_brow_fpc_open 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.0 R_FPC_SHED=100Meg R_FPC_3V3=100Meg
+
+* State s5b_shed_pin_open
+V_vsys_s5b_shed_pin_open vsys_s5b_shed_pin_open 0 DC 3.20
+V_3v3_s5b_shed_pin_open  v3v3_s5b_shed_pin_open 0 DC 3.30
+V_dl_s5b_shed_pin_open   dlsw_s5b_shed_pin_open 0 DC 3.3
+V_dr_s5b_shed_pin_open   drsw_s5b_shed_pin_open 0 DC 3.3
+X_sh_s5b_shed_pin_open vsys_s5b_shed_pin_open v3v3_s5b_shed_pin_open n_ref dlsw_s5b_shed_pin_open drsw_s5b_shed_pin_open hws_s5b_shed_pin_open hwl_s5b_shed_pin_open sdr_s5b_shed_pin_open sdl_s5b_shed_pin_open opt_s5b_shed_pin_open detl_s5b_shed_pin_open detr_s5b_shed_pin_open 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.0 R_FPC_SHED=100Meg R_FPC_3V3=0.2
+
+* State s5c_3v3_fault
+V_vsys_s5c_3v3_fault vsys_s5c_3v3_fault 0 DC 4.20
+V_3v3_s5c_3v3_fault  v3v3_s5c_3v3_fault 0 PWL(0 3.30 1.00m 3.30 1.20m 0.0 5m 0.0)
+V_dl_s5c_3v3_fault   dlsw_s5c_3v3_fault 0 DC 3.3
+V_dr_s5c_3v3_fault   drsw_s5c_3v3_fault 0 DC 3.3
+X_sh_s5c_3v3_fault vsys_s5c_3v3_fault v3v3_s5c_3v3_fault n_ref dlsw_s5c_3v3_fault drsw_s5c_3v3_fault hws_s5c_3v3_fault hwl_s5c_3v3_fault sdr_s5c_3v3_fault sdl_s5c_3v3_fault opt_s5c_3v3_fault detl_s5c_3v3_fault detr_s5c_3v3_fault 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.0 R_FPC_SHED=0.2 R_FPC_3V3=0.2
+
+* State s6_recovery
+V_vsys_s6_recovery vsys_s6_recovery 0 PWL(0 3.00 1.50m 3.00 2.00m 3.12 5m 3.12)
+V_3v3_s6_recovery  v3v3_s6_recovery 0 DC 3.30
+V_dl_s6_recovery   dlsw_s6_recovery 0 PWL(0 0 1.50m 0 1.51m 3.3 5m 3.3)
+V_dr_s6_recovery   drsw_s6_recovery 0 DC 3.3
+X_sh_s6_recovery vsys_s6_recovery v3v3_s6_recovery n_ref dlsw_s6_recovery drsw_s6_recovery hws_s6_recovery hwl_s6_recovery sdr_s6_recovery sdl_s6_recovery opt_s6_recovery detl_s6_recovery detr_s6_recovery 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.0 R_FPC_SHED=0.2 R_FPC_3V3=0.2
+
+.tran 2u 5m 0 2u
+.control
+run
+set wr_vecnames
+wrdata ../waveforms/e02_six_state_hardware_truth_table.dat v(hws_s1_normal) v(sdr_s1_normal) v(sdl_s1_normal) v(opt_s1_normal) v(hws_s2_det_l_rem) v(sdr_s2_det_l_rem) v(sdl_s2_det_l_rem) v(opt_s2_det_l_rem) v(hws_s3_det_r_rem) v(sdr_s3_det_r_rem) v(sdl_s3_det_r_rem) v(opt_s3_det_r_rem) v(hws_s4_uvlo_sag) v(sdr_s4_uvlo_sag) v(sdl_s4_uvlo_sag) v(opt_s4_uvlo_sag) v(hws_s5a_brow_fpc_open) v(sdr_s5a_brow_fpc_open) v(sdl_s5a_brow_fpc_open) v(opt_s5a_brow_fpc_open) v(hws_s5b_shed_pin_open) v(sdr_s5b_shed_pin_open) v(sdl_s5b_shed_pin_open) v(opt_s5b_shed_pin_open) v(hws_s5c_3v3_fault) v(sdr_s5c_3v3_fault) v(sdl_s5c_3v3_fault) v(opt_s5c_3v3_fault) v(hws_s6_recovery) v(sdr_s6_recovery) v(sdl_s6_recovery) v(opt_s6_recovery)
+meas tran s1_normal_hws_avg AVG v(hws_s1_normal) from=2m to=4m
+meas tran s1_normal_hwl_avg AVG v(hwl_s1_normal) from=2m to=4m
+meas tran s1_normal_sdr_avg AVG v(sdr_s1_normal) from=2m to=4m
+meas tran s1_normal_sdl_avg AVG v(sdl_s1_normal) from=2m to=4m
+meas tran s1_normal_opt_avg AVG v(opt_s1_normal) from=2m to=4m
+meas tran s1_normal_detl_avg AVG v(detl_s1_normal) from=2m to=4m
+meas tran s1_normal_detr_avg AVG v(detr_s1_normal) from=2m to=4m
+meas tran s2_det_l_rem_hws_avg AVG v(hws_s2_det_l_rem) from=2m to=4m
+meas tran s2_det_l_rem_hwl_avg AVG v(hwl_s2_det_l_rem) from=2m to=4m
+meas tran s2_det_l_rem_sdr_avg AVG v(sdr_s2_det_l_rem) from=2m to=4m
+meas tran s2_det_l_rem_sdl_avg AVG v(sdl_s2_det_l_rem) from=2m to=4m
+meas tran s2_det_l_rem_opt_avg AVG v(opt_s2_det_l_rem) from=2m to=4m
+meas tran s2_det_l_rem_detl_avg AVG v(detl_s2_det_l_rem) from=2m to=4m
+meas tran s2_det_l_rem_detr_avg AVG v(detr_s2_det_l_rem) from=2m to=4m
+meas tran s2_det_l_rem_t_hws_low WHEN v(hws_s2_det_l_rem)=0.8 FALL=1 from=1.00m to=1.50m
+meas tran s2_det_l_rem_t_sdr_mute WHEN v(sdr_s2_det_l_rem)=0.16 FALL=1 from=1.00m to=1.50m
+meas tran s2_det_l_rem_t_sdl_mute WHEN v(sdl_s2_det_l_rem)=0.16 FALL=1 from=1.00m to=1.50m
+meas tran s2_det_l_rem_t_opt_off WHEN v(opt_s2_det_l_rem)=0.40 FALL=1 from=1.00m to=1.50m
+meas tran s3_det_r_rem_hws_avg AVG v(hws_s3_det_r_rem) from=2m to=4m
+meas tran s3_det_r_rem_hwl_avg AVG v(hwl_s3_det_r_rem) from=2m to=4m
+meas tran s3_det_r_rem_sdr_avg AVG v(sdr_s3_det_r_rem) from=2m to=4m
+meas tran s3_det_r_rem_sdl_avg AVG v(sdl_s3_det_r_rem) from=2m to=4m
+meas tran s3_det_r_rem_opt_avg AVG v(opt_s3_det_r_rem) from=2m to=4m
+meas tran s3_det_r_rem_detl_avg AVG v(detl_s3_det_r_rem) from=2m to=4m
+meas tran s3_det_r_rem_detr_avg AVG v(detr_s3_det_r_rem) from=2m to=4m
+meas tran s3_det_r_rem_t_hws_low WHEN v(hws_s3_det_r_rem)=0.8 FALL=1 from=1.00m to=1.50m
+meas tran s3_det_r_rem_t_sdr_mute WHEN v(sdr_s3_det_r_rem)=0.16 FALL=1 from=1.00m to=1.50m
+meas tran s3_det_r_rem_t_sdl_mute WHEN v(sdl_s3_det_r_rem)=0.16 FALL=1 from=1.00m to=1.50m
+meas tran s3_det_r_rem_t_opt_off WHEN v(opt_s3_det_r_rem)=0.40 FALL=1 from=1.00m to=1.50m
+meas tran s4_uvlo_sag_hws_avg AVG v(hws_s4_uvlo_sag) from=2m to=4m
+meas tran s4_uvlo_sag_hwl_avg AVG v(hwl_s4_uvlo_sag) from=2m to=4m
+meas tran s4_uvlo_sag_sdr_avg AVG v(sdr_s4_uvlo_sag) from=2m to=4m
+meas tran s4_uvlo_sag_sdl_avg AVG v(sdl_s4_uvlo_sag) from=2m to=4m
+meas tran s4_uvlo_sag_opt_avg AVG v(opt_s4_uvlo_sag) from=2m to=4m
+meas tran s4_uvlo_sag_detl_avg AVG v(detl_s4_uvlo_sag) from=2m to=4m
+meas tran s4_uvlo_sag_detr_avg AVG v(detr_s4_uvlo_sag) from=2m to=4m
+meas tran s5a_brow_fpc_open_hws_avg AVG v(hws_s5a_brow_fpc_open) from=2m to=4m
+meas tran s5a_brow_fpc_open_hwl_avg AVG v(hwl_s5a_brow_fpc_open) from=2m to=4m
+meas tran s5a_brow_fpc_open_sdr_avg AVG v(sdr_s5a_brow_fpc_open) from=2m to=4m
+meas tran s5a_brow_fpc_open_sdl_avg AVG v(sdl_s5a_brow_fpc_open) from=2m to=4m
+meas tran s5a_brow_fpc_open_opt_avg AVG v(opt_s5a_brow_fpc_open) from=2m to=4m
+meas tran s5a_brow_fpc_open_detl_avg AVG v(detl_s5a_brow_fpc_open) from=2m to=4m
+meas tran s5a_brow_fpc_open_detr_avg AVG v(detr_s5a_brow_fpc_open) from=2m to=4m
+meas tran s5b_shed_pin_open_hws_avg AVG v(hws_s5b_shed_pin_open) from=2m to=4m
+meas tran s5b_shed_pin_open_hwl_avg AVG v(hwl_s5b_shed_pin_open) from=2m to=4m
+meas tran s5b_shed_pin_open_sdr_avg AVG v(sdr_s5b_shed_pin_open) from=2m to=4m
+meas tran s5b_shed_pin_open_sdl_avg AVG v(sdl_s5b_shed_pin_open) from=2m to=4m
+meas tran s5b_shed_pin_open_opt_avg AVG v(opt_s5b_shed_pin_open) from=2m to=4m
+meas tran s5b_shed_pin_open_detl_avg AVG v(detl_s5b_shed_pin_open) from=2m to=4m
+meas tran s5b_shed_pin_open_detr_avg AVG v(detr_s5b_shed_pin_open) from=2m to=4m
+meas tran s5c_3v3_fault_hws_avg AVG v(hws_s5c_3v3_fault) from=2m to=4m
+meas tran s5c_3v3_fault_hwl_avg AVG v(hwl_s5c_3v3_fault) from=2m to=4m
+meas tran s5c_3v3_fault_sdr_avg AVG v(sdr_s5c_3v3_fault) from=2m to=4m
+meas tran s5c_3v3_fault_sdl_avg AVG v(sdl_s5c_3v3_fault) from=2m to=4m
+meas tran s5c_3v3_fault_opt_avg AVG v(opt_s5c_3v3_fault) from=2m to=4m
+meas tran s5c_3v3_fault_detl_avg AVG v(detl_s5c_3v3_fault) from=2m to=4m
+meas tran s5c_3v3_fault_detr_avg AVG v(detr_s5c_3v3_fault) from=2m to=4m
+meas tran s6_recovery_hws_avg AVG v(hws_s6_recovery) from=3m to=4.8m
+meas tran s6_recovery_hwl_avg AVG v(hwl_s6_recovery) from=3m to=4.8m
+meas tran s6_recovery_sdr_avg AVG v(sdr_s6_recovery) from=3m to=4.8m
+meas tran s6_recovery_sdl_avg AVG v(sdl_s6_recovery) from=3m to=4.8m
+meas tran s6_recovery_opt_avg AVG v(opt_s6_recovery) from=3m to=4.8m
+meas tran s6_recovery_detl_avg AVG v(detl_s6_recovery) from=3m to=4.8m
+meas tran s6_recovery_detr_avg AVG v(detr_s6_recovery) from=3m to=4.8m
+quit
+.endc
+.end

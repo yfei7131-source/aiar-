@@ -1,0 +1,67 @@
+{
+  "document_id": "IC01_CONV_04_NEXT_ACTIONS",
+  "task_id": "IC01-CONV-04 / HALO-SAFETY-ICD-01",
+  "decision_ref": "DEC-179..184",
+  "timestamp_utc": "2026-12-12T16:03:54.168697+00:00",
+  "governance": "NO_WBS_PROMOTION / NO_DEFECT_AUTO_CLOSURE / OD367_PP363_SOLE_ACTIVE_CANDIDATES / S0_S5_PLAN_ONLY",
+  "unified_root_cause_and_minimum_authorization_table": [
+    {
+      "action_id": "NA-01",
+      "root_cause": "Standing TB6 absolute peak (<10 mA all directions) conflicts mathematically with continuous passive power (>=128/64 mW @ <=3.20 V) and BQ25170 charging (15.7-22.2 mA); separated draft SC-01..SC-04 delivered.",
+      "linked_artifacts": [
+        "SAFETY_CONTRACT_DRAFT.json"
+      ],
+      "status": "DRAFT_WAIT_APPROVAL",
+      "minimum_next_authorization": "Central independent review + Owner DEC ruling on separating TB6-REV, TB6-FWD-CONT, TB6-FWD-PULSE-SOA, and TB6-CHG (and retaining standing gate until vendor SOA arrives)."
+    },
+    {
+      "action_id": "NA-02",
+      "root_cause": "Missing signed cell datasheets (LP400718 / GRP220535 / GRP220550): SOC x T aged DCIR, sub-ms/3-10ms/50-200ms pulse SOA, reverse-current tolerance, internal PCM thresholds, and NTC availability; PACK-149 (1+3) conflicts with 2+2 board slots.",
+      "linked_artifacts": [
+        "VENDOR_EVIDENCE.json"
+      ],
+      "status": "WAIT_EVIDENCE / WAIT_SEND / WAIT_APPROVAL",
+      "minimum_next_authorization": "Owner/Central authorization of lawful outbound channel + verified vendor engineering contact to send minimal text-only RFQ-01/02 drafts (with delta questions), plus Owner ruling on PACK-149 slot mismatch."
+    },
+    {
+      "action_id": "NA-03",
+      "root_cause": "Bilateral Pogo physical mismatch: formal PCB2:J_POGO_L & PCB3:J_POGO_R use un-mirrored 1x8 0.70 mm flex pads (POGO_8P_QR_FLEX_IPC, pad5=DET, pad7=GND), whereas RFQ-03 specifies 2x4 1.27 mm Pogo with contact 7 recessed 0.18+/-0.05 mm and NO signed vendor drawing or intermediate flex pinout.",
+      "linked_artifacts": [
+        "SYSTEM_ICD.json",
+        "VENDOR_EVIDENCE.json"
+      ],
+      "status": "UNKNOWN_WAIT_EVIDENCE",
+      "minimum_next_authorization": "Obtain signed 2x4 1.27 mm vendor drawing (pin-1, plug/target face, L/R mirror, make/break tilt tolerance) via authorized RFQ-03 AND define the 1x8-to-2x4 flex adapter ICD before any PCB ECO."
+    },
+    {
+      "action_id": "NA-04",
+      "root_cause": "BQ25170DSGR runs all 4 slots at 15.7-20.0 mA (<50 mA) without TI SLUSDJ8A §7.3.1.1 recommended ISET RC stability filter; exact R_VSET/R_ISET/NTC MPNs & BQ2970x/PCM series coordination unverified.",
+      "linked_artifacts": [
+        "VENDOR_EVIDENCE.json",
+        "SYSTEM_ICD.json"
+      ],
+      "status": "WAIT_EVIDENCE / FUTURE_ECO_CANDIDATE",
+      "minimum_next_authorization": "After cell PCM/NTC specs arrive, authorize dedicated charging-slot ECO review (adding ISET RC, pinning R_VSET/R_ISET/NTC MPNs, checking BQ25170 vs BQ25170J TS requirements)."
+    },
+    {
+      "action_id": "NA-05",
+      "root_cause": "Camera data bus (D0..D7), XCLK, PWDN, exact sensor MPN, brow-FPC schematic, and independent hardware privacy power/clock interlock are missing; U1 ESP32-S3FH4R2 has only 6 unassigned non-SPI pins (<9-10 needed for 8-bit DVP).",
+      "linked_artifacts": [
+        "SYSTEM_ICD.json"
+      ],
+      "status": "UNKNOWN_WAIT_EVIDENCE",
+      "minimum_next_authorization": "Authorize brow-FPC & camera module interface definition + hardware-interlocked privacy indicator/power-cutoff design (zero fake GPIOs, zero covert capture) prior to any camera capture software or PCB ECO."
+    },
+    {
+      "action_id": "NA-06",
+      "root_cause": "Three research validator gaps (CONV03-GPT-01/02/03) + external PCB-K retrieval Top-K safety omission + JLCPCB CLI static limitations.",
+      "linked_artifacts": [
+        "EDA_KNOWLEDGE_REVIEW.json",
+        "candidate_validators.py",
+        "VALIDATION_RESULTS.json"
+      ],
+      "status": "CANDIDATE_READY_FOR_CENTRAL_VERIFY",
+      "minimum_next_authorization": "Central GPT independent verification of CONV03-GPT-01/02/03 candidate validators; keep JLCPCB CLI NOT_RUN and KiCad 9.0.9 as formal platform; authorize S0 non-intrusive 4-branch bench fixture ONLY after safety/vendor prerequisites clear."
+    }
+  ]
+}

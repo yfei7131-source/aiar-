@@ -1,0 +1,389 @@
+{
+  "document_id": "IC01_CONV_04_SYSTEM_ICD",
+  "task_id": "IC01-CONV-04 / HALO-SAFETY-ICD-01",
+  "decision_ref": "DEC-182, DEC-184",
+  "timestamp_utc": "2026-12-12T16:03:54.168697+00:00",
+  "status": "REWORK_SCOPED / UNKNOWN_INTERFACES_BLOCKED",
+  "governance": "READ_ONLY_EXTRACTION_FROM_FIXED_FORMAL_PCBS_AND_CONTRACTS / ZERO_ECO / ZERO_FAKE_GPIOS / ZERO_COVERT_CAPTURE / ZERO_LIVE_ENERGIZING",
+  "formal_pcb_sources_verified": {
+    "PCB1": {
+      "path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB1_Right_Main_r6r3_eco_staging.kicad_pcb",
+      "sha256": "bbd20f8380f6b4416cc7912498df9bacb7699bcb8eff7077da60b42229607b9d"
+    },
+    "PCB2": {
+      "path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB2_Left_Sub_30mm_r6r3_eco_staging.kicad_pcb",
+      "sha256": "3f322211c6956d5477adf6ad707211da81c9a210692300f64947ebf28eff8992"
+    },
+    "PCB3": {
+      "path": "engineering/master_r5_r6_r3/eco_staging_candidate/kicad_project/PCB3_Right_Tail_USBC_r6r3_eco_staging.kicad_pcb",
+      "sha256": "86c5c84f3a42c59dab76a3557afff309b4793eb9af85261aef14b4e9c2281ab1"
+    }
+  },
+  "icd_01_bilateral_pogo_end_to_end": {
+    "overall_status": "UNKNOWN_WAIT_EVIDENCE (DO NOT infer mating from pin numbers or boolean flags!)",
+    "critical_geometry_finding_from_live_kicad_pcb": {
+      "pcb2_j_pogo_l": {
+        "footprint": "HALO_R6R3_REAL:POGO_8P_QR_FLEX_IPC",
+        "value": "CN-8PIN-MAG-QR-SET",
+        "layer": "F.Cu",
+        "position_mm": {
+          "x": 28.4,
+          "y": 3.7,
+          "rot_deg": 0
+        },
+        "physical_pad_array_geometry": "1x8 single-row linear 0.70 mm pitch flex-solder pads (x=0, y=-2.45..+2.45 mm in 0.70 mm steps) — NOT a 2x4 1.27 mm SMT connector footprint!"
+      },
+      "pcb3_j_pogo_r": {
+        "footprint": "HALO_R6R3_REAL:POGO_8P_QR_FLEX_IPC",
+        "value": "CN-8PIN-MAG-QR-SET",
+        "layer": "F.Cu",
+        "position_mm": {
+          "x": 16.05,
+          "y": 3.7,
+          "rot_deg": 0
+        },
+        "physical_pad_array_geometry": "1x8 single-row linear 0.70 mm pitch flex-solder pads (x=0, y=-2.45..+2.45 mm in 0.70 mm steps) — identical un-mirrored pad numbering on F.Cu!"
+      },
+      "rfq03_target_connector": "2x4 array, 1.27 mm pitch SMT Pogo pin header + flat gold target inside 4.80 x 5.50 x 6.40 mm carrier, contact 7 recessed 0.18 +/- 0.05 mm, working stroke 0.48 mm.",
+      "structural_mismatch_discovered": "There is an UNDOCUMENTED physical transition between the PCB 1x8 0.70 mm flex-solder pad array (POGO_8P_QR_FLEX_IPC) and the 2x4 1.27 mm Pogo carrier in RFQ-03. Furthermore, BOTH PCB2 (Left) and PCB3 (Right) place pads 1..8 identically on F.Cu without mirror mapping, whereas left and right temples are mirror-symmetric across the sagittal plane!"
+    },
+    "four_hop_physical_chain": [
+      {
+        "hop": 1,
+        "segment": "Board solder pad (PCB2:J_POGO_L / PCB3:J_POGO_R, 1x8 0.70 mm)",
+        "status": "VERIFIED_IN_FORMAL_PCB"
+      },
+      {
+        "hop": 2,
+        "segment": "Interconnect flex / adapter harness (1x8 0.70 mm -> 2x4 1.27 mm carrier)",
+        "status": "UNKNOWN (missing schematic & L/R pinout drawing)"
+      },
+      {
+        "hop": 3,
+        "segment": "2x4 1.27 mm Pogo plug face (vendor contact 1..8, recessed pin 0.18+/-0.05 mm)",
+        "status": "UNKNOWN (no signed vendor drawing or pin-1 index)"
+      },
+      {
+        "hop": 4,
+        "segment": "Removable tail module target face (L vs R sagittal mirror symmetry, tilt tolerance, make/break order)",
+        "status": "UNKNOWN (no signed vendor/ME mating tolerance stack)"
+      }
+    ],
+    "board_pad_table": [
+      {
+        "pad": 1,
+        "y_mm": -2.45,
+        "PCB2_J_POGO_L": "V5_POGO_L",
+        "PCB3_J_POGO_R": "V5_POGO_R",
+        "hop2_harness": "UNKNOWN",
+        "hop3_vendor_contact": "UNKNOWN",
+        "hop4_target_face": "UNKNOWN",
+        "required_sequence": "INTERMEDIATE (after GND, before DET)"
+      },
+      {
+        "pad": 2,
+        "y_mm": -1.75,
+        "PCB2_J_POGO_L": "VBAT_SW_LR",
+        "PCB3_J_POGO_R": "VBAT_SW_RR",
+        "hop2_harness": "UNKNOWN",
+        "hop3_vendor_contact": "UNKNOWN",
+        "hop4_target_face": "UNKNOWN",
+        "required_sequence": "INTERMEDIATE (after GND, before DET)"
+      },
+      {
+        "pad": 3,
+        "y_mm": -1.05,
+        "PCB2_J_POGO_L": "BAT_LR_N",
+        "PCB3_J_POGO_R": "BAT_RR_N",
+        "hop2_harness": "UNKNOWN",
+        "hop3_vendor_contact": "UNKNOWN",
+        "hop4_target_face": "UNKNOWN",
+        "required_sequence": "MAKE_FIRST_OR_WITH_GND (before VBAT_SW)"
+      },
+      {
+        "pad": 4,
+        "y_mm": -0.35,
+        "PCB2_J_POGO_L": "NTC_LR",
+        "PCB3_J_POGO_R": "NTC_RR",
+        "hop2_harness": "UNKNOWN",
+        "hop3_vendor_contact": "UNKNOWN",
+        "hop4_target_face": "UNKNOWN",
+        "required_sequence": "INTERMEDIATE"
+      },
+      {
+        "pad": 5,
+        "y_mm": 0.35,
+        "PCB2_J_POGO_L": "DET_L_REM",
+        "PCB3_J_POGO_R": "DET_R_REM",
+        "hop2_harness": "UNKNOWN",
+        "hop3_vendor_contact": "UNKNOWN (MUST map to recessed pin!)",
+        "hop4_target_face": "UNKNOWN",
+        "required_sequence": "MAKE_LAST / BREAK_FIRST (mandatory recessed pin)"
+      },
+      {
+        "pad": 6,
+        "y_mm": 1.05,
+        "PCB2_J_POGO_L": "WET_PAD_L",
+        "PCB3_J_POGO_R": "WET_PAD_R",
+        "hop2_harness": "UNKNOWN",
+        "hop3_vendor_contact": "UNKNOWN",
+        "hop4_target_face": "UNKNOWN",
+        "required_sequence": "INTERMEDIATE"
+      },
+      {
+        "pad": 7,
+        "y_mm": 1.75,
+        "PCB2_J_POGO_L": "GND",
+        "PCB3_J_POGO_R": "GND",
+        "hop2_harness": "UNKNOWN",
+        "hop3_vendor_contact": "UNKNOWN (HAZARD if RFQ contact 7 recess lands here!)",
+        "hop4_target_face": "UNKNOWN",
+        "required_sequence": "MAKE_FIRST / BREAK_LAST (NEVER recessed!)"
+      },
+      {
+        "pad": 8,
+        "y_mm": 2.45,
+        "PCB2_J_POGO_L": "GND",
+        "PCB3_J_POGO_R": "GND",
+        "hop2_harness": "UNKNOWN",
+        "hop3_vendor_contact": "UNKNOWN",
+        "hop4_target_face": "UNKNOWN",
+        "required_sequence": "MAKE_FIRST / BREAK_LAST"
+      }
+    ],
+    "mandatory_mating_acceptance_criteria": {
+      "left_and_right_must_both_pass_independently": true,
+      "required_make_order": "GND (pads 7,8) & BAT_N (pad 3) BEFORE V5/VBAT/NTC/WET BEFORE DET (pad 5)",
+      "required_break_order": "DET (pad 5) strictly FIRST (at least delta_h_min > worst_case_tilt_displacement before VBAT_SW/V5), GND strictly LAST",
+      "worst_case_tolerance_check": "recess_min (0.18 - 0.05 = 0.13 mm) MUST exceed (2x4_pin_pitch_span * sin(max_mating_tilt_deg) + coplanarity_tol + carrier_stack_tol) — currently UNKNOWN because mating tilt & carrier tolerance stack are missing!"
+    }
+  },
+  "icd_02_four_slot_charging_interface": {
+    "status": "WAIT_EVIDENCE_AND_PACK149_CONFLICT",
+    "fixed_slots": {
+      "RB": {
+        "board": "PCB1",
+        "charger": "U7 BQ25170DSGR",
+        "prot": "U9 BQ29700DSER + Q1 CSD85301Q2",
+        "VSET": "27k -> 4.20 V",
+        "ISET": "15k -> 20.00 mA",
+        "ISET_lt50mA_RC": false
+      },
+      "RR": {
+        "board": "PCB1/PCB3 via J_TAIL_1/3 & J_POGO_R",
+        "charger": "U8 BQ25170DSGR",
+        "prot": "U10 BQ29703DSER + Q2 CSD85301Q2",
+        "VSET": "24k -> 4.35 V",
+        "ISET": "19.1k -> 15.71 mA",
+        "ISET_lt50mA_RC": false
+      },
+      "LB": {
+        "board": "PCB2",
+        "charger": "U22 BQ25170DSGR",
+        "prot": "U24 BQ29700DSER + Q5 CSD85301Q2",
+        "VSET": "27k -> 4.20 V",
+        "ISET": "15k -> 20.00 mA",
+        "ISET_lt50mA_RC": false
+      },
+      "LR": {
+        "board": "PCB2 via J_POGO_L",
+        "charger": "U23 BQ25170DSGR",
+        "prot": "U25 BQ29703DSER + Q6 CSD85301Q2",
+        "VSET": "24k -> 4.35 V",
+        "ISET": "19.1k -> 15.71 mA",
+        "ISET_lt50mA_RC": false
+      }
+    },
+    "pack_142_vs_pack_149": {
+      "PACK_142": "2x4.20V + 2x4.35V matches fixed 2+2 slot count ONLY; safety remains WAIT_EVIDENCE",
+      "PACK_149": "1x4.20V + 3x4.35V CONFLICTS with fixed 2+2 board slots (CONFLICT_SLOT_MISMATCH retained; zero setting changes)"
+    }
+  },
+  "icd_03_brow_fpc_and_camera_privacy": {
+    "overall_status": "UNKNOWN_WAIT_EVIDENCE / HARDWARE_PRIVACY_INTERLOCK_MISSING",
+    "brow_fpc_three_connector_audit": {
+      "PCB1_J_FPC_R1": {
+        "part": "FH35C-25S-0.3SHW(50)",
+        "layer": "B.Cu",
+        "at_mm": [
+          10.0,
+          2.5
+        ],
+        "wired_pins": 21,
+        "unassigned_pins": [
+          22,
+          23,
+          24,
+          25
+        ],
+        "key_rails_and_buses": [
+          "VSYS",
+          "VBUS_5V",
+          "GND",
+          "I2C_SDA/SCL",
+          "SPI_OPT_*",
+          "1V8",
+          "3V3",
+          "I2C1_SDA/SCL",
+          "ADC_VBAT_LB/LR",
+          "WET_EN_L",
+          "ADC_SKIN_L",
+          "OPT_DET",
+          "VSYS_OPT_EN",
+          "HW_SHED_N"
+        ]
+      },
+      "PCB1_J_FPC_R2": {
+        "part": "FH35C-25S-0.3SHW(50)",
+        "layer": "B.Cu",
+        "at_mm": [
+          20.1,
+          2.5
+        ],
+        "wired_pins": 12,
+        "unassigned_pins": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "key_signals": [
+          "CAM_PCLK (p1)",
+          "CAM_VSYNC (p2)",
+          "CAM_HREF (p3)",
+          "I2S_BCLK/LRCLK/DOUT/DIN (p4..7)",
+          "DET_L_REM (p8)",
+          "WET_INT (p9)",
+          "PRIVACY_LED_SENSE (p10)",
+          "BTN_MAIN (p11)",
+          "GND (p12)"
+        ]
+      },
+      "PCB2_J_FPC_L1": {
+        "part": "FH35C-25S-0.3SHW(50)",
+        "layer": "B.Cu",
+        "at_mm": [
+          4.95,
+          3.7
+        ],
+        "wired_pins": 17,
+        "unassigned_pins": [
+          5,
+          6,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "note": "Carries VSYS/VBUS/GND/I2S/DET_L_REM/3V3/I2C1/ADC/WET_EN_L/HW_SHED_N — does NOT carry 1V8, CAM_*, OPT_*, or PRIVACY_LED_SENSE; brow FPC schematic/netlist does NOT exist in repo (UNKNOWN)."
+      }
+    },
+    "camera_subsystem_complete_chain_audit": {
+      "module_exact_mpn": "UNKNOWN (BOM U5-13 lists ambiguous 'OV5640-DVP-MOD (or GC2145)'; no datasheet or pinout in repo)",
+      "present_signals": [
+        "CAM_PCLK (U1.19->J_FPC_R2.1)",
+        "CAM_VSYNC (U1.21->J_FPC_R2.2)",
+        "CAM_HREF (U1.22->J_FPC_R2.3)",
+        "I2C1_SDA/SCL (U1.23/24->J_FPC_R1.12/13)",
+        "1V8 always-on from U5 LP5907 (EN tied to 3V3!)",
+        "3V3",
+        "PRIVACY_LED_SENSE (J_FPC_R2.10 -> 100k PD -> U2.4 TCA6408A read-only input)"
+      ],
+      "missing_signals_not_invented": [
+        "CAM_D0..CAM_D7 parallel pixel data bus",
+        "CAM_XCLK master clock",
+        "CAM_PWDN / CAM_RESET",
+        "Dedicated switchable camera power rail(s) (AVDD/DVDD/DOVDD)",
+        "Independent hardware privacy interlock switch"
+      ],
+      "u1_esp32_s3fh4r2_pin_budget": {
+        "remaining_non_spi_unassigned_pins": [
+          8,
+          28,
+          41,
+          42,
+          51,
+          52
+        ],
+        "count": 6,
+        "includes_strapping_pins": [
+          51,
+          52
+        ],
+        "required_for_8bit_parallel_dvp": "9-10 pins (D0..D7 + XCLK [+ PWDN/RESET]) -> strictly exceeds 6 remaining pins without reassignment or off-board bridge",
+        "no_fake_gpio_rule": "ZERO fake GPIOs assigned; camera capture readiness is strictly UNKNOWN_WAIT_EVIDENCE."
+      }
+    },
+    "legal_informed_privacy_and_failsafe_contract": {
+      "frozen_industrial_design_constraint": "Flush/low-profile hidden camera integration with recognizable lens and visible capture status indicator; NO brow-center LED.",
+      "mandatory_hardware_interlock_requirements": [
+        "1. Informed Consent & Recognizable State: Capture MUST be visually recognizable to bystanders/user whenever sensor is powered or clocked.",
+        "2. Independent Hardware Power/Clock Interlock: Camera AVDD/DVDD/DOVDD load switch AND XCLK gate MUST be electrically interlocked in hardware with the visible capture status indicator current path (NOT software-only GPIO!).",
+        "3. Revocation & Fault Fail-Safe: User consent revocation, open-circuit/shorted privacy LED fault, MCU reset/hang, FPC disconnect, or HW_SHED_N MUST deterministically force camera rails < 0.05 V and XCLK OFF in hardware.",
+        "4. Zero Covert Capture: No hardware bypass path, no unlit capture mode, no unauthorized acquisition code."
+      ],
+      "planned_synthetic_local_verification_only": [
+        "P-01: Power-on & MCU held in RESET -> camera supply < 0.05 V, indicator OFF.",
+        "P-02: Open-circuit & short-circuit fault injection on privacy indicator -> hardware interlock forces camera supply OFF and U2.4 PRIVACY_LED_SENSE reports fault.",
+        "P-03: Authorized local enable & immediate revocation -> indicator illuminates BEFORE sensor supply/XCLK rises; revocation cuts supply deterministically within bounded hardware delay."
+      ]
+    }
+  },
+  "icd_04_four_branch_current_observability": {
+    "status": "PROVEN_UNOBSERVABLE_FROM_2_SIDE_SUMS / BENCH_ONLY_PLAN",
+    "existing_onboard_gauges": [
+      "PCB1:U6 (BQ27427YZFR) -> measures I_R = I_RB + I_RR",
+      "PCB2:U21 (BQ27427YZFR) -> measures I_L = I_LB + I_LR"
+    ],
+    "linear_algebra_proof": {
+      "observation_matrix_A": [
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "rank_A": 2,
+      "unknown_branches": 4,
+      "nullspace_dim": 2,
+      "nullspace_basis": [
+        [
+          1,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          -1
+        ]
+      ],
+      "implication": "Arbitrary circulating/asymmetric branch current delta (+d, -d, 0, 0) or (0, 0, +d, -d) lies in ker(A) and produces ZERO observable signature in (I_R, I_L). Moreover, BQ27427 series sense is charge-blind under existing topology, and 4-cell ADC voltages cannot invert transient branch currents without known DCIR(SOC,T,age)."
+    },
+    "safety_verification_rule": "2-side sums (U6/U21) CANNOT substitute for independent 4-branch SOA or TB6 evidence.",
+    "planned_non_intrusive_verification_plan_only": {
+      "status": "PLAN_ONLY / S0_BENCH_FIXTURE / ZERO_LIVE_ENERGIZING / ZERO_PCB_ECO",
+      "method": "External S0 test fixture inserts 4 calibrated Kelvin current-sense shunts (or 4x >=20 MHz DC/AC current probes) strictly in series with individual cell tabs (RB, RR, LB, LR) synchronized on a 4-channel >=100 MS/s oscilloscope alongside V_cell_term and DET/HW_SHED_N."
+    }
+  }
+}

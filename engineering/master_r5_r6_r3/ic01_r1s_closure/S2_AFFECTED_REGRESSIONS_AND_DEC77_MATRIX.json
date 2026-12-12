@@ -1,0 +1,318 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-S-00-S2-AFFECTED-REGRESSIONS-AND-DEC77-MATRIX",
+  "timestamp_utc": "2026-12-09T21:29:41.653363+00:00",
+  "r1r_gpt_hw_04_215mW_margin_reconciliation": {
+    "defect_id": "R1R-GPT-HW-04",
+    "rc": 0,
+    "available_cell_limit_RB_LB_mA": 76.2,
+    "root_cause_of_1p02mA_vs_2p8117mA_discrepancy": "Both values are EXACT measurements from the IDENTICAL waveform over DIFFERENT measurement windows (verified directly in 1dd66e51:qa_r1q_qq1_power_verify.py): (1) QA q_itot_50 = AVG(40..50ms) early post-dip bus recharge = 75.1791 mA -> headroom = +1.0209 mA (+1.34%); (2) Point AT=50ms = 73.9060 mA -> +2.2940 mA (+3.01%); (3) QA q_itot_540 = AVG(530..545ms) & R1-R AVG(530..550ms) settled steady-state = 73.3883 mA -> headroom = +2.8117 mA (+3.69%). At t=34.0ms post-shed onset, current reaches 76.1754mA (0.025mA clamp). ALL windows prove Route A RB+LB @ 215mW is UNSAFE (<5% margin), NOT a safe pass!",
+    "exact_native_measurements": {
+      "v3v3_min_V": 3.01824,
+      "itot_peak_post34ms_mA": 76.1754,
+      "t_40_50ms_early_recovery_window": {
+        "itot_avg_mA": 75.1791,
+        "headroom_mA": 1.0209,
+        "headroom_pct": 1.34,
+        "itot_at_50ms_mA": 73.906,
+        "v3v3_at_50ms_V": 3.091698,
+        "vbus_at_50ms_V": 3.109623,
+        "matches_qa_r1q_q_itot_50": true
+      },
+      "t_530_545ms_settled_steady_state": {
+        "itot_avg_530_545ms_mA": 73.3883,
+        "itot_avg_530_550ms_mA": 73.3883,
+        "headroom_mA": 2.8117,
+        "headroom_pct": 3.69,
+        "v3v3_ss_V": 3.096706,
+        "vbus_ss_V": 3.114594,
+        "matches_qa_r1q_q_itot_540": true
+      }
+    }
+  },
+  "s2_true_simultaneous_4branch_tb6_audit": {
+    "s2_tb6_true4br_40ns_27c": {
+      "rc": 0,
+      "tpd_ns": 40.0,
+      "temp_c": 27.0,
+      "per_branch_abs_peak_mA": {
+        "RB": 2.8535,
+        "RR": 2.8535,
+        "LB": 2.8535,
+        "LR": 2.8535
+      },
+      "max_single_branch_abs_peak_mA": 2.8535,
+      "per_branch_strict_lt_10mA_pass": true,
+      "simultaneous_4branch_sum_abs_peak_mA": 11.4138,
+      "simultaneous_4branch_sum_lt_10mA": false,
+      "simultaneous_4branch_ss_leak_uA": 125.496
+    },
+    "s2_tb6_true4br_80ns_0c": {
+      "rc": 0,
+      "tpd_ns": 80.0,
+      "temp_c": 0.0,
+      "per_branch_abs_peak_mA": {
+        "RB": 3.0718,
+        "RR": 3.0718,
+        "LB": 3.0718,
+        "LR": 3.0718
+      },
+      "max_single_branch_abs_peak_mA": 3.0718,
+      "per_branch_strict_lt_10mA_pass": true,
+      "simultaneous_4branch_sum_abs_peak_mA": 12.287,
+      "simultaneous_4branch_sum_lt_10mA": false,
+      "simultaneous_4branch_ss_leak_uA": 125.899
+    },
+    "s2_tb6_true4br_80ns_27c": {
+      "rc": 0,
+      "tpd_ns": 80.0,
+      "temp_c": 27.0,
+      "per_branch_abs_peak_mA": {
+        "RB": 2.6543,
+        "RR": 2.6543,
+        "LB": 2.6543,
+        "LR": 2.6543
+      },
+      "max_single_branch_abs_peak_mA": 2.6543,
+      "per_branch_strict_lt_10mA_pass": true,
+      "simultaneous_4branch_sum_abs_peak_mA": 10.617,
+      "simultaneous_4branch_sum_lt_10mA": false,
+      "simultaneous_4branch_ss_leak_uA": 125.496
+    },
+    "s2_tb6_true4br_80ns_60c": {
+      "rc": 0,
+      "tpd_ns": 80.0,
+      "temp_c": 60.0,
+      "per_branch_abs_peak_mA": {
+        "RB": 2.2098,
+        "RR": 2.2098,
+        "LB": 2.2098,
+        "LR": 2.2098
+      },
+      "max_single_branch_abs_peak_mA": 2.2098,
+      "per_branch_strict_lt_10mA_pass": true,
+      "simultaneous_4branch_sum_abs_peak_mA": 8.8393,
+      "simultaneous_4branch_sum_lt_10mA": true,
+      "simultaneous_4branch_ss_leak_uA": 102.029
+    },
+    "s2_tb6_true4br_150ns_27c": {
+      "rc": 0,
+      "tpd_ns": 150.0,
+      "temp_c": 27.0,
+      "per_branch_abs_peak_mA": {
+        "RB": 2.2489,
+        "RR": 2.2489,
+        "LB": 2.2489,
+        "LR": 2.2489
+      },
+      "max_single_branch_abs_peak_mA": 2.2489,
+      "per_branch_strict_lt_10mA_pass": true,
+      "simultaneous_4branch_sum_abs_peak_mA": 8.9955,
+      "simultaneous_4branch_sum_lt_10mA": true,
+      "simultaneous_4branch_ss_leak_uA": 125.496
+    },
+    "s2_tb6_true4br_250ns_27c": {
+      "rc": 0,
+      "tpd_ns": 250.0,
+      "temp_c": 27.0,
+      "per_branch_abs_peak_mA": {
+        "RB": 1.5674,
+        "RR": 1.5674,
+        "LB": 1.5674,
+        "LR": 1.5674
+      },
+      "max_single_branch_abs_peak_mA": 1.5674,
+      "per_branch_strict_lt_10mA_pass": true,
+      "simultaneous_4branch_sum_abs_peak_mA": 6.2694,
+      "simultaneous_4branch_sum_lt_10mA": true,
+      "simultaneous_4branch_ss_leak_uA": 125.496
+    },
+    "s2_tb6_true4br_400ns_27c": {
+      "rc": 0,
+      "tpd_ns": 400.0,
+      "temp_c": 27.0,
+      "per_branch_abs_peak_mA": {
+        "RB": 1.2547,
+        "RR": 1.2547,
+        "LB": 1.2547,
+        "LR": 1.2547
+      },
+      "max_single_branch_abs_peak_mA": 1.2547,
+      "per_branch_strict_lt_10mA_pass": true,
+      "simultaneous_4branch_sum_abs_peak_mA": 5.0187,
+      "simultaneous_4branch_sum_lt_10mA": true,
+      "simultaneous_4branch_ss_leak_uA": 125.496
+    },
+    "s2_tb6_true4br_600ns_27c": {
+      "rc": 0,
+      "tpd_ns": 600.0,
+      "temp_c": 27.0,
+      "per_branch_abs_peak_mA": {
+        "RB": 7.2813,
+        "RR": 7.2813,
+        "LB": 7.2813,
+        "LR": 7.2813
+      },
+      "max_single_branch_abs_peak_mA": 7.2813,
+      "per_branch_strict_lt_10mA_pass": true,
+      "simultaneous_4branch_sum_abs_peak_mA": 29.1251,
+      "simultaneous_4branch_sum_lt_10mA": false,
+      "simultaneous_4branch_ss_leak_uA": 125.496
+    }
+  },
+  "s2_parasitic_equivalence_check": {
+    "rc": 0,
+    "vdrop_mV": 42.141,
+    "vg_ripple_mV": 0.0,
+    "verdict": "PASS"
+  },
+  "dec77_same_version_joint_feasibility_matrix": {
+    "governance": {
+      "dec77_new_a0_cash_hard_gate_cny": 2000.0,
+      "dec77_new_a0_cash_opt_target_cny": 1500.0,
+      "historical_budget_gate_preserved_for_comparison_cny": {
+        "hard": 3000.0,
+        "opt": 2000.0
+      },
+      "pinned_05_scm_source": "906dbbae7da332ec5570cd3961b73044ac44f510:sourcing/ic01_r1r/SCM_R1R_S1_DELTA_COST_AND_LOWER_BOUND_LEDGER.json (ZERO dynamic R1-S 05_SCM consumption!)",
+      "final_architecture_selected": false,
+      "d08_b_status": "UNAPPROVED (190/170mW research only)",
+      "fw_gpio35_and_35ms_status": "UNFROZEN_CANDIDATE_ONLY",
+      "formal_routing_authorized": false,
+      "not_frozen_not_for_fab": true
+    },
+    "four_group_same_version_joint_feasibility": {
+      "Opt1_RouteA_100mW_TLV9022_TPS62A01": {
+        "electrical_model_layer": "PASS_SCOPED (A100 520ms 5us inherited res=0.078uJ; true DET_L 215mW +23.8%; RB+LB derated 190mW research only; TB6 per-branch <10mA PASS @ 40..600ns, 4br sum=10.62mA @ 80ns 27C / 29.13mA @ 600ns honestly logged!)",
+        "footprint_s1_complete_delta_vs_r1l": "+25 (+18 PCB1 / +7 PCB2 -> 376 isolated; includes +5 S1 newly-discovered missing passives C_COMP x4 + C_SUP_OR x1; formal anchor stays 338)",
+        "pcb1_continuous_geometry_s0_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL on frozen existing PCB1 footprints (both edge=0.30mm & edge=0.00mm; FreeCAD 1.1.3 verified 2/4 witness & 0.2646mm3 APG_R / 0.2205mm3 Z3 WSON clashes; 4/4 only feasible if ALL existing 0201s stripped AND board-edge clearance reduced to 0.00mm!)",
+        "manufacturer_guarantee_layer": "BLOCKED (TLV9022 10/20mV low-OD max t_PD; U40 t_pd max; U19 CMRR @ 3.08V; 0/6 audited thin-film 0201 catalogs stock 178k/200k; SSM3K15AMFV & 1SS400CMT2R wait 05_SCM PDF/quote)",
+        "mass_tr90_pack142_plus8_g": 39.1104,
+        "thermal_single_cell_loss_mW": 15.498,
+        "commercial_dec77_2000_cny_gate": {
+          "fixed_r1q_opt_lab_cny": 3285.42,
+          "conditional_r1r_public_ref_lab_cny": 3206.42,
+          "conditional_r1r_public_ref_axi_cny": 3284.12,
+          "gap_vs_dec77_2000_lab_cny": 1206.42,
+          "gap_vs_dec77_1500_opt_lab_cny": 1706.42,
+          "rfq_status": "0/5 BLOCKED",
+          "unpriced_r1r_r1s_deltas": "UNKNOWN_WAIT_05_SCM (SSM3K15AMFV, 1SS400CMT2R, 0402 RT0402 vs 0201)",
+          "dec77_verdict": "FAIL"
+        },
+        "overall_verdict": "BLOCKED_FAIL_GEOMETRY_AND_DEC77_BUDGET"
+      },
+      "Opt1_RouteB_80mW_TLV9022_LP5907": {
+        "electrical_model_layer": "PASS_SCOPED (B80 520ms 5us inherited res=0.066uJ; true DET_L 215mW +17.0%; RB+LB derated 170mW research only; 215mW RB+LB 1.055149V collapse retained)",
+        "footprint_s1_complete_delta_vs_r1l": "+21 (+14 PCB1 / +7 PCB2 -> 372 isolated; formal anchor stays 338)",
+        "pcb1_continuous_geometry_s0_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL on frozen existing PCB1 footprints (both edge=0.30mm & edge=0.00mm; max 2/3 WSONs fit; 3/3 only feasible if ALL existing 0201s stripped AND edge=0.00mm!)",
+        "manufacturer_guarantee_layer": "BLOCKED (same as Opt1_RouteA)",
+        "mass_tr90_pack142_plus8_g": 39.0896,
+        "thermal_single_cell_loss_mW": 26.273,
+        "commercial_dec77_2000_cny_gate": {
+          "fixed_r1q_opt_lab_cny": 3288.12,
+          "conditional_r1r_public_ref_lab_cny": 3209.12,
+          "conditional_r1r_public_ref_axi_cny": 3286.82,
+          "gap_vs_dec77_2000_lab_cny": 1209.12,
+          "gap_vs_dec77_1500_opt_lab_cny": 1709.12,
+          "rfq_status": "0/5 BLOCKED",
+          "dec77_verdict": "FAIL"
+        },
+        "overall_verdict": "BLOCKED_FAIL_GEOMETRY_AND_DEC77_BUDGET"
+      },
+      "Opt2_RouteA_100mW_MCP6566_TPS62A01": {
+        "electrical_model_layer": "PASS_SCOPED (+1.28mW extra comparator Iq; zero comparator dual-channel CCF)",
+        "footprint_s1_complete_delta_vs_r1l": "+27 (+19 PCB1 / +8 PCB2 -> 378 isolated)",
+        "pcb1_continuous_geometry_s0_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL (0/3 tall packages fit in Z2 even at edge=0.00mm; ME_R1Q PCB2 11/12 FAIL)",
+        "manufacturer_guarantee_layer": "BLOCKED (MCP6566 low-OD 10/20mV max t_PD; U40 t_pd max; U19 CMRR)",
+        "mass_tr90_pack142_plus8_g": 39.119,
+        "commercial_dec77_2000_cny_gate": {
+          "fixed_r1q_opt_lab_cny": 3288.2,
+          "conditional_r1r_public_ref_lab_cny": 3209.2,
+          "conditional_r1r_public_ref_axi_cny": 3286.9,
+          "gap_vs_dec77_2000_lab_cny": 1209.2,
+          "gap_vs_dec77_1500_opt_lab_cny": 1709.2,
+          "rfq_status": "0/5 BLOCKED",
+          "dec77_verdict": "FAIL"
+        },
+        "overall_verdict": "BLOCKED_FAIL_GEOMETRY_AND_DEC77_BUDGET"
+      },
+      "Opt2_RouteB_80mW_MCP6566_LP5907": {
+        "electrical_model_layer": "PASS_SCOPED (+1.28mW extra comparator Iq; 215mW RB+LB collapse retained)",
+        "footprint_s1_complete_delta_vs_r1l": "+23 (+15 PCB1 / +8 PCB2 -> 374 isolated)",
+        "pcb1_continuous_geometry_s0_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL (0/2 tall packages fit in Z2 even at edge=0.00mm; ME_R1Q PCB2 11/12 FAIL)",
+        "manufacturer_guarantee_layer": "BLOCKED (same as Opt2_RouteA)",
+        "mass_tr90_pack142_plus8_g": 39.0983,
+        "commercial_dec77_2000_cny_gate": {
+          "fixed_r1q_opt_lab_cny": 3290.9,
+          "conditional_r1r_public_ref_lab_cny": 3211.9,
+          "conditional_r1r_public_ref_axi_cny": 3289.6,
+          "gap_vs_dec77_2000_lab_cny": 1211.9,
+          "gap_vs_dec77_1500_opt_lab_cny": 1711.9,
+          "rfq_status": "0/5 BLOCKED",
+          "dec77_verdict": "FAIL"
+        },
+        "overall_verdict": "BLOCKED_FAIL_GEOMETRY_AND_DEC77_BUDGET"
+      }
+    },
+    "retained_historical_failures_and_boundaries": {
+      "M09_historical_RR_2p330011V": "FAIL (RETAINED)",
+      "H04_0p327858V": "FAIL (RETAINED)",
+      "A120_A180_B100_B120_B180": "FAIL (RETAINED)",
+      "R1P_215mW_RB_LB_RouteB_1p055149V": "FAIL_COLLAPSE (RETAINED)",
+      "R1P_215mW_RB_LB_RouteA": "UNSAFE_MARGIN (+1.0209mA @ t=50ms / +2.8117mA @ t=540ms — RETAINED)",
+      "Non_DET_UVLO_Negative_Margin": "-7.35% RA / -10.82% RB (RETAINED; FW GPIO35 mute latch UNAPPROVED)",
+      "Archived_Waveform_Sampling_Note": "Inherited R1-R archived .dat files keep full solver cadence in transient windows [29.5..45ms, 529..550ms] and thin flat mid-dwell to <=220us; full-resolution solver integrals (computed prior to thinning, diff=0.0000uJ) are NOT replaced by thinned samples."
+    }
+  },
+  "command_logs": [
+    {
+      "case_id": "s2_reconcile_215mW_rblb_route_a_timestamps",
+      "rc": 0,
+      "netlist": "power_validation/netlists/s2_reconcile_215mW_rblb_route_a_timestamps.cir"
+    },
+    {
+      "case_id": "s2_tb6_true4br_40ns_27c",
+      "rc": 0,
+      "netlist": "power_validation/netlists/s2_tb6_true4br_40ns_27c.cir"
+    },
+    {
+      "case_id": "s2_tb6_true4br_80ns_0c",
+      "rc": 0,
+      "netlist": "power_validation/netlists/s2_tb6_true4br_80ns_0c.cir"
+    },
+    {
+      "case_id": "s2_tb6_true4br_80ns_27c",
+      "rc": 0,
+      "netlist": "power_validation/netlists/s2_tb6_true4br_80ns_27c.cir"
+    },
+    {
+      "case_id": "s2_tb6_true4br_80ns_60c",
+      "rc": 0,
+      "netlist": "power_validation/netlists/s2_tb6_true4br_80ns_60c.cir"
+    },
+    {
+      "case_id": "s2_tb6_true4br_150ns_27c",
+      "rc": 0,
+      "netlist": "power_validation/netlists/s2_tb6_true4br_150ns_27c.cir"
+    },
+    {
+      "case_id": "s2_tb6_true4br_250ns_27c",
+      "rc": 0,
+      "netlist": "power_validation/netlists/s2_tb6_true4br_250ns_27c.cir"
+    },
+    {
+      "case_id": "s2_tb6_true4br_400ns_27c",
+      "rc": 0,
+      "netlist": "power_validation/netlists/s2_tb6_true4br_400ns_27c.cir"
+    },
+    {
+      "case_id": "s2_tb6_true4br_600ns_27c",
+      "rc": 0,
+      "netlist": "power_validation/netlists/s2_tb6_true4br_600ns_27c.cir"
+    },
+    {
+      "case_id": "s2_verify_csp_csm_parasitic_equivalence",
+      "rc": 0,
+      "netlist": "power_validation/netlists/s2_verify_csp_csm_parasitic_equivalence.cir"
+    }
+  ]
+}

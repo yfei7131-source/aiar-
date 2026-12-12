@@ -1,0 +1,25 @@
+* M02 Forward Conduction & Chatter Test: m02_a_neg_th_tlv9021 @ 250mA (10uF cell + 47uF bus)
+.include ../lib/halo_ic01_r1m_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_cell n_c0 0 DC 4.200
+R_cell n_c0 vin 0.440
+C_in   vin 0 10u
+X_id   vin vbus 0 M02_A_CMP_NEG_TH PARAMS: R_INPT=19962.00 R_INPB=200380.00 R_INMT=20038.00 R_INMB=200500.00 R_HYS_D=4700000.00 VOS_CMP=0.006500 TPD_NS=150.0 IQ_UA=18.0
+C_bus  vbus 0 47u
+I_load vbus 0 DC 0.2500
+.tran 50n 600u 300u 100n
+.control
+run
+set wr_vecnames
+let vsd = v(vin) - v(vbus)
+let vgate = v(x_id.x_base.gate_rev)
+meas tran vsd_avg AVG vsd from=350u to=600u
+meas tran vsd_min MIN vsd from=350u to=600u
+meas tran vsd_max MAX vsd from=350u to=600u
+meas tran vg_avg AVG vgate from=350u to=600u
+meas tran vg_min MIN vgate from=350u to=600u
+meas tran vg_max MAX vgate from=350u to=600u
+wrdata /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1m_closure/power_validation/waveforms/m02_fwd_m02_a_neg_th_tlv9021_250mA.dat vsd vgate
+quit
+.endc
+.end

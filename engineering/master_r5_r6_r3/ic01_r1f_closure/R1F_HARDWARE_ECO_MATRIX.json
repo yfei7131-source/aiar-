@@ -1,0 +1,508 @@
+{
+  "schema": "zyd_halo_ic01_r1f_hardware_eco_matrix_v1",
+  "task_id": "IC01-R1-F-00",
+  "executed_date": "2026-12-07",
+  "input_master_head": "67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4",
+  "central_authorization_main": "a4ff595f6e62352c9c8c6b3e89e215a176f6051d",
+  "comparator_selection_tradeoff_dec03": {
+    "requirement": "Guaranteed full-circuit 0..60C worst-case V_fall > 3.05 V, V_rise <= 3.10 V, reliable 3.12 V release (zero latch-up), open-drain output, 1.65..5.5 V supply, stocked orderable MPN, and <= 1.070 mm height clearance under 04_ME Thermal_APG_Spreader_R on PCB1 F.Cu.",
+    "candidates_evaluated": [
+      {
+        "mpn": "Microchip MCP6566T-E/LT (Baseline R1-E)",
+        "package_h_max_mm": "SC-70-5 (1.00 mm MAX)",
+        "vos_max_25c_mV": "+-10.0",
+        "vos_max_temp_mV": "+-10.0",
+        "apg_r_1p07mm_clearance": "+0.070 mm (PASS)",
+        "tolerance_verdict": "FAIL (V_fall=3.047V < 3.05V; V_rise=3.112..3.126V > 3.10V; permanent 0.0115V latch at 3.12V)",
+        "decision": "REPLACED_FOR_U19 (kept for 4x ideal-diode U15/U18/U31/U34)"
+      },
+      {
+        "mpn": "TI TLV7041DPWR",
+        "package_h_max_mm": "X2SON-5 DPW (0.40 mm MAX)",
+        "vos_max_25c_mV": "+-8.0",
+        "vos_max_temp_mV": "+-8.0",
+        "apg_r_1p07mm_clearance": "+0.670 mm (PASS)",
+        "tolerance_verdict": "FAIL (+-8mV VOS violates 3.05..3.10V window)",
+        "decision": "REJECTED"
+      },
+      {
+        "mpn": "TI TLV9021DCKR / ST TS3121A (SC-70-5)",
+        "package_h_max_mm": "SC-70-5 DCK0005A (1.10 mm MAX)",
+        "vos_max_25c_mV": "+-1.5 (TLV9021) / +-2.0 (TS3121A)",
+        "vos_max_temp_mV": "+-2.0 (-40..125C TLV9021)",
+        "apg_r_1p07mm_clearance": "-0.030 mm COLLISION with 04_ME Thermal_APG_Spreader_R at X=70.42 (1.070 mm above PCB1 F.Cu)!",
+        "tolerance_verdict": "PASS electrically (3.053..3.098V), REJECTED mechanically due to 1.10mm > 1.070mm APG_R clash!",
+        "decision": "REJECTED_MECHANICAL_APG_CLASH"
+      },
+      {
+        "mpn": "TI TLV9022DSGR (SELECTED WINNER)",
+        "package_h_max_mm": "WSON-8 DSG0008A (2.00 x 2.00 x 0.80 mm MAX)",
+        "vos_max_25c_mV": "+-1.5 (+-0.3 typ)",
+        "vos_max_temp_mV": "+-2.0 (-40..+125C guaranteed MAX, includes drift)",
+        "psrr_min_dB": "80 dB min (95 dB typ, open-drain)",
+        "apg_r_1p07mm_clearance": "+0.270 mm MAX (+0.230 mm w/ 0.04 mm WC solder paste) \u2014 PASS!",
+        "distributor_stock": "DigiKey 1,903+ ($1.88 @1) & Mouser 2,563+ ($1.88 @1); TI Active Production (SNOSDA3H Rev H Nov 2025)",
+        "tolerance_verdict": "PASS: 25C guar 3.0609..3.0901V; 0..60C guar 3.0531..3.0977V (>3.05V, <=3.10V, +22.30mV release margin @ 3.12V!)",
+        "unused_ch2_termination": "IN2+(Pin5)=VSYS, IN2-(Pin6)=GND, OUT2(Pin7)=NC (floating per SNOSDA3H \u00a76.4.1.1), EPAD(Pin9)=GND (per Fig. 4-4)",
+        "decision": "SELECTED_AND_IMPLEMENTED"
+      }
+    ]
+  },
+  "ecos_implemented": [
+    {
+      "eco_id": "ECO-R1F-01",
+      "closes_defects": [
+        "R1E-QA-P0-01",
+        "DEC-03"
+      ],
+      "board": "PCB1",
+      "refdes": [
+        "U19",
+        "C_U19_VDD"
+      ],
+      "summary": "Replaced U19 MCP6566T-E/LT (+-10mV max) with TI TLV9022DSGR (WSON-8 DSG0008A 2.00x2.00x0.80mm MAX, +-1.5mV 25C / +-2.0mV -40..125C MAX, F.Cu 35.700,5.780 rot=90 clearing Thermal_APG_Spreader_R 1.07mm by +0.270mm); added C_U19_VDD 100nF 0201 bypass (VSYS-GND) per SNOSDA3H \u00a77.3 at B.Cu (37.400,4.800) H=0.33mm.",
+      "verification_status": "PASS_CAD_FREECAD_NGSPICE"
+    },
+    {
+      "eco_id": "ECO-R1F-02",
+      "closes_defects": [
+        "R1E-SCM-02",
+        "DEC-03"
+      ],
+      "board": "PCB1",
+      "refdes": [
+        "R_SHED_V1",
+        "R_SHED_V2",
+        "R_SHED_HYS",
+        "R_INMT_RR"
+      ],
+      "summary": "Replaced non-existent Panasonic ERA-1AEB1023C/6982C (0201 0.1% caps at <=75kOhm) with stocked 0402 +-0.1% +-25ppm/C Susumu RG1005P-203-B-T5 (20.0k F.Cu 34.090,6.490 rot=90 right beside U19; untracked R_INMT_RR shifted to free F.Cu 38.800,7.240 rot=0 IPC 0201 0.410mm edge) & RG1005P-1372-B-T5 (13.7k B.Cu 34.605,4.705 rot=90 H_max=0.40mm +0.250mm Z3 TAIL_FPC cap margin); retuned R_SHED_HYS to existing 10.0M (Yageo RC0201FR-0710ML). Removed ERA-1A strings from legacy U5-05F and honestly flagged legacy 16x R6-R1 dividers as CANDIDATE_PENDING_SCM_VERIFY.",
+      "verification_status": "PASS_CAD_FREECAD_NGSPICE"
+    },
+    {
+      "eco_id": "ECO-R1F-03",
+      "closes_defects": [
+        "R1E-SCM-01",
+        "MON-ME-R1E-01"
+      ],
+      "board": "PCB1,PCB2",
+      "refdes": [
+        "C_FG_VDD_R",
+        "C_FG_VDD_L",
+        "R_I2C0_SDA"
+      ],
+      "summary": "Switched OOS Murata GRM155R61A475MEAAD to stocked Samsung CL05A475MP5NRNC (LCSC C23733 1.45M+ stock, 0402 4.7uF 10V X5R H_max=0.65mm, >=2.56uF WC @ 1.8V >= 2.2uF TI SLUSEB5B min; Alts TDK C1005X5R1A475M050BC / Taiyo Yuden LMK105BBJ475MVLF). Relocated C_FG_VDD_R completely OUT of Z3 TAIL_FPC corridor to PCB1 F.Cu (0.670,5.020) rot=90 (Z2 F.Cu cap=1.05mm -> +0.400mm cap / +0.550mm outer shell clearance, edge=0.420mm, completely eliminating 0.010mm MON-ME-R1E-01 margin!; untracked R_I2C0_SDA shifted to free F.Cu 5.000,4.650 rot=90 beside U1). C_FG_VDD_L unchanged on PCB2 B.Cu (6.085,6.285) (+1.200mm clearance).",
+      "verification_status": "PASS_CAD_FREECAD"
+    },
+    {
+      "eco_id": "ECO-R1F-04",
+      "closes_defects": [
+        "HW-DOC-01",
+        "DEC-01_WHITELIST_PREP"
+      ],
+      "board": "PCB1,PCB2",
+      "refdes": [
+        "DOC_ERRATA",
+        "DEC01_12OBJ_WHITELIST"
+      ],
+      "summary": "Honestly corrected all 4 R1-E HW-DOC-01 contradictions (XTAL_P e9140517 recorded as unauthorized unchanged-net historical deletion with no forged authorization; failed F.Cu 30.425,0.950 dog-bone formally retracted; PCB2.kicad_dru HALO_R3_PWR_BUS_WIDTH_AUDIT net list quoted verbatim; E03/F03 pre-event window clarified vs F01b uic cold start). Produced DEC-01 12-object copper cleanup whitelist (3 vias + 9 dead stubs) verified in isolated KiCad 9.0.9 copy ONLY (formal PCBs 100% untouched: 95 tracks, 3 vias).",
+      "verification_status": "PASS_ISOLATED_COPY_FORMAL_UNTOUCHED"
+    }
+  ],
+  "live_footprint_deltas_67e2_to_r1f": {
+    "total_changed_or_added_footprints": 9,
+    "pcb3_byte_identical": true,
+    "tracks_delta": 0,
+    "vias_delta": 0,
+    "items": [
+      {
+        "board": "PCB1",
+        "ref": "C_FG_VDD_R",
+        "before_67e2": {
+          "ref": "C_FG_VDD_R",
+          "value": "4.7uF_10V_X5R_0402",
+          "footprint": "HALO_R6R3_REAL:PASSIVE_0402_1005M_IPC",
+          "layer": "B.Cu",
+          "x_mm": 34.605,
+          "y_mm": 4.705,
+          "rot_deg": 90.0,
+          "pads": {
+            "1": "FG_VDD_R",
+            "2": "GND"
+          }
+        },
+        "after_r1f": {
+          "ref": "C_FG_VDD_R",
+          "value": "4.7uF_10V_X5R_0402_CL05A",
+          "footprint": "HALO_R6R3_REAL:PASSIVE_0402_1005M_IPC",
+          "layer": "F.Cu",
+          "x_mm": 0.67,
+          "y_mm": 5.02,
+          "rot_deg": 90.0,
+          "pads": {
+            "1": "FG_VDD_R",
+            "2": "GND"
+          }
+        }
+      },
+      {
+        "board": "PCB1",
+        "ref": "C_U19_VDD",
+        "before_67e2": null,
+        "after_r1f": {
+          "ref": "C_U19_VDD",
+          "value": "100nF_0201",
+          "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+          "layer": "B.Cu",
+          "x_mm": 37.4,
+          "y_mm": 4.8,
+          "rot_deg": 0.0,
+          "pads": {
+            "1": "VSYS",
+            "2": "GND"
+          }
+        }
+      },
+      {
+        "board": "PCB1",
+        "ref": "R_I2C0_SDA",
+        "before_67e2": {
+          "ref": "R_I2C0_SDA",
+          "value": "2.2k_1pct",
+          "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+          "layer": "F.Cu",
+          "x_mm": 0.67,
+          "y_mm": 4.825,
+          "rot_deg": 90.0,
+          "pads": {
+            "1": "3V3",
+            "2": "I2C_SDA"
+          }
+        },
+        "after_r1f": {
+          "ref": "R_I2C0_SDA",
+          "value": "2.2k_1pct",
+          "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+          "layer": "F.Cu",
+          "x_mm": 5.0,
+          "y_mm": 4.65,
+          "rot_deg": 90.0,
+          "pads": {
+            "1": "3V3",
+            "2": "I2C_SDA"
+          }
+        }
+      },
+      {
+        "board": "PCB1",
+        "ref": "R_INMT_RR",
+        "before_67e2": {
+          "ref": "R_INMT_RR",
+          "value": "150k_0.1%",
+          "footprint": "HALO_R6R2:PASSIVE_0201",
+          "layer": "F.Cu",
+          "x_mm": 34.105,
+          "y_mm": 6.245,
+          "rot_deg": 0.0,
+          "pads": {
+            "1": "DRAIN_RR",
+            "2": "CMP_INM_RR"
+          }
+        },
+        "after_r1f": {
+          "ref": "R_INMT_RR",
+          "value": "150k_0.1%",
+          "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+          "layer": "F.Cu",
+          "x_mm": 38.8,
+          "y_mm": 7.24,
+          "rot_deg": 0.0,
+          "pads": {
+            "1": "DRAIN_RR",
+            "2": "CMP_INM_RR"
+          }
+        }
+      },
+      {
+        "board": "PCB1",
+        "ref": "R_SHED_HYS",
+        "before_67e2": {
+          "ref": "R_SHED_HYS",
+          "value": "22M_1pct",
+          "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+          "layer": "F.Cu",
+          "x_mm": 39.825,
+          "y_mm": 7.24,
+          "rot_deg": 0.0,
+          "pads": {
+            "1": "VSYS_SNS",
+            "2": "HW_SHED_N"
+          }
+        },
+        "after_r1f": {
+          "ref": "R_SHED_HYS",
+          "value": "10M_1pct",
+          "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+          "layer": "F.Cu",
+          "x_mm": 39.825,
+          "y_mm": 7.24,
+          "rot_deg": 0.0,
+          "pads": {
+            "1": "VSYS_SNS",
+            "2": "HW_SHED_N"
+          }
+        }
+      },
+      {
+        "board": "PCB1",
+        "ref": "R_SHED_V1",
+        "before_67e2": {
+          "ref": "R_SHED_V1",
+          "value": "102k_0p1pct",
+          "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+          "layer": "F.Cu",
+          "x_mm": 34.085,
+          "y_mm": 7.14,
+          "rot_deg": 0.0,
+          "pads": {
+            "1": "VSYS",
+            "2": "VSYS_SNS"
+          }
+        },
+        "after_r1f": {
+          "ref": "R_SHED_V1",
+          "value": "20.0k_0p1pct_0402",
+          "footprint": "HALO_R6R3_REAL:PASSIVE_0402_1005M_IPC",
+          "layer": "F.Cu",
+          "x_mm": 34.09,
+          "y_mm": 6.49,
+          "rot_deg": 90.0,
+          "pads": {
+            "1": "VSYS",
+            "2": "VSYS_SNS"
+          }
+        }
+      },
+      {
+        "board": "PCB1",
+        "ref": "R_SHED_V2",
+        "before_67e2": {
+          "ref": "R_SHED_V2",
+          "value": "69.8k_0p1pct",
+          "footprint": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC",
+          "layer": "F.Cu",
+          "x_mm": 38.705,
+          "y_mm": 7.24,
+          "rot_deg": 0.0,
+          "pads": {
+            "1": "VSYS_SNS",
+            "2": "GND"
+          }
+        },
+        "after_r1f": {
+          "ref": "R_SHED_V2",
+          "value": "13.7k_0p1pct_0402",
+          "footprint": "HALO_R6R3_REAL:PASSIVE_0402_1005M_IPC",
+          "layer": "B.Cu",
+          "x_mm": 34.605,
+          "y_mm": 4.705,
+          "rot_deg": 90.0,
+          "pads": {
+            "1": "VSYS_SNS",
+            "2": "GND"
+          }
+        }
+      },
+      {
+        "board": "PCB1",
+        "ref": "U19",
+        "before_67e2": {
+          "ref": "U19",
+          "value": "MCP6566T-E/LT",
+          "footprint": "HALO_R6R3_REAL:SC70_5_MCP6566_IPC",
+          "layer": "F.Cu",
+          "x_mm": 35.8,
+          "y_mm": 5.8,
+          "rot_deg": 0.0,
+          "pads": {
+            "1": "HW_SHED_N",
+            "2": "GND",
+            "3": "VSYS_SNS",
+            "4": "VREF_1V25",
+            "5": "VSYS"
+          }
+        },
+        "after_r1f": {
+          "ref": "U19",
+          "value": "TLV9022DSGR",
+          "footprint": "HALO_R6R3_REAL:WSON8_TLV9022DSGR_IPC",
+          "layer": "F.Cu",
+          "x_mm": 35.7,
+          "y_mm": 5.78,
+          "rot_deg": 90.0,
+          "pads": {
+            "1": "HW_SHED_N",
+            "2": "VREF_1V25",
+            "3": "VSYS_SNS",
+            "4": "GND",
+            "5": "VSYS",
+            "6": "GND",
+            "7": "",
+            "8": "VSYS",
+            "9": "GND"
+          }
+        }
+      },
+      {
+        "board": "PCB2",
+        "ref": "C_FG_VDD_L",
+        "before_67e2": {
+          "ref": "C_FG_VDD_L",
+          "value": "4.7uF_10V_X5R_0402",
+          "footprint": "HALO_R6R3_REAL:PASSIVE_0402_1005M_IPC",
+          "layer": "B.Cu",
+          "x_mm": 6.085,
+          "y_mm": 6.285,
+          "rot_deg": 0.0,
+          "pads": {
+            "1": "FG_VDD_L",
+            "2": "GND"
+          }
+        },
+        "after_r1f": {
+          "ref": "C_FG_VDD_L",
+          "value": "4.7uF_10V_X5R_0402_CL05A",
+          "footprint": "HALO_R6R3_REAL:PASSIVE_0402_1005M_IPC",
+          "layer": "B.Cu",
+          "x_mm": 6.085,
+          "y_mm": 6.285,
+          "rot_deg": 0.0,
+          "pads": {
+            "1": "FG_VDD_L",
+            "2": "GND"
+          }
+        }
+      }
+    ]
+  },
+  "native_verification_snapshot": {
+    "kicad9": {
+      "kicad_cli_version": "9.0.9",
+      "stage": "IC01-R1-F-00",
+      "boards": {
+        "PCB1": {
+          "footprint_count": 183,
+          "track_count": 47,
+          "via_count": 1,
+          "drc": {
+            "errors": 0,
+            "warnings": 106,
+            "shorts": 0,
+            "dangling_tracks": 0,
+            "dangling_vias": 0,
+            "unconnected_total": 442,
+            "unconnected_unique_nets": 127,
+            "schematic_parity_conflicts": 0,
+            "by_type": {
+              "warning:annular_width": 1,
+              "warning:lib_footprint_mismatch": 45,
+              "warning:silk_over_copper": 15,
+              "warning:silk_overlap": 44,
+              "warning:via_diameter": 1
+            }
+          },
+          "erc": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "pcb_sha256": "abed0ebf47b8d891922ed7cb42e1b18c27c5a78d0ee14041ad258e8ad21ab82a",
+          "sch_sha256": "a91d1231f9cb575f2fbb09b21a4e33443688c2d54ae442bec778b52537e11282",
+          "net_sha256": "4f275319432f43c94d5a5fc517c06697945824c57718b8517d09db84255926c0"
+        },
+        "PCB2": {
+          "footprint_count": 139,
+          "track_count": 47,
+          "via_count": 2,
+          "drc": {
+            "errors": 0,
+            "warnings": 85,
+            "shorts": 0,
+            "dangling_tracks": 0,
+            "dangling_vias": 0,
+            "unconnected_total": 315,
+            "unconnected_unique_nets": 90,
+            "schematic_parity_conflicts": 0,
+            "by_type": {
+              "warning:annular_width": 2,
+              "warning:lib_footprint_mismatch": 45,
+              "warning:silk_over_copper": 10,
+              "warning:silk_overlap": 22,
+              "warning:track_width": 4,
+              "warning:via_diameter": 2
+            }
+          },
+          "erc": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "pcb_sha256": "77a64da48157af348d54e1c003367c4d295fc9e6e3d46d2754e649162c859f9f",
+          "sch_sha256": "27198d00e83a3306f9d8b99bb077ba7a55a4071df414d82752ab8378f619931a",
+          "net_sha256": "633e88ecb35d8e3fdd4ac96f9ea51160d4f57f3f2f86745c2137fea0a195b9f3"
+        },
+        "PCB3": {
+          "footprint_count": 16,
+          "track_count": 1,
+          "via_count": 0,
+          "drc": {
+            "errors": 0,
+            "warnings": 4,
+            "shorts": 0,
+            "dangling_tracks": 0,
+            "dangling_vias": 0,
+            "unconnected_total": 60,
+            "unconnected_unique_nets": 17,
+            "schematic_parity_conflicts": 0,
+            "by_type": {
+              "warning:silk_over_copper": 2,
+              "warning:silk_overlap": 2
+            }
+          },
+          "erc": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "pcb_sha256": "86c5c84f3a42c59dab76a3557afff309b4793eb9af85261aef14b4e9c2281ab1",
+          "sch_sha256": "0e6c2228ca84209879e6f7c1e1a1499cc0212852a09b538d2a0f4e2abf584690",
+          "net_sha256": "69f45c2cdc605b66e04f59ce2cf602e589e123c7bb5fcca14afd69d2ec4268ea"
+        }
+      }
+    },
+    "freecad_1_1_3": {
+      "total_live_footprints_parsed": 338,
+      "component_vs_component_pairs": 12741,
+      "component_vs_mech_pairs": 1388,
+      "totals": {
+        "component_vs_component_collisions": 0,
+        "component_vs_mech_collisions": 0,
+        "zone_height_cap_violations": 0,
+        "edge_margin_below_0p30mm": 0,
+        "edge_margin_below_0p35mm_advisory": 3
+      },
+      "model_3d_geometry_gate_pass": true
+    },
+    "bom_summary": {
+      "bom_lines": 69,
+      "unit_bom_sum_cny": 2593.19,
+      "r1e_unit_bom_sum_cny": 2581.68,
+      "r1f_unit_bom_delta_cny": 11.51,
+      "moq_cash_sum_cny": 3398.91,
+      "r1e_full_bom_moq_cash_cny": 3361.96,
+      "r1f_moq_cash_delta_cny": 36.95,
+      "r1e_scm_s2c_real_exec_baseline_cny": 3056.45,
+      "projected_s2c_plus_r1f_eco_before_lrcd_cny": 3093.4,
+      "bom_mass_sum_g": 40.243,
+      "rounding_drift_cny": 0.0,
+      "bom_sha256": "d2123419594908f53322e69ee1e93220b75679a53184fc3b2e20c4eac32d0aaa"
+    }
+  }
+}

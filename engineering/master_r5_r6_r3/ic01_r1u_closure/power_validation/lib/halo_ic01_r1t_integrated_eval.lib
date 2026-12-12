@@ -1,0 +1,110 @@
+* ==============================================================================
+* ZYD HALO IC01-R1-T-00 Isolated Integrated Power & Asymmetric Bus SPICE Library
+* Target Simulator: ngspice-42 (WSL2 / Ubuntu 24.04)
+* Governance: NOT FROZEN / NOT FOR FAB — Isolated Necessary-Conditions Study Only
+*
+* IMPORTANT EPISTEMIC & MODELING DISCLOSURE:
+*   TI (LM66200, TPS2116, LM66100, LM73100, TPS25210) and ADI (LTC4415, LTC4413,
+*   MAX40200) do NOT supply unencrypted ngspice-compatible SPICE models matching
+*   worst-case reverse-blocking propagation delay guarantees (t_RCB MAX is NOT
+*   guaranteed in ANY of these 8 primary manufacturer datasheets).
+*   Therefore, all integrated IC subcircuits below are EXPLICIT BEHAVIORAL
+*   DATASHEET MODELS parameterized directly from primary PDF Electrical
+*   Characteristics tables. Missing vendor SPICE models and missing datasheet
+*   MAX t_RCB remain explicitly flagged as BLOCKED.
+* ==============================================================================
+
+.include halo_ic01_r1r_portable.lib
+
+* ==============================================================================
+* 1. Upstream 38.1mA Active Hardware Current Limiter ONLY (Extracted Verbatim
+*    from HALO_BRANCH_R1R_E96 without discrete ideal diode)
+*    Used to evaluate integrated ideal diodes in the frozen 4-cell 38.1mA/cell
+*    PACK-142 architecture without lowering upstream current protection.
+* ==============================================================================
+.subckt HALO_BRANCH_CLIM_ONLY vbat_sw drain vref_in gnd PARAMS: RSENSE=0.215 VOS=0.0
+R_shunt vbat_sw csa_in {RSENSE}
+X_csa   vbat_sw csa_in csa_out vbat_sw gnd SGM8199A2_R6R1 PARAMS: VOS={VOS}
+R_csa   csa_out err_inp 47k
+C_filt  err_inp gnd     4.7n
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm 4.7n
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1
+R_g     op_out  gate_lim 4.7k
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_B54_CLIM
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_PNP_CLIM
+Q_hp2   err_inp  hp_b2  csa_in Q_PNP_CLIM
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+.model D_B54_CLIM D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_CLIM PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_CLIM_ONLY
+
+* ==============================================================================
+* 2. TI LM66200DRLR Behavioral Datasheet Model (TI SLVSG04, Nov 2021)
+*    - Single-active-channel automatic priority power MUX (Sec 7.3.1 p.9,
+*      Sec 7.4 p.10): conducts HIGHER of VIN1 / VIN2 ONLY (CANNOT load-share!).
+*    - Break-before-make switchover t_SW = 6.2 us typ (NO MAX guaranteed).
+*    - Reverse current blocking V_RCB,R = 42 mV typ / 70 mV MAX (-40..105C),
+*      V_RCB,F = 17 mV min / 40 mV typ, t_RCB = 2.0 us typ (NO MAX guaranteed!).
+*    - R_ON = 40 mOhm typ / 48 mOhm max @ 25C / 55 mOhm max (-40..85C).
+*    - Exact causal delay stage: tau = TRCB_US / ln(2) so 50% trip occurs at
+*      exact t = TRCB_US after V(vout) - V(vin_k) exceeds VRCBR.
+* ==============================================================================
+.subckt LM66200_BEHAV_SLVSG04 vin1 vin2 vout gnd PARAMS: RON=0.048 VRCBR=0.042 VRCBF=0.017 TRCB_US=2.0 TSW_US=6.2 VHYST=0.020 IQ_UA=3.7
+* Priority comparator (1 -> VIN1 preferred, 0 -> VIN2 preferred) with hysteresis & t_SW delay
+B_pri_raw n_pri_raw gnd V={ 0.5 + 0.5*tanh((V(vin1) - V(vin2) + {VHYST}*(2*V(n_pri_d) - 1))/0.004) }
+R_pri_d   n_pri_raw n_pri_d 1k
+C_pri_d   n_pri_d   gnd {TSW_US*1e-6 / 0.693147 / 1000.0}
+
+* Break-before-make single-channel gate command (NEVER both > 0.5 simultaneously; crisp OFF during dead-time!)
+B_sel1    n_sel1    gnd V={ 0.5 + 0.5*tanh((V(n_pri_d) - 0.65)/0.02) }
+B_sel2    n_sel2    gnd V={ 0.5 + 0.5*tanh((0.35 - V(n_pri_d))/0.02) }
+
+* Channel 1 reverse current blocking comparator with causal t_RCB delay
+B_rcb1_r  n_rcb1_r  gnd V={ 0.5 + 0.5*tanh(((V(vout) - V(vin1)) - ({VRCBR} - ({VRCBR}-{VRCBF})*V(n_rcb1_d)))/0.002) }
+R_rcb1_d  n_rcb1_r  n_rcb1_d 1k
+C_rcb1_d  n_rcb1_d  gnd {TRCB_US*1e-6 / 0.693147 / 1000.0}
+B_blk1    n_blk1    gnd V={ 0.5 + 0.5*tanh((V(n_rcb1_d) - 0.5)/0.04) }
+
+* Channel 2 reverse current blocking comparator with causal t_RCB delay
+B_rcb2_r  n_rcb2_r  gnd V={ 0.5 + 0.5*tanh(((V(vout) - V(vin2)) - ({VRCBR} - ({VRCBR}-{VRCBF})*V(n_rcb2_d)))/0.002) }
+R_rcb2_d  n_rcb2_r  n_rcb2_d 1k
+C_rcb2_d  n_rcb2_d  gnd {TRCB_US*1e-6 / 0.693147 / 1000.0}
+B_blk2    n_blk2    gnd V={ 0.5 + 0.5*tanh((V(n_rcb2_d) - 0.5)/0.04) }
+
+* Channel 1 & Channel 2 effective conductance (OFF resistance = 100 MegOhm -> < 50nA leakage)
+B_en1     n_en1     gnd V={ V(n_sel1) * (1.0 - V(n_blk1)) }
+B_en2     n_en2     gnd V={ V(n_sel2) * (1.0 - V(n_blk2)) }
+B_ch1     vin1      vout I={ (V(vin1) - V(vout)) * (V(n_en1)/{RON} + 1e-8) }
+B_ch2     vin2      vout I={ (V(vin2) - V(vout)) * (V(n_en2)/{RON} + 1e-8) }
+
+* Quiescent supply current from higher rail
+B_iq1     vin1      gnd I={ {IQ_UA}*1e-6 * V(n_sel1) }
+B_iq2     vin2      gnd I={ {IQ_UA}*1e-6 * V(n_sel2) }
+.ends LM66200_BEHAV_SLVSG04
+
+* ==============================================================================
+* 3. Single-Channel Ideal Diode IC Behavioral Datasheet Model
+*    Parameterized for peer primary PDFs:
+*      - TI LM66100DCKR   (SLVSEZ8A): RON=0.095, VREV_TH=0.080 MAX, TOFF_US=2.0 typ, IQ_UA=1.3
+*      - TI LM73100RPWR   (SNOSDC0A): RON=0.048, VREV_TH=0.0365 MAX, TOFF_US=1.0 typ, IQ_UA=492.0
+*      - TI TPS25210RPWR  (SLVSFX8A): RON=0.048, VREV_TH=0.0365 MAX, TOFF_US=1.0 typ, IQ_UA=593.0
+*      - ADI LTC4415      (4415fa):   RON=0.075, VREV_TH=0.050 MAX, TOFF_US=2.0 typ, IQ_UA=75.0
+*      - ADI LTC4413      (4413fd):   RON=0.140, VREV_TH=0.010 MAX, TOFF_US=4.0 typ, IQ_UA=40.0
+*      - ADI MAX40200     (19-8728):  RON=0.120, VREV_TH=0.020 typ, TOFF_US=65.0 typ, IQ_UA=18.0
+* ==============================================================================
+.subckt IDEAL_DIODE_PEER_BEHAV vin vout gnd PARAMS: RON=0.050 VREV_TH=0.0365 VREC_TH=0.015 TOFF_US=1.0 IQ_UA=40.0
+B_rcb_r   n_rcb_r   gnd V={ 0.5 + 0.5*tanh(((V(vout) - V(vin)) - ({VREV_TH} - ({VREV_TH}-{VREC_TH})*V(n_rcb_d)))/0.002) }
+R_rcb_d   n_rcb_r   n_rcb_d 1k
+C_rcb_d   n_rcb_d   gnd {TOFF_US*1e-6 / 0.693147 / 1000.0}
+B_blk     n_blk     gnd V={ 0.5 + 0.5*tanh((V(n_rcb_d) - 0.5)/0.04) }
+B_ch      vin       vout I={ (V(vin) - V(vout)) * ((1.0 - V(n_blk))/{RON} + 1e-8) }
+B_iq      vin       gnd I={ {IQ_UA}*1e-6 }
+.ends IDEAL_DIODE_PEER_BEHAV
