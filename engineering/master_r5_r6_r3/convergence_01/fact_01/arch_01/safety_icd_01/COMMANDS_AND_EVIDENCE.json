@@ -1,0 +1,84 @@
+{
+  "document_id": "IC01_CONV_04_COMMANDS_AND_EVIDENCE",
+  "task_id": "IC01-CONV-04 / HALO-SAFETY-ICD-01",
+  "timestamp_utc": "2026-12-12T16:07:59.848466+00:00",
+  "a0_preflight_summary": {
+    "branch": "agent/master-r5-r6-r3",
+    "local_head": "d25f68e908f91cd8f4fb0341f8173818b3308e68",
+    "local_tree": "52b009d891ec61361869aa373c344b096f89dd7a",
+    "remote_head": "d25f68e908f91cd8f4fb0341f8173818b3308e68",
+    "dirty_count_before_start": 0,
+    "target_dir_existed_before_start": false,
+    "pinned_aiar_blobs_verified": "20/20",
+    "pinned_external_pcbk_blobs_verified": "7/7 (plus 37 additional static files fetched with git-blob SHA-1 match)",
+    "python_version": "Python 3.14.6",
+    "git_version": "git version 2.56.0.windows.4",
+    "gh_version": "gh version 2.103.3 (2026-10-26)",
+    "ram_free_gb": "1.07 / 15.73",
+    "disk_d_free_gb": 60.12,
+    "write_probes_or_unrelated_creds": "NONE (prohibited by A0)"
+  },
+  "recorded_commands": [
+    {
+      "step": "A0_git_fetch_and_head_tree_check",
+      "command": "git fetch origin --prune; git rev-parse HEAD; git rev-parse HEAD^{tree}; git status --porcelain",
+      "exit_code": 0,
+      "result_summary": "HEAD=d25f68e908f91cd8f4fb0341f8173818b3308e68, TREE=52b009d891ec61361869aa373c344b096f89dd7a, DIRTY=0, TARGET_EXISTS=False"
+    },
+    {
+      "step": "A0_pinned_blob_verification",
+      "command": "python check_pins.py (20 AIAR pinned commits/trees/blobs + 7 pinned pyl312/pcb-knowledge-agent blobs)",
+      "exit_code": 0,
+      "result_summary": "AIAR 20/20 match=True; External repo 520aa888 Tree 74284e31 7/7 pinned Blobs match=True; 30 external rule files statically cataloged (0 third-party scripts executed)"
+    },
+    {
+      "step": "A2_A3_formal_pcb_and_fact_inspection",
+      "command": "python inspect_pcbs_detail.py (read-only KiCad PCB pad geometry extraction + FACT_01 / 05 SCM fixed index check)",
+      "exit_code": 0,
+      "result_summary": "Verified PCB1/PCB2/PCB3 untouched SHA-256; discovered PCB2:J_POGO_L & PCB3:J_POGO_R use un-mirrored 1x8 0.70 mm flex pads (POGO_8P_QR_FLEX_IPC) vs RFQ-03 2x4 1.27 mm; verified TI_BQ25170_SLUSDJ8A.pdf local SHA-256 90ddfdb3..."
+    },
+    {
+      "step": "A1_A4_build_core_json_artifacts",
+      "command": "python scripts/build_safety_icd_01_docs.py",
+      "exit_code": 0,
+      "wall_time_ms": 1513,
+      "result_summary": "Generated SAFETY_CONTRACT_DRAFT.json, VENDOR_EVIDENCE.json, SYSTEM_ICD.json, EDA_KNOWLEDGE_REVIEW.json, NEXT_ACTIONS.json, SOURCE_INDEX.json"
+    },
+    {
+      "step": "A4_candidate_validators_initial_seal",
+      "command": "python scripts/test_safety_icd_01_candidates.py --output VALIDATION_RESULTS.json --allow-initial-seal",
+      "exit_code": 0,
+      "wall_time_ms": 82.82,
+      "result_summary": "18/18 PASS (all_pass=True); covers CONV03-GPT-01/02/03 + EDA-KNOWLEDGE-01 positive & negative counterexamples"
+    },
+    {
+      "step": "A4_conv03_gpt01_negative_in_archive_refusal",
+      "command": "python scripts/test_safety_icd_01_candidates.py --output VALIDATION_RESULTS.json",
+      "exit_code": 1,
+      "result_summary": "CONV03-GPT-01 GUARD REJECTED in-archive write without --allow-initial-seal (expected exit_code=1)"
+    },
+    {
+      "step": "A4_conv03_gpt01_default_isolated_external_run",
+      "command": "python scripts/test_safety_icd_01_candidates.py",
+      "exit_code": 0,
+      "wall_time_ms": 60.57,
+      "result_summary": "18/18 PASS written strictly to external temp path; 0 bytes modified inside safety_icd_01/"
+    }
+  ],
+  "observed_telemetry_and_unknowns": {
+    "build_and_test_local_wall_ms": 1656.39,
+    "token_usage": "UNKNOWN (not exposed to local shell/Python runtime)",
+    "api_quota": "UNKNOWN (not exposed to local shell/Python runtime)",
+    "wait_and_retries": "3 transient GitHub API EOF retries during static external blob fetch (all resolved with 100% SHA-1 match); 0 validator rework cycles",
+    "new_cost_cny": 0.0,
+    "valid_evidence_increment": {
+      "separated_safety_regimes_drafted": 4,
+      "vendor_evidence_items_audited": 6,
+      "rfq_delta_drafts_not_sent": 3,
+      "system_icds_audited": 4,
+      "external_rules_statically_inventoried": 30,
+      "candidate_validator_tests_passed": "18/18",
+      "parent_req_conv_01_files_verified_immutable": 15
+    }
+  }
+}

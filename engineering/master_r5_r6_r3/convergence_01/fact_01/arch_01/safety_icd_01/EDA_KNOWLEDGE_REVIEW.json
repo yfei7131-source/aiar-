@@ -1,0 +1,261 @@
+{
+  "document_id": "IC01_CONV_04_EDA_KNOWLEDGE_01_REVIEW",
+  "task_id": "IC01-CONV-04 / HALO-SAFETY-ICD-01",
+  "decision_ref": "DEC-183, DEC-184",
+  "timestamp_utc": "2026-12-12T16:03:54.168697+00:00",
+  "status": "STATIC_ISOLATED_REVIEW_COMPLETE / EXTERNAL_EXECUTION_NOT_RUN",
+  "external_reference_pinned": {
+    "repo": "https://github.com/pyl312/pcb-knowledge-agent",
+    "commit": "520aa88857800a600cb3229bfc8223d1f6255095",
+    "tree": "74284e318194594d267e7719330da62156d363f4",
+    "license": "MIT (Copyright (c) 2026 PCB-K Agent contributors; Blob 9ba3382eecc4bc489b574e13daf44910194cb065)",
+    "reuse_policy": "Methodology study ONLY (no external script execution, no third-party code copied verbatim; MIT attribution preserved in case of any future approved code reuse).",
+    "isolation_compliance": {
+      "third_party_scripts_executed": false,
+      "private_halo_data_uploaded": false,
+      "external_cloud_login": false,
+      "extra_dependencies_installed": false,
+      "new_cost_incurred_cny": 0.0,
+      "new_agent_or_parallel_fact_source_created": false,
+      "kicad_9_0_9_formal_main_platform_unchanged": true,
+      "eda_v3_2_7_production_boundaries_unchanged": true
+    }
+  },
+  "structured_knowledge_and_admission_review": {
+    "external_rule_inventory": {
+      "total_rules": 30,
+      "by_scene": {
+        "power": 14,
+        "mcu": 8,
+        "usb": 8
+      },
+      "external_provenance_limitation": "External docs/limitations.md §3.4 explicitly admits all 30 rules cite generic '通用硬件设计规范（整理）' (20 AI-drafted, 10 compiled) with ZERO third-party engineer review. Therefore 0/30 external rules may bind HALO production hard gates without primary-datasheet applicability proof and independent central review.",
+      "all_30_rule_ids": [
+        "power-creepage-001",
+        "power-dcdc-loop-001",
+        "power-decoupling-001",
+        "power-enable-pin-001",
+        "power-feedback-001",
+        "power-ground-plane-001",
+        "power-inductor-rating-001",
+        "power-input-protection-001",
+        "power-ldo-io-cap-001",
+        "power-output-cap-esr-001",
+        "power-reverse-polarity-001",
+        "power-thermal-pad-001",
+        "power-trace-width-001",
+        "power-via-current-001",
+        "mcu-analog-power-001",
+        "mcu-boot-001",
+        "mcu-crystal-001",
+        "mcu-crystal-load-001",
+        "mcu-decoupling-001",
+        "mcu-reset-001",
+        "mcu-swd-001",
+        "mcu-unused-pin-001",
+        "usb-cc-resistor-001",
+        "usb-common-mode-001",
+        "usb-diff-impedance-001",
+        "usb-diff-length-001",
+        "usb-diff-routing-001",
+        "usb-esd-001",
+        "usb-shield-ground-001",
+        "usb-vbus-cap-001"
+      ]
+    },
+    "critical_retrieval_defect_identified_for_halo": {
+      "external_code_ref": "agent/retrieval.py (Blob c9269332da83c05ce403b19152e16ba355cc30fc)",
+      "mechanism": "detect_scene() picks a SINGLE winning scene (power OR mcu OR usb), and retrieve(..., k=8) filters to rule.scene == scene then truncates at Top-K.",
+      "halo_safety_failure_mode": "HALO PCB1/PCB2/PCB3 are multi-domain boards combining 4-battery power, ESP32-S3 MCU strapping/RF, USB-C CC/ESD, and Pogo fast-shed. Single-scene filtering drops ALL rules from the other 2 domains, and Top-K=8 drops lower-scored safety rules (e.g., power has 14 rules -> at least 6 rules dropped even inside power!).",
+      "halo_mandatory_remediation": [
+        "1. Mandatory safety rules (tier='MANDATORY_SAFETY') MUST ALWAYS load in full, completely bypassing single-scene filtering and Top-K truncation.",
+        "2. Multi-domain queries MUST union all matched domains rather than picking argmax(hits).",
+        "3. Cross-domain omission or UNKNOWN rule applicability MUST return BLOCKED_UNKNOWN / FAIL — NEVER PASS."
+      ]
+    },
+    "minimal_halo_fact_and_gate_schema_mapping": {
+      "required_fields": [
+        "id",
+        "fixed_source",
+        "applicability_scope",
+        "constraint",
+        "counterexample",
+        "executable_check",
+        "evidence",
+        "status"
+      ],
+      "single_source_of_truth_binding": "Maps directly onto existing FACT_01_LEDGER.json + 38 standing gates + SAFETY_CONTRACT_DRAFT.json — ZERO parallel fact database.",
+      "representative_mapped_rules": [
+        {
+          "id": "HALO-SAFE-TB6-001",
+          "tier": "MANDATORY_SAFETY",
+          "fixed_source": "DEC-175 / REQ_TRACE.json (6d7697d5) / SAFETY_CONTRACT_DRAFT.json",
+          "applicability_scope": [
+            "power",
+            "pogo",
+            "battery",
+            "charging"
+          ],
+          "constraint": "Standing gate: per-branch |I_peak| < 10.0 mA (strict '<'); non-finite/missing node/window rejected; reverse subcheck cannot overwrite standing verdict.",
+          "counterexample": "eval_tb6(1, NaN, true, true) -> false PASS (CONV03-GPT-02); Z1 PP_bounce_1p0 fwd=1742.94 mA / rev=0.47 mA.",
+          "executable_check": "safety_icd_01/candidate_validators.py::eval_tb6_candidate",
+          "evidence": "VALIDATION_RESULTS.json (CONV03-GPT-02 tests)",
+          "status": "RESEARCH_CANDIDATE_ACTIVE (standing gate unchanged)"
+        },
+        {
+          "id": "HALO-SAFE-POGO-001",
+          "tier": "MANDATORY_SAFETY",
+          "fixed_source": "DEC-182 / SYSTEM_ICD.json / formal PCB2:J_POGO_L & PCB3:J_POGO_R",
+          "applicability_scope": [
+            "power",
+            "pogo",
+            "mechanical"
+          ],
+          "constraint": "Bilateral L/R Pogo mating requires signed drawing hash + 4-hop map + mirror orientation + DET break-first / GND break-last + finite positive tilt tolerance margin.",
+          "counterexample": "eval_pogo_release(5, 5, true) -> false VERIFIED (CONV03-GPT-03).",
+          "executable_check": "safety_icd_01/candidate_validators.py::eval_pogo_mating_candidate",
+          "evidence": "VALIDATION_RESULTS.json (CONV03-GPT-03 tests)",
+          "status": "RESEARCH_CANDIDATE_ACTIVE (Pogo remains UNKNOWN_WAIT_EVIDENCE)"
+        },
+        {
+          "id": "HALO-SAFE-CHG-001",
+          "tier": "MANDATORY_SAFETY",
+          "fixed_source": "TI_BQ25170_SLUSDJ8A.pdf §7.3.1.1 (sha256 90ddfdb3...)",
+          "applicability_scope": [
+            "power",
+            "charging"
+          ],
+          "constraint": "BQ25170 I_CHG < 50 mA requires ISET RC stability compensation; VSET 2+2 slots MUST match cell max charge voltage.",
+          "counterexample": "PACK-149 (1+3) on 2+2 board; 15.7-20.0 mA BQ25170 without ISET RC.",
+          "executable_check": "Cross-checked in VENDOR_EVIDENCE.json & SYSTEM_ICD.json (no formal ECO authorized)",
+          "evidence": "VENDOR_EVIDENCE.json VE-IC-BQ25170DSGR",
+          "status": "WAIT_EVIDENCE / OPEN_GAP"
+        },
+        {
+          "id": "EXT-REF-POWER-001 (from power-ldo-io-cap-001 / power-output-cap-esr-001)",
+          "tier": "EXTERNAL_ADVISORY_UNREVIEWED",
+          "fixed_source": "pyl312/pcb-knowledge-agent@520aa888 knowledge/power/power-ldo-io-cap-001.md (Blob cc5594a3)",
+          "applicability_scope": [
+            "power",
+            "ldo"
+          ],
+          "constraint": "LDO IN/OUT caps rated >=2x working V, placed close, ESR stability region checked — ADVISORY ONLY; HALO LP5907SNX-1.8 MUST use TI SNVS798 (sha256 f5deda2f...) rather than generic AMS1117 rule.",
+          "counterexample": "Blindly applying AMS1117 ESR rule or 2x voltage rule without Murata DC-bias derating.",
+          "executable_check": "NOT_BOUND_TO_HARD_GATE",
+          "evidence": "External docs/limitations.md §3.4 (unreviewed)",
+          "status": "REFERENCE_ONLY_NOT_PRODUCTION_GATE"
+        },
+        {
+          "id": "EXT-REF-USB-001 (from usb-cc-resistor-001 / usb-esd-001)",
+          "tier": "EXTERNAL_ADVISORY_UNREVIEWED",
+          "fixed_source": "pyl312/pcb-knowledge-agent@520aa888 knowledge/usb/usb-cc-resistor-001.md & usb-esd-001.md",
+          "applicability_scope": [
+            "usb",
+            "esd"
+          ],
+          "constraint": "USB-C CC1/CC2 & ESD placement — ADVISORY ONLY; HALO uses TUSB320LAIRWBR (TI SLLSER1) + USBLC6-2SC6 (ST DS4260 Rev 7, sha256 bc30154f...) instead of passive 5.1k-only CC.",
+          "counterexample": "External generic 5.1k CC rule conflicts with HALO active TUSB320LAI CC controller if enforced blindly!",
+          "executable_check": "NOT_BOUND_TO_HARD_GATE",
+          "evidence": "HALO COMPONENT_DATASHEET_EVIDENCE.json U35 / D1 / D2",
+          "status": "REFERENCE_ONLY_APPLICABILITY_CONFLICT_NOTED"
+        }
+      ]
+    }
+  },
+  "jlc_eda_cli_static_capability_and_five_distinctions": {
+    "scope": "STATIC_ANALYSIS_ONLY (ZERO client launch, ZERO cloud project creation, ZERO autoRouting/clearRouting, ZERO production transfer).",
+    "kiCad_remains_formal_main_platform": true,
+    "jlc_cli_role": "ISOLATED_AUXILIARY_CANDIDATE_ONLY (NOT_RUN in CONV-04)",
+    "static_api_observations_from_pinned_recipes": {
+      "recipes_audited": [
+        "agent/recipes/drc.js (Blob f0c138e0)",
+        "agent/recipes/layout_route.js (Blob e7b7991d)",
+        "agent/recipes/stackup.js (Blob 5c5f2f24)",
+        "agent/recipes/verify_netlist.js (Blob 739da994)",
+        "cases/case1-ldo/invoke-runs/20261211-165815/results.json (Blob 811d5f98)",
+        "docs/limitations.md (Blob 9961ab5e)"
+      ],
+      "hard_blockers_for_halo_production": [
+        "ONLINE-only cloud mode (cannot switch offline, no local .eprj3 file generated -> violates HALO local immutable Git & zero-private-upload boundary!).",
+        "Headless export blocked by GUI dialog (sys_FileSystem.saveFile cannot export Gerber/BOM/CPL headlessly).",
+        "Physical stackup API (@alpha savePhysicalStackingConfiguration) returns false; getStackup() remains 2 copper layers / 62.993 mil (cannot express HALO 0.80 mm 6L/4L FR-4 stackup).",
+        "Pure ASCII short paths required (HALO workspace contains Chinese path characters 'AI-AR眼镜/产品设计/AI眼镜').",
+        "Global clearRouting() + autoRouting() is STRICTLY PROHIBITED on HALO locked copper / formal PCBs."
+      ]
+    },
+    "mandatory_five_distinctions": [
+      {
+        "id": "DIST-01",
+        "pair": "Copper layer enablement vs Physical stackup",
+        "evidence": "results.json stackup step: setTheNumberOfCopperLayers(4) -> enabledCopperLayers=[1,2,15,16] (layerStatus===1), while physical.copper=['Top Layer','Bottom Layer'] and totalThickness=62.993 mil; docs/limitations.md §4.6 confirms savePhysicalStackingConfiguration is @alpha and returns false.",
+        "halo_rule": "Enabling 4/6 signal layers NEVER certifies physical board thickness (0.80 mm), dielectric spacing, impedance, or ordinary-TH drill/aspect-ratio stackup."
+      },
+      {
+        "id": "DIST-02",
+        "pair": "Full-pin netlist vs Wired-pin subset",
+        "evidence": "results.json verify_netlist: componentCount=7, pinCount=30, wire_nets wired=24 (J1 pins A6/A7/B6/B7/A8/B8 left ''); docs/limitations.md §4.4 confirms wire_nets only draws 40 mil stubs using net labels.",
+        "halo_rule": "A wired-pin subset check NEVER certifies full-pin electrical connectivity, unconnected pin safety, or cross-board FPC/Pogo harness mapping."
+      },
+      {
+        "id": "DIST-03",
+        "pair": "DRC passed=true vs Product safety",
+        "evidence": "drc.js checks eda.pcb_Drc.check(true,false,false) (passed=true, violationCount=0 on 7-part AMS1117 board); layout_route.js §4.7 shows autoRouting even self-reports success=true while DRC has Connection Error until clearRouting()+retry.",
+        "halo_rule": "DRC 0 violations NEVER proves TB6 reverse blocking, cell SOA, G26 thermal <=41 C, Pogo make/break safety, BQ25170 <50 mA stability, or hardware privacy interlock."
+      },
+      {
+        "id": "DIST-04",
+        "pair": "Library ID existence vs Real stock / orderability",
+        "evidence": "docs/limitations.md §4.9: lib_Device.getByLcscIds only confirms LCSC catalog entry & footprint exist, NOT inventory, price, MOQ, or JLCPCB SMT stock.",
+        "halo_rule": "Library existence NEVER closes SCM RFQ, real cash cost (<=2000 CNY hard gate), or component lead-time / NRND risk."
+      },
+      {
+        "id": "DIST-05",
+        "pair": "Design-plan text A/B vs Real engineering-artifact A/B",
+        "evidence": "cases/case1-ldo/ab-report.md & ab-evidence.md explicitly warn: '评估对象是设计方案文本，尚无 PCB 产物，不能作为 G3 最终验收证据'.",
+        "halo_rule": "Text-plan checklist improvement (e.g., 6->0 violations) CANNOT be reported as verified PCB/hardware engineering improvement or production speedup."
+      }
+    ],
+    "isolated_minimal_verification_contract_not_run": {
+      "execution_status": "NOT_RUN (requires separate explicit central/owner authorization; ZERO external CLI execution in CONV-04)",
+      "allowed_future_scope_if_authorized": "Synthetic non-private dummy test board ONLY (no HALO IP, no cloud upload of HALO files), read-only API capability probe verifying offline availability, stackup readback, full-pin netlist diff, and headless export exit code.",
+      "explicitly_forbidden": [
+        "Opening or uploading HALO private schematics/PCBs to external cloud",
+        "autoLayout / autoRouting / clearRouting on HALO boards",
+        "Replacing KiCad 9.0.9 or weakening EDA v3.2.7 ledger/fail-closed controls"
+      ]
+    }
+  },
+  "real_rd_efficiency_measurement_contract": {
+    "decision_ref": "DEC-165, DEC-183",
+    "perf_00_standing_status": "CONDITIONAL / 0/7 (unchanged; 100x speedup UNPROVEN — NEVER claimed!)",
+    "controlled_ab_protocol": {
+      "fixed_controls": [
+        "Identical pinned input commit/Blobs & identical acceptance rubric",
+        "Fixed model identifier, temperature/decoding parameters, and tool permissions",
+        "Fixed mandatory safety rule set (bypassing Top-K) vs baseline",
+        "Evaluation strictly on real verifiable engineering artifacts (KiCad netlist/ERC/DRC, Python verifier exit codes, primary-source hashes) — NEVER text-plan self-grades"
+      ],
+      "mandatory_metrics": [
+        "defect_escape_rate_and_false_pass_rate (independent central audit)",
+        "wall_clock_time_seconds (measured locally per step)",
+        "token_usage_input_output (UNKNOWN if not exposed by harness)",
+        "quota_and_monetary_cost_cny (UNKNOWN if not exposed by harness)",
+        "wait_time_and_rework_cycles (measured from actual retry/rework log)",
+        "valid_evidence_increment (count of newly verified Blobs / closed root causes / reproducible tests)"
+      ],
+      "anti_inflation_rules": [
+        "Any unmeasured metric MUST be recorded as 'UNKNOWN' — NEVER estimated or extrapolated.",
+        "No '100x' or percentage efficiency claim permitted without >=3 replicated real-artifact trials and independent central verification."
+      ]
+    },
+    "conv04_actual_observed_telemetry": {
+      "note": "Actual obtainable local telemetry for this CONV-04 run; unavailable platform metrics honestly marked UNKNOWN.",
+      "token_usage": "UNKNOWN (not exposed to local shell/Python runtime)",
+      "api_quota_consumed": "UNKNOWN (not exposed to local shell/Python runtime)",
+      "external_cost_cny": 0.0,
+      "network_retries_observed": "Transient GitHub API EOF on 3/40 static blob reads during external repo inspection; resolved via retry with 100% git-blob SHA-1 verification.",
+      "rework_cycles_on_validators": 0,
+      "valid_evidence_increment": "4 core JSON convergence specs + 3 independent research candidate validators (CONV03-GPT-01/02/03) + synthetic anti-Top-K rule guard + live KiCad PCB 1x8 0.70 mm Pogo geometry proof + verified TI SLUSDJ8A §7.3.1.1 <50 mA gap."
+    }
+  }
+}

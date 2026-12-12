@@ -1,0 +1,271 @@
+{
+  "document_id": "IC01_CONV_04_VENDOR_EVIDENCE_AND_MIN_RFQ_DRAFT",
+  "task_id": "IC01-CONV-04 / HALO-SAFETY-ICD-01",
+  "decision_ref": "DEC-181, DEC-184",
+  "timestamp_utc": "2026-12-12T16:03:54.168697+00:00",
+  "status": "WAIT_EVIDENCE / RFQ_DRAFT_ONLY_NOT_SENT",
+  "governance": {
+    "pack_142_priority_research_only": true,
+    "pack_142_not_formally_selected": true,
+    "pack_149_1plus3_conflict_retained": true,
+    "fixed_board_slots_unchanged": "RB=4.20V(27k/15k), LB=4.20V(27k/15k), RR=4.35V(24k/19.1k), LR=4.35V(24k/19.1k)",
+    "zero_rfq_sent": true,
+    "zero_procurement": true,
+    "zero_unauthorized_disclosure": true,
+    "zero_charger_setting_changes": true
+  },
+  "battery_and_charging_vendor_evidence": [
+    {
+      "item_id": "VE-BAT-LP400718",
+      "part_number": "LP400718",
+      "pack_role": "PACK-142 base cells (2 pcs: RB, LB; 4.20 V slots); PACK-149 base cell (1 pc)",
+      "source_document": {
+        "ref_key": "BAT02 (05 SCM EVIDENCE_01_REGISTER.json Blob 780179fe)",
+        "url": "https://polybattery.com/product/4mm-thin-3-7-volt-small-rechargeable-lipo-battery-40mah-lp400718",
+        "revision": "UNKNOWN",
+        "page_or_section": "Supplier web product electrical table & quantity breaks",
+        "raw_sha256": "UNKNOWN (web-only page check; no signed manufacturer datasheet PDF in repo)"
+      },
+      "applicable_conditions": "Supplier web listing: 0.5C charge/discharge at 23+/-5 C, >=80% after 500 cycles; lists 'PCM yes, NTC no'.",
+      "guaranteed_values": {},
+      "typical_or_catalog_values": {
+        "capacity_mAh": "40 min / 45 typ (supplier listing only — NOT signed HALO guarantee)",
+        "nominal_voltage_V": 3.7,
+        "charge_voltage_V": 4.2,
+        "listed_discharge_mA": "40 mA (1C catalog)",
+        "listed_charge_mA": "20 mA (0.5C catalog)",
+        "listed_impedance_mOhm": "<200 mOhm (measurement method/frequency unresolved — NOT DCIR)",
+        "listed_mass_g": "~0.8 g",
+        "listed_pcm_ntc": "PCM=yes (thresholds UNKNOWN), NTC=no"
+      },
+      "missing_values_wait_evidence": [
+        "Approved exact manufacturer/factory SKU & assembly revision (same code 'LP400718' appears with conflicting protection specs across vendors)",
+        "Signed SOC [100,50,20,5]% x Temp [0,25,45,60] C fresh & aged DCIR matrix (incl. PCM & tab)",
+        "Signed pulse SOA: sub-ms Pogo bounce (peak, Q, I^2*t, 4 closures), 3-10 ms, 50-200 ms, and reverse-current tolerance",
+        "Internal PCM exact OVP/UVP/OCD/OCC/SCP thresholds, blanking delays, and recovery behavior vs external BQ29700DSER",
+        "Folded-tab + PCM max envelope (<= 19.5 x 7.60 x 4.10 mm) & measured mass",
+        "Absence of internal NTC vs PCB NTC_RB/NTC_LB thermal coupling to cell body"
+      ],
+      "halosafety_applicability": "UNKNOWN",
+      "status": "WAIT_EVIDENCE"
+    },
+    {
+      "item_id": "VE-BAT-GRP220535",
+      "part_number": "GRP220535",
+      "pack_role": "PACK-142 removable tail cells (2 pcs: RR, LR; 4.35 V slots); PACK-149 tail cells (2 pcs)",
+      "source_document": {
+        "ref_key": "BAT01 (05 SCM EVIDENCE_01_REGISTER.json Blob 780179fe)",
+        "url": "https://www.grepow.com/shaped-battery/ultra-narrow-battery.html",
+        "revision": "UNKNOWN",
+        "page_or_section": "Grepow ultra-narrow shaped battery catalog table",
+        "raw_sha256": "UNKNOWN (web-only catalog table; no signed manufacturer datasheet PDF in repo)"
+      },
+      "applicable_conditions": "Catalog row only; generic Grepow low-temperature line explicitly NOT transferable to GRP220535.",
+      "guaranteed_values": {},
+      "typical_or_catalog_values": {
+        "capacity_mAh": 31.0,
+        "charge_voltage_V": 4.35,
+        "catalog_discharge_rate": "2C (62 mA catalog — NOT signed HALO guarantee)"
+      },
+      "missing_values_wait_evidence": [
+        "Exact HV SKU, lot specification & signed manufacturer datasheet",
+        "Signed SOC [100,50,20,5]% x Temp [0,25,45,60] C fresh & aged DCIR matrix (incl. PCM & folded tab)",
+        "Signed pulse SOA covering sub-ms bounce (up to 1742.94 mA / 93.2 uC / 8.05e-5 A^2s in Z1 model), 3-10 ms, 50-200 ms, and reverse-current tolerance",
+        "Internal PCM thresholds & recovery vs external BQ29703DSER + CSD85301Q2",
+        "Measured mass & max envelope with folded tabs + PCM (<= 39.2 x 5.75 x 2.50 mm)",
+        "Internal NTC availability & thermal coupling to NTC_RR / NTC_LR"
+      ],
+      "halosafety_applicability": "UNKNOWN",
+      "status": "WAIT_EVIDENCE"
+    },
+    {
+      "item_id": "VE-BAT-GRP220550",
+      "part_number": "GRP220550",
+      "pack_role": "PACK-149 backup candidate 3rd HV cell (1 pc) — CONFLICTS with fixed 2+2 board charging slots!",
+      "source_document": {
+        "ref_key": "BAT01 (05 SCM EVIDENCE_01_REGISTER.json Blob 780179fe)",
+        "url": "https://www.grepow.com/shaped-battery/ultra-narrow-battery.html",
+        "revision": "UNKNOWN",
+        "page_or_section": "Grepow ultra-narrow shaped battery catalog table",
+        "raw_sha256": "UNKNOWN (web-only catalog table)"
+      },
+      "applicable_conditions": "Catalog row only; PACK-149 composition (1x LP400718 4.20V + 2x GRP220535 4.35V + 1x GRP220550 4.35V = 1+3) structurally conflicts with fixed 2+2 board VSET.",
+      "guaranteed_values": {},
+      "typical_or_catalog_values": {
+        "capacity_mAh": 47.0,
+        "charge_voltage_V": 4.35,
+        "catalog_discharge_rate": "2C (94 mA catalog — NOT signed HALO guarantee)"
+      },
+      "missing_values_wait_evidence": [
+        "All signed SOA/DCIR/PCM/mass/envelope items (<= 51.5 x 5.75 x 2.75 mm) identical to GRP220535",
+        "Formal Owner DEC ruling on 1+3 vs 2+2 slot incompatibility before any PACK-149 engineering adoption"
+      ],
+      "halosafety_applicability": "CONFLICT_SLOT_MISMATCH_AND_UNKNOWN",
+      "status": "CONFLICT_SLOT_MISMATCH / WAIT_EVIDENCE / WAIT_APPROVAL"
+    },
+    {
+      "item_id": "VE-IC-BQ25170DSGR",
+      "part_number": "BQ25170DSGR",
+      "pack_role": "4x independent linear chargers: PCB1:U7 (RB), PCB1:U8 (RR), PCB2:U22 (LB), PCB2:U23 (LR)",
+      "source_document": {
+        "ref_key": "TI_BQ25170_SLUSDJ8A.pdf (git 001fd2a2:sourcing/ic01_r1x/evidence_pdfs/TI_BQ25170_SLUSDJ8A.pdf)",
+        "git_blob": "6352ef011b9449798abf1ee0228a7e19c00a5a4c",
+        "url": "https://www.ti.com/lit/ds/symlink/bq25170.pdf",
+        "revision": "SLUSDJ8A",
+        "page_or_section": "§7.3.1.1 ISET Pin Detection (<50 mA RC stability recommendation); VSET bin table; p.32 DSG0008A mechanical drawing",
+        "raw_sha256": "90ddfdb38e001e2b528a3b7605acad04ba7bfd36bc5594d27cff002076c7b545"
+      },
+      "applicable_conditions": "1s Li-Ion linear charger; V_IN = 3.0..6.6 V; VSET digital resistor binning (+/-1%, <200 ppm/C recommended); I_CHG = K_ISET / R_ISET; standard BQ25170 uses basic TS Cold/Hot cutoff (NOT BQ25170J JEITA foldback).",
+      "guaranteed_values": {
+        "vset_bin_27k_V": "4.20 V bin (RB/LB); TI VBAT_REG accuracy +/-0.5% (25 C); full-temp +/-0.8% bounds in repo ledger = [4.1664, 4.2336] V (exact full-temp table row min/max extraction from local PDF pending OCR/PDF parser)",
+        "vset_bin_24k_V": "4.35 V bin (RR/LR); full-temp +/-0.8% bounds in repo ledger = [4.3152, 4.3848] V",
+        "dsg0008a_package": "WSON-8 DSG 2.00 x 2.00 x 0.80 mm max + EPAD (SLUSDJ8A p.32 verified in FACT_01)"
+      },
+      "typical_or_catalog_values": {
+        "K_ISET": "300 A*Ohm (300 V*mA) +/-10% accuracy spec -> RB/LB (15.0 kOhm 1%) = 20.00 mA nom [17.82..22.22 mA]; RR/LR (19.1 kOhm 1%) = 15.71 mA nom [14.00..17.45 mA]",
+        "ts_profile": "Basic Cold/Hot charge suspend (NOT JEITA current/voltage step-down, which requires BQ25170J)"
+      },
+      "missing_values_wait_evidence": [
+        "CRITICAL DESIGN GAP: All 4 channels run at 15.7-20.0 mA (< 50 mA), where TI SLUSDJ8A §7.3.1.1 explicitly recommends an extra RC filter on ISET for current-loop stability — NO ISET RC network is instantiated on formal PCB1/PCB2!",
+        "Exact MPN, tolerance & temperature coefficient of R_VSET_RB/RR/LB/LR and R_ISET_RB/RR/LB/LR (marked UNKNOWN in FACT_01)",
+        "Charge termination accuracy & safety-timer behavior under concurrent parallel system load",
+        "Exact NTC R25/Beta match to BQ25170 TS Cold/Hot ratio thresholds"
+      ],
+      "halosafety_applicability": "PARTIAL_WITH_CRITICAL_LOW_CURRENT_COMPENSATION_GAP",
+      "status": "WAIT_EVIDENCE / DESIGN_GAP_FLAGGED_NO_ECO"
+    },
+    {
+      "item_id": "VE-IC-BQ2970X_AND_CSD85301Q2",
+      "part_number": "BQ29700DSER (U9/U24) + BQ29703DSER (U10/U25) + CSD85301Q2 (Q1/Q2/Q5/Q6)",
+      "pack_role": "4x independent external single-cell hardware protection ICs + dual common-drain N-FETs",
+      "source_document": {
+        "ref_key": "FACT_01_SOURCE_INDEX.json (919fc6b2765e7cc4 BQ2970; d4f43fbf807274c6 CSD85301Q2)",
+        "url": "https://www.ti.com/lit/ds/symlink/bq2970.pdf ; https://www.ti.com/lit/ds/symlink/csd85301q2.pdf",
+        "revision": "TI SLUSBU9 (exact rev letter pending local PDF text verification) ; TI SLPS489",
+        "page_or_section": "Device Comparison Table (OVP/UVP/OCC/OCD/SCP) & Electrical Characteristics",
+        "raw_sha256": "BQ2970: 011527de4b541f4ce5170c7621b383cb5fcc5e2e01fee9caeaaaaa54cc495e56 ; CSD85301Q2: d4623adcf700327fae30092d2426a162d1ea57f09841e60c2ca2fdf244c5d449"
+      },
+      "applicable_conditions": "OVP/UVP sensed BAT-VSS; OCC/OCD/SCP sensed as V_DS drop across dual common-drain CSD85301Q2 (V- to VSS).",
+      "guaranteed_values": {
+        "BQ29700DSER_nominal_thresholds": "V_OVP=4.275 V, V_UVP=2.80 V, V_OCC=-0.100 V, V_OCD=+0.100 V, V_SCP=0.500 V (exact -40..85 C min/max bounds from SLUSBU9 table pending local text extraction)",
+        "BQ29703DSER_nominal_thresholds": "V_OVP=4.425 V, V_UVP=2.30 V, V_OCC=-0.100 V, V_OCD=+0.160 V, V_SCP=0.500 V"
+      },
+      "typical_or_catalog_values": {
+        "estimated_ocd_current_with_CSD85301Q2": "With dual-FET series R_DS(on) ~32-50 mOhm, V_OCD=0.100 V (BQ29700) trips around ~2.0-3.1 A and V_OCD=0.160 V (BQ29703) trips around ~3.2-5.0 A (~50x-100x above 40/62 mA 1C/2C cell rating!).",
+        "protection_role_reality": "External BQ2970x+CSD85301Q2 acts as OVP/UVP and hard short-circuit backup ONLY — it CANNOT provide fine 40-100 mA overcurrent protection!"
+      },
+      "missing_values_wait_evidence": [
+        "Full-temperature (-40..85 C) min/max OVP/UVP/OCD/OCC tolerances and delay times extracted directly from verified SLUSBU9 revision",
+        "CSD85301Q2 R_DS(on) worst-case min/max at V_GS = 2.8..4.35 V across 0..60 C",
+        "Series protection coordination between external BQ29700/BQ29703 and internal cell PCM (which trips first, latch/auto-recovery conflict, added series impedance)"
+      ],
+      "halosafety_applicability": "BACKUP_OVP_UVP_SCP_ONLY / COORDINATION_UNKNOWN",
+      "status": "WAIT_EVIDENCE"
+    },
+    {
+      "item_id": "VE-PASSIVE-NTC",
+      "part_number": "NTC_RB / NTC_RR / NTC_LB / NTC_LR (Murata NCP15 series candidate)",
+      "pack_role": "4-slot battery temperature sensing into BQ25170 TS pins",
+      "source_document": {
+        "ref_key": "FACT_01_SOURCE_INDEX.json (ce742d86ea81dca0)",
+        "url": "https://www.murata.com/-/media/webrenewal/products/thermistor/ntc/ncp/ncp15.ashx?cvid=20231225010000000000&la=en-us",
+        "revision": "UNKNOWN",
+        "page_or_section": "UNKNOWN",
+        "raw_sha256": "UNKNOWN"
+      },
+      "applicable_conditions": "Must match BQ25170 TS bias current & Cold/Hot voltage ratio windows and maintain physical thermal coupling to each cell.",
+      "guaranteed_values": {},
+      "typical_or_catalog_values": {
+        "nominal_type": "10 kOhm NTC assumed in legacy notes"
+      },
+      "missing_values_wait_evidence": [
+        "Exact installed NTC MPN, R25 tolerance, B25/50 or B25/85 constant & tolerance",
+        "Physical mounting/thermal coupling to base cells (LP400718 listing explicitly says 'NTC no') and removable tail cells (NTC_RR/LR routed across Pogo pin 4)",
+        "Verified Cold (0 C) and Hot (45 C) actual trip temperatures with BQ25170 TS ratios"
+      ],
+      "halosafety_applicability": "UNKNOWN",
+      "status": "WAIT_EVIDENCE"
+    }
+  ],
+  "indexed_05_scm_existing_gaps_no_duplicate_search": {
+    "source_commit": "6413ffaf2c5bbd38785ba6894979b796e631a1f4",
+    "source_blob": "780179fe4406f81b2ab49832366b95b8d52dac96",
+    "rule": "Indexed by dependency ONLY per DEC-181; ZERO duplicate web searches executed for already-closed/exhausted 05 SCM gaps.",
+    "items": [
+      {
+        "id": "TLV9022DSGR / TLV9032DSGR",
+        "status": "WAIT_EVIDENCE",
+        "gap": "SNOSDA3H (sha256 0a240955...) provides TYP_ONLY at 100 mV OD; guaranteed MAX T_PD at 10-20 mV OD across 0-60 C is UNKNOWN"
+      },
+      {
+        "id": "GRM155R61A106ME44D (C_LOC)",
+        "status": "WAIT_EVIDENCE",
+        "gap": "Murata dynamic list 2608 has ME11/ME18 only, NOT ME44D; C(V,T,age) at 4.2/4.35 V 60 C is UNKNOWN"
+      },
+      {
+        "id": "POGO 2x4 1.27 mm SMT",
+        "status": "WAIT_EVIDENCE",
+        "gap": "CFE BF37111-10254H0A rejected (10-pin round 2.54 mm); exact 8-pin 2x4 drawing, pin-1 index, mirror map & bounce curve UNKNOWN"
+      },
+      {
+        "id": "TH-DFM (WSON-8/6 on 0.80 mm 6L/4L ENIG)",
+        "status": "WAIT_EVIDENCE",
+        "gap": "JLCPCB written ordinary-TH fanout & opposite-face mask clearance confirmation pending RFQ-04"
+      },
+      {
+        "id": "RFQ-05 (0712 micro-box speaker)",
+        "status": "WAIT_SEND",
+        "gap": "Indexed in 05 SCM RFQ_01_05_READINESS.json (b2414d8d); out of A2 battery/Pogo focus"
+      }
+    ]
+  },
+  "minimal_incremental_rfq_supplement_drafts": {
+    "dispatch_status": "DRAFT_ONLY / NOT_SENT / ZERO_EXTERNAL_TRANSMISSION",
+    "disclosure_policy": "Text-only minimum engineering parameters ONLY; ZERO CAD, ZERO private waveforms, ZERO proprietary schematic/PCB disclosure, ZERO purchasing/payment.",
+    "prerequisites_before_any_send": [
+      "Owner / Central formal dispatch authorization",
+      "Verified vendor engineering recipient & lawful outbound sender account (currently UNVERIFIED in 05 SCM CHANNEL_CHECK.json)"
+    ],
+    "drafts": [
+      {
+        "rfq_id": "RFQ-01-DELTA-DRAFT",
+        "target_parts": [
+          "GRP220535 (31 mAh, 4.35 V — PACK-142 priority)",
+          "GRP220550 (47 mAh, 4.35 V — PACK-149 backup, separate line)"
+        ],
+        "existing_05_baseline_sha256": "60636ea0759f40c1802e2fd6e9816addc2e749f92788000509d82841ae36f045",
+        "minimum_incremental_questions_draft": [
+          "1. Signed datasheet specifying exact SKU/lot, continuous max discharge/charge current across 0/25/45/60 C, and permitted reverse-current / reverse-charge tolerance (peak & charge).",
+          "2. Signed SOC [100,50,20,5]% x Temp [0,25,45,60] C DCIR (deltaV/deltaI method, fresh AND aged/end-of-life, including internal PCM and folded tab).",
+          "3. Signed pulse SOA across sub-ms (0.1-1 ms single & 4-pulse train: max peak current, charge, I^2*t), 3-10 ms, and 50-200 ms windows (note: existing 137 mA draft does NOT cover sub-ms hot-plug inrush).",
+          "4. Exact internal PCM IC model & thresholds (OVP, UVP, OCD, OCC, SCP, trip/release delays) + whether an internal 10 kOhm NTC can be integrated or is absent."
+        ]
+      },
+      {
+        "rfq_id": "RFQ-02-DELTA-DRAFT",
+        "target_parts": [
+          "LP400718 (40 mAh, 4.20 V — PACK-142 priority)"
+        ],
+        "existing_05_baseline_sha256": "28a239d1944d4d24bb3067840651a5895401e890e541e75a80e11abe88cdd802",
+        "minimum_incremental_questions_draft": [
+          "1. Confirm actual cell manufacturer, exact protected SKU, and whether internal 10 kOhm NTC is available (public listing states 'NTC no').",
+          "2. Signed SOC [100,50,20,5]% x Temp [0,25,45,60] C fresh & aged DCIR (deltaV/deltaI method, NOT 1 kHz AC impedance).",
+          "3. Signed pulse SOA (sub-ms 4-pulse train peak/Q/I^2*t, 3-10 ms, 50-200 ms) and reverse-current tolerance.",
+          "4. Signed internal PCM OVP/UVP/OCD/OCC/SCP thresholds & release behavior for series coordination with external BQ29700DSER."
+        ]
+      },
+      {
+        "rfq_id": "RFQ-03-DELTA-DRAFT",
+        "target_parts": [
+          "2x4 1.27 mm pitch SMT Pogo connector + gold-plated target pad set (L & R temples)"
+        ],
+        "existing_05_baseline_sha256": "f38a9fcfdb87117e95a20659a67358d5d647b5ef0863541fa3c33ce8fa331db1",
+        "minimum_incremental_questions_draft": [
+          "1. Signed 2D mechanical drawing + exact MPN specifying pin-1 index, full 1..8 contact numbering on BOTH plug face and mating target face, and whether L/R mirror-symmetric variants exist.",
+          "2. Exact physical location and numbering of the recessed make-last/break-first pin (0.18 +/- 0.05 mm recess, 0.48 mm stroke) + guaranteed make/break sequence under mating tilt/skew tolerance so DET ALWAYS breaks first and GND ALWAYS breaks last on BOTH left and right sides.",
+          "3. Per-contact bounce duration/closure-count distribution, pulse current rating (sub-ms inrush), contact resistance after 10,000 cycles/sweat exposure, and mating interface compatibility with PCB 1x8 0.70 mm flex pad array (or required carrier flex adapter)."
+        ]
+      }
+    ]
+  }
+}

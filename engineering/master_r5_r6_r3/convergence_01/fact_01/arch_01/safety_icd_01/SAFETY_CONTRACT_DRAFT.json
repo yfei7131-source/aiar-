@@ -1,0 +1,293 @@
+{
+  "document_id": "IC01_CONV_04_HALO_SAFETY_CONTRACT_DRAFT",
+  "task_id": "IC01-CONV-04 / HALO-SAFETY-ICD-01",
+  "decision_ref": "DEC-179, DEC-180, DEC-184",
+  "timestamp_utc": "2026-12-12T16:03:54.168697+00:00",
+  "status": "DRAFT_WAIT_APPROVAL",
+  "governance_invariants": {
+    "standing_tb6_gate_unchanged": "Per-branch absolute peak current strictly < 10.0 mA (strict '<', NOT '<=').",
+    "historical_z1_16_of_16_fail_retained": true,
+    "m09_fail_and_t02_open_retained": true,
+    "d08b_unfrozen": true,
+    "reverse_subcheck_cannot_override_standing_gate": true,
+    "historical_wording_change_does_not_prove_requirement_error": true,
+    "new_spice_prohibited_in_this_round": true,
+    "s0_to_s5_fixture_status": "PLAN_ONLY / ZERO_LIVE_ENERGIZING",
+    "reused_provenance_sources": {
+      "REQ_TRACE_blob": "6d7697d58087a6c71c2491a76e25e8a51fbb3077",
+      "POWER_FEASIBILITY_blob": "86a37131584b3fff350945c0af39be5cfecfdf79",
+      "historical_stages_reused_without_rework": 10
+    }
+  },
+  "same_boundary_conditional_context": {
+    "theorem": "P_term(t) = sum_{i=1..N} V_i(t)*I_i(t) < N * V_max * 0.010 A (strict inequality)",
+    "bounds_at_3p20V_mW": {
+      "N4_strict_upper_mW": 128.0,
+      "N3_strict_upper_mW": 96.0,
+      "N2_strict_upper_mW": 64.0,
+      "N1_strict_upper_mW": 32.0
+    },
+    "archived_model_references_mW": {
+      "OD_4cell_pre_P_term": 334.5984,
+      "OD_2cell_post_P_term": 205.785,
+      "PP_4cell_pre_P_term": 334.5984,
+      "PP_2cell_post_P_term": 205.696,
+      "note": "Historical SPICE model references ONLY (includes 35 mW legacy optical dummy in 4-cell pre-fault); MUST NOT be treated as measured real A0 display-less workload (which is UNKNOWN)."
+    },
+    "a0_real_displayless_workload_mW": "UNKNOWN (no hardware measurement; legacy 35 mW optical dummy NOT pre-credited as verified margin)",
+    "frozen_bus_cap_bridge": {
+      "C_bus_frozen_uF": 264.0,
+      "voltage_window_V": [
+        3.15,
+        3.0
+      ],
+      "usable_energy_delta_uJ": 121.77,
+      "bridge_duration_against_4cell_deficit_206p6mW_ms": 0.5894,
+      "bridge_duration_against_2cell_deficit_141p8mW_ms": 0.8588,
+      "conclusion": "The frozen 264 uF bus capacitor stores only 121.77 uJ between 3.15 V and 3.00 V — sufficient to bridge a 206.6 mW deficit for only 0.589 ms (4-cell) or 0.859 ms (2-cell), NOT sustained operation."
+    }
+  },
+  "separated_safety_regimes_draft": [
+    {
+      "regime_id": "SC-01_REVERSE_BLOCKING_AND_HOTPLUG",
+      "regime_name": "Reverse-Current Blocking, Bus Surge & Hot-Plug Backfeed Safety",
+      "approval_status": "DRAFT_WAIT_APPROVAL",
+      "standing_vs_proposed": {
+        "current_binding_gate": "STANDING_TB6_ALL_DIRECTION_ABS_LT_10MA (UNCHANGED; 16/16 Z1 FAIL retained)",
+        "proposed_draft_sub_gate_id": "TB6-REV (DRAFT_WAIT_APPROVAL)",
+        "proposed_draft_steady_blocking": "Reverse-bias steady cutoff threshold <= -15 mV (inherited H00-B/R1-J/R1-K; steady leakage <= 5.0 uA historical target)",
+        "proposed_draft_transient_limit": "Per-branch reverse current into cell magnitude |I_rev_peak| < 10.0 mA (strict '<') — NOTE: 10.0 mA originates from H00-B H05 engineering benchmark (cd301564), NOT a signed cell-vendor reverse-current SOA curve; vendor reverse tolerance is UNKNOWN / WAIT_EVIDENCE.",
+        "historical_charge_reference": "Q_rev <= 0.20 uC (earliest R5-R5 8802da31); charge MUST NOT substitute for peak current."
+      },
+      "measurement_node": "Per-branch battery cell terminal / tab (outside pack PCM, upstream of R_shunt and Q_rev/Q_lim; explicitly distinct from switch branch by ~171 uA quiescent current and distinct from VSYS bus sum).",
+      "current_sign_and_direction": "Positive = discharge out of cell (+I_cell); Negative = reverse backfeed into cell (-I_cell) during discharge/hot-plug/surge (explicitly excluding intentional VBUS charging covered by SC-04).",
+      "applicable_events": [
+        "50 mV/us bus voltage step / surge (40/80/150/250/400/600 ns low-OD delay stress)",
+        "Single-side or bilateral tail Pogo hot-plug / 4-closure contact bounce",
+        "Asymmetric cell SOC/voltage parallel equalization (e.g., 3.20 V base vs 4.35 V tail)",
+        "USB VBUS attach/detach and debugger asynchronous back-powering"
+      ],
+      "time_window": {
+        "start": "t_event - 10 us (pre-event steady baseline verification)",
+        "end": "t_event + 1.0 ms (bounce/surge) or until steady reverse-blocked leakage is confirmed (e.g., 0.295..0.900 ms in archived Z1 4-closure bounce)",
+        "steady_vs_transient": "Dual-gated: steady blocking (-15 mV) AND transient peak (< 10.0 mA pending owner approval & vendor reverse tolerance)"
+      },
+      "operating_envelope_soc_temp_age_pvt": {
+        "soc_pct": [
+          5,
+          20,
+          50,
+          100
+        ],
+        "temperature_C": "0..60 C guaranteed (ambient/operating); 0..45 C charging",
+        "aging_and_esr": "Fresh and end-of-life (+30% aged ESR model baseline; actual aged cell DCIR UNKNOWN / WAIT_EVIDENCE)",
+        "pvt_corners": "Worst-case comparator V_OS, low-OD T_PD MAX (currently UNKNOWN for TLV9022/9032 at 10-20 mV), resistor tolerance/TC, MLCC C(V,T,age) (GRM155R61A106ME44D UNKNOWN), MOSFET V_th/R_ds(on)"
+      },
+      "measurement_bandwidth_sampling_and_error": {
+        "probe_bandwidth_min": ">= 20 MHz current probe / isolated shunt differential amplifier (sub-ms bounce transients)",
+        "sampling_rate_min": ">= 100 MS/s (<= 10 ns sample period; aligned with Z1 dt_max=5 ns)",
+        "calibration_uncertainty_and_guardband": "Guardband = limit - U_95 (exact bench instrument uncertainty U_95 = UNKNOWN until S0 fixture calibration; uncalibrated readings CANNOT pass)"
+      },
+      "protection_and_fault_conditions": [
+        "Independent branch ideal-diode comparator + Q_rev MOSFET (OD-367 / PP-363)",
+        "Backup pack protection BQ29700/BQ29703 + CSD85301Q2 (note: ~2.5-4.0 A OCD does NOT trip on mA reverse currents)",
+        "Fail-safe open/off under FPC disconnect, U39/U40 VPOR/POR brownout, or comparator fault"
+      ],
+      "provenance_and_gaps": {
+        "approved_sources": [
+          "8802da31 (R5-R5 <=100mA/0.2uC)",
+          "cd301564 (H00-B H05 <10mA rev)",
+          "2e23ce71 (R1-J)",
+          "743c3883 (R1-K)",
+          "fb00989f (DEC-175 standing bidirectional)"
+        ],
+        "unknown_or_missing_limits": [
+          "Vendor guaranteed reverse-current / pulse-charge tolerance for LP400718 / GRP220535 / GRP220550: UNKNOWN (WAIT_EVIDENCE)",
+          "TLV9022DSGR / TLV9032DSGR guaranteed MAX T_PD at 10-20 mV overdrive across 0-60 C: UNKNOWN (WAIT_EVIDENCE)",
+          "Owner approval separating TB6-REV from forward discharge/charging: WAIT_APPROVAL"
+        ]
+      },
+      "acceptance_method": "Analytical gate check + archived SPICE provenance + future authorized S0 bench fixture with calibrated >=20 MHz / >=100 MS/s per-branch sensing (NOT 2-side U6/U21 sums)."
+    },
+    {
+      "regime_id": "SC-02_FORWARD_CONTINUOUS_SUPPLY",
+      "regime_name": "Forward Continuous Battery Discharge & Sustained Power Delivery",
+      "approval_status": "DRAFT_WAIT_APPROVAL",
+      "standing_vs_proposed": {
+        "current_binding_gate": "STANDING_TB6_ALL_DIRECTION_ABS_LT_10MA (CONFLICT with continuous passive power >=128/64 mW @ <=3.20 V)",
+        "proposed_draft_sub_gate_id": "TB6-FWD-CONT (DRAFT_WAIT_APPROVAL)",
+        "proposed_draft_limit": "Per-branch continuous discharge strictly <= min(vendor guaranteed continuous I_max(T,SOC,age), hardware current-limit max, thermal G26 <= 41.0 C bound). Exact guaranteed continuous limits: UNKNOWN (WAIT_EVIDENCE; catalog 1C=40 mA LP400718 / 2C=62 mA GRP220535 are unverified catalog figures, NOT signed HALO guarantees; hardware CL nom 38.1 / 58.1 mA uncertified without vendor SOA)."
+      },
+      "measurement_node": "Per-branch battery cell terminal / tab (I_RB, I_RR, I_LB, I_LR independently — NOT 2-side U6/U21 sums which have matrix rank 2 < 4).",
+      "current_sign_and_direction": "Positive = continuous discharge out of cell (+I_cell).",
+      "applicable_events": [
+        "4-cell normal steady operation (PACK-142: 2x LP400718 + 2x GRP220535)",
+        "3-cell degraded operation (single-branch withdrawal/fault)",
+        "2-cell degraded operation (dual-tail withdrawal or single-side loss)",
+        "1-cell emergency shutdown / safe-off transition (D08-B unfrozen; historical 120 mW FAIL & 100 mW candidate retained)"
+      ],
+      "time_window": {
+        "start": "Post-startup steady state (after initial inrush & >= 500 ms dwell verification)",
+        "end": "Continuous thermal & voltage equilibrium until low-voltage cutoff / safe shutdown",
+        "steady_vs_transient": "CONTINUOUS_STEADY_STATE"
+      },
+      "operating_envelope_soc_temp_age_pvt": {
+        "soc_pct": [
+          5,
+          20,
+          50,
+          100
+        ],
+        "temperature_C": "0..60 C operating; human-skin contact G26 <= 41.0 C hard thermal gate",
+        "aging_and_esr": "Fresh and end-of-life cold/hot DCIR matrix required (SOC x T x age) — currently UNKNOWN / WAIT_EVIDENCE",
+        "pvt_corners": "Hardware current-limit op-amp/shunt tolerance, TPS62A01/LP5907 efficiency, U19 UVLO Vfall > 3.05 V / Vrise <= 3.10 V / 3.12 V release (candidate)"
+      },
+      "measurement_bandwidth_sampling_and_error": {
+        "probe_bandwidth_min": "DC..100 kHz average/RMS + low-drift Kelvin shunt sense",
+        "sampling_rate_min": ">= 100 kS/s continuous logging across >= 500 ms dwell + thermal soak",
+        "calibration_uncertainty_and_guardband": "Guardband = limit - U_95 (bench calibration U_95 = UNKNOWN until S0 setup)"
+      },
+      "protection_and_fault_conditions": [
+        "Per-branch active current limit (38.1 mA base / 58.1 mA tail nominal design targets; tolerance & PVT unverified on bench)",
+        "HW_SHED_N rapid hardware load shedding (candidate; real sheddable A0 load inventory UNKNOWN without measured A0 rail breakdown)",
+        "U19 UVLO + U40 POR/VPOR supervisor",
+        "G26 skin temperature <= 41.0 C hard safety gate"
+      ],
+      "provenance_and_gaps": {
+        "approved_sources": [
+          "POWER_FEASIBILITY.json (86a37131)",
+          "DEC-175",
+          "G26 <= 41 C standing gate"
+        ],
+        "unknown_or_missing_limits": [
+          "Real A0 display-less ESP32-S3/audio/BLE/camera steady workload (mW): UNKNOWN (do NOT substitute legacy 334.6 mW SPICE model as real A0 load)",
+          "Signed LP400718 / GRP220535 / GRP220550 continuous SOA & SOC x T aged DCIR: UNKNOWN (WAIT_EVIDENCE)",
+          "D08-B power/shed envelope approval: WAIT_APPROVAL",
+          "Owner approval separating continuous discharge from TB6 < 10 mA: WAIT_APPROVAL"
+        ]
+      },
+      "acceptance_method": "Conditional power/energy ledger + future authorized S0 per-branch Kelvin shunt bench measurement & thermal camera G26 verification (EVT physical)."
+    },
+    {
+      "regime_id": "SC-03_FORWARD_PULSE_SOA_AND_BOUNCE",
+      "regime_name": "Forward Pulse SOA, Pogo Bounce Inrush & RF/Load Burst Safety",
+      "approval_status": "DRAFT_WAIT_APPROVAL",
+      "standing_vs_proposed": {
+        "current_binding_gate": "STANDING_TB6_ALL_DIRECTION_ABS_LT_10MA (Z1 4-closure bounce 16/16 FAIL: 59.09..1742.94 mA fwd)",
+        "proposed_draft_sub_gate_id": "TB6-FWD-PULSE-SOA (DRAFT_WAIT_APPROVAL)",
+        "proposed_draft_limit": "Multi-window envelope (sub-ms Pogo bounce: peak I_pk, positive charge Q_pos, action integral I^2*t, 4-closure repetition; 3-10 ms burst; 50-200 ms burst) strictly bounded by signed cell vendor pulse SOA, Pogo contact pulse rating, pack PCM trip/recovery curve, and MOSFET SOA. ALL exact vendor pulse limits are currently UNKNOWN / WAIT_EVIDENCE (cannot scale from 1C/2C scalar or collapse 4-closure bounce into a rectangular pulse)."
+      },
+      "measurement_node": "Simultaneous per-branch cell terminal/tab (cell SOA & PCM) AND Pogo contact pins 2/3 (tail contact pitting/thermal stress) AND Q_rev/Q_lim drain-source (MOSFET SOA).",
+      "current_sign_and_direction": "Positive = forward pulse discharge out of cell (+I_cell) into bus/local capacitor C_LOC or RF/audio burst.",
+      "applicable_events": [
+        "Sub-ms 4-closure Pogo contact bounce (Z1 model 0.295..0.900 ms: max I_pk=1742.94 mA on PP_bounce_1p0 LR; max Q_pos=93.1984 uC & I^2*t=8.05434e-5 A^2s on OD_bounce_1p0 LR; earlier separate Y max 1747.132 mA)",
+        "3-10 ms dynamic load/RF TX bursts (e.g., BLE 0 dBm 3.3 V x 176 mA = 580.8 mW 0.4 ms illustration — 3V3 rail only, NOT directly equal to cell amps)",
+        "50-200 ms audio / wake / camera peak bursts"
+      ],
+      "time_window": {
+        "start": "t_closure_0 - 10 us (sub-ms bounce) or t_burst_0 - 1 ms (3-200 ms burst)",
+        "end": "t_closure_last + 1.0 ms (bounce full train, NOT single pulse width) or t_burst_end + 10 ms recovery",
+        "steady_vs_transient": "TRANSIENT_MULTI_WINDOW_PULSE"
+      },
+      "operating_envelope_soc_temp_age_pvt": {
+        "soc_pct": [
+          5,
+          20,
+          50,
+          100
+        ],
+        "temperature_C": "0..60 C (cold 0 C worst droop / high DCIR; hot 60 C worst thermal / low R_on peak inrush)",
+        "aging_and_esr": "Fresh (minimum DCIR -> worst peak inrush) AND aged (maximum DCIR -> worst voltage droop)",
+        "pvt_corners": "C_LOC effective capacitance at 4.2/4.35 V 60 C (GRM155R61A106ME44D UNKNOWN), Pogo contact resistance & bounce time distribution (UNKNOWN), parasitic inductance (10 nH model assumption)"
+      },
+      "measurement_bandwidth_sampling_and_error": {
+        "probe_bandwidth_min": ">= 20 MHz (sub-ms bounce peak & I^2*t integration without aliasing)",
+        "sampling_rate_min": ">= 100 MS/s (<= 10 ns resolution) for sub-ms bounce; >= 1 MS/s for 3-200 ms pulses",
+        "calibration_uncertainty_and_guardband": "Numerical integration error on Q_pos and I^2*t + probe gain/offset U_95 (UNKNOWN until S0 fixture calibration)"
+      },
+      "protection_and_fault_conditions": [
+        "Internal cell PCM overcurrent/short-circuit trip & recovery time (UNKNOWN — WAIT_EVIDENCE)",
+        "External BQ29700 (~2.5 A est.) / BQ29703 (~4.0 A est.) + CSD85301Q2 OCD/SCP coordination",
+        "Pogo contact arcing / pitting / wear resistance degradation over 10,000 cycles (UNKNOWN)"
+      ],
+      "provenance_and_gaps": {
+        "approved_sources": [
+          "EVIDENCE_01_REGISTER.json stress_gap (780179fe)",
+          "Z1_ENERGY_AND_SAFETY_FEASIBILITY.json (0b4cc40d)"
+        ],
+        "unknown_or_missing_limits": [
+          "Cell vendor sub-ms / 3-10 ms / 50-200 ms pulse SOA (peak, Q, I^2*t, droop, cycle life): UNKNOWN (WAIT_EVIDENCE; RFQ-01/02 137 mA draft does NOT cover 661-1743 mA bounce)",
+          "Pogo per-contact pulse current rating & bounce duration/count distribution: UNKNOWN (WAIT_EVIDENCE; RFQ-03 only cites <=50 mOhm static)",
+          "Internal cell PCM transient blanking time & trip threshold: UNKNOWN (WAIT_EVIDENCE)"
+        ]
+      },
+      "acceptance_method": "Signed vendor pulse SOA + future authorized S0 calibrated bench fixture measuring I(t), V_term(t), Q_pos, I^2*t per branch across fresh/aged & cold/hot corners."
+    },
+    {
+      "regime_id": "SC-04_CHARGING_SAFETY",
+      "regime_name": "Four-Slot Independent Charging, Overcharge Protection & Thermal Cutoff Safety",
+      "approval_status": "DRAFT_WAIT_APPROVAL",
+      "standing_vs_proposed": {
+        "current_binding_gate": "STANDING_TB6_ALL_DIRECTION_ABS_LT_10MA (CONFLICT with installed BQ25170 nominal charge currents: 20.00 mA RB/LB and 15.71 mA RR/LR)",
+        "proposed_draft_sub_gate_id": "TB6-CHG (DRAFT_WAIT_APPROVAL)",
+        "proposed_draft_limit": "Per-slot V_CHG strictly within cell max charge voltage (RB/LB <= 4.20 V class; RR/LR <= 4.35 V class) and I_CHG strictly <= vendor guaranteed charge current at actual T_cell (0..45 C); ISET low-current (<50 mA) loop stability verified per TI SLUSDJ8A §7.3.1.1."
+      },
+      "measurement_node": "Per-slot BQ25170 OUT pin (VBAT_SW_RB/RR/LB/LR), cell terminal/tab, BQ2970x BAT/VSS/V- pins, and TS/NTC pin.",
+      "current_sign_and_direction": "Negative relative to discharge convention (controlled charging current into cell while USB VBUS_5V = 5.0 V is present).",
+      "applicable_events": [
+        "Normal USB-C 5 V CC/CV charging across all 4 slots (RB/LB 20.0 mA @ 4.20 V; RR/LR 15.71 mA @ 4.35 V)",
+        "Charging under concurrent system load (charge termination / safety timer behavior)",
+        "Hot/cold battery temperature fault (TS pin cutoff — standard BQ25170 basic Cold/Hot window, NOT BQ25170J JEITA)",
+        "Single-fault overcharge / wrong-voltage-class cell insertion hazard"
+      ],
+      "time_window": {
+        "start": "USB VBUS attach (t_vbus_0) through pre-charge, CC, CV, termination, and recharge cycles",
+        "end": "Charge termination / fault latch / VBUS removal",
+        "steady_vs_transient": "CONTINUOUS_CHARGING_AND_LOOP_STABILITY_TRANSIENT"
+      },
+      "operating_envelope_soc_temp_age_pvt": {
+        "soc_pct": [
+          0,
+          5,
+          50,
+          100
+        ],
+        "temperature_C": "0..45 C nominal Li-Ion charge window (exact cell vendor charge temp window WAIT_EVIDENCE); skin G26 <= 41.0 C",
+        "aging_and_esr": "Fresh & aged cells (higher DCIR triggers earlier CV entry and affects termination)",
+        "pvt_corners": "BQ25170 VBAT_REG (+/-0.5% @25C, full-temp min/max table pending extraction), K_ISET=300 (+/-10% typ/spec), R_VSET/R_ISET exact MPN/tolerance/TC (UNKNOWN), missing <50 mA ISET RC compensation network"
+      },
+      "measurement_bandwidth_sampling_and_error": {
+        "probe_bandwidth_min": "DC accuracy <= +/-0.1% voltage / <= +/-1% current + >= 1 MHz AC probe on ISET & OUT to check <50 mA loop oscillation",
+        "sampling_rate_min": ">= 10 MS/s for ISET stability check; >= 10 S/s for full CC/CV thermal profile",
+        "calibration_uncertainty_and_guardband": "DMM/shunt U_95 <= 5 mV on VBAT_REG so 4.20 V / 4.35 V compliance is strictly guardbanded"
+      },
+      "protection_and_fault_conditions": [
+        "Primary charger regulation: BQ25170DSGR (U7/U8/U22/U23) — currently MISSING TI SLUSDJ8A §7.3.1.1 recommended <50 mA ISET RC stability filter",
+        "Secondary board OVP/UVP/OCC: BQ29700DSER (RB/LB: OVP 4.275 V, UVP 2.80 V, OCC -100 mV) & BQ29703DSER (RR/LR: OVP 4.425 V, UVP 2.30 V, OCC -100 mV) + CSD85301Q2",
+        "CRITICAL SLOT HAZARD: PACK-149 (1x4.20V + 3x4.35V) conflicts with fixed 2+2 board slots; placing a 4.20 V cell in a 4.35 V slot is NOT caught by BQ29703 (OVP 4.425 V)",
+        "Tertiary cell internal PCM OVP/OCC (UNKNOWN / WAIT_EVIDENCE)"
+      ],
+      "provenance_and_gaps": {
+        "approved_sources": [
+          "INTERFACE_CONVERGENCE.json (83d8ddf4)",
+          "TI_BQ25170_SLUSDJ8A.pdf (raw sha256 90ddfdb3...)",
+          "TI SLUSBU9 BQ2970x"
+        ],
+        "unknown_or_missing_limits": [
+          "Exact R_VSET / R_ISET resistor MPNs & TC: UNKNOWN",
+          "BQ25170 <50 mA ISET RC stability verification on actual load: WAIT_EVIDENCE / NOT_INSTANTIATED",
+          "Cell NTC presence (LP400718 BAT02 states 'NTC no') & NTC R25/Beta curve vs BQ25170 TS window: WAIT_EVIDENCE",
+          "Internal cell PCM OVP/UVP/OCC vs BQ29700/BQ29703 coordination: WAIT_EVIDENCE",
+          "Owner approval excluding controlled charging (15.7-22.2 mA) from TB6 < 10 mA & ruling on PACK-149 slot mismatch: WAIT_APPROVAL"
+        ]
+      },
+      "acceptance_method": "Primary datasheet tolerance stack + signed cell PCM/NTC specs + future authorized S0 bench CC/CV, ISET AC stability, and TS cold/hot fault cutoff test."
+    }
+  ],
+  "explicit_non_conclusions": [
+    "This draft DOES NOT modify, waive, or relax the standing per-branch |I_peak| < 10.0 mA gate.",
+    "This draft DOES NOT close R1Z-GPT-04, M09, T02, or any of the 38 technical gates.",
+    "This draft DOES NOT claim historical TB6 reverse-only wording proves the current standing requirement is wrong.",
+    "This draft DOES NOT authorize SPICE re-runs, formal ECO, live energizing, or RFQ dispatch."
+  ]
+}
