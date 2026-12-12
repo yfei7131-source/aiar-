@@ -1,3 +1,8 @@
+# ZYD HALO — DEC-166｜IC01-CONV-01纳入集中技术攻关（2026-12-12 UTC+8）
+负责人明确要求将IC01-CONV-01现有工程任务纳入DEC-166；已批准管理归并，累计166，下一DEC-167。权威记录 research/GOVERNANCE/RD-REFORM-V1/DEC-160_165_SIMPLIFICATION.md 末节，继承V2.0、DEC-01～165及DEC-159固定正式入口，不更改原技术合同或授权，不重复下发、重启或新增任务。00 FACT-01→05 EVIDENCE-01串行、GPT VERIFY-01独立验收，最大活跃工程角色1。实际远端两个工程父保持一致，无新增工程；正式入口编制1/1、实际提交未确认0/1、准入/启动证据0/2、远端新增0/2、ZIP交付0/2；PQ07/PQ10未全面核实，文本95/100。INT-02 / IC01-CONV-01，A0 WBS36/100，正式2/11=18.18%，REWORK，电源WAIT_EVIDENCE，RFQ WAIT_SEND，SNAP-1 BLOCKED。全部技术安全门禁、产品约束、工程及生产权限不变；架构复审等新增工程合同待实际验收及另行授权。
+---
+以下完整保留上一中央STATE原文。
+
 # ZYD HALO — 研发流程V2.0负责人确认冻结（2026-12-12 UTC+8）
 负责人明确要求冻结并同步GitHub，作为DEC-160～165执行细化，追加至既有 research/GOVERNANCE/RD-REFORM-V1/DEC-160_165_SIMPLIFICATION.md，不新增平行制度或决策编号。日常流程：GPT科研规划→必要负责人审批→唯一入口及PROMPT-QA→Codex集中工程（内嵌准入）→自动交付→GPT独立验收→限定成果接收或根因整改/等待证据；按需切换GPT窗口。原生命周期及全部技术门禁不变。IC01-CONV-01固定合同与DEC-159入口不变，不重复下发，实际正式提示词提交未确认；A0 WBS36/100、正式18.18%、REWORK、SNAP-1 BLOCKED；累计165，下一DEC-166。仅治理冻结，不新增工程任务、权限或进度。
 ---
