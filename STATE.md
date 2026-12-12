@@ -1,3 +1,9 @@
+# ZYD HALO — IC01-CONV-03 / REQ-CONV-01｜唯一正式任务已实际提交（2026-12-12）
+负责人明确确认唯一Codex正式研发提示词已实际手动提交；提交1/1（OWNER_CONFIRMED），禁止重复下发。固定合同 fb00989fd5a67d1a0d77a1944e51833000e89252 / research/INT-02/CR01-R5-R6-R3/IC01-CONV-03/REQ_CONV_01_CONTRACT_AND_PROMPT_QA.md / Blob 6554c20cd0123d53414d99b78c24963c50b77608 不变。Codex单00窗口，固定父1b78cec742ff84356350b0ecdfce3bf2640a2064，仅原授权新增目录；05固定6413ffaf2c5bbd38785ba6894979b796e631a1f4只读。中央实际远端核查两工程HEAD仍为固定父及只读基线；新任务实际准入/启动未获独立证据0/1、远端新增0/1、ZIP交付0/1。提交确认不等于实际准入或完成；PQ07/PQ10待证，文本95/100条件授权不变。
+继承DEC-01～178及V2.0、全部38项技术门禁；WBS38/100、正式2/11=18.18%、电源WAIT_EVIDENCE、RFQ WAIT_SEND、SNAP-1 BLOCKED、TB6逐支路绝对峰值严格<10mA及历史失败不变。无新增工程任务/权限、无阶段晋升。收到实际工程交付后开展中央独立验收，下一DEC-179。
+---
+以下完整保留上一中央STATE原文，其中提交0/1为历史快照。
+
 # ZYD HALO — DEC-173～178｜ARCH-01限定验收及REQ-CONV-01需求收敛（2026-12-12 UTC+8）
 负责人批准173～178：架构限定验收、CONV01-GPT-FACT-01限定关闭、TB6物理可行性追溯、槽位/Pogo/摄像接口收敛、候选保护、集中执行及治理。累计178，下一DEC-179。权威research/INT-02/CR01-R5-R6-R3/IC01-CONV-02/CENTRAL_REVIEW.md；ARCH-01工程1b78cec742ff84356350b0ecdfce3bf2640a2064，25授权新增0外，交付1/1、远端1/1，CRC2/2、SHA、Manifest24/24、SUMS25/25，联合REWORK_SCOPED。依据先前中央82/82候选测试报告限定关闭研究校验器根因，原文件不替换；本次不重跑全部测试。六项MVP PLAN_ONLY，TB6条件功率矛盾待测点/时窗/批准链澄清，绝对峰值严格<10mA保持。成熟技术直接替换淘汰仅两具体路线，不扩大至裸芯片或局部PMIC。WBS38/100、正式2/11=18.18%、38门禁不变；05原厂缺证、RFQ WAIT_SEND、电源WAIT_EVIDENCE。
 当前INT-02 / IC01-CONV-03 / REQ-CONV-01（研究步骤非阶段晋升），唯一合同research/INT-02/CR01-R5-R6-R3/IC01-CONV-03/REQ_CONV_01_CONTRACT_AND_PROMPT_QA.md；Codex单00固定父1b78cec742ff84356350b0ecdfce3bf2640a2064，只新增engineering/master_r5_r6_r3/convergence_01/fact_01/arch_01/req_conv_01/，05固定6413ffaf2c5bbd38785ba6894979b796e631a1f4只读。文本95/100条件下发，PQ07/PQ10实际待证；新任务提交0/1、远端0/1、交付0/1。继承全部历史产品及安全门禁、SNAP-1 BLOCKED、正式PCB不变，禁止新电源仿真、正式改版、采购制造、带电、部署、PR合并和晋升。
