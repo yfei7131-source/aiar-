@@ -1,0 +1,1009 @@
+{
+  "B1": {
+    "HW_SHED": {
+      "source": "PCB1 U19.2/3 + R_SHED_V1/V2/HYS and REF3312 net label. tlv9022 pp4,11-12.",
+      "formula": "Vsys = Vs*(1+Rt/Rb) + Rt*(Vs-Vout)/Rh (KCL). Vs at comparison. Ideal stiff outputs 3.3/0 are comparison endpoints only.",
+      "trip_nominal_if_high": 3.0707175,
+      "release_nominal_if_low": 3.0773175,
+      "hysteresis_mV": 6.6,
+      "conditional_falling_range": [
+        3.0621163,
+        3.0793369
+      ],
+      "conditional_rising_range": [
+        3.0687265,
+        3.0859282
+      ],
+      "assumptions": "16 corners/state. Rtop and Rbottom ±0.1%, feedback ±1%, Vs 1.25 V ±2 mV sensitivity only. TI offset endpoints specified at 1.8 and 5 V over -40..125°C. No interpolation guarantee. R tolerances unbound. Overlap across different units is not negative hysteresis in one unit.",
+      "limitations": "Need actual reference tolerance, bias, intrinsic hysteresis, output loading, 10k pullup, partial power and propagation at 10/20 mV. No inferred low-overdrive MAX from 25°C typical ±100 mV. Do not mix divider/reference domains.",
+      "device_delay_MAX_ns": "UNKNOWN"
+    },
+    "observability": {
+      "channels": [
+        "RB",
+        "RR",
+        "LB",
+        "LR"
+      ],
+      "example_mA": [
+        [
+          6,
+          6,
+          6,
+          6
+        ],
+        [
+          11,
+          1,
+          6,
+          6
+        ]
+      ],
+      "same_gauge_mA": [
+        12,
+        12
+      ],
+      "opposite_peak_decisions": true,
+      "ideal_rank_with_additional_simultaneous_branch_pair": {
+        "RB+RR": 3,
+        "RB+LB": 4,
+        "RB+LR": 4,
+        "RR+LB": 4,
+        "RR+LR": 4,
+        "LB+LR": 3
+      },
+      "limit": "Ideal rank only. Gauge charge blindness and bandwidth invalidate real-time deduction. Require four independent signed, time-aligned paths."
+    },
+    "TS": {
+      "source": "bq25170 SLUSDJ8A pp3,7,14",
+      "VTS": "I_bias*R_NTC+Vreturn. Threshold extremes divided by opposite bias extrema 36.5..39.5 uA. Assumes direct NTC to charger GND, no parallel/series, offset or leakage.",
+      "thresholds": {
+        "cold_rise": {
+          "mV": [
+            990,
+            1090
+          ],
+          "resistance_kohm": [
+            25.063291,
+            29.863014
+          ]
+        },
+        "cold_exit": {
+          "mV": [
+            830,
+            930
+          ],
+          "resistance_kohm": [
+            21.012658,
+            25.479452
+          ]
+        },
+        "hot_fall": {
+          "mV": [
+            176,
+            200
+          ],
+          "resistance_kohm": [
+            4.455696,
+            5.479452
+          ]
+        },
+        "hot_exit": {
+          "mV": [
+            208,
+            232
+          ],
+          "resistance_kohm": [
+            5.265823,
+            6.356164
+          ]
+        },
+        "disable": {
+          "mV": [
+            40,
+            60
+          ],
+          "resistance_kohm": [
+            1.012658,
+            1.643836
+          ]
+        },
+        "enable": {
+          "mV": [
+            65,
+            85
+          ],
+          "resistance_kohm": [
+            1.64557,
+            2.328767
+          ]
+        }
+      },
+      "guaranteed_interior_after_both_exit_thresholds_ideal_only_kohm": [
+        6.356164,
+        21.012658
+      ],
+      "offset_10mV_equivalent_kohm_at_38uA": 0.263158,
+      "limit": "No conversion to degC without approved pack sensor response. Check return when protection FET opens. GND and BAT_N distinct. STAT and PG unassigned in all four charger footprints. No firmware status credit. Output short-mode current 12..20 mA below VBAT_SHORT, not an approved cell current. ITERM 10% typical, do not interpolate MAX for 15/19.1k."
+    },
+    "graph": [
+      [
+        "A1.cell_limit",
+        "A2.protection",
+        "A3.connector",
+        "VSYS",
+        "U19",
+        "shed"
+      ],
+      [
+        "A4.consent",
+        "independent_indication",
+        "independent_rail_and_clock_gate",
+        "sensor"
+      ],
+      [
+        "VBUS",
+        "charger",
+        "cell",
+        "TS_return",
+        "protection"
+      ],
+      [
+        "heat_sources",
+        "skin",
+        "G26"
+      ]
+    ],
+    "actual_loop": "WAIT_EVIDENCE"
+  },
+  "C1": {
+    "variants": {
+      "OD-367": {
+        "indexed": {
+          "PCB1": {
+            "mounts": 201,
+            "known_body": 43,
+            "narrow_matching_subset": 12,
+            "sum_body_rectangles_mm2": 47.0406,
+            "max_Z_subset_mm": 1.4
+          },
+          "PCB2": {
+            "mounts": 140,
+            "known_body": 36,
+            "narrow_matching_subset": 8,
+            "sum_body_rectangles_mm2": 29.3981,
+            "max_Z_subset_mm": 1
+          },
+          "PCB3": {
+            "mounts": 16,
+            "known_body": 5,
+            "narrow_matching_subset": 1,
+            "sum_body_rectangles_mm2": 2.7225,
+            "max_Z_subset_mm": 0.4
+          }
+        },
+        "modeled_g": 39.1037,
+        "remaining_to_50_g": 10.8963,
+        "exclusive_to_40_g": 0.8963,
+        "if_external_binocular_mass_added_once_g": [
+          45.1037,
+          47.1037
+        ],
+        "actual_g": "UNKNOWN"
+      },
+      "PP-363": {
+        "indexed": {
+          "PCB1": {
+            "mounts": 199,
+            "known_body": 41,
+            "narrow_matching_subset": 12,
+            "sum_body_rectangles_mm2": 47.0406,
+            "max_Z_subset_mm": 1.4
+          },
+          "PCB2": {
+            "mounts": 138,
+            "known_body": 34,
+            "narrow_matching_subset": 8,
+            "sum_body_rectangles_mm2": 29.3981,
+            "max_Z_subset_mm": 1
+          },
+          "PCB3": {
+            "mounts": 16,
+            "known_body": 5,
+            "narrow_matching_subset": 1,
+            "sum_body_rectangles_mm2": 2.7225,
+            "max_Z_subset_mm": 0.4
+          }
+        },
+        "modeled_g": 39.1024,
+        "remaining_to_50_g": 10.8976,
+        "exclusive_to_40_g": 0.8976,
+        "if_external_binocular_mass_added_once_g": [
+          45.1024,
+          47.1024
+        ],
+        "actual_g": "UNKNOWN"
+      }
+    },
+    "mass_rule": "ARCH body proxy includes 8% once. A0 no display. Binocular 6..8 g is a separate sensitivity only when excluded from body, no configuration transfer. Require weighed full configuration, swelling, contact stack and flex bend.",
+    "space": "Subset sums exclude unknowns, exchanged and unbound entries. No packing feasibility or installed positions inferred. PP lacks matching placements. M09 FAIL unchanged.",
+    "prior_heights_OD_only": [
+      {
+        "uid": "PCB1:MK1",
+        "MPN": "DMM-4026-B-I2S-R",
+        "max_body_Z_mm": 1.1,
+        "vs_X1_mm": 0.1,
+        "sources": [
+          "PUI"
+        ]
+      },
+      {
+        "uid": "PCB2:MK2",
+        "MPN": "DMM-4026-B-I2S-R",
+        "max_body_Z_mm": 1.1,
+        "vs_X1_mm": 0.1,
+        "sources": [
+          "PUI"
+        ]
+      },
+      {
+        "uid": "PCB2:D1",
+        "MPN": "USBLC6-2SC6",
+        "max_body_Z_mm": 1.45,
+        "vs_X1_mm": 0.35,
+        "sources": [
+          "USBLC"
+        ]
+      },
+      {
+        "uid": "PCB1:Q_SHED_DET",
+        "MPN": "NST3946DXV6T1G",
+        "max_body_Z_mm": 0.6,
+        "vs_X1_mm": 0.05,
+        "sources": [
+          "NST",
+          "463A"
+        ]
+      },
+      {
+        "uid": "PCB1:Q_SHED_R",
+        "MPN": "NST3946DXV6T1G",
+        "max_body_Z_mm": 0.6,
+        "vs_X1_mm": 0.05,
+        "sources": [
+          "NST",
+          "463A"
+        ]
+      },
+      {
+        "uid": "PCB1:Q_OFF_RB",
+        "MPN": "NST3946DXV6T1G",
+        "max_body_Z_mm": 0.6,
+        "vs_X1_mm": 0.05,
+        "sources": [
+          "NST",
+          "463A"
+        ]
+      },
+      {
+        "uid": "PCB1:Q_OFF_RR",
+        "MPN": "NST3946DXV6T1G",
+        "max_body_Z_mm": 0.6,
+        "vs_X1_mm": 0.05,
+        "sources": [
+          "NST",
+          "463A"
+        ]
+      },
+      {
+        "uid": "PCB2:Q_SHED_L",
+        "MPN": "NST3946DXV6T1G",
+        "max_body_Z_mm": 0.6,
+        "vs_X1_mm": 0.05,
+        "sources": [
+          "NST",
+          "463A"
+        ]
+      },
+      {
+        "uid": "PCB2:Q_OFF_LR",
+        "MPN": "NST3946DXV6T1G",
+        "max_body_Z_mm": 0.6,
+        "vs_X1_mm": 0.05,
+        "sources": [
+          "NST",
+          "463A"
+        ]
+      },
+      {
+        "uid": "PCB2:Q_OFF_LB",
+        "MPN": "NST3946DXV6T1G",
+        "max_body_Z_mm": 0.6,
+        "vs_X1_mm": 0.05,
+        "sources": [
+          "NST",
+          "463A"
+        ]
+      }
+    ],
+    "WSON_0p8_margin_screen_mm": {
+      "PCB1_Z2": 0.45,
+      "PCB1_APG": -0.06,
+      "PCB1_tail": -0.38,
+      "PCB1_speaker": -0.05
+    },
+    "thermal": {
+      "assumptions": "Sensitivity point only. All chargers simultaneously at upper programmed current, IN 5 V, OUT 3.2 V. Dissipation proxy (IN-OUT)*I excluding IQ, other losses and foldback. Not an upper limit of the product.",
+      "each_mW": {
+        "RB": 39.999996,
+        "RR": 31.413618,
+        "LB": 39.999996,
+        "LR": 31.413618
+      },
+      "total_mW": 142.827228,
+      "effective_uniform_transfer_max_K_per_W_if_no_other_heat": {
+        "25": 112.0235,
+        "35": 42.0088,
+        "40": 7.0015
+      },
+      "criterion": "For each touch point, sum_i Z_skin_i(t)*P_i for steps or transient convolution, plus environment and uncertainty <=41 C. Include compute/RF, audio, charge, PCM, flex, pogo and cell I²R with simultaneous duty and contact. 520 ms model cannot prove soak. APG historical -0.080 mm WC remains open. No power credit if baseline already >=41.",
+      "skin_actual_C": "UNKNOWN",
+      "status": "T02 OPEN"
+    }
+  },
+  "D1": {
+    "courtyard": {
+      "PCB1": {
+        "single_rect": 178,
+        "excluded": [
+          "PCB1:TP_U0TX",
+          "PCB1:TP_U0RX",
+          "PCB1:H_MK1_ACOUSTIC",
+          "PCB1:TP_EN_RST",
+          "PCB1:TP_BOOT0"
+        ],
+        "same_side_pairs": 7833,
+        "min_screen": [
+          -0.03,
+          "PCB1:C_RF1",
+          "PCB1:L_RF",
+          0.02
+        ],
+        "below_050": [
+          [
+            -0.03,
+            "PCB1:C_RF1",
+            "PCB1:L_RF",
+            0.02
+          ],
+          [
+            -0.03,
+            "PCB1:C_RF2",
+            "PCB1:L_RF",
+            0.02
+          ],
+          [
+            -0.03,
+            "PCB1:C_X1",
+            "PCB1:C_X2",
+            0.02
+          ],
+          [
+            0.015,
+            "PCB1:R_FG_GPOUT_R",
+            "PCB1:U19",
+            0.06
+          ],
+          [
+            0.015,
+            "PCB1:R_INPB_RR",
+            "PCB1:R_SHED_V1",
+            0.065
+          ],
+          [
+            0.025,
+            "PCB1:C_FG_VDD_R",
+            "PCB1:Y1",
+            0.07
+          ],
+          [
+            0.025,
+            "PCB1:C_U19_VDD",
+            "PCB1:R_CSA_RR",
+            0.075
+          ],
+          [
+            0.03,
+            "PCB1:C_INPT_RB",
+            "PCB1:R_VBUS_DET1",
+            0.08
+          ],
+          [
+            0.03,
+            "PCB1:R_FB_3V3_1",
+            "PCB1:R_ISET_RR",
+            0.08
+          ],
+          [
+            0.03,
+            "PCB1:R_G_RB",
+            "PCB1:R_SKIN_R",
+            0.08
+          ],
+          [
+            0.03,
+            "PCB1:R_INPT_RB",
+            "PCB1:R_VM_RR",
+            0.08
+          ],
+          [
+            0.035,
+            "PCB1:C1",
+            "PCB1:C_BP_RR",
+            0.08
+          ],
+          [
+            0.035,
+            "PCB1:C1",
+            "PCB1:R_SDMODE_R",
+            0.08
+          ],
+          [
+            0.035,
+            "PCB1:C1",
+            "PCB1:R_SHED_V1",
+            0.08
+          ],
+          [
+            0.035,
+            "PCB1:C_SKINL",
+            "PCB1:U1",
+            0.085
+          ],
+          [
+            0.035,
+            "PCB1:C_SKINR",
+            "PCB1:U1",
+            0.085
+          ],
+          [
+            0.035,
+            "PCB1:D_SUP_RR",
+            "PCB1:R_FB_3V3_2",
+            0.085
+          ],
+          [
+            0.035,
+            "PCB1:Q_REV_RR",
+            "PCB1:R_DETR_PU",
+            0.08
+          ],
+          [
+            0.035,
+            "PCB1:R_DETL_PU",
+            "PCB1:U2",
+            0.08
+          ],
+          [
+            0.035,
+            "PCB1:R_OPT_SER",
+            "PCB1:U2",
+            0.08
+          ],
+          [
+            0.04,
+            "PCB1:C_BOOT_RB",
+            "PCB1:R_DETL_PU",
+            0.09
+          ],
+          [
+            0.04,
+            "PCB1:C_INMB_RR",
+            "PCB1:R_OPT_EN_PD",
+            0.09
+          ],
+          [
+            0.04,
+            "PCB1:C_INPB_RB",
+            "PCB1:R_OPT_DET_PU",
+            0.09
+          ],
+          [
+            0.04,
+            "PCB1:J_FPC_R1",
+            "PCB1:TH_SKIN_R",
+            0.09
+          ],
+          [
+            0.04,
+            "PCB1:J_FPC_R2",
+            "PCB1:TH_SKIN_R",
+            0.09
+          ],
+          [
+            0.04,
+            "PCB1:R_B2_RR",
+            "PCB1:R_VSET_RB",
+            0.09
+          ],
+          [
+            0.04,
+            "PCB1:R_EB2_RR",
+            "PCB1:R_VSET_RB",
+            0.09
+          ],
+          [
+            0.045,
+            "PCB1:C_U19_VDD",
+            "PCB1:Q_SHED_R",
+            0.09
+          ],
+          [
+            0.045,
+            "PCB1:R_DET_OR_PD",
+            "PCB1:R_REF_RB",
+            0.095
+          ],
+          [
+            0.045,
+            "PCB1:R_EB2_RB",
+            "PCB1:R_VBUS_DET1",
+            0.095
+          ]
+        ]
+      },
+      "PCB2": {
+        "single_rect": 138,
+        "excluded": [
+          "PCB2:H_MK2_ACOUSTIC"
+        ],
+        "same_side_pairs": 4836,
+        "min_screen": [
+          -0.015,
+          "PCB2:C5",
+          "PCB2:U26",
+          0.03
+        ],
+        "below_050": [
+          [
+            -0.015,
+            "PCB2:C5",
+            "PCB2:U26",
+            0.03
+          ],
+          [
+            0.025,
+            "PCB2:C_INPT_LB",
+            "PCB2:R_BP_LR",
+            0.075
+          ],
+          [
+            0.025,
+            "PCB2:R_HYS_LB",
+            "PCB2:R_SHED_PBL",
+            0.075
+          ],
+          [
+            0.03,
+            "PCB2:C_BOOT_LR",
+            "PCB2:R_FB_LR",
+            0.08
+          ],
+          [
+            0.03,
+            "PCB2:C_CMP_LR",
+            "PCB2:R_G_LB",
+            0.08
+          ],
+          [
+            0.03,
+            "PCB2:C_FB_LB",
+            "PCB2:R_FB_LB",
+            0.08
+          ],
+          [
+            0.03,
+            "PCB2:C_INMB_LR",
+            "PCB2:C_INMT_LR",
+            0.08
+          ],
+          [
+            0.03,
+            "PCB2:C_INMB_LR",
+            "PCB2:R_ISET_LB",
+            0.08
+          ],
+          [
+            0.03,
+            "PCB2:R_B2_LB",
+            "PCB2:R_SHED_PDL",
+            0.08
+          ],
+          [
+            0.03,
+            "PCB2:R_HYS_LR",
+            "PCB2:R_I2C1_SDA",
+            0.08
+          ],
+          [
+            0.031159,
+            "PCB2:D_SUP_LB",
+            "PCB2:Q_REV_LR",
+            0.076159
+          ],
+          [
+            0.031394,
+            "PCB2:R_INPB_LR",
+            "PCB2:R_SHED_NPDL",
+            0.081394
+          ],
+          [
+            0.035,
+            "PCB2:C_BP_LR",
+            "PCB2:U25",
+            0.08
+          ],
+          [
+            0.035,
+            "PCB2:J_POGO_L",
+            "PCB2:R_SHED_NBL",
+            0.08
+          ],
+          [
+            0.035,
+            "PCB2:R_GREV_LR",
+            "PCB2:R_VM_LR",
+            0.085
+          ],
+          [
+            0.035,
+            "PCB2:R_SHED_PBL",
+            "PCB2:U28",
+            0.08
+          ],
+          [
+            0.045,
+            "PCB2:C_FILT_LB",
+            "PCB2:R_BEN_LR",
+            0.095
+          ],
+          [
+            0.045,
+            "PCB2:R_ADCLB1",
+            "PCB2:U22",
+            0.09
+          ],
+          [
+            0.045,
+            "PCB2:R_ADCLR1",
+            "PCB2:U22",
+            0.09
+          ],
+          [
+            0.045,
+            "PCB2:R_B2_LR",
+            "PCB2:R_I2C1_SDA",
+            0.095
+          ],
+          [
+            0.045,
+            "PCB2:R_EB2_LB",
+            "PCB2:R_I2C1_SCL",
+            0.095
+          ],
+          [
+            0.045,
+            "PCB2:R_GS_LB",
+            "PCB2:R_VTH_L1",
+            0.095
+          ],
+          [
+            0.045,
+            "PCB2:R_I2C1_SCL",
+            "PCB2:R_PCOL_LR",
+            0.095
+          ]
+        ]
+      },
+      "PCB3": {
+        "single_rect": 16,
+        "excluded": [],
+        "same_side_pairs": 72,
+        "min_screen": [
+          0.09,
+          "PCB3:C_U35_VDD",
+          "PCB3:D_WET_R",
+          0.14
+        ],
+        "below_050": []
+      }
+    },
+    "legend": "[gap,uid1,uid2,centerline]. Same-face single axis-aligned CrtYd rect pairs. Euclidean AABB lower distance minus half of each stroke. A nonpositive screen needs review. No body or copper inference.",
+    "slot": {
+      "available": 0.85,
+      "required": 0.87,
+      "deficit": 0.02,
+      "status": "FAIL",
+      "reason": "Both .04 at center. Translation alone cannot give .05 on both sides. No board expansion."
+    },
+    "U1": {
+      "unit": "mm",
+      "package": {
+        "source": "s3 v2.2 p78 Fig 7-2 FH4R2 only",
+        "unit": "mm",
+        "body_xy_basic": [
+          7,
+          7
+        ],
+        "edge_profile_aaa": 0.1,
+        "coplanarity_eee": 0.08,
+        "body_max_XY": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "total_thickness_min_nom_max": [
+          0.8,
+          0.85,
+          0.9
+        ],
+        "pitch": 0.4,
+        "EP_XY_each": [
+          5.6,
+          5.7,
+          5.8
+        ],
+        "lead_width": [
+          0.15,
+          0.2,
+          0.25
+        ],
+        "lead_length": [
+          0.3,
+          0.4,
+          0.5
+        ],
+        "limit": "BSC and profile control retained separately. Do not infer independent bilateral dimensions or installed stack."
+      },
+      "stage_land": {
+        "id": "57",
+        "net": "GND",
+        "type": "smd",
+        "shape": "rect",
+        "at": [
+          0.0,
+          0.0
+        ],
+        "xy": [
+          10.2,
+          3.9
+        ],
+        "size": [
+          3.4,
+          3.4
+        ],
+        "layers": [
+          "F.Cu",
+          "F.Mask",
+          "F.Paste"
+        ]
+      },
+      "land_to_package_EP_rectangle_area_pct": [
+        34.364,
+        36.862
+      ],
+      "centered_side_difference": [
+        1.1,
+        1.2
+      ],
+      "limit": "Metal rectangle ratio only. Package drawing is not a PCB land prescription. No joint coverage, paste ratio or thermal acceptance inferred. Obtain exact SKU application pattern, thermal path, void limits and inspection.",
+      "transverse_nominal_body_to_edge_per_side": 0.3999999999999999,
+      "nominal_centered_thickness_to_top_from_opposite_bare_plane_excluding_solder": [
+        1.6,
+        1.7
+      ]
+    },
+    "CSD85301Q2": {
+      "source": "TI SLPS521A p1 top view and p10 sections 7.2/7.3",
+      "native": [
+        {
+          "uid": "PCB1:Q1",
+          "center_ids": [
+            "3",
+            "6"
+          ],
+          "native_drain_area_per_mm2": 0.3432,
+          "row_center_span_mm": 1.65
+        },
+        {
+          "uid": "PCB1:Q2",
+          "center_ids": [
+            "3",
+            "6"
+          ],
+          "native_drain_area_per_mm2": 0.3432,
+          "row_center_span_mm": 1.65
+        },
+        {
+          "uid": "PCB2:Q5",
+          "center_ids": [
+            "3",
+            "6"
+          ],
+          "native_drain_area_per_mm2": 0.3432,
+          "row_center_span_mm": 1.65
+        },
+        {
+          "uid": "PCB2:Q6",
+          "center_ids": [
+            "3",
+            "6"
+          ],
+          "native_drain_area_per_mm2": 0.3432,
+          "row_center_span_mm": 1.65
+        }
+      ],
+      "order_S1_G1_D2_S2_G2_D1": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "stage_vs_TI": {
+        "terminal_land": [
+          [
+            0.46,
+            0.32
+          ],
+          [
+            0.45,
+            0.3
+          ]
+        ],
+        "rows_center_span": [
+          1.65,
+          1.95
+        ],
+        "center_drain_land": [
+          [
+            0.52,
+            0.66
+          ],
+          [
+            0.9,
+            0.625
+          ]
+        ],
+        "drain_abs_y": [
+          0.45,
+          0.488
+        ],
+        "drain_area_difference_pct": -38.987,
+        "TI_example_center_stencil": [
+          0.85,
+          0.59
+        ]
+      },
+      "consequence": "Flag drawing mismatch on both sides. Check mask, drain connection, pad solder area, placement window, heat and yield. No automatic change to staged CAD, no as-built claim."
+    },
+    "WSON": [
+      {
+        "uid": "PCB1:U19",
+        "EP": [
+          0.8,
+          1.5
+        ],
+        "pitch": 0.5,
+        "adjacent_copper": 0.25,
+        "lead_EP": 0.275,
+        "web_if_both_70um_expanded": [
+          0.11,
+          0.135
+        ],
+        "aperture_AR_if_rect_full_at_100_125um": [
+          0.85937,
+          0.6875
+        ]
+      },
+      {
+        "uid": "PCB1:U7",
+        "EP": [
+          0.8,
+          1.5
+        ],
+        "pitch": 0.5,
+        "adjacent_copper": 0.25,
+        "lead_EP": 0.275,
+        "web_if_both_70um_expanded": [
+          0.11,
+          0.135
+        ],
+        "aperture_AR_if_rect_full_at_100_125um": [
+          0.85937,
+          0.6875
+        ]
+      },
+      {
+        "uid": "PCB1:U8",
+        "EP": [
+          0.8,
+          1.5
+        ],
+        "pitch": 0.5,
+        "adjacent_copper": 0.25,
+        "lead_EP": 0.275,
+        "web_if_both_70um_expanded": [
+          0.11,
+          0.135
+        ],
+        "aperture_AR_if_rect_full_at_100_125um": [
+          0.85937,
+          0.6875
+        ]
+      },
+      {
+        "uid": "PCB2:U22",
+        "EP": [
+          0.8,
+          1.5
+        ],
+        "pitch": 0.5,
+        "adjacent_copper": 0.25,
+        "lead_EP": 0.275,
+        "web_if_both_70um_expanded": [
+          0.11,
+          0.135
+        ],
+        "aperture_AR_if_rect_full_at_100_125um": [
+          0.85937,
+          0.6875
+        ]
+      },
+      {
+        "uid": "PCB2:U23",
+        "EP": [
+          0.8,
+          1.5
+        ],
+        "pitch": 0.5,
+        "adjacent_copper": 0.25,
+        "lead_EP": 0.275,
+        "web_if_both_70um_expanded": [
+          0.11,
+          0.135
+        ],
+        "aperture_AR_if_rect_full_at_100_125um": [
+          0.85937,
+          0.6875
+        ]
+      }
+    ],
+    "TH_cases": [
+      {
+        "hole_pad": [
+          0.2,
+          0.4
+        ],
+        "annulus_nominal": 0.1,
+        "pair_space_at_half_pitch": 0.1,
+        "aspect_if_0p8": 4.0,
+        "if_ink_plug_min_center_to_other_opening_edge": 0.55
+      },
+      {
+        "hole_pad": [
+          0.3,
+          0.5
+        ],
+        "annulus_nominal": 0.1,
+        "pair_space_at_half_pitch": 0.0,
+        "aspect_if_0p8": 2.6667,
+        "if_ink_plug_min_center_to_other_opening_edge": 0.6
+      }
+    ],
+    "scope": "Separate 0.20/0.40 RFQ and 0.30/0.50 historical holes/pads. Aspect based on nominal thickness only. Ink plug assumes 0.35 measured from annular edge, obtain written definition. No registration/finished hole guarantee. No POFV, VIP or upgraded process assumed.",
+    "thermal_path": "BQ25170 p3 requires soldered pad with vias to solid GND. Zero staged vias and zones. Named EP net cannot meet this alone. Need ordinary TH escape corridor, backside land/keepout and stack signoff. Do not route.",
+    "DFM": "BLOCKED"
+  },
+  "scope": "Read-only native staging and linked analytical subset. Independent native CAD, bench and production release NOT_RUN."
+}

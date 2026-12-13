@@ -1,0 +1,979 @@
+{
+  "task": "HALO-INT02-CONVERGENCE-01",
+  "A1": {
+    "standing": "Each branch max |I| <10 mA. No window/charging/direction carve-out granted. 16/16 historical FAIL. No reference-point substitution.",
+    "regimes": [
+      {
+        "id": "SC-01_REVERSE_BLOCKING_AND_HOTPLUG",
+        "base": "s4/SAFETY_CONTRACT_DRAFT.json#/separated_safety_regimes_draft/0",
+        "status": "DRAFT_WAIT_APPROVAL",
+        "node_sign_delta": "Cell tabs on both sides of any PCM plus switch branch, into cell negative. Keep intentional USB event tagged separately.",
+        "window": {
+          "start": "t_event - 10 us (pre-event steady baseline verification)",
+          "end": "t_event + 1.0 ms (bounce/surge) or until steady reverse-blocked leakage is confirmed (e.g., 0.295..0.900 ms in archived Z1 4-closure bounce)",
+          "steady_vs_transient": "Dual-gated: steady blocking (-15 mV) AND transient peak (< 10.0 mA pending owner approval & vendor reverse tolerance)"
+        },
+        "envelope_proposal_only": {
+          "soc_pct": [
+            5,
+            20,
+            50,
+            100
+          ],
+          "temperature_C": "0..60 C guaranteed (ambient/operating); 0..45 C charging",
+          "aging_and_esr": "Fresh and end-of-life (+30% aged ESR model baseline; actual aged cell DCIR UNKNOWN / WAIT_EVIDENCE)",
+          "pvt_corners": "Worst-case comparator V_OS, low-OD T_PD MAX (currently UNKNOWN for TLV9022/9032 at 10-20 mV), resistor tolerance/TC, MLCC C(V,T,age) (GRM155R61A106ME44D UNKNOWN), MOSFET V_th/R_ds(on)"
+        },
+        "legacy_instrument_proposal": {
+          "probe_bandwidth_min": ">= 20 MHz current probe / isolated shunt differential amplifier (sub-ms bounce transients)",
+          "sampling_rate_min": ">= 100 MS/s (<= 10 ns sample period; aligned with Z1 dt_max=5 ns)",
+          "calibration_uncertainty_and_guardband": "Guardband = limit - U_95 (exact bench instrument uncertainty U_95 = UNKNOWN until S0 fixture calibration; uncalibrated readings CANNOT pass)"
+        },
+        "acceptance_delta": "Capture both signs and charge through recovery. Reverse-only never clears peak.",
+        "approved_exceptions": [],
+        "action": "WAIT_EVIDENCE"
+      },
+      {
+        "id": "SC-02_FORWARD_CONTINUOUS_SUPPLY",
+        "base": "s4/SAFETY_CONTRACT_DRAFT.json#/separated_safety_regimes_draft/1",
+        "status": "DRAFT_WAIT_APPROVAL",
+        "node_sign_delta": "Out of each pack and corresponding switch through full service, including startup in parallel peak record.",
+        "window": {
+          "start": "Post-startup steady state (after initial inrush & >= 500 ms dwell verification)",
+          "end": "Continuous thermal & voltage equilibrium until low-voltage cutoff / safe shutdown",
+          "steady_vs_transient": "CONTINUOUS_STEADY_STATE"
+        },
+        "envelope_proposal_only": {
+          "soc_pct": [
+            5,
+            20,
+            50,
+            100
+          ],
+          "temperature_C": "0..60 C operating; human-skin contact G26 <= 41.0 C hard thermal gate",
+          "aging_and_esr": "Fresh and end-of-life cold/hot DCIR matrix required (SOC x T x age) — currently UNKNOWN / WAIT_EVIDENCE",
+          "pvt_corners": "Hardware current-limit op-amp/shunt tolerance, TPS62A01/LP5907 efficiency, U19 UVLO Vfall > 3.05 V / Vrise <= 3.10 V / 3.12 V release (candidate)"
+        },
+        "legacy_instrument_proposal": {
+          "probe_bandwidth_min": "DC..100 kHz average/RMS + low-drift Kelvin shunt sense",
+          "sampling_rate_min": ">= 100 kS/s continuous logging across >= 500 ms dwell + thermal soak",
+          "calibration_uncertainty_and_guardband": "Guardband = limit - U_95 (bench calibration U_95 = UNKNOWN until S0 setup)"
+        },
+        "acceptance_delta": "Do not use legacy 100 kS/s for a 100 kHz band. Proposed >=500 kS/s on band-limited slow channel with characterized stop band. Keep fast channel independent.",
+        "approved_exceptions": [],
+        "action": "WAIT_EVIDENCE"
+      },
+      {
+        "id": "SC-03_FORWARD_PULSE_SOA_AND_BOUNCE",
+        "base": "s4/SAFETY_CONTRACT_DRAFT.json#/separated_safety_regimes_draft/2",
+        "status": "DRAFT_WAIT_APPROVAL",
+        "node_sign_delta": "Forward at every branch plus simultaneous individual contact and FET observations for stress transfer.",
+        "window": {
+          "start": "t_closure_0 - 10 us (sub-ms bounce) or t_burst_0 - 1 ms (3-200 ms burst)",
+          "end": "t_closure_last + 1.0 ms (bounce full train, NOT single pulse width) or t_burst_end + 10 ms recovery",
+          "steady_vs_transient": "TRANSIENT_MULTI_WINDOW_PULSE"
+        },
+        "envelope_proposal_only": {
+          "soc_pct": [
+            5,
+            20,
+            50,
+            100
+          ],
+          "temperature_C": "0..60 C (cold 0 C worst droop / high DCIR; hot 60 C worst thermal / low R_on peak inrush)",
+          "aging_and_esr": "Fresh (minimum DCIR -> worst peak inrush) AND aged (maximum DCIR -> worst voltage droop)",
+          "pvt_corners": "C_LOC effective capacitance at 4.2/4.35 V 60 C (GRM155R61A106ME44D UNKNOWN), Pogo contact resistance & bounce time distribution (UNKNOWN), parasitic inductance (10 nH model assumption)"
+        },
+        "legacy_instrument_proposal": {
+          "probe_bandwidth_min": ">= 20 MHz (sub-ms bounce peak & I^2*t integration without aliasing)",
+          "sampling_rate_min": ">= 100 MS/s (<= 10 ns resolution) for sub-ms bounce; >= 1 MS/s for 3-200 ms pulses",
+          "calibration_uncertainty_and_guardband": "Numerical integration error on Q_pos and I^2*t + probe gain/offset U_95 (UNKNOWN until S0 fixture calibration)"
+        },
+        "acceptance_delta": "Integrate clipped positive and negative portions separately and i²dt per closure and whole train. 1 MS/s long burst envelope alone misses fast edges.",
+        "approved_exceptions": [],
+        "action": "WAIT_EVIDENCE"
+      },
+      {
+        "id": "SC-04_CHARGING_SAFETY",
+        "base": "s4/SAFETY_CONTRACT_DRAFT.json#/separated_safety_regimes_draft/3",
+        "status": "DRAFT_WAIT_APPROVAL",
+        "node_sign_delta": "Each cell current negative in charge, simultaneous VBUS, TS, ISET and OUT. Capture attach, removal and recharge, not only CV.",
+        "window": {
+          "start": "USB VBUS attach (t_vbus_0) through pre-charge, CC, CV, termination, and recharge cycles",
+          "end": "Charge termination / fault latch / VBUS removal",
+          "steady_vs_transient": "CONTINUOUS_CHARGING_AND_LOOP_STABILITY_TRANSIENT"
+        },
+        "envelope_proposal_only": {
+          "soc_pct": [
+            0,
+            5,
+            50,
+            100
+          ],
+          "temperature_C": "0..45 C nominal Li-Ion charge window (exact cell vendor charge temp window WAIT_EVIDENCE); skin G26 <= 41.0 C",
+          "aging_and_esr": "Fresh & aged cells (higher DCIR triggers earlier CV entry and affects termination)",
+          "pvt_corners": "BQ25170 VBAT_REG (+/-0.5% @25C, full-temp min/max table pending extraction), K_ISET=300 (+/-10% typ/spec), R_VSET/R_ISET exact MPN/tolerance/TC (UNKNOWN), missing <50 mA ISET RC compensation network"
+        },
+        "legacy_instrument_proposal": {
+          "probe_bandwidth_min": "DC accuracy <= +/-0.1% voltage / <= +/-1% current + >= 1 MHz AC probe on ISET & OUT to check <50 mA loop oscillation",
+          "sampling_rate_min": ">= 10 MS/s for ISET stability check; >= 10 S/s for full CC/CV thermal profile",
+          "calibration_uncertainty_and_guardband": "DMM/shunt U_95 <= 5 mV on VBAT_REG so 4.20 V / 4.35 V compliance is strictly guardbanded"
+        },
+        "acceptance_delta": "Slow thermal and AC stability records need separate anti-alias filters. Keep fast event channel. Include VBUS backfeed, absent thermistor, open and short, aged PCM and all four slots.",
+        "approved_exceptions": [],
+        "action": "WAIT_EVIDENCE"
+      }
+    ],
+    "history": [
+      {
+        "id": "OD_bounce_1p0",
+        "branch": "rb",
+        "forward_peak_mA": 106.3459,
+        "reverse_mag_mA": 0,
+        "aggregate_ratio_lower_mA": 63.71243,
+        "over_even_from_moments": true,
+        "status": "FAIL"
+      },
+      {
+        "id": "OD_bounce_1p0",
+        "branch": "lb",
+        "forward_peak_mA": 930.3178,
+        "reverse_mag_mA": 2.60144,
+        "aggregate_ratio_lower_mA": 290.08825,
+        "over_even_from_moments": true,
+        "status": "FAIL"
+      },
+      {
+        "id": "OD_bounce_1p0",
+        "branch": "rr",
+        "forward_peak_mA": 59.1789,
+        "reverse_mag_mA": 0,
+        "aggregate_ratio_lower_mA": 58.47552,
+        "over_even_from_moments": true,
+        "status": "FAIL"
+      },
+      {
+        "id": "OD_bounce_1p0",
+        "branch": "lr",
+        "forward_peak_mA": 1645.129,
+        "reverse_mag_mA": 1.576659,
+        "aggregate_ratio_lower_mA": 864.21441,
+        "over_even_from_moments": true,
+        "status": "FAIL"
+      },
+      {
+        "id": "OD_bounce_1p5",
+        "branch": "rb",
+        "forward_peak_mA": 106.4665,
+        "reverse_mag_mA": 0,
+        "aggregate_ratio_lower_mA": 67.3712,
+        "over_even_from_moments": true,
+        "status": "FAIL"
+      },
+      {
+        "id": "OD_bounce_1p5",
+        "branch": "lb",
+        "forward_peak_mA": 828.0666,
+        "reverse_mag_mA": 2.041876,
+        "aggregate_ratio_lower_mA": 295.75501,
+        "over_even_from_moments": true,
+        "status": "FAIL"
+      },
+      {
+        "id": "OD_bounce_1p5",
+        "branch": "rr",
+        "forward_peak_mA": 59.13332,
+        "reverse_mag_mA": 0,
+        "aggregate_ratio_lower_mA": 58.47592,
+        "over_even_from_moments": true,
+        "status": "FAIL"
+      },
+      {
+        "id": "OD_bounce_1p5",
+        "branch": "lr",
+        "forward_peak_mA": 1572.895,
+        "reverse_mag_mA": 1.365136,
+        "aggregate_ratio_lower_mA": 759.07962,
+        "over_even_from_moments": true,
+        "status": "FAIL"
+      },
+      {
+        "id": "PP_bounce_1p0",
+        "branch": "rb",
+        "forward_peak_mA": 105.9678,
+        "reverse_mag_mA": 0,
+        "aggregate_ratio_lower_mA": 62.14576,
+        "over_even_from_moments": true,
+        "status": "FAIL"
+      },
+      {
+        "id": "PP_bounce_1p0",
+        "branch": "lb",
+        "forward_peak_mA": 902.2971,
+        "reverse_mag_mA": 2.817775,
+        "aggregate_ratio_lower_mA": 278.45016,
+        "over_even_from_moments": true,
+        "status": "FAIL"
+      },
+      {
+        "id": "PP_bounce_1p0",
+        "branch": "rr",
+        "forward_peak_mA": 59.1324,
+        "reverse_mag_mA": 0,
+        "aggregate_ratio_lower_mA": 58.47563,
+        "over_even_from_moments": true,
+        "status": "FAIL"
+      },
+      {
+        "id": "PP_bounce_1p0",
+        "branch": "lr",
+        "forward_peak_mA": 1742.94,
+        "reverse_mag_mA": 0.469729,
+        "aggregate_ratio_lower_mA": 831.20102,
+        "over_even_from_moments": true,
+        "status": "FAIL"
+      },
+      {
+        "id": "PP_bounce_1p5",
+        "branch": "rb",
+        "forward_peak_mA": 106.0848,
+        "reverse_mag_mA": 0,
+        "aggregate_ratio_lower_mA": 65.38552,
+        "over_even_from_moments": true,
+        "status": "FAIL"
+      },
+      {
+        "id": "PP_bounce_1p5",
+        "branch": "lb",
+        "forward_peak_mA": 801.9551,
+        "reverse_mag_mA": 1.796892,
+        "aggregate_ratio_lower_mA": 283.81621,
+        "over_even_from_moments": true,
+        "status": "FAIL"
+      },
+      {
+        "id": "PP_bounce_1p5",
+        "branch": "rr",
+        "forward_peak_mA": 59.09059,
+        "reverse_mag_mA": 0,
+        "aggregate_ratio_lower_mA": 58.47587,
+        "over_even_from_moments": true,
+        "status": "FAIL"
+      },
+      {
+        "id": "PP_bounce_1p5",
+        "branch": "lr",
+        "forward_peak_mA": 1599.325,
+        "reverse_mag_mA": 0.4759746,
+        "aggregate_ratio_lower_mA": 723.90148,
+        "over_even_from_moments": true,
+        "status": "FAIL"
+      }
+    ],
+    "moment_basis": "Y/Z historical switch branch, not a measured tab/contact. Since i+² <= max(i+) i+, divide A²s by positive coulombs. Rounded input consistency screen only. Positive Q and I²t use the same full train. No independent experiment.",
+    "bounds": [
+      {
+        "ref": "OD_y1_02_pre_4cell",
+        "branches": 4,
+        "terminal_mW": 334.5984,
+        "upper_exclusive_mW": 128.0,
+        "peak_at_least_mA": 26.1405,
+        "minimum_branch_count_if_same_ceiling": 11,
+        "ideal_other_source_or_net_buffer_depletion_strictly_above_uJ_per_ms_if_held": 206.5984,
+        "status": "INCOMPATIBLE_IF_SAME_BOUNDARY"
+      },
+      {
+        "ref": "OD_y1_02_post_2cell",
+        "branches": 2,
+        "terminal_mW": 205.785,
+        "upper_exclusive_mW": 64.0,
+        "peak_at_least_mA": 32.153906,
+        "minimum_branch_count_if_same_ceiling": 7,
+        "ideal_other_source_or_net_buffer_depletion_strictly_above_uJ_per_ms_if_held": 141.785,
+        "status": "INCOMPATIBLE_IF_SAME_BOUNDARY"
+      },
+      {
+        "ref": "PP_y1_03_pre_4cell",
+        "branches": 4,
+        "terminal_mW": 334.5984,
+        "upper_exclusive_mW": 128.0,
+        "peak_at_least_mA": 26.1405,
+        "minimum_branch_count_if_same_ceiling": 11,
+        "ideal_other_source_or_net_buffer_depletion_strictly_above_uJ_per_ms_if_held": 206.5984,
+        "status": "INCOMPATIBLE_IF_SAME_BOUNDARY"
+      },
+      {
+        "ref": "PP_y1_03_post_2cell",
+        "branches": 2,
+        "terminal_mW": 205.696,
+        "upper_exclusive_mW": 64.0,
+        "peak_at_least_mA": 32.14,
+        "minimum_branch_count_if_same_ceiling": 7,
+        "ideal_other_source_or_net_buffer_depletion_strictly_above_uJ_per_ms_if_held": 141.696,
+        "status": "INCOMPATIBLE_IF_SAME_BOUNDARY"
+      }
+    ],
+    "basis": "Battery-only passive discharge V_i <=3.2 V. sum V_i I_i < N*32 mW. For a sustained equivalent demand elsewhere, lost energy must come from other sources. Table does not modify historical terminal demand or infer actual dwell. A0 has no display. Do not pre-credit removal of modeled 35/1 mW optical load.",
+    "requested_measurement": {
+      "status": "S0 PLAN_ONLY NO ENERGIZING",
+      "targets": [
+        "A0 actual no-display idle and low battery shutdown",
+        "audio plus RF wake and burst, permitted service, shed and safe recovery",
+        "camera load only as separately approved surrogate, no images",
+        "USB charge, single-side removal and repeat bounce at SOC mismatch"
+      ],
+      "simultaneous": "4 signed terminal pairs, 4 switch branches, VSYS and rail loads, contact marks, HW_SHED_N, VBUS, synchronized trigger, pre/post storage voltage and skin/cell temperature. Retain SKU, lot, pack age, SOC, raw traces, bandwidth/deskew/calibration and hashes. No combined gauge substitutions.",
+      "instrument_delta": "100 MS/s gives 10 ns spacing, not 5 ns. Use >=200 MS/s and >=20 MHz as proposed starting floor, with measured impulse response and sufficient anti-alias suppression. Verify convergence against fastest edge and shorter pulses. Preserve asynchronous maxima without dead time. Reject clipping, offsets left unbounded, misalignment or missing events.",
+      "criterion": "Bound max(abs(samples)) + amplitude uncertainty + missed-edge bound + bandwidth/fixture error strictly below 10 mA at every applicable branch. If a verified slew bound S exists missed nearest-sample error <= S*(Ts/2 + jitter). Otherwise UNKNOWN. No averaging or confidence claim in lieu of safety proof. Reconcile integral powers including net storage and losses within error.",
+      "actual_load_mW": "UNKNOWN",
+      "authorization": "Requires node/window decision, qualified SOA and separate instrument/physical safety approval."
+    }
+  },
+  "A2": {
+    "slots": {
+      "RB": {
+        "PCB": "PCB1",
+        "charger": "U7",
+        "protector": "U9",
+        "fets": "Q1",
+        "pack142_research": "LP400718",
+        "ISET_kohm": 15.0,
+        "VSET_kohm": 27.0,
+        "current_mA": [
+          17.82178,
+          20.0,
+          22.22222
+        ],
+        "charge_V": [
+          4.1664,
+          4.2336
+        ],
+        "hypothetical_TB6_charge_excess_at_min_mA": 7.82178,
+        "by_Value": {
+          "part": "BQ29700DSER",
+          "ovp_0_60V": [
+            4.255,
+            4.295
+          ],
+          "separation_OVPmin_minus_REGmax_mV": 21.4,
+          "OVPmax_minus_REGmin_mV": 128.6
+        },
+        "by_MPN": {
+          "part": "BQ29700DSER",
+          "ovp_0_60V": [
+            4.255,
+            4.295
+          ],
+          "separation_OVPmin_minus_REGmax_mV": 21.4,
+          "OVPmax_minus_REGmin_mV": 128.6
+        },
+        "identity_conflict": false,
+        "evidence": {
+          "ISET_RB": {
+            "PCB1": {
+              "endpoints": [
+                "R_ISET_RB.1",
+                "U7.2"
+              ],
+              "segments": 0
+            }
+          },
+          "VSET_RB": {
+            "PCB1": {
+              "endpoints": [
+                "R_VSET_RB.1",
+                "U7.7"
+              ],
+              "segments": 0
+            }
+          },
+          "NTC_RB": {
+            "PCB1": {
+              "endpoints": [
+                "J_BAT_RB.3",
+                "U7.3"
+              ],
+              "segments": 0
+            }
+          },
+          "G_CHG_RB": {
+            "PCB1": {
+              "endpoints": [
+                "Q1.2",
+                "U9.2"
+              ],
+              "segments": 0
+            }
+          },
+          "G_DSG_RB": {
+            "PCB1": {
+              "endpoints": [
+                "Q1.5",
+                "U9.3"
+              ],
+              "segments": 0
+            }
+          },
+          "PROT_MID_RB": {
+            "PCB1": {
+              "endpoints": [
+                "Q1.3",
+                "Q1.3",
+                "Q1.6",
+                "Q1.6"
+              ],
+              "segments": 0
+            }
+          },
+          "BQ_VM_RB": {
+            "PCB1": {
+              "endpoints": [
+                "R_VM_RB.1",
+                "U9.6"
+              ],
+              "segments": 0
+            }
+          },
+          "BQ_BAT_RB": {
+            "PCB1": {
+              "endpoints": [
+                "C_BP_RB.1",
+                "R_BP_RB.2",
+                "U9.5"
+              ],
+              "segments": 0
+            }
+          }
+        },
+        "protector_pins": {
+          "1": "",
+          "2": "G_CHG_RB",
+          "3": "G_DSG_RB",
+          "4": "BAT_RB_N",
+          "5": "BQ_BAT_RB",
+          "6": "BQ_VM_RB"
+        },
+        "fet_pins": {
+          "1": "GND",
+          "2": "G_CHG_RB",
+          "3": "PROT_MID_RB",
+          "4": "BAT_RB_N",
+          "5": "G_DSG_RB",
+          "6": "PROT_MID_RB"
+        },
+        "NTC_assembly_return_curve_limits": "UNKNOWN",
+        "low_current_RC_on_listed_ISET": false,
+        "physical_release": false
+      },
+      "RR": {
+        "PCB": "PCB1",
+        "charger": "U8",
+        "protector": "U10",
+        "fets": "Q2",
+        "pack142_research": "GRP220535",
+        "ISET_kohm": 19.1,
+        "VSET_kohm": 24.0,
+        "current_mA": [
+          13.99616,
+          15.70681,
+          17.45201
+        ],
+        "charge_V": [
+          4.3152,
+          4.3848
+        ],
+        "hypothetical_TB6_charge_excess_at_min_mA": 3.99616,
+        "by_Value": {
+          "part": "BQ29703DSER",
+          "ovp_0_60V": [
+            4.405,
+            4.445
+          ],
+          "separation_OVPmin_minus_REGmax_mV": 20.2,
+          "OVPmax_minus_REGmin_mV": 129.8
+        },
+        "by_MPN": {
+          "part": "BQ29700DSER",
+          "ovp_0_60V": [
+            4.255,
+            4.295
+          ],
+          "separation_OVPmin_minus_REGmax_mV": -129.8,
+          "OVPmax_minus_REGmin_mV": -20.2
+        },
+        "identity_conflict": true,
+        "evidence": {
+          "ISET_RR": {
+            "PCB1": {
+              "endpoints": [
+                "R_ISET_RR.1",
+                "U8.2"
+              ],
+              "segments": 0
+            }
+          },
+          "VSET_RR": {
+            "PCB1": {
+              "endpoints": [
+                "R_VSET_RR.1",
+                "U8.7"
+              ],
+              "segments": 0
+            }
+          },
+          "NTC_RR": {
+            "PCB1": {
+              "endpoints": [
+                "J_TAIL_1.7",
+                "U8.3"
+              ],
+              "segments": 0
+            },
+            "PCB3": {
+              "endpoints": [
+                "J_POGO_R.4",
+                "J_TAIL_3.7"
+              ],
+              "segments": 0
+            }
+          },
+          "G_CHG_RR": {
+            "PCB1": {
+              "endpoints": [
+                "Q2.2",
+                "U10.2"
+              ],
+              "segments": 0
+            }
+          },
+          "G_DSG_RR": {
+            "PCB1": {
+              "endpoints": [
+                "Q2.5",
+                "U10.3"
+              ],
+              "segments": 0
+            }
+          },
+          "PROT_MID_RR": {
+            "PCB1": {
+              "endpoints": [
+                "Q2.3",
+                "Q2.3",
+                "Q2.6",
+                "Q2.6"
+              ],
+              "segments": 0
+            }
+          },
+          "BQ_VM_RR": {
+            "PCB1": {
+              "endpoints": [
+                "R_VM_RR.1",
+                "U10.6"
+              ],
+              "segments": 0
+            }
+          },
+          "BQ_BAT_RR": {
+            "PCB1": {
+              "endpoints": [
+                "C_BP_RR.1",
+                "R_BP_RR.2",
+                "U10.5"
+              ],
+              "segments": 0
+            }
+          }
+        },
+        "protector_pins": {
+          "1": "",
+          "2": "G_CHG_RR",
+          "3": "G_DSG_RR",
+          "4": "BAT_RR_N",
+          "5": "BQ_BAT_RR",
+          "6": "BQ_VM_RR"
+        },
+        "fet_pins": {
+          "1": "GND",
+          "2": "G_CHG_RR",
+          "3": "PROT_MID_RR",
+          "4": "BAT_RR_N",
+          "5": "G_DSG_RR",
+          "6": "PROT_MID_RR"
+        },
+        "NTC_assembly_return_curve_limits": "UNKNOWN",
+        "low_current_RC_on_listed_ISET": false,
+        "physical_release": false
+      },
+      "LB": {
+        "PCB": "PCB2",
+        "charger": "U22",
+        "protector": "U24",
+        "fets": "Q5",
+        "pack142_research": "LP400718",
+        "ISET_kohm": 15.0,
+        "VSET_kohm": 27.0,
+        "current_mA": [
+          17.82178,
+          20.0,
+          22.22222
+        ],
+        "charge_V": [
+          4.1664,
+          4.2336
+        ],
+        "hypothetical_TB6_charge_excess_at_min_mA": 7.82178,
+        "by_Value": {
+          "part": "BQ29700DSER",
+          "ovp_0_60V": [
+            4.255,
+            4.295
+          ],
+          "separation_OVPmin_minus_REGmax_mV": 21.4,
+          "OVPmax_minus_REGmin_mV": 128.6
+        },
+        "by_MPN": {
+          "part": "BQ29700DSER",
+          "ovp_0_60V": [
+            4.255,
+            4.295
+          ],
+          "separation_OVPmin_minus_REGmax_mV": 21.4,
+          "OVPmax_minus_REGmin_mV": 128.6
+        },
+        "identity_conflict": false,
+        "evidence": {
+          "ISET_LB": {
+            "PCB2": {
+              "endpoints": [
+                "R_ISET_LB.1",
+                "U22.2"
+              ],
+              "segments": 0
+            }
+          },
+          "VSET_LB": {
+            "PCB2": {
+              "endpoints": [
+                "R_VSET_LB.1",
+                "U22.7"
+              ],
+              "segments": 0
+            }
+          },
+          "NTC_LB": {
+            "PCB2": {
+              "endpoints": [
+                "J_BAT_LB.3",
+                "U22.3"
+              ],
+              "segments": 0
+            }
+          },
+          "G_CHG_LB": {
+            "PCB2": {
+              "endpoints": [
+                "Q5.2",
+                "U24.2"
+              ],
+              "segments": 0
+            }
+          },
+          "G_DSG_LB": {
+            "PCB2": {
+              "endpoints": [
+                "Q5.5",
+                "U24.3"
+              ],
+              "segments": 0
+            }
+          },
+          "PROT_MID_LB": {
+            "PCB2": {
+              "endpoints": [
+                "Q5.3",
+                "Q5.3",
+                "Q5.6",
+                "Q5.6"
+              ],
+              "segments": 0
+            }
+          },
+          "BQ_VM_LB": {
+            "PCB2": {
+              "endpoints": [
+                "R_VM_LB.1",
+                "U24.6"
+              ],
+              "segments": 0
+            }
+          },
+          "BQ_BAT_LB": {
+            "PCB2": {
+              "endpoints": [
+                "C_BP_LB.1",
+                "R_BP_LB.2",
+                "U24.5"
+              ],
+              "segments": 0
+            }
+          }
+        },
+        "protector_pins": {
+          "1": "",
+          "2": "G_CHG_LB",
+          "3": "G_DSG_LB",
+          "4": "BAT_LB_N",
+          "5": "BQ_BAT_LB",
+          "6": "BQ_VM_LB"
+        },
+        "fet_pins": {
+          "1": "GND",
+          "2": "G_CHG_LB",
+          "3": "PROT_MID_LB",
+          "4": "BAT_LB_N",
+          "5": "G_DSG_LB",
+          "6": "PROT_MID_LB"
+        },
+        "NTC_assembly_return_curve_limits": "UNKNOWN",
+        "low_current_RC_on_listed_ISET": false,
+        "physical_release": false
+      },
+      "LR": {
+        "PCB": "PCB2",
+        "charger": "U23",
+        "protector": "U25",
+        "fets": "Q6",
+        "pack142_research": "GRP220535",
+        "ISET_kohm": 19.1,
+        "VSET_kohm": 24.0,
+        "current_mA": [
+          13.99616,
+          15.70681,
+          17.45201
+        ],
+        "charge_V": [
+          4.3152,
+          4.3848
+        ],
+        "hypothetical_TB6_charge_excess_at_min_mA": 3.99616,
+        "by_Value": {
+          "part": "BQ29703DSER",
+          "ovp_0_60V": [
+            4.405,
+            4.445
+          ],
+          "separation_OVPmin_minus_REGmax_mV": 20.2,
+          "OVPmax_minus_REGmin_mV": 129.8
+        },
+        "by_MPN": {
+          "part": "BQ29700DSER",
+          "ovp_0_60V": [
+            4.255,
+            4.295
+          ],
+          "separation_OVPmin_minus_REGmax_mV": -129.8,
+          "OVPmax_minus_REGmin_mV": -20.2
+        },
+        "identity_conflict": true,
+        "evidence": {
+          "ISET_LR": {
+            "PCB2": {
+              "endpoints": [
+                "R_ISET_LR.1",
+                "U23.2"
+              ],
+              "segments": 0
+            }
+          },
+          "VSET_LR": {
+            "PCB2": {
+              "endpoints": [
+                "R_VSET_LR.1",
+                "U23.7"
+              ],
+              "segments": 0
+            }
+          },
+          "NTC_LR": {
+            "PCB2": {
+              "endpoints": [
+                "J_POGO_L.4",
+                "U23.3"
+              ],
+              "segments": 0
+            }
+          },
+          "G_CHG_LR": {
+            "PCB2": {
+              "endpoints": [
+                "Q6.2",
+                "U25.2"
+              ],
+              "segments": 0
+            }
+          },
+          "G_DSG_LR": {
+            "PCB2": {
+              "endpoints": [
+                "Q6.5",
+                "U25.3"
+              ],
+              "segments": 0
+            }
+          },
+          "PROT_MID_LR": {
+            "PCB2": {
+              "endpoints": [
+                "Q6.3",
+                "Q6.3",
+                "Q6.6",
+                "Q6.6"
+              ],
+              "segments": 0
+            }
+          },
+          "BQ_VM_LR": {
+            "PCB2": {
+              "endpoints": [
+                "R_VM_LR.1",
+                "U25.6"
+              ],
+              "segments": 0
+            }
+          },
+          "BQ_BAT_LR": {
+            "PCB2": {
+              "endpoints": [
+                "C_BP_LR.1",
+                "R_BP_LR.2",
+                "U25.5"
+              ],
+              "segments": 0
+            }
+          }
+        },
+        "protector_pins": {
+          "1": "",
+          "2": "G_CHG_LR",
+          "3": "G_DSG_LR",
+          "4": "BAT_LR_N",
+          "5": "BQ_BAT_LR",
+          "6": "BQ_VM_LR"
+        },
+        "fet_pins": {
+          "1": "GND",
+          "2": "G_CHG_LR",
+          "3": "PROT_MID_LR",
+          "4": "BAT_LR_N",
+          "5": "G_DSG_LR",
+          "6": "PROT_MID_LR"
+        },
+        "NTC_assembly_return_curve_limits": "UNKNOWN",
+        "low_current_RC_on_listed_ISET": false,
+        "physical_release": false
+      }
+    },
+    "critical": "U10 and U25 Value 03 versus MPN 00. If populated per property 00 at 4.35 V setting, even upper OVP 4.295 V is below lower regulation 4.3152 V by 20.2 mV for common conditions. If 03, only 20.2 mV separation in opposite direction. This compares thresholds only, without path errors, delay, overshoot, cell maximum or PCM. Halt selection, obtain signed BOM and reconcile all views before any physical work.",
+    "limits": {
+      "bq2970": "SLUSBU9I pp3-6. OVP ±20 mV at 0..60°C with 1.00..1.50 s delay. 00/03 UVP 2.800/2.300 V ±50 mV at 25°C, delay 115.2..172.8/16..24 ms. OCC -100 mV, OCD +100/+160 mV, ±15 mV at -40..85°C, delay OCC 6.4..9.6 ms and OCD 16..24/6.4..9.6 ms. Short 500±100 mV at 25°C, 125..375 us. V- relative VSS, not current thresholds.",
+      "csd85301q2": "Correct S4 SLPS489 citation to SLPS521A pp1,3,9-10. Dual independent devices. Common drain intended only via PROT_MID pads 3/6. No copper segments there. At 25°C 2.5 V gate, 5 A per-device max 39 mOhm, neither min nor all-PVT. Even a conditional pair of 78 mOhm drops only 0.78 mV at 10 mA if constant. Cannot certify 10 mA trips or transfer to actual bias.",
+      "bq25170": "SLUSDJ8A pp6,14,16,21. KISET 270/300/330 A ohm at 10..800 mA interior, ±1% resistor assumed from value not MPN. All four in <50 mA recommendation for extra ISET RC, two endpoints only. Need loop/noise, charge termination under concurrent load and passives signoff. Regulation ±0.8% Tj -40..125°C. Cell limits unknown. Charging current only conflicts if same node/time and actually delivered. No scope exception inferred.",
+      "TS": "TS references charger ground. Verify NTC return independent of PCM switch, bias and offset if BAT_N floats. Open/short, cold/hot trips and hysteresis need exact NTC curve, mounting, tolerance, fault tests. TH_SKIN_L/R not pack thermistors. No numeric battery temperature guarantee."
+    },
+    "protection": "Nominal Z train 0.605 ms shorter than even min OCC/OCD delay. Neither protection timer nor SCP proves fast limiting. Require signed PCM delay, independent single-fault isolation and terminal-referenced V/I(t), Vgs and SOA. No fault data, no credit.",
+    "configurations": [
+      {
+        "variant": "PACK-142",
+        "installed": {
+          "LP400718": 2,
+          "GRP220535": 2,
+          "GRP220550": 0
+        },
+        "requested_samples_not_order": {
+          "LP400718": 5,
+          "GRP220535": 4,
+          "GRP220550": 0
+        },
+        "excess_at_sample_qty": {
+          "LP400718": 3,
+          "GRP220535": 2,
+          "GRP220550": 0
+        },
+        "actual_taxed_CNY": "UNKNOWN",
+        "order_qty": "UNKNOWN"
+      },
+      {
+        "variant": "PACK-149",
+        "installed": {
+          "LP400718": 1,
+          "GRP220535": 2,
+          "GRP220550": 1
+        },
+        "requested_samples_not_order": {
+          "LP400718": 5,
+          "GRP220535": 4,
+          "GRP220550": 2
+        },
+        "excess_at_sample_qty": {
+          "LP400718": 4,
+          "GRP220535": 2,
+          "GRP220550": 1
+        },
+        "actual_taxed_CNY": "UNKNOWN",
+        "order_qty": "UNKNOWN"
+      }
+    ],
+    "policy": "PACK-142 priority, 2+2 not approved. PACK-149 1+3 has one excess HV and one vacant base class. No silent remap or changes.",
+    "cell_limits": {
+      "LP400718": {
+        "SOA_both_directions": "UNKNOWN",
+        "DCIR": "UNKNOWN",
+        "charge_ceiling": "UNKNOWN",
+        "PCM": "UNKNOWN",
+        "NTC": "UNKNOWN",
+        "lot": "UNKNOWN",
+        "swelling": "UNKNOWN"
+      },
+      "GRP220535": {
+        "SOA_both_directions": "UNKNOWN",
+        "DCIR": "UNKNOWN",
+        "charge_ceiling": "UNKNOWN",
+        "PCM": "UNKNOWN",
+        "NTC": "UNKNOWN",
+        "lot": "UNKNOWN",
+        "swelling": "UNKNOWN"
+      },
+      "GRP220550": {
+        "SOA_both_directions": "UNKNOWN",
+        "DCIR": "UNKNOWN",
+        "charge_ceiling": "UNKNOWN",
+        "PCM": "UNKNOWN",
+        "NTC": "UNKNOWN",
+        "lot": "UNKNOWN",
+        "swelling": "UNKNOWN"
+      }
+    },
+    "required": {
+      "SOC_pct": [
+        100,
+        50,
+        20,
+        5
+      ],
+      "temperature_C": [
+        0,
+        25,
+        45,
+        60
+      ],
+      "life": "fresh, aged and low temperature after cycling incl lot spread and pack PCM/contact contributions",
+      "pulse": "RFQ 137 mA class 3-10 ms and 50-200 ms, droop, recovery, duty, heating, repeated exposure and life. Also require actual sub-ms bounce waveform, I²t, charge direction, contact/PCM/MOSFET and branch SOA before signoff. These extra internal gaps have not been sent.",
+      "method": "Require delta V / delta I at specified time with preconditioning, sense points and limits. No substitution by 1 kHz AC ESR or a scalar C-rate."
+    },
+    "status": "WAIT_EVIDENCE"
+  },
+  "S2": "NATIVE_READBACK.json",
+  "A3_A4": "INTERFACE_BUDGET.json"
+}

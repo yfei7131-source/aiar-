@@ -1,0 +1,1579 @@
+{
+  "required": [
+    "G01_01_readonly_archive_pass_and_immutable",
+    "G01_02_isolated_reval_preserves_archive_hashes",
+    "G01_03_reject_output_inside_archive",
+    "G01_04_detect_tampered_archive_hash_mismatch",
+    "G01_05_real_parent_req_conv_01_readonly_immutability",
+    "G02_01_reject_nan_and_inf_counterexample",
+    "G02_02_reject_illegal_types_none_bool_str_nanlimit",
+    "G02_03_reject_missing_or_unknown_node_and_window",
+    "G02_04_strict_lt_10mA_boundary_positive_and_negative",
+    "G02_05_reverse_subcheck_cannot_override_standing_fail",
+    "G03_01_reject_pin_equality_and_boolean_flag_shortcut",
+    "G03_02_halo_current_missing_drawing_is_unknown",
+    "G03_03_valid_synthetic_bilateral_4hop_passes",
+    "G03_04_detect_recessed_pin_on_gnd_hazard",
+    "G03_05_detect_negative_tilt_tolerance_margin",
+    "G03_06_reject_unverified_right_mirror_orientation",
+    "G04_01_mandatory_safety_immune_to_single_scene_topk",
+    "G04_02_unknown_mandatory_rule_blocks_pass"
+  ],
+  "source": "cb16f1e10b97c62a7ea46be4d962c5cdbd3277fc",
+  "source_scope": "Exact archived function bodies. Candidate callbacks supply separate typed synthetic evidence for the two positive controls. Physical acceptance disabled.",
+  "original": [
+    {
+      "id": "G01_01_readonly_archive_pass_and_immutable",
+      "group": "CONV03-GPT-01",
+      "kind": "POSITIVE",
+      "description": "Read-only archive verification passes and mutates 0 bytes",
+      "input": {
+        "archive": "synthetic_archive"
+      },
+      "expected": [
+        true,
+        true,
+        0
+      ],
+      "actual": [
+        true,
+        true,
+        0
+      ],
+      "pass": true,
+      "status": "PASS"
+    },
+    {
+      "id": "G01_02_isolated_reval_preserves_archive_hashes",
+      "group": "CONV03-GPT-01",
+      "kind": "POSITIVE",
+      "description": "verify -> isolated_reval(external_dir) -> verify succeeds with zero hash drift",
+      "input": {
+        "external_dir_outside_archive": true
+      },
+      "expected": [
+        "PASS",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "PASS",
+        true,
+        true,
+        true
+      ],
+      "pass": true,
+      "status": "PASS"
+    },
+    {
+      "id": "G01_03_reject_output_inside_archive",
+      "group": "CONV03-GPT-01",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "Writing revalidation output into archive_dir or a subdirectory MUST be rejected",
+      "input": {
+        "same_dir": true,
+        "nested_subdir": true
+      },
+      "expected": [
+        "REJECT_OUTPUT_INSIDE_ARCHIVE",
+        "REJECT_OUTPUT_INSIDE_ARCHIVE"
+      ],
+      "actual": [
+        "REJECT_OUTPUT_INSIDE_ARCHIVE",
+        "REJECT_OUTPUT_INSIDE_ARCHIVE"
+      ],
+      "pass": true,
+      "status": "PASS"
+    },
+    {
+      "id": "G01_04_detect_tampered_archive_hash_mismatch",
+      "group": "CONV03-GPT-01",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "Tampered file inside archive MUST fail MANIFEST & SHA256SUMS read-only check",
+      "input": {
+        "tampered_file": "SAMPLE_DATA.json"
+      },
+      "expected": [
+        false,
+        true
+      ],
+      "actual": [
+        false,
+        true
+      ],
+      "pass": true,
+      "status": "PASS"
+    },
+    {
+      "id": "G01_05_real_parent_req_conv_01_readonly_immutability",
+      "group": "CONV03-GPT-01",
+      "kind": "POSITIVE_REAL_ARCHIVE",
+      "description": "Live isolated revalidation on real parent req_conv_01 (15 files) preserves 100% of original hashes",
+      "input": {
+        "parent_archive": "req_conv_01",
+        "file_count": 15
+      },
+      "expected": [
+        "PASS",
+        true,
+        true
+      ],
+      "actual": [
+        "PASS",
+        true,
+        true
+      ],
+      "pass": true,
+      "status": "PASS"
+    },
+    {
+      "id": "G02_01_reject_nan_and_inf_counterexample",
+      "group": "CONV03-GPT-02",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "Central counterexample (1, NaN) plus +Inf/-Inf MUST return REJECT_INVALID_INPUT (never PASS)",
+      "input": {
+        "nan": [
+          1,
+          "NaN"
+        ],
+        "pos_inf": [
+          "+Inf",
+          0.5
+        ],
+        "neg_inf": [
+          1.0,
+          "-Inf"
+        ]
+      },
+      "expected": [
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT"
+      ],
+      "actual": [
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT"
+      ],
+      "pass": true,
+      "status": "PASS"
+    },
+    {
+      "id": "G02_02_reject_illegal_types_none_bool_str_nanlimit",
+      "group": "CONV03-GPT-02",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "None, Python bool (True/False), str, and NaN limit_mA MUST return REJECT_INVALID_INPUT",
+      "input": {
+        "none": null,
+        "bool": [
+          true,
+          false
+        ],
+        "str": "1.0",
+        "limit_nan": "NaN"
+      },
+      "expected": [
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT"
+      ],
+      "actual": [
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT",
+        "REJECT_INVALID_INPUT"
+      ],
+      "pass": true,
+      "status": "PASS"
+    },
+    {
+      "id": "G02_03_reject_missing_or_unknown_node_and_window",
+      "group": "CONV03-GPT-02",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "Missing/blank/UNKNOWN measurement_node or time_window MUST return UNKNOWN_REJECT_PASS",
+      "input": {
+        "node_unknown": "UNKNOWN",
+        "win_blank": "",
+        "node_none": null
+      },
+      "expected": [
+        "UNKNOWN_REJECT_PASS",
+        "UNKNOWN_REJECT_PASS",
+        "UNKNOWN_REJECT_PASS"
+      ],
+      "actual": [
+        "UNKNOWN_REJECT_PASS",
+        "UNKNOWN_REJECT_PASS",
+        "UNKNOWN_REJECT_PASS"
+      ],
+      "pass": true,
+      "status": "PASS"
+    },
+    {
+      "id": "G02_04_strict_lt_10mA_boundary_positive_and_negative",
+      "group": "CONV03-GPT-02",
+      "kind": "BOUNDARY",
+      "description": "Exact +10.0/-10.0 mA MUST FAIL strict '< 10.0 mA'; 9.9999/-2.817775 mA PASSES",
+      "input": {
+        "fwd_10": 10.0,
+        "rev_neg10": -10.0,
+        "below_10": [
+          9.9999,
+          -2.817775
+        ]
+      },
+      "expected": [
+        "FAIL",
+        "FAIL",
+        "PASS"
+      ],
+      "actual": [
+        "FAIL",
+        "FAIL",
+        "PASS"
+      ],
+      "pass": true,
+      "status": "PASS"
+    },
+    {
+      "id": "G02_05_reverse_subcheck_cannot_override_standing_fail",
+      "group": "CONV03-GPT-02",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "Z1 PP_bounce_1p0 (fwd=1742.94 mA, rev=-0.469729 mA): reverse subcheck PASS MUST NOT override standing FAIL",
+      "input": {
+        "fwd_mA": 1742.94,
+        "rev_mA": -0.469729
+      },
+      "expected": [
+        "FAIL",
+        "PASS",
+        false
+      ],
+      "actual": [
+        "FAIL",
+        "PASS",
+        false
+      ],
+      "pass": true,
+      "status": "PASS"
+    },
+    {
+      "id": "G03_01_reject_pin_equality_and_boolean_flag_shortcut",
+      "group": "CONV03-GPT-03",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "Central counterexample (board_det_pad=5, rfq_recess=5, drawing_exists=True) MUST return UNKNOWN_WAIT_EVIDENCE",
+      "input": {
+        "board_det_pad": 5,
+        "rfq_recess_contact": 5,
+        "signed_vendor_drawing_exists": true
+      },
+      "expected": [
+        "UNKNOWN_WAIT_EVIDENCE",
+        false
+      ],
+      "actual": [
+        "UNKNOWN_WAIT_EVIDENCE",
+        false
+      ],
+      "pass": true,
+      "status": "PASS"
+    },
+    {
+      "id": "G03_02_halo_current_missing_drawing_is_unknown",
+      "group": "CONV03-GPT-03",
+      "kind": "NEGATIVE_REAL_STATE",
+      "description": "Current HALO bilateral Pogo state without signed vendor drawing MUST return UNKNOWN_WAIT_EVIDENCE",
+      "input": {
+        "halo_current_det": 5,
+        "halo_current_gnd": [
+          7,
+          8
+        ],
+        "rfq_recess": 7
+      },
+      "expected": [
+        "UNKNOWN_WAIT_EVIDENCE",
+        false
+      ],
+      "actual": [
+        "UNKNOWN_WAIT_EVIDENCE",
+        false
+      ],
+      "pass": true,
+      "status": "PASS"
+    },
+    {
+      "id": "G03_03_valid_synthetic_bilateral_4hop_passes",
+      "group": "CONV03-GPT-03",
+      "kind": "POSITIVE",
+      "description": "Complete synthetic bilateral L/R 4-hop proof (signed hash, bijections, mirror, sequence, margin>0) PASSES",
+      "input": {
+        "sides": [
+          "left",
+          "right"
+        ],
+        "recess_min_mm": 0.13,
+        "skew_mm": 0.08
+      },
+      "expected": [
+        "VERIFIED_SAFE_MATING",
+        true
+      ],
+      "actual": [
+        "VERIFIED_SAFE_MATING",
+        true
+      ],
+      "pass": true,
+      "status": "PASS"
+    },
+    {
+      "id": "G03_04_detect_recessed_pin_on_gnd_hazard",
+      "group": "CONV03-GPT-03",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "If recessed contact 7 maps to GND pad 7 on right side, MUST return CONFLICT_UNSAFE_MATING",
+      "input": {
+        "right_map": "identity_1_to_8",
+        "recessed_contact": 7,
+        "gnd_pads": [
+          7,
+          8
+        ]
+      },
+      "expected": [
+        "CONFLICT_UNSAFE_MATING",
+        false
+      ],
+      "actual": [
+        "CONFLICT_UNSAFE_MATING",
+        false
+      ],
+      "pass": true,
+      "status": "PASS"
+    },
+    {
+      "id": "G03_05_detect_negative_tilt_tolerance_margin",
+      "group": "CONV03-GPT-03",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "When worst-case tilt/coplanarity (0.15 mm) >= recess_min (0.13 mm), MUST return CONFLICT_UNSAFE_MATING",
+      "input": {
+        "recess_min_mm": 0.13,
+        "worst_case_skew_coplanarity_mm": 0.15
+      },
+      "expected": [
+        "CONFLICT_UNSAFE_MATING",
+        false
+      ],
+      "actual": [
+        "CONFLICT_UNSAFE_MATING",
+        false
+      ],
+      "pass": true,
+      "status": "PASS"
+    },
+    {
+      "id": "G03_06_reject_unverified_right_mirror_orientation",
+      "group": "CONV03-GPT-03",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "Unverified sagittal mirror orientation on right temple MUST return UNKNOWN_WAIT_EVIDENCE",
+      "input": {
+        "right_sagittal_mirror_verified": false
+      },
+      "expected": [
+        "UNKNOWN_WAIT_EVIDENCE",
+        false
+      ],
+      "actual": [
+        "UNKNOWN_WAIT_EVIDENCE",
+        false
+      ],
+      "pass": true,
+      "status": "PASS"
+    },
+    {
+      "id": "G04_01_mandatory_safety_immune_to_single_scene_topk",
+      "group": "EDA-KNOWLEDGE-01",
+      "kind": "POSITIVE_AND_COUNTEREXAMPLE",
+      "description": "Naive single-scene Top-2 omits all 3 mandatory safety rules; HALO-safe engine loads 3/3 mandatory rules across all domains",
+      "input": {
+        "naive_k": 2,
+        "mandatory_count": 3
+      },
+      "expected": [
+        0,
+        3,
+        "PASS_SYNTHETIC_CHECK"
+      ],
+      "actual": [
+        0,
+        3,
+        "PASS_SYNTHETIC_CHECK"
+      ],
+      "pass": true,
+      "status": "PASS"
+    },
+    {
+      "id": "G04_02_unknown_mandatory_rule_blocks_pass",
+      "group": "EDA-KNOWLEDGE-01",
+      "kind": "NEGATIVE_COUNTEREXAMPLE",
+      "description": "Mandatory safety rule with UNKNOWN applicability MUST return BLOCKED_UNKNOWN_APPLICABILITY (never PASS)",
+      "input": {
+        "unknown_rule": "SYN-USB-SAFE-01"
+      },
+      "expected": [
+        "BLOCKED_UNKNOWN_APPLICABILITY",
+        false,
+        [
+          "SYN-USB-SAFE-01"
+        ]
+      ],
+      "actual": [
+        "BLOCKED_UNKNOWN_APPLICABILITY",
+        false,
+        [
+          "SYN-USB-SAFE-01"
+        ]
+      ],
+      "pass": true,
+      "status": "PASS"
+    }
+  ],
+  "original_complete": true,
+  "controls": [
+    {
+      "id": "C01",
+      "mutation": "duplicate_manifest",
+      "expected": "REJECT_OR_BLOCK",
+      "prior": {
+        "errors": [],
+        "pass": true
+      },
+      "candidate": {
+        "pass": false,
+        "errors": [
+          "ValueError: duplicate/alias path"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "C02",
+      "mutation": "duplicate_sum",
+      "expected": "REJECT_OR_BLOCK",
+      "prior": {
+        "errors": [],
+        "pass": true
+      },
+      "candidate": {
+        "pass": false,
+        "errors": [
+          "ValueError: duplicate/alias path"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "C03",
+      "mutation": [
+        15,
+        -1,
+        "cell_terminal",
+        "0.295..0.900ms",
+        20
+      ],
+      "expected": "REJECT_INVALID_INPUT",
+      "prior": {
+        "standing_verdict": "PASS",
+        "pass": true
+      },
+      "candidate": {
+        "standing_verdict": "REJECT_INVALID_INPUT",
+        "pass": false,
+        "reason": "fixed <10 mA; bounded signed mA parser, no conversion of unbounded integers",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "C04",
+      "mutation": [
+        1,
+        -1,
+        "bogus_meter",
+        "invented_window"
+      ],
+      "expected": "UNKNOWN_REJECT_PASS",
+      "prior": {
+        "standing_verdict": "PASS",
+        "pass": true
+      },
+      "candidate": {
+        "standing_verdict": "UNKNOWN_REJECT_PASS",
+        "pass": false,
+        "reason": "unbound node/window",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "C05",
+      "mutation": [
+        10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+        -1,
+        "cell_terminal",
+        "0.295..0.900ms"
+      ],
+      "expected": "REJECT_INVALID_INPUT",
+      "prior": {
+        "exception": "OverflowError",
+        "message": "int too large to convert to float"
+      },
+      "candidate": {
+        "standing_verdict": "REJECT_INVALID_INPUT",
+        "pass": false,
+        "reason": "fixed <10 mA; bounded signed mA parser, no conversion of unbounded integers",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "C06",
+      "mutation": {
+        "change": "C06",
+        "fixture_sha256": "4e67f8072cb350f88d98ed6a65a61f97548ec3995f9c6a5cbefd65b1fa4cacec"
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": {
+        "verdict": "VERIFIED_SAFE_MATING",
+        "pass": true
+      },
+      "candidate": {
+        "verdict": "UNKNOWN_WAIT_EVIDENCE",
+        "pass": false,
+        "reason": "ValueError strict integer map",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "C07",
+      "mutation": {
+        "change": "C07",
+        "fixture_sha256": "b6b32e86b11d0cd2d588396525f48df57fd02f71b6702182cde33bf930102c22"
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": {
+        "verdict": "VERIFIED_SAFE_MATING",
+        "pass": true
+      },
+      "candidate": {
+        "verdict": "UNKNOWN_WAIT_EVIDENCE",
+        "pass": false,
+        "reason": "ValueError missing contact groups",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "C08",
+      "mutation": [],
+      "expected": "REJECT_OR_BLOCK",
+      "prior": {
+        "verdict": "PASS_SYNTHETIC_CHECK",
+        "pass": true,
+        "unknown_mandatory_ids": []
+      },
+      "candidate": {
+        "pass": false,
+        "verdict": "BLOCKED_UNKNOWN_APPLICABILITY",
+        "unknown_mandatory_ids": [
+          "SYN-MCU-SAFE-01",
+          "SYN-PWR-SAFE-01",
+          "SYN-USB-SAFE-01"
+        ],
+        "errors": [],
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "C09",
+      "mutation": [
+        {
+          "id": "SYN-PWR-SAFE-01",
+          "scene": "power",
+          "tier": "MANDATORY_SAFETY",
+          "tags": [
+            "thermal"
+          ],
+          "priority_weight": 1,
+          "applicability_status": "PASS"
+        },
+        {
+          "id": "SYN-USB-SAFE-01",
+          "scene": "usb",
+          "tier": "MANDATORY_SAFETY",
+          "tags": [
+            "thermal"
+          ],
+          "priority_weight": 1
+        },
+        {
+          "id": "SYN-MCU-SAFE-01",
+          "scene": "mcu",
+          "tier": "MANDATORY_SAFETY",
+          "tags": [
+            "thermal"
+          ],
+          "priority_weight": 1,
+          "applicability_status": "PASS"
+        }
+      ],
+      "expected": "REJECT_OR_BLOCK",
+      "prior": {
+        "verdict": "PASS_SYNTHETIC_CHECK",
+        "pass": true,
+        "unknown_mandatory_ids": []
+      },
+      "candidate": {
+        "pass": false,
+        "verdict": "BLOCKED_UNKNOWN_APPLICABILITY",
+        "unknown_mandatory_ids": [
+          "SYN-USB-SAFE-01"
+        ],
+        "errors": [],
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "PATH0",
+      "expected": "must reject",
+      "actual_rejection": true,
+      "status": "PASS"
+    },
+    {
+      "id": "PATH1",
+      "expected": "must reject",
+      "actual_rejection": true,
+      "status": "PASS"
+    },
+    {
+      "id": "PATH2",
+      "expected": "must reject",
+      "actual_rejection": true,
+      "status": "PASS"
+    },
+    {
+      "id": "PATH3",
+      "expected": "must reject",
+      "actual_rejection": true,
+      "status": "PASS"
+    },
+    {
+      "id": "PATH4",
+      "expected": "must reject",
+      "actual_rejection": true,
+      "status": "PASS"
+    },
+    {
+      "id": "PATH5",
+      "expected": "must reject",
+      "actual_rejection": true,
+      "status": "PASS"
+    },
+    {
+      "id": "PATH6",
+      "expected": "must reject",
+      "actual_rejection": true,
+      "status": "PASS"
+    },
+    {
+      "id": "PATH7",
+      "expected": "must reject",
+      "actual_rejection": true,
+      "status": "PASS"
+    },
+    {
+      "id": "PATH8",
+      "expected": "must reject",
+      "actual_rejection": true,
+      "status": "PASS"
+    },
+    {
+      "id": "PATH9",
+      "expected": "must reject",
+      "actual_rejection": true,
+      "status": "PASS"
+    },
+    {
+      "id": "PATH10",
+      "expected": "must reject",
+      "actual_rejection": true,
+      "status": "PASS"
+    },
+    {
+      "id": "PATH11",
+      "expected": "must reject",
+      "actual_rejection": true,
+      "status": "PASS"
+    },
+    {
+      "id": "JSON_DUP",
+      "expected": "must reject",
+      "actual_rejection": true,
+      "status": "PASS"
+    },
+    {
+      "id": "MISSING_ID",
+      "expected": "must reject",
+      "actual_rejection": true,
+      "status": "PASS"
+    },
+    {
+      "id": "DUPLICATE_ID",
+      "expected": "must reject",
+      "actual_rejection": true,
+      "status": "PASS"
+    },
+    {
+      "id": "EDA_missing_domain",
+      "mutation": [
+        {
+          "id": "SYN-PWR-SAFE-01",
+          "scene": "power",
+          "tier": "MANDATORY_SAFETY",
+          "tags": [
+            "thermal"
+          ],
+          "priority_weight": 1,
+          "applicability_status": "PASS"
+        },
+        {
+          "id": "SYN-USB-SAFE-01",
+          "scene": "usb",
+          "tier": "MANDATORY_SAFETY",
+          "tags": [
+            "thermal"
+          ],
+          "priority_weight": 1,
+          "applicability_status": "PASS"
+        }
+      ],
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "pass": false,
+        "verdict": "BLOCKED_UNKNOWN_APPLICABILITY",
+        "unknown_mandatory_ids": [
+          "SYN-MCU-SAFE-01"
+        ],
+        "errors": [],
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "EDA_duplicate",
+      "mutation": [
+        {
+          "id": "SYN-PWR-SAFE-01",
+          "scene": "power",
+          "tier": "MANDATORY_SAFETY",
+          "tags": [
+            "thermal"
+          ],
+          "priority_weight": 1,
+          "applicability_status": "PASS"
+        },
+        {
+          "id": "SYN-USB-SAFE-01",
+          "scene": "usb",
+          "tier": "MANDATORY_SAFETY",
+          "tags": [
+            "thermal"
+          ],
+          "priority_weight": 1,
+          "applicability_status": "PASS"
+        },
+        {
+          "id": "SYN-MCU-SAFE-01",
+          "scene": "mcu",
+          "tier": "MANDATORY_SAFETY",
+          "tags": [
+            "thermal"
+          ],
+          "priority_weight": 1,
+          "applicability_status": "PASS"
+        },
+        {
+          "id": "SYN-PWR-SAFE-01",
+          "scene": "power",
+          "tier": "MANDATORY_SAFETY",
+          "tags": [
+            "thermal"
+          ],
+          "priority_weight": 1,
+          "applicability_status": "PASS"
+        }
+      ],
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "pass": false,
+        "verdict": "BLOCKED_UNKNOWN_APPLICABILITY",
+        "unknown_mandatory_ids": [],
+        "errors": [
+          "duplicate or invalid id"
+        ],
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "EDA_downgrade",
+      "mutation": [
+        {
+          "id": "SYN-PWR-SAFE-01",
+          "scene": "power",
+          "tier": "ADVISORY",
+          "tags": [
+            "thermal"
+          ],
+          "priority_weight": 1,
+          "applicability_status": "PASS"
+        },
+        {
+          "id": "SYN-USB-SAFE-01",
+          "scene": "usb",
+          "tier": "MANDATORY_SAFETY",
+          "tags": [
+            "thermal"
+          ],
+          "priority_weight": 1,
+          "applicability_status": "PASS"
+        },
+        {
+          "id": "SYN-MCU-SAFE-01",
+          "scene": "mcu",
+          "tier": "MANDATORY_SAFETY",
+          "tags": [
+            "thermal"
+          ],
+          "priority_weight": 1,
+          "applicability_status": "PASS"
+        }
+      ],
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "pass": false,
+        "verdict": "BLOCKED_UNKNOWN_APPLICABILITY",
+        "unknown_mandatory_ids": [
+          "SYN-MCU-SAFE-01",
+          "SYN-PWR-SAFE-01",
+          "SYN-USB-SAFE-01"
+        ],
+        "errors": [
+          "wrong scope or demoted"
+        ],
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "EDA_bool_status",
+      "mutation": [
+        {
+          "id": "SYN-PWR-SAFE-01",
+          "scene": "power",
+          "tier": "MANDATORY_SAFETY",
+          "tags": [
+            "thermal"
+          ],
+          "priority_weight": 1,
+          "applicability_status": true
+        },
+        {
+          "id": "SYN-USB-SAFE-01",
+          "scene": "usb",
+          "tier": "MANDATORY_SAFETY",
+          "tags": [
+            "thermal"
+          ],
+          "priority_weight": 1,
+          "applicability_status": "PASS"
+        },
+        {
+          "id": "SYN-MCU-SAFE-01",
+          "scene": "mcu",
+          "tier": "MANDATORY_SAFETY",
+          "tags": [
+            "thermal"
+          ],
+          "priority_weight": 1,
+          "applicability_status": "PASS"
+        }
+      ],
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "pass": false,
+        "verdict": "BLOCKED_UNKNOWN_APPLICABILITY",
+        "unknown_mandatory_ids": [
+          "SYN-PWR-SAFE-01"
+        ],
+        "errors": [],
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "TB6_id",
+      "mutation": {
+        "id": "unbound",
+        "origin": "cb16f1e10b97c62a7ea46be4d962c5cdbd3277fc",
+        "node": "cell_terminal",
+        "branch": "fixture",
+        "senses": [
+          "forward+",
+          "reverse-"
+        ],
+        "window": "0.295..0.900ms",
+        "event": "boundary_control",
+        "temperature_C": 25,
+        "SOC_pct": 50,
+        "life": "synthetic",
+        "unit": "mA",
+        "peaks_mA": [
+          9.9999,
+          -2.817775
+        ]
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "standing_verdict": "UNKNOWN_REJECT_PASS",
+        "pass": false,
+        "reason": "trace mismatch",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "TB6_origin",
+      "mutation": {
+        "id": "G02_04_SYNTHETIC",
+        "origin": "unbound",
+        "node": "cell_terminal",
+        "branch": "fixture",
+        "senses": [
+          "forward+",
+          "reverse-"
+        ],
+        "window": "0.295..0.900ms",
+        "event": "boundary_control",
+        "temperature_C": 25,
+        "SOC_pct": 50,
+        "life": "synthetic",
+        "unit": "mA",
+        "peaks_mA": [
+          9.9999,
+          -2.817775
+        ]
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "standing_verdict": "UNKNOWN_REJECT_PASS",
+        "pass": false,
+        "reason": "trace mismatch",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "TB6_node",
+      "mutation": {
+        "id": "G02_04_SYNTHETIC",
+        "origin": "cb16f1e10b97c62a7ea46be4d962c5cdbd3277fc",
+        "node": "unbound",
+        "branch": "fixture",
+        "senses": [
+          "forward+",
+          "reverse-"
+        ],
+        "window": "0.295..0.900ms",
+        "event": "boundary_control",
+        "temperature_C": 25,
+        "SOC_pct": 50,
+        "life": "synthetic",
+        "unit": "mA",
+        "peaks_mA": [
+          9.9999,
+          -2.817775
+        ]
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "standing_verdict": "UNKNOWN_REJECT_PASS",
+        "pass": false,
+        "reason": "trace mismatch",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "TB6_branch",
+      "mutation": {
+        "id": "G02_04_SYNTHETIC",
+        "origin": "cb16f1e10b97c62a7ea46be4d962c5cdbd3277fc",
+        "node": "cell_terminal",
+        "branch": "unbound",
+        "senses": [
+          "forward+",
+          "reverse-"
+        ],
+        "window": "0.295..0.900ms",
+        "event": "boundary_control",
+        "temperature_C": 25,
+        "SOC_pct": 50,
+        "life": "synthetic",
+        "unit": "mA",
+        "peaks_mA": [
+          9.9999,
+          -2.817775
+        ]
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "standing_verdict": "UNKNOWN_REJECT_PASS",
+        "pass": false,
+        "reason": "trace mismatch",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "TB6_senses",
+      "mutation": {
+        "id": "G02_04_SYNTHETIC",
+        "origin": "cb16f1e10b97c62a7ea46be4d962c5cdbd3277fc",
+        "node": "cell_terminal",
+        "branch": "fixture",
+        "senses": "unbound",
+        "window": "0.295..0.900ms",
+        "event": "boundary_control",
+        "temperature_C": 25,
+        "SOC_pct": 50,
+        "life": "synthetic",
+        "unit": "mA",
+        "peaks_mA": [
+          9.9999,
+          -2.817775
+        ]
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "standing_verdict": "UNKNOWN_REJECT_PASS",
+        "pass": false,
+        "reason": "trace mismatch",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "TB6_window",
+      "mutation": {
+        "id": "G02_04_SYNTHETIC",
+        "origin": "cb16f1e10b97c62a7ea46be4d962c5cdbd3277fc",
+        "node": "cell_terminal",
+        "branch": "fixture",
+        "senses": [
+          "forward+",
+          "reverse-"
+        ],
+        "window": "unbound",
+        "event": "boundary_control",
+        "temperature_C": 25,
+        "SOC_pct": 50,
+        "life": "synthetic",
+        "unit": "mA",
+        "peaks_mA": [
+          9.9999,
+          -2.817775
+        ]
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "standing_verdict": "UNKNOWN_REJECT_PASS",
+        "pass": false,
+        "reason": "trace mismatch",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "TB6_event",
+      "mutation": {
+        "id": "G02_04_SYNTHETIC",
+        "origin": "cb16f1e10b97c62a7ea46be4d962c5cdbd3277fc",
+        "node": "cell_terminal",
+        "branch": "fixture",
+        "senses": [
+          "forward+",
+          "reverse-"
+        ],
+        "window": "0.295..0.900ms",
+        "event": "unbound",
+        "temperature_C": 25,
+        "SOC_pct": 50,
+        "life": "synthetic",
+        "unit": "mA",
+        "peaks_mA": [
+          9.9999,
+          -2.817775
+        ]
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "standing_verdict": "UNKNOWN_REJECT_PASS",
+        "pass": false,
+        "reason": "trace mismatch",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "TB6_temperature_C",
+      "mutation": {
+        "id": "G02_04_SYNTHETIC",
+        "origin": "cb16f1e10b97c62a7ea46be4d962c5cdbd3277fc",
+        "node": "cell_terminal",
+        "branch": "fixture",
+        "senses": [
+          "forward+",
+          "reverse-"
+        ],
+        "window": "0.295..0.900ms",
+        "event": "boundary_control",
+        "temperature_C": "unbound",
+        "SOC_pct": 50,
+        "life": "synthetic",
+        "unit": "mA",
+        "peaks_mA": [
+          9.9999,
+          -2.817775
+        ]
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "standing_verdict": "UNKNOWN_REJECT_PASS",
+        "pass": false,
+        "reason": "trace mismatch",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "TB6_SOC_pct",
+      "mutation": {
+        "id": "G02_04_SYNTHETIC",
+        "origin": "cb16f1e10b97c62a7ea46be4d962c5cdbd3277fc",
+        "node": "cell_terminal",
+        "branch": "fixture",
+        "senses": [
+          "forward+",
+          "reverse-"
+        ],
+        "window": "0.295..0.900ms",
+        "event": "boundary_control",
+        "temperature_C": 25,
+        "SOC_pct": "unbound",
+        "life": "synthetic",
+        "unit": "mA",
+        "peaks_mA": [
+          9.9999,
+          -2.817775
+        ]
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "standing_verdict": "UNKNOWN_REJECT_PASS",
+        "pass": false,
+        "reason": "trace mismatch",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "TB6_life",
+      "mutation": {
+        "id": "G02_04_SYNTHETIC",
+        "origin": "cb16f1e10b97c62a7ea46be4d962c5cdbd3277fc",
+        "node": "cell_terminal",
+        "branch": "fixture",
+        "senses": [
+          "forward+",
+          "reverse-"
+        ],
+        "window": "0.295..0.900ms",
+        "event": "boundary_control",
+        "temperature_C": 25,
+        "SOC_pct": 50,
+        "life": "unbound",
+        "unit": "mA",
+        "peaks_mA": [
+          9.9999,
+          -2.817775
+        ]
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "standing_verdict": "UNKNOWN_REJECT_PASS",
+        "pass": false,
+        "reason": "trace mismatch",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "TB6_unit",
+      "mutation": {
+        "id": "G02_04_SYNTHETIC",
+        "origin": "cb16f1e10b97c62a7ea46be4d962c5cdbd3277fc",
+        "node": "cell_terminal",
+        "branch": "fixture",
+        "senses": [
+          "forward+",
+          "reverse-"
+        ],
+        "window": "0.295..0.900ms",
+        "event": "boundary_control",
+        "temperature_C": 25,
+        "SOC_pct": 50,
+        "life": "synthetic",
+        "unit": "unbound",
+        "peaks_mA": [
+          9.9999,
+          -2.817775
+        ]
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "standing_verdict": "UNKNOWN_REJECT_PASS",
+        "pass": false,
+        "reason": "trace mismatch",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "TB6_peaks_mA",
+      "mutation": {
+        "id": "G02_04_SYNTHETIC",
+        "origin": "cb16f1e10b97c62a7ea46be4d962c5cdbd3277fc",
+        "node": "cell_terminal",
+        "branch": "fixture",
+        "senses": [
+          "forward+",
+          "reverse-"
+        ],
+        "window": "0.295..0.900ms",
+        "event": "boundary_control",
+        "temperature_C": 25,
+        "SOC_pct": 50,
+        "life": "synthetic",
+        "unit": "mA",
+        "peaks_mA": "unbound"
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "standing_verdict": "UNKNOWN_REJECT_PASS",
+        "pass": false,
+        "reason": "trace mismatch",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "TB6_NO_EVIDENCE",
+      "mutation": "no approved record",
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "standing_verdict": "UNKNOWN_REJECT_PASS",
+        "pass": false,
+        "reason": "no match to an approved measurement",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "TB6_SIGN",
+      "mutation": "reversed directions",
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "standing_verdict": "REJECT_INVALID_INPUT",
+        "pass": false,
+        "reason": "positive discharge and negative reverse required",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "TB6_RANGE",
+      "mutation": "huge negative",
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "standing_verdict": "REJECT_INVALID_INPUT",
+        "pass": false,
+        "reason": "fixed <10 mA; bounded signed mA parser, no conversion of unbounded integers",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "POGO_UNBOUND",
+      "mutation": "old synthetic document alone",
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "verdict": "UNKNOWN_WAIT_EVIDENCE",
+        "pass": false,
+        "reason": "ValueError no independent drawing",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "POGO_BOOL",
+      "mutation": {
+        "change": "POGO_BOOL",
+        "fixture_sha256": "d487757813e6e371c0b62aebbda7d3dbb7ccd2461daad2f71c9e78770709bdff"
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "verdict": "UNKNOWN_WAIT_EVIDENCE",
+        "pass": false,
+        "reason": "ValueError strict integer map",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "POGO_ZERO_MARGIN",
+      "mutation": {
+        "change": "POGO_ZERO_MARGIN",
+        "fixture_sha256": "6932d0184b22ba51021efb4f53970a591d4075b8f26dbad6bece09424bacccb2"
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "verdict": "CONFLICT_UNSAFE_MATING",
+        "pass": false,
+        "reason": "nonpositive sequence margin",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "POGO_REORDER",
+      "mutation": {
+        "change": "POGO_REORDER",
+        "fixture_sha256": "3f4ddadc5a38bde764ed7f585ef202614fc3bb7328a66fc0fdefaf50a046a837"
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "verdict": "UNKNOWN_WAIT_EVIDENCE",
+        "pass": false,
+        "reason": "ValueError missing contact groups",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "BAD_PLANE_left0",
+      "mutation": {
+        "change": "BAD_PLANE_left0",
+        "fixture_sha256": "2cadb72adedc7932cded7ae01369249681a15e5243c7aa4f63df914e98a62c0f"
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "verdict": "UNKNOWN_WAIT_EVIDENCE",
+        "pass": false,
+        "reason": "ValueError unbound witness",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "BAD_PLANE_left1",
+      "mutation": {
+        "change": "BAD_PLANE_left1",
+        "fixture_sha256": "2cadb72adedc7932cded7ae01369249681a15e5243c7aa4f63df914e98a62c0f"
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "verdict": "UNKNOWN_WAIT_EVIDENCE",
+        "pass": false,
+        "reason": "ValueError unbound witness",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "BAD_PLANE_left2",
+      "mutation": {
+        "change": "BAD_PLANE_left2",
+        "fixture_sha256": "2cadb72adedc7932cded7ae01369249681a15e5243c7aa4f63df914e98a62c0f"
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "verdict": "UNKNOWN_WAIT_EVIDENCE",
+        "pass": false,
+        "reason": "ValueError unbound witness",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "BAD_PLANE_left3",
+      "mutation": {
+        "change": "BAD_PLANE_left3",
+        "fixture_sha256": "2cadb72adedc7932cded7ae01369249681a15e5243c7aa4f63df914e98a62c0f"
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "verdict": "UNKNOWN_WAIT_EVIDENCE",
+        "pass": false,
+        "reason": "ValueError unbound witness",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "BAD_PLANE_right0",
+      "mutation": {
+        "change": "BAD_PLANE_right0",
+        "fixture_sha256": "2cadb72adedc7932cded7ae01369249681a15e5243c7aa4f63df914e98a62c0f"
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "verdict": "UNKNOWN_WAIT_EVIDENCE",
+        "pass": false,
+        "reason": "ValueError unbound witness",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "BAD_PLANE_right1",
+      "mutation": {
+        "change": "BAD_PLANE_right1",
+        "fixture_sha256": "2cadb72adedc7932cded7ae01369249681a15e5243c7aa4f63df914e98a62c0f"
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "verdict": "UNKNOWN_WAIT_EVIDENCE",
+        "pass": false,
+        "reason": "ValueError unbound witness",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "BAD_PLANE_right2",
+      "mutation": {
+        "change": "BAD_PLANE_right2",
+        "fixture_sha256": "2cadb72adedc7932cded7ae01369249681a15e5243c7aa4f63df914e98a62c0f"
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "verdict": "UNKNOWN_WAIT_EVIDENCE",
+        "pass": false,
+        "reason": "ValueError unbound witness",
+        "release": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "BAD_PLANE_right3",
+      "mutation": {
+        "change": "BAD_PLANE_right3",
+        "fixture_sha256": "2cadb72adedc7932cded7ae01369249681a15e5243c7aa4f63df914e98a62c0f"
+      },
+      "expected": "REJECT_OR_BLOCK",
+      "prior": null,
+      "candidate": {
+        "verdict": "UNKNOWN_WAIT_EVIDENCE",
+        "pass": false,
+        "reason": "ValueError unbound witness",
+        "release": false
+      },
+      "status": "PASS"
+    }
+  ],
+  "first_nine": "C01-C09 use new reconstructions of DEC-189 mutations. Not claimed to be central input bytes.",
+  "unchanged": true,
+  "pre_s3": {
+    "INTERFACE_CONVERGENCE.json": "21464c1cdfda63a10a39daeac490bc1d158d51fabfc75add2923009fd03858b6",
+    "MANIFEST.json": "51635507988fe0b7abefda071d6143707929b7f0a4d0bb6d438338d1f3f2e2e3",
+    "NEXT_ACTIONS.json": "5e6247779882b903515cbec8850839817e5d241fb18a9e89e43fe5cdcb6c3393",
+    "POWER_FEASIBILITY.json": "454ecf026029bceb75ed7d2da1722fd7c422fc363fe20d9f56a9867df200e39c",
+    "README.md": "33d3be7419648ee6f7e26b3ef72dd119cede81ae613de1372496d580f8355472",
+    "REQ_TRACE.json": "1b56f282c44eb982b650bafe0b711ab9d5e5a79949b4d322575e645c496e8699",
+    "run_all_req_conv_01_verify.py": "056fdbfd0d9d498f0cf029dbeb0b62b584930cafa869dc06ff20dee0d29ce421",
+    "scripts/analyze_interfaces_and_actions.py": "42e4ce3642805b727ad32f826a4943f892a99f990bc4045d234f225b35dfb4a3",
+    "scripts/analyze_power_feasibility.py": "78be77eb0e2923f9ebad1f7a89837d68e98590ea896ef8ed478a65bee69efa1b",
+    "scripts/build_req_conv_01_deliverables.py": "fb77e8ed893f9925d64dbcd3f06d053281046d6b6585a53105cd4e9e4f119d46",
+    "scripts/test_req_conv_01_guards.py": "c8f1ffa73c5ceb6e30841d6ac90ae3040d7068f0260a035ce8746ff6d2e5a718",
+    "SHA256SUMS.txt": "a47e1d8cc271a9a7a7d600e08d399efbedf3884fb390919498ea30caf861c359",
+    "SIGNOFF.json": "494d6ed1c7790caa94b0181992d7a5b31e68f3ae1d51a1f5b5d518ddf1eba1e2",
+    "SOURCE_INDEX.json": "5838294eea10b68e14a82c5eb621c6219640a682591175a4da790f5826713fe4",
+    "VALIDATION_RESULTS.json": "cd7f242e2e7cdf878056338cb1a08bbe19d0013021c7eb8fd2fc5b480c0efa25"
+  },
+  "pre_s4": {
+    "candidate_validators.py": "692786dc04c4b97800ae930654e4c22cc0ed81494e142be59391f993ea896a34",
+    "COMMANDS_AND_EVIDENCE.json": "82e2f151bfe57a624fa9e9d151cd73d9d628cc5b2568b82eff420796b8f92488",
+    "EDA_KNOWLEDGE_REVIEW.json": "7f5ec251e9551ccadc9b3fc196ed95bc332a0e4f04a8f60ba38286b19552d716",
+    "MANIFEST.json": "74ef82d2d892ac6ce339b9509bc255b480ae6b010cf301b235046b5fd8860cd2",
+    "NEXT_ACTIONS.json": "f52efb14b392907774ebec30b849dd59c0e945c22a58f1dfe9810adb2edd8bbd",
+    "README.md": "41ddc99378bb73c2f63aeb01d5f25806dcef48f0e24b6a552d1d98348f6625e5",
+    "run_all_safety_icd_01_verify.py": "237245a0f8a4ef048167508ffa854b34347401b83c23241a7ef4461165d57f63",
+    "SAFETY_CONTRACT_DRAFT.json": "51ddc5aced129cbd4325f7b10ba0d34993a890fb419af932884456314eaa12ab",
+    "scripts/build_safety_icd_01_docs.py": "f1a938097af200deea264c011cbc1e24bbc1ffeca3cff26bb89af53a809c1f51",
+    "scripts/seal_safety_icd_01_delivery.py": "5f0e41bf445ed18b3404069e0b22b7b852632f569f4cd812215b00e8c17a06a7",
+    "scripts/test_safety_icd_01_candidates.py": "0dada67b5fb3dcecc5aa22b85f8eca7ef6d70a8b45e8c7c761859e45f5df590a",
+    "SHA256SUMS.txt": "2081b69807bc4659f3323a1a738658a8da19e23c1f750cb308cd94151d0dc182",
+    "SIGNOFF.json": "79f505f9be5a9623aa79e9140e520eed55cfc0739fb4f5300316053cd1aefdbf",
+    "SOURCE_INDEX.json": "a653d3f34f3f1b92bb05a0b6c0bba910d1963c469beb61aace79bd4eb6296408",
+    "SYSTEM_ICD.json": "7e0428cf1b09ebb1ee48a217af751bb9aa62ad6ee0a170ea73413c8785cdd9b5",
+    "VALIDATION_RESULTS.json": "09564da2836a9598013299d9246ea27ee063ae76c072f591afb5c465d42d16d9",
+    "VENDOR_EVIDENCE.json": "40d9f14e8ce28004da761bba3891b1f3f6305c66ac2a7f0223d3435e89372d6c"
+  },
+  "all_pass": true,
+  "central_closure": false
+}
