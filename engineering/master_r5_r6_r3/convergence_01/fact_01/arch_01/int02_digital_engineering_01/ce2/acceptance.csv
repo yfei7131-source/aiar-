@@ -1,0 +1,21 @@
+id,task_priority,defect_severity,source,requirement,principle_and_design,method_and_boundary,raw_evidence,actual,delta_and_resume,maturity,executor_verdict
+C1.1-DG02-CEN-02,P0,P0,合同§2-C1及ARCH与04固定功率,同端功率持续供应且每路绝对峰值严格小于10mA,四源KCL与被动压降上界,3.2V无USB且储能净变为零的周期,energy.json,四路及两路的理想上界128与64mW均不可达,历史OD端功率超出206.5984及141.785mW。需实测A0全模式和合法降级负载,反证限同边界,FAIL
+C1.2-DG02-CEN-01,P0,P1,合同§2-C1及DG01的8个PWL,每次激励覆盖及末事件恢复记录,解析PWL并联算四路电流,从0至最后变化后1000us并验证原始二进制峰值,waves/index.json + waves/*.raw.bp.xz + recovery.json + V.json,8组共66次变化。非卡断例至1601us且卡断至1409us,仅窗口覆盖达成。末样本均仍有超限,ngspice 42及独立复算,PASS_SCOPED
+C1.3-DG-RC01,P0,P0,TB6及历史16加8失败,每路绝对峰值含反向严格小于10mA,源端正放电及负反灌分列,温度0至60及内阻老化倍率1.3和半容与交换开路电压及卡断,log/od_*.json + recovery.json,8组复跑均失败。最高988.442mA。10至5ns的LR峰差0.679mA,示例比门限高978.442mA。SOC映射及电芯PCM两侧同步测量未知,局部模型,FAIL
+C1.4-DG-RC01,P0,P0,四路可辨识性及低过驱,不能用侧和推断支路安全,2行4列观测矩阵秩2且对向电流相消,负向控制与正负等号拒绝及80mA脉冲,filter_gap.json + c2/filter.dat.gz + cross.py,同为8和8mA侧和却可含24及负16mA。原板RC长阶跃151至303us过参考,需要独立四通道误差时延及保护协调。两种RC不能互证,反例及开环,FAIL
+C1.5-DG-RC01,P0,P0,持续性与过渡窗口,有限储能不掩盖持续赤字,预充及硬件负载准入两个独立研究电路,8mA理想源及单通道失限和30mW假设负载,c1/*.cir + c1/*.dat.gz + load_window.json + c2/pulse*.dat.gz,262uF下400us最低3.0808V。延后降载降至3.0493V。单故障63.127mA,3.07V仅诊断阈值。需保证储能与反灌及单故障闭环,行为模型,PARTIAL
+C2.1-DG02-CEN-06,P0,P0,合同§2-C2及TI两份数据表,四槽REG和PCM最坏门限互容,对00和03及温度与时延作交叉比较,0至60摄氏度及25摄氏度并独立复算整数微伏,slots.json + c2/protect4.cir + c2/protect4.dat.gz,00与4.35V相差负129.8和负20.2mV。03仅电压间距正20.2和129.8mV,U10与U25留置。需要电芯最大电压与UVP批准,原厂限值加行为模型,FAIL
+C2.2-DG-RC02,P0,P0,TI SLUSDJ8A第6和14页,低流稳定与充电不越限,四个独立串联RC旁路试验,4路10Hz至1MHz加电容及电阻容差,c2/iset4.dat.gz + c2/passive.csv + ports.kicad_sch,10kHz阻抗比0.11690或0.09322。CC下限17.822或13.996mA,静态全CC若到达同一支路均越限。无闭环传函和全温保证,无源AC与设定点,FAIL
+C2.3-DG-RC02,P0,P0,PACK142及149与原厂保护条款,PCM和独立温感与短路反接协调,TS相对充电器地并保留负极断开,NTC偏置温度敏感性及故障表,c2/ntc.csv + slots.json + decisions.md,2加2只匹配142类别。149需1加3。4槽保护均无完整SOA,取得签字电芯和保护时序及独立NTC回路。短路反接实体未做,资料缺口,BLOCKED
+C3.1-DG-RC04,P0,继承,合同§2-C3及S3系列表2,数据同步时钟控制及隐私资源完整,固定FH4R2保留封装存储器与绑带,57焊盘检查和DVP及串行三档载荷,GPIO.csv + ICD.json + ports.py,乐观5脚仍少3数据脚。无绑带缺9脚含控制。8MHz串行最小模式需1.44倍压缩,桥及主控替换未批。需模组端定义及可用带宽,条件上界,FAIL
+C3.2-DG-RC04,P0,继承,隐私默认关闭,故障断能并且可识别可撤销,要求双路径和独立故障指示,无采集的布尔故障注入,privacy.csv + ICD.json,共因粘连及IO倒供是反例。实际功能未启用,需要独立能量时钟和信号隔离及可见性证据,要求模型,BLOCKED
+C3.3-DG-RC03,P0,继承,合同§2-C3与CONTACT_ORDER,左右全链逐针配对及84项顺序,二维刚体和公差扣减及部分序排列,每侧每方向8阶排列与FPC对应关系,contact84.csv + FPC.csv + Interface_gauges.step,每组仅48比40320种兼容。物理签认0比84。第7缩进不证明DET5,缺四段键向镜像弯折和行程。50针新坐标待配偶件,数字筛查,BLOCKED
+C4.1-DG02-CEN-03,P1,P1,OD367和固定父原生,器件及网表无遗漏,逐UID对照及网络回溯,357贴装加10非贴装与338封装,UID.csv + identity.csv + native.json,322共有且缺45保留16。19疑点及36参数变更,补经批准网络与供电域及选型方能落板,原生与目标差分,BLOCKED
+C4.2-DG-RC05,P1,继承,合同§2-C4,全部现有端点与原铜连通关系不变,原生载入另存读回加独立S表达式比较,三板全端点和每段UUID及岛集合,ki/pcbnew.json + native.json + verify.py,1051比1051端点一致。57个多元素铜连通组保持且无parity错误,仅已导入端点。无整机连通结论,原生回读,PASS_SCOPED
+C4.3-DG-RC05,P1,继承,三板原生规则,ERC和未连接清零且不伪接,真实终端类型与驱动路径逐项审计,KiCad9.0.9全严重度及原规则,ki/erc*.json + drivers.csv + ki/final*.json,原13个网仍在。新增3V3及尾板GND和VSYS共16项。812未连接,需电源边界及回流和实际配对。停止未证区域,原生ERC与DRC,FAIL
+C4.4-DG02-CEN-04,P1,P1,原DRU及合同§2-C4,四段既有VBAT线宽至少0.18mm,原位扩宽保留端点及连通组,按UUID比较及原生板对照,local.json + ki/final2.json,4比4达到0.18mm且无新增净间距错误,截面积和制造电流能力仍待叠层,局部几何,PASS_SCOPED
+C4.5-DG02-CEN-04,P1,P1,叠层及DFM,实际制造堆栈与散热盘工艺签认,比对库焊盘和模板开窗及间隙,6加6加4层与十处EP,DFM.json + apertures.csv + ki/final*.json,物理叠层均未知。库剩4处及丝印64项。U1全参考横向差0.1mm,两次标记试验后暂停。需制造能力和极性及定位证据,条件制造筛查,BLOCKED
+C4.6-DG02-CEN-05,P1,P1,庭院规则,皮温两侧各至少0.050mm,固定传感器并移两座各20um,按两条线半宽扣减再测,local.json + native.json + ICD.json,0.040变0.060mm。各余0.010mm,仅名义庭院。装配余量未证且仍有13处其他反例,原生二维,PASS_SCOPED
+C4.7-DG02-CEN-05,P1,P1,装配和热及重量,麦孔同轴无交叠及G26不高于41度和总重不超50g,两种刚体变换和三轴扰动及双侧折弯,FreeCAD OCC与STEP和热阻上界,assembly.json + ki/hinge_trial.json + DFM.json,保留3.60mm偏差和1.224mm³干涉。翻面两处新干涉。铰链试验板隙0.25mm,需正式基准。整机皮温与实重未知。优化小于40g未证,数字装配,FAIL
+C5.1-DG-RC07,P1,继承,合同§2-C5,现金不超2000目标1500且240和150各一次,同版数量及MOQ和包装步进,仅历史Lab和假设采购量敏感性,BOM.csv + FACT.json + quote_input.csv + RFQ.md,参考2636.89超636.89及1136.89。217精确身份未知。报价0份,实际现金未知。所有询价未发送,条件估算,BLOCKED
+V.1-INT02,P1,继承,合同§3,联合安全验证及历史门禁,记录限定通过和失败并作负向控制,原始波形和实物证据分开,V.json + HANDOFF.md,本地回归覆盖已有候选。核心根因正式关闭0,独立中央复核待办。阶段不变,执行器交叉检查,FAIL

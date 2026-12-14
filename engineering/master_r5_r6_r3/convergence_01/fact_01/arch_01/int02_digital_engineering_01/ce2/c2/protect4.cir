@@ -1,0 +1,76 @@
+* CE02 synthetic independent charge channels. Forced OCV ramp, no cell dynamics.
+.options reltol=0.0001
+VregRB regRB 0 4.2336
+VcellRB cellRB negRB PWL(0 3.8 .2 4.1164000000000005 .4 4.1664 .6 4.2336 2.5 4.2336 2.7 4.5 4.8 4.5)
+VnegRB negRB 0 PWL(0 0 4.3 0 4.31 0.1 4.8 0.1)
+RbpRB cellRB batRB 330
+CbpRB batRB negRB 100n
+VntcRB senseRB 0 PWL(0 .38 1 .38 1.01 1.2 1.4 1.2 1.41 .38 2.3 .38 2.31 .1 2.4 .1 2.41 .38 4.8 .38)
+BtsRB tsRB 0 V=v(senseRB)+v(negRB)
+BpermitRB okRB 0 V=(v(tsRB)>.2)*(v(tsRB)<.99)
+BintRB00 0 clkRB00 I=(v(batRB,negRB)>4.295)?1:-v(clkRB00)/0.001
+CintRB00 clkRB00 0 1 ic=0
+BtripRB00 tripRB00 0 V=(v(clkRB00)>1.5)
+BccRB00 0 cellRB I=v(okRB)*(1-v(tripRB00))*0.02*max(0,min(1,(v(regRB)-v(cellRB))/0.025))
+BintRB03 0 clkRB03 I=(v(batRB,negRB)>4.405)?1:-v(clkRB03)/0.001
+CintRB03 clkRB03 0 1 ic=0
+BtripRB03 tripRB03 0 V=(v(clkRB03)>1.0)
+BccRB03 0 cellRB I=v(okRB)*(1-v(tripRB03))*0.02*max(0,min(1,(v(regRB)-v(cellRB))/0.025))
+VregRR regRR 0 4.384799999999999
+VcellRR cellRR negRR PWL(0 3.8 .2 4.2652 .4 4.3152 .6 4.384799999999999 2.5 4.384799999999999 2.7 4.5 4.8 4.5)
+VnegRR negRR 0 PWL(0 0 4.3 0 4.31 0.1 4.8 0.1)
+RbpRR cellRR batRR 330
+CbpRR batRR negRR 100n
+VntcRR senseRR 0 PWL(0 .38 1 .38 1.01 1.2 1.4 1.2 1.41 .38 2.3 .38 2.31 .1 2.4 .1 2.41 .38 4.8 .38)
+BtsRR tsRR 0 V=v(senseRR)+v(negRR)
+BpermitRR okRR 0 V=(v(tsRR)>.2)*(v(tsRR)<.99)
+BintRR00 0 clkRR00 I=(v(batRR,negRR)>4.295)?1:-v(clkRR00)/0.001
+CintRR00 clkRR00 0 1 ic=0
+BtripRR00 tripRR00 0 V=(v(clkRR00)>1.5)
+BccRR00 0 cellRR I=v(okRR)*(1-v(tripRR00))*0.015706806282722512*max(0,min(1,(v(regRR)-v(cellRR))/0.025))
+BintRR03 0 clkRR03 I=(v(batRR,negRR)>4.405)?1:-v(clkRR03)/0.001
+CintRR03 clkRR03 0 1 ic=0
+BtripRR03 tripRR03 0 V=(v(clkRR03)>1.0)
+BccRR03 0 cellRR I=v(okRR)*(1-v(tripRR03))*0.015706806282722512*max(0,min(1,(v(regRR)-v(cellRR))/0.025))
+VregLB regLB 0 4.2336
+VcellLB cellLB negLB PWL(0 3.8 .2 4.1164000000000005 .4 4.1664 .6 4.2336 2.5 4.2336 2.7 4.5 4.8 4.5)
+VnegLB negLB 0 PWL(0 0 4.3 0 4.31 0.1 4.8 0.1)
+RbpLB cellLB batLB 330
+CbpLB batLB negLB 100n
+VntcLB senseLB 0 PWL(0 .38 1 .38 1.01 1.2 1.4 1.2 1.41 .38 2.3 .38 2.31 .1 2.4 .1 2.41 .38 4.8 .38)
+BtsLB tsLB 0 V=v(senseLB)+v(negLB)
+BpermitLB okLB 0 V=(v(tsLB)>.2)*(v(tsLB)<.99)
+BintLB00 0 clkLB00 I=(v(batLB,negLB)>4.295)?1:-v(clkLB00)/0.001
+CintLB00 clkLB00 0 1 ic=0
+BtripLB00 tripLB00 0 V=(v(clkLB00)>1.5)
+BccLB00 0 cellLB I=v(okLB)*(1-v(tripLB00))*0.02*max(0,min(1,(v(regLB)-v(cellLB))/0.025))
+BintLB03 0 clkLB03 I=(v(batLB,negLB)>4.405)?1:-v(clkLB03)/0.001
+CintLB03 clkLB03 0 1 ic=0
+BtripLB03 tripLB03 0 V=(v(clkLB03)>1.0)
+BccLB03 0 cellLB I=v(okLB)*(1-v(tripLB03))*0.02*max(0,min(1,(v(regLB)-v(cellLB))/0.025))
+VregLR regLR 0 4.384799999999999
+VcellLR cellLR negLR PWL(0 3.8 .2 4.2652 .4 4.3152 .6 4.384799999999999 2.5 4.384799999999999 2.7 4.5 4.8 4.5)
+VnegLR negLR 0 PWL(0 0 4.3 0 4.31 0.1 4.8 0.1)
+RbpLR cellLR batLR 330
+CbpLR batLR negLR 100n
+VntcLR senseLR 0 PWL(0 .38 1 .38 1.01 1.2 1.4 1.2 1.41 .38 2.3 .38 2.31 .1 2.4 .1 2.41 .38 4.8 .38)
+BtsLR tsLR 0 V=v(senseLR)+v(negLR)
+BpermitLR okLR 0 V=(v(tsLR)>.2)*(v(tsLR)<.99)
+BintLR00 0 clkLR00 I=(v(batLR,negLR)>4.295)?1:-v(clkLR00)/0.001
+CintLR00 clkLR00 0 1 ic=0
+BtripLR00 tripLR00 0 V=(v(clkLR00)>1.5)
+BccLR00 0 cellLR I=v(okLR)*(1-v(tripLR00))*0.015706806282722512*max(0,min(1,(v(regLR)-v(cellLR))/0.025))
+BintLR03 0 clkLR03 I=(v(batLR,negLR)>4.405)?1:-v(clkLR03)/0.001
+CintLR03 clkLR03 0 1 ic=0
+BtripLR03 tripLR03 0 V=(v(clkLR03)>1.0)
+BccLR03 0 cellLR I=v(okLR)*(1-v(tripLR03))*0.015706806282722512*max(0,min(1,(v(regLR)-v(cellLR))/0.025))
+.tran .5m 4.8 0 .5m uic
+.control
+set wr_vecnames
+set wr_singlescale
+set numdgt=12
+run
+wrdata delivery/ce2/protect4.dat v(cellRB) v(tsRB) v(okRB) v(tripRB00) v(tripRB03) i(VcellRB) v(cellRR) v(tsRR) v(okRR) v(tripRR00) v(tripRR03) i(VcellRR) v(cellLB) v(tsLB) v(okLB) v(tripLB00) v(tripLB03) i(VcellLB) v(cellLR) v(tsLR) v(okLR) v(tripLR00) v(tripLR03) i(VcellLR)
+quit
+.endc
+.end

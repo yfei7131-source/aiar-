@@ -1,0 +1,43 @@
+* CE02 actual R_CSA C_FILT against fixed Y0 OD branch filter; synthetic ideal CSA step, no bypass
+.include spice/od.lib
+Vrail rail 0 3.2
+Iload 0 input PWL(0 0 1u 0 1.01u 10m 501u 10m 501.01u 0 2m 0 2.00001m 80m 2.008m 80m 2.00801m 0 4m 0 4.00001m 80m 4.8m 80m)
+Rslope input 0 1
+ERB dvRB 0 input 0 0.33
+XRB dvRB 0 csaRB rail 0 SGM8199A2_V0_TOL PARAMS: GAIN_CSA=100
+XbRB dvRB 0 bRB rail 0 SGM8199A2_V0_TOL PARAMS: GAIN_CSA=100
+RnativeRB csaRB nativeRB 47k
+CnativeRB nativeRB 0 4.7n
+RodRB bRB odRB 4.7k
+CodRB odRB 0 470p
+ERR dvRR 0 input 0 0.215
+XRR dvRR 0 csaRR rail 0 SGM8199A2_V0_TOL PARAMS: GAIN_CSA=100
+XbRR dvRR 0 bRR rail 0 SGM8199A2_V0_TOL PARAMS: GAIN_CSA=100
+RnativeRR csaRR nativeRR 47k
+CnativeRR nativeRR 0 4.7n
+RodRR bRR odRR 4.7k
+CodRR odRR 0 470p
+ELB dvLB 0 input 0 0.33
+XLB dvLB 0 csaLB rail 0 SGM8199A2_V0_TOL PARAMS: GAIN_CSA=100
+XbLB dvLB 0 bLB rail 0 SGM8199A2_V0_TOL PARAMS: GAIN_CSA=100
+RnativeLB csaLB nativeLB 47k
+CnativeLB nativeLB 0 4.7n
+RodLB bLB odLB 4.7k
+CodLB odLB 0 470p
+ELR dvLR 0 input 0 0.215
+XLR dvLR 0 csaLR rail 0 SGM8199A2_V0_TOL PARAMS: GAIN_CSA=100
+XbLR dvLR 0 bLR rail 0 SGM8199A2_V0_TOL PARAMS: GAIN_CSA=100
+RnativeLR csaLR nativeLR 47k
+CnativeLR nativeLR 0 4.7n
+RodLR bLR odLR 4.7k
+CodLR odLR 0 470p
+.tran 50n 4.8m 0 50n
+.control
+set numdgt=12
+set wr_singlescale
+set wr_vecnames
+run
+wrdata delivery/ce2/filter.dat v(input) v(nativeRB) v(odRB) v(nativeRR) v(odRR) v(nativeLB) v(odLB) v(nativeLR) v(odLR)
+quit
+.endc
+.end

@@ -1,0 +1,29 @@
+* Passive four-branch cold-start counterexample with reverse isolation
+.model block D(is=2n n=1.15 rs=1)
+V0 cell0 0 3.2
+R0 cell0 a0 560
+D0 a0 bus block
+V1 cell1 0 3.35
+R1 cell1 a1 560
+D1 a1 bus block
+V2 cell2 0 3.8
+R2 cell2 a2 560
+D2 a2 bus block
+V3 cell3 0 4.35
+R3 cell3 a3 560
+D3 a3 bus block
+C1 bus 0 262u IC=0
+Rbleed bus 0 1Meg
+Vrun permit 0 PWL(0 0 300m 0 300.01m 1)
+B1 bus 0 I=v(permit)*0.030/max(v(bus),2.5)
+.tran 10u 400m 0 10u uic
+.control
+set numdgt=12
+set wr_vecnames
+set wr_singlescale
+run
+wrdata delivery/ce2/passive.dat v(bus) i(v0) i(v1) i(v2) i(v3)
+
+quit
+.endc
+.end
