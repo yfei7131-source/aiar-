@@ -8,3 +8,7 @@
 
 ## DEC-198｜AGENT-OUTPUT-SYNC V1.0 强制继承（2026-12-14）
 后续新合同、所有Agent研发提示词、PROMPT-QA V2.0及GPT窗口交接必须继承同目录 [AGENT_OUTPUT_SYNC_V1.0.md](AGENT_OUTPUT_SYNC_V1.0.md)，以实际中央固定Commit/Blob读取。其第7节为原30项必查补充而非新增评分维度；适用项缺失不得派发。后续新任务按授权增量归档真实原件及内外ZIP/独立SHA256，实际回读远端，单候选单写入者，REMOTE_VERIFIED/PARTIAL/LOCAL_ONLY/BLOCKED四态；中央独立验收与阶段/生产权限不变。外层独立SHA256外置，归档与载荷版本分离防止自引用。历史合同及原始回执不追溯修改，已下发任务不重发；不因本规则扩大权限、增加费用或调整技术门禁。当前状态以最新STATE为准，旧状态段落为历史快照。
+
+
+## DEC-199｜核心技术优先及PROMPT-QA V3.0（2026-12-14）
+后续新任务强制固定引用 [CORE_ENGINEERING_FIRST_V1.0.md](CORE_ENGINEERING_FIRST_V1.0.md)、[PROMPT_ENGINEERING_STANDARD_V3.0.md](../../PROMPT-QA/PROMPT_ENGINEERING_STANDARD_V3.0.md) 及 [AGENT_OUTPUT_SYNC_V1.0.md](AGENT_OUTPUT_SYNC_V1.0.md)。本追加条款对后续新任务升级原V2审核为V3，保留原五维100分、30项、95/98、P0/P1、安全否决及全部历史要求，新增31～40项不重复计分。阶段级合同以核心技术、八项工程要求、真实可编辑制品、主动有限根因攻关及独立量化验收为中心；P0/P1/P2/P3任务资源70/20/7/3仅指导，不等于缺陷等级或实际资源硬门禁，不削减安全/QA。GPT主动科研、技术路线与独立验证；资源、效能及成果按真实记录，未知不编造。工程自动增量归档与单写入者继续执行DEC-198。已下发合同不追溯、不重发，不扩权、不增加费用、不改WBS或任何技术门禁。旧条款的版本及状态属历史快照；当前状态以最新STATE为准。
