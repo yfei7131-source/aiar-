@@ -1,0 +1,109 @@
+{
+  "version": "OD367-DG01-r1",
+  "scope": "NOT FROZEN / NOT FOR FAB",
+  "primary": "OD367 research on partial staging geometry",
+  "comparison_only": "PP363",
+  "architectural_change": false,
+  "display": "A0 none, final dual optics reserve 6–8g",
+  "power_bounds": [
+    {
+      "ref": "OD_y1_02_pre_4cell",
+      "branches": 4,
+      "terminal_mW": 334.5984,
+      "upper_exclusive_mW": 128.0,
+      "peak_at_least_mA": 26.1405,
+      "minimum_branch_count_if_same_ceiling": 11,
+      "ideal_other_source_or_net_buffer_depletion_strictly_above_uJ_per_ms_if_held": 206.5984,
+      "status": "INCOMPATIBLE_IF_SAME_BOUNDARY"
+    },
+    {
+      "ref": "OD_y1_02_post_2cell",
+      "branches": 2,
+      "terminal_mW": 205.785,
+      "upper_exclusive_mW": 64.0,
+      "peak_at_least_mA": 32.153906,
+      "minimum_branch_count_if_same_ceiling": 7,
+      "ideal_other_source_or_net_buffer_depletion_strictly_above_uJ_per_ms_if_held": 141.785,
+      "status": "INCOMPATIBLE_IF_SAME_BOUNDARY"
+    },
+    {
+      "ref": "PP_y1_03_pre_4cell",
+      "branches": 4,
+      "terminal_mW": 334.5984,
+      "upper_exclusive_mW": 128.0,
+      "peak_at_least_mA": 26.1405,
+      "minimum_branch_count_if_same_ceiling": 11,
+      "ideal_other_source_or_net_buffer_depletion_strictly_above_uJ_per_ms_if_held": 206.5984,
+      "status": "INCOMPATIBLE_IF_SAME_BOUNDARY"
+    },
+    {
+      "ref": "PP_y1_03_post_2cell",
+      "branches": 2,
+      "terminal_mW": 205.696,
+      "upper_exclusive_mW": 64.0,
+      "peak_at_least_mA": 32.14,
+      "minimum_branch_count_if_same_ceiling": 7,
+      "ideal_other_source_or_net_buffer_depletion_strictly_above_uJ_per_ms_if_held": 141.696,
+      "status": "INCOMPATIBLE_IF_SAME_BOUNDARY"
+    }
+  ],
+  "columns": [
+    "option",
+    "function_safety",
+    "power_heat",
+    "volume_weight_cost",
+    "manufacturing_risk",
+    "disposition"
+  ],
+  "options": [
+    [
+      "OD367",
+      "现有互锁需四路独立检测，侧和无法区分对流",
+      "3.2V同边界四路上限128mW，现模型超出，受压后功耗及结温未签",
+      "367实体，条件2636.89元，板间XYZ缺失",
+      "非全原生，未知网阻断成板",
+      "保留研究，禁签认"
+    ],
+    [
+      "PP363",
+      "同一门禁，少四实体不解保护和反灌",
+      "同一上限，不能用少器件推断节能或低温",
+      "条件2660.19元，重量差仅历史模型",
+      "封装公差和真实成本仍缺",
+      "只读比较"
+    ],
+    [
+      "预准入+异步硬降载",
+      "先限制非必要负载，保留隐私指示、关断及基本安全，突变仍需硬保护",
+      "四到二路时3.2V上限降到64mW，储能只能缓冲有限时间，延迟和偏压电容待证",
+      "若加检测支路须重算板面积、质量和现金",
+      "需逐路传感误差、单故障隔离和散热验证",
+      "仅条件电路模型，拓扑变更另批"
+    ],
+    [
+      "现有主控DVP",
+      "仅数据就需要8个合法GPIO，隐私互锁另需资源",
+      "摄像模组及帧模式未知",
+      "无桥增量，不能视为无需排线面积",
+      "5脚乐观上界，绑带及PSRAM不可冒用",
+      "拒绝当前直连"
+    ],
+    [
+      "外部串行桥/缓冲模组",
+      "可减并行线但仍要授权、独立供电和时钟切断及关断后清除",
+      "缓存延迟、带宽、转换损耗与温升待证",
+      "新增器件及互连占地、重量和成本未知",
+      "高速回流、电平和固件兼容待证",
+      "不实施，需接口裁定"
+    ],
+    [
+      "换原生摄像接口主控",
+      "可释放GPIO，独立隐私要求保留",
+      "峰值和待机均需重测",
+      "主板、天线、热和BOM重算",
+      "需全链重验证",
+      "重大变更待批"
+    ]
+  ],
+  "unknown": "实际服务功耗、热、量产工艺、整机实重和现金"
+}
