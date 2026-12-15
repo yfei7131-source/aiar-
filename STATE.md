@@ -1,3 +1,6 @@
+# ZYD HALO | 2026-12-16 EA05合同设计与审核完成，未派发
+DEC-219～222方向下的候选 research/INT-02/CR01-R5-R6-R3/HALO-INT02-ENERGY-ARCH-05/EXECUTION_CANDIDATE.md Blob 266ef8807565cd6ba2f2a8c4cee194cf8352479d，PROMPT_QA_V3.md Blob b0cb20c0c0f23fbc38f24029bd250cde3eb64522。设计复评96/100，37 PASS，PQ25～27待真实T0。唯一00 MASTER尚未派发或提交，下一决策DEC-223待批准，不预占编号。EA04原A只读，不重发。进度和历史门禁不变。
+---
 # ZYD HALO | DEC-218 原A快进已恢复，中央双ZIP直接回读待补 | 2026-12-16 UTC+8
 agent/master-r5-r6-r3 已实读原A 44a69ae37d09c5a8512bfa30e4f98a6ac0e00056 / Tree b44179b4625e773cb8d99ec8ee6da82fafcc594f。父C e15c8e097ea8061730f89412b86b17643bf245ee，Compare领先1提交，5个归档文件。取代历史LOCAL_ONLY，无需重推、重打包或重跑EA04。
 中央直接读取ENGINEERING_INDEX.json 140541字节 SHA256 39bf4464da5b3cbe4a247ac659dc3882478ff186e42e2ff4b668ee7127195861 和两份独立摘要。用户上传外包42438331字节 SHA256 2303dcd25042a6587b9958e1874472567f77e4660b78a292df87c3cb2839fb40，内包42436924字节 SHA256 fbcd7f06995e1bc2d3df6c109e70519090c2bda691e35486020aa5adeb2c578c，均匹配远端摘要及对应Git Blob。双层CRC通过，内包385成员，384/384摘要通过。远端两ZIP的独立二进制回读因连接器传输中断未完成，严格中央核验PARTIAL。只需补原A完整字节复算证据，禁止重复上传。
