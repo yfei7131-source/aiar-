@@ -1,0 +1,20 @@
+id,priority,severity,objective,physics,route,method_and_boundary,innovation,requirement_and_source,editable,measurement,raw,remaining_or_recovery,exit
+E1a,P0,S0,双拆监听,端功率上界,基座与监听对照,PACK142两基座3.70V及1.1323Ω不计其他损失,剔除显示与储能借款,DEC213 指定两值复算,service.py,73.77354小于88.74817mW 差14.97463mW,service.json及ce3/modes.csv,仅反证该监听代理 非所有监听实现,FAIL
+E1b,P0,S0,监控维持,KCL和单调映射,暂停业务独立监控,两基座3.30V及34µF及240µA控制上界 假设2.20ms内充完探针,每50ms边界映射可迭代,EXECUTION §2 E1 净能量非负且轨压合规,cross.py及Ahead.kicad_sch,从2.650V最低界2.618735V末界2.672964V 边界净增至少2.078µJ,V.json invariant及power/proof.csv,只在假设内成立 需偏置曲线及实测所有轨和脉冲,CONDITIONAL
+E1c,P0,S0,独立启动和失压暂停,电荷重分配,比较2×25Ω与2×225Ω,仅双基座3.10和3.20和3.30V 含输出有效0.5µF及0.2µF,诊断削峰和重授权分离,研究窗1.75到1.85V 冷启超过2.60V 诊断至少2.65V,admission.py及startup.py,最小1.63979到1.76980V 3.20V无法冷授权 3.30V可在假设下手动试验,power/start.csv及power/qualfine.raw.bp.xz,规限非冻结 7周期储能差换符号处于数值误差 禁止宣布通过,CONDITIONAL
+E1d,P0,S0,温控失效即切,NTC B律,两侧双阈值,64角含偏置及电阻误差,区分珠温和皮温,G26皮肤≤41°C,service.py及Rig.kicad_sch,珠温阈31.75到39.44°C 皮温未测,trip.csv,需要最坏热路径与延迟证据,BLOCKED
+E2a,P0,S0,原板回归,严格逐点绝对值,历史10轨迹独立读回,EA03未改变保护拓扑 不重跑,拒绝截断和近似均值,TB6各路小于10mA,cross.py,10/10仍越限 59.650至239.079mA另1截断,V.json及P下ce3/native,原板失败 16/16和8/8记录不重复计数,FAIL
+E2b,P0,S0,定位首个峰值,触点寄生和伺服迟滞,被动与主动对照,8pF和80pF 0.1µs边沿及步长对照,先限流后接触,TB6全窗,Rig.kicad_sch及analog.py,A为20.205765mA P快边沿31.476914mA,power/peaks.csv及power/fast2.raw.bp.xz,超限路径停止调参,FAIL
+E2c,P0,S0,电池侧隔离,欧姆限流,H双重屏障,双左右拆装及抖动失配 全电单短和反向,把触点C移至二道屏障下游,TB6全窗及每事件,Ahead.kicad_sch及pack.py,3.764634mA 单短7.950048mA 高压降仅2.38363V,power/pack.csv及power/proof.csv,泄漏与前置寄生未定 无整机供电路径,CONDITIONAL
+E2d,P0,S0,监视卡死断能,电压反馈及看门狗,线性保持与再生对照,卡住请求加一个断点常通 同时挑战WD最迟230ms,识别半导通平台,失效后诊断小于50mV为研究观测值,cut.py,原约419mV平台 再生后约5.34ms 高压依赖WD约231.55ms,power/cut.csv及power/tripfine.raw.bp.xz,阈值附近数值提前 双粘连1.780V 功能锁存未选型,PARTIAL
+E3a,P0,S0,充电与PCM配合,容差叠加,四槽三种BQ与LTC4126,两档REG与两种PCM 在共同温域内比较,识别00与高压槽必然冲突,原厂边界见sources.md,charge.py,RB/LB余13mV RR/LR余11mV 高压误装00最好仍负11mV,margin.csv及ce3/margins.csv,U10及U25身份和UVP与电芯SOA缺失,BLOCKED
+E3b,P0,S0,禁止上电抢充,电池和输出电容均压,两阶段预充与失配复位,四槽预充后合闸和硬接对照,区分稳态CC与电芯实峰,TB6严格小于10mA,Rig.kicad_sch及charge.py,跳过预充5.640A 正常包络8.542mA BQ默认边界10mA不合格,charge/peaks.csv及charge/v_skip2.raw.bp.xz,毫伏匹配与输入默认断开及实际瞬态未保,PARTIAL
+E3c,P0,S0,双温感独立否决,短地关闭内置监温,辅助预检再双窗跟踪,四槽开短热及禁止开关粘连,重启不自动解除锁断,异常应禁充 100µA为尾流观察点,Veto.kicad_sch及vcheck.py,TS1短路原8.50mA 修订残留RB约2.468µC 约505µs仍有尾流,charge/logic.csv及charge/veto.csv及charge/fine.csv,共因粘连仍8.50mA 未保证全温及隔离,FAIL
+I1a,P1,S1,摄像完整链,互斥与传输时隙,DVP与SPI,ESP32-S3FH4R2保留绑带与存储 8MHz整帧重传,算出15fps最大帧,DEC215 零违规且连接完整,interface.py及ICD.svg,5个评估IO小于12个直接信号 缺3条已批准连接 27672B上限,ICD.json及ends.csv,缺适配模组和本地隐私门 0采集,FAIL
+I1b,P1,S0,快拆与FPC,刚体变换及高度顺序,固定短弹针7为DET5,5040种剩余排列 4级高度和2°倾斜,轴向次序有解且识别径向反例,84项同时成立且行程及径向合规,interface.py及ICD.svg,原0/84 试排84/84 行程余0 径向负0.02008mm 3°仅68/84,spring.csv及ce3/order.csv,1×8不能直接配2×4 物理仍0/84,FAIL
+M1a,P1,S1,避开铰链撞板,OCC实体扫掠,双向内移0.55mm试件,双侧21姿态及3偏置,复现并避开板交,EXECUTION §2 M1 零交叠且连续,mechanical/HALO.FCStd及fit.py,板交1.49127至0mm³ 板隙最小0.16664mm 眉端最大断开1.44048mm,CAD.json及Clearance.step,需要真实轴线弯折寿命及连接证据,PARTIAL
+M1b,P1,S1,导声与天线,截面与投影,保留外孔改内部导声口,尾排移位0.10和0.15mm 天线平移,引导口半径0.25mm上偏0.18mm,冻结外观及极限无交,mechanical/HALO.FCStd,0.10时投影余0.03mm 0.15仍交 天线壳交1.224mm³,CAD.json,通道缩小 声学密封和RF未证,FAIL
+P1a,P1,S0,电源域追溯,真实引脚角色,源库及三板网表联动,六个器件40个端子按型号核查,发现四个隐藏供电域,原生ERC不允许假标记,boards.py及ecad/symbols/HALO_IC01.kicad_sym,21到25 均无电源驱动,drivers.csv及erc1至3.json,USB和计量供电 返流 湿检断电待解,FAIL
+P1b,P1,S1,原板镜像整改,焊盘对应及铜连通,仅移动未接铜D_SUP_LB,三板逐对象回读及pcbnew往返,库失配少1且局部间距增大,KiCad9同版差量 零未批铜变动,copper.py及ecad/kicad_project,68到67及812不变 局部0.031159到0.063167mm 原98段保留,copper.json及drc1至3.json,中央10版54单列 余3库差异及叠层装配未闭合,PARTIAL
+S1,P2,S1,同版BOM,UID物料守恒,已有器件号回填,383行逐板及固定意图复算,8处闭环字段同步非选型,50g目标小于40g及2000元目标1500元,facts.py及BOM.csv,原板未知169到161 账本217 缺45遗留16争议19 报价0,cost.json及FACT.json,整机质量与现金UNKNOWN,BLOCKED
+V,P0,S0,集中独立复算,解复用与负控,独立解析器及运行证据,63条完成轨迹 12组步长 24负控,独立恢复203983710字节,合同§3 必须识别截断和越限,cross.py,2640支路事件窗 10条新轨迹越限 24项拒绝,V.json及log/ngspice.json,本轮另有1次非收敛及17组无效模型不计分,PASS_SCOPED
