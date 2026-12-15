@@ -1,3 +1,10 @@
+# ZYD HALO | 2026-12-16 DEC-223 正式批准 EA05 阶段级集中工程研发
+负责人批准启动 HALO-INT02-ENERGY-ARCH-05，继承DEC-01～222及全部历史门禁。下一DEC-224。唯一00 MASTER Codex，OWNER_APPROVED / CONTRACT_FROZEN / DESIGN_QUALIFIED / CONDITIONAL_T0。发布提交远端回读通过后在中央对话唯一派发。未收到人工提交、T0或交付回执，均待确认；不自动记为执行，不重复派发。
+正式合同 research/INT-02/CR01-R5-R6-R3/HALO-INT02-ENERGY-ARCH-05/EXECUTION.md Blob d3f668e27351f338a94fb9d934e12808a105bc51。唯一工程父 agent/master-r5-r6-r3 44a69ae37d09c5a8512bfa30e4f98a6ac0e00056 / Tree b44179b4625e773cb8d99ec8ee6da82fafcc594f。EA04原归档已恢复，中央远端双ZIP字节复算待补，禁止重传。
+发布差异复核：中央父 67ae981ed3b3836e1c9ee2f24639b79e53f25e55 / Tree c703ca4857a251d0ee88a5b62b88ad8f7d3e39b0。同目录 EXECUTION_CANDIDATE.md Blob 266ef8807565cd6ba2f2a8c4cee194cf8352479d 和 PROMPT_QA_V3.md Blob b0cb20c0c0f23fbc38f24029bd250cde3eb64522 保留为历史设计证据，其未派发状态由本节取代。正式版仅更新标题、批准状态与继承编号，不修改八包技术内容、权限、验收和交付。沿用V3设计96/100，37 PASS，PQ25～27 UNVERIFIED，执行窗口须据实验证。实际准入与中央独立验收分开。
+INT-02 REWORK_SCOPED，WBS38/100，正式2/11，七组根因0完全关闭。38门禁6 PASS/29 OPEN/1 CONDITIONAL/1 FAIL/1 BLOCKED。TB6严格<10mA，G26≤41℃，M09 FAIL，T02 OPEN，D08-B未冻，SNAP-1 BLOCKED，FINAL未生成，formal_routing_authorized=false，NOT FROZEN / NOT FOR FAB。保留100×专项与费用、制造、带电、生产和晋升限制。
+---
+以下为历史快照。
 # ZYD HALO | 2026-12-16 EA05合同设计与审核完成，未派发
 DEC-219～222方向下的候选 research/INT-02/CR01-R5-R6-R3/HALO-INT02-ENERGY-ARCH-05/EXECUTION_CANDIDATE.md Blob 266ef8807565cd6ba2f2a8c4cee194cf8352479d，PROMPT_QA_V3.md Blob b0cb20c0c0f23fbc38f24029bd250cde3eb64522。设计复评96/100，37 PASS，PQ25～27待真实T0。唯一00 MASTER尚未派发或提交，下一决策DEC-223待批准，不预占编号。EA04原A只读，不重发。进度和历史门禁不变。
 ---
