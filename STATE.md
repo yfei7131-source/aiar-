@@ -1,3 +1,9 @@
+# ZYD HALO | EA04限定接收，归档恢复待办 | 2026-12-15 UTC+8
+DEC-217～222已登记，继承DEC-01～216和全部历史技术门禁。下一DEC-223。EA04提交、执行与交付1/1，中央限定验收REWORK_SCOPED，工程C e15c8e097ea8061730f89412b86b17643bf245ee 已同步，归档A 44a69ae37d09c5a8512bfa30e4f98a6ac0e00056 LOCAL_ONLY，总归档PARTIAL。禁止重发EA04。DEC-218仅恢复原A。DEC-219～222为下一轮技术方向，尚未派发。
+research/INT-02/CR01-R5-R6-R3/HALO-INT02-ENERGY-ARCH-04/CENTRAL_REVIEW_DEC217_222.md Blob 191658879f26afe13d9bf8a5a71f1a8c6e733862
+INT-02 WBS38/100，正式2/11，7根因0完全关闭。38门禁6 PASS/29 OPEN/1 CONDITIONAL/1 FAIL/1 BLOCKED。TB6每支路双向绝对峰值严格<10mA，G26≤41℃，M09 FAIL，T02 OPEN，D08-B未冻结，SNAP-1 BLOCKED，FINAL未生成，formal_routing_authorized=false，NOT FROZEN / NOT FOR FAB。100×专项与历史权限不变。
+---
+以下为历史快照。
 # ZYD HALO | EA04 唯一任务已手动提交，等待交付 | 2026-12-15 UTC+8
 负责人明确确认 HALO-INT02-ENERGY-ARCH-04 唯一 00 MASTER Codex 正式提示词已手动提交。SUBMITTED_USER_CONFIRMED 1/1，WAIT_DELIVERY。禁止重复下发、重提、另开执行窗口或提前启动下一轮。实际T0及运行状态未获回执，PQ25～27 UNVERIFIED。工程交付已确认0/1，中央验收待交付。登记时工程分支 agent/master-r5-r6-r3 仍在EA03归档父 3cc79dc911df03c196988e2709d4dc5c9f2a99a5 / Tree 6861f3174f6ffa1b4b2684c9ab264bb06187d366。
 本次仅更新中央状态，原派发中央 Commit 085f4afc19f2a9a75e95664ce2065131699650ce / Tree 71c6c8e58338aeac18bdcfddc6515f4fe45685f4 及其合同绑定不变。继承DEC-01～216、全部历史门禁及未决事项，不占用DEC-217。INT-02 REWORK_SCOPED，WBS 38/100，正式2/11，NOT FROZEN / NOT FOR FAB。收到工程交付后按固定合同独立验收。
