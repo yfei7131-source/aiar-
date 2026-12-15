@@ -1,0 +1,18 @@
+rail,UID,count,function,each_mA,source,classification
+3V3,PCB1:U1,1,CPU / memory,UNKNOWN,"ESP v2.2 pp64,67-68. See scenario rows","series proxy, extra R2 SRAM, boot and peripheral current unknown"
+3V3,PCB1:U3,1,IMU,0.685,Bosch -08 p26,"normal typ. Suspend 0.0035, LP accel as low as 0.004"
+3V3,PCB1:MK1 PCB2:MK2,2,stereo inputs,1,PUI p1,normal 0.82..1.0; clock off 0.005
+3V3,PCB1:R_SKIN_R PCB2:R_SKIN_L,2,skin sensing,0.165,10k/10k at nominal,"derived 25C per divider, higher hot. Keep for all modes"
+3V3,PCB1:R_FB_3V3_1,1,feedback,0.0059674502712477396,Rtop+Rlow,DC only
+3V3,PCB1:R_I2C0_SCL PCB1:R_I2C0_SDA,2,held low,1.4999999999999998,2.2k,"I2C duty 0..1, stuck low limit"
+3V3,PCB2:R_I2C1_SCL PCB2:R_I2C1_SDA,2,held low,0.702127659574468,4.7k,I2C duty 0..1
+3V3,PCB1:U5,1,1V8 supply,UNKNOWN,1V8 terminates at FPC,"LDO enabled. Idle and external loads unknown. No display, not a 35mW subtraction"
+VSYS,PCB1:U11 PCB2:U20,2,stereo amplifiers,2.4,ADI MAX98357A,quiescent proxy. Muted 0.001 each trial. Speaker efficiency hypothetical
+VSYS,PCB1:U4,1,buck,0.02,TI DRL p5,non-switching only; treated as overhead outside incremental efficiency
+VSYS_SRC,PCB1:U6 PCB2:U21,2,fuel gauge,0.05,TI p1,normal typ. 0.009 asleep. Integrated 7 milliohm typical. Cannot identify individual sources
+VSYS,PCB1:U12 PCB2:U26,2,reference,0.0039,TI REF33 p1,typical
+cell,PCB1:U13 PCB1:U16 PCB2:U29 PCB2:U32,4,current sensor,0.085,SGM p1,"typical, excludes input bias"
+cell,PCB1:U14 PCB1:U17 PCB2:U30 PCB2:U33,4,error amplifier,0.01,TI TLV904x,typical excluding gate drive
+diode OR,PCB1:U15 PCB1:U18 PCB2:U31 PCB2:U34,4,reverse protection,0.016,inherited scenario,bias assumption. Not the 22k output pull current
+various,PCB1:U2 PCB1:U19 PCB2:U27 PCB3:U36 PCB3:U35 PCB2:U28 PCB3:U37,7,"control, detect, wet, privacy",UNKNOWN,combined residual swept below,"preventive default-off, no sensor acquisition"
+cell,PCB1:U7 PCB1:U8 PCB2:U22 PCB2:U23 PCB1:U9 PCB1:U10 PCB2:U24 PCB2:U25,8,PCM and charger leakage,UNKNOWN,cell-specific external pack and reference unknown,no USB or RFQ

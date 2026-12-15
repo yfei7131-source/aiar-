@@ -1,0 +1,76 @@
+* Four-slot BAT ports with independent TS returns. Only stimulated behaviours. Time-compressed watchdog event.
+.option method=gear reltol=.0002 abstol=1e-11 vntol=1e-6
+.model series SW(Ron=.15 Roff=1e10 Vt=.5 Vh=.01)
+VS rail 0 5
+VpackRB pRB 0 3.2
+RdRB pRB cellRB 0.44
+CbatRB batRB 0 2u ic=0
+VprepRB preRB 0 PWL(0 0 1m 0 1.01m 1 20.5m 1 20.51m 0)
+SpreRB cellRB nRB preRB 0 series
+RpARB nRB midRB 560
+RpBRB midRB batRB 560
+VbulkRB armRB 0 PWL(0 0 20m 0 20.01m 1 24.98m 1 24.990000000000002m 0)
+SbulkRB cellRB batRB armRB 0 series
+VccRB selRB 0 PWL(0 0 22m 0 22.01m 0.007875 25m 0.007875 25.001m .010 25.002m .010 25.2m 0)
+VenRB enRB 0 PWL(0 0 21m 0 21.01m 1 24.95m 1 24.96m 0)
+IthermRB 0 tsRB 80u
+RfRB tsRB 0 10k
+RntcRB tsRB rtRB 10000
+VreturnRB rtRB 0 0
+BccRB rail batRB I=v(selRB)*v(enRB)*(v(tsRB)>.31)*(v(tsRB)<.51)
+VpackRR pRR 0 4.12
+RdRR pRR cellRR 0.55
+CbatRR batRR 0 2u ic=0
+VprepRR preRR 0 PWL(0 0 1m 0 1.01m 1 20.5m 1 20.51m 0)
+SpreRR cellRR nRR preRR 0 series
+RpARR nRR midRR 560
+RpBRR midRR batRR 560
+VbulkRR armRR 0 PWL(0 0 20m 0 20.01m 1 24.98m 1 24.990000000000002m 0)
+SbulkRR cellRR batRR armRR 0 series
+VccRR selRR 0 PWL(0 0 22m 0 22.01m 0.007875 25m 0.007875 25.001m .010 25.002m .010 25.2m 0)
+VenRR enRR 0 PWL(0 0 21m 0 21.01m 1 24.95m 1 24.96m 0)
+IthermRR 0 tsRR 80u
+RfRR tsRR 0 10k
+RntcRR tsRR rtRR 10000
+VreturnRR rtRR 0 0
+BccRR rail batRR I=v(selRR)*v(enRR)*(v(tsRR)>.31)*(v(tsRR)<.51)
+VpackLB pLB 0 3.7
+RdLB pLB cellLB 0.4
+CbatLB batLB 0 2u ic=0
+VprepLB preLB 0 PWL(0 0 1m 0 1.01m 1 20.5m 1 20.51m 0)
+SpreLB cellLB nLB preLB 0 series
+RpALB nLB midLB 560
+RpBLB midLB batLB 560
+VbulkLB armLB 0 PWL(0 0 20m 0 20.01m 1 24.98m 1 24.990000000000002m 0)
+SbulkLB cellLB batLB armLB 0 series
+VccLB selLB 0 PWL(0 0 22m 0 22.01m 0.007875 25m 0.007875 25.001m .010 25.002m .010 25.2m 0)
+VenLB enLB 0 PWL(0 0 21m 0 21.01m 1 24.95m 1 24.96m 0)
+IthermLB 0 tsLB 80u
+RfLB tsLB 0 10k
+RntcLB tsLB rtLB 10000
+VreturnLB rtLB 0 0
+BccLB rail batLB I=v(selLB)*v(enLB)*(v(tsLB)>.31)*(v(tsLB)<.51)
+VpackLR pLR 0 4.25
+RdLR pLR cellLR 0.48
+CbatLR batLR 0 2u ic=0
+VprepLR preLR 0 PWL(0 0 1m 0 1.01m 1 20.5m 1 20.51m 0)
+SpreLR cellLR nLR preLR 0 series
+RpALR nLR midLR 560
+RpBLR midLR batLR 560
+VbulkLR armLR 0 PWL(0 0 20m 0 20.01m 1 24.98m 1 24.990000000000002m 0)
+SbulkLR cellLR batLR armLR 0 series
+VccLR selLR 0 PWL(0 0 22m 0 22.01m 0.007875 25m 0.007875 25.001m .010 25.002m .010 25.2m 0)
+VenLR enLR 0 PWL(0 0 21m 0 21.01m 1 24.95m 1 24.96m 0)
+IthermLR 0 tsLR 80u
+RfLR tsLR 0 10k
+RntcLR tsLR rtLR 10000
+VreturnLR rtLR 0 0
+BccLR rail batLR I=v(selLR)*v(enLR)*(v(tsLR)>.31)*(v(tsLR)<.51)
+.tran 5000n 30000u 0 5000n uic
+.control
+set filetype=binary
+run
+write ce3/_run/chgtolerance.raw i(vpackrb) v(batrb) v(tsrb) i(vpackrr) v(batrr) v(tsrr) i(vpacklb) v(batlb) v(tslb) i(vpacklr) v(batlr) v(tslr)
+quit
+.endc
+.end
