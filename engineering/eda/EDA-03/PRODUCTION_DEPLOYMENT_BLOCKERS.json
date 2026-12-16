@@ -1,0 +1,62 @@
+{
+  "schema": "halo_production_deployment_blockers_v3",
+  "task_id": "IC01-R1-E-06",
+  "engine_version": "3.2.2",
+  "window": "06_EDA",
+  "qa_admission_self_signed": false,
+  "CODE_STATUS": "PASS",
+  "ISOLATED_TEST_STATUS": "PASS",
+  "DEPLOYMENT_STATUS": "BLOCKED",
+  "QA_ADMISSION_STATUS": "BLOCKED",
+  "four_axis_verdict": {
+    "CODE_STATUS": "PASS",
+    "ISOLATED_TEST_STATUS": "PASS",
+    "DEPLOYMENT_STATUS": "BLOCKED",
+    "QA_ADMISSION_STATUS": "BLOCKED",
+    "qa_admission_self_signed": false,
+    "isolated_test_equals_production_admission": false,
+    "formal_pcb_routing_executed": false,
+    "modified_paths_outside_engineering_eda": 0
+  },
+  "minimal_deployment_handoff_ref": {
+    "handoff_doc": "engineering/eda/EDA-03/PRODUCTION_DEPLOYMENT_HANDOFF.md",
+    "handoff_doc_sha256": "2e00efb006f606ca9b329295f1476e740ca0e315311b83ae941000153040e3a2",
+    "host_readonly_diagnosis": "engineering/eda/EDA-03/evidence/HOST_READONLY_DIAGNOSIS.json",
+    "host_readonly_diagnosis_sha256": "18f9c742fe1f51a8340e34b8acc4ce129f913045fa9d28090a5cecdad7b60e0f"
+  },
+  "blockers": [
+    {
+      "blocker_id": "V321-DEPLOY-01",
+      "prior_id": "V320-DEPLOY-01",
+      "severity": "BLOCKER",
+      "status": "BLOCKED",
+      "owner": "INDEPENDENT_INFRA_AND_00_MASTER_AND_01_QA",
+      "title": "Independent Production Ed25519 Trust Root & OS UID/RO-Mount Isolation Not Deployed",
+      "required_path": "/etc/zyd-halo/trust_root/master_trust_root.json",
+      "observed_state": "Read-only host diagnosis confirms /etc/zyd-halo and /var/lib/zyd-halo are absent, interactive user zyd (uid=1000) holds sudo membership, and repository resides on /mnt/d (WSL2 DrvFs 9p, mode=0o777). Default production mode fails closed with rc=3 (PRODUCTION_TRUST_ROOT_UNDEPLOYED).",
+      "minimum_deployment_conditions": [
+        "1. 00_MASTER generates an offline/HSM Ed25519 master signing keypair strictly outside 06_EDA host/repo/ZIP.",
+        "2. 01_QA verifies the Ed25519 public key fingerprint out-of-band and records it in central main lock.",
+        "3. Independent INFRA (root) provisions non-sudo halo_exec UID, read-only native POSIX mounts for formal baseline & pinned executor code, root:root 0444 native POSIX /etc/zyd-halo/trust_root/master_trust_root.json, and halo_exec:halo_exec 0700 native POSIX /var/lib/zyd-halo/.",
+        "4. 00_MASTER signs formal SNAP-1 target manifest, authorization grant, and trusted baseline offline.",
+        "5. 01_QA executes independent production verification (Section 5.2 of PRODUCTION_DEPLOYMENT_HANDOFF.md) and signs QA_ADMISSION.json."
+      ]
+    },
+    {
+      "blocker_id": "BLK-QA-INDEPENDENT-ADMISSION-V322",
+      "severity": "BLOCKER",
+      "status": "BLOCKED",
+      "owner": "01_QA",
+      "title": "Independent 01_QA Re-Verification of v3.2.2 & Production Admission Sign-Off Blocked Until Deployment",
+      "observed_state": "Code fixes for V321-API-01 and V321-FS-01 and 54/54 isolated tests pass (WSL2 ext4 + WSL2 DrvFs + Native Windows NTFS), but QA_ADMISSION_STATUS remains strictly BLOCKED while V321-DEPLOY-01 is undeployed and pending 01_QA independent sign-off."
+    },
+    {
+      "blocker_id": "BLK-MASTER-SNAP1-RELEASE",
+      "severity": "BLOCKER",
+      "status": "WAIT_INPUT",
+      "owner": "00_MASTER",
+      "title": "Formal SNAP-1 Hardware Release Remains Pending Parallel 00_MASTER ECO",
+      "observed_state": "Formal PCB routing remains strictly prohibited until DEPLOYMENT_STATUS=PASS, QA_ADMISSION_STATUS=PASS, and 00_MASTER releases formal SNAP-1."
+    }
+  ]
+}

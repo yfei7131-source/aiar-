@@ -1,0 +1,107 @@
+{
+  "schema": "halo_eda_v324_candidate_ledger_and_qa_trust_root_delta_v1",
+  "task_id": "IC01-R1-H-06",
+  "window": "ZYD-HALO-06-EDA",
+  "candidate_version": "3.2.4",
+  "release_status": "CANDIDATE_NOT_RELEASED_NOT_PRODUCTION_ADMITTED",
+  "base_fixed_v323_commit": "9e3c45cac33f0661b2951a46cb6cab52d669a067",
+  "central_task_plan_commit": "03a4e3caa259d3bcbe5e8e7e74e8db7bc4b287b2",
+  "central_r1g_review_commit": "8915a157caf3bfcabc81e2fe3445bdb65003675b",
+  "infra_interface_plan_commit": "dd1b01071df9e600a7c5b3b7774a1f2934a8af89",
+  "remediation_scope_strict": [
+    "R1G-EDA-LEDGER-01 (Fail-Closed ReplayLedger, Independent External Checkpoint, Controlled Bootstrap/Migration, Concurrency & Crash Recovery)",
+    "DEC-09 (Independent /etc/zyd-halo/trust_root/qa_trust_root.json, Strict Role & Public Key Disjointness, Live Code/Dependency/Dual-Root/Evidence Digest Binding)"
+  ],
+  "part_a_replay_ledger_v4_delta": {
+    "active_schema": "halo_replay_ledger_v4",
+    "active_schema_version": "4.0.0",
+    "legacy_read_schemas_requiring_authorized_migration": [
+      "halo_replay_ledger_v1",
+      "halo_replay_ledger_v2",
+      "halo_replay_ledger_v3"
+    ],
+    "fail_closed_invariants": [
+      "NEVER convert JSON parse errors, empty files, unknown schemas, invalid record structures, broken hash chains, duplicate identities, I/O errors, or unexpected missing ledgers into [] or unconsumed=False.",
+      "Preserve original anomalous ledger bytes untouched on disk for forensic inspection; auto-reset, silent swallow, and silent wipe are strictly prohibited.",
+      "Distinguish explicit isolated-test genesis creation (only when isolated_test_mode=True, ledger absent, and no external checkpoint exists) from production bootstrap (requires explicit signed halo_ledger_bootstrap_authorization_v1 via bootstrap_replay_ledger_authorized).",
+      "Legacy v1/v2/v3 ledgers fail closed on write (REPLAY_LEDGER_UNAUTHORIZED_LEGACY_MIGRATION, rc=3) until migrated via migrate_replay_ledger_authorized() with signed halo_ledger_migration_authorization_v1 preserving 100% of consumed records and immutable migrated_from provenance.",
+      "Global uniqueness of nonce, approval_id, and auth_manifest_sha256 enforced across ALL target_classes and approval_namespaces, both across historical entries and within ledger self-validation."
+    ],
+    "independent_external_checkpoint": {
+      "candidate_production_path": "/var/log/zyd-halo-audit/ledger_checkpoint.jsonl",
+      "checkpoint_schema": "halo_replay_checkpoint_v1",
+      "trust_domain_separation_rules": [
+        "Checkpoint MUST NOT reside in the same file or parent directory as replay_ledger.json (REPLAY_CHECKPOINT_SAME_TRUST_DOMAIN_FORBIDDEN).",
+        "In PRODUCTION POSIX mode, checkpoint must be root-owned (uid=0, gid=0), non-group/other-writable, non-writable by executor, single-link (nlink=1), non-symlink, on native POSIX FS (never 9p/drvfs/ntfs).",
+        "Self-hash inside replay_ledger.json detects local bit corruption ONLY and is NEVER claimed to prevent filesystem rollback; anti-rollback strictly verifies monotonic ledger_sequence_number, ledger_chain_tip_sha256, and ledger_file_sha256 against the independent external checkpoint.",
+        "If ledger lags behind checkpoint or mismatches -> REPLAY_LEDGER_ROLLBACK_OR_TRUNCATION_DETECTED (rc=1); if ledger is ahead of unsealed checkpoint -> REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED (rc=3)."
+      ],
+      "host_dependency_honesty": "DEC-11 host remains unselected; real host-level root-custody append-only persistence remains BLOCKED (INFRA). Isolated tempdir checkpoints validate software verifier logic only."
+    },
+    "concurrency_crash_order_and_platform_lock": {
+      "windows_production_guard": "On Windows / non-POSIX platforms lacking equivalent flock/POSIX durability semantics, PRODUCTION mode unconditionally fails closed with REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED (rc=3).",
+      "two_phase_wal_commit_protocol": [
+        "1. Under exclusive lock (fcntl.flock LOCK_EX), validate ledger + external checkpoint + confirm zero unresolved pending_commits + confirm grant unused.",
+        "2. Durably record pending_commit (tx_id, approval_id, nonce, auth_manifest_sha256, expected pre/post target hashes, journal_path) to ledger BEFORE AtomicMultiFileTransaction.commit(). Concurrent callers immediately fail closed without writing any target bytes.",
+        "3. If tx.commit() rolls back cleanly with all_restored_exact_sha256==True -> clear pending_commit cleanly (grant unburned for clean retry). If rollback fails -> keep pending_commit frozen (uncertain state).",
+        "4. If tx.commit() succeeds -> atomically promote pending_commit to hash-chained consumed entry seq=N+1.",
+        "5. If process crashes between reserve and finalize -> next call fails closed (REPLAY_LEDGER_UNCERTAIN_CRASH_STATE_BLOCKED, rc=3); explicit recover_replay_ledger_crash_state() promotes committed targets to consumed (preventing post-commit replay) or restores exact pre_sha256 via journal recovery, locking permanently on ambiguous hashes."
+      ]
+    }
+  },
+  "part_b_dec09_independent_qa_trust_root_delta": {
+    "candidate_production_path": "/etc/zyd-halo/trust_root/qa_trust_root.json",
+    "schema": "halo_qa_trust_root_v1",
+    "schema_version": "1.0.0",
+    "production_os_custody_rules": [
+      "Inherits root:root ownership (uid=0, gid=0), strict 0444 read-only mode, single link (nlink=1), non-symlink, inside /etc/zyd-halo/trust_root, native POSIX ext4/xfs (never 9p/drvfs/ntfs), non-writable by executor.",
+      "Rejects HALO_QA_TRUST_ROOT / HALO_QA_TRUST_ROOT_PATH / HALO_QA_PUBKEY env overrides and --isolated-test-qa-trust-root in production.",
+      "Protected in PROTECTED_AUX_BASENAMES (qa_trust_root.json, ledger_checkpoint.jsonl)."
+    ],
+    "strict_role_and_key_separation": [
+      "master_trust_root.json accepts ONLY 00_MASTER and CENTRAL_SECURITY_ADMIN in BOTH production and isolated test modes (01_QA keys rejected).",
+      "qa_trust_root.json accepts ONLY 01_QA in BOTH production and isolated test modes (00_MASTER / CENTRAL_SECURITY_ADMIN keys rejected).",
+      "Cross-root Ed25519 raw 32-byte public key SHA-256 and key_id overlap is strictly forbidden (DUAL_TRUST_ROOT_PUBLIC_KEY_REUSE_FORBIDDEN).",
+      "QA keys cannot verify MASTER target_manifest/auth_manifest/trusted_baseline; MASTER keys cannot verify QA Stage 4/Stage 6 credentials."
+    ],
+    "qa_credential_v1_1_0_binding_upgrades": {
+      "platform_capability_admission": {
+        "schema": "halo_qa_platform_capability_admission_v1",
+        "schema_version": "1.1.0",
+        "domain": "ZYD-HALO-V324-QA-PLATFORM-ADMISSION-V1",
+        "formal_routing_authorized_must_be": false,
+        "mandatory_new_bindings": [
+          "admitted_engine_version == 3.2.4",
+          "executor_code_bundle_sha256 (live SHA-256 digest over all 10 governed runtime Python modules)",
+          "dependency_fingerprint_sha256 (live SHA-256 digest over engine/python/cryptography/pcbnew versions)",
+          "pinned_master_trust_root_sha256",
+          "pinned_qa_trust_root_sha256",
+          "controlled_test_evidence (evidence_report_sha256, tested_target_class==CONTROLLED_TEST_SNAPSHOT_NON_FORMAL, controlled_test_passed==true, replay_ledger_continuity_verified==true)"
+        ]
+      },
+      "formal_target_clearance": {
+        "schema": "halo_qa_formal_target_clearance_v1",
+        "schema_version": "1.1.0",
+        "domain": "ZYD-HALO-V324-QA-FORMAL-CLEARANCE-V1",
+        "formal_routing_authorized_must_be": true,
+        "mandatory_new_bindings": [
+          "admitted_engine_version == 3.2.4",
+          "executor_code_bundle_sha256",
+          "dependency_fingerprint_sha256",
+          "pinned_master_trust_root_sha256",
+          "pinned_qa_trust_root_sha256",
+          "platform_admission_sha256",
+          "snapshot_version, canonical_target_pcb_path_sha256, target_hashes, approved_cleanup_uuids"
+        ]
+      },
+      "legacy_v1_0_0_qa_credentials": "FAIL_CLOSED (UNSUPPORTED_PLATFORM_ADMISSION_SCHEMA / UNSUPPORTED_FORMAL_CLEARANCE_SCHEMA)"
+    },
+    "zero_circular_dependency_preserved": "CONTROLLED_TEST_SNAPSHOT_NON_FORMAL without Stage 4/6 credentials NEVER requires qa_trust_root.json or an already-issued platform admission; FORMAL_SNAP1 requires MASTER formal auth + Stage 4 + Stage 6 + deployed qa_trust_root.json.",
+    "audit_record_schema": "halo_v324_execution_audit_v3"
+  },
+  "subsequent_01_qa_independent_verification_requirements": [
+    "Independently audit halo_trust_core.py v3.2.4 ReplayLedger fail-closed paths (corrupt JSON, empty file, unknown schema, invalid records, rollback/truncation, uncheckpointed advance, concurrency, pre/post-commit crash recovery, Windows production block).",
+    "Independently audit DEC-09 dual trust root separation (/etc/zyd-halo/trust_root/master_trust_root.json vs qa_trust_root.json), cross-root public key reuse rejection, live executor_code_bundle_sha256 & dependency_fingerprint_sha256 verification, and zero circular dependency.",
+    "Stage 1 new-version admission requires independent 01_QA signoff AFTER this candidate commit; Stage 2-7 remain strictly BLOCKED pending DEC-11 host selection, offline key ceremony, and OOB dual-root public key fingerprint registration."
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "halo_r1i_eda_dirfsync_01_v325_reproduction_v1",
+  "task_id": "IC01-R1-J-06",
+  "defect_id": "R1I-EDA-DIRFSYNC-01",
+  "reproduced_against_engine_version": "3.2.5",
+  "reproduced_against_commit": "2ea4779aef389d5b846d38280ea2cd12793d311e",
+  "reproduced_against_halo_trust_core_sha256": "5b0094c3dd6fd492f297b0360427bb82026a85affc290a2ab466d4cd633ea379",
+  "timestamp_utc": "2026-12-07T10:28:56Z",
+  "environment": "WSL2 Ubuntu-24.04 ext4 /tmp (Python 3.12.3)",
+  "distinction_from_sec_i03": "SEC-I03 mocked ALL os.fsync() calls, so failure triggered on regular-file os.fsync(fd) BEFORE os.replace(), leaving checkpoint bytes unchanged. Central defect R1I-EDA-DIRFSYNC-01 mocks ONLY dir_fd os.fsync() (stat.S_ISDIR(os.fstat(fd).st_mode)), so regular-file fsync and os.replace() BOTH succeed first, visibly mutating the checkpoint from seq=3 to seq=4 while directory durability remains UNPROVEN; a subsequent retry while dir_fd EIO persists then hits the same-seq idempotent branch and falsely returns success.",
+  "sealed_seq2_checkpoint_seq": 0,
+  "sealed_seq3_checkpoint_seq": 1,
+  "checkpoint_before_fault": {
+    "lines": 2,
+    "sha256": "1ee34addb0faa657c7850a99c7bace1c3523b8796349518bcea759d6f72e7c8f",
+    "latest_ledger_seq": 3
+  },
+  "fsync_hook_counts": {
+    "regular_file_fsync_succeeded": 1,
+    "dir_fd_fsync_eio_injected": 1
+  },
+  "first_call_dir_fsync_eio": {
+    "raised": true,
+    "failure_code": "REPLAY_CHECKPOINT_PERSISTENCE_FAILED",
+    "exit_code": 1,
+    "detail": {
+      "checkpoint_path": "/tmp/r1j_t01_repro_7vsube1h/cp_domain/ledger_checkpoint.jsonl",
+      "error": "[Errno 5] injected_dir_fd_fsync_EIO"
+    }
+  },
+  "checkpoint_after_first_fault": {
+    "lines": 3,
+    "sha256": "b599f522f0280c0094f1924745041c9d6b655c5b5d6be5dae571ab7fd93f911b",
+    "visibly_changed_from_seq3_to_seq4": true,
+    "latest_ledger_seq_visible_in_file": 4,
+    "temp_leftovers": []
+  },
+  "second_call_while_fault_still_active": {
+    "raised": false,
+    "falsely_succeeded": true,
+    "returned_ledger_seq": 4,
+    "returned_checkpoint_seq": 2
+  },
+  "reproduction_confirmed": true
+}

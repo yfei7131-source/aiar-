@@ -1,0 +1,125 @@
+{
+  "suite": "EDA-03_IC01_R1_L_V327_WindowsNtfsProofMatrix",
+  "task_id": "IC01-R1-L-06",
+  "engine_version": "3.2.7",
+  "timestamp_utc": "2026-12-07T17:51:00Z",
+  "environment": {
+    "os_name": "nt",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.6",
+    "native_windows_kicad9_cli": "NOT_RUN (KiCad 9.0.9 runtime resides in WSL2)",
+    "windows_production_status": "BLOCKED (rc=3)"
+  },
+  "summary": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "all_passed": true
+  },
+  "tests": [
+    {
+      "test_id": "SEC-L07A_WINDOWS_PRODUCTION_UNCONDITIONALLY_BLOCKED",
+      "defect_id": "R1K-EDA-PROOF-04",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE_NATIVE_WINDOWS_NTFS",
+      "actual": {
+        "validate_and_load": [
+          "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
+          3
+        ],
+        "preflight_check": [
+          "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
+          3
+        ],
+        "record_consumed": [
+          "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
+          3
+        ],
+        "append_cp": [
+          "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
+          3
+        ],
+        "recover_cp": [
+          "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
+          3
+        ],
+        "load_cp": [
+          "REPLAY_LEDGER_UNSUPPORTED_PLATFORM_LOCK_BLOCKED",
+          3
+        ]
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-L07B_WINDOWS_STAGE4_PROOF_ATOMICITY_NEVER_TRUSTS_FAILED_COMMIT",
+      "defect_id": "R1K-EDA-PROOF-04",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE_NATIVE_WINDOWS_NTFS",
+      "actual": {
+        "fsync_eio": [
+          "REPLAY_LEDGER_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3,
+          "POST_REPLACE_PROOF_FILE_FSYNC_FAILED",
+          797,
+          "PENDING_REPLACE_AND_DIR_FSYNC",
+          "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+          "RECOVERED"
+        ],
+        "replace_eio": [
+          "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3,
+          "POST_REPLACE_PROOF_REPLACE_FAILED",
+          "PENDING_REPLACE_AND_DIR_FSYNC",
+          "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          "RECOVERED"
+        ],
+        "tmp_open_eio": [
+          "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3,
+          "POST_REPLACE_PROOF_TMP_WRITE_FAILED",
+          "PENDING_REPLACE_AND_DIR_FSYNC",
+          "RECOVERED"
+        ],
+        "windows_proof_semantics": {
+          "platform_dir_fsync_supported": false,
+          "dir_fsync_confirmed": false,
+          "windows_replace_semantics": "WIN32_MOVEFILEEX_REPLACE_EXISTING_NON_POSIX_NO_DIR_FSYNC"
+        }
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-L07C_WINDOWS_STAGE2_REPLACE_PLUS_CLEANUP_EIO_RECOVERABLE",
+      "defect_id": "R1K-EDA-PROOF-02 / PROOF-04",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE_NATIVE_WINDOWS_NTFS",
+      "actual": {
+        "stacked_err": [
+          "REPLAY_LEDGER_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3,
+          "PRE_REPLACE_REPLACE_AND_PROOF_RESTORE_FAILED",
+          true
+        ],
+        "led_unchanged": true,
+        "pending_phase_preserved": "PENDING_REPLACE_AND_DIR_FSYNC",
+        "recovery_status": "RECOVERED"
+      },
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-L07D_WINDOWS_NTFS_CASE_GUARD_AND_REAL_MOVEFILEEX_NON_POSIX_SEMANTICS",
+      "defect_id": "R1K-EDA-PROOF-04",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE_NATIVE_WINDOWS_NTFS",
+      "actual": {
+        "ci_durability_json_blocked": "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN",
+        "ci_durability_committing_blocked": "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN",
+        "ntfs_replace_over_open_reader": "PermissionError(winerror=5)",
+        "ntfs_replace_when_unheld_ok": true,
+        "posix_equivalence_claimed": false,
+        "windows_production_status": "BLOCKED"
+      },
+      "passed": true,
+      "verdict": "PASS"
+    }
+  ]
+}

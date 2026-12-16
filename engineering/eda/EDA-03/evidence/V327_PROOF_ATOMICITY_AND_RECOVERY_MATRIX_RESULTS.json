@@ -1,0 +1,374 @@
+{
+  "suite": "EDA-03_IC01_R1_L_V327_ProofAtomicityAndRecoveryMatrix",
+  "task_id": "IC01-R1-L-06",
+  "engine_version": "3.2.7",
+  "timestamp_utc": "2026-12-07T17:53:09Z",
+  "environment": {
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2",
+    "python": "3.12.3",
+    "kicad_cli": "9.0.9",
+    "pcbnew": "9.0.9"
+  },
+  "crash_boundary_note": "SIMULATED_CRASH (deterministic fault-injected os.open/os.fsync/os.replace + fresh subprocess restarts); real physical host power-loss cutting is NOT_RUN.",
+  "runtime_executor_digests": {
+    "engine_version": "3.2.7",
+    "executor_code_bundle_sha256": "6cedf862be5d0080077dcbe9c93b5243acf61c0770fbbae302324672bcb4ab2c",
+    "dependency_fingerprint_sha256": "d1cd846e55be30615c680f4cb5006852513151176c9b831a7b4679cd0573a586",
+    "module_sha256": {
+      "engineering/eda/EDA-02/scripts/apply_halo_v2_patch.py": "b8f9be061ce558d4485df1399b9b6088cc43a10775a887ce9650abda88fe08e6",
+      "engineering/eda/EDA-02/scripts/halo_v2_hybrid_router.py": "99848f405b82f8eec9ad9396353dfc7c9aa7fc732262e02d541eb051131e7758",
+      "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py": "01741276048cf5101739599a2571cdd939b9896a0575dd9cfb5ae577f778f938",
+      "engineering/eda/EDA-03/tools/halo_trust_core.py": "8d9bdd526171aac96a5de36c935a4fe52d831f15c0b33cdec872d68d170388b8",
+      "engineering/eda/EDA-03/tools/halo_unified_mutations.py": "513ba83d8c35abd2c177b450ae25cb3f354f5157f4c6a043eae061a5a9c695c9",
+      "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py": "b88be80c4691ce062dcc1f3941af31f9e00a33308ba145947d4a7e5b9ff26a47",
+      "engineering/eda/EDA-03/tools/sipi_return_current_audit.py": "787aa2d42334981e363ae47f915bd1add89f65e416beca8a54caf9d1b8c4afd8",
+      "engineering/eda/tools/halo_eda_exec.py": "1292583c51e61707037460f3295d33aedd8a440f94feb5ac21b1d11bdbb61568",
+      "engineering/eda/tools/patch_engine.py": "7e6f75c9835c8c405952398465834790d91dec51bd446f44986cb65cac7fccb9",
+      "engineering/eda/tools/router_6l_hdi.py": "ad4305ba5a6ce38bd20066a0e8cf9353807778d3abf411bf8bcd6388032aca35"
+    },
+    "dependency_manifest": {
+      "engine_version": "3.2.7",
+      "python_version": "3.12.3",
+      "cryptography_version": "41.0.7",
+      "pcbnew_version": "9.0.9"
+    }
+  },
+  "bound_input_sha256": {
+    "r2_fixture_archive_sha256": "9390b670e8f78ac87962cf6e0ba42ee812a2922bb6b618d2293c9c66744422df",
+    "pcb2_input_sha256": "f2d4b2dc132d814e2948bb8ab33db4297ae7eeed941bc3109d52cd8fa75caf98",
+    "pcb2_sch_sha256": "c56c84f3bb019e8958724105d694768d7805c9529fc3ce50723581a7ea33c53f",
+    "pcb2_pro_sha256": "de66d5903ffefcbfebca58bae317c809e3416b82001b56fbd6a2c1b4a90c29d7",
+    "pcb2_dru_sha256": "3d74160be5f0828bcbd3c0c0bbfb9d944bf7ebaa1650177b31efbc05f9a6f4d4"
+  },
+  "summary": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0,
+    "all_passed": true,
+    "elapsed_s": 121.7
+  },
+  "tests": [
+    {
+      "test_id": "SEC-L01_PROOF01_TMP_WRITE_FSYNC_REPLACE_ZERO_TRUNCATION_AND_RECOVERY",
+      "defect_id": "R1K-EDA-PROOF-01",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE_SUBPROCESS_RESTART",
+      "actual": {
+        "cp_tmp_write_eio": [
+          "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3,
+          "POST_REPLACE_PROOF_TMP_WRITE_FAILED",
+          666,
+          "PENDING_REPLACE_AND_DIR_FSYNC",
+          "RECOVERED"
+        ],
+        "cp_proof_fsync_eio": [
+          "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3,
+          "POST_REPLACE_PROOF_FILE_FSYNC_FAILED",
+          666,
+          "PENDING_REPLACE_AND_DIR_FSYNC",
+          "RECOVERED"
+        ],
+        "cp_proof_fsync_fresh_subproc_blocked": {
+          "load": [
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+            3,
+            "PENDING_REPLACE_AND_DIR_FSYNC"
+          ]
+        },
+        "cp_proof_replace_eio": [
+          "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3,
+          "POST_REPLACE_PROOF_REPLACE_FAILED",
+          666,
+          "PENDING_REPLACE_AND_DIR_FSYNC",
+          "RECOVERED"
+        ],
+        "led_proof_fsync_eio": [
+          "REPLAY_LEDGER_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3,
+          "POST_REPLACE_PROOF_FILE_FSYNC_FAILED",
+          661,
+          "RECOVERED"
+        ],
+        "tmp_leftovers": {
+          "cp": [],
+          "led": []
+        }
+      },
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-L02_PROOF01_BARRIER_BLOCKS_UNCONFIRMED_PROOF_DIR_FSYNC_EVEN_IF_READABLE",
+      "defect_id": "R1K-EDA-PROOF-01",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE_SUBPROCESS_RESTART",
+      "actual": {
+        "step5_dir_fsync_eio": [
+          "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3,
+          "POST_REPLACE_PROOF_DIR_FSYNC_FAILED"
+        ],
+        "raw_proof_phase_on_disk": "DURABLY_COMMITTED",
+        "barrier_present_on_disk": true,
+        "same_proc_read_blocked": [
+          "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+          3,
+          "PROOF_COMMIT_DIR_FSYNC_PENDING"
+        ],
+        "fresh_subproc_read_blocked": {
+          "load": [
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED",
+            3,
+            "PROOF_COMMIT_DIR_FSYNC_PENDING"
+          ]
+        },
+        "recovery_result": "RECOVERED",
+        "barrier_cleared_after_recovery": true
+      },
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-L03_PROOF02_DATA_REPLACE_PLUS_CLEANUP_EIO_PRESERVES_PRIOR_PROOF_AND_RECOVERS",
+      "defect_id": "R1K-EDA-PROOF-02",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE",
+      "actual": {
+        "replace_only_clean_restore": [
+          "REPLAY_CHECKPOINT_PERSISTENCE_FAILED",
+          1,
+          "PRE_REPLACE_REPLACE_FAILED",
+          true
+        ],
+        "cp_stacked_fault": [
+          "REPLAY_CHECKPOINT_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3,
+          "PRE_REPLACE_REPLACE_AND_PROOF_RESTORE_FAILED",
+          true,
+          666
+        ],
+        "cp_recovered_prior_state": {
+          "status": "RECOVERED",
+          "recovered_state_kind": "PRIOR_STATE",
+          "checkpoint_seal_required": true,
+          "sync_status": "SYNC_PENDING"
+        },
+        "led_stacked_fault": [
+          "REPLAY_LEDGER_DIR_FSYNC_UNPROVEN_BLOCKED",
+          3,
+          "PRE_REPLACE_REPLACE_AND_PROOF_RESTORE_FAILED",
+          661
+        ],
+        "led_recovered_prior_state": {
+          "status": "RECOVERED",
+          "sequence_number": 2,
+          "checkpoint_seal_required": false,
+          "sync_status": "SYNCED"
+        }
+      },
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-L04_PROOF03_RECOVERY_SYMMETRY_MUTUAL_PENDING_AND_SYNC_PENDING",
+      "defect_id": "R1K-EDA-PROOF-03",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE",
+      "actual": {
+        "part_a_unproven_ledger_blocks_cp_recovery": [
+          "REPLAY_LEDGER_DURABILITY_UNPROVEN_BLOCKED",
+          3,
+          "PENDING_REPLACE_AND_DIR_FSYNC"
+        ],
+        "part_a_mutual_pending_ledger_first": {
+          "status": "RECOVERED",
+          "sync_status": "SYNC_PENDING",
+          "checkpoint_seal_required": true,
+          "checkpoint_durability_recovery_required": true
+        },
+        "part_a_cp_recovery_after_ledger_ok": "RECOVERED",
+        "part_b_pending_commits_blocks_cp_recovery": [
+          "REPLAY_LEDGER_UNCERTAIN_CRASH_STATE_BLOCKED",
+          3
+        ],
+        "part_c_ledger_ahead_recovery": {
+          "status": "RECOVERED",
+          "sync_status": "SYNC_PENDING",
+          "checkpoint_seal_required": true,
+          "sequence_number": 3,
+          "checkpoint_ledger_sequence_number": 2
+        },
+        "part_c_second_recovery_call": "SYNC_PENDING",
+        "part_c_read_and_consume_blocked": [
+          [
+            "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED",
+            3
+          ],
+          [
+            "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED",
+            3
+          ]
+        ]
+      },
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-L05_CONCURRENCY_BARRIER_TAMPERING_AND_AUX_PROTECTION",
+      "defect_id": "R1K-EDA-PROOF-01..03",
+      "probe_scope": "LOW_LEVEL_UNIT_PROBE",
+      "actual": {
+        "same_nonce_4proc_race": {
+          "ok": 1,
+          "rejected": 3,
+          "results": [
+            [
+              "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED",
+              3
+            ],
+            [
+              "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED",
+              3
+            ],
+            [
+              "OK",
+              0
+            ],
+            [
+              "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED",
+              3
+            ]
+          ]
+        },
+        "barrier_symlink_hardlink_corrupt": [
+          "PROOF_SYMLINK_FORBIDDEN",
+          "PROOF_HARDLINK_FORBIDDEN",
+          "PROOF_BARRIER_CORRUPT_OR_UNREADABLE",
+          "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED"
+        ],
+        "aux_committing_blocked": [
+          "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN",
+          "AUX_OUTPUT_OVERWRITES_PROTECTED_ARTIFACT_FORBIDDEN"
+        ],
+        "mp_4x_barrier_recovery": [
+          [
+            true,
+            "CLEAN_ALREADY_DURABLE"
+          ],
+          [
+            true,
+            "CLEAN_ALREADY_DURABLE"
+          ],
+          [
+            true,
+            "RECOVERED"
+          ],
+          [
+            true,
+            "CLEAN_ALREADY_DURABLE"
+          ]
+        ]
+      },
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "SEC-L06_ALL_7_CLIS_SYNC_PENDING_BARRIER_BLOCK_VALID_APPLY_AND_V327_ORACLE",
+      "defect_id": "R1K-EDA-PROOF-01..03 / DEC-09",
+      "probe_scope": "END_TO_END_CLI_API_KICAD9",
+      "actual": {
+        "all_7_clis_sync_pending": {
+          "v3_apply": [
+            3,
+            "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED"
+          ],
+          "v2_apply": [
+            3,
+            "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED"
+          ],
+          "pe_apply": [
+            3,
+            "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED"
+          ],
+          "exec_place": [
+            3,
+            "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED"
+          ],
+          "exec_editsch": [
+            3,
+            "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED"
+          ],
+          "exec_routereg": [
+            3,
+            "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED"
+          ],
+          "sipi_router": [
+            3,
+            "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED"
+          ]
+        },
+        "all_7_clis_barrier_blocked": {
+          "v3_apply": [
+            3,
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "v2_apply": [
+            3,
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "pe_apply": [
+            3,
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "exec_place": [
+            3,
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "exec_editsch": [
+            3,
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "exec_routereg": [
+            3,
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED"
+          ],
+          "sipi_router": [
+            3,
+            "REPLAY_CHECKPOINT_DURABILITY_UNPROVEN_BLOCKED"
+          ]
+        },
+        "recovery_before_apply": "RECOVERED",
+        "valid_kicad9_apply_rc": 0,
+        "post_apply_sync_pending_block": [
+          3,
+          "REPLAY_CHECKPOINT_SYNC_PENDING_BLOCKED"
+        ],
+        "sealed_seq3": 3,
+        "templates_ok": {
+          "target_manifest": true,
+          "auth_grant": true,
+          "trusted_baseline": true,
+          "master_trust_root_non_prod": true,
+          "qa_trust_root_non_prod": true,
+          "qa_platform_admission": true,
+          "qa_formal_clearance": true
+        },
+        "runtime_private_key_hits": {},
+        "os_ftruncate_calls_in_core": [],
+        "versions": {
+          "core": "3.2.7",
+          "patch_engine": "3.2.7",
+          "sipi_router": "3.2.7",
+          "proof_version": "1.1.0"
+        }
+      },
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS"
+    }
+  ]
+}

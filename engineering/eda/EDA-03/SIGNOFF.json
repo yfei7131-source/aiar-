@@ -1,0 +1,248 @@
+{
+  "schema": "zyd_halo_ic01_r1l_window_signoff_v1",
+  "task_id": "IC01-R1-L-06",
+  "window": "ZYD-HALO-06-EDA",
+  "branch": "agent/eda-03",
+  "base_commit": "c51f9415c79f1afb8b3e1d0a0587782ad4c24cff",
+  "open_pr": "https://github.com/yfei7131-source/aiar-/pull/13",
+  "remote_head_verification_ref": "delivery_audit/REMOTE_HEAD_AND_BLOB_VERIFICATION_R1L.json",
+  "remote_head_self_hash_note": "Committed SIGNOFF.json cannot embed its own commit SHA-1 without circularity; ZIP root SIGNOFF.json is kept 100% byte-identical to committed engineering/eda/EDA-03/SIGNOFF.json, while verified post-push remote HEAD and 100% GitHub blob parity are recorded in delivery_audit/REMOTE_HEAD_AND_BLOB_VERIFICATION_R1L.json, MANIFEST.json, and README.md.",
+  "candidate_engine_version": "3.2.7",
+  "candidate_release_status": "CANDIDATE_ONLY_NOT_RELEASED_NOT_PRODUCTION_ADMITTED",
+  "generated_utc": "2026-12-07T18:05:00Z",
+  "input_commits_and_hashes": {
+    "central_r1l_task_plan_commit": "7210a79fcd5a92ff3da5ebae754464e5ee72bc55",
+    "central_r1l_task_plan_sha256": "00564d69919091b82d15dacc2983b7c19a7beb3fb7542c02a7ada9280c9ac80f",
+    "management_baseline": "71c3b998516d843cb3bceeb116e030f96adc5a66",
+    "qa_r1k_commit": "cd3b0286058216b677f15274216e540a536da3e2",
+    "qa_r1k_defect_matrix_sha256": "d5c3d3c24db87ac4a5c5271f98e1a1fbdf3da641dae5435e3c7485bce21fca36",
+    "qa_r1k_counterexample_script_sha256": "28b03aaf9e92783ae16ca699f5594285ce45db3db89aa935f73ba8a44abf30d6",
+    "starting_eda_v326_commit": "c51f9415c79f1afb8b3e1d0a0587782ad4c24cff",
+    "starting_eda_v326_core_sha256": "685c9edea24af06c915c43dcc33412f4bdc0899c6817e94c064866076016c768",
+    "frozen_jlceda_research_branch": "agent/eda-cli-eval-r1@071228ff03417901437f5703830dce18cb3e9e1c (UNTOUCHED)",
+    "fixed_input_index_ref": "engineering/eda/EDA-03/IC01_R1L_FIXED_INPUT_INDEX.json"
+  },
+  "candidate_v327_runtime_digests": {
+    "engine_version": "3.2.7",
+    "executor_code_bundle_sha256": "6cedf862be5d0080077dcbe9c93b5243acf61c0770fbbae302324672bcb4ab2c",
+    "dependency_fingerprint_sha256_wsl2_kicad909": "d1cd846e55be30615c680f4cb5006852513151176c9b831a7b4679cd0573a586",
+    "governed_runtime_module_sha256": {
+      "engineering/eda/EDA-02/scripts/apply_halo_v2_patch.py": "b8f9be061ce558d4485df1399b9b6088cc43a10775a887ce9650abda88fe08e6",
+      "engineering/eda/EDA-02/scripts/halo_v2_hybrid_router.py": "99848f405b82f8eec9ad9396353dfc7c9aa7fc732262e02d541eb051131e7758",
+      "engineering/eda/EDA-03/tools/halo_patch_engine_v3.py": "01741276048cf5101739599a2571cdd939b9896a0575dd9cfb5ae577f778f938",
+      "engineering/eda/EDA-03/tools/halo_trust_core.py": "8d9bdd526171aac96a5de36c935a4fe52d831f15c0b33cdec872d68d170388b8",
+      "engineering/eda/EDA-03/tools/halo_unified_mutations.py": "513ba83d8c35abd2c177b450ae25cb3f354f5157f4c6a043eae061a5a9c695c9",
+      "engineering/eda/EDA-03/tools/halo_v3_sipi_router.py": "b88be80c4691ce062dcc1f3941af31f9e00a33308ba145947d4a7e5b9ff26a47",
+      "engineering/eda/EDA-03/tools/sipi_return_current_audit.py": "787aa2d42334981e363ae47f915bd1add89f65e416beca8a54caf9d1b8c4afd8",
+      "engineering/eda/tools/halo_eda_exec.py": "1292583c51e61707037460f3295d33aedd8a440f94feb5ac21b1d11bdbb61568",
+      "engineering/eda/tools/patch_engine.py": "7e6f75c9835c8c405952398465834790d91dec51bd446f44986cb65cac7fccb9",
+      "engineering/eda/tools/router_6l_hdi.py": "ad4305ba5a6ce38bd20066a0e8cf9353807778d3abf411bf8bcd6388032aca35"
+    }
+  },
+  "remediated_items": [
+    {
+      "item_id": "R1K-EDA-PROOF-01",
+      "verdict": "CLOSED_IN_CANDIDATE_V327__AWAITING_INDEPENDENT_01_QA",
+      "summary": "Eliminated destructive ftruncate(0) (0 os.ftruncate() calls in halo_trust_core.py); implemented 6-step barrier-guarded atomic proof commit (.durability.committing checked prior to trusting DURABLY_COMMITTED); verified temp write, file fsync, replace, and dir_fd fsync faults across checkpoint, ledger, fresh subprocesses, and 7 KiCad 9 CLIs."
+    },
+    {
+      "item_id": "R1K-EDA-PROOF-02",
+      "verdict": "CLOSED_IN_CANDIDATE_V327__AWAITING_INDEPENDENT_01_QA",
+      "summary": "Stage-2 os.replace failure verifies old_sha and restores prior proof atomically; stacked cleanup EIO is NEVER swallowed (raises PRE_REPLACE_REPLACE_AND_PROOF_RESTORE_FAILED rc=3, proof_state_uncertain=True) while keeping intact PENDING_REPLACE_AND_DIR_FSYNC for locked PRIOR_STATE recovery."
+    },
+    {
+      "item_id": "R1K-EDA-PROOF-03",
+      "verdict": "CLOSED_IN_CANDIDATE_V327__AWAITING_INDEPENDENT_01_QA",
+      "summary": "recover_external_checkpoint_durability() enforces confirmed ledger durability and empty pending_commits under ledger.lock -> checkpoint.lock; recover_replay_ledger_crash_state() handles mutual-pending recovery without deadlock and accurately computes checkpoint_seal_required & sync_status='SYNC_PENDING'; all 7 CLIs block consumption until checkpoint seal completes."
+    },
+    {
+      "item_id": "R1K-EDA-PROOF-04",
+      "verdict": "CLOSED_IN_CANDIDATE_V327_ISOLATED_NTFS__WINDOWS_PROD_STAYS_BLOCKED",
+      "summary": "Windows isolated proof commit/recovery/rollback uses atomic temp+fsync+MoveFileExW replace (fixed real NTFS FlushFileBuffers 'r+b' handle requirement), never leaves trustable DURABLY_COMMITTED on fsync EIO, honestly documents non-POSIX semantics, and keeps Windows production unconditionally BLOCKED (rc=3)."
+    }
+  ],
+  "preserved_v326_v325_v324_items": [
+    "R1I-EDA-DIRFSYNC-01 preserved (unmodified test_v326 SEC-J01..SEC-J10 10/10 PASS + SEC-J11 all security assertions PASS; raw 10/11 rc=1 solely on hardcoded literal '3.2.6' vs '3.2.7'; test_v326_windows_ntfs 1/1 PASS rc=0).",
+    "R1H-EDA-CHECKPOINT-01 preserved (unmodified test_v325 SEC-I01..SEC-I05 5/5 PASS + SEC-I06 security invariants PASS; historical 5/6 rc=1 preserved verbatim on hardcoded literal '3.2.5' vs '3.2.7'; test_v325_windows_ntfs 1/1 PASS rc=0).",
+    "R1G-EDA-LEDGER-01 & DEC-09 preserved (unmodified test_v324 7/7 WSL2 PASS rc=0 + 2/2 Windows NTFS PASS rc=0; 10/10 verify-only runtime modules with 0 private-key primitives; 7/7 strict templates)."
+  ],
+  "test_execution_summary": {
+    "crash_verification_boundary": "SIMULATED_CRASH (deterministic fault-injected os.open/os.fsync/os.replace + fresh subprocess restarts); real physical host power-loss cutting is NOT_RUN.",
+    "reproduction_and_retest_ref": "engineering/eda/EDA-03/evidence/R1K_EDA_PROOF_01_04_V326_REPRO_AND_V327_RETEST.json",
+    "wsl2_kicad9_suites": [
+      {
+        "label": "v327_proof_atomicity_matrix",
+        "script": "test_v327_proof_atomicity_and_recovery_matrix.py",
+        "cmd": "PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_v327_proof_atomicity_and_recovery_matrix.py",
+        "raw_exit_code": 0,
+        "elapsed_s": 123.7,
+        "summary": {
+          "total": 6,
+          "passed": 6,
+          "failed": 0,
+          "all_passed": true,
+          "elapsed_s": 121.7
+        },
+        "failed_tests": [],
+        "evidence_json": "engineering/eda/EDA-03/evidence/V327_PROOF_ATOMICITY_AND_RECOVERY_MATRIX_RESULTS.json",
+        "evidence_log": "engineering/eda/EDA-03/evidence/V327_PROOF_ATOMICITY_AND_RECOVERY_MATRIX_LOG.txt"
+      },
+      {
+        "label": "v326_dirfsync_regression_unmodified",
+        "script": "test_v326_dirfsync_durability_matrix.py",
+        "cmd": "PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_v326_dirfsync_durability_matrix.py",
+        "raw_exit_code": 1,
+        "elapsed_s": 92.41,
+        "summary": {
+          "total": 11,
+          "passed": 10,
+          "failed": 1,
+          "all_passed": false
+        },
+        "failed_tests": [
+          "SEC-J11_ALL_7_CLIS_BLOCK_CONSUMPTION_AND_ZERO_TARGET_WRITE_WHEN_UNPROVEN"
+        ],
+        "evidence_json": "engineering/eda/EDA-03/evidence/V327_AFFECTED_V326_REGRESSION_RESULTS.json",
+        "evidence_log": "engineering/eda/EDA-03/evidence/V327_AFFECTED_V326_REGRESSION_LOG.txt"
+      },
+      {
+        "label": "v325_checkpoint_regression_unmodified",
+        "script": "test_v325_checkpoint_continuity_matrix.py",
+        "cmd": "PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_v325_checkpoint_continuity_matrix.py",
+        "raw_exit_code": 1,
+        "elapsed_s": 90.62,
+        "summary": {
+          "total": 6,
+          "passed": 5,
+          "failed": 1,
+          "all_passed": false
+        },
+        "failed_tests": [
+          "SEC-I06_PRESERVED_V324_DEC09_DUAL_ROOT_TEMPLATES_AND_VERIFY_ONLY_INVARIANT"
+        ],
+        "evidence_json": "engineering/eda/EDA-03/evidence/V327_AFFECTED_V325_REGRESSION_RESULTS.json",
+        "evidence_log": "engineering/eda/EDA-03/evidence/V327_AFFECTED_V325_REGRESSION_LOG.txt"
+      },
+      {
+        "label": "v324_ledger_qa_regression_unmodified",
+        "script": "test_v324_ledger_and_qa_root_matrix.py",
+        "cmd": "PYTHONDONTWRITEBYTECODE=1 python3 engineering/eda/EDA-03/tests/test_v324_ledger_and_qa_root_matrix.py",
+        "raw_exit_code": 0,
+        "elapsed_s": 102.14,
+        "summary": {
+          "total": 7,
+          "passed": 7,
+          "failed": 0,
+          "all_passed": true
+        },
+        "failed_tests": [],
+        "evidence_json": "engineering/eda/EDA-03/evidence/V327_AFFECTED_V324_REGRESSION_RESULTS.json",
+        "evidence_log": "engineering/eda/EDA-03/evidence/V327_AFFECTED_V324_REGRESSION_LOG.txt"
+      }
+    ],
+    "native_windows11_ntfs_suites": [
+      {
+        "label": "v327_windows_ntfs",
+        "script": "test_v327_windows_ntfs_proof_matrix.py",
+        "raw_exit_code": 0,
+        "elapsed_s": 1.74,
+        "summary": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "all_passed": true
+        },
+        "failed_tests": [],
+        "evidence_json": "engineering/eda/EDA-03/evidence/V327_WINDOWS_NTFS_PROOF_MATRIX_RESULTS.json",
+        "evidence_log": "engineering/eda/EDA-03/evidence/V327_WINDOWS_NTFS_PROOF_MATRIX_LOG.txt"
+      },
+      {
+        "label": "v326_windows_ntfs_unmodified",
+        "script": "test_v326_windows_ntfs_matrix.py",
+        "raw_exit_code": 0,
+        "elapsed_s": 1.23,
+        "summary": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "all_passed": true
+        },
+        "failed_tests": [],
+        "evidence_json": "engineering/eda/EDA-03/evidence/V327_AFFECTED_V326_WINDOWS_NTFS_RESULTS.json",
+        "evidence_log": "engineering/eda/EDA-03/evidence/V327_AFFECTED_V326_WINDOWS_NTFS_LOG.txt"
+      },
+      {
+        "label": "v325_windows_ntfs_unmodified",
+        "script": "test_v325_windows_ntfs_matrix.py",
+        "raw_exit_code": 0,
+        "elapsed_s": 1.2,
+        "summary": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "all_passed": true
+        },
+        "failed_tests": [],
+        "evidence_json": "engineering/eda/EDA-03/evidence/V327_AFFECTED_V325_WINDOWS_NTFS_RESULTS.json",
+        "evidence_log": "engineering/eda/EDA-03/evidence/V327_AFFECTED_V325_WINDOWS_NTFS_LOG.txt"
+      },
+      {
+        "label": "v324_windows_ntfs_unmodified",
+        "script": "test_v324_windows_ntfs_matrix.py",
+        "raw_exit_code": 0,
+        "elapsed_s": 0.93,
+        "summary": {
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "all_passed": true
+        },
+        "failed_tests": [],
+        "evidence_json": "engineering/eda/EDA-03/evidence/V327_AFFECTED_V324_WINDOWS_NTFS_RESULTS.json",
+        "evidence_log": "engineering/eda/EDA-03/evidence/V327_AFFECTED_V324_WINDOWS_NTFS_LOG.txt"
+      }
+    ],
+    "historical_evidence_preserved_verbatim": true,
+    "not_run_items": [
+      "Real physical hardware power-loss cutting / storage-stack crash testing (NOT_RUN).",
+      "Native Windows KiCad 9 CLI execution (NOT_RUN; KiCad 9.0.9 resides in WSL2; Windows production BLOCKED rc=3).",
+      "Production /etc/zyd-halo/trust_root/ & /var/log/zyd-halo-audit/ host deployment (BLOCKED under DEC-11/INFRA)."
+    ]
+  },
+  "write_scope": {
+    "strictly_confined_to": "engineering/eda/EDA-03/",
+    "external_paths_modified": [],
+    "jlceda_branch_untouched": "agent/eda-cli-eval-r1@071228ff03417901437f5703830dce18cb3e9e1c",
+    "jlceda_production_adapter_built": false,
+    "allegro_started": false
+  },
+  "inherited_frozen_governance_baselines": {
+    "approved_decisions": "DEC-25..28 (plus all prior approved D01..09 / D09-W01 / DEC-09..20)",
+    "primary_pcb_platform": "KiCad 9.0.9 (DEC-27); JLCEDA CLI controlled auxiliary candidate ONLY",
+    "gates_38": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED",
+    "ar_readiness": "40%",
+    "a0_readiness": "75%",
+    "formal_progress": "2/11 = 18.2%",
+    "historical_score": "82/100",
+    "a0_cash_budget_cny": "<=3000 (target 2000)",
+    "total_weight_g": "<=50g hard gate / <40g opt (optics 6-8g, structure/battery net -2..-3g)",
+    "battery_pack": "PACK142 primary / PACK149 backup",
+    "passive_and_via_constraints": "01005 minimum passive (008004 forbidden); regular through-hole vias preferred (POFV separate approval; no premature HDI)",
+    "d08_b_approved": false,
+    "dec_11_host_selected": false,
+    "infra_status": "BLOCKED",
+    "snap1_status": "BLOCKED",
+    "final_generated": false,
+    "freeze_fab_status": "NOT FROZEN / NOT FOR FAB",
+    "formal_routing_authorized": false,
+    "stage1_self_signed_by_06_eda": false,
+    "stage1_status": "AWAITING_INDEPENDENT_01_QA_AND_CENTRAL_RULING",
+    "stages_2_to_7_status": "BLOCKED"
+  },
+  "remaining_blockers": [
+    "Independent 01_QA verification of v3.2.7 candidate & Central Stage 1 ruling.",
+    "Real physical host power-loss durability test & DEC-11 host selection / INFRA deployment.",
+    "Offline DEC-09 MASTER & QA production key ceremonies & OOB root installation.",
+    "Stages 2-7, SNAP-1, D08-B, formal ECO / routing / procurement / fab remain strictly BLOCKED."
+  ]
+}
