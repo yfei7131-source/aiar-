@@ -1,0 +1,51 @@
+J08 L1weld2 conditional reduced order test
+.model OR8 D(Is=2n n=1.25 rs=.18)
+Vusb usb 0 4.75
+Vcmd cmd 0 pwl(0 0 65m 0 65.02m 1 90m 1 90.02m 0)
+Vtwo veto 0 pwl(0 0 66m 0 66.02m 1 91m 1 91.02m 0)
+Vbad bad 0 pwl(0 0 65m 0 65.02m 1 155m 1 155.02m 0)
+Bpri usb x I=v(usb,x)*(10+1n)
+Bsec x rail I=v(x,rail)*(10*v(veto)+1n)
+Cusb rail 0 10u
+Rload rail 0 20
+Caon aon 0 22u
+Rmon aon 0 47k
+VRB pRB 0 3.75
+RRB pRB preRB 0.4
+RgRB preRB padRB 607.6
+VplugRB swRB 0 pwl(0 0 1m 0 1.02m 1)
+BsRB padRB cRB I=v(padRB,cRB)*(2*v(swRB)+1n)
+CoRB cRB 0 2.2u
+DRB cRB aon OR8
+VRR pRR 0 4.25
+RRR pRR preRR 0.55
+RgRR preRR padRR 607.6
+VplugRR swRR 0 pwl(0 0 1m 0 1.02m 1 45m 1 45.02m 0 70m 0 70.02m 1 80m 1 80.02m 0 100m 0 100.02m 1)
+BsRR padRR cRR I=v(padRR,cRR)*(2*v(swRR)+1n)
+CoRR cRR 0 2.2u
+DRR cRR aon OR8
+VLB pLB 0 3.2
+RLB pLB preLB 0.8
+RgLB preLB padLB 607.6
+VplugLB swLB 0 pwl(0 0 1m 0 1.02m 1)
+BsLB padLB cLB I=v(padLB,cLB)*(2*v(swLB)+1n)
+CoLB cLB 0 2.2u
+DLB cLB aon OR8
+VLR pLR 0 3.55
+RLR pLR preLR 1.5
+RgLR preLR padLR 607.6
+VplugLR swLR 0 pwl(0 0 1m 0 1.02m 1 30m 1 30.02m 0 60m 0 60.02m 1 65m 1 65.02m 0 105m 0 105.02m 1)
+BsLR padLR cLR I=v(padLR,cLR)*(2*v(swLR)+1n)
+CoLR cLR 0 2.2u
+DLR cLR aon OR8
+
+.options reltol=1e-6 abstol=1e-12 vntol=1e-8 method=gear maxord=2
+.control
+set wr_vecnames
+set wr_singlescale
+set numdgt=15
+tran 2e-05 0.21 0 2e-05 
+wrdata ce8/_run/L1weld2.dat v(aon) v(rail) v(cRR) i(VRB) i(VRR) i(VLB) i(VLR)
+quit
+.endc
+.end
