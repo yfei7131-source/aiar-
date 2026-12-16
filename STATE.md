@@ -1,3 +1,8 @@
+# ZYD HALO | EA05限定接收，DEC-224～230 | 2026-12-16 UTC+8
+DEC-224接收EA05增量及反例，执行与交付1/1。DEC-225接收EA04执行器完整回执与EA05同步证据，EA05工程归档 f4533de796385dcfd591ed77f1a08099da2b5856，中央远端双ZIP直接复算待补。DEC-226登记EA05-CEN-01～04。DEC-227～230推进ERC整改、未连分级、候选布线准入研究和资源调整。详见 research/INT-02/CR01-R5-R6-R3/HALO-INT02-ENERGY-ARCH-05/CENTRAL_REVIEW_DEC224_230.md 及同目录两份CSV。未授权候选布线、正式布线或制造。EA05不重发，下一轮未派发。下一DEC-231。
+继承DEC-01～223及全部技术门禁。INT-02 REWORK_SCOPED，WBS38/100，正式2/11，七组根因0完全关闭。38门禁6 PASS/29 OPEN/1 CONDITIONAL/1 FAIL/1 BLOCKED。TB6各支路双向绝对峰值严格<10mA，G26≤41℃，M09 FAIL，T02 OPEN，D08-B未冻，SNAP-1 BLOCKED，FINAL未生成，formal_routing_authorized=false，NOT FROZEN / NOT FOR FAB。100×专项及生产权限不变。
+---
+以下为历史快照。
 # ZYD HALO | 2026-12-16 DEC-223 正式批准 EA05 阶段级集中工程研发
 负责人批准启动 HALO-INT02-ENERGY-ARCH-05，继承DEC-01～222及全部历史门禁。下一DEC-224。唯一00 MASTER Codex，OWNER_APPROVED / CONTRACT_FROZEN / DESIGN_QUALIFIED / CONDITIONAL_T0。发布提交远端回读通过后在中央对话唯一派发。未收到人工提交、T0或交付回执，均待确认；不自动记为执行，不重复派发。
 正式合同 research/INT-02/CR01-R5-R6-R3/HALO-INT02-ENERGY-ARCH-05/EXECUTION.md Blob d3f668e27351f338a94fb9d934e12808a105bc51。唯一工程父 agent/master-r5-r6-r3 44a69ae37d09c5a8512bfa30e4f98a6ac0e00056 / Tree b44179b4625e773cb8d99ec8ee6da82fafcc594f。EA04原归档已恢复，中央远端双ZIP字节复算待补，禁止重传。
