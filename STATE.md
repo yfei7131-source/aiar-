@@ -1,3 +1,9 @@
+# ZYD HALO | 2026-12-16 DEC-232～243 批准，CR07正式合同冻结
+继承DEC-01～231和全部门禁。下一DEC-244。CR06限定接收，不重发。CR07唯一00 MASTER Codex，OWNER_APPROVED / CONTRACT_FROZEN / DESIGN_QUALIFIED / CONDITIONAL_T0。发布回读后唯一派发，未确认手动提交、T0及交付。
+research/INT-02/CR01-R5-R6-R3/HALO-INT02-CIRCUIT-COMPLETION-07/ CENTRAL_REVIEW_DEC232_243.md c8279a1d9cfdbc2b64fa264d3707d8a85448d163，EXECUTION.md e53c23e1bb362d5105bafc8c637f8b4df8120394，PROMPT_QA_V3.md dc87f8715c0214818f7f920502073d16826ea9f6。工程父 a2dd92d06d83b518617a3233446f665858d3fb0d。V3设计96/100，37 PASS，PQ25～27待实际验证。确认DEC-237，证实冲突后直接调整隔离数字候选，不擅改正式架构、功能及安全判据。PCB只读。
+INT-02 REWORK_SCOPED，WBS38/100，正式2/11，7根因0完全关闭。38门禁6 PASS/29 OPEN/1 CONDITIONAL/1 FAIL/1 BLOCKED。TB6各支路双向绝对峰值严格<10mA，G26≤41℃，M09 FAIL，T02 OPEN，D08-B未冻，SNAP-1 BLOCKED，FINAL未生成，formal_routing_authorized=false，NOT FROZEN / NOT FOR FAB。保留100×专项及全部生产限制。
+---
+以下为历史快照。
 # ZYD HALO | 2026-12-16 供电架构条件调整授权（对应拟议DEC-237）
 负责人指示“如果供电架构存在矛盾，就调整”。该项单独生效，其余提案待批。CR06工程归档 a2dd92d06d83b518617a3233446f665858d3fb0d 已到，不重发。
 双基座3.20V冷启动模型在2.60V节点可供约197.37µA，启动需约262.96µA。EA04两基座3.7V监听代理88.74817mW超过端功率上界73.77354mW。仅限相应模型。后续获准任务中，遇已证实供需冲突直接调整数字工程候选，无需重请研究授权。优先比较独立安全监控域与按条件启停的业务域。按正常、单拆、双拆、恢复区分冷起和保持，同负载同故障验证，交付原理图、预算、波形和反例。不得擅减功能或放宽TB6、G26及其他门禁。正式拓扑冻结、换芯、布线、制造及上电未授权。工程未改，下一轮未派发，进度38/100、2/11。
