@@ -1,0 +1,51 @@
+CR06 left off-state consistency check. NOT FOR FAB
+.options method=gear reltol=1e-7
+Vhost vcc 0 3.3
+R1 vcc th 100k
+R2 th 0 100k
+C1 th 0 100n
+Vdry dry 0 pwl(0 0 10m 0 10.1m 1)
+Rw0 vcc pad0 100k
+Rd0 vcc det0 10000
+Rpd0 v5_0 0 24
+Bwet0 pad0 0 I=V(pad0)*(1e-10+.001*(1-V(dry)))
+Bclw0 pad0 v5_0 I=1*max(0,V(pad0,v5_0)-0.2)/10
+Bcld0 det0 v5_0 I=1*max(0,V(det0,v5_0)-0.2)/10
+Rw1 vcc pad1 100k
+Rd1 vcc det1 10000
+Rpd1 v5_1 0 24
+Bwet1 pad1 0 I=V(pad1)*(1e-10+.001*(1-V(dry)))
+Bclw1 pad1 v5_1 I=1*max(0,V(pad1,v5_1)-0.65)/10
+Bcld1 det1 v5_1 I=1*max(0,V(det1,v5_1)-0.65)/10
+Rw2 vcc pad2 100k
+Rd2 vcc det2 10000
+Rpd2 v5_2 0 24
+Bwet2 pad2 0 I=V(pad2)*(1e-10+.001*(1-V(dry)))
+Bclw2 pad2 v5_2 I=1*max(0,V(pad2,v5_2)-1.1)/10
+Bcld2 det2 v5_2 I=1*max(0,V(det2,v5_2)-1.1)/10
+Rw3 vcc pad3 100k
+Rd3 vcc det3 10000
+Rpd3 v5_3 0 240
+Bwet3 pad3 0 I=V(pad3)*(1e-10+.001*(1-V(dry)))
+Bclw3 pad3 v5_3 I=1*max(0,V(pad3,v5_3)-1.1)/10
+Bcld3 det3 v5_3 I=1*max(0,V(det3,v5_3)-1.1)/10
+Rw4 vcc pad4 100k
+Rd4 vcc det4 10000000000.0
+Rpd4 v5_4 0 24
+Bwet4 pad4 0 I=V(pad4)*(1e-10+.001*(1-V(dry)))
+Bclw4 pad4 v5_4 I=1*max(0,V(pad4,v5_4)-0.65)/10
+Bcld4 det4 v5_4 I=1*max(0,V(det4,v5_4)-0.65)/10
+Rw5 vcc pad5 100k
+Rd5 vcc det5 10000
+Rpd5 v5_5 0 24
+Bwet5 pad5 0 I=V(pad5)*(1e-10+.001*(1-V(dry)))
+Bclw5 pad5 v5_5 I=0*max(0,V(pad5,v5_5)-0.65)/10
+Bcld5 det5 v5_5 I=0*max(0,V(det5,v5_5)-0.65)/10
+.tran 5000n 80000u 0 5000n
+.control
+set filetype=binary
+run
+write ce6/_run/wet5000.raw v(th) v(pad0) v(det0) v(v5_0) v(pad1) v(det1) v(v5_1) v(pad2) v(det2) v(v5_2) v(pad3) v(det3) v(v5_3) v(pad4) v(det4) v(v5_4) v(pad5) v(det5) v(v5_5)
+quit
+.endc
+.end
