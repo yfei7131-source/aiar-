@@ -1,3 +1,6 @@
+# ZYD HALO | 2026-12-16 CR06合同候选与设计审核，尚未派发
+依据DEC-227～230，research/INT-02/CR01-R5-R6-R3/HALO-INT02-CIRCUIT-ROUTING-06/EXECUTION_CANDIDATE.md 74a79f2c696ec9867cbb36470ca4bbc448fc2ba0，PROMPT_QA_V3.md 9eda15c04b5ee8aa9733db97db170c1125b9e14c。设计复评96/100，37 PASS，PQ25～27待T0。中央清单交叉核对25项ERC对应335个未连接项，812行为234个板级网络。初筛A0项、B77项、C735项，7处端点配对差异待查。仅做提名研究，未授权改铜、试布线或正式布线。下一决策DEC-231待批，不预占编号。继承DEC-01～230及全部门禁，进度不变，禁止重发EA05。
+---
 # ZYD HALO | EA05限定接收，DEC-224～230 | 2026-12-16 UTC+8
 DEC-224接收EA05增量及反例，执行与交付1/1。DEC-225接收EA04执行器完整回执与EA05同步证据，EA05工程归档 f4533de796385dcfd591ed77f1a08099da2b5856，中央远端双ZIP直接复算待补。DEC-226登记EA05-CEN-01～04。DEC-227～230推进ERC整改、未连分级、候选布线准入研究和资源调整。详见 research/INT-02/CR01-R5-R6-R3/HALO-INT02-ENERGY-ARCH-05/CENTRAL_REVIEW_DEC224_230.md 及同目录两份CSV。未授权候选布线、正式布线或制造。EA05不重发，下一轮未派发。下一DEC-231。
 继承DEC-01～223及全部技术门禁。INT-02 REWORK_SCOPED，WBS38/100，正式2/11，七组根因0完全关闭。38门禁6 PASS/29 OPEN/1 CONDITIONAL/1 FAIL/1 BLOCKED。TB6各支路双向绝对峰值严格<10mA，G26≤41℃，M09 FAIL，T02 OPEN，D08-B未冻，SNAP-1 BLOCKED，FINAL未生成，formal_routing_authorized=false，NOT FROZEN / NOT FOR FAB。100×专项及生产权限不变。
