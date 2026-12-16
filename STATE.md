@@ -1,3 +1,10 @@
+# ZYD HALO | 2026-12-16 UTC+8 | HALO-INT02-JOINT-08 | SUBMITTED_USER_CONFIRMED
+项目负责人在对话明确确认唯一00 MASTER Codex正式提示词已手动提交，1/1。NO_REDISPATCH / WAIT_ENGINEERING_DELIVERY。覆盖下方历史快照中“未确认外部提交”状态。禁止重复下发、另开执行窗口或重新冻结合同。实际T0、运行进度和交付均待证，中央独立验收未开始。
+冻结发布点 9332f577fa08e9f741ef3f98564673d2e68b1104 / Tree 39af44104a5a5053dc9708aec4a1b25abeaf6466 / STATE Blob fa6c27388309886f60ef5cf2de432dd9bf6f3de5。此次仅登记状态，不改变执行输入。核查时 agent/master-r5-r6-r3 仍为CR07归档父 059e660a88b96d23ec223d5aec40f205037a8703，未见JOINT-08远端增量。
+继承DEC-01～252、全部历史技术门禁、合同和审批边界；下一DEC-253。WBS38/100，正式2/11，INT-02 REWORK_SCOPED，formal_routing_authorized=false，NOT FOR FAB。
+新窗口先只读核查最新main、工程分支及下方冻结依据，恢复双轨看板。等待 HALO_INT02_JOINT_08_DELIVERY.zip 与外部同名.zip.sha256，收到增量先核实来源、版本及完整性，再按合同独立验收。不得将提交确认当作T0通过、工程完成或验收通过。
+---
+以下为历史快照。
 # ZYD HALO | 2026-12-16 DEC-244～252 OWNER_APPROVED | HALO-INT02-JOINT-08
 继承DEC-01～243及全部历史门禁。下一DEC-253。CR07已执行、交付及限定接收，不重发。CR08唯一00 MASTER，CONTRACT_FROZEN / DESIGN_QUALIFIED / CONDITIONAL_T0。发布回读后下发一次，未确认外部提交、T0或工程结果。
 目录 research/INT-02/CR01-R5-R6-R3/HALO-INT02-JOINT-08/ ，EXECUTION.md 6204ec7de2271afc8c789f53496e196a6445bf24，PROMPT_QA_V3.md 4fc13901309216589144da59ba9a5a2e468a7c24，设计98/100，37 PASS，PQ25～27待实证。工程父 059e660a88b96d23ec223d5aec40f205037a8703，中央父 3d583feaaeac5528a94cae62455582adf650acb5。
