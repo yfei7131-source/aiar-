@@ -1,3 +1,8 @@
+# ZYD HALO | 2026-12-16 供电架构条件调整授权（对应拟议DEC-237）
+负责人指示“如果供电架构存在矛盾，就调整”。该项单独生效，其余提案待批。CR06工程归档 a2dd92d06d83b518617a3233446f665858d3fb0d 已到，不重发。
+双基座3.20V冷启动模型在2.60V节点可供约197.37µA，启动需约262.96µA。EA04两基座3.7V监听代理88.74817mW超过端功率上界73.77354mW。仅限相应模型。后续获准任务中，遇已证实供需冲突直接调整数字工程候选，无需重请研究授权。优先比较独立安全监控域与按条件启停的业务域。按正常、单拆、双拆、恢复区分冷起和保持，同负载同故障验证，交付原理图、预算、波形和反例。不得擅减功能或放宽TB6、G26及其他门禁。正式拓扑冻结、换芯、布线、制造及上电未授权。工程未改，下一轮未派发，进度38/100、2/11。
+---
+以下为历史快照。
 # ZYD HALO | 2026-12-16 DEC-231 批准启动 HALO-INT02-CIRCUIT-ROUTING-06
 负责人正式批准原理图整改及PCB布线准入专项，继承DEC-01～230及全部历史技术门禁，下一DEC-232。唯一00 MASTER Codex。正式合同 research/INT-02/CR01-R5-R6-R3/HALO-INT02-CIRCUIT-ROUTING-06/EXECUTION.md Blob 99e97ef6eea41f8a341e6e542772c5938bf9c54a。OWNER_APPROVED / CONTRACT_FROZEN / DESIGN_QUALIFIED / CONDITIONAL_T0。中央回读通过后在对话中唯一派发。实际人工提交、T0、工程交付尚无回执，不重复下发。
 发布父 5a7081d22d77c35d7eb00cecccdfcd9699b92051 / Tree 072330a1bb9a4077eb49f383e626031350a51a93。同目录 EXECUTION_CANDIDATE.md 74a79f2c696ec9867cbb36470ca4bbc448fc2ba0 及 PROMPT_QA_V3.md 9eda15c04b5ee8aa9733db97db170c1125b9e14c 保留为历史设计证据，未派发标记由本批准取代。差异复核仅变更标题及授权说明，技术正文、权限、退出与归档要求未变。沿用V3设计96/100，37 PASS，PQ25～27待执行端实证。工程父 agent/master-r5-r6-r3 f4533de796385dcfd591ed77f1a08099da2b5856 / Tree f1c4065e25c5a95671e9fa6397d403eab9433e2e，ce5六项输入Blob已核实。
