@@ -1,3 +1,10 @@
+# ZYD HALO | 2026-12-16 DEC-231 批准启动 HALO-INT02-CIRCUIT-ROUTING-06
+负责人正式批准原理图整改及PCB布线准入专项，继承DEC-01～230及全部历史技术门禁，下一DEC-232。唯一00 MASTER Codex。正式合同 research/INT-02/CR01-R5-R6-R3/HALO-INT02-CIRCUIT-ROUTING-06/EXECUTION.md Blob 99e97ef6eea41f8a341e6e542772c5938bf9c54a。OWNER_APPROVED / CONTRACT_FROZEN / DESIGN_QUALIFIED / CONDITIONAL_T0。中央回读通过后在对话中唯一派发。实际人工提交、T0、工程交付尚无回执，不重复下发。
+发布父 5a7081d22d77c35d7eb00cecccdfcd9699b92051 / Tree 072330a1bb9a4077eb49f383e626031350a51a93。同目录 EXECUTION_CANDIDATE.md 74a79f2c696ec9867cbb36470ca4bbc448fc2ba0 及 PROMPT_QA_V3.md 9eda15c04b5ee8aa9733db97db170c1125b9e14c 保留为历史设计证据，未派发标记由本批准取代。差异复核仅变更标题及授权说明，技术正文、权限、退出与归档要求未变。沿用V3设计96/100，37 PASS，PQ25～27待执行端实证。工程父 agent/master-r5-r6-r3 f4533de796385dcfd591ed77f1a08099da2b5856 / Tree f1c4065e25c5a95671e9fa6397d403eab9433e2e，ce5六项输入Blob已核实。
+P1逐项追溯25项ERC并在批准范围内整改原理图与符号库。P2对账812项未连接、234个板级网络及7处配对差异，逐网提名可为零，所有route_authorized=NO。禁止试布线、正式布线、改铜、移动封装、制造及上电。EA05归档仅只读补证。
+INT-02 REWORK_SCOPED，WBS38/100，正式2/11，七组根因0完全关闭。38门禁6 PASS/29 OPEN/1 CONDITIONAL/1 FAIL/1 BLOCKED。TB6每支路双向绝对峰值严格<10mA，G26≤41℃，M09 FAIL，T02 OPEN，D08-B未冻，SNAP-1 BLOCKED，FINAL未生成，formal_routing_authorized=false，NOT FROZEN / NOT FOR FAB。100×专项及生产权限不变。
+---
+以下为历史快照。
 # ZYD HALO | 2026-12-16 CR06合同候选与设计审核，尚未派发
 依据DEC-227～230，research/INT-02/CR01-R5-R6-R3/HALO-INT02-CIRCUIT-ROUTING-06/EXECUTION_CANDIDATE.md 74a79f2c696ec9867cbb36470ca4bbc448fc2ba0，PROMPT_QA_V3.md 9eda15c04b5ee8aa9733db97db170c1125b9e14c。设计复评96/100，37 PASS，PQ25～27待T0。中央清单交叉核对25项ERC对应335个未连接项，812行为234个板级网络。初筛A0项、B77项、C735项，7处端点配对差异待查。仅做提名研究，未授权改铜、试布线或正式布线。下一决策DEC-231待批，不预占编号。继承DEC-01～230及全部门禁，进度不变，禁止重发EA05。
 ---
