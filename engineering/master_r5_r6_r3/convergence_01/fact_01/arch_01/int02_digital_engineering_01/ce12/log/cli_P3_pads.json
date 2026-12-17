@@ -1,0 +1,2419 @@
+{
+  "utc": "2026-12-17T21:51:50.192009+00:00",
+  "s": 2.3786349296569824,
+  "category": "P1",
+  "request": "if(!eda.sys_Environment.isOfflineMode()||eda.sys_Environment.isOnlineMode()||eda.sys_Environment.isHalfOfflineMode())throw Error('mode');\n const p=await eda.dmt_Project.getCurrentProjectInfo();const d=await eda.dmt_SelectControl.getCurrentDocumentInfo();\n if(!p||p.uuid!==\"2d77686e886b72573f9fb366dd9871f9db03f41576c37e4ece9244640cf4fdb3\") throw Error('identity');\nconst id=\"1296f1babd28be22\", tab=await eda.dmt_EditorControl.openDocument(id);\n if(!tab||!await eda.dmt_EditorControl.waitForDocumentReady(id,22000))throw Error('not ready');\n const dd=await eda.dmt_SelectControl.getCurrentDocumentInfo();\n if(dd?.uuid!==id||dd.parentProjectUuid!==p.uuid||dd.documentType!==EDMT_EditorDocumentType.PCB)throw Error('scope '+dd?.uuid);\n let receipt={board:\"a0f649acdaba4f41\",doc:id,parent:p.uuid,type:dd.documentType};const spec={\"J301\": {\"id\": \"eeaaf2449df385bc\", \"source\": \"1b075f69-2f8f-4357-b108-41997b357bb4\", \"before\": [368.110236, 82.677165, 0], \"after\": [368.110236, 82.677165, 0], \"layer\": \"F.Cu\"}, \"J303\": {\"id\": \"b2745ef7dcbc7c7d\", \"source\": \"31b1be12-c499-4e3b-b02a-6adc0184905e\", \"before\": [78.740157, 145.669291, 90], \"after\": [78.740157, 145.669291, 90], \"layer\": \"B.Cu\"}};\n  async function poses(){const out={}; for(const [r,o] of Object.entries(spec)){\n   const c=await eda.pcb_PrimitiveComponent.get(o.id);\n   if(!c||c.getState_PrimitiveId()!==o.id||c.getState_Designator()!==r)throw Error('bad binding '+r+' '+c?.getState_Designator());\n   out[r]=[c.getState_X(),c.getState_Y(),c.getState_Layer()];}return out;}\n  receipt.poses=await poses();receipt.nets=await eda.pcb_Net.getAllNetsName();\n  receipt.lines=await eda.pcb_PrimitiveLine.getAllPrimitiveId();\n  receipt.pads={};for (const [r,o] of Object.entries(spec)) {\n  const pads=await eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId(o.id);\n  receipt.pads[r]=pads?.map(q=>[q.getState_PadNumber(),q.getState_Net(),q.getState_X(),q.getState_Y(),q.getState_Layer()]);}\n  receipt.drc=await eda.pcb_Drc.check(true,false,true);return receipt;",
+  "response": {
+    "ok": true,
+    "value": {
+      "board": "a0f649acdaba4f41",
+      "doc": "1296f1babd28be22",
+      "parent": "2d77686e886b72573f9fb366dd9871f9db03f41576c37e4ece9244640cf4fdb3",
+      "type": 3,
+      "poses": {
+        "J301": [
+          368.110236,
+          82.677165,
+          1
+        ],
+        "J303": [
+          78.740157,
+          145.669291,
+          2
+        ]
+      },
+      "nets": [
+        "GND",
+        "VBUS_5V",
+        "CC1",
+        "USB_DP",
+        "USB_DM",
+        "CC2",
+        "VSYS",
+        "VBAT_SW_RR",
+        "NTC_RR",
+        "DET_R_REM",
+        "WET_INT",
+        "BAT_RR_N"
+      ],
+      "lines": [],
+      "pads": {
+        "J301": [
+          [
+            "1",
+            "GND",
+            220.5,
+            208.7,
+            1
+          ],
+          [
+            "2",
+            "VBUS_5V",
+            240.2,
+            208.7,
+            1
+          ],
+          [
+            "3",
+            "CC1",
+            259.8,
+            208.7,
+            1
+          ],
+          [
+            "4",
+            "USB_DP",
+            279.5,
+            208.7,
+            1
+          ],
+          [
+            "5",
+            "USB_DM",
+            299.2,
+            208.7,
+            1
+          ],
+          [
+            "6",
+            "",
+            318.9,
+            208.7,
+            1
+          ],
+          [
+            "7",
+            "",
+            338.6,
+            208.7,
+            1
+          ],
+          [
+            "8",
+            "USB_DM",
+            358.3,
+            208.7,
+            1
+          ],
+          [
+            "9",
+            "USB_DP",
+            378,
+            208.7,
+            1
+          ],
+          [
+            "10",
+            "CC2",
+            397.6,
+            208.7,
+            1
+          ],
+          [
+            "11",
+            "VBUS_5V",
+            417.3,
+            208.7,
+            1
+          ],
+          [
+            "12",
+            "GND",
+            437,
+            208.7,
+            1
+          ],
+          [
+            "13",
+            "VBUS_5V",
+            456.7,
+            208.7,
+            1
+          ],
+          [
+            "14",
+            "GND",
+            476.4,
+            208.7,
+            1
+          ],
+          [
+            "15",
+            "VBUS_5V",
+            496.1,
+            208.7,
+            1
+          ],
+          [
+            "16",
+            "GND",
+            515.7,
+            208.7,
+            1
+          ],
+          [
+            "S1",
+            "GND",
+            163.8,
+            47.2,
+            1
+          ],
+          [
+            "S2",
+            "GND",
+            163.8,
+            149.6,
+            1
+          ],
+          [
+            "S3",
+            "GND",
+            572.4,
+            47.2,
+            1
+          ],
+          [
+            "S4",
+            "GND",
+            572.4,
+            149.6,
+            1
+          ]
+        ],
+        "J303": [
+          [
+            "1",
+            "VBUS_5V",
+            126,
+            114.2,
+            2
+          ],
+          [
+            "2",
+            "VSYS",
+            31.5,
+            114.2,
+            2
+          ],
+          [
+            "3",
+            "GND",
+            126,
+            129.9,
+            2
+          ],
+          [
+            "4",
+            "USB_DP",
+            31.5,
+            129.9,
+            2
+          ],
+          [
+            "5",
+            "USB_DM",
+            126,
+            145.7,
+            2
+          ],
+          [
+            "6",
+            "VBAT_SW_RR",
+            31.5,
+            145.7,
+            2
+          ],
+          [
+            "7",
+            "NTC_RR",
+            126,
+            161.4,
+            2
+          ],
+          [
+            "8",
+            "DET_R_REM",
+            31.5,
+            161.4,
+            2
+          ],
+          [
+            "9",
+            "WET_INT",
+            126,
+            177.2,
+            2
+          ],
+          [
+            "10",
+            "BAT_RR_N",
+            31.5,
+            177.2,
+            2
+          ]
+        ]
+      },
+      "drc": [
+        {
+          "name": "Clearance Error",
+          "list": [
+            {
+              "name": "Board Outline to SMD Pad",
+              "list": [
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(GND): J301_S3"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "8.7mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err41",
+                      "position": {
+                        "x": 55.433070875,
+                        "y": 2.263779500000001
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce19",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.8661417500000042,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(GND): J301_S3"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce19"
+                  ],
+                  "globalIndex": "err41",
+                  "pos": {
+                    "x": 55.433070875,
+                    "y": 2.263779500000001
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(GND): J301_S4"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "8.7mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err42",
+                      "position": {
+                        "x": 55.433070875,
+                        "y": 12.5
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce20",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.8661417500000042,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(GND): J301_S4"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce20"
+                  ],
+                  "globalIndex": "err42",
+                  "pos": {
+                    "x": 55.433070875,
+                    "y": 12.5
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(GND): J301_1"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "9.8mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err43",
+                      "position": {
+                        "x": 21.496062999999996,
+                        "y": 18.799212575
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce1",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.9842519500000009,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(GND): J301_1"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce1"
+                  ],
+                  "globalIndex": "err43",
+                  "pos": {
+                    "x": 21.496062999999996,
+                    "y": 18.799212575
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(VBUS_5V): J301_2"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "9.8mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err44",
+                      "position": {
+                        "x": 23.464566899999998,
+                        "y": 18.799212575
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce2",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.9842519500000009,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(VBUS_5V): J301_2"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce2"
+                  ],
+                  "globalIndex": "err44",
+                  "pos": {
+                    "x": 23.464566899999998,
+                    "y": 18.799212575
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(CC1): J301_3"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "9.8mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err45",
+                      "position": {
+                        "x": 25.433070799999996,
+                        "y": 18.799212575
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce3",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.9842519500000009,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(CC1): J301_3"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce3"
+                  ],
+                  "globalIndex": "err45",
+                  "pos": {
+                    "x": 25.433070799999996,
+                    "y": 18.799212575
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(USB_DP): J301_4"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "9.8mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err46",
+                      "position": {
+                        "x": 27.4015748,
+                        "y": 18.799212575
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce4",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.9842519500000009,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(USB_DP): J301_4"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce4"
+                  ],
+                  "globalIndex": "err46",
+                  "pos": {
+                    "x": 27.4015748,
+                    "y": 18.799212575
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(USB_DM): J301_5"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "9.8mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err47",
+                      "position": {
+                        "x": 29.370078699999997,
+                        "y": 18.799212575
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce5",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.9842519500000009,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(USB_DM): J301_5"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce5"
+                  ],
+                  "globalIndex": "err47",
+                  "pos": {
+                    "x": 29.370078699999997,
+                    "y": 18.799212575
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": ": J301_6"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "9.8mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err48",
+                      "position": {
+                        "x": 31.338582699999996,
+                        "y": 18.799212575
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce6",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.9842519500000009,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": ": J301_6"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce6"
+                  ],
+                  "globalIndex": "err48",
+                  "pos": {
+                    "x": 31.338582699999996,
+                    "y": 18.799212575
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": ": J301_7"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "9.8mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err49",
+                      "position": {
+                        "x": 33.3070866,
+                        "y": 18.799212575
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce7",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.9842519500000009,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": ": J301_7"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce7"
+                  ],
+                  "globalIndex": "err49",
+                  "pos": {
+                    "x": 33.3070866,
+                    "y": 18.799212575
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(USB_DM): J301_8"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "9.8mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err50",
+                      "position": {
+                        "x": 35.2755905,
+                        "y": 18.799212575
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce8",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.9842519500000009,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(USB_DM): J301_8"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce8"
+                  ],
+                  "globalIndex": "err50",
+                  "pos": {
+                    "x": 35.2755905,
+                    "y": 18.799212575
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(USB_DP): J301_9"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "9.8mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err51",
+                      "position": {
+                        "x": 37.244094499999996,
+                        "y": 18.799212575
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce9",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.9842519500000009,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(USB_DP): J301_9"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce9"
+                  ],
+                  "globalIndex": "err51",
+                  "pos": {
+                    "x": 37.244094499999996,
+                    "y": 18.799212575
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(CC2): J301_10"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "9.8mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err52",
+                      "position": {
+                        "x": 39.2125984,
+                        "y": 18.799212575
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce10",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.9842519500000009,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(CC2): J301_10"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce10"
+                  ],
+                  "globalIndex": "err52",
+                  "pos": {
+                    "x": 39.2125984,
+                    "y": 18.799212575
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(VBUS_5V): J301_11"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "9.8mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err53",
+                      "position": {
+                        "x": 41.1811023,
+                        "y": 18.799212575
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce11",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.9842519500000009,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(VBUS_5V): J301_11"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce11"
+                  ],
+                  "globalIndex": "err53",
+                  "pos": {
+                    "x": 41.1811023,
+                    "y": 18.799212575
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(GND): J301_12"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "9.8mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err54",
+                      "position": {
+                        "x": 43.149606299999995,
+                        "y": 18.799212575
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce12",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.9842519500000009,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(GND): J301_12"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce12"
+                  ],
+                  "globalIndex": "err54",
+                  "pos": {
+                    "x": 43.149606299999995,
+                    "y": 18.799212575
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(VBUS_5V): J301_13"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "9.8mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err55",
+                      "position": {
+                        "x": 45.1181102,
+                        "y": 18.799212575
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce13",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.9842519500000009,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(VBUS_5V): J301_13"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce13"
+                  ],
+                  "globalIndex": "err55",
+                  "pos": {
+                    "x": 45.1181102,
+                    "y": 18.799212575
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(GND): J301_14"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "9.8mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err56",
+                      "position": {
+                        "x": 47.0866142,
+                        "y": 18.799212575
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce14",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.9842519500000009,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(GND): J301_14"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce14"
+                  ],
+                  "globalIndex": "err56",
+                  "pos": {
+                    "x": 47.0866142,
+                    "y": 18.799212575
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(VBUS_5V): J301_15"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "9.8mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err57",
+                      "position": {
+                        "x": 49.055118099999994,
+                        "y": 18.799212575
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce15",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.9842519500000009,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(VBUS_5V): J301_15"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce15"
+                  ],
+                  "globalIndex": "err57",
+                  "pos": {
+                    "x": 49.055118099999994,
+                    "y": 18.799212575
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(GND): J301_16"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "9.8mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err58",
+                      "position": {
+                        "x": 51.023621999999996,
+                        "y": 18.799212575
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce16",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.9842519500000009,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(GND): J301_16"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce16"
+                  ],
+                  "globalIndex": "err58",
+                  "pos": {
+                    "x": 51.023621999999996,
+                    "y": 18.799212575
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(GND): J301_S2"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "8.7mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err59",
+                      "position": {
+                        "x": 18.188976325,
+                        "y": 16.7322835
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce18",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.8661417500000042,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(GND): J301_S2"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce18"
+                  ],
+                  "globalIndex": "err59",
+                  "pos": {
+                    "x": 18.188976325,
+                    "y": 16.7322835
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Clearance Error",
+                  "errorObjType": "Board Outline to SMD Pad",
+                  "ruleName": "copperThickness1oz",
+                  "ruleTypeName": "Safe Spacing",
+                  "obj1": {
+                    "typeName": "Board Outline",
+                    "suffix": ": e0"
+                  },
+                  "obj2": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(GND): J301_S1"
+                  },
+                  "layer": "Top Layer",
+                  "explanation": {
+                    "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                    "param": {
+                      "minDistance": "8.7mil",
+                      "shouldBe": ">= 11.8mil",
+                      "obj1": "Object 1",
+                      "obj2": "object 2",
+                      "type": "ClearanceError"
+                    },
+                    "errData": {
+                      "globalIndex": "err60",
+                      "position": {
+                        "x": 18.188976325,
+                        "y": 7.185039300000001
+                      },
+                      "name": "copperThickness1oz",
+                      "obj1": "06bf6d5071462681",
+                      "obj1Type": "Board Outline",
+                      "obj2": "eeaaf2449df385bce17",
+                      "obj2Type": "SMD Pad",
+                      "minDistance": 0.8661417500000042,
+                      "clearance": 1.1800000000000002,
+                      "errorType": "Safe Spacing",
+                      "isInSameComponent": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "obj1Suffix": ": e0",
+                      "obj2Suffix": "(GND): J301_S1"
+                    }
+                  },
+                  "objs": [
+                    "06bf6d5071462681",
+                    "eeaaf2449df385bce17"
+                  ],
+                  "globalIndex": "err60",
+                  "pos": {
+                    "x": 18.188976325,
+                    "y": 7.185039300000001
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+                }
+              ],
+              "count": 20,
+              "title": [
+                "Board Outline",
+                "to",
+                "SMD Pad",
+                "(20)"
+              ],
+              "visible": true
+            }
+          ],
+          "visible": true,
+          "count": 20,
+          "title": [
+            "Clearance Error",
+            "(20)"
+          ]
+        },
+        {
+          "name": "Connection Error",
+          "list": [
+            {
+              "name": "GND",
+              "list": [
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(GND): J301_14"
+                  },
+                  "isFree": false,
+                  "net": "GND",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err62",
+                      "position": {
+                        "x": 47.6377953,
+                        "y": 20.8661417
+                      },
+                      "name": "Common",
+                      "obj1": "eeaaf2449df385bce14",
+                      "obj1Type": "SMD Pad",
+                      "net": "GND",
+                      "isFree": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(GND): J301_14"
+                    }
+                  },
+                  "objs": [
+                    "eeaaf2449df385bce14"
+                  ],
+                  "globalIndex": "err62",
+                  "pos": {
+                    "x": 47.6377953,
+                    "y": 20.8661417
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(GND): J301_16"
+                  },
+                  "isFree": false,
+                  "net": "GND",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err63",
+                      "position": {
+                        "x": 51.5748031,
+                        "y": 20.8661417
+                      },
+                      "name": "Common",
+                      "obj1": "eeaaf2449df385bce16",
+                      "obj1Type": "SMD Pad",
+                      "net": "GND",
+                      "isFree": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(GND): J301_16"
+                    }
+                  },
+                  "objs": [
+                    "eeaaf2449df385bce16"
+                  ],
+                  "globalIndex": "err63",
+                  "pos": {
+                    "x": 51.5748031,
+                    "y": 20.8661417
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(GND): J301_12"
+                  },
+                  "isFree": false,
+                  "net": "GND",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err64",
+                      "position": {
+                        "x": 43.700787399999996,
+                        "y": 20.8661417
+                      },
+                      "name": "Common",
+                      "obj1": "eeaaf2449df385bce12",
+                      "obj1Type": "SMD Pad",
+                      "net": "GND",
+                      "isFree": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(GND): J301_12"
+                    }
+                  },
+                  "objs": [
+                    "eeaaf2449df385bce12"
+                  ],
+                  "globalIndex": "err64",
+                  "pos": {
+                    "x": 43.700787399999996,
+                    "y": 20.8661417
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(GND): J303_3"
+                  },
+                  "isFree": false,
+                  "net": "GND",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err65",
+                      "position": {
+                        "x": 12.5984251,
+                        "y": 12.992125999999999
+                      },
+                      "name": "Common",
+                      "obj1": "b2745ef7dcbc7c7de3",
+                      "obj1Type": "SMD Pad",
+                      "net": "GND",
+                      "isFree": false,
+                      "layerIds": [
+                        2
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(GND): J303_3"
+                    }
+                  },
+                  "objs": [
+                    "b2745ef7dcbc7c7de3"
+                  ],
+                  "globalIndex": "err65",
+                  "pos": {
+                    "x": 12.5984251,
+                    "y": 12.992125999999999
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(GND): J301_S2"
+                  },
+                  "isFree": false,
+                  "net": "GND",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err66",
+                      "position": {
+                        "x": 16.377952699999998,
+                        "y": 14.9606299
+                      },
+                      "name": "Common",
+                      "obj1": "eeaaf2449df385bce18",
+                      "obj1Type": "SMD Pad",
+                      "net": "GND",
+                      "isFree": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(GND): J301_S2"
+                    }
+                  },
+                  "objs": [
+                    "eeaaf2449df385bce18"
+                  ],
+                  "globalIndex": "err66",
+                  "pos": {
+                    "x": 16.377952699999998,
+                    "y": 14.9606299
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(GND): J301_1"
+                  },
+                  "isFree": false,
+                  "net": "GND",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err67",
+                      "position": {
+                        "x": 22.047244099999997,
+                        "y": 20.8661417
+                      },
+                      "name": "Common",
+                      "obj1": "eeaaf2449df385bce1",
+                      "obj1Type": "SMD Pad",
+                      "net": "GND",
+                      "isFree": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(GND): J301_1"
+                    }
+                  },
+                  "objs": [
+                    "eeaaf2449df385bce1"
+                  ],
+                  "globalIndex": "err67",
+                  "pos": {
+                    "x": 22.047244099999997,
+                    "y": 20.8661417
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(GND): J301_S4"
+                  },
+                  "isFree": false,
+                  "net": "GND",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err68",
+                      "position": {
+                        "x": 57.2440945,
+                        "y": 14.9606299
+                      },
+                      "name": "Common",
+                      "obj1": "eeaaf2449df385bce20",
+                      "obj1Type": "SMD Pad",
+                      "net": "GND",
+                      "isFree": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(GND): J301_S4"
+                    }
+                  },
+                  "objs": [
+                    "eeaaf2449df385bce20"
+                  ],
+                  "globalIndex": "err68",
+                  "pos": {
+                    "x": 57.2440945,
+                    "y": 14.9606299
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(GND): J301_S1"
+                  },
+                  "isFree": false,
+                  "net": "GND",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err69",
+                      "position": {
+                        "x": 16.377952699999998,
+                        "y": 4.724409400000001
+                      },
+                      "name": "Common",
+                      "obj1": "eeaaf2449df385bce17",
+                      "obj1Type": "SMD Pad",
+                      "net": "GND",
+                      "isFree": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(GND): J301_S1"
+                    }
+                  },
+                  "objs": [
+                    "eeaaf2449df385bce17"
+                  ],
+                  "globalIndex": "err69",
+                  "pos": {
+                    "x": 16.377952699999998,
+                    "y": 4.724409400000001
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(GND): J301_S3"
+                  },
+                  "isFree": false,
+                  "net": "GND",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err70",
+                      "position": {
+                        "x": 57.2440945,
+                        "y": 4.724409400000001
+                      },
+                      "name": "Common",
+                      "obj1": "eeaaf2449df385bce19",
+                      "obj1Type": "SMD Pad",
+                      "net": "GND",
+                      "isFree": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(GND): J301_S3"
+                    }
+                  },
+                  "objs": [
+                    "eeaaf2449df385bce19"
+                  ],
+                  "globalIndex": "err70",
+                  "pos": {
+                    "x": 57.2440945,
+                    "y": 4.724409400000001
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
+                }
+              ],
+              "doNotTranslate": true,
+              "count": 9,
+              "title": "GND (9)",
+              "visible": true
+            },
+            {
+              "name": "VBUS_5V",
+              "list": [
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(VBUS_5V): J301_13"
+                  },
+                  "isFree": false,
+                  "net": "VBUS_5V",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err71",
+                      "position": {
+                        "x": 45.6692913,
+                        "y": 20.8661417
+                      },
+                      "name": "Common",
+                      "obj1": "eeaaf2449df385bce13",
+                      "obj1Type": "SMD Pad",
+                      "net": "VBUS_5V",
+                      "isFree": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(VBUS_5V): J301_13"
+                    }
+                  },
+                  "objs": [
+                    "eeaaf2449df385bce13"
+                  ],
+                  "globalIndex": "err71",
+                  "pos": {
+                    "x": 45.6692913,
+                    "y": 20.8661417
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|VBUS_5V"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(VBUS_5V): J301_15"
+                  },
+                  "isFree": false,
+                  "net": "VBUS_5V",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err72",
+                      "position": {
+                        "x": 49.606299199999995,
+                        "y": 20.8661417
+                      },
+                      "name": "Common",
+                      "obj1": "eeaaf2449df385bce15",
+                      "obj1Type": "SMD Pad",
+                      "net": "VBUS_5V",
+                      "isFree": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(VBUS_5V): J301_15"
+                    }
+                  },
+                  "objs": [
+                    "eeaaf2449df385bce15"
+                  ],
+                  "globalIndex": "err72",
+                  "pos": {
+                    "x": 49.606299199999995,
+                    "y": 20.8661417
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|VBUS_5V"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(VBUS_5V): J301_11"
+                  },
+                  "isFree": false,
+                  "net": "VBUS_5V",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err73",
+                      "position": {
+                        "x": 41.7322834,
+                        "y": 20.8661417
+                      },
+                      "name": "Common",
+                      "obj1": "eeaaf2449df385bce11",
+                      "obj1Type": "SMD Pad",
+                      "net": "VBUS_5V",
+                      "isFree": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(VBUS_5V): J301_11"
+                    }
+                  },
+                  "objs": [
+                    "eeaaf2449df385bce11"
+                  ],
+                  "globalIndex": "err73",
+                  "pos": {
+                    "x": 41.7322834,
+                    "y": 20.8661417
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|VBUS_5V"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(VBUS_5V): J303_1"
+                  },
+                  "isFree": false,
+                  "net": "VBUS_5V",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err74",
+                      "position": {
+                        "x": 12.5984251,
+                        "y": 11.4173228
+                      },
+                      "name": "Common",
+                      "obj1": "b2745ef7dcbc7c7de1",
+                      "obj1Type": "SMD Pad",
+                      "net": "VBUS_5V",
+                      "isFree": false,
+                      "layerIds": [
+                        2
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(VBUS_5V): J303_1"
+                    }
+                  },
+                  "objs": [
+                    "b2745ef7dcbc7c7de1"
+                  ],
+                  "globalIndex": "err74",
+                  "pos": {
+                    "x": 12.5984251,
+                    "y": 11.4173228
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|VBUS_5V"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(VBUS_5V): J301_2"
+                  },
+                  "isFree": false,
+                  "net": "VBUS_5V",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err75",
+                      "position": {
+                        "x": 24.015748,
+                        "y": 20.8661417
+                      },
+                      "name": "Common",
+                      "obj1": "eeaaf2449df385bce2",
+                      "obj1Type": "SMD Pad",
+                      "net": "VBUS_5V",
+                      "isFree": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(VBUS_5V): J301_2"
+                    }
+                  },
+                  "objs": [
+                    "eeaaf2449df385bce2"
+                  ],
+                  "globalIndex": "err75",
+                  "pos": {
+                    "x": 24.015748,
+                    "y": 20.8661417
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|VBUS_5V"
+                }
+              ],
+              "doNotTranslate": true,
+              "count": 5,
+              "title": "VBUS_5V (5)",
+              "visible": true
+            },
+            {
+              "name": "USB_DP",
+              "list": [
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(USB_DP): J301_4"
+                  },
+                  "isFree": false,
+                  "net": "USB_DP",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err76",
+                      "position": {
+                        "x": 27.9527559,
+                        "y": 20.8661417
+                      },
+                      "name": "Common",
+                      "obj1": "eeaaf2449df385bce4",
+                      "obj1Type": "SMD Pad",
+                      "net": "USB_DP",
+                      "isFree": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(USB_DP): J301_4"
+                    }
+                  },
+                  "objs": [
+                    "eeaaf2449df385bce4"
+                  ],
+                  "globalIndex": "err76",
+                  "pos": {
+                    "x": 27.9527559,
+                    "y": 20.8661417
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|USB_DP"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(USB_DP): J301_9"
+                  },
+                  "isFree": false,
+                  "net": "USB_DP",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err77",
+                      "position": {
+                        "x": 37.7952756,
+                        "y": 20.8661417
+                      },
+                      "name": "Common",
+                      "obj1": "eeaaf2449df385bce9",
+                      "obj1Type": "SMD Pad",
+                      "net": "USB_DP",
+                      "isFree": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(USB_DP): J301_9"
+                    }
+                  },
+                  "objs": [
+                    "eeaaf2449df385bce9"
+                  ],
+                  "globalIndex": "err77",
+                  "pos": {
+                    "x": 37.7952756,
+                    "y": 20.8661417
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|USB_DP"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(USB_DP): J303_4"
+                  },
+                  "isFree": false,
+                  "net": "USB_DP",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err78",
+                      "position": {
+                        "x": 3.1496062999999985,
+                        "y": 12.992125999999999
+                      },
+                      "name": "Common",
+                      "obj1": "b2745ef7dcbc7c7de4",
+                      "obj1Type": "SMD Pad",
+                      "net": "USB_DP",
+                      "isFree": false,
+                      "layerIds": [
+                        2
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(USB_DP): J303_4"
+                    }
+                  },
+                  "objs": [
+                    "b2745ef7dcbc7c7de4"
+                  ],
+                  "globalIndex": "err78",
+                  "pos": {
+                    "x": 3.1496062999999985,
+                    "y": 12.992125999999999
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|USB_DP"
+                }
+              ],
+              "doNotTranslate": true,
+              "count": 3,
+              "title": "USB_DP (3)",
+              "visible": true
+            },
+            {
+              "name": "USB_DM",
+              "list": [
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(USB_DM): J301_5"
+                  },
+                  "isFree": false,
+                  "net": "USB_DM",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err79",
+                      "position": {
+                        "x": 29.921259799999998,
+                        "y": 20.8661417
+                      },
+                      "name": "Common",
+                      "obj1": "eeaaf2449df385bce5",
+                      "obj1Type": "SMD Pad",
+                      "net": "USB_DM",
+                      "isFree": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(USB_DM): J301_5"
+                    }
+                  },
+                  "objs": [
+                    "eeaaf2449df385bce5"
+                  ],
+                  "globalIndex": "err79",
+                  "pos": {
+                    "x": 29.921259799999998,
+                    "y": 20.8661417
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|USB_DM"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(USB_DM): J301_8"
+                  },
+                  "isFree": false,
+                  "net": "USB_DM",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err80",
+                      "position": {
+                        "x": 35.8267716,
+                        "y": 20.8661417
+                      },
+                      "name": "Common",
+                      "obj1": "eeaaf2449df385bce8",
+                      "obj1Type": "SMD Pad",
+                      "net": "USB_DM",
+                      "isFree": false,
+                      "layerIds": [
+                        1
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(USB_DM): J301_8"
+                    }
+                  },
+                  "objs": [
+                    "eeaaf2449df385bce8"
+                  ],
+                  "globalIndex": "err80",
+                  "pos": {
+                    "x": 35.8267716,
+                    "y": 20.8661417
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|USB_DM"
+                },
+                {
+                  "visible": true,
+                  "errorType": "Connection Error",
+                  "errorObjType": "SMD Pad",
+                  "ruleName": "Common",
+                  "obj1": {
+                    "typeName": "SMD Pad",
+                    "suffix": "(USB_DM): J303_5"
+                  },
+                  "isFree": false,
+                  "net": "USB_DM",
+                  "explanation": {
+                    "str": "{obj1} is disconnected from other objects of the same network",
+                    "param": {
+                      "obj1": "Object 1",
+                      "type": "ConnectError"
+                    },
+                    "errData": {
+                      "globalIndex": "err81",
+                      "position": {
+                        "x": 12.5984251,
+                        "y": 14.5669291
+                      },
+                      "name": "Common",
+                      "obj1": "b2745ef7dcbc7c7de5",
+                      "obj1Type": "SMD Pad",
+                      "net": "USB_DM",
+                      "isFree": false,
+                      "layerIds": [
+                        2
+                      ],
+                      "errorType": "No Connection",
+                      "obj1Suffix": "(USB_DM): J303_5"
+                    }
+                  },
+                  "objs": [
+                    "b2745ef7dcbc7c7de5"
+                  ],
+                  "globalIndex": "err81",
+                  "pos": {
+                    "x": 12.5984251,
+                    "y": 14.5669291
+                  },
+                  "parentId": "DRCTab|_|Errors|_|Connection Error|_|USB_DM"
+                }
+              ],
+              "doNotTranslate": true,
+              "count": 3,
+              "title": "USB_DM (3)",
+              "visible": true
+            }
+          ],
+          "visible": true,
+          "count": 20,
+          "title": [
+            "Connection Error",
+            "(20)"
+          ]
+        },
+        {
+          "name": "Netlist Error",
+          "list": [
+            {
+              "name": "Netlist Error",
+              "list": [
+                {
+                  "visible": true,
+                  "errorType": "Netlist Error",
+                  "errorObjType": "Netlist Error",
+                  "ruleName": "Import Changes",
+                  "ruleTypeName": "Import Changes",
+                  "obj1": {
+                    "typeName": "Schematic Netlist",
+                    "suffix": ""
+                  },
+                  "obj2": {
+                    "typeName": "PCB Netlist",
+                    "suffix": ""
+                  },
+                  "objs": [
+                    "err61"
+                  ],
+                  "explanation": {
+                    "str": "PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
+                    "param": {}
+                  },
+                  "globalIndex": "err61",
+                  "parentId": "DRCTab|_|Errors|_|Netlist Error|_|Netlist Error"
+                }
+              ],
+              "count": 1,
+              "title": [
+                "Netlist Error",
+                "(1)"
+              ],
+              "visible": true
+            }
+          ],
+          "visible": true,
+          "count": 1,
+          "title": [
+            "Netlist Error",
+            "(1)"
+          ]
+        }
+      ]
+    },
+    "logs": [],
+    "durationMs": 1431
+  }
+}

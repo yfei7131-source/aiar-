@@ -1,0 +1,71 @@
+build finished with 10 ERC error(s) — fix the design or pass --allow-erc
+created HALO12_3 at $D\ce12\iso\_stage\D3
+library: 2 multi-pin part(s) use a self-drawn inline symbol, not the official library — reference the system-library device with "ic": J301 J303
+schematic: 2 parts in 0 blocks across 1 sheet(s), 28 wire segments, 0 power flags, 0 net ports
+pcb: 2 footprints · 0 copper segments · 0 vias (routed)
+validate: 0 errors, 0 warnings
+  erc warn W001: power net "GND" has no power flag (drawn as a plain wire)
+      fix: declare "GND" in the design's "powers" (style "up" for supplies, "down" for ground)
+  erc E001: unconnected pin J301.7 (P7) at 375,735; nearest wire endpoint 375,725 (10.0 mil away)
+      fix: map parts[].pins["7"] of J301 to a net (or "NC"), then wire it in sch.wires
+  erc E001: unconnected pin J301.6 (P6) at 505,725; nearest wire endpoint 505,715 (10.0 mil away)
+      fix: map parts[].pins["6"] of J301 to a net (or "NC"), then wire it in sch.wires
+  erc E002: net "BAT_RR_N" has only one pin (J303.10)
+      fix: net "BAT_RR_N" reaches only J303.10; end a segment at every other pin's tip in sch.wires (--geometry gives sheetAt), or mark those pins "NC" in parts[].pins
+  erc E002: net "CC1" has only one pin (J301.3)
+      fix: net "CC1" reaches only J301.3; end a segment at every other pin's tip in sch.wires (--geometry gives sheetAt), or mark those pins "NC" in parts[].pins
+  erc E002: net "CC2" has only one pin (J301.10)
+      fix: net "CC2" reaches only J301.10; end a segment at every other pin's tip in sch.wires (--geometry gives sheetAt), or mark those pins "NC" in parts[].pins
+  erc E002: net "DET_R_REM" has only one pin (J303.8)
+      fix: net "DET_R_REM" reaches only J303.8; end a segment at every other pin's tip in sch.wires (--geometry gives sheetAt), or mark those pins "NC" in parts[].pins
+  erc E002: net "NTC_RR" has only one pin (J303.7)
+      fix: net "NTC_RR" reaches only J303.7; end a segment at every other pin's tip in sch.wires (--geometry gives sheetAt), or mark those pins "NC" in parts[].pins
+  erc E002: net "VBAT_SW_RR" has only one pin (J303.6)
+      fix: net "VBAT_SW_RR" reaches only J303.6; end a segment at every other pin's tip in sch.wires (--geometry gives sheetAt), or mark those pins "NC" in parts[].pins
+  erc E002: net "VSYS" has only one pin (J303.2)
+      fix: net "VSYS" reaches only J303.2; end a segment at every other pin's tip in sch.wires (--geometry gives sheetAt), or mark those pins "NC" in parts[].pins
+  erc E002: net "WET_INT" has only one pin (J303.9)
+      fix: net "WET_INT" reaches only J303.9; end a segment at every other pin's tip in sch.wires (--geometry gives sheetAt), or mark those pins "NC" in parts[].pins
+  lint L010: wire endpoint 315,705 touches nothing
+  lint L010: wire endpoint 315,715 touches nothing
+  lint L010: wire endpoint 315,725 touches nothing
+  lint L010: wire endpoint 315,745 touches nothing
+  lint L010: wire endpoint 315,755 touches nothing
+  lint L010: wire endpoint 315,765 touches nothing
+  lint L010: wire endpoint 315,775 touches nothing
+  lint L010: wire endpoint 315,785 touches nothing
+  lint L010: wire endpoint 315,795 touches nothing
+  lint L010: wire endpoint 565,705 touches nothing
+  lint L010: wire endpoint 565,715 touches nothing
+  lint L010: wire endpoint 565,735 touches nothing
+  lint L010: wire endpoint 565,745 touches nothing
+  lint L010: wire endpoint 565,755 touches nothing
+  lint L010: wire endpoint 565,765 touches nothing
+  lint L010: wire endpoint 565,775 touches nothing
+  lint L010: wire endpoint 565,785 touches nothing
+  lint L010: wire endpoint 565,795 touches nothing
+  lint L010: wire endpoint 960,730 touches nothing
+  lint L010: wire endpoint 960,740 touches nothing
+  lint L010: wire endpoint 960,750 touches nothing
+  lint L010: wire endpoint 960,760 touches nothing
+  lint L010: wire endpoint 960,770 touches nothing
+  lint L010: wire endpoint 1240,730 touches nothing
+  lint L010: wire endpoint 1240,740 touches nothing
+  lint L010: wire endpoint 1240,750 touches nothing
+  lint L010: wire endpoint 1240,760 touches nothing
+  lint L010: wire endpoint 1240,770 touches nothing
+lint score 44/100 (0 error(s), 28 warning(s))
+  drc D004: net "GND" is not fully routed (9 pads in 9 disconnected groups)
+      fix: connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes
+  drc D004: net "VBUS_5V" is not fully routed (5 pads in 5 disconnected groups)
+      fix: connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes
+  drc D004: net "USB_DP" is not fully routed (3 pads in 3 disconnected groups)
+      fix: connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes
+  drc D004: net "USB_DM" is not fully routed (3 pads in 3 disconnected groups)
+      fix: connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes
+  drc D006: no copper pour on the board (expected a ground plane)
+      fix: add the ground pour in the EasyEDA client (this skill never pours); or record why a plane is not required
+  drc D007: 2 pad(s) have no net: J301.6 J301.7
+      fix: re-run build.js --force — PCB pad nets come from parts[].pins; a pad with no net means its pin mapping lost an entry
+drc score 46/100 (4 error(s), 2 warning(s))
+netcheck: 3 mismatch(es) — run scripts/netcheck.js --dir $D\ce12\iso\_stage\D3 for the full diff

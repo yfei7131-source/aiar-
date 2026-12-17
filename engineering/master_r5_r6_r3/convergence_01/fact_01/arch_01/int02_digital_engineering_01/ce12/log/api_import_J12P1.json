@@ -1,0 +1,30 @@
+{
+  "identity": {
+    "service": "easyeda-bridge",
+    "edaConnected": true,
+    "edaWindowCount": 1,
+    "window_sha256": "dc4ef6770d3711d6f3a8bcd8cf09f55fbfb0e5788b1f17fc90056525b4a792a3",
+    "client": true,
+    "offline": true,
+    "online": false,
+    "half": false,
+    "version": "4.1.126",
+    "project": "307911d4ab30d1bcc939b863acf3c741484889d0823fccaafc5e84d323c80fe0",
+    "doc": "5b7021e22266058800da0b17d657ab15f14289c7a6b4dfdcbf3d27ccb2ac1219",
+    "docProject": "307911d4ab30d1bcc939b863acf3c741484889d0823fccaafc5e84d323c80fe0",
+    "docType": 1,
+    "status": "READ_ONLY",
+    "execute": true
+  },
+  "start_utc": "2026-12-17T21:30:37.044121+00:00",
+  "s": 0.1109781265258789,
+  "category": "P1",
+  "request": "const env=eda.sys_Environment;\n if(!env.isOfflineMode()||env.isHalfOfflineMode()||env.isOnlineMode()||!env.isClient())throw Error('not offline');\n const input=await eda.sys_FileSystem.readFileFromFileSystem(\"$D/ce12/iso/_stage/J12P1.zip\");\n if(!input || input.size!==171025) return {status:'INPUT_FAIL',size:input?.size};\n const r=await eda.sys_FileManager.importProjectByProjectFile(input,'KiCad',\n {associate3DModel:false,associateFootprint:false},\n {operation:'Offline Client Local Path',folderPath:\"$D/ce12/iso/native/J12P1\"},{updateExistingLibrariesWithTheSameName:false});\n return {status:r?'RETURNED':'UNDEFINED',uuid:r?.uuid};\n ",
+  "response": {
+    "success": true,
+    "result": {
+      "status": "INPUT_FAIL"
+    },
+    "window_sha256": "dc4ef6770d3711d6f3a8bcd8cf09f55fbfb0e5788b1f17fc90056525b4a792a3"
+  }
+}
