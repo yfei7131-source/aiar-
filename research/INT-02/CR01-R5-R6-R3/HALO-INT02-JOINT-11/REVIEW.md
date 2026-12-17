@@ -1,0 +1,5 @@
+# 2026-12-18 HALO 中央验收及负责人批准
+DEC-270 限定接收 JOINT-10。载荷322e526570c2d0599cc83c0b4c6a72f9cc08b9ab，归档1aabf5a5ad8e27ec360d5534385014ff62966f2c。外包SHA256 30c3b3e1e4fbf466945f79a2ac1abebf0a14c4a06dfa5cd0dc087c65ad8fb98c。CRC 3/303，摘要302，清单301，索引211匹配。中央核对远端Blob，未独立下载双包全字节，未重跑ngspice或逐件核原厂。KiCad 10.0.8复跑三板25 ERC、53 DRC、812未连、159图板差异均无净改善。Mobile10 179器件744已接端点，24/44候选，20保留。FreeCAD局部M4到衬层右1.74左1.59mm，未证完整装配。
+DEC-271 登记J10-CEN-01～06，依次为完整波形被负控覆盖、G02峰窗积分、Mobile10的13项ERC及标注、功耗路线与图纸不同版、执行器记录冲突、根T0混版。前五P1，末项P2，归入原根因，不重复新增。
+DEC-272 联合攻关真实供能与功能；273 F3故障安全深化；274 器件级电路收口；275 受控候选图板网络及字段同步；276 M4封装、位置、声孔联合设计；277 候选布局及逐网准入评审；278 执行器核验、合同与入口分审、同步及唯一任务。范围以EXECUTION.md为限。
+INT-02 REWORK_SCOPED，38/100，2/11，根因0/7。38门禁6 PASS/29 OPEN/1 CONDITIONAL/1 FAIL/1 BLOCKED。M09 FAIL、T02 OPEN、TB6 FAIL、D08-B未冻、G26未证、SNAP-1 BLOCKED、FINAL未生成，formal_routing_authorized=false。NOT FROZEN / NOT FOR FAB。下一DEC-279。
