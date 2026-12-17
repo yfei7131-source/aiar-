@@ -1,0 +1,30 @@
+* u1_e02_u1c3_pp_iq_3v80_fwd_and_3blocked: 4-Branch Quiescent Power Audit @ 3.80V (Active Forward vs 1-Active/3-Blocked Single-Cell Mode)
+.include ../lib/halo_ic01_r1u_eval.lib
+.temp 27.0
+.option method=gear reltol=1e-4 abstol=1e-11 vntol=1e-6 gmin=1e-11
+* Sub-test 1: Single branch in forward conduction (Vin=3.80V, 20mA load -> multiply x4 for 4-active idle)
+V_f1 nf1 0 DC 3.80
+X_f1 nf1 nfo1 0 P02_C2_U1_C2_PP_RUC PARAMS: IQ_SRV_UA=60.0 IQ_CMP_UA=16.0
+I_f1 nfo1 0 DC 0.020
+* Sub-test 2: Single branch in reverse-blocked state (Vin=3.20V, Vout=3.80V -> cmp_out=LOW, DC clamp active!)
+V_b1 nb1 0 DC 3.20
+V_bo1 nbo1 0 DC 3.80
+X_b1 nb1 nbo1 0 P02_C2_U1_C2_PP_RUC PARAMS: IQ_SRV_UA=60.0 IQ_CMP_UA=16.0
+.tran 10u 5m 0 10u
+.control
+run
+* Overhead current of 1 active branch = -i(V_f1) - 0.020
+let i_q_act1_uA = (-i(V_f1) - 0.020) * 1e6
+let p_q_act1_mW = (v(nf1)*(-i(V_f1)) - v(nfo1)*0.020) * 1000.0
+* Overhead power of 1 reverse-blocked branch = -v(nb1)*i(V_b1) - v(nbo1)*i(V_bo1)
+let p_q_blk1_mW = (-v(nb1)*i(V_b1) - v(nbo1)*i(V_bo1)) * 1000.0
+let i_q_blk1_bus_uA = -i(V_bo1) * 1e6
+let i_q_blk1_cell_uA = -i(V_b1) * 1e6
+meas tran iq_act1_uA AVG i_q_act1_uA FROM=3m TO=5m
+meas tran pq_act1_mW AVG p_q_act1_mW FROM=3m TO=5m
+meas tran pq_blk1_mW AVG p_q_blk1_mW FROM=3m TO=5m
+meas tran iq_blk1_bus_uA AVG i_q_blk1_bus_uA FROM=3m TO=5m
+meas tran iq_blk1_cell_uA AVG i_q_blk1_cell_uA FROM=3m TO=5m
+quit
+.endc
+.end

@@ -1,0 +1,117 @@
+* ZYD HALO INT-02-CR01-R5-R6-R1 — TB5 (tb5_r6r1_lowsoc_legacy_inductor_sens): Low-SOC 3.20V Sensitivity w/ Legacy LQH2MCN2R2M02L (480mOhm) & Independent Closure
+* 100% INDEPENDENT Energy & Power Closure:
+*   E_in   = INTEG(3.20V * (i_rb + i_lb + i_rr + i_lr))
+*   E_out  = INTEG(v3v3*i_ld3 + v1v8*i_ld1 + vbus*i_lda)
+*   E_loss = INTEG(P_esr_bat + P_branches_indep + P_esr_poly + P_bleed + P_buck_fet_sw_iq + P_L1_dcr + P_ldo_pass_iq)
+*   dE_sto = (E_caps + E_L1)_end - (E_caps + E_L1)_start
+*   Check: |E_in - (E_out + E_loss + dE_sto)| / E_in < 0.50% (zero algebraic tautology!)
+.include ../lib/halo_real_devices_r6r3.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+V_REF n_vref 0 DC 1.250
+V_RB  n_rb_oc 0 DC 3.20
+V_LB  n_lb_oc 0 DC 3.20
+V_RR  n_rr_oc 0 DC 3.20
+V_LR  n_lr_oc 0 DC 3.20
+R_RB  n_rb_oc n_rb_p 0.670
+R_LB  n_lb_oc n_lb_p 0.440
+R_RR  n_rr_oc n_rr_p 0.620
+R_LR  n_lr_oc n_lr_p 0.620
+
+* 0V output sense sources per branch for independent branch-loss audit (excludes bus caps!)
+X_RB  n_rb_p n_rb_out n_vref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.330 VOS=0.0
+X_LB  n_lb_p n_lb_out n_vref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.140 VOS=0.0
+X_RR  n_rr_p n_rr_out n_vref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.215 VOS=0.0
+X_LR  n_lr_p n_lr_out n_vref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.215 VOS=0.0
+V_ORB n_rb_out vbus DC 0
+V_OLB n_lb_out vbus DC 0
+V_ORR n_rr_out vbus DC 0
+V_OLR n_lr_out vbus DC 0
+
+* Bus energy storage with independent ESR current sense
+V_SPOLY vbus n_cp0 DC 0
+R_POLY  n_cp0 n_cp 0.050
+C_POLY  n_cp 0 200u
+C_MLCC  vbus 0 64u
+R_BLEED vbus 0 100k
+
+* Downstream Buck (TPS62A01 + top-level L1 + C_3V3) & LDO (LP5907 + C_1V8)
+V_SBK   vbus vbus_bk DC 0
+X_BUCK  vbus_bk n_sw n_dmon 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.480
+V_IL1   n_sw n_l1a DC 0
+R_L1    n_l1a n_l1b 0.480
+L_1     n_l1b v3v3_sys 2.2u
+C_3V3   v3v3_sys 0 22u
+
+V_SLD   v3v3_sys v3v3_ldo DC 0
+X_LDO   v3v3_ldo v1v8_sens 0 LP5907_CORE_1V8_R6R1
+C_1V8   v1v8_sens 0 2.2u
+
+* Identical R5-R5 rail-partitioned load profile (220mW -> 520mW -> 545mW low-SOC ceiling)
+V_P3V3 n_p3v3 0 PWL(0 0.140 0.5m 0.340 2.5m 0.340 2.6m 0.365 4.0m 0.365 4.1m 0.340 5.1m 0.340)
+V_P1V8 n_p1v8 0 PWL(0 0.030 0.5m 0.060 5.1m 0.060)
+V_PAUD n_paud 0 PWL(0 0.050 0.5m 0.120 5.1m 0.120)
+
+V_SL3 v3v3_sys  v3v3_l  DC 0
+V_SL1 v1v8_sens v1v8_l  DC 0
+V_SLA vbus      vbus_a  DC 0
+B_LD_3V3 v3v3_l 0 I={V(n_p3v3) / max(1.8, V(v3v3_l))}
+B_LD_1V8 v1v8_l 0 I={V(n_p1v8) / max(1.0, V(v1v8_l))}
+B_LD_AUD vbus_a 0 I={V(n_paud) / max(1.8, V(vbus_a))}
+
+.tran 5u 5.1m 0 10u
+.control
+set wr_vecnames
+run
+let i_rb = -i(V_RB)
+let i_lb = -i(V_LB)
+let i_rr = -i(V_RR)
+let i_lr = -i(V_LR)
+let i_l1 = i(V_IL1)
+let i_po = i(V_SPOLY)
+let d_v  = v(n_dmon)
+
+* 1. Independent Input Power (4 battery OCV sources)
+let p_bat_in = 3.20 * (i_rb + i_lb + i_rr + i_lr)
+
+* 2. Independent Output Load Power (3 downstream loads)
+let p_ld_3v3 = v(v3v3_sys) * i(V_SL3)
+let p_ld_1v8 = v(v1v8_sens) * i(V_SL1)
+let p_ld_aud = v(vbus) * i(V_SLA)
+let p_ld_tot = p_ld_3v3 + p_ld_1v8 + p_ld_aud
+
+* 3. Independent Device Losses (every ESR, branch FET/shunt/IC, bleed, buck FET/L1/sw/Iq, LDO pass/Iq)
+let p_esr_bat  = i_rb*i_rb*0.670 + i_lb*i_lb*0.440 + i_rr*i_rr*0.620 + i_lr*i_lr*0.620
+let p_br_ic    = (v(n_rb_p)*i_rb - v(vbus)*i(V_ORB)) + (v(n_lb_p)*i_lb - v(vbus)*i(V_OLB)) + (v(n_rr_p)*i_rr - v(vbus)*i(V_ORR)) + (v(n_lr_p)*i_lr - v(vbus)*i(V_OLR))
+let p_esr_poly = i_po*i_po*0.050
+let p_bleed    = v(vbus)*v(vbus)/100k
+let p_buck_loss = i_l1*i_l1*(d_v*0.180 + (1.0 - d_v)*0.120 + 0.480) + (1.0 - d_v)*0.015 + v(vbus)*20u
+let p_ldo_loss  = (v(v3v3_sys) - v(v1v8_sens))*(i(V_SLD) - 12u) + v(v3v3_sys)*12u
+let p_loss_indep = p_esr_bat + p_br_ic + p_esr_poly + p_bleed + p_buck_loss + p_ldo_loss
+
+* 4. Independent Stored Energy (all 4 capacitors + buck inductor L1)
+let e_stored = 0.5*(200u*v(n_cp)*v(n_cp) + 64u*v(vbus)*v(vbus) + 22u*v(v3v3_sys)*v(v3v3_sys) + 2.2u*v(v1v8_sens)*v(v1v8_sens) + 2.2u*i_l1*i_l1)
+
+* Steady-state instantaneous balance check (where dE/dt ~ 0)
+let p_resid_ss_vec = p_bat_in - (p_ld_tot + p_loss_indep)
+
+wrdata ../raw_outputs/tb5_r6r3_legacy_inductor_sens.txt v(vbus) v(v3v3_sys) v(v1v8_sens) i_rb i_lb i_rr i_lr p_bat_in p_ld_tot p_loss_indep e_stored
+meas tran vbus_min     MIN v(vbus)        from=0.5m to=5m
+meas tran v3v3_min     MIN v(v3v3_sys)    from=0.5m to=5m
+meas tran v1v8_min     MIN v(v1v8_sens)   from=0.5m to=5m
+meas tran irb_max      MAX i_rb           from=0.5m to=5m
+meas tran ilb_max      MAX i_lb           from=0.5m to=5m
+meas tran irr_max      MAX i_rr           from=0.5m to=5m
+meas tran ilr_max      MAX i_lr           from=0.5m to=5m
+meas tran p_in_ss      AVG p_bat_in       from=3.0m to=3.9m
+meas tran p_out_ss     AVG p_ld_tot       from=3.0m to=3.9m
+meas tran p_loss_ss    AVG p_loss_indep   from=3.0m to=3.9m
+meas tran p_resid_ss   AVG p_resid_ss_vec from=3.0m to=3.9m
+meas tran e_in_tot     INTEG p_bat_in     from=0.5m to=5.0m
+meas tran e_out_tot    INTEG p_ld_tot     from=0.5m to=5.0m
+meas tran e_loss_tot   INTEG p_loss_indep from=0.5m to=5.0m
+meas tran e_sto_start  FIND e_stored      at=0.5m
+meas tran e_sto_end    FIND e_stored      at=5.0m
+quit
+.endc
+.end

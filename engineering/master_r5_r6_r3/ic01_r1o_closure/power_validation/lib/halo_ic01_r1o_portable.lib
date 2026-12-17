@@ -1,0 +1,232 @@
+* ==============================================================================
+* ZYD HALO IC01-R1-O-00 Self-Contained Portable SPICE Library (Isolated Candidate)
+* Target Simulator: ngspice-42 (WSL2 / Windows)
+* Governance: NOT FROZEN / NOT FOR FAB — Isolated Integrated Candidate Only
+*
+* Key R1-O Engineering Optimizations (Zero Safety Compromise):
+*   1. O01_C1_LOW_IQ_IDEAL_DIODE (Single Unified 80ns Parameter Version!):
+*      - Reproduces & fixes N02-C1 80ns, 50mV/us = -14.9661 mA counterexample on
+*        the EXACT SAME 80ns version wired into O03 (ZERO 40ns->80ns splicing!):
+*          * Dual op-amp linear servo: TI TLV9002IDSGR (8-WSON 0.80mm MAX, 1MHz,
+*            2V/us, 60uA/ch, 11k+ in stock) — saves 2 ICs + 2 caps vs 4x TLV9001!
+*          * Dual open-drain comparator: Microchip MCP6567 (or 4x MCP6566),
+*            100uA/ch, DS22143 80ns max @ 100mV OD, 25C (low-OD 10/20mV BLOCKED!)
+*          * Unified frozen parameters: R_SM_B=178k (+36.4mV servo @ 3.2V),
+*            R_FM_B=184k (+19.8mV nom / +11.2mV rev WC / +28.5mV fwd WC),
+*            CINP_F_PF=680pF (C0G pure AC dV/dt lead, 0 DC offset, 0 extra Iq),
+*            C_bn_f=68pF, R_cp_f=220, R_pcol_f=10 (hard-saturated turn-off clamp!).
+*   2. HALO_BRANCH_O01_C1:
+*      - Complete high-side protection branch using ACTUAL unified O01-C1 (80ns).
+*   3. HALO_HW_FAST_SHED_O02 (U40 Manufacturer-Guaranteed POR Closure — O02):
+*      - Replaces U40 TPS3897ADRYR (SLVSB08 typ-only -> BLOCKED) + R_u40_1/2 + C_CT
+*        with U40 TI TPS3808G12DRVR (SBVS050 Rev. N, pp.7-9: fixed V_IT=1.12V direct
+*        on VREF_1V25, CT=Open GUARANTEED 12.0ms min / 20.0ms typ / 28.0ms max,
+*        V_POR=0.80V max) => eliminates 3 FPs on PCB1 AND closes U40 POR min/max!
+*      - Retains U41 TI TLV333 slow-droop clamp (<=0.0293V across 10us..50ms..DC)
+*        and BAT54CW VDD OR-ing (real V_POR=0.80V).
+* ==============================================================================
+.include halo_ic01_r1n_portable.lib
+
+* ==============================================================================
+* O01/O02 Physically-Conserving Op-Amp Servo Model (OPAMP_SERVO_O01)
+*   - Fixes legacy OPAMP_SERVO_R1M D_hi -> vcc artifact where B_gm pumped +40uA
+*     through D_hi into floating vcc_id on disconnected branches (caught by O03
+*     true independent energy audit!). Clamps n_int to buffered vcc_ref and draws
+*     output sourcing current physically from vcc.
+* ==============================================================================
+.subckt OPAMP_SERVO_O01 inp inn out vcc gnd PARAMS: VOS_OP=0.0 GBW_MHZ=1.0 SR_VUS=2.0 IQ_UA=60.0 ROUT=50.0
+V_vos     inp     inp_os  DC {VOS_OP}
+D_esdp_hi inp     vcc     D_ESD_O1
+D_esdp_lo gnd     inp     D_ESD_O1
+D_esdm_hi inn     vcc     D_ESD_O1
+D_esdm_lo gnd     inn     D_ESD_O1
+B_vref    vcc_ref gnd     V={max(0.0, V(vcc))}
+B_gm      gnd     n_int   I={({SR_VUS}*1e-4) * tanh((V(inp_os) - V(inn)) / max(1e-4, ({SR_VUS}*1e-4) / (6.2831853 * {GBW_MHZ} * 1e-4)))}
+R_dc      n_int   gnd     50Meg
+C_dom     n_int   gnd     100p
+D_hi      n_int   vcc_ref D_CLM_O1
+D_lo      gnd     n_int   D_CLM_O1
+B_buf     out_i   gnd     V={min(max(0.0, V(vcc)), max(0.0, V(n_int)))}
+V_iout    out_i   out_r   DC 0
+R_o       out_r   out     {ROUT}
+R_ob      out     gnd     10Meg
+B_iq      vcc     gnd     I={{IQ_UA}*1e-6 * tanh(max(0.0, V(vcc)) / 0.5) + max(0.0, i(V_iout))}
+.model D_CLM_O1 D(Is=1e-12 N=0.5 Rs=10)
+.model D_ESD_O1 D(Is=1e-12 N=1.05 Rs=25)
+.ends OPAMP_SERVO_O01
+
+* ==============================================================================
+* O01: Unified Low-Iq Ideal Diode (O01-C1: TLV9002 60uA/ch + Open-Drain 80ns)
+* SINGLE FROZEN PARAMETER VERSION: R_SM_B=178k, R_FM_B=184k, CINP_F=680p, C_bn=68p
+* ==============================================================================
+.subckt O01_C1_LOW_IQ_IDEAL_DIODE vin vout gnd PARAMS: R_SP_T=20k R_SP_B=200k R_SM_T=20k R_SM_B=178k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=184k R_HYS_F=15.0Meg VOS_SRV=0.0 VOS_CMP=0.0 GBW_MHZ=1.0 SR_VUS=2.0 IQ_SRV_UA=60.0 TPD_NS=80.0 IQ_CMP_UA=100.0 C_PAR_PF=2.0 L_PAR_NH=5.0 C_COMP_PF=150.0 R_COMP=3.3k CINP_F_PF=680.0 CINM_F_PF=47.0
+L_trace   vin     vin_i   {{L_PAR_NH}*1e-9 + 1e-12}
+D_sup_in  vin_i   vcc_id  D_B54_O1
+D_sup_out vout    vcc_id  D_B54_O1
+C_sup     vcc_id  gnd     100n
+R_sup_bl  vcc_id  gnd     10Meg
+
+* --- Stage 1: Low-Iq Linear Gate-Drive Servo (1/2 TI TLV9002IDSGR: 1MHz, 2V/us, 60uA) ---
+R_sp_t    vout    srv_inp {R_SP_T}
+R_sp_b    srv_inp gnd     {R_SP_B}
+C_sp_b    srv_inp gnd     4.7p
+R_sm_t    vin_i   srv_inm {R_SM_T}
+R_sm_b    srv_inm gnd     {R_SM_B}
+C_sm_b    srv_inm gnd     4.7p
+R_comp    srv_out n_cmpc  {R_COMP}
+C_comp    n_cmpc  srv_inm {{C_COMP_PF}*1e-12}
+X_servo   srv_inp srv_inm srv_out vcc_id gnd OPAMP_SERVO_O01 PARAMS: VOS_OP={VOS_SRV} GBW_MHZ={GBW_MHZ} SR_VUS={SR_VUS} IQ_UA={IQ_SRV_UA}
+R_srv_g   gate_rev n_dsrv 220
+D_srv     n_dsrv   srv_out D_SI_O1
+R_gsrev   gate_rev vout    10k
+
+* --- Stage 2: Fast Open-Drain Reverse Shutoff Comparator (Unified 185k + 560pF + 33pF!) ---
+R_fp_t    vout    cmp_inp {R_FP_T}
+C_fp_t    vout    cmp_inp {{CINP_F_PF}*1e-12}
+R_fp_b    cmp_inp gnd     {R_FP_B}
+C_fp_b    cmp_inp gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_fm_t    vin_i   cmp_inm {R_FM_T}
+C_fm_t    vin_i   cmp_inm {{CINM_F_PF}*1e-12}
+R_fm_b    cmp_inm gnd     {R_FM_B}
+C_fm_b    cmp_inm gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_hys_f   cmp_out cmp_inp {R_HYS_F}
+X_cmp     cmp_inp cmp_inm cmp_out vcc_id gnd OD_CMP_IDEAL_R1K PARAMS: VOS_CMP={VOS_CMP} VHYST=0.0 TPD_NS={TPD_NS} V_UVLO=1.65 RON_OD=45.0 IQ_UA={IQ_CMP_UA}
+* Fast zero-added-Iq active turn-off clamp (C_bn=68pF, R_cp=220, R_pcol=10)
+R_pu_f    vout    cmp_out 22k
+C_bn_f    cmp_out n_bn    68p
+R_ben_f   n_bn    gnd     100k
+D_ben_f   gnd     n_bn    D_SI_O1
+Q_n_f     n_cn    n_bn    gnd     Q_NPN_O1
+R_cp_f    n_cn    n_bp    220
+R_ebp_f   vout    n_bp    47k
+Q_p_f     n_qpc   n_bp    vout    Q_PNP_O1
+R_pcol_f  n_qpc   gate_rev 10
+
+* Real PMOS Q_rev (onsemi NTS4101PT1G, SC70-3, existing BOM SKU)
+X_qrev    vin_i   gate_rev vout   NTS4101P_IC01R1
+
+.model D_B54_O1 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model D_SI_O1  D(Is=2.5e-9 N=1.75 Rs=0.8 Cjo=2p Tt=4n)
+.model Q_NPN_O1 NPN(Is=6.734f Bf=200 Br=4.0 Vaf=74.03 Ikf=0.06678 Ise=6.734f Ne=1.259 Rb=10 Rc=1.0 Re=0.5 Cje=4.5p Cjc=3.6p Tf=0.3n Tr=50n)
+.model Q_PNP_O1 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends O01_C1_LOW_IQ_IDEAL_DIODE
+
+* ==============================================================================
+* O03: Complete High-Side Battery Branch using ACTUAL Unified O01-C1 (80ns!)
+* ==============================================================================
+.subckt HALO_BRANCH_O01_C1 vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.215 VOS=0.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0 TPD_NS=80.0
+R_shunt vbat_sw csa_in {RSENSE}
+X_csa   vbat_sw csa_in csa_out vbat_sw gnd SGM8199A2_R6R1 PARAMS: VOS={VOS}
+R_csa   csa_out err_inp 47k
+C_filt  err_inp gnd     4.7n
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm 4.7n
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1
+R_g     op_out  gate_lim 4.7k
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_B54_BO1
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_PNP_BO1
+Q_hp2   err_inp  hp_b2  csa_in Q_PNP_BO1
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+X_diode drain vbus gnd O01_C1_LOW_IQ_IDEAL_DIODE PARAMS: IQ_SRV_UA={IQ_SRV_UA} IQ_CMP_UA={IQ_CMP_UA} TPD_NS={TPD_NS}
+.model D_B54_BO1 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_BO1 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_O01_C1
+
+* ==============================================================================
+* O02: Supervisor with Manufacturer-Guaranteed U40 POR (TI TPS3808G12DRVR, SBVS050)
+*   - U39: TI TPS3808G25DRVR (fixed V_IT=2.33V, CT=Open 12/20/28ms guaranteed, V_POR=0.80V)
+*   - U40: TI TPS3808G12DRVR (fixed V_IT=1.12V DIRECT on VREF_1V25 — eliminates
+*          R_u40_1, R_u40_2 & C_CT (-3 FPs on PCB1!), CT=Open 12/20/28ms guaranteed,
+*          V_POR=0.80V max, Iq=2.4uA typ!)
+*   - U41: TI TLV333IDCKR zero-drift slow-droop clamp (<=0.0293V across 10us..50ms..DC)
+*   - BAT54CW dual-Schottky VDD OR-ing (VSYS + 3V3 -> vdd_sup)
+* ==============================================================================
+.subckt HALO_HW_FAST_SHED_O02 vsys v3v3 vref2v5 vref1v25 det_l_sw det_r_sw hw_shed_n hw_shed_l sdmode_r sdmode_l opt_en det_l_node det_r_node gnd PARAMS: VOS_CMP=0.0 VOS_CH2=0.0 VOS_U41=0.0 R1_VAL=11.5k R2_VAL=49.9k RHYS_VAL=10.0Meg RVM1_VAL=47.5k RVM2_VAL=52.3k RP1_VAL=49.3k RP2_VAL=50.5k RF1_VAL=10.0k CF1_VAL=10.0n RH12_VAL=4.7k CH12_VAL=1.0u VIT_U39=2.33 TPD_U39=20.0 TD_U39=20.0 VIT_U40=1.12 TPD_U40=20.0 TD_U40=20.0 VDD_RST_MIN_SUP=0.80 USE_VDD_OR=1 R_FPC_SHED=0.2 R_FPC_3V3=0.2 RON_OD=43.75 IBIAS_P=5p START_PULL_LOW=0.0 GAIN_K=5e5
+R_detl_pu   v3v3       det_l_node  10k
+R_detr_pu   v3v3       det_r_node  10k
+S_pogo_l    det_l_node gnd         det_l_sw  gnd  SW_DET_O2
+S_pogo_r    det_r_node gnd         det_r_sw  gnd  SW_DET_O2
+D_shed_detl det_l_node n_det_or    D_RB521_O2
+D_shed_detr det_r_node n_det_or    D_RB521_O2
+R_det_or_b  n_det_or   n_det_or_b  47k
+R_det_or_pd n_det_or_b gnd         220k
+Q_shed_det  hw_shed_n  n_det_or_b  gnd       Q_NPN_O2
+
+* --- Supervisor Supply OR-ing (BAT54CW: VSYS + 3V3 -> vdd_sup) ---
+D_sup_vsys  vsys       vdd_or      D_B54_O2
+D_sup_3v3   v3v3       vdd_or      D_B54_O2
+C_sup_or    vdd_or     gnd         100n
+B_vdd_sel   vdd_sup    gnd         V={ {USE_VDD_OR}*V(vdd_or) + (1 - {USE_VDD_OR})*V(vsys) }
+
+* --- U19 Ch1: Fast UVLO Comparator (10k/10n on IN1- ONLY!) ---
+C_u19_vdd   vsys       gnd         100n
+R_shed_v1   vsys       vsys_sns    {R1_VAL}
+R_shed_v2   vsys_sns   gnd         {R2_VAL}
+R_shed_hys  vsys_sns   hw_shed_n   {RHYS_VAL}
+R_shed_pu   v3v3       hw_shed_n   10k
+R_f1_ref    vref2v5    vref2v5_f1  {RF1_VAL}
+C_f1_ref    vref2v5_f1 gnd         {CF1_VAL}
+X_u19_ch1   vsys_sns   vref2v5_f1  hw_shed_n vsys gnd TLV9022_CH_H00B PARAMS: VOS_CMP={VOS_CMP} RON_OD={RON_OD} IBIAS_P={IBIAS_P} START_PULL_LOW={START_PULL_LOW} GAIN_K={GAIN_K} IQ_UA=16.0
+
+* --- Layer 1A: U19 Ch2 Fast 100ns VREF Monitor (47.5k/52.3k) ---
+R_vm1       vref2v5    vref_mon    {RVM1_VAL}
+R_vm2       vref_mon   gnd         {RVM2_VAL}
+R_h12       vref1v25   vref125_h   {RH12_VAL}
+C_h12       vref125_h  gnd         {CH12_VAL}
+X_u19_ch2   vref_mon   vref125_h   hw_shed_n vsys gnd TLV9022_CH_H00B PARAMS: VOS_CMP={VOS_CH2} RON_OD={RON_OD} IBIAS_P={IBIAS_P} START_PULL_LOW={START_PULL_LOW} GAIN_K={GAIN_K} IQ_UA=16.0
+
+* --- Layer 1B: U41 TI TLV333 Zero-Drift Slow-Droop Precision Monitor ---
+R_p1        vref2v5    vref_pmon   {RP1_VAL}
+R_p2        vref_pmon  gnd         {RP2_VAL}
+X_u41_zd    vref125_h  vref_pmon   u41_out vsys gnd OPAMP_SERVO_O01 PARAMS: VOS_OP={VOS_U41} GBW_MHZ=0.35 SR_VUS=0.16 IQ_UA=17.0 ROUT=100.0
+R_u41_b     u41_out    u41_base    10.0k
+R_u41_pd    u41_base   gnd         100k
+Q_u41_od    hw_shed_n  u41_base    gnd Q_NPN_O2
+
+* --- Layer 2A: U39 TI TPS3808G25DRVR (SBVS050: 2.33V, CT=Open 12/20/28ms guaranteed, V_POR=0.80V) ---
+X_u39_por   vref2v5    hw_shed_n   vdd_sup gnd SUPERVISOR_REAL_VPOR_R1M PARAMS: VIT_TH={VIT_U39} TPD_US={TPD_U39} TD_MS={TD_U39} VDD_OP_MIN=1.80 VDD_RST_MIN={VDD_RST_MIN_SUP} RON_OD=40.0 IQ_UA=2.4
+
+* --- Layer 2B: U40 TI TPS3808G12DRVR (SBVS050: fixed 1.12V direct on VREF_1V25, CT=Open 12/20/28ms guaranteed!) ---
+X_u40_por   vref1v25   hw_shed_n   vdd_sup gnd SUPERVISOR_REAL_VPOR_R1M PARAMS: VIT_TH={VIT_U40} TPD_US={TPD_U40} TD_MS={TD_U40} VDD_OP_MIN=1.80 VDD_RST_MIN={VDD_RST_MIN_SUP} RON_OD=40.0 IQ_UA=2.4
+
+* --- PCB1: Q_SHED_R + D_SHED_OPT ---
+R_shed_pb   hw_shed_n  n_shed_pb   47k
+Q_shed_rp   n_shed_drv n_shed_pb   v3v3      Q_PNP_O2
+R_shed_nb   n_shed_drv n_shed_nb   10k
+R_shed_npd  n_shed_nb  gnd         100k
+R_sdmode_r  v3v3       sdmode_r    220k
+R_u11_intpd sdmode_r   gnd         100k
+C_sdmode_r  sdmode_r   gnd         15p
+Q_shed_rn   sdmode_r   n_shed_nb   gnd       Q_NPN_O2
+R_opt_ser   v3v3       opt_en      10k
+R_opt_pd    opt_en     gnd         100k
+D_shed_opt  opt_en     hw_shed_n   D_RB521_O2
+
+* --- Brow FPC + PCB2: Fail-Safe R_SHED_PDL + Q_SHED_L ---
+R_fpc_sh    hw_shed_n  hw_shed_l   {R_FPC_SHED}
+R_fpc_3v    v3v3       v3v3_l      {R_FPC_3V3}
+R_pcb2_3vld v3v3_l     gnd         15k
+C_pcb2_3v   v3v3_l     gnd         100n
+R_shed_pdl  hw_shed_l  gnd         150k
+R_shed_pbl  hw_shed_l  n_shed_pbl  47k
+Q_shed_lp   n_shed_drl n_shed_pbl  v3v3_l    Q_PNP_O2
+R_shed_nbl  n_shed_drl n_shed_nbl  10k
+R_shed_npdl n_shed_nbl gnd         100k
+R_sdmode_l  v3v3_l     sdmode_l    47k
+R_u20_intpd sdmode_l   gnd         100k
+C_sdmode_l  sdmode_l   gnd         15p
+Q_shed_ln   sdmode_l   n_shed_nbl  gnd       Q_NPN_O2
+
+.model SW_DET_O2 SW(Ron=0.5 Roff=100Meg Vt=1.65 Vh=0.1)
+.model D_RB521_O2 D(Is=2e-7 N=1.05 Rs=1.2 Cjo=8p Tt=2n)
+.model D_B54_O2   D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_O2 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n)
+.model Q_NPN_O2 NPN(Is=6.73f Bf=200 Br=4.0 Vaf=74.0 Ikf=0.10 Rb=10 Rc=2.0 Re=0.5 Cje=4.5p Cjc=3.6p Tf=0.4n)
+.ends HALO_HW_FAST_SHED_O02

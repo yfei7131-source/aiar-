@@ -1,0 +1,1891 @@
+{
+  "document_id": "IC01_R1X_X0_TRANSIENT_AND_CELL_SOA_BOUNDARY",
+  "task_id": "IC01-R1-X-00",
+  "decision_ref": "DEC-121, DEC-125",
+  "timestamp_utc": "2026-12-11T02:57:54.146647+00:00",
+  "simulator": "ngspice-42 (WSL2 Ubuntu 24.04)",
+  "contract_anchor": {
+    "central_commit": "b6aaf3e4ef70d7cab3f0fd939d7c1caf4faedb11",
+    "contract_blob": "7fd8c9404cf74af4cd30b9bbf439a1372b3b7fdf",
+    "parent_commit": "f622db77cc5403b9196087eaa0163da0236c3ec5"
+  },
+  "governance": {
+    "status": "ISOLATED_RESEARCH_ONLY / NOT FROZEN / NOT FOR FAB",
+    "evidence_grading_lock": "SPICE_MODEL != DATASHEET_MAX != PHYSICAL_BENCH; PACK-142/149 cell pulse SOA is BLOCKED (RFQ 0/5).",
+    "preserved_historical_gates": {
+      "M09": "FAIL (2.330011 V historical; 0.327858 V H04)",
+      "T02": "OPEN",
+      "TB6": "STRICT < 10.0 mA/branch",
+      "D08_B_2ms_35ms": "UNFROZEN"
+    }
+  },
+  "w1_c05_c07_136mA_definition_reconciliation": {
+    "finding": "RECONCILED_4BRANCH_SUM_PRE_DISCONNECT_NOT_SINGLE_CELL",
+    "root_explanation": "In R1-W run_w1_power_safety_and_complexity.py lines 730-736, ibatt_tot = -i(V_rb)-i(V_rr)-i(V_lb)-i(V_lr) was measured FROM=30.0m TO=40.0m. Because S_rr and S_lr ramp from ON to OFF between 29.990ms and 30.010ms, at t=30.000ms all 4 cells are simultaneously conducting the 400mW pre-fault load (~34mA per branch x 4 = ~136.8mA total). It is NOT a single cell carrying 136.8 mA!",
+    "measured_proof_x0_05_k2od_b170_hw_ctrl_wc_low": {
+      "W_PRE_4branch_sum_peak_mA": 136.7753,
+      "W_PRE_t_peak_ms": 30.00013,
+      "W_PRE_per_branch_at_peak_mA": {
+        "RB": 31.9656,
+        "RR": 36.4221,
+        "LB": 31.9656,
+        "LR": 36.4221
+      },
+      "W_POST_RB_single_cell_peak_mA": 33.3748,
+      "W_POST_RB_t_peak_ms": 31.0175,
+      "W_POST_RB_duration_gt_38p1mA_ms": 0.0
+    },
+    "worst_case_high_limit_single_cell_peak_summary": {
+      "x0_07_k2od_b170_s1_wc_high_RB_peak_mA": 45.3573,
+      "x0_07_k2od_b170_s1_wc_high_RB_dur_gt_38p1mA_ms": 3.0826,
+      "x0_11_k2pp_b170_s1_wc_high_RB_peak_mA": 45.3519,
+      "x0_11_k2pp_b170_s1_wc_high_RB_dur_gt_38p1mA_ms": 3.0757
+    }
+  },
+  "s1_2ms_failure_causal_decomposition_k2_vs_c2": {
+    "verdict": "TWO_FACTOR_CAUSAL_PROOF_COMPLETE",
+    "baseline_K2_fastCL_Rsm174k_v3_min_V": 2.960339,
+    "ablation_A_legacyCL_Rsm174k_v3_min_V": 3.043129,
+    "ablation_B_fastCL_Rsm178k_v3_min_V": 2.968728,
+    "ablation_AB_legacyCL_Rsm178k_v3_min_V": 3.050448,
+    "delta_from_fastCL_eliminating_221us_overcurrent_borrowing_mV": -82.79,
+    "delta_from_Rsm174k_vs_178k_higher_servo_drop_mV": -8.39,
+    "total_delta_K2_vs_legacyCL_178k_mV": -90.11,
+    "engineering_interpretation": "Legacy C2 (47k/4.7n/4.7n/4.7k) passed B170 S1 (2 ms) ONLY because its slow 221 us current-limit loop allowed each small cell to overshoot >75-110 mA briefly during the first ~0.5-1.5 ms, borrowing extra energy above the 38.1 mA limit, PLUS R_SM_B=178k had ~24 mV lower servo drop than 174k. K2's fast 4.7k/470p loop enforces the 38.1 mA limit cleanly within ~10 us (safer for cell pulse peak & cures bounce!), exposing that true 38.1 mA-limited dual-small cells CANNOT hold 250 mW 3V3 load for a 2.0 ms FW shed without sagging <3.00 V!"
+  },
+  "real_model_load_attribution": {
+    "pre_fault_total_effective_load_mW": 399.0,
+    "plane_a_hardware_clamped_lt_6us_mW": {
+      "B_audr_MAX98357A_R": {
+        "pre_mW": 41.0,
+        "post_mW": 1.0,
+        "shed_mW": 40.0,
+        "hardware_mechanism": "PCB1:Q_SHED_R -> SDMODE_R"
+      },
+      "B_audl_MAX98357A_L": {
+        "pre_mW": 41.0,
+        "post_mW": 1.0,
+        "shed_mW": 40.0,
+        "hardware_mechanism": "PCB2:Q_SHED_L -> SDMODE_L"
+      },
+      "B_opt_VSYS_OPT_EN": {
+        "pre_mW": 35.0,
+        "post_mW": 1.0,
+        "shed_mW": 34.0,
+        "hardware_mechanism": "PCB1:D_SHED_OPT -> VSYS_OPT_EN"
+      },
+      "total_real_plane_a_shed_mW": 114.0
+    },
+    "plane_b_3v3_and_1v8_model_loads": {
+      "B_l3_3V3_rail_pre_mW": 250.0,
+      "B_l3_3V3_rail_post_B170_mW": 135.0,
+      "B_l3_3V3_rail_post_A190_mW": 155.0,
+      "B_l1_1V8_rail_pre_mW": 35.0,
+      "B_l1_1V8_rail_post_mW": 32.0,
+      "CRITICAL_WARNING_ON_S_HW_COORD_IDEAL_CTRL": "S_HW_COORD_IDEAL_CTRL cuts 115 mW (B170) / 95 mW (A190) from B_l3 directly via v(hws) in <10 us. THIS IS STRICTLY AN IDEAL-SWITCH MODEL POSITIVE CONTROL! Full real PCB power-tree audit in X1 proves whether such 95-115 mW of non-MCU independently cuttable 3V3 load exists on the real ZYD HALO PCB."
+    }
+  },
+  "cell_and_device_soa_boundary_verdict": {
+    "R_shunt_0p330_0201": "MODEL_AND_DATASHEET_SAFE (< 1 mW peak vs 50 mW rated)",
+    "Q_lim_DMG2301L_and_Q_rev_NTS4101P": "MODEL_WITHIN_DC_AND_PULSE_SOA (peak linear dissipation < 150 mW for < 4 ms; physical bench thermal check EVT_PHYSICAL_BLOCKED)",
+    "PACK142_PACK149_cell_pulse_SOA": "BLOCKED (RFQ 0/5; no manufacturer cell pulse-discharge SOA curves for 3-10 ms or 50-200 ms, no guaranteed cold/aged DCIR)"
+  },
+  "cases": {
+    "x0_01_k2od_b170_s0_4ms_wc_low": {
+      "case_id": "x0_01_k2od_b170_s0_4ms_wc_low",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "corner": "WC_LOW_LIM_60C_ESR130",
+      "shed_mode": "S0_4MS",
+      "cl_params": {
+        "R_SM_B": "174k",
+        "R_CSA_F": "4.7k",
+        "C_FILT_F": "470p",
+        "C_FB_F": "470p",
+        "R_G_F": "470"
+      },
+      "rc": 0,
+      "tran_aborted": false,
+      "netlist_rel": "power_validation/netlists/x0_01_k2od_b170_s0_4ms_wc_low.cir",
+      "netlist_sha256": "f72e83defa7d269f49ede723fab30347ef5ba78432f3c79e884f31afaf49ccda",
+      "log_rel": "power_validation/logs/x0_01_k2od_b170_s0_4ms_wc_low.log",
+      "log_sha256": "4fe50a3ce68e101b03451fb3adc222e3040c91468736d2fdc534a7ca45e2504b",
+      "waveform": {
+        "waveform_rel": "power_validation/waveforms/x0_01_k2od_b170_s0_4ms_wc_low.dat",
+        "bytes": 1272040,
+        "sha256": "5be8e9d09cc0554ceb32ee9636e8625d2eeb268e33ab1730d9044519f635882e",
+        "compressed": false
+      },
+      "v3_min_V": 2.802027,
+      "t_v3_min_ms": 33.6775,
+      "vbus_min_V": 2.823421,
+      "v3_ss_V": 2.938569,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "ngspice_4branch_sum_peak_30_40_mA": 136.7753,
+      "ngspice_t_4branch_sum_peak_ms": 30.00013,
+      "per_branch_and_energy_analysis": {
+        "samples_total": 3304,
+        "window_pre_disconnect_30p000_30p015ms": {
+          "four_branch_sum_peak_mA": 136.7753,
+          "t_four_branch_sum_peak_ms": 30.00013,
+          "i_rb_at_4sum_peak_mA": 31.9656,
+          "i_rr_at_4sum_peak_mA": 36.4221,
+          "i_lb_at_4sum_peak_mA": 31.9656,
+          "i_lr_at_4sum_peak_mA": 36.4221,
+          "note": "ALL 4 CELLS conducting before S_rr/S_lr open at 30.010ms (~34mA/cell x4 = ~136mA total; NOT single-cell current!)"
+        },
+        "window_post_disconnect_30p015_40p000ms": {
+          "two_branch_sum_peak_mA": 85.1752,
+          "t_two_branch_sum_peak_ms": 30.2252,
+          "RB_battery_terminal": {
+            "peak_mA": 42.5873,
+            "t_peak_ms": 30.2252,
+            "pulse_charge_mC": 0.36454,
+            "excess_charge_gt_38p1mA_uC": 0.7404,
+            "source_energy_mJ": 1.16653,
+            "duration_gt_38p1mA_ms": 0.2655,
+            "duration_gt_40mA_ms": 0.1855,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_battery_terminal": {
+            "peak_mA": 42.5873,
+            "t_peak_ms": 30.2252,
+            "pulse_charge_mC": 0.36454,
+            "excess_charge_gt_38p1mA_uC": 0.7404,
+            "source_energy_mJ": 1.16653,
+            "duration_gt_38p1mA_ms": 0.2655,
+            "duration_gt_40mA_ms": 0.1855,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RB_shunt_domain": {
+            "peak_mA": 42.4923,
+            "t_peak_ms": 30.2252,
+            "pulse_charge_mC": 0.36359,
+            "excess_charge_gt_38p1mA_uC": 0.7153,
+            "source_energy_mJ": 1.16349,
+            "duration_gt_38p1mA_ms": 0.2605,
+            "duration_gt_40mA_ms": 0.1805,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_shunt_domain": {
+            "peak_mA": 42.4923,
+            "t_peak_ms": 30.2252,
+            "pulse_charge_mC": 0.36359,
+            "excess_charge_gt_38p1mA_uC": 0.7153,
+            "source_energy_mJ": 1.16349,
+            "duration_gt_38p1mA_ms": 0.2605,
+            "duration_gt_40mA_ms": 0.1805,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RR_post_leak_max_mA": 0.00031,
+          "LR_post_leak_max_mA": 0.00031
+        },
+        "energy_and_storage_to_nadir": {
+          "t_v3_nadir_ms": 33.6775,
+          "v3_nadir_V": 2.802027,
+          "vbus_at_nadir_V": 2.823586,
+          "e_stor_at_30p0ms_mJ": 1.38009,
+          "e_stor_at_nadir_mJ": 1.14234,
+          "capacitor_energy_released_to_nadir_mJ": 0.23775,
+          "battery_source_energy_to_nadir_mJ": 0.86462,
+          "effective_load_energy_to_nadir_mJ": 0.9185
+        },
+        "device_pulse_soa_post_disconnect": {
+          "R_shunt_0p330_peak_power_mW": 0.606,
+          "R_shunt_rating_mW": 50.0,
+          "R_shunt_margin_ratio": 82.5,
+          "Q_lim_DMG2301L_peak_power_mW": 10.317,
+          "Q_lim_DMG2301L_DC_rating_mW": 720.0,
+          "Q_rev_NTS4101P_peak_power_mW": 1.787,
+          "Q_rev_NTS4101P_DC_rating_mW": 400.0,
+          "PACK142_PACK149_cell_pulse_SOA_status": "BLOCKED_NO_VENDOR_CELL_PULSE_SOA_CURVE_RFQ_0_OF_5"
+        }
+      }
+    },
+    "x0_02_k2od_a190_s0_4ms_wc_low": {
+      "case_id": "x0_02_k2od_a190_s0_4ms_wc_low",
+      "route": "A",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 190.0,
+      "corner": "WC_LOW_LIM_60C_ESR130",
+      "shed_mode": "S0_4MS",
+      "cl_params": {
+        "R_SM_B": "174k",
+        "R_CSA_F": "4.7k",
+        "C_FILT_F": "470p",
+        "C_FB_F": "470p",
+        "R_G_F": "470"
+      },
+      "rc": 0,
+      "tran_aborted": false,
+      "netlist_rel": "power_validation/netlists/x0_02_k2od_a190_s0_4ms_wc_low.cir",
+      "netlist_sha256": "83861b23867c4971b2c97a91df63f9a6c706e7f029d7fdaa9072f92d415dabb1",
+      "log_rel": "power_validation/logs/x0_02_k2od_a190_s0_4ms_wc_low.log",
+      "log_sha256": "f7530a37c78ef6e45b3bf10d25552e2b27ddfc6f36361c7739fb771dfb44bbdf",
+      "waveform": {
+        "waveform_rel": "power_validation/waveforms/x0_02_k2od_a190_s0_4ms_wc_low.dat",
+        "bytes": 1250095,
+        "sha256": "5212c513419df675ef239af253cce47a809a88263db12f68991a14ff56f8930b",
+        "compressed": false
+      },
+      "v3_min_V": 2.874006,
+      "t_v3_min_ms": 33.6475,
+      "vbus_min_V": 2.891642,
+      "v3_ss_V": 3.012749,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "ngspice_4branch_sum_peak_30_40_mA": 129.5002,
+      "ngspice_t_4branch_sum_peak_ms": 30.00051,
+      "per_branch_and_energy_analysis": {
+        "samples_total": 3247,
+        "window_pre_disconnect_30p000_30p015ms": {
+          "four_branch_sum_peak_mA": 129.5002,
+          "t_four_branch_sum_peak_ms": 30.00051,
+          "i_rb_at_4sum_peak_mA": 30.2654,
+          "i_rr_at_4sum_peak_mA": 34.4847,
+          "i_lb_at_4sum_peak_mA": 30.2654,
+          "i_lr_at_4sum_peak_mA": 34.4847,
+          "note": "ALL 4 CELLS conducting before S_rr/S_lr open at 30.010ms (~34mA/cell x4 = ~136mA total; NOT single-cell current!)"
+        },
+        "window_post_disconnect_30p015_40p000ms": {
+          "two_branch_sum_peak_mA": 83.1309,
+          "t_two_branch_sum_peak_ms": 30.2836,
+          "RB_battery_terminal": {
+            "peak_mA": 41.5652,
+            "t_peak_ms": 30.2836,
+            "pulse_charge_mC": 0.36441,
+            "excess_charge_gt_38p1mA_uC": 0.6424,
+            "source_energy_mJ": 1.16611,
+            "duration_gt_38p1mA_ms": 0.2955,
+            "duration_gt_40mA_ms": 0.185,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_battery_terminal": {
+            "peak_mA": 41.5652,
+            "t_peak_ms": 30.2836,
+            "pulse_charge_mC": 0.36441,
+            "excess_charge_gt_38p1mA_uC": 0.6424,
+            "source_energy_mJ": 1.16611,
+            "duration_gt_38p1mA_ms": 0.2955,
+            "duration_gt_40mA_ms": 0.185,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RB_shunt_domain": {
+            "peak_mA": 41.4701,
+            "t_peak_ms": 30.2836,
+            "pulse_charge_mC": 0.36346,
+            "excess_charge_gt_38p1mA_uC": 0.6147,
+            "source_energy_mJ": 1.16307,
+            "duration_gt_38p1mA_ms": 0.2855,
+            "duration_gt_40mA_ms": 0.175,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_shunt_domain": {
+            "peak_mA": 41.4701,
+            "t_peak_ms": 30.2836,
+            "pulse_charge_mC": 0.36346,
+            "excess_charge_gt_38p1mA_uC": 0.6147,
+            "source_energy_mJ": 1.16307,
+            "duration_gt_38p1mA_ms": 0.2855,
+            "duration_gt_40mA_ms": 0.175,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RR_post_leak_max_mA": 0.00031,
+          "LR_post_leak_max_mA": 0.00031
+        },
+        "energy_and_storage_to_nadir": {
+          "t_v3_nadir_ms": 33.6475,
+          "v3_nadir_V": 2.874006,
+          "vbus_at_nadir_V": 2.891751,
+          "e_stor_at_30p0ms_mJ": 1.39562,
+          "e_stor_at_nadir_mJ": 1.21091,
+          "capacitor_energy_released_to_nadir_mJ": 0.18471,
+          "battery_source_energy_to_nadir_mJ": 0.85663,
+          "effective_load_energy_to_nadir_mJ": 0.93636
+        },
+        "device_pulse_soa_post_disconnect": {
+          "R_shunt_0p330_peak_power_mW": 0.5772,
+          "R_shunt_rating_mW": 50.0,
+          "R_shunt_margin_ratio": 86.6,
+          "Q_lim_DMG2301L_peak_power_mW": 7.808,
+          "Q_lim_DMG2301L_DC_rating_mW": 720.0,
+          "Q_rev_NTS4101P_peak_power_mW": 1.742,
+          "Q_rev_NTS4101P_DC_rating_mW": 400.0,
+          "PACK142_PACK149_cell_pulse_SOA_status": "BLOCKED_NO_VENDOR_CELL_PULSE_SOA_CURVE_RFQ_0_OF_5"
+        }
+      }
+    },
+    "x0_03_k2od_b170_s1_2ms_wc_low": {
+      "case_id": "x0_03_k2od_b170_s1_2ms_wc_low",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "corner": "WC_LOW_LIM_60C_ESR130",
+      "shed_mode": "S1_2MS",
+      "cl_params": {
+        "R_SM_B": "174k",
+        "R_CSA_F": "4.7k",
+        "C_FILT_F": "470p",
+        "C_FB_F": "470p",
+        "R_G_F": "470"
+      },
+      "rc": 0,
+      "tran_aborted": false,
+      "netlist_rel": "power_validation/netlists/x0_03_k2od_b170_s1_2ms_wc_low.cir",
+      "netlist_sha256": "b7d56680aef2515404aa85660ce38c0908561630ebb52be08f52c220a041a42c",
+      "log_rel": "power_validation/logs/x0_03_k2od_b170_s1_2ms_wc_low.log",
+      "log_sha256": "458ba394b4ca9ac0a510063f6f0a45d8a57dd87469d4dee94e6e5edd167266df",
+      "waveform": {
+        "waveform_rel": "power_validation/waveforms/x0_03_k2od_b170_s1_2ms_wc_low.dat",
+        "bytes": 1277045,
+        "sha256": "47d4a3596e348e2c8c734ff1b4fceac77048e053110b5e69816a27c720c49a13",
+        "compressed": false
+      },
+      "v3_min_V": 2.960339,
+      "t_v3_min_ms": 31.6975,
+      "vbus_min_V": 2.981888,
+      "v3_ss_V": 3.085324,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "ngspice_4branch_sum_peak_30_40_mA": 136.7753,
+      "ngspice_t_4branch_sum_peak_ms": 30.00013,
+      "per_branch_and_energy_analysis": {
+        "samples_total": 3317,
+        "window_pre_disconnect_30p000_30p015ms": {
+          "four_branch_sum_peak_mA": 136.7753,
+          "t_four_branch_sum_peak_ms": 30.00013,
+          "i_rb_at_4sum_peak_mA": 31.9656,
+          "i_rr_at_4sum_peak_mA": 36.4221,
+          "i_lb_at_4sum_peak_mA": 31.9656,
+          "i_lr_at_4sum_peak_mA": 36.4221,
+          "note": "ALL 4 CELLS conducting before S_rr/S_lr open at 30.010ms (~34mA/cell x4 = ~136mA total; NOT single-cell current!)"
+        },
+        "window_post_disconnect_30p015_40p000ms": {
+          "two_branch_sum_peak_mA": 85.1752,
+          "t_two_branch_sum_peak_ms": 30.2252,
+          "RB_battery_terminal": {
+            "peak_mA": 42.5873,
+            "t_peak_ms": 30.2252,
+            "pulse_charge_mC": 0.35319,
+            "excess_charge_gt_38p1mA_uC": 0.7404,
+            "source_energy_mJ": 1.13021,
+            "duration_gt_38p1mA_ms": 0.2655,
+            "duration_gt_40mA_ms": 0.1855,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_battery_terminal": {
+            "peak_mA": 42.5873,
+            "t_peak_ms": 30.2252,
+            "pulse_charge_mC": 0.35319,
+            "excess_charge_gt_38p1mA_uC": 0.7404,
+            "source_energy_mJ": 1.13021,
+            "duration_gt_38p1mA_ms": 0.2655,
+            "duration_gt_40mA_ms": 0.1855,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RB_shunt_domain": {
+            "peak_mA": 42.4923,
+            "t_peak_ms": 30.2252,
+            "pulse_charge_mC": 0.35224,
+            "excess_charge_gt_38p1mA_uC": 0.7153,
+            "source_energy_mJ": 1.12717,
+            "duration_gt_38p1mA_ms": 0.2605,
+            "duration_gt_40mA_ms": 0.1805,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_shunt_domain": {
+            "peak_mA": 42.4923,
+            "t_peak_ms": 30.2252,
+            "pulse_charge_mC": 0.35224,
+            "excess_charge_gt_38p1mA_uC": 0.7153,
+            "source_energy_mJ": 1.12717,
+            "duration_gt_38p1mA_ms": 0.2605,
+            "duration_gt_40mA_ms": 0.1805,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RR_post_leak_max_mA": 0.00031,
+          "LR_post_leak_max_mA": 0.00031
+        },
+        "energy_and_storage_to_nadir": {
+          "t_v3_nadir_ms": 31.6975,
+          "v3_nadir_V": 2.960339,
+          "vbus_at_nadir_V": 2.982199,
+          "e_stor_at_30p0ms_mJ": 1.38009,
+          "e_stor_at_nadir_mJ": 1.27396,
+          "capacitor_energy_released_to_nadir_mJ": 0.10613,
+          "battery_source_energy_to_nadir_mJ": 0.40351,
+          "effective_load_energy_to_nadir_mJ": 0.43285
+        },
+        "device_pulse_soa_post_disconnect": {
+          "R_shunt_0p330_peak_power_mW": 0.606,
+          "R_shunt_rating_mW": 50.0,
+          "R_shunt_margin_ratio": 82.5,
+          "Q_lim_DMG2301L_peak_power_mW": 4.488,
+          "Q_lim_DMG2301L_DC_rating_mW": 720.0,
+          "Q_rev_NTS4101P_peak_power_mW": 1.787,
+          "Q_rev_NTS4101P_DC_rating_mW": 400.0,
+          "PACK142_PACK149_cell_pulse_SOA_status": "BLOCKED_NO_VENDOR_CELL_PULSE_SOA_CURVE_RFQ_0_OF_5"
+        }
+      }
+    },
+    "x0_04_k2od_a190_s1_2ms_wc_low": {
+      "case_id": "x0_04_k2od_a190_s1_2ms_wc_low",
+      "route": "A",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 190.0,
+      "corner": "WC_LOW_LIM_60C_ESR130",
+      "shed_mode": "S1_2MS",
+      "cl_params": {
+        "R_SM_B": "174k",
+        "R_CSA_F": "4.7k",
+        "C_FILT_F": "470p",
+        "C_FB_F": "470p",
+        "R_G_F": "470"
+      },
+      "rc": 0,
+      "tran_aborted": false,
+      "netlist_rel": "power_validation/netlists/x0_04_k2od_a190_s1_2ms_wc_low.cir",
+      "netlist_sha256": "6364d82a40bb93c3e640706602968afad4e08ceb2481e3b71232e2199bb235c3",
+      "log_rel": "power_validation/logs/x0_04_k2od_a190_s1_2ms_wc_low.log",
+      "log_sha256": "cbcd89e76cda2fe9d261e4809a22aa4b3f1571878115e04bf42ec916c7f777bc",
+      "waveform": {
+        "waveform_rel": "power_validation/waveforms/x0_04_k2od_a190_s1_2ms_wc_low.dat",
+        "bytes": 1251250,
+        "sha256": "4c93a8536454079b19daa7447f730cb48d604c57e976ff3acf94b33ca6df6261",
+        "compressed": false
+      },
+      "v3_min_V": 2.99773,
+      "t_v3_min_ms": 31.6525,
+      "vbus_min_V": 3.01561,
+      "v3_ss_V": 3.088674,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "ngspice_4branch_sum_peak_30_40_mA": 129.5002,
+      "ngspice_t_4branch_sum_peak_ms": 30.00051,
+      "per_branch_and_energy_analysis": {
+        "samples_total": 3250,
+        "window_pre_disconnect_30p000_30p015ms": {
+          "four_branch_sum_peak_mA": 129.5002,
+          "t_four_branch_sum_peak_ms": 30.00051,
+          "i_rb_at_4sum_peak_mA": 30.2654,
+          "i_rr_at_4sum_peak_mA": 34.4847,
+          "i_lb_at_4sum_peak_mA": 30.2654,
+          "i_lr_at_4sum_peak_mA": 34.4847,
+          "note": "ALL 4 CELLS conducting before S_rr/S_lr open at 30.010ms (~34mA/cell x4 = ~136mA total; NOT single-cell current!)"
+        },
+        "window_post_disconnect_30p015_40p000ms": {
+          "two_branch_sum_peak_mA": 83.1309,
+          "t_two_branch_sum_peak_ms": 30.2836,
+          "RB_battery_terminal": {
+            "peak_mA": 41.5652,
+            "t_peak_ms": 30.2836,
+            "pulse_charge_mC": 0.34781,
+            "excess_charge_gt_38p1mA_uC": 0.6424,
+            "source_energy_mJ": 1.11301,
+            "duration_gt_38p1mA_ms": 0.2955,
+            "duration_gt_40mA_ms": 0.185,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_battery_terminal": {
+            "peak_mA": 41.5652,
+            "t_peak_ms": 30.2836,
+            "pulse_charge_mC": 0.34781,
+            "excess_charge_gt_38p1mA_uC": 0.6424,
+            "source_energy_mJ": 1.11301,
+            "duration_gt_38p1mA_ms": 0.2955,
+            "duration_gt_40mA_ms": 0.185,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RB_shunt_domain": {
+            "peak_mA": 41.4701,
+            "t_peak_ms": 30.2836,
+            "pulse_charge_mC": 0.34687,
+            "excess_charge_gt_38p1mA_uC": 0.6147,
+            "source_energy_mJ": 1.10997,
+            "duration_gt_38p1mA_ms": 0.2855,
+            "duration_gt_40mA_ms": 0.175,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_shunt_domain": {
+            "peak_mA": 41.4701,
+            "t_peak_ms": 30.2836,
+            "pulse_charge_mC": 0.34687,
+            "excess_charge_gt_38p1mA_uC": 0.6147,
+            "source_energy_mJ": 1.10997,
+            "duration_gt_38p1mA_ms": 0.2855,
+            "duration_gt_40mA_ms": 0.175,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RR_post_leak_max_mA": 0.00031,
+          "LR_post_leak_max_mA": 0.00031
+        },
+        "energy_and_storage_to_nadir": {
+          "t_v3_nadir_ms": 31.6525,
+          "v3_nadir_V": 2.99773,
+          "vbus_at_nadir_V": 3.015843,
+          "e_stor_at_30p0ms_mJ": 1.39562,
+          "e_stor_at_nadir_mJ": 1.31569,
+          "capacitor_energy_released_to_nadir_mJ": 0.07993,
+          "battery_source_energy_to_nadir_mJ": 0.39199,
+          "effective_load_energy_to_nadir_mJ": 0.4329
+        },
+        "device_pulse_soa_post_disconnect": {
+          "R_shunt_0p330_peak_power_mW": 0.5772,
+          "R_shunt_rating_mW": 50.0,
+          "R_shunt_margin_ratio": 86.6,
+          "Q_lim_DMG2301L_peak_power_mW": 3.248,
+          "Q_lim_DMG2301L_DC_rating_mW": 720.0,
+          "Q_rev_NTS4101P_peak_power_mW": 1.742,
+          "Q_rev_NTS4101P_DC_rating_mW": 400.0,
+          "PACK142_PACK149_cell_pulse_SOA_status": "BLOCKED_NO_VENDOR_CELL_PULSE_SOA_CURVE_RFQ_0_OF_5"
+        }
+      }
+    },
+    "x0_05_k2od_b170_hw_ctrl_wc_low": {
+      "case_id": "x0_05_k2od_b170_hw_ctrl_wc_low",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "corner": "WC_LOW_LIM_60C_ESR130",
+      "shed_mode": "S_HW_COORD_IDEAL_CTRL",
+      "cl_params": {
+        "R_SM_B": "174k",
+        "R_CSA_F": "4.7k",
+        "C_FILT_F": "470p",
+        "C_FB_F": "470p",
+        "R_G_F": "470"
+      },
+      "rc": 0,
+      "tran_aborted": false,
+      "netlist_rel": "power_validation/netlists/x0_05_k2od_b170_hw_ctrl_wc_low.cir",
+      "netlist_sha256": "d6e391b840374e6cd79245e12c788d1dd09bcdf1e90b25a90e02cf547cf73800",
+      "log_rel": "power_validation/logs/x0_05_k2od_b170_hw_ctrl_wc_low.log",
+      "log_sha256": "6531d3acf5a59c54511db6af9bc427fa029b9fbed9744d26accbc9cf96d818b6",
+      "waveform": {
+        "waveform_rel": "power_validation/waveforms/x0_05_k2od_b170_hw_ctrl_wc_low.dat",
+        "bytes": 1270115,
+        "sha256": "11ae1221544f4358c32afd00a5611b344b62b0093e6d38033b4fe8e0f593c3ea",
+        "compressed": false
+      },
+      "v3_min_V": 3.074322,
+      "t_v3_min_ms": 30.004,
+      "vbus_min_V": 3.102458,
+      "v3_ss_V": 3.085324,
+      "v3_ge_3p05V": true,
+      "v3_ge_3p00V": true,
+      "ngspice_4branch_sum_peak_30_40_mA": 136.7753,
+      "ngspice_t_4branch_sum_peak_ms": 30.00051,
+      "per_branch_and_energy_analysis": {
+        "samples_total": 3299,
+        "window_pre_disconnect_30p000_30p015ms": {
+          "four_branch_sum_peak_mA": 136.7753,
+          "t_four_branch_sum_peak_ms": 30.00013,
+          "i_rb_at_4sum_peak_mA": 31.9656,
+          "i_rr_at_4sum_peak_mA": 36.4221,
+          "i_lb_at_4sum_peak_mA": 31.9656,
+          "i_lr_at_4sum_peak_mA": 36.4221,
+          "note": "ALL 4 CELLS conducting before S_rr/S_lr open at 30.010ms (~34mA/cell x4 = ~136mA total; NOT single-cell current!)"
+        },
+        "window_post_disconnect_30p015_40p000ms": {
+          "two_branch_sum_peak_mA": 66.7502,
+          "t_two_branch_sum_peak_ms": 31.0175,
+          "RB_battery_terminal": {
+            "peak_mA": 33.3748,
+            "t_peak_ms": 31.0175,
+            "pulse_charge_mC": 0.32697,
+            "excess_charge_gt_38p1mA_uC": 0.0,
+            "source_energy_mJ": 1.04631,
+            "duration_gt_38p1mA_ms": 0.0,
+            "duration_gt_40mA_ms": 0.0,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_battery_terminal": {
+            "peak_mA": 33.3748,
+            "t_peak_ms": 31.0175,
+            "pulse_charge_mC": 0.32697,
+            "excess_charge_gt_38p1mA_uC": 0.0,
+            "source_energy_mJ": 1.04631,
+            "duration_gt_38p1mA_ms": 0.0,
+            "duration_gt_40mA_ms": 0.0,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RB_shunt_domain": {
+            "peak_mA": 33.2798,
+            "t_peak_ms": 31.0175,
+            "pulse_charge_mC": 0.32602,
+            "excess_charge_gt_38p1mA_uC": 0.0,
+            "source_energy_mJ": 1.04327,
+            "duration_gt_38p1mA_ms": 0.0,
+            "duration_gt_40mA_ms": 0.0,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_shunt_domain": {
+            "peak_mA": 33.2798,
+            "t_peak_ms": 31.0175,
+            "pulse_charge_mC": 0.32602,
+            "excess_charge_gt_38p1mA_uC": 0.0,
+            "source_energy_mJ": 1.04327,
+            "duration_gt_38p1mA_ms": 0.0,
+            "duration_gt_40mA_ms": 0.0,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RR_post_leak_max_mA": 0.00031,
+          "LR_post_leak_max_mA": 0.00031
+        },
+        "energy_and_storage_to_nadir": {
+          "t_v3_nadir_ms": 30.004,
+          "v3_nadir_V": 3.074322,
+          "vbus_at_nadir_V": 3.102581,
+          "e_stor_at_30p0ms_mJ": 1.38009,
+          "e_stor_at_nadir_mJ": 1.37938,
+          "capacitor_energy_released_to_nadir_mJ": 0.00071,
+          "battery_source_energy_to_nadir_mJ": 0.00095,
+          "effective_load_energy_to_nadir_mJ": 0.0015
+        },
+        "device_pulse_soa_post_disconnect": {
+          "R_shunt_0p330_peak_power_mW": 0.3717,
+          "R_shunt_rating_mW": 50.0,
+          "R_shunt_margin_ratio": 134.5,
+          "Q_lim_DMG2301L_peak_power_mW": 0.184,
+          "Q_lim_DMG2301L_DC_rating_mW": 720.0,
+          "Q_rev_NTS4101P_peak_power_mW": 1.413,
+          "Q_rev_NTS4101P_DC_rating_mW": 400.0,
+          "PACK142_PACK149_cell_pulse_SOA_status": "BLOCKED_NO_VENDOR_CELL_PULSE_SOA_CURVE_RFQ_0_OF_5"
+        }
+      }
+    },
+    "x0_06_k2od_a190_hw_ctrl_wc_low": {
+      "case_id": "x0_06_k2od_a190_hw_ctrl_wc_low",
+      "route": "A",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 190.0,
+      "corner": "WC_LOW_LIM_60C_ESR130",
+      "shed_mode": "S_HW_COORD_IDEAL_CTRL",
+      "cl_params": {
+        "R_SM_B": "174k",
+        "R_CSA_F": "4.7k",
+        "C_FILT_F": "470p",
+        "C_FB_F": "470p",
+        "R_G_F": "470"
+      },
+      "rc": 0,
+      "tran_aborted": false,
+      "netlist_rel": "power_validation/netlists/x0_06_k2od_a190_hw_ctrl_wc_low.cir",
+      "netlist_sha256": "79619f23b8cc68d5df7f70c7a0afcdc1fcef369f1ea6729478bdd1144a3cb1ff",
+      "log_rel": "power_validation/logs/x0_06_k2od_a190_hw_ctrl_wc_low.log",
+      "log_sha256": "ce879f6f09ae5abf98d40ab0d36837eff741046317b358a61722300340ef4085",
+      "waveform": {
+        "waveform_rel": "power_validation/waveforms/x0_06_k2od_a190_hw_ctrl_wc_low.dat",
+        "bytes": 1266650,
+        "sha256": "58da27e04060345434d97aa79d5750dc3566b6a1fce66635a96bac42383a630e",
+        "compressed": false
+      },
+      "v3_min_V": 3.083029,
+      "t_v3_min_ms": 30.004,
+      "vbus_min_V": 3.10341,
+      "v3_ss_V": 3.088674,
+      "v3_ge_3p05V": true,
+      "v3_ge_3p00V": true,
+      "ngspice_4branch_sum_peak_30_40_mA": 129.5002,
+      "ngspice_t_4branch_sum_peak_ms": 30.00051,
+      "per_branch_and_energy_analysis": {
+        "samples_total": 3290,
+        "window_pre_disconnect_30p000_30p015ms": {
+          "four_branch_sum_peak_mA": 129.5002,
+          "t_four_branch_sum_peak_ms": 30.00013,
+          "i_rb_at_4sum_peak_mA": 30.2654,
+          "i_rr_at_4sum_peak_mA": 34.4847,
+          "i_lb_at_4sum_peak_mA": 30.2654,
+          "i_lr_at_4sum_peak_mA": 34.4847,
+          "note": "ALL 4 CELLS conducting before S_rr/S_lr open at 30.010ms (~34mA/cell x4 = ~136mA total; NOT single-cell current!)"
+        },
+        "window_post_disconnect_30p015_40p000ms": {
+          "two_branch_sum_peak_mA": 66.0899,
+          "t_two_branch_sum_peak_ms": 31.1225,
+          "RB_battery_terminal": {
+            "peak_mA": 33.0446,
+            "t_peak_ms": 31.1225,
+            "pulse_charge_mC": 0.32607,
+            "excess_charge_gt_38p1mA_uC": 0.0,
+            "source_energy_mJ": 1.04342,
+            "duration_gt_38p1mA_ms": 0.0,
+            "duration_gt_40mA_ms": 0.0,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_battery_terminal": {
+            "peak_mA": 33.0446,
+            "t_peak_ms": 31.1225,
+            "pulse_charge_mC": 0.32607,
+            "excess_charge_gt_38p1mA_uC": 0.0,
+            "source_energy_mJ": 1.04342,
+            "duration_gt_38p1mA_ms": 0.0,
+            "duration_gt_40mA_ms": 0.0,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RB_shunt_domain": {
+            "peak_mA": 32.9496,
+            "t_peak_ms": 31.1225,
+            "pulse_charge_mC": 0.32512,
+            "excess_charge_gt_38p1mA_uC": 0.0,
+            "source_energy_mJ": 1.04039,
+            "duration_gt_38p1mA_ms": 0.0,
+            "duration_gt_40mA_ms": 0.0,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_shunt_domain": {
+            "peak_mA": 32.9496,
+            "t_peak_ms": 31.1225,
+            "pulse_charge_mC": 0.32512,
+            "excess_charge_gt_38p1mA_uC": 0.0,
+            "source_energy_mJ": 1.04039,
+            "duration_gt_38p1mA_ms": 0.0,
+            "duration_gt_40mA_ms": 0.0,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RR_post_leak_max_mA": 0.00031,
+          "LR_post_leak_max_mA": 0.00031
+        },
+        "energy_and_storage_to_nadir": {
+          "t_v3_nadir_ms": 30.004,
+          "v3_nadir_V": 3.083029,
+          "vbus_at_nadir_V": 3.105504,
+          "e_stor_at_30p0ms_mJ": 1.39562,
+          "e_stor_at_nadir_mJ": 1.39495,
+          "capacitor_energy_released_to_nadir_mJ": 0.00067,
+          "battery_source_energy_to_nadir_mJ": 0.0009,
+          "effective_load_energy_to_nadir_mJ": 0.0015
+        },
+        "device_pulse_soa_post_disconnect": {
+          "R_shunt_0p330_peak_power_mW": 0.3644,
+          "R_shunt_rating_mW": 50.0,
+          "R_shunt_margin_ratio": 137.2,
+          "Q_lim_DMG2301L_peak_power_mW": 0.18,
+          "Q_lim_DMG2301L_DC_rating_mW": 720.0,
+          "Q_rev_NTS4101P_peak_power_mW": 1.387,
+          "Q_rev_NTS4101P_DC_rating_mW": 400.0,
+          "PACK142_PACK149_cell_pulse_SOA_status": "BLOCKED_NO_VENDOR_CELL_PULSE_SOA_CURVE_RFQ_0_OF_5"
+        }
+      }
+    },
+    "x0_07_k2od_b170_s1_2ms_wc_high": {
+      "case_id": "x0_07_k2od_b170_s1_2ms_wc_high",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "corner": "WC_HIGH_LIM_60C",
+      "shed_mode": "S1_2MS",
+      "cl_params": {
+        "R_SM_B": "174k",
+        "R_CSA_F": "4.7k",
+        "C_FILT_F": "470p",
+        "C_FB_F": "470p",
+        "R_G_F": "470"
+      },
+      "rc": 0,
+      "tran_aborted": false,
+      "netlist_rel": "power_validation/netlists/x0_07_k2od_b170_s1_2ms_wc_high.cir",
+      "netlist_sha256": "f9f0d983739c6a81ebdac81b9aa3ca5d68d197f3efca898a4c3907b4134969e8",
+      "log_rel": "power_validation/logs/x0_07_k2od_b170_s1_2ms_wc_high.log",
+      "log_sha256": "7ad0f1ee0498b1e391ba11059f2b05b012af2e0e56d4e5ea01b2e86fde695d7f",
+      "waveform": {
+        "waveform_rel": "power_validation/waveforms/x0_07_k2od_b170_s1_2ms_wc_high.dat",
+        "bytes": 1275120,
+        "sha256": "67329ab36c9be5bc3a32da15d7da47ef3c3dae767353dcabd475f1488378c578",
+        "compressed": false
+      },
+      "v3_min_V": 3.009484,
+      "t_v3_min_ms": 31.4025,
+      "vbus_min_V": 3.033143,
+      "v3_ss_V": 3.0942,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": true,
+      "ngspice_4branch_sum_peak_30_40_mA": 136.4911,
+      "ngspice_t_4branch_sum_peak_ms": 30.00065,
+      "per_branch_and_energy_analysis": {
+        "samples_total": 3312,
+        "window_pre_disconnect_30p000_30p015ms": {
+          "four_branch_sum_peak_mA": 136.4911,
+          "t_four_branch_sum_peak_ms": 30.00013,
+          "i_rb_at_4sum_peak_mA": 31.7574,
+          "i_rr_at_4sum_peak_mA": 36.4881,
+          "i_lb_at_4sum_peak_mA": 31.7574,
+          "i_lr_at_4sum_peak_mA": 36.4881,
+          "note": "ALL 4 CELLS conducting before S_rr/S_lr open at 30.010ms (~34mA/cell x4 = ~136mA total; NOT single-cell current!)"
+        },
+        "window_post_disconnect_30p015_40p000ms": {
+          "two_branch_sum_peak_mA": 90.7152,
+          "t_two_branch_sum_peak_ms": 30.2745,
+          "RB_battery_terminal": {
+            "peak_mA": 45.3573,
+            "t_peak_ms": 30.2745,
+            "pulse_charge_mC": 0.35001,
+            "excess_charge_gt_38p1mA_uC": 6.4459,
+            "source_energy_mJ": 1.12002,
+            "duration_gt_38p1mA_ms": 3.0826,
+            "duration_gt_40mA_ms": 0.7247,
+            "duration_gt_45mA_ms": 0.085,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_battery_terminal": {
+            "peak_mA": 45.3573,
+            "t_peak_ms": 30.2745,
+            "pulse_charge_mC": 0.35001,
+            "excess_charge_gt_38p1mA_uC": 6.4459,
+            "source_energy_mJ": 1.12002,
+            "duration_gt_38p1mA_ms": 3.0826,
+            "duration_gt_40mA_ms": 0.7247,
+            "duration_gt_45mA_ms": 0.085,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RB_shunt_domain": {
+            "peak_mA": 45.2623,
+            "t_peak_ms": 30.2745,
+            "pulse_charge_mC": 0.34906,
+            "excess_charge_gt_38p1mA_uC": 6.1538,
+            "source_energy_mJ": 1.11698,
+            "duration_gt_38p1mA_ms": 3.0676,
+            "duration_gt_40mA_ms": 0.5797,
+            "duration_gt_45mA_ms": 0.065,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_shunt_domain": {
+            "peak_mA": 45.2623,
+            "t_peak_ms": 30.2745,
+            "pulse_charge_mC": 0.34906,
+            "excess_charge_gt_38p1mA_uC": 6.1538,
+            "source_energy_mJ": 1.11698,
+            "duration_gt_38p1mA_ms": 3.0676,
+            "duration_gt_40mA_ms": 0.5797,
+            "duration_gt_45mA_ms": 0.065,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RR_post_leak_max_mA": 0.00031,
+          "LR_post_leak_max_mA": 0.00031
+        },
+        "energy_and_storage_to_nadir": {
+          "t_v3_nadir_ms": 31.4025,
+          "v3_nadir_V": 3.009484,
+          "vbus_at_nadir_V": 3.033445,
+          "e_stor_at_30p0ms_mJ": 1.38799,
+          "e_stor_at_nadir_mJ": 1.31788,
+          "capacitor_energy_released_to_nadir_mJ": 0.07012,
+          "battery_source_energy_to_nadir_mJ": 0.36499,
+          "effective_load_energy_to_nadir_mJ": 0.37225
+        },
+        "device_pulse_soa_post_disconnect": {
+          "R_shunt_0p330_peak_power_mW": 0.6646,
+          "R_shunt_rating_mW": 50.0,
+          "R_shunt_margin_ratio": 75.2,
+          "Q_lim_DMG2301L_peak_power_mW": 3.08,
+          "Q_lim_DMG2301L_DC_rating_mW": 720.0,
+          "Q_rev_NTS4101P_peak_power_mW": 1.907,
+          "Q_rev_NTS4101P_DC_rating_mW": 400.0,
+          "PACK142_PACK149_cell_pulse_SOA_status": "BLOCKED_NO_VENDOR_CELL_PULSE_SOA_CURVE_RFQ_0_OF_5"
+        }
+      }
+    },
+    "x0_08_k2od_b170_s1_2ms_nom27": {
+      "case_id": "x0_08_k2od_b170_s1_2ms_nom27",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "corner": "NOM_27C",
+      "shed_mode": "S1_2MS",
+      "cl_params": {
+        "R_SM_B": "174k",
+        "R_CSA_F": "4.7k",
+        "C_FILT_F": "470p",
+        "C_FB_F": "470p",
+        "R_G_F": "470"
+      },
+      "rc": 0,
+      "tran_aborted": false,
+      "netlist_rel": "power_validation/netlists/x0_08_k2od_b170_s1_2ms_nom27.cir",
+      "netlist_sha256": "280b32e76acc12a538a1af32d389a9fbfaa32348490550bd06a58f5668ef1d8e",
+      "log_rel": "power_validation/logs/x0_08_k2od_b170_s1_2ms_nom27.log",
+      "log_sha256": "e3ad03bfaaa4ebf2d309da8380e09a3f031c686232298c880ca9e14e0b9b9253",
+      "waveform": {
+        "waveform_rel": "power_validation/waveforms/x0_08_k2od_b170_s1_2ms_nom27.dat",
+        "bytes": 1272810,
+        "sha256": "f65f55c021b0aae93509f594aa07b7c9213e3b98505c9922a9e019e6b85f06b7",
+        "compressed": false
+      },
+      "v3_min_V": 2.991302,
+      "t_v3_min_ms": 31.5475,
+      "vbus_min_V": 3.013889,
+      "v3_ss_V": 3.09442,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "ngspice_4branch_sum_peak_30_40_mA": 136.4868,
+      "ngspice_t_4branch_sum_peak_ms": 30.00065,
+      "per_branch_and_energy_analysis": {
+        "samples_total": 3306,
+        "window_pre_disconnect_30p000_30p015ms": {
+          "four_branch_sum_peak_mA": 136.4868,
+          "t_four_branch_sum_peak_ms": 30.00013,
+          "i_rb_at_4sum_peak_mA": 31.7176,
+          "i_rr_at_4sum_peak_mA": 36.5258,
+          "i_lb_at_4sum_peak_mA": 31.7176,
+          "i_lr_at_4sum_peak_mA": 36.5258,
+          "note": "ALL 4 CELLS conducting before S_rr/S_lr open at 30.010ms (~34mA/cell x4 = ~136mA total; NOT single-cell current!)"
+        },
+        "window_post_disconnect_30p015_40p000ms": {
+          "two_branch_sum_peak_mA": 88.4543,
+          "t_two_branch_sum_peak_ms": 30.2367,
+          "RB_battery_terminal": {
+            "peak_mA": 44.2268,
+            "t_peak_ms": 30.2367,
+            "pulse_charge_mC": 0.35063,
+            "excess_charge_gt_38p1mA_uC": 1.4002,
+            "source_energy_mJ": 1.12202,
+            "duration_gt_38p1mA_ms": 2.0948,
+            "duration_gt_40mA_ms": 0.26,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_battery_terminal": {
+            "peak_mA": 44.2268,
+            "t_peak_ms": 30.2367,
+            "pulse_charge_mC": 0.35063,
+            "excess_charge_gt_38p1mA_uC": 1.4002,
+            "source_energy_mJ": 1.12202,
+            "duration_gt_38p1mA_ms": 2.0948,
+            "duration_gt_40mA_ms": 0.26,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RB_shunt_domain": {
+            "peak_mA": 44.1318,
+            "t_peak_ms": 30.2367,
+            "pulse_charge_mC": 0.34968,
+            "excess_charge_gt_38p1mA_uC": 1.3063,
+            "source_energy_mJ": 1.11898,
+            "duration_gt_38p1mA_ms": 0.6598,
+            "duration_gt_40mA_ms": 0.255,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_shunt_domain": {
+            "peak_mA": 44.1318,
+            "t_peak_ms": 30.2367,
+            "pulse_charge_mC": 0.34968,
+            "excess_charge_gt_38p1mA_uC": 1.3063,
+            "source_energy_mJ": 1.11898,
+            "duration_gt_38p1mA_ms": 0.6598,
+            "duration_gt_40mA_ms": 0.255,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RR_post_leak_max_mA": 0.000312,
+          "LR_post_leak_max_mA": 0.000312
+        },
+        "energy_and_storage_to_nadir": {
+          "t_v3_nadir_ms": 31.5475,
+          "v3_nadir_V": 2.991302,
+          "vbus_at_nadir_V": 3.014199,
+          "e_stor_at_30p0ms_mJ": 1.3882,
+          "e_stor_at_nadir_mJ": 1.30131,
+          "capacitor_energy_released_to_nadir_mJ": 0.08689,
+          "battery_source_energy_to_nadir_mJ": 0.38511,
+          "effective_load_energy_to_nadir_mJ": 0.4029
+        },
+        "device_pulse_soa_post_disconnect": {
+          "R_shunt_0p330_peak_power_mW": 0.6427,
+          "R_shunt_rating_mW": 50.0,
+          "R_shunt_margin_ratio": 77.8,
+          "Q_lim_DMG2301L_peak_power_mW": 3.758,
+          "Q_lim_DMG2301L_DC_rating_mW": 720.0,
+          "Q_rev_NTS4101P_peak_power_mW": 1.86,
+          "Q_rev_NTS4101P_DC_rating_mW": 400.0,
+          "PACK142_PACK149_cell_pulse_SOA_status": "BLOCKED_NO_VENDOR_CELL_PULSE_SOA_CURVE_RFQ_0_OF_5"
+        }
+      }
+    },
+    "x0_09_k2pp_b170_s1_2ms_wc_low": {
+      "case_id": "x0_09_k2pp_b170_s1_2ms_wc_low",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+      "p_eff_mW": 170.0,
+      "corner": "WC_LOW_LIM_60C_ESR130",
+      "shed_mode": "S1_2MS",
+      "cl_params": {
+        "R_SM_B": "174k",
+        "R_CSA_F": "4.7k",
+        "C_FILT_F": "470p",
+        "C_FB_F": "470p",
+        "R_G_F": "470"
+      },
+      "rc": 0,
+      "tran_aborted": false,
+      "netlist_rel": "power_validation/netlists/x0_09_k2pp_b170_s1_2ms_wc_low.cir",
+      "netlist_sha256": "cb177b399287ab90cc20d740265b6a885ec9dd758ed974ea3e2ce0e87edef55a",
+      "log_rel": "power_validation/logs/x0_09_k2pp_b170_s1_2ms_wc_low.log",
+      "log_sha256": "c6e350df0bc3e70d62e91a85b2882775c949619504563b72c0259f5f9ba661a3",
+      "waveform": {
+        "waveform_rel": "power_validation/waveforms/x0_09_k2pp_b170_s1_2ms_wc_low.dat",
+        "bytes": 1300145,
+        "sha256": "2309737459593e163025224ef8e9793569c16c67d5f8a8a55096d2b9f543f8bd",
+        "compressed": false
+      },
+      "v3_min_V": 2.96051,
+      "t_v3_min_ms": 31.6975,
+      "vbus_min_V": 2.982066,
+      "v3_ss_V": 3.085348,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "ngspice_4branch_sum_peak_30_40_mA": 136.7753,
+      "ngspice_t_4branch_sum_peak_ms": 30.00013,
+      "per_branch_and_energy_analysis": {
+        "samples_total": 3377,
+        "window_pre_disconnect_30p000_30p015ms": {
+          "four_branch_sum_peak_mA": 136.7753,
+          "t_four_branch_sum_peak_ms": 30.00013,
+          "i_rb_at_4sum_peak_mA": 31.9656,
+          "i_rr_at_4sum_peak_mA": 36.4221,
+          "i_lb_at_4sum_peak_mA": 31.9656,
+          "i_lr_at_4sum_peak_mA": 36.4221,
+          "note": "ALL 4 CELLS conducting before S_rr/S_lr open at 30.010ms (~34mA/cell x4 = ~136mA total; NOT single-cell current!)"
+        },
+        "window_post_disconnect_30p015_40p000ms": {
+          "two_branch_sum_peak_mA": 85.1682,
+          "t_two_branch_sum_peak_ms": 30.225,
+          "RB_battery_terminal": {
+            "peak_mA": 42.5838,
+            "t_peak_ms": 30.225,
+            "pulse_charge_mC": 0.35294,
+            "excess_charge_gt_38p1mA_uC": 0.7401,
+            "source_energy_mJ": 1.12941,
+            "duration_gt_38p1mA_ms": 0.2651,
+            "duration_gt_40mA_ms": 0.1851,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_battery_terminal": {
+            "peak_mA": 42.5838,
+            "t_peak_ms": 30.225,
+            "pulse_charge_mC": 0.35294,
+            "excess_charge_gt_38p1mA_uC": 0.7401,
+            "source_energy_mJ": 1.12941,
+            "duration_gt_38p1mA_ms": 0.2651,
+            "duration_gt_40mA_ms": 0.1851,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RB_shunt_domain": {
+            "peak_mA": 42.4888,
+            "t_peak_ms": 30.225,
+            "pulse_charge_mC": 0.35199,
+            "excess_charge_gt_38p1mA_uC": 0.7149,
+            "source_energy_mJ": 1.12638,
+            "duration_gt_38p1mA_ms": 0.2651,
+            "duration_gt_40mA_ms": 0.1801,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_shunt_domain": {
+            "peak_mA": 42.4888,
+            "t_peak_ms": 30.225,
+            "pulse_charge_mC": 0.35199,
+            "excess_charge_gt_38p1mA_uC": 0.7149,
+            "source_energy_mJ": 1.12638,
+            "duration_gt_38p1mA_ms": 0.2651,
+            "duration_gt_40mA_ms": 0.1801,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RR_post_leak_max_mA": 0.00031,
+          "LR_post_leak_max_mA": 0.00031
+        },
+        "energy_and_storage_to_nadir": {
+          "t_v3_nadir_ms": 31.6975,
+          "v3_nadir_V": 2.96051,
+          "vbus_at_nadir_V": 2.98237,
+          "e_stor_at_30p0ms_mJ": 1.38009,
+          "e_stor_at_nadir_mJ": 1.2741,
+          "capacitor_energy_released_to_nadir_mJ": 0.10599,
+          "battery_source_energy_to_nadir_mJ": 0.40351,
+          "effective_load_energy_to_nadir_mJ": 0.43285
+        },
+        "device_pulse_soa_post_disconnect": {
+          "R_shunt_0p330_peak_power_mW": 0.6059,
+          "R_shunt_rating_mW": 50.0,
+          "R_shunt_margin_ratio": 82.5,
+          "Q_lim_DMG2301L_peak_power_mW": 4.482,
+          "Q_lim_DMG2301L_DC_rating_mW": 720.0,
+          "Q_rev_NTS4101P_peak_power_mW": 1.787,
+          "Q_rev_NTS4101P_DC_rating_mW": 400.0,
+          "PACK142_PACK149_cell_pulse_SOA_status": "BLOCKED_NO_VENDOR_CELL_PULSE_SOA_CURVE_RFQ_0_OF_5"
+        }
+      }
+    },
+    "x0_10_k2pp_b170_hw_ctrl_wc_low": {
+      "case_id": "x0_10_k2pp_b170_hw_ctrl_wc_low",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+      "p_eff_mW": 170.0,
+      "corner": "WC_LOW_LIM_60C_ESR130",
+      "shed_mode": "S_HW_COORD_IDEAL_CTRL",
+      "cl_params": {
+        "R_SM_B": "174k",
+        "R_CSA_F": "4.7k",
+        "C_FILT_F": "470p",
+        "C_FB_F": "470p",
+        "R_G_F": "470"
+      },
+      "rc": 0,
+      "tran_aborted": false,
+      "netlist_rel": "power_validation/netlists/x0_10_k2pp_b170_hw_ctrl_wc_low.cir",
+      "netlist_sha256": "db0563583258ed730994c8763ff946edd362ac0a24cf595a7d5b5bcdf7f5b0e6",
+      "log_rel": "power_validation/logs/x0_10_k2pp_b170_hw_ctrl_wc_low.log",
+      "log_sha256": "e7205eadc89ff44beb88e06cb7b0a41a597aa405952eafb833b447eb560bb109",
+      "waveform": {
+        "waveform_rel": "power_validation/waveforms/x0_10_k2pp_b170_hw_ctrl_wc_low.dat",
+        "bytes": 1245090,
+        "sha256": "1889609a13cb69a1a13e1edbbe91b6ec73affdaea09e340fd34dda1f2621b0fd",
+        "compressed": false
+      },
+      "v3_min_V": 3.074322,
+      "t_v3_min_ms": 30.004,
+      "vbus_min_V": 3.10246,
+      "v3_ss_V": 3.085348,
+      "v3_ge_3p05V": true,
+      "v3_ge_3p00V": true,
+      "ngspice_4branch_sum_peak_30_40_mA": 136.7753,
+      "ngspice_t_4branch_sum_peak_ms": 30.00013,
+      "per_branch_and_energy_analysis": {
+        "samples_total": 3234,
+        "window_pre_disconnect_30p000_30p015ms": {
+          "four_branch_sum_peak_mA": 136.7753,
+          "t_four_branch_sum_peak_ms": 30.00013,
+          "i_rb_at_4sum_peak_mA": 31.9656,
+          "i_rr_at_4sum_peak_mA": 36.4221,
+          "i_lb_at_4sum_peak_mA": 31.9656,
+          "i_lr_at_4sum_peak_mA": 36.4221,
+          "note": "ALL 4 CELLS conducting before S_rr/S_lr open at 30.010ms (~34mA/cell x4 = ~136mA total; NOT single-cell current!)"
+        },
+        "window_post_disconnect_30p015_40p000ms": {
+          "two_branch_sum_peak_mA": 66.7221,
+          "t_two_branch_sum_peak_ms": 31.0175,
+          "RB_battery_terminal": {
+            "peak_mA": 33.3607,
+            "t_peak_ms": 31.0175,
+            "pulse_charge_mC": 0.32682,
+            "excess_charge_gt_38p1mA_uC": 0.0,
+            "source_energy_mJ": 1.04582,
+            "duration_gt_38p1mA_ms": 0.0,
+            "duration_gt_40mA_ms": 0.0,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_battery_terminal": {
+            "peak_mA": 33.3607,
+            "t_peak_ms": 31.0175,
+            "pulse_charge_mC": 0.32682,
+            "excess_charge_gt_38p1mA_uC": 0.0,
+            "source_energy_mJ": 1.04582,
+            "duration_gt_38p1mA_ms": 0.0,
+            "duration_gt_40mA_ms": 0.0,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RB_shunt_domain": {
+            "peak_mA": 33.2657,
+            "t_peak_ms": 31.0175,
+            "pulse_charge_mC": 0.32587,
+            "excess_charge_gt_38p1mA_uC": 0.0,
+            "source_energy_mJ": 1.04279,
+            "duration_gt_38p1mA_ms": 0.0,
+            "duration_gt_40mA_ms": 0.0,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_shunt_domain": {
+            "peak_mA": 33.2657,
+            "t_peak_ms": 31.0175,
+            "pulse_charge_mC": 0.32587,
+            "excess_charge_gt_38p1mA_uC": 0.0,
+            "source_energy_mJ": 1.04279,
+            "duration_gt_38p1mA_ms": 0.0,
+            "duration_gt_40mA_ms": 0.0,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RR_post_leak_max_mA": 0.00031,
+          "LR_post_leak_max_mA": 0.00031
+        },
+        "energy_and_storage_to_nadir": {
+          "t_v3_nadir_ms": 30.004,
+          "v3_nadir_V": 3.074322,
+          "vbus_at_nadir_V": 3.102581,
+          "e_stor_at_30p0ms_mJ": 1.38009,
+          "e_stor_at_nadir_mJ": 1.37938,
+          "capacitor_energy_released_to_nadir_mJ": 0.00071,
+          "battery_source_energy_to_nadir_mJ": 0.00095,
+          "effective_load_energy_to_nadir_mJ": 0.0015
+        },
+        "device_pulse_soa_post_disconnect": {
+          "R_shunt_0p330_peak_power_mW": 0.3714,
+          "R_shunt_rating_mW": 50.0,
+          "R_shunt_margin_ratio": 134.6,
+          "Q_lim_DMG2301L_peak_power_mW": 0.184,
+          "Q_lim_DMG2301L_DC_rating_mW": 720.0,
+          "Q_rev_NTS4101P_peak_power_mW": 1.412,
+          "Q_rev_NTS4101P_DC_rating_mW": 400.0,
+          "PACK142_PACK149_cell_pulse_SOA_status": "BLOCKED_NO_VENDOR_CELL_PULSE_SOA_CURVE_RFQ_0_OF_5"
+        }
+      }
+    },
+    "x0_11_k2pp_b170_s1_2ms_wc_high": {
+      "case_id": "x0_11_k2pp_b170_s1_2ms_wc_high",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+      "p_eff_mW": 170.0,
+      "corner": "WC_HIGH_LIM_60C",
+      "shed_mode": "S1_2MS",
+      "cl_params": {
+        "R_SM_B": "174k",
+        "R_CSA_F": "4.7k",
+        "C_FILT_F": "470p",
+        "C_FB_F": "470p",
+        "R_G_F": "470"
+      },
+      "rc": 0,
+      "tran_aborted": false,
+      "netlist_rel": "power_validation/netlists/x0_11_k2pp_b170_s1_2ms_wc_high.cir",
+      "netlist_sha256": "b6f7e62fb42b879644c9e66ba51eafab4eb4bc89c960cd2905fdaf7e64f4f126",
+      "log_rel": "power_validation/logs/x0_11_k2pp_b170_s1_2ms_wc_high.log",
+      "log_sha256": "b2eaab7bb94ff7699fcc96c382119d508d4c81aedf75f44c4c507c2235c8ac09",
+      "waveform": {
+        "waveform_rel": "power_validation/waveforms/x0_11_k2pp_b170_s1_2ms_wc_high.dat",
+        "bytes": 1297835,
+        "sha256": "cb8a08da98c462331bf57766327d750d3d27be095b242ca22645f98b39dee9b1",
+        "compressed": false
+      },
+      "v3_min_V": 3.009623,
+      "t_v3_min_ms": 31.4025,
+      "vbus_min_V": 3.033289,
+      "v3_ss_V": 3.09422,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": true,
+      "ngspice_4branch_sum_peak_30_40_mA": 136.4911,
+      "ngspice_t_4branch_sum_peak_ms": 30.00065,
+      "per_branch_and_energy_analysis": {
+        "samples_total": 3371,
+        "window_pre_disconnect_30p000_30p015ms": {
+          "four_branch_sum_peak_mA": 136.4911,
+          "t_four_branch_sum_peak_ms": 30.00013,
+          "i_rb_at_4sum_peak_mA": 31.7574,
+          "i_rr_at_4sum_peak_mA": 36.4881,
+          "i_lb_at_4sum_peak_mA": 31.7574,
+          "i_lr_at_4sum_peak_mA": 36.4881,
+          "note": "ALL 4 CELLS conducting before S_rr/S_lr open at 30.010ms (~34mA/cell x4 = ~136mA total; NOT single-cell current!)"
+        },
+        "window_post_disconnect_30p015_40p000ms": {
+          "two_branch_sum_peak_mA": 90.7044,
+          "t_two_branch_sum_peak_ms": 30.2707,
+          "RB_battery_terminal": {
+            "peak_mA": 45.3519,
+            "t_peak_ms": 30.2707,
+            "pulse_charge_mC": 0.34989,
+            "excess_charge_gt_38p1mA_uC": 6.4342,
+            "source_energy_mJ": 1.11965,
+            "duration_gt_38p1mA_ms": 3.0757,
+            "duration_gt_40mA_ms": 0.732,
+            "duration_gt_45mA_ms": 0.08,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_battery_terminal": {
+            "peak_mA": 45.3519,
+            "t_peak_ms": 30.2707,
+            "pulse_charge_mC": 0.34989,
+            "excess_charge_gt_38p1mA_uC": 6.4342,
+            "source_energy_mJ": 1.11965,
+            "duration_gt_38p1mA_ms": 3.0757,
+            "duration_gt_40mA_ms": 0.732,
+            "duration_gt_45mA_ms": 0.08,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RB_shunt_domain": {
+            "peak_mA": 45.2569,
+            "t_peak_ms": 30.2707,
+            "pulse_charge_mC": 0.34894,
+            "excess_charge_gt_38p1mA_uC": 6.1429,
+            "source_energy_mJ": 1.11661,
+            "duration_gt_38p1mA_ms": 3.0607,
+            "duration_gt_40mA_ms": 0.582,
+            "duration_gt_45mA_ms": 0.07,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_shunt_domain": {
+            "peak_mA": 45.2569,
+            "t_peak_ms": 30.2707,
+            "pulse_charge_mC": 0.34894,
+            "excess_charge_gt_38p1mA_uC": 6.1429,
+            "source_energy_mJ": 1.11661,
+            "duration_gt_38p1mA_ms": 3.0607,
+            "duration_gt_40mA_ms": 0.582,
+            "duration_gt_45mA_ms": 0.07,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RR_post_leak_max_mA": 0.00031,
+          "LR_post_leak_max_mA": 0.00031
+        },
+        "energy_and_storage_to_nadir": {
+          "t_v3_nadir_ms": 31.4025,
+          "v3_nadir_V": 3.009623,
+          "vbus_at_nadir_V": 3.033584,
+          "e_stor_at_30p0ms_mJ": 1.38799,
+          "e_stor_at_nadir_mJ": 1.318,
+          "capacitor_energy_released_to_nadir_mJ": 0.07,
+          "battery_source_energy_to_nadir_mJ": 0.36498,
+          "effective_load_energy_to_nadir_mJ": 0.37225
+        },
+        "device_pulse_soa_post_disconnect": {
+          "R_shunt_0p330_peak_power_mW": 0.6644,
+          "R_shunt_rating_mW": 50.0,
+          "R_shunt_margin_ratio": 75.3,
+          "Q_lim_DMG2301L_peak_power_mW": 3.074,
+          "Q_lim_DMG2301L_DC_rating_mW": 720.0,
+          "Q_rev_NTS4101P_peak_power_mW": 1.906,
+          "Q_rev_NTS4101P_DC_rating_mW": 400.0,
+          "PACK142_PACK149_cell_pulse_SOA_status": "BLOCKED_NO_VENDOR_CELL_PULSE_SOA_CURVE_RFQ_0_OF_5"
+        }
+      }
+    },
+    "x0_12_ablation_legacy_cl_rsm174k": {
+      "case_id": "x0_12_ablation_legacy_cl_rsm174k",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "corner": "WC_LOW_LIM_60C_ESR130",
+      "shed_mode": "S1_2MS",
+      "cl_params": {
+        "R_SM_B": "174k",
+        "R_CSA_F": "47k",
+        "C_FILT_F": "4.7n",
+        "C_FB_F": "4.7n",
+        "R_G_F": "4.7k"
+      },
+      "rc": 0,
+      "tran_aborted": false,
+      "netlist_rel": "power_validation/netlists/x0_12_ablation_legacy_cl_rsm174k.cir",
+      "netlist_sha256": "41bfd998cb25198677616b98b8f21152843b59fdebeb20deb63da8b1559d09d6",
+      "log_rel": "power_validation/logs/x0_12_ablation_legacy_cl_rsm174k.log",
+      "log_sha256": "ddf034065c996303e14d7b237938abae3201a83195e95aea1fe9c64351d590ff",
+      "waveform": {
+        "waveform_rel": "power_validation/waveforms/x0_12_ablation_legacy_cl_rsm174k.dat",
+        "bytes": 1252020,
+        "sha256": "cabb9c1d85277c9b73f635dfc4348388092230f98e5bda3522702eb5c5c882f9",
+        "compressed": false
+      },
+      "v3_min_V": 3.043129,
+      "t_v3_min_ms": 30.6175,
+      "vbus_min_V": 3.06997,
+      "v3_ss_V": 3.085152,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": true,
+      "ngspice_4branch_sum_peak_30_40_mA": 136.776,
+      "ngspice_t_4branch_sum_peak_ms": 30.00013,
+      "per_branch_and_energy_analysis": {
+        "samples_total": 3252,
+        "window_pre_disconnect_30p000_30p015ms": {
+          "four_branch_sum_peak_mA": 136.776,
+          "t_four_branch_sum_peak_ms": 30.00013,
+          "i_rb_at_4sum_peak_mA": 31.9734,
+          "i_rr_at_4sum_peak_mA": 36.4146,
+          "i_lb_at_4sum_peak_mA": 31.9734,
+          "i_lr_at_4sum_peak_mA": 36.4146,
+          "note": "ALL 4 CELLS conducting before S_rr/S_lr open at 30.010ms (~34mA/cell x4 = ~136mA total; NOT single-cell current!)"
+        },
+        "window_post_disconnect_30p015_40p000ms": {
+          "two_branch_sum_peak_mA": 99.9633,
+          "t_two_branch_sum_peak_ms": 30.6025,
+          "RB_battery_terminal": {
+            "peak_mA": 49.9813,
+            "t_peak_ms": 30.6025,
+            "pulse_charge_mC": 0.35003,
+            "excess_charge_gt_38p1mA_uC": 10.4894,
+            "source_energy_mJ": 1.12011,
+            "duration_gt_38p1mA_ms": 1.4354,
+            "duration_gt_40mA_ms": 1.2504,
+            "duration_gt_45mA_ms": 0.8369,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_battery_terminal": {
+            "peak_mA": 49.9813,
+            "t_peak_ms": 30.6025,
+            "pulse_charge_mC": 0.35003,
+            "excess_charge_gt_38p1mA_uC": 10.4894,
+            "source_energy_mJ": 1.12011,
+            "duration_gt_38p1mA_ms": 1.4354,
+            "duration_gt_40mA_ms": 1.2504,
+            "duration_gt_45mA_ms": 0.8369,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RB_shunt_domain": {
+            "peak_mA": 49.8863,
+            "t_peak_ms": 30.6025,
+            "pulse_charge_mC": 0.34909,
+            "excess_charge_gt_38p1mA_uC": 10.3534,
+            "source_energy_mJ": 1.11708,
+            "duration_gt_38p1mA_ms": 1.4204,
+            "duration_gt_40mA_ms": 1.2454,
+            "duration_gt_45mA_ms": 0.8319,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_shunt_domain": {
+            "peak_mA": 49.8863,
+            "t_peak_ms": 30.6025,
+            "pulse_charge_mC": 0.34909,
+            "excess_charge_gt_38p1mA_uC": 10.3534,
+            "source_energy_mJ": 1.11708,
+            "duration_gt_38p1mA_ms": 1.4204,
+            "duration_gt_40mA_ms": 1.2454,
+            "duration_gt_45mA_ms": 0.8319,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RR_post_leak_max_mA": 0.00031,
+          "LR_post_leak_max_mA": 0.00031
+        },
+        "energy_and_storage_to_nadir": {
+          "t_v3_nadir_ms": 30.6175,
+          "v3_nadir_V": 3.043129,
+          "vbus_at_nadir_V": 3.073094,
+          "e_stor_at_30p0ms_mJ": 1.37993,
+          "e_stor_at_nadir_mJ": 1.35208,
+          "capacitor_energy_released_to_nadir_mJ": 0.02785,
+          "battery_source_energy_to_nadir_mJ": 0.17806,
+          "effective_load_energy_to_nadir_mJ": 0.17767
+        },
+        "device_pulse_soa_post_disconnect": {
+          "R_shunt_0p330_peak_power_mW": 0.8352,
+          "R_shunt_rating_mW": 50.0,
+          "R_shunt_margin_ratio": 59.9,
+          "Q_lim_DMG2301L_peak_power_mW": 1.244,
+          "Q_lim_DMG2301L_DC_rating_mW": 720.0,
+          "Q_rev_NTS4101P_peak_power_mW": 2.082,
+          "Q_rev_NTS4101P_DC_rating_mW": 400.0,
+          "PACK142_PACK149_cell_pulse_SOA_status": "BLOCKED_NO_VENDOR_CELL_PULSE_SOA_CURVE_RFQ_0_OF_5"
+        }
+      }
+    },
+    "x0_13_ablation_fast_cl_rsm178k": {
+      "case_id": "x0_13_ablation_fast_cl_rsm178k",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "corner": "WC_LOW_LIM_60C_ESR130",
+      "shed_mode": "S1_2MS",
+      "cl_params": {
+        "R_SM_B": "178k",
+        "R_CSA_F": "4.7k",
+        "C_FILT_F": "470p",
+        "C_FB_F": "470p",
+        "R_G_F": "470"
+      },
+      "rc": 0,
+      "tran_aborted": false,
+      "netlist_rel": "power_validation/netlists/x0_13_ablation_fast_cl_rsm178k.cir",
+      "netlist_sha256": "7e1cbe55a9d00a51acd631dd61bcc13315a9436f2a0332b578a5264de1a30a32",
+      "log_rel": "power_validation/logs/x0_13_ablation_fast_cl_rsm178k.log",
+      "log_sha256": "cd3b14db07bd69a97f72e32ae3f37aade0147828797bc3c200619e4d2632d885",
+      "waveform": {
+        "waveform_rel": "power_validation/waveforms/x0_13_ablation_fast_cl_rsm178k.dat",
+        "bytes": 1252405,
+        "sha256": "93b2492f3fa8e654e05e84392bee63b771f47ea697eb79fa18b112dd97e976c3",
+        "compressed": false
+      },
+      "v3_min_V": 2.968728,
+      "t_v3_min_ms": 31.6925,
+      "vbus_min_V": 2.990276,
+      "v3_ss_V": 3.092644,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false,
+      "ngspice_4branch_sum_peak_30_40_mA": 136.5429,
+      "ngspice_t_4branch_sum_peak_ms": 30.00013,
+      "per_branch_and_energy_analysis": {
+        "samples_total": 3253,
+        "window_pre_disconnect_30p000_30p015ms": {
+          "four_branch_sum_peak_mA": 136.5429,
+          "t_four_branch_sum_peak_ms": 30.00013,
+          "i_rb_at_4sum_peak_mA": 31.9113,
+          "i_rr_at_4sum_peak_mA": 36.3601,
+          "i_lb_at_4sum_peak_mA": 31.9113,
+          "i_lr_at_4sum_peak_mA": 36.3601,
+          "note": "ALL 4 CELLS conducting before S_rr/S_lr open at 30.010ms (~34mA/cell x4 = ~136mA total; NOT single-cell current!)"
+        },
+        "window_post_disconnect_30p015_40p000ms": {
+          "two_branch_sum_peak_mA": 85.1684,
+          "t_two_branch_sum_peak_ms": 30.2252,
+          "RB_battery_terminal": {
+            "peak_mA": 42.5839,
+            "t_peak_ms": 30.2252,
+            "pulse_charge_mC": 0.35245,
+            "excess_charge_gt_38p1mA_uC": 0.7406,
+            "source_energy_mJ": 1.12785,
+            "duration_gt_38p1mA_ms": 0.27,
+            "duration_gt_40mA_ms": 0.185,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_battery_terminal": {
+            "peak_mA": 42.5839,
+            "t_peak_ms": 30.2252,
+            "pulse_charge_mC": 0.35245,
+            "excess_charge_gt_38p1mA_uC": 0.7406,
+            "source_energy_mJ": 1.12785,
+            "duration_gt_38p1mA_ms": 0.27,
+            "duration_gt_40mA_ms": 0.185,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RB_shunt_domain": {
+            "peak_mA": 42.4889,
+            "t_peak_ms": 30.2252,
+            "pulse_charge_mC": 0.35151,
+            "excess_charge_gt_38p1mA_uC": 0.7155,
+            "source_energy_mJ": 1.12482,
+            "duration_gt_38p1mA_ms": 0.26,
+            "duration_gt_40mA_ms": 0.185,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_shunt_domain": {
+            "peak_mA": 42.4889,
+            "t_peak_ms": 30.2252,
+            "pulse_charge_mC": 0.35151,
+            "excess_charge_gt_38p1mA_uC": 0.7155,
+            "source_energy_mJ": 1.12482,
+            "duration_gt_38p1mA_ms": 0.26,
+            "duration_gt_40mA_ms": 0.185,
+            "duration_gt_45mA_ms": 0.0,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RR_post_leak_max_mA": 0.00031,
+          "LR_post_leak_max_mA": 0.00031
+        },
+        "energy_and_storage_to_nadir": {
+          "t_v3_nadir_ms": 31.6925,
+          "v3_nadir_V": 2.968728,
+          "vbus_at_nadir_V": 2.990585,
+          "e_stor_at_30p0ms_mJ": 1.38658,
+          "e_stor_at_nadir_mJ": 1.28112,
+          "capacitor_energy_released_to_nadir_mJ": 0.10547,
+          "battery_source_energy_to_nadir_mJ": 0.40231,
+          "effective_load_energy_to_nadir_mJ": 0.43188
+        },
+        "device_pulse_soa_post_disconnect": {
+          "R_shunt_0p330_peak_power_mW": 0.6059,
+          "R_shunt_rating_mW": 50.0,
+          "R_shunt_margin_ratio": 82.5,
+          "Q_lim_DMG2301L_peak_power_mW": 4.435,
+          "Q_lim_DMG2301L_DC_rating_mW": 720.0,
+          "Q_rev_NTS4101P_peak_power_mW": 1.488,
+          "Q_rev_NTS4101P_DC_rating_mW": 400.0,
+          "PACK142_PACK149_cell_pulse_SOA_status": "BLOCKED_NO_VENDOR_CELL_PULSE_SOA_CURVE_RFQ_0_OF_5"
+        }
+      }
+    },
+    "x0_14_ablation_legacy_cl_rsm178k": {
+      "case_id": "x0_14_ablation_legacy_cl_rsm178k",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "p_eff_mW": 170.0,
+      "corner": "WC_LOW_LIM_60C_ESR130",
+      "shed_mode": "S1_2MS",
+      "cl_params": {
+        "R_SM_B": "178k",
+        "R_CSA_F": "47k",
+        "C_FILT_F": "4.7n",
+        "C_FB_F": "4.7n",
+        "R_G_F": "4.7k"
+      },
+      "rc": 0,
+      "tran_aborted": false,
+      "netlist_rel": "power_validation/netlists/x0_14_ablation_legacy_cl_rsm178k.cir",
+      "netlist_sha256": "59de06042298024f45d98a4714ac43ad843981c3444a78cb026622558fad827c",
+      "log_rel": "power_validation/logs/x0_14_ablation_legacy_cl_rsm178k.log",
+      "log_sha256": "fd72354ac89a6459bc87d33a43aa1cb4dc09a0a5456b8b1002e9f163a237e10e",
+      "waveform": {
+        "waveform_rel": "power_validation/waveforms/x0_14_ablation_legacy_cl_rsm178k.dat",
+        "bytes": 1272040,
+        "sha256": "101bcb0a841c67dde4a0db70c02315046afd5455d52d936a7cfa2ef110b64615",
+        "compressed": false
+      },
+      "v3_min_V": 3.050448,
+      "t_v3_min_ms": 30.6125,
+      "vbus_min_V": 3.077947,
+      "v3_ss_V": 3.092472,
+      "v3_ge_3p05V": true,
+      "v3_ge_3p00V": true,
+      "ngspice_4branch_sum_peak_30_40_mA": 136.5436,
+      "ngspice_t_4branch_sum_peak_ms": 30.00051,
+      "per_branch_and_energy_analysis": {
+        "samples_total": 3304,
+        "window_pre_disconnect_30p000_30p015ms": {
+          "four_branch_sum_peak_mA": 136.5436,
+          "t_four_branch_sum_peak_ms": 30.00013,
+          "i_rb_at_4sum_peak_mA": 31.9192,
+          "i_rr_at_4sum_peak_mA": 36.3527,
+          "i_lb_at_4sum_peak_mA": 31.9192,
+          "i_lr_at_4sum_peak_mA": 36.3527,
+          "note": "ALL 4 CELLS conducting before S_rr/S_lr open at 30.010ms (~34mA/cell x4 = ~136mA total; NOT single-cell current!)"
+        },
+        "window_post_disconnect_30p015_40p000ms": {
+          "two_branch_sum_peak_mA": 99.8388,
+          "t_two_branch_sum_peak_ms": 30.6025,
+          "RB_battery_terminal": {
+            "peak_mA": 49.9191,
+            "t_peak_ms": 30.6025,
+            "pulse_charge_mC": 0.3495,
+            "excess_charge_gt_38p1mA_uC": 10.443,
+            "source_energy_mJ": 1.11841,
+            "duration_gt_38p1mA_ms": 1.4376,
+            "duration_gt_40mA_ms": 1.2525,
+            "duration_gt_45mA_ms": 0.8358,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_battery_terminal": {
+            "peak_mA": 49.9191,
+            "t_peak_ms": 30.6025,
+            "pulse_charge_mC": 0.3495,
+            "excess_charge_gt_38p1mA_uC": 10.443,
+            "source_energy_mJ": 1.11841,
+            "duration_gt_38p1mA_ms": 1.4376,
+            "duration_gt_40mA_ms": 1.2525,
+            "duration_gt_45mA_ms": 0.8358,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RB_shunt_domain": {
+            "peak_mA": 49.8241,
+            "t_peak_ms": 30.6025,
+            "pulse_charge_mC": 0.34856,
+            "excess_charge_gt_38p1mA_uC": 10.3067,
+            "source_energy_mJ": 1.11538,
+            "duration_gt_38p1mA_ms": 1.4226,
+            "duration_gt_40mA_ms": 1.2475,
+            "duration_gt_45mA_ms": 0.8258,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "LB_shunt_domain": {
+            "peak_mA": 49.8241,
+            "t_peak_ms": 30.6025,
+            "pulse_charge_mC": 0.34856,
+            "excess_charge_gt_38p1mA_uC": 10.3067,
+            "source_energy_mJ": 1.11538,
+            "duration_gt_38p1mA_ms": 1.4226,
+            "duration_gt_40mA_ms": 1.2475,
+            "duration_gt_45mA_ms": 0.8258,
+            "duration_gt_50mA_ms": 0.0,
+            "duration_gt_76p2mA_2xDC_ms": 0.0
+          },
+          "RR_post_leak_max_mA": 0.00031,
+          "LR_post_leak_max_mA": 0.00031
+        },
+        "energy_and_storage_to_nadir": {
+          "t_v3_nadir_ms": 30.6125,
+          "v3_nadir_V": 3.050448,
+          "vbus_at_nadir_V": 3.080393,
+          "e_stor_at_30p0ms_mJ": 1.38642,
+          "e_stor_at_nadir_mJ": 1.3585,
+          "capacitor_energy_released_to_nadir_mJ": 0.02792,
+          "battery_source_energy_to_nadir_mJ": 0.17605,
+          "effective_load_energy_to_nadir_mJ": 0.17627
+        },
+        "device_pulse_soa_post_disconnect": {
+          "R_shunt_0p330_peak_power_mW": 0.8331,
+          "R_shunt_rating_mW": 50.0,
+          "R_shunt_margin_ratio": 60.0,
+          "Q_lim_DMG2301L_peak_power_mW": 1.212,
+          "Q_lim_DMG2301L_DC_rating_mW": 720.0,
+          "Q_rev_NTS4101P_peak_power_mW": 1.725,
+          "Q_rev_NTS4101P_DC_rating_mW": 400.0,
+          "PACK142_PACK149_cell_pulse_SOA_status": "BLOCKED_NO_VENDOR_CELL_PULSE_SOA_CURVE_RFQ_0_OF_5"
+        }
+      }
+    }
+  },
+  "total_ngspice_runs": 14,
+  "all_rc_zero": true,
+  "command_logs": [
+    {
+      "case_id": "x0_01_k2od_b170_s0_4ms_wc_low",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x0_01_k2od_b170_s0_4ms_wc_low.cir' -o '../logs/x0_01_k2od_b170_s0_4ms_wc_low.log'",
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x0_01_k2od_b170_s0_4ms_wc_low.cir",
+      "log_rel": "power_validation/logs/x0_01_k2od_b170_s0_4ms_wc_low.log"
+    },
+    {
+      "case_id": "x0_02_k2od_a190_s0_4ms_wc_low",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x0_02_k2od_a190_s0_4ms_wc_low.cir' -o '../logs/x0_02_k2od_a190_s0_4ms_wc_low.log'",
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x0_02_k2od_a190_s0_4ms_wc_low.cir",
+      "log_rel": "power_validation/logs/x0_02_k2od_a190_s0_4ms_wc_low.log"
+    },
+    {
+      "case_id": "x0_03_k2od_b170_s1_2ms_wc_low",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x0_03_k2od_b170_s1_2ms_wc_low.cir' -o '../logs/x0_03_k2od_b170_s1_2ms_wc_low.log'",
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x0_03_k2od_b170_s1_2ms_wc_low.cir",
+      "log_rel": "power_validation/logs/x0_03_k2od_b170_s1_2ms_wc_low.log"
+    },
+    {
+      "case_id": "x0_04_k2od_a190_s1_2ms_wc_low",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x0_04_k2od_a190_s1_2ms_wc_low.cir' -o '../logs/x0_04_k2od_a190_s1_2ms_wc_low.log'",
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x0_04_k2od_a190_s1_2ms_wc_low.cir",
+      "log_rel": "power_validation/logs/x0_04_k2od_a190_s1_2ms_wc_low.log"
+    },
+    {
+      "case_id": "x0_05_k2od_b170_hw_ctrl_wc_low",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x0_05_k2od_b170_hw_ctrl_wc_low.cir' -o '../logs/x0_05_k2od_b170_hw_ctrl_wc_low.log'",
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x0_05_k2od_b170_hw_ctrl_wc_low.cir",
+      "log_rel": "power_validation/logs/x0_05_k2od_b170_hw_ctrl_wc_low.log"
+    },
+    {
+      "case_id": "x0_06_k2od_a190_hw_ctrl_wc_low",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x0_06_k2od_a190_hw_ctrl_wc_low.cir' -o '../logs/x0_06_k2od_a190_hw_ctrl_wc_low.log'",
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x0_06_k2od_a190_hw_ctrl_wc_low.cir",
+      "log_rel": "power_validation/logs/x0_06_k2od_a190_hw_ctrl_wc_low.log"
+    },
+    {
+      "case_id": "x0_07_k2od_b170_s1_2ms_wc_high",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x0_07_k2od_b170_s1_2ms_wc_high.cir' -o '../logs/x0_07_k2od_b170_s1_2ms_wc_high.log'",
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x0_07_k2od_b170_s1_2ms_wc_high.cir",
+      "log_rel": "power_validation/logs/x0_07_k2od_b170_s1_2ms_wc_high.log"
+    },
+    {
+      "case_id": "x0_08_k2od_b170_s1_2ms_nom27",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x0_08_k2od_b170_s1_2ms_nom27.cir' -o '../logs/x0_08_k2od_b170_s1_2ms_nom27.log'",
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x0_08_k2od_b170_s1_2ms_nom27.cir",
+      "log_rel": "power_validation/logs/x0_08_k2od_b170_s1_2ms_nom27.log"
+    },
+    {
+      "case_id": "x0_09_k2pp_b170_s1_2ms_wc_low",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x0_09_k2pp_b170_s1_2ms_wc_low.cir' -o '../logs/x0_09_k2pp_b170_s1_2ms_wc_low.log'",
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x0_09_k2pp_b170_s1_2ms_wc_low.cir",
+      "log_rel": "power_validation/logs/x0_09_k2pp_b170_s1_2ms_wc_low.log"
+    },
+    {
+      "case_id": "x0_10_k2pp_b170_hw_ctrl_wc_low",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x0_10_k2pp_b170_hw_ctrl_wc_low.cir' -o '../logs/x0_10_k2pp_b170_hw_ctrl_wc_low.log'",
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x0_10_k2pp_b170_hw_ctrl_wc_low.cir",
+      "log_rel": "power_validation/logs/x0_10_k2pp_b170_hw_ctrl_wc_low.log"
+    },
+    {
+      "case_id": "x0_11_k2pp_b170_s1_2ms_wc_high",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x0_11_k2pp_b170_s1_2ms_wc_high.cir' -o '../logs/x0_11_k2pp_b170_s1_2ms_wc_high.log'",
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x0_11_k2pp_b170_s1_2ms_wc_high.cir",
+      "log_rel": "power_validation/logs/x0_11_k2pp_b170_s1_2ms_wc_high.log"
+    },
+    {
+      "case_id": "x0_12_ablation_legacy_cl_rsm174k",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x0_12_ablation_legacy_cl_rsm174k.cir' -o '../logs/x0_12_ablation_legacy_cl_rsm174k.log'",
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x0_12_ablation_legacy_cl_rsm174k.cir",
+      "log_rel": "power_validation/logs/x0_12_ablation_legacy_cl_rsm174k.log"
+    },
+    {
+      "case_id": "x0_13_ablation_fast_cl_rsm178k",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x0_13_ablation_fast_cl_rsm178k.cir' -o '../logs/x0_13_ablation_fast_cl_rsm178k.log'",
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x0_13_ablation_fast_cl_rsm178k.cir",
+      "log_rel": "power_validation/logs/x0_13_ablation_fast_cl_rsm178k.log"
+    },
+    {
+      "case_id": "x0_14_ablation_legacy_cl_rsm178k",
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1x_closure/power_validation/netlists' && ngspice -b 'x0_14_ablation_legacy_cl_rsm178k.cir' -o '../logs/x0_14_ablation_legacy_cl_rsm178k.log'",
+      "rc": 0,
+      "netlist_rel": "power_validation/netlists/x0_14_ablation_legacy_cl_rsm178k.cir",
+      "log_rel": "power_validation/logs/x0_14_ablation_legacy_cl_rsm178k.log"
+    }
+  ]
+}

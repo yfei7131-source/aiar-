@@ -1,0 +1,91 @@
+* IC01-R1 onsemi NTS4101PT1G (-20V 0.90mm 83mOhm) Full 4-Branch TB5 Low-SOC + TB7 UVLO/Unplug Verification
+.include /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1_convergence/power_topology_audit/halo_ic01_r1_ext.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+V_REF n_ref 0 DC 1.250
+
+* Rail A: onsemi NTS4101PT1G (83mOhm typ, ACTIVE -20V 0.90mm <= 0.95mm)
+V_BA1 ba1 0 DC 3.05
+R_BA1 ba1 rba 0.350
+V_BA2 ba2 0 DC 3.05
+R_BA2 ba2 lba 0.250
+V_BA3 ba3 0 DC 3.05
+R_BA3 ba3 rra 0.620
+V_BA4 ba4 0 DC 3.05
+R_BA4 ba4 lra 0.620
+X_A1 rba vsys_nts n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_A2 lba vsys_nts n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.140
+X_A3 rra vsys_nts n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+X_A4 lra vsys_nts n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+C_VA vsys_nts 0 100u
+X_BKA vsys_nts swa da 0 TPS62A01_CORE_R6R1
+L_A swa la 2.2u
+R_LA la v3v3_nts 0.120
+C_3A v3v3_nts 0 22u
+I_LDA v3v3_nts 0 PWL(0 45m 1m 45m 1.1m 140m 4m 140m 4.1m 45m 5m 45m)
+
+* Rail B: NRND DMP2160UW-7 (120mOhm baseline)
+V_BB1 bb1 0 DC 3.05
+R_BB1 bb1 rbb 0.350
+V_BB2 bb2 0 DC 3.05
+R_BB2 bb2 lbb 0.250
+V_BB3 bb3 0 DC 3.05
+R_BB3 bb3 rrb 0.620
+V_BB4 bb4 0 DC 3.05
+R_BB4 bb4 lrb 0.620
+X_B1 rbb vsys_2160 n_ref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.330
+X_B2 lbb vsys_2160 n_ref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.140
+X_B3 rrb vsys_2160 n_ref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.215
+X_B4 lrb vsys_2160 n_ref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.215
+C_VB vsys_2160 0 100u
+X_BKB vsys_2160 swb db 0 TPS62A01_CORE_R6R1
+L_B swb lb 2.2u
+R_LB lb v3v3_2160 0.120
+C_3B v3v3_2160 0 22u
+I_LDB v3v3_2160 0 PWL(0 45m 1m 45m 1.1m 140m 4m 140m 4.1m 45m 5m 45m)
+
+* Rail C: Active -20V DMP2240UW-7 (200mOhm alt)
+V_BC1 bc1 0 DC 3.05
+R_BC1 bc1 rbc 0.350
+V_BC2 bc2 0 DC 3.05
+R_BC2 bc2 lbc 0.250
+V_BC3 bc3 0 DC 3.05
+R_BC3 bc3 rrc 0.620
+V_BC4 bc4 0 DC 3.05
+R_BC4 bc4 lrc 0.620
+X_C1 rbc vsys_2240 n_ref 0 HALO_BRANCH_DMP2240 PARAMS: RSENSE=0.330
+X_C2 lbc vsys_2240 n_ref 0 HALO_BRANCH_DMP2240 PARAMS: RSENSE=0.140
+X_C3 rrc vsys_2240 n_ref 0 HALO_BRANCH_DMP2240 PARAMS: RSENSE=0.215
+X_C4 lrc vsys_2240 n_ref 0 HALO_BRANCH_DMP2240 PARAMS: RSENSE=0.215
+C_VC vsys_2240 0 100u
+X_BKC vsys_2240 swc dc 0 TPS62A01_CORE_R6R1
+L_C swc lc 2.2u
+R_LC lc v3v3_2240 0.120
+C_3C v3v3_2240 0 22u
+I_LDC v3v3_2240 0 PWL(0 45m 1m 45m 1.1m 140m 4m 140m 4.1m 45m 5m 45m)
+
+* TB7 Active Turn-Off UVLO + Unplug on NTS4101PT1G (vin=0V, vout ramps 0 -> 4.35V fast, then 4.35 -> 5.50V USB fault!)
+V_SRC_UV  vin_uv  0 DC 0.0
+R_SER_UV  vin_uv  drn_uv 0.05
+V_OUT_UV  vout_uv 0 PWL(0 0 0.2m 0 0.25m 4.35 2.5m 4.35 2.55m 5.50 5m 5.50)
+X_ID_UV   drn_uv  vout_uv 0 FAST_IDEAL_DIODE_NTS4101
+
+.tran 5u 5.0m 0 5u
+.control
+run
+set wr_vecnames
+wrdata /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1_convergence/power_topology_audit/wf_r1_nts4101p_tb5_tb7.dat v(v3v3_nts) v(vsys_nts) v(v3v3_2160) v(v3v3_2240) v(vout_uv)
+let i_rev_uv = -i(V_SRC_UV)
+meas tran tb5_nts4101_v3v3_min  MIN v(v3v3_nts)  from=1.5m to=4.0m
+meas tran tb5_nts4101_vsys_min  MIN v(vsys_nts)  from=1.5m to=4.0m
+meas tran tb5_dmp2160_v3v3_min  MIN v(v3v3_2160) from=1.5m to=4.0m
+meas tran tb5_dmp2160_vsys_min  MIN v(vsys_2160) from=1.5m to=4.0m
+meas tran tb5_dmp2240_v3v3_min  MIN v(v3v3_2240) from=1.5m to=4.0m
+meas tran tb5_dmp2240_vsys_min  MIN v(vsys_2240) from=1.5m to=4.0m
+meas tran tb7_nts4101_irev_pk_4v35 MIN i_rev_uv  from=0.2m to=2.4m
+meas tran tb7_nts4101_irev_ss_4v35 AVG i_rev_uv  from=1.5m to=2.4m
+meas tran tb7_nts4101_irev_pk_5v50 MIN i_rev_uv  from=2.5m to=5.0m
+meas tran tb7_nts4101_irev_ss_5v50 AVG i_rev_uv  from=4.0m to=4.9m
+quit
+.endc
+.end

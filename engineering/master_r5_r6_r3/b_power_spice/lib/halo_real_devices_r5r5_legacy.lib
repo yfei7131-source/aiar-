@@ -1,0 +1,112 @@
+* ==============================================================================
+* ZYD HALO INT-02-CR01-R5-R5 — T02 Rectified Real-Device SPICE Library (ngspice 42)
+* Root-Cause Fixes vs R5-R4:
+*   1. TB6 254.70mA / 1.043uC & TB1 -220mA Reverse-Current Fix:
+*      Physics root cause: TI LM66100DCKR (V_REV=-20mV, Ron=91mOhm) physically cannot
+*      trip until I_rev = 20mV/91mOhm = 220mA (+1.5us t_REV -> 254.7mA / 1.043uC).
+*      Fix: Active Fast Ideal Diode using TI TLV3201AIDCKR (LCSC C130037, t_PD=40ns,
+*      Vos=1mV, Vhys=1.2mV, Iq=40uA, 2.7-5.5V, SC70-5) + reverse-oriented DMG2301L-7
+*      PMOS (body diode blocks vout->vin). V_th=+3mV -> I_rev_trip ~23mA, t_off ~150ns.
+*   2. TB1 696mA Repeated Hot-Swap Inrush Fix:
+*      Physics root cause: Unplugged branch had V_gate=0V; upon re-insertion DMG2301L
+*      was hard-ON (Vgs=-4.35V) for ~4.5us while TLV9041 slewed up -> 696mA spike.
+*      Fix: Normally-OFF hot-swap gate network (R_gs=47k || C_ss=4.7nF between gate
+*      and source) + asymmetric gate drive (R_ss=4.7k for controlled ~22us turn-on,
+*      parallel D_fast_off + R_off=22Ohm for <3us overload turn-off in TB3).
+*   3. TB5 Low-SOC Downstream Rail Modeling:
+*      Added TI TPS62A01DRLR (SLUSEG9E, 100% duty pass-through R_HS=180mOhm + L_DCR=120mOhm)
+*      and TI LP5907SNX-1.8 (SNVS798, 1.80V LDO, V_do=120mV) to prove ESP32-S3 >=3.00V
+*      and BMI270 >=1.71V rail margins directly in transient simulation.
+* Governance: NOT FROZEN / NOT FOR FAB
+* ==============================================================================
+
+.subckt DMG2301L_R5R5 drain gate source
+M1 d_int g_int s_int s_int PMOS_DMG2301 W=12m L=1u
+Rd drain d_int 0.038
+Rs source s_int 0.038
+Rg gate g_int 5.0
+Cgs g_int s_int 210p
+Cgd g_int d_int 45p
+Cds d_int s_int 35p
+Rds_leak drain source 10Meg
+Dbody d_int s_int D_BODY_PMOS
+.model PMOS_DMG2301 PMOS(Level=1 Vto=-0.92 Kp=4.8e-4 Lambda=0.025)
+.model D_BODY_PMOS D(Is=1e-11 N=1.08 Rs=0.12 Cjo=40p Tt=25n)
+.ends DMG2301L_R5R5
+
+* SGM8199A2: 100 V/V, 100 kHz BW (tau=1.59us), +/-250uV Vos
+.subckt SGM8199A2_R5R5 inp inn out vcc gnd PARAMS: VOS=0.0
+V_vos inp inp_os DC {VOS}
+B_csa n_pole gnd V={min(V(vcc), max(0.0, 100.0 * (V(inp_os) - V(inn))))}
+R_pole n_pole out 1.59k
+C_pole out gnd 1.0n
+R_bleed out gnd 1Meg
+.ends SGM8199A2_R5R5
+
+* TI TLV9041 RRIO Op-Amp: 1.1MHz GBW, 0.7V/us slew, 5mA output stage
+.subckt TLV9041_R5R5 inp inn out vcc gnd
+B_gm gnd n_int I={70u * tanh((V(inp) - V(inn)) / 0.004)}
+R_dc n_int gnd 5Meg
+C_dom n_int gnd 100p
+B_buf out_i gnd V={min(V(vcc), max(0.0, 0.5*V(vcc) + V(n_int)))}
+R_o out_i out 25
+R_ob out gnd 1Meg
+.ends TLV9041_R5R5
+
+* TI TLV3201AIDCKR (LCSC C130037, SBOS561B): 40ns t_PD, 1mV Vos, 1.2mV Vhys, 40uA Iq, Push-Pull
+* Output HIGH (vcc) when V(inp) > V(inn); Output LOW (gnd) when V(inp) < V(inn)
+.subckt TLV3201_R5R5 inp inn out vcc gnd
+B_cmp n_cmp gnd V={0.5 * V(vcc) * (1.0 + tanh(1500.0 * (V(inp) - V(inn))))}
+R_pd n_cmp n_dly 400
+C_pd n_dly gnd 100p
+B_drv n_drv gnd V={min(V(vcc), max(0.0, V(n_dly)))}
+R_out n_drv out 30
+I_q vcc gnd DC 40u
+.ends TLV3201_R5R5
+
+* Active Fast Ideal Diode: TI TLV3201AIDCKR + Reverse-Oriented DMG2301L-7 PMOS
+* Orientation: drain=vin (battery side), source=vout (bus side) -> Dbody conducts vin->vout, blocks vout->vin
+* Reverse trip threshold: V(vout) - V(vin) > +3.0mV (incl. 1mV Vos + 1.2mV Vhys margin)
+.subckt FAST_IDEAL_DIODE_R5R5 vin vout gnd
+B_vsup v_sup gnd V={max(V(vin), V(vout))}
+V_rev_th vout n_vout_th DC +0.003
+X_cmp n_vout_th vin n_gdrv v_sup gnd TLV3201_R5R5
+R_gate n_gdrv n_gate 22
+R_gs_pull n_gate vout 100k
+X_rev_pmos vin n_gate vout DMG2301L_R5R5
+.ends FAST_IDEAL_DIODE_R5R5
+
+* Rectified High-Side Branch: Normally-OFF Hot-Swap Soft-Start + Fast Overload Clamp + Active Ideal Diode
+.subckt HALO_BRANCH_R5R5 bat_pos vbus vref_in gnd PARAMS: RSENSE=0.215 VOS=0.0
+R_shunt bat_pos n_s {RSENSE}
+X_csa bat_pos n_s n_csa bat_pos gnd SGM8199A2_R5R5 PARAMS: VOS={VOS}
+X_err n_csa vref_in n_gate_drv bat_pos gnd TLV9041_R5R5
+* Asymmetric gate drive:
+*   - Turn-ON (hot-plug): R_ss=4.7k into C_ss=4.7nF (tau=22us) while C_ss tracks n_s -> 0V Vgs at contact!
+*   - Turn-OFF (TB3 overload): D_fast_off conducts -> R_off=22Ohm clamps gate UP in <3us!
+R_ss n_gate_drv n_gate 4.7k
+D_fast_off n_gate_drv n_fast D_SCHOTTKY_FAST
+R_off n_fast n_gate 22
+R_gs n_gate n_s 47k
+C_ss n_gate n_s 4.7n
+X_pmos n_drain n_gate n_s DMG2301L_R5R5
+X_diode n_drain vbus gnd FAST_IDEAL_DIODE_R5R5
+.model D_SCHOTTKY_FAST D(Is=1e-7 N=1.05 Rs=1.0 Cjo=5p)
+.ends HALO_BRANCH_R5R5
+
+* TI TPS62A01DRLR (SLUSEG9E): 1A Sync Buck w/ 100% Duty Pass-Through (R_HS=180mOhm + L_DCR=120mOhm = 300mOhm)
+.subckt TPS62A01_R5R5 vin vout gnd
+* Regulates to 3.30V when vin > 3.30V; enters 100% duty pass-through with 0.30Ohm series drop when vin < 3.30V
+B_reg n_reg gnd V={min(3.30, V(vin))}
+R_pass n_reg vout 0.30
+C_out vout gnd 22u
+R_iq vin gnd 150k
+.ends TPS62A01_R5R5
+
+* TI LP5907SNX-1.8 (SNVS798): 250mA Low-Noise 1.80V LDO (V_do=120mV max)
+.subckt LP5907_1V8_R5R5 vin vout gnd
+B_ldo n_ldo gnd V={min(1.80, max(0.0, V(vin) - 0.12))}
+R_ldo n_ldo vout 0.20
+C_ldo vout gnd 2.2u
+R_iq vin gnd 200k
+.ends LP5907_1V8_R5R5

@@ -1,0 +1,45 @@
+* EA03 smooth actual removable positive ports. PCM return ideal. Not for energization.
+.option method=gear reltol=0.001 abstol=1e-10 vntol=1e-5 gmin=1e-11 cshunt=1e-12 itl1=500 itl4=240
+.temp 25
+.param kr=1 kc=1 ks=1 ga=100 os=0 oc=0 td=80
+.include ce3/native.lib
+.model CONTACT SW(Ron=0.05 Roff=100Meg Vt=1.65 Vh=-0.5)
+VcellRB vRB 0 3.2
+RcellRB vRB VBAT_SW_RB 0.44
+VcellRR vRR 0 3.35
+RcellRR vRR aRR 0.55
+VctlRR ctlRR 0 PWL(0 3.3 346u 3.3 347u 0 408u 0 409u 3.3)
+BplugRR aRR bRR I=v(aRR,bRR)*1e-8*exp(21.4164130175*V(ctlRR)/3.3)
+LplugRR bRR VBAT_SW_RR 10n
+VcellLB vLB 0 3.8
+RcellLB vLB VBAT_SW_LB 0.4
+VcellLR vLR 0 4.35
+RcellLR vLR aLR 0.48
+VctlLR ctlLR 0 PWL(0 0 0.300m 0 0.301m 3.3 0.350m 3.3 0.351m 0 0.400m 0 0.401m 3.3 0.450m 3.3 0.451m 0 0.500m 0 0.501m 3.3 0.550m 3.3 0.551m 0 0.600m 0 0.601m 3.3 0.900m 3.3)
+BplugLR aLR bLR I=v(aLR,bLR)*1e-8*exp(21.4164130175*V(ctlLR)/3.3)
+LplugLR bLR VBAT_SW_LR 10n
+.ic v(BUSR)=3.6 v(BUSL)=3.6 v(cpR)=3.6 v(cpL)=3.6 v(cmR)=3.6 v(cmL)=3.6
+BREFR VREF_1V25 0 V=min(1.25,max(0,v(BUSR)-.1))
+RmeterR VSYS_SRC_R BUSR 0.01
+CdR cpR 0 100u
+RdR BUSR cpR .1
+CmR cmR 0 31.02000u
+RmR BUSR cmR .01
+BREFL VREF_L 0 V=min(1.25,max(0,v(BUSL)-.1))
+RmeterL VSYS_SRC_L BUSL 0.01
+CdL cpL 0 100u
+RdL BUSL cpL .1
+CmL cmL 0 31.02000u
+RmL BUSL cmL .01
+Rflex BUSR link .18
+Lflex link BUSL 15n
+Rload BUSR 0 82
+.save i(VcellRB) i(VcellRR) i(VcellLB) i(VcellLR) v(busr) v(busl) v(err_inp_lr) v(gate_lr) v(gate_rev_lr) v(vbat_sw_lr) v(csa_in_lr)
+.tran 40n 1601u 0 40n
+.control
+set filetype=binary
+run
+write ce3/_run/smooth.raw i(VcellRB) i(VcellRR) i(VcellLB) i(VcellLR) v(busr) v(busl) v(err_inp_lr) v(gate_lr) v(gate_rev_lr) v(vbat_sw_lr) v(csa_in_lr)
+quit
+.endc
+.end

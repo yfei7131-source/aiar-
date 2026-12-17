@@ -1,0 +1,11 @@
+digraph supervision {
+ rankdir=LR
+ node [shape=box]
+ Cold -> Prove [label="RAW > 2.60, 1V8 valid"]
+ Prove -> Watch [label="WD initialized, self-test, manual"]
+ Watch -> Test [label="fresh 2.65V margin, 50ms guard, both bases"]
+ Test -> Watch [label="end 2.1ms envelope"]
+ Watch -> Watch [label="3.20V previously running only if RAW >= 2.5375"]
+ {Test Watch Prove} -> Lock [label="rail fault, wet, heat, loss of supervision or contact uncertainty"]
+ Lock -> Cold [label="manual only, workload and charge OFF"]
+}

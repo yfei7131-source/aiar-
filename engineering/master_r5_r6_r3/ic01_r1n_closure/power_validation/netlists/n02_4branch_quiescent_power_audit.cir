@@ -1,0 +1,65 @@
+* N02 Direct 4-Branch Quiescent Current & Static Power Audit (3.80V 4-cell & 3.15V 1-cell)
+.include ../lib/halo_ic01_r1n_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+
+* Measure 4 parallel ideal-diode modules (1 active conducting 0mA idle + 3 ejected vin=0V) @ VBUS = 3.15V AND 4-active @ 3.80V
+* --- Case 1: Legacy FAST_IDEAL_DIODE_NTS4101 (MCP6566 100uA/ch) ---
+V_leg315 vb_leg315 0 DC 3.15
+V_leg315_c vc_leg315 0 DC 3.20
+X_leg1_1 vc_leg315 vb_leg315 0 FAST_IDEAL_DIODE_NTS4101
+X_leg1_2 0         vb_leg315 0 FAST_IDEAL_DIODE_NTS4101
+X_leg1_3 0         vb_leg315 0 FAST_IDEAL_DIODE_NTS4101
+X_leg1_4 0         vb_leg315 0 FAST_IDEAL_DIODE_NTS4101
+
+V_leg380 vb_leg380 0 DC 3.80
+X_leg4_1 vb_leg380 vb_leg380 0 FAST_IDEAL_DIODE_NTS4101
+X_leg4_2 vb_leg380 vb_leg380 0 FAST_IDEAL_DIODE_NTS4101
+X_leg4_3 vb_leg380 vb_leg380 0 FAST_IDEAL_DIODE_NTS4101
+X_leg4_4 vb_leg380 vb_leg380 0 FAST_IDEAL_DIODE_NTS4101
+
+* --- Case 2: M02-B2 Baseline (TLV9061 538uA + MAX9140 150uA) ---
+V_m02_315 vb_m02_315 0 DC 3.15
+V_m02_315c vc_m02_315 0 DC 3.20
+X_m02_1_1 vc_m02_315 vb_m02_315 0 M02_B_LINEAR_SERVO_HYBRID PARAMS: IQ_SRV_UA=538.0 IQ_CMP_UA=150.0
+X_m02_1_2 0          vb_m02_315 0 M02_B_LINEAR_SERVO_HYBRID PARAMS: IQ_SRV_UA=538.0 IQ_CMP_UA=150.0
+X_m02_1_3 0          vb_m02_315 0 M02_B_LINEAR_SERVO_HYBRID PARAMS: IQ_SRV_UA=538.0 IQ_CMP_UA=150.0
+X_m02_1_4 0          vb_m02_315 0 M02_B_LINEAR_SERVO_HYBRID PARAMS: IQ_SRV_UA=538.0 IQ_CMP_UA=150.0
+
+V_m02_380 vb_m02_380 0 DC 3.80
+X_m02_4_1 vb_m02_380 vb_m02_380 0 M02_B_LINEAR_SERVO_HYBRID PARAMS: IQ_SRV_UA=538.0 IQ_CMP_UA=150.0
+X_m02_4_2 vb_m02_380 vb_m02_380 0 M02_B_LINEAR_SERVO_HYBRID PARAMS: IQ_SRV_UA=538.0 IQ_CMP_UA=150.0
+X_m02_4_3 vb_m02_380 vb_m02_380 0 M02_B_LINEAR_SERVO_HYBRID PARAMS: IQ_SRV_UA=538.0 IQ_CMP_UA=150.0
+X_m02_4_4 vb_m02_380 vb_m02_380 0 M02_B_LINEAR_SERVO_HYBRID PARAMS: IQ_SRV_UA=538.0 IQ_CMP_UA=150.0
+
+* --- Case 3: N02-C1 Unified Low-Iq (TLV9001 60uA + MCP6566 100uA) ---
+V_n02_315 vb_n02_315 0 DC 3.15
+V_n02_315c vc_n02_315 0 DC 3.20
+X_n02_1_1 vc_n02_315 vb_n02_315 0 N02_C1_LOW_IQ_IDEAL_DIODE PARAMS: IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+X_n02_1_2 0          vb_n02_315 0 N02_C1_LOW_IQ_IDEAL_DIODE PARAMS: IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+X_n02_1_3 0          vb_n02_315 0 N02_C1_LOW_IQ_IDEAL_DIODE PARAMS: IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+X_n02_1_4 0          vb_n02_315 0 N02_C1_LOW_IQ_IDEAL_DIODE PARAMS: IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+
+V_n02_380 vb_n02_380 0 DC 3.80
+X_n02_4_1 vb_n02_380 vb_n02_380 0 N02_C1_LOW_IQ_IDEAL_DIODE PARAMS: IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+X_n02_4_2 vb_n02_380 vb_n02_380 0 N02_C1_LOW_IQ_IDEAL_DIODE PARAMS: IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+X_n02_4_3 vb_n02_380 vb_n02_380 0 N02_C1_LOW_IQ_IDEAL_DIODE PARAMS: IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+X_n02_4_4 vb_n02_380 vb_n02_380 0 N02_C1_LOW_IQ_IDEAL_DIODE PARAMS: IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+
+.tran 10u 2m 0 10u
+.control
+run
+let i_leg_1c = -(i(V_leg315) + i(V_leg315_c))
+let i_leg_4c = -i(V_leg380)
+let i_m02_1c = -(i(V_m02_315) + i(V_m02_315c))
+let i_m02_4c = -i(V_m02_380)
+let i_n02_1c = -(i(V_n02_315) + i(V_n02_315c))
+let i_n02_4c = -i(V_n02_380)
+meas tran leg_1c_iq AVG i_leg_1c from=1.0m to=2.0m
+meas tran leg_4c_iq AVG i_leg_4c from=1.0m to=2.0m
+meas tran m02_1c_iq AVG i_m02_1c from=1.0m to=2.0m
+meas tran m02_4c_iq AVG i_m02_4c from=1.0m to=2.0m
+meas tran n02_1c_iq AVG i_n02_1c from=1.0m to=2.0m
+meas tran n02_4c_iq AVG i_n02_4c from=1.0m to=2.0m
+quit
+.endc
+.end

@@ -1,0 +1,3334 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-W-00-W1-POWER-SAFETY-AND-COMPLEXITY-MATRIX",
+  "timestamp_utc": "2026-12-10T21:18:19.507649+00:00",
+  "simulator": "** ngspice-42 : Circuit level simulation program",
+  "contract_anchor": {
+    "central_commit": "0e3c6e628da93e82109eae2054c9afbe6f922dbd",
+    "contract_path": "research/INT-02/CR01-R5-R6-R3/IC01-R1-W/TASK_PLAN_AND_PROMPTS.md",
+    "contract_blob": "bd8c428eaa2cb41e028ec50f9ee93523f45fb342",
+    "engineering_parent_commit": "e118f40b874073976aa384b2448e64057e8580e0"
+  },
+  "governance": {
+    "status": "NOT FROZEN / NOT FOR FAB — ISOLATED NECESSARY-CONDITIONS SCREENING ONLY",
+    "global_optimum_claimed": false,
+    "stopped_direct_ics_restarted": false,
+    "consumed_dynamic_r1w_heads_of_02_04_05": false,
+    "dual_small_2ms_frozen": false,
+    "d08b_and_35ms_frozen": false,
+    "strict_tb6_lt_10mA_maintained": true,
+    "model_not_equal_physical": true,
+    "retained_historical_negative_controls": {
+      "M09_historical_RR_recovery": "2.330011 V FAIL (T02 OPEN)",
+      "H04_updated_model": "0.327858 V FAIL",
+      "B170_S0_4ms_WC_60C_ESR130_on_W1_K2_OD": "2.802029 V FAIL (<3.00V)",
+      "A190_S0_4ms_WC_60C_ESR130_on_W1_K2_OD": "2.873996 V FAIL (<3.00V)",
+      "RB_LB_215mW_dual_small": "Route A UNSAFE / Route B collapse (retained from R1-R/R1-U/R1-V)"
+    }
+  },
+  "candidate_screening_and_comparison_matrix": [
+    {
+      "candidate_id": "W1-BASE-C2",
+      "family": "R1-V Baseline Two-Stage Open-Drain (0.40mm X2QFN)",
+      "screening_stage_result": "SCREENED_OUT_SAFETY_AND_DFM_FAIL",
+      "elimination_reasons": [
+        "ELECTRICAL_SAFETY_FAIL: R1V-HW-POGO-BOUNCE-BREAK-BACKFEED-01 (-62.9041 mA @ 600ns 0C WC, -21.4993 mA @ 80ns 27C; >> 10.0 mA TB6 hard gate).",
+        "SPACE_AND_DFM_FAIL (pinned 04 ME 1fc2395c): 4x 0.40mm-pitch X2QFN fail ordinary-TH DFM (R1V-ME-DFM-0P40-TH-01); 36x 0402s + 28 unplaced 0201s on PCB1 (R1V-ME-SPACE-PCB1-01)."
+      ],
+      "total_fps_with_c_u41_vdd": 377,
+      "pcb1_pcb2_pcb3_fps": [
+        213,
+        148,
+        16
+      ],
+      "zero_p40mm_ic_count": 4,
+      "precision_0402_count": 36,
+      "worst_bounce_mA": 62.9041,
+      "same_version_cost_anchor_cny": "Pinned 05 SCM b84c5515: V0 Opt Lab ¥3,325.52; S3 freight-retained ¥2,535.21; cond. DDP ¥2,355.21 (Opt ¥2,245.62) — FAIL <=¥2,000.",
+      "evidence_tier": "SPICE_MODEL_AND_PINNED_ME_SCM_FAIL"
+    },
+    {
+      "candidate_id": "W1-BASE-C3",
+      "family": "R1-V Baseline Two-Stage Push-Pull (0.40mm X2QFN)",
+      "screening_stage_result": "SCREENED_OUT_SAFETY_AND_DFM_FAIL",
+      "elimination_reasons": [
+        "ELECTRICAL_SAFETY_FAIL: Pogo bounce -38.5336 mA @ 600ns 60C WC (plus RB -9.8859 mA marginal).",
+        "SPACE_AND_DFM_FAIL (pinned 04 ME 1fc2395c): 4x 0.40mm-pitch X2QFN fail ordinary-TH DFM; 26 unplaced 0201s on PCB1.",
+        "DATASHEET_CAVEAT: SNOSDA3H Sec 6.4.3 (p.23) push-pull ESD diode clamp to V+."
+      ],
+      "total_fps_with_c_u41_vdd": 373,
+      "pcb1_pcb2_pcb3_fps": [
+        211,
+        146,
+        16
+      ],
+      "zero_p40mm_ic_count": 4,
+      "precision_0402_count": 36,
+      "worst_bounce_mA": 38.5336,
+      "same_version_cost_anchor_cny": "Pinned 05 SCM b84c5515: V0 Opt Lab ¥3,325.07; S3 cond. DDP ¥2,354.76 (Opt ¥2,245.17) — FAIL <=¥2,000.",
+      "evidence_tier": "SPICE_MODEL_AND_PINNED_ME_SCM_FAIL"
+    },
+    {
+      "candidate_id": "W1-K1-FASTCL-RUC",
+      "family": "Minimal Electrical Bounce Fix Only on C2 (0.40mm X2QFN Retained)",
+      "screening_stage_result": "SCREENED_OUT_SPACE_AND_DFM_FAIL",
+      "elimination_reasons": [
+        "ELECTRICAL_MODEL_PASS: Fast RC CL (4.7k/470p) + delete R_loc 0.22 ohm + reallocated 4.7 uF C_loc cuts 600ns 0C WC 10nH bounce to -1.9604 mA (<10.0 mA).",
+        "SCREENED_OUT_ON_DFM_AND_SPACE: Still retains ALL FOUR 0.40mm-pitch X2QFN ICs (R1V-ME-DFM-0P40-TH-01 FAIL) and 36x 0402 precision resistors (~26 unplaced 0201s on PCB1)."
+      ],
+      "total_fps_with_c_u41_vdd": 375,
+      "pcb1_pcb2_pcb3_fps": [
+        212,
+        147,
+        16
+      ],
+      "zero_p40mm_ic_count": 4,
+      "precision_0402_count": 36,
+      "worst_bounce_mA": 1.9604,
+      "evidence_tier": "SPICE_MODEL_PASS_DFM_FAIL"
+    },
+    {
+      "candidate_id": "W1-K3-1STG-0P50-OD",
+      "family": "Complexity Reduction Extreme: Single-Stage Hysteretic 0.50mm TLV9022DSGR (Deletes Entire Stage-1 Servo)",
+      "screening_stage_result": "SCREENED_OUT_ELECTRICAL_SAFETY_FAIL",
+      "elimination_reasons": [
+        "ELECTRICAL_SAFETY_FAIL (TB6 < 10.0 mA VIOLATED): Even sensing upstream vbat_sw vs vbus (R_tot = 0.405 ohm on main cells RR/LR), worst-case TI SNOSDA3H V_OS=+2.0mV + 0.1% divider (+/-3.73mV total input-referred) yields RR=-10.4972 mA on 600ns bounce AND -12.9041 mA on slow 4.20V 60C DC reverse ramp (> 10.0 mA hard gate!).",
+        "PROVEN_WINDOW_IMPOSSIBILITY: Available window between 6.25mA 4-cell light-load forward drop (+2.53mV) and -10.0mA reverse limit (-4.05mV) is 6.58mV total, which is STRICTLY SMALLER than the 7.46mV worst-case tolerance band (+/-3.73mV) of TLV9022 + 0.1% divider. Shifting R_FM_B forward to block DC reverse forces light-load chatter!"
+      ],
+      "total_fps_with_c_u41_vdd": 333,
+      "pcb1_pcb2_pcb3_fps": [
+        191,
+        126,
+        16
+      ],
+      "zero_p40mm_ic_count": 0,
+      "precision_0402_count": 20,
+      "worst_bounce_mA": 10.497169,
+      "worst_dc_rev_mA": 12.9041,
+      "evidence_tier": "SPICE_MODEL_AND_ANALYTICAL_FALSIFICATION"
+    },
+    {
+      "candidate_id": "W1-K4-1STG-0P50-PP",
+      "family": "Complexity Reduction Extreme: Single-Stage Hysteretic 0.50mm TLV9032DSGR Push-Pull",
+      "screening_stage_result": "SCREENED_OUT_ELECTRICAL_SAFETY_FAIL",
+      "elimination_reasons": [
+        "ELECTRICAL_SAFETY_FAIL (TB6 < 10.0 mA VIOLATED): RR=-10.4068 mA on 600ns bounce AND -12.7055 mA on slow 4.20V 60C DC reverse ramp (> 10.0 mA hard gate; identical 7.46mV > 6.58mV impossibility bound + SNOSDA3H Sec 6.4.3 ESD caveat)."
+      ],
+      "total_fps_with_c_u41_vdd": 329,
+      "pcb1_pcb2_pcb3_fps": [
+        189,
+        124,
+        16
+      ],
+      "zero_p40mm_ic_count": 0,
+      "precision_0402_count": 20,
+      "worst_bounce_mA": 10.406819,
+      "worst_dc_rev_mA": 12.7055,
+      "evidence_tier": "SPICE_MODEL_AND_ANALYTICAL_FALSIFICATION"
+    },
+    {
+      "candidate_id": "STOPPED_DIRECT_IC_FAMILY",
+      "family": "Inherited Stopped Direct-Replacement Ideal-Diode / Mux ICs (NOT Restarted)",
+      "screening_stage_result": "RETAINED_STOPPED_FROM_R1T_R1U",
+      "elimination_reasons": [
+        "LM66200 + 7 R1-T peers (TPS2121/TPS2116/FPF1320/MAX40200/LM66100/MAX40203/LTC4415): STOPPED in R1-T/R1-U (dual-input mux breaks 4-cell independent protection or lacks <10mA fast RCB).",
+        "TI LM74700-Q1 (SNOSD17G): V_ANODE_POR_RISE = 3.9V MAX -> FAILS 1S Li-Ion 3.2-3.8V.",
+        "ADI LTC4412 (4412fb): t_G(OFF) = 13us typ / 22us MAX -> FAILS TB6 <10mA."
+      ],
+      "evidence_tier": "INHERITED_PRIMARY_DATASHEET_REJECTION"
+    },
+    {
+      "candidate_id": "W1-K2-OD",
+      "family": "FEASIBLE PRIORITY CANDIDATE: Two-Stage 0.50mm Ordinary-TH Open-Drain (TLV9022DSGR + TLV9002IDSGR) + Shared vout Divider + 1% 0201 R_sm + Fast RC CL + Native MLCC C_loc",
+      "screening_stage_result": "SURVIVES_FINITE_FEASIBLE_SET_MODEL_SCOPED_PENDING_ME_SCM_PHYSICAL",
+      "key_engineering_changes_vs_c2_377": [
+        "Eliminates ALL 4x 0.40mm-pitch X2QFN ICs: replaces 2x TLV9024RUCR -> 2x TLV9022DSGR (0.50mm WSON-8 DSG0008A, ALREADY in BOM as U19 & LCSC C2985525 IN STOCK!) and 2x TLV9002SIRUGR -> 2x TLV9002IDSGR (0.50mm WSON-8 DSG0008A, SBOS833).",
+        "Deletes 2x R_loc 0.22 ohm specialty resistors (ROHM UCR006YVPFLR220, overseas-only -¥20.48..-¥40.96); uses native 0.015 ohm MLCC ESR directly on temple Pogo node -> cures Mechanism A (-21.5mA -> <3mA).",
+        "Reallocates C_loc = 4.7 uF effective (10uF 10V X5R 0402 GRM155R61A106ME44D, ALREADY in BOM; verified even at 2.2 uF worst-case DC-bias!) from frozen 132 uF/side bus (127.3 + 4.7 = 132.0 uF/side, EXACT 264.0 uF frozen total!) + value-only fast RC CL loop (R_csa 47k->4.7k, C_filt 4.7n->470p, C_fb 4.7n->470p, R_g 4.7k->470) -> cures Mechanism B (-62.9mA -> -2.03mA @ 4.7uF / -7.27mA @ 2.2uF DC-bias + 10nH!).",
+        "Shares Stage-2 vout 0.1% 0402 divider (R_fp_t/b + C_fp_t/b) with Stage-1 X_servo srv_inp -> deletes 8x 0402 resistors + 4x 0201 caps (-12 FPs!) AND gives X_servo helpful reverse-surge feed-forward.",
+        "Downgrades remaining 8x non-critical Stage-1 R_sm_t/b (20k/174k) from 0.1% 0402 -> standard 1% 0201 -> restores precision 0402 count from 36 -> 20!"
+      ],
+      "total_fps_with_c_u41_vdd": 363,
+      "delta_fps_vs_c2_377": -14,
+      "delta_fps_vs_formal_338": 25,
+      "pcb1_pcb2_pcb3_fps": [
+        206,
+        141,
+        16
+      ],
+      "zero_p40mm_ic_count": 0,
+      "min_ic_pitch_mm": 0.5,
+      "ordinary_th_dfm_necessary_condition": "PASS_0P50MM_WSON8_IDENTICAL_TO_VERIFIED_FORMAL_U19 (Formal KiCad/FreeCAD PCB1 Z2 placement of 4x 0.80mm WSONs pending 04_ME!)",
+      "precision_0402_count": 20,
+      "courtyard_area_delta_vs_c2_377_mm2": -13.7712,
+      "pcb1_courtyard_area_delta_vs_c2_377_mm2": -6.8856,
+      "pcb1_z_height_constraint_honest_note": "TLV9022DSGR & TLV9002IDSGR are 0.80mm MAX height (CANNOT sit under 0.700mm TAIL_FPC Z3; must sit in PCB1 B.Cu Z2 [1.87mm APG clearance] alongside U40/U41 -> requires 04_ME R1-W/next-cycle native FreeCAD/KiCad placement witness; NOT claimed as ME PASS here!).",
+      "electrical_summary": {
+        "bounce_600ns_0c_wc_4p7u_mA": 2.033206,
+        "bounce_600ns_0c_wc_dcbias_2p2u_10nh_mA": 7.265129,
+        "tb6_50mvus_worst_600ns_wc_mA": 7.454153,
+        "dc_reverse_worst_60c_wc_mA": 0.0,
+        "zero_chatter_6p25mA_to_250mA_wc_pass": true,
+        "quiescent_power_1act_3blk_3p8v_mW": 5.0248,
+        "single_cell_b80_520ms_v3min_V": 3.103498,
+        "single_cell_b80_520ms_energy_err_pct": 4e-06,
+        "single_cell_a100_520ms_v3min_V": 3.100951,
+        "single_cell_a100_520ms_energy_err_pct": 3e-06
+      },
+      "bom_cost_delta_vs_c2_377_anchored_to_pinned_05_scm_b84c5515": {
+        "del_2x_tlv9024rucr_digikey_cny": [
+          -49.4,
+          -65.87
+        ],
+        "add_2x_tlv9022dsgr_merged_lcsc_c2985525_cny": [
+          11.0,
+          18.0
+        ],
+        "swap_2x_tlv9002sirugr_to_tlv9002idsgr_cny": [
+          -4.0,
+          4.0
+        ],
+        "del_2x_rohm_ucr006_0p22ohm_digikey_cny": [
+          -20.48,
+          -40.96
+        ],
+        "del_16x_rt0402_net_plus_value_only_0201_reels_cny": [
+          -3.0,
+          1.5
+        ],
+        "net_bom_delta_range_vs_c2_377_cny": [
+          -103.33,
+          -55.88
+        ],
+        "projected_s3_cond_ddp_range_cny_est": [
+          2251.88,
+          2299.33
+        ],
+        "projected_s3_freight_retained_range_cny_est": [
+          2431.88,
+          2479.33
+        ],
+        "cost_gate_v2_2000_status": "STILL_FAIL_ESTIMATE_PENDING_05_SCM_AND_RFQ_0_OF_5 (Reduces gap vs ¥2,000 by ~¥56-¥103 & eliminates 2 overseas-only DigiKey specialties, but does NOT alone close the ~¥355-¥535 gap without 05_SCM RFQ/panel/BOM levers!)",
+        "provenance": "BOUNDED_ENGINEERING_ESTIMATE_ANCHORED_TO_PINNED_05_SCM_b84c5515_NOT_FORMAL_RFQ"
+      },
+      "blocked_and_not_run": [
+        "BLOCKED: TI TLV9022DSGR (SNOSDA3H Table 5.10/5.12) low-OD 10/20 mV MAX t_PD absent in datasheet (600ns is bounded stress, NOT manufacturer MAX).",
+        "BLOCKED: SGM8199A2 full-temp/CMRR PDF verification, U40 t_pd MAX, U19 CMRR @ 3.08 V.",
+        "PENDING_04_ME: Formal KiCad/FreeCAD PCB1 Z2 placement of 4x 0.80mm WSON-8 ICs (U40/U41/U_CMP_R/U_SRV_R) without board expansion or APG cut.",
+        "PENDING_05_SCM: Live LCSC/DigiKey stock & formal RFQ for TLV9002IDSGR & merged 3x TLV9022DSGR.",
+        "NOT_RUN: All physical bench/EVM bounce, thermal, weighing, and cell SOA tests."
+      ],
+      "evidence_tier": "SPICE_MODEL_PASS_PENDING_ME_SCM_DATASHEET_MAX_AND_PHYSICAL"
+    },
+    {
+      "candidate_id": "W1-K2-PP",
+      "family": "FEASIBLE SECONDARY CANDIDATE: Two-Stage 0.50mm Ordinary-TH Push-Pull (TLV9032DSGR + TLV9002IDSGR) + Shared vout Divider + 1% 0201 R_sm + Fast RC CL + Native MLCC C_loc",
+      "screening_stage_result": "SURVIVES_FINITE_FEASIBLE_SET_SECONDARY_WITH_ESD_CAVEAT",
+      "key_differences_vs_w1_k2_od": [
+        "Uses push-pull TI TLV9032DSGR (0.50mm WSON-8 DSG0008A, SNOSDA3H) -> deletes 4x R_pu_f (220k 0201) -> -4 FPs (359 total: 204/139/16) and saves ~0.20 mW blocked-branch pull-up loss.",
+        "TRADEOFF 1: Splits U19 (TLV9022DSGR OD) and U_CMP_R/L (TLV9032DSGR PP) into 2 separate WSON-8 SKUs (slightly worse SKU consolidation & MOQ than W1-K2-OD).",
+        "TRADEOFF 2: TI SNOSDA3H Sec 6.4.3 (p.23) push-pull output has internal ESD clamp diode to V+ (less fault-isolated on unpowered/asynchronous rail than open-drain TLV9022DSGR)."
+      ],
+      "total_fps_with_c_u41_vdd": 359,
+      "delta_fps_vs_c2_377": -18,
+      "delta_fps_vs_formal_338": 21,
+      "pcb1_pcb2_pcb3_fps": [
+        204,
+        139,
+        16
+      ],
+      "zero_p40mm_ic_count": 0,
+      "min_ic_pitch_mm": 0.5,
+      "precision_0402_count": 20,
+      "courtyard_area_delta_vs_c2_377_mm2": -15.7296,
+      "electrical_summary": {
+        "bounce_600ns_0c_wc_4p7u_mA": 1.939041,
+        "bounce_600ns_0c_wc_dcbias_2p2u_10nh_mA": 8.370241,
+        "tb6_50mvus_worst_600ns_wc_mA": 7.575043,
+        "dc_reverse_worst_60c_wc_mA": 0.0,
+        "zero_chatter_6p25mA_to_250mA_wc_pass": true,
+        "quiescent_power_1act_3blk_3p8v_mW": 4.8098,
+        "single_cell_b80_520ms_v3min_V": 3.103556,
+        "single_cell_b80_520ms_energy_err_pct": 4e-06
+      },
+      "evidence_tier": "SPICE_MODEL_PASS_SECONDARY_WITH_ESD_CAVEAT_PENDING_ME_SCM_PHYSICAL"
+    }
+  ],
+  "part_a_screened_out_native_evidence": {
+    "w1_a01_k1_bounce_600ns_0c_wc_4p7u_10nh": {
+      "rc": 0,
+      "netlist": "power_validation/netlists/w1_a01_k1_bounce_600ns_0c_wc_4p7u_10nh.cir",
+      "log": "power_validation/logs/w1_a01_k1_bounce_600ns_0c_wc_4p7u_10nh.log",
+      "metrics": {
+        "samples": 27922,
+        "measurement_window_us": [
+          295.0,
+          900.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.154694,
+            "t_reverse_peak_us": 550.3311,
+            "forward_peak_mA": 0.162329,
+            "steady_avg_mA": 0.157776,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 0.32464,
+            "min_signed_mA": -0.32464,
+            "t_reverse_peak_us": 409.4774,
+            "forward_peak_mA": 40.363922,
+            "steady_avg_mA": 0.161232,
+            "aux_reverse_charge_nC": 0.0033,
+            "aux_reverse_energy_uJ": 1.1e-05,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 1.9604,
+            "min_signed_mA": -1.9604,
+            "t_reverse_peak_us": 353.6003,
+            "forward_peak_mA": 312.805741,
+            "steady_avg_mA": 37.730267,
+            "aux_reverse_charge_nC": 0.0507,
+            "aux_reverse_energy_uJ": 0.000193,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 0.026931,
+            "min_signed_mA": -0.026931,
+            "t_reverse_peak_us": 355.7224,
+            "forward_peak_mA": 688.320518,
+            "steady_avg_mA": 58.632031,
+            "aux_reverse_charge_nC": 0.0007,
+            "aux_reverse_energy_uJ": 3e-06,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "LB",
+        "max_single_branch_abs_reverse_peak_mA": 1.9604,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+        "tb6_all_4_branches_strict_lt_10mA": true
+      }
+    },
+    "w1_a02_k3_1stg_od_bounce_600ns_0c_wc": {
+      "rc": 0,
+      "netlist": "power_validation/netlists/w1_a02_k3_1stg_od_bounce_600ns_0c_wc.cir",
+      "log": "power_validation/logs/w1_a02_k3_1stg_od_bounce_600ns_0c_wc.log",
+      "metrics": {
+        "samples": 27060,
+        "measurement_window_us": [
+          295.0,
+          900.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.137459,
+            "t_reverse_peak_us": 300.1414,
+            "forward_peak_mA": 0.144903,
+            "steady_avg_mA": 0.14194,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 10.497169,
+            "min_signed_mA": -10.497169,
+            "t_reverse_peak_us": 339.9851,
+            "forward_peak_mA": 40.597965,
+            "steady_avg_mA": 0.144234,
+            "aux_reverse_charge_nC": 64.467,
+            "aux_reverse_energy_uJ": 0.215964,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 7.600715,
+            "min_signed_mA": -7.600715,
+            "t_reverse_peak_us": 366.7042,
+            "forward_peak_mA": 218.687336,
+            "steady_avg_mA": 38.474487,
+            "aux_reverse_charge_nC": 2.072,
+            "aux_reverse_energy_uJ": 0.007874,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.063253,
+            "t_reverse_peak_us": 332.1029,
+            "forward_peak_mA": 834.027363,
+            "steady_avg_mA": 58.675804,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "RR",
+        "max_single_branch_abs_reverse_peak_mA": 10.497169,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 10.05524,
+        "tb6_all_4_branches_strict_lt_10mA": false
+      }
+    },
+    "w1_a03_k4_1stg_pp_bounce_600ns_0c_wc": {
+      "rc": 0,
+      "netlist": "power_validation/netlists/w1_a03_k4_1stg_pp_bounce_600ns_0c_wc.cir",
+      "log": "power_validation/logs/w1_a03_k4_1stg_pp_bounce_600ns_0c_wc.log",
+      "metrics": {
+        "samples": 26975,
+        "measurement_window_us": [
+          295.0,
+          900.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.137042,
+            "t_reverse_peak_us": 339.7241,
+            "forward_peak_mA": 0.146041,
+            "steady_avg_mA": 0.14194,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 10.406819,
+            "min_signed_mA": -10.406819,
+            "t_reverse_peak_us": 339.732,
+            "forward_peak_mA": 40.595194,
+            "steady_avg_mA": 0.144233,
+            "aux_reverse_charge_nC": 62.0188,
+            "aux_reverse_energy_uJ": 0.207763,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 2.348627,
+            "min_signed_mA": -2.348627,
+            "t_reverse_peak_us": 446.1977,
+            "forward_peak_mA": 219.920846,
+            "steady_avg_mA": 37.744431,
+            "aux_reverse_charge_nC": 0.319,
+            "aux_reverse_energy_uJ": 0.001212,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.063403,
+            "t_reverse_peak_us": 332.1008,
+            "forward_peak_mA": 834.00765,
+            "steady_avg_mA": 58.676717,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "RR",
+        "max_single_branch_abs_reverse_peak_mA": 10.406819,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 10.00434,
+        "tb6_all_4_branches_strict_lt_10mA": false
+      }
+    },
+    "w1_a04_k3_1stg_od_dcrev_4p2v_60c_wc": {
+      "rc": 0,
+      "netlist": "power_validation/netlists/w1_a04_k3_1stg_od_dcrev_4p2v_60c_wc.cir",
+      "log": "power_validation/logs/w1_a04_k3_1stg_od_dcrev_4p2v_60c_wc.log",
+      "min_signed_mA": -12.9041,
+      "abs_reverse_peak_mA": 12.9041,
+      "tb6_strict_lt_10mA_pass": false
+    },
+    "w1_a05_k4_1stg_pp_dcrev_4p2v_60c_wc": {
+      "rc": 0,
+      "netlist": "power_validation/netlists/w1_a05_k4_1stg_pp_dcrev_4p2v_60c_wc.cir",
+      "log": "power_validation/logs/w1_a05_k4_1stg_pp_dcrev_4p2v_60c_wc.log",
+      "min_signed_mA": -12.7055,
+      "abs_reverse_peak_mA": 12.7055,
+      "tb6_strict_lt_10mA_pass": false
+    }
+  },
+  "part_b_finite_feasible_set_native_evidence": {
+    "W1_K2_OD": {
+      "bounce": {
+        "b01_80ns_27c_nom_4p7u": {
+          "case_id": "w1_w1_k2_od_b01_80ns_27c_nom_4p7u",
+          "desc": "4-cycle bounce 80ns 27C nom 4.7uF 3nH",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_od_b01_80ns_27c_nom_4p7u.cir",
+          "log": "power_validation/logs/w1_w1_k2_od_b01_80ns_27c_nom_4p7u.log",
+          "metrics": {
+            "samples": 27753,
+            "measurement_window_us": [
+              295.0,
+              900.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.12728,
+                "t_reverse_peak_us": 413.0426,
+                "forward_peak_mA": 0.187258,
+                "steady_avg_mA": 0.158048,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 0.473057,
+                "min_signed_mA": -0.473057,
+                "t_reverse_peak_us": 413.0368,
+                "forward_peak_mA": 40.259034,
+                "steady_avg_mA": 0.162166,
+                "aux_reverse_charge_nC": 0.0027,
+                "aux_reverse_energy_uJ": 9e-06,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 1.780468,
+                "min_signed_mA": -1.780468,
+                "t_reverse_peak_us": 356.663,
+                "forward_peak_mA": 305.545082,
+                "steady_avg_mA": 37.545793,
+                "aux_reverse_charge_nC": 0.057,
+                "aux_reverse_energy_uJ": 0.000217,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 0.397392,
+                "min_signed_mA": -0.397392,
+                "t_reverse_peak_us": 366.6619,
+                "forward_peak_mA": 682.04015,
+                "steady_avg_mA": 58.647449,
+                "aux_reverse_charge_nC": 0.0013,
+                "aux_reverse_energy_uJ": 5e-06,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "LB",
+            "max_single_branch_abs_reverse_peak_mA": 1.780468,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        },
+        "b02_600ns_0c_wc_4p7u_3nh": {
+          "case_id": "w1_w1_k2_od_b02_600ns_0c_wc_4p7u_3nh",
+          "desc": "4-cycle bounce 600ns 0C WC 4.7uF 3nH",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_od_b02_600ns_0c_wc_4p7u_3nh.cir",
+          "log": "power_validation/logs/w1_w1_k2_od_b02_600ns_0c_wc_4p7u_3nh.log",
+          "metrics": {
+            "samples": 27395,
+            "measurement_window_us": [
+              295.0,
+              900.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.153831,
+                "t_reverse_peak_us": 550.1484,
+                "forward_peak_mA": 0.162118,
+                "steady_avg_mA": 0.157979,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 0.324162,
+                "min_signed_mA": -0.324162,
+                "t_reverse_peak_us": 408.2019,
+                "forward_peak_mA": 40.332442,
+                "steady_avg_mA": 0.161408,
+                "aux_reverse_charge_nC": 0.003,
+                "aux_reverse_energy_uJ": 1e-05,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 2.033206,
+                "min_signed_mA": -2.033206,
+                "t_reverse_peak_us": 353.8244,
+                "forward_peak_mA": 313.565762,
+                "steady_avg_mA": 37.892754,
+                "aux_reverse_charge_nC": 0.0604,
+                "aux_reverse_energy_uJ": 0.00023,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 0.301546,
+                "min_signed_mA": -0.301546,
+                "t_reverse_peak_us": 355.7392,
+                "forward_peak_mA": 699.489339,
+                "steady_avg_mA": 58.633248,
+                "aux_reverse_charge_nC": 0.0063,
+                "aux_reverse_energy_uJ": 2.6e-05,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "LB",
+            "max_single_branch_abs_reverse_peak_mA": 2.033206,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        },
+        "b03_600ns_60c_wc_4p7u_10nh": {
+          "case_id": "w1_w1_k2_od_b03_600ns_60c_wc_4p7u_10nh",
+          "desc": "4-cycle bounce 600ns 60C WC 4.7uF 10nH",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_od_b03_600ns_60c_wc_4p7u_10nh.cir",
+          "log": "power_validation/logs/w1_w1_k2_od_b03_600ns_60c_wc_4p7u_10nh.log",
+          "metrics": {
+            "samples": 27818,
+            "measurement_window_us": [
+              295.0,
+              900.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.149326,
+                "t_reverse_peak_us": 550.3309,
+                "forward_peak_mA": 0.160173,
+                "steady_avg_mA": 0.152098,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 0.20183,
+                "min_signed_mA": -0.20183,
+                "t_reverse_peak_us": 413.2593,
+                "forward_peak_mA": 40.326177,
+                "steady_avg_mA": 0.157036,
+                "aux_reverse_charge_nC": 0.0015,
+                "aux_reverse_energy_uJ": 5e-06,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 3.041012,
+                "min_signed_mA": -3.041012,
+                "t_reverse_peak_us": 358.1439,
+                "forward_peak_mA": 292.370884,
+                "steady_avg_mA": 37.534514,
+                "aux_reverse_charge_nC": 0.2569,
+                "aux_reverse_energy_uJ": 0.000976,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.026175,
+                "t_reverse_peak_us": 391.191,
+                "forward_peak_mA": 658.204469,
+                "steady_avg_mA": 58.653891,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "LB",
+            "max_single_branch_abs_reverse_peak_mA": 3.041012,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        },
+        "b04_600ns_0c_wc_dcbias_2p2u_10nh": {
+          "case_id": "w1_w1_k2_od_b04_600ns_0c_wc_dcbias_2p2u_10nh",
+          "desc": "4-cycle bounce 600ns 0C WC DC-bias derated 2.2uF 10nH",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_od_b04_600ns_0c_wc_dcbias_2p2u_10nh.cir",
+          "log": "power_validation/logs/w1_w1_k2_od_b04_600ns_0c_wc_dcbias_2p2u_10nh.log",
+          "metrics": {
+            "samples": 29270,
+            "measurement_window_us": [
+              295.0,
+              900.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.15365,
+                "t_reverse_peak_us": 385.278,
+                "forward_peak_mA": 0.164473,
+                "steady_avg_mA": 0.157977,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 0.393372,
+                "min_signed_mA": -0.393372,
+                "t_reverse_peak_us": 395.4843,
+                "forward_peak_mA": 40.332475,
+                "steady_avg_mA": 0.161184,
+                "aux_reverse_charge_nC": 0.0046,
+                "aux_reverse_energy_uJ": 1.5e-05,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 7.265129,
+                "min_signed_mA": -7.265129,
+                "t_reverse_peak_us": 349.9364,
+                "forward_peak_mA": 291.541409,
+                "steady_avg_mA": 37.40541,
+                "aux_reverse_charge_nC": 0.55,
+                "aux_reverse_energy_uJ": 0.00209,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 3.318382,
+                "min_signed_mA": -3.318382,
+                "t_reverse_peak_us": 314.5153,
+                "forward_peak_mA": 757.404109,
+                "steady_avg_mA": 58.6329,
+                "aux_reverse_charge_nC": 0.0965,
+                "aux_reverse_energy_uJ": 0.0004,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "LB",
+            "max_single_branch_abs_reverse_peak_mA": 7.265129,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 2.100673,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        }
+      },
+      "monotonic_hotplug": {
+        "hp01_t1_19_1us_600ns_0c_wc": {
+          "case_id": "w1_w1_k2_od_hp01_t1_19_1us_600ns_0c_wc",
+          "desc": "t1_19 1us hot-plug 600ns 0C WC",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_od_hp01_t1_19_1us_600ns_0c_wc.cir",
+          "log": "power_validation/logs/w1_w1_k2_od_hp01_t1_19_1us_600ns_0c_wc.log",
+          "metrics": {
+            "samples": 12642,
+            "measurement_window_us": [
+              295.0,
+              600.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.156646,
+                "t_reverse_peak_us": 357.2163,
+                "forward_peak_mA": 0.162118,
+                "steady_avg_mA": 0.158004,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 0.430582,
+                "min_signed_mA": -0.430582,
+                "t_reverse_peak_us": 357.1971,
+                "forward_peak_mA": 40.332442,
+                "steady_avg_mA": 0.169546,
+                "aux_reverse_charge_nC": 0.0067,
+                "aux_reverse_energy_uJ": 2.2e-05,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.03321,
+                "t_reverse_peak_us": 393.8421,
+                "forward_peak_mA": 299.554003,
+                "steady_avg_mA": 40.49053,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.053453,
+                "t_reverse_peak_us": 358.0335,
+                "forward_peak_mA": 700.264695,
+                "steady_avg_mA": 58.639254,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "RR",
+            "max_single_branch_abs_reverse_peak_mA": 0.430582,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        },
+        "hp02_t1_20_rr0v_short_600ns_0c_wc": {
+          "case_id": "w1_w1_k2_od_hp02_t1_20_rr0v_short_600ns_0c_wc",
+          "desc": "t1_20 RR=0V hard-short hot-plug 600ns 0C WC",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_od_hp02_t1_20_rr0v_short_600ns_0c_wc.cir",
+          "log": "power_validation/logs/w1_w1_k2_od_hp02_t1_20_rr0v_short_600ns_0c_wc.log",
+          "metrics": {
+            "samples": 12653,
+            "measurement_window_us": [
+              295.0,
+              600.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.350203,
+                "min_signed_mA": -0.350203,
+                "t_reverse_peak_us": 383.7749,
+                "forward_peak_mA": 38.09845,
+                "steady_avg_mA": 0.170082,
+                "aux_reverse_charge_nC": 0.0044,
+                "aux_reverse_energy_uJ": 1.4e-05,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 0.017852,
+                "min_signed_mA": -0.017852,
+                "t_reverse_peak_us": 300.4641,
+                "forward_peak_mA": 0.0,
+                "steady_avg_mA": -0.015561,
+                "aux_reverse_charge_nC": 4.7475,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.033381,
+                "t_reverse_peak_us": 388.1296,
+                "forward_peak_mA": 427.127105,
+                "steady_avg_mA": 40.496188,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.05424,
+                "t_reverse_peak_us": 357.723,
+                "forward_peak_mA": 857.469828,
+                "steady_avg_mA": 58.648626,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "RB",
+            "max_single_branch_abs_reverse_peak_mA": 0.350203,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        },
+        "hp03_t1_21_50ns_600ns_0c_wc": {
+          "case_id": "w1_w1_k2_od_hp03_t1_21_50ns_600ns_0c_wc",
+          "desc": "t1_21 50ns metallic snap 600ns 0C WC",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_od_hp03_t1_21_50ns_600ns_0c_wc.cir",
+          "log": "power_validation/logs/w1_w1_k2_od_hp03_t1_21_50ns_600ns_0c_wc.log",
+          "metrics": {
+            "samples": 30892,
+            "measurement_window_us": [
+              295.0,
+              600.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.56487,
+                "min_signed_mA": -0.56487,
+                "t_reverse_peak_us": 326.4882,
+                "forward_peak_mA": 9.044462,
+                "steady_avg_mA": 0.162723,
+                "aux_reverse_charge_nC": 0.0093,
+                "aux_reverse_energy_uJ": 3.1e-05,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 0.536443,
+                "min_signed_mA": -0.536443,
+                "t_reverse_peak_us": 343.1004,
+                "forward_peak_mA": 31.158169,
+                "steady_avg_mA": 0.166245,
+                "aux_reverse_charge_nC": 0.0083,
+                "aux_reverse_energy_uJ": 2.8e-05,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.033516,
+                "t_reverse_peak_us": 398.5333,
+                "forward_peak_mA": 318.370391,
+                "steady_avg_mA": 39.406284,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.053271,
+                "t_reverse_peak_us": 357.6496,
+                "forward_peak_mA": 719.174347,
+                "steady_avg_mA": 58.647803,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "RB",
+            "max_single_branch_abs_reverse_peak_mA": 0.56487,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        }
+      },
+      "tb6_50mvus": {
+        "tb01_50mvus_80ns_27c_nom": {
+          "case_id": "w1_w1_k2_od_tb01_50mvus_80ns_27c_nom",
+          "desc": "50mV/us 80ns 27C nom",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_od_tb01_50mvus_80ns_27c_nom.cir",
+          "log": "power_validation/logs/w1_w1_k2_od_tb01_50mvus_80ns_27c_nom.log",
+          "metrics": {
+            "samples": 9849,
+            "measurement_window_us": [
+              295.0,
+              380.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.025466,
+                "min_signed_mA": -0.025466,
+                "t_reverse_peak_us": 301.1573,
+                "forward_peak_mA": 0.384258,
+                "steady_avg_mA": 0.03071,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 1.124323,
+                "min_signed_mA": -1.124323,
+                "t_reverse_peak_us": 301.6829,
+                "forward_peak_mA": 10.63278,
+                "steady_avg_mA": 0.030907,
+                "aux_reverse_charge_nC": 0.022,
+                "aux_reverse_energy_uJ": 7e-05,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 1.193208,
+                "min_signed_mA": -1.193208,
+                "t_reverse_peak_us": 307.1978,
+                "forward_peak_mA": 20.225389,
+                "steady_avg_mA": 0.029293,
+                "aux_reverse_charge_nC": 0.0202,
+                "aux_reverse_energy_uJ": 6.5e-05,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 1.13297,
+                "min_signed_mA": -1.13297,
+                "t_reverse_peak_us": 308.6187,
+                "forward_peak_mA": 58.513055,
+                "steady_avg_mA": 0.029489,
+                "aux_reverse_charge_nC": 0.0143,
+                "aux_reverse_energy_uJ": 4.6e-05,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "LB",
+            "max_single_branch_abs_reverse_peak_mA": 1.193208,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 1.013255,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        },
+        "tb02_50mvus_600ns_0c_wc": {
+          "case_id": "w1_w1_k2_od_tb02_50mvus_600ns_0c_wc",
+          "desc": "50mV/us 600ns 0C WC",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_od_tb02_50mvus_600ns_0c_wc.cir",
+          "log": "power_validation/logs/w1_w1_k2_od_tb02_50mvus_600ns_0c_wc.log",
+          "metrics": {
+            "samples": 9911,
+            "measurement_window_us": [
+              295.0,
+              380.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.014729,
+                "t_reverse_peak_us": 324.0,
+                "forward_peak_mA": 0.166787,
+                "steady_avg_mA": 0.030659,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 5.176518,
+                "min_signed_mA": -5.176518,
+                "t_reverse_peak_us": 302.2687,
+                "forward_peak_mA": 19.148246,
+                "steady_avg_mA": 0.030855,
+                "aux_reverse_charge_nC": 1.447,
+                "aux_reverse_energy_uJ": 0.00463,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 2.369071,
+                "min_signed_mA": -2.369071,
+                "t_reverse_peak_us": 307.8429,
+                "forward_peak_mA": 26.462308,
+                "steady_avg_mA": 0.029246,
+                "aux_reverse_charge_nC": 0.7707,
+                "aux_reverse_energy_uJ": 0.002482,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 7.08871,
+                "min_signed_mA": -7.08871,
+                "t_reverse_peak_us": 309.3532,
+                "forward_peak_mA": 63.710624,
+                "steady_avg_mA": 0.029441,
+                "aux_reverse_charge_nC": 2.2688,
+                "aux_reverse_energy_uJ": 0.007351,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "LR",
+            "max_single_branch_abs_reverse_peak_mA": 7.08871,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 6.959327,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        },
+        "tb03_50mvus_600ns_60c_wc": {
+          "case_id": "w1_w1_k2_od_tb03_50mvus_600ns_60c_wc",
+          "desc": "50mV/us 600ns 60C WC",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_od_tb03_50mvus_600ns_60c_wc.cir",
+          "log": "power_validation/logs/w1_w1_k2_od_tb03_50mvus_600ns_60c_wc.log",
+          "metrics": {
+            "samples": 9965,
+            "measurement_window_us": [
+              295.0,
+              380.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.008789,
+                "t_reverse_peak_us": 324.0,
+                "forward_peak_mA": 0.180124,
+                "steady_avg_mA": 0.024713,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 6.158269,
+                "min_signed_mA": -6.158269,
+                "t_reverse_peak_us": 302.2684,
+                "forward_peak_mA": 19.160784,
+                "steady_avg_mA": 0.02491,
+                "aux_reverse_charge_nC": 1.8293,
+                "aux_reverse_energy_uJ": 0.005854,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 3.05408,
+                "min_signed_mA": -3.05408,
+                "t_reverse_peak_us": 307.8423,
+                "forward_peak_mA": 26.471383,
+                "steady_avg_mA": 0.023288,
+                "aux_reverse_charge_nC": 1.0643,
+                "aux_reverse_energy_uJ": 0.003427,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 7.454153,
+                "min_signed_mA": -7.454153,
+                "t_reverse_peak_us": 309.3529,
+                "forward_peak_mA": 63.715298,
+                "steady_avg_mA": 0.023483,
+                "aux_reverse_charge_nC": 2.416,
+                "aux_reverse_energy_uJ": 0.007828,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "LR",
+            "max_single_branch_abs_reverse_peak_mA": 7.454153,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 7.336485,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        }
+      },
+      "zero_chatter": {
+        "ch01_light_6p25mA_60c_wc_10u": {
+          "case_id": "w1_w1_k2_od_ch01_light_6p25mA_60c_wc_10u",
+          "desc": "6.25mA light-load branch + fast-CL stability 60C WC",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_od_ch01_light_6p25mA_60c_wc_10u.cir",
+          "log": "power_validation/logs/w1_w1_k2_od_ch01_light_6p25mA_60c_wc_10u.log",
+          "meas": {
+            "vg_pp": 0.0,
+            "vglim_pp": 0.0,
+            "vbus_min": 4.144436,
+            "vdrop_avg": 0.05242344
+          },
+          "max_gate_pp_V": 0.0,
+          "zero_chatter_pass": true
+        },
+        "ch02_step_40_100_250mA_60c_wc_10u": {
+          "case_id": "w1_w1_k2_od_ch02_step_40_100_250mA_60c_wc_10u",
+          "desc": "40->100->250mA step 10uF 60C WC -1%/-0.1%",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_od_ch02_step_40_100_250mA_60c_wc_10u.cir",
+          "log": "power_validation/logs/w1_w1_k2_od_ch02_step_40_100_250mA_60c_wc_10u.log",
+          "meas": {
+            "vg_pp_40": 0.0,
+            "vg_pp_100": 0.00017621,
+            "vg_pp_250": 0.00584541,
+            "vbus_min": 3.709179
+          },
+          "max_gate_pp_V": 0.00584541,
+          "zero_chatter_pass": true
+        },
+        "ch03_step_40_100_250mA_0c_wc_47u": {
+          "case_id": "w1_w1_k2_od_ch03_step_40_100_250mA_0c_wc_47u",
+          "desc": "40->100->250mA step 47uF 0C WC -1%/-0.1%",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_od_ch03_step_40_100_250mA_0c_wc_47u.cir",
+          "log": "power_validation/logs/w1_w1_k2_od_ch03_step_40_100_250mA_0c_wc_47u.log",
+          "meas": {
+            "vg_pp_40": 0.0,
+            "vg_pp_100": 0.00133578,
+            "vg_pp_250": 0.00063673,
+            "vbus_min": 3.721885
+          },
+          "max_gate_pp_V": 0.00133578,
+          "zero_chatter_pass": true
+        }
+      },
+      "dc_reverse": {
+        "dc01_rev_4p20v_60c_wc": {
+          "case_id": "w1_w1_k2_od_dc01_rev_4p20v_60c_wc",
+          "v_cell_V": 4.2,
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_od_dc01_rev_4p20v_60c_wc.cir",
+          "log": "power_validation/logs/w1_w1_k2_od_dc01_rev_4p20v_60c_wc.log",
+          "min_signed_mA": 0.143611,
+          "abs_reverse_peak_mA": 0.0,
+          "ss_leak_mA": 0.190502,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "dc02_rev_3p20v_60c_wc": {
+          "case_id": "w1_w1_k2_od_dc02_rev_3p20v_60c_wc",
+          "v_cell_V": 3.2,
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_od_dc02_rev_3p20v_60c_wc.cir",
+          "log": "power_validation/logs/w1_w1_k2_od_dc02_rev_3p20v_60c_wc.log",
+          "min_signed_mA": 0.123987,
+          "abs_reverse_peak_mA": 0.0,
+          "ss_leak_mA": 0.17078,
+          "tb6_strict_lt_10mA_pass": true
+        }
+      },
+      "quiescent_and_sharing": {
+        "iq01_1act_3blk_3p8v": {
+          "case_id": "w1_w1_k2_od_iq01_1act_3blk_3p8v",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_od_iq01_1act_3blk_3p8v.cir",
+          "log": "power_validation/logs/w1_w1_k2_od_iq01_1act_3blk_3p8v.log",
+          "meas": {
+            "iq_rb_ua": 170.2579,
+            "iq_lr_ua": 771.3499,
+            "p_iq_mw": 5.0248
+          }
+        },
+        "iq02_4act_400mw_share_3p8v": {
+          "case_id": "w1_w1_k2_od_iq02_4act_400mw_share_3p8v",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_od_iq02_4act_400mw_share_3p8v.cir",
+          "log": "power_validation/logs/w1_w1_k2_od_iq02_4act_400mw_share_3p8v.log",
+          "meas": {
+            "i_rb_ma": 22.8789,
+            "i_rr_ma": 30.3239,
+            "i_lb_ma": 22.8789,
+            "i_lr_ma": 30.3239,
+            "iq_4act_ua": 1145.639,
+            "vbus_avg": 3.7387
+          }
+        }
+      }
+    },
+    "W1_K2_PP": {
+      "bounce": {
+        "b01_80ns_27c_nom_4p7u": {
+          "case_id": "w1_w1_k2_pp_b01_80ns_27c_nom_4p7u",
+          "desc": "4-cycle bounce 80ns 27C nom 4.7uF 3nH",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_pp_b01_80ns_27c_nom_4p7u.cir",
+          "log": "power_validation/logs/w1_w1_k2_pp_b01_80ns_27c_nom_4p7u.log",
+          "metrics": {
+            "samples": 29747,
+            "measurement_window_us": [
+              295.0,
+              900.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.119582,
+                "t_reverse_peak_us": 412.7754,
+                "forward_peak_mA": 0.192316,
+                "steady_avg_mA": 0.158048,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 0.457859,
+                "min_signed_mA": -0.457859,
+                "t_reverse_peak_us": 412.7698,
+                "forward_peak_mA": 40.24441,
+                "steady_avg_mA": 0.162138,
+                "aux_reverse_charge_nC": 0.0028,
+                "aux_reverse_energy_uJ": 1e-05,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 2.272384,
+                "min_signed_mA": -2.272384,
+                "t_reverse_peak_us": 354.1772,
+                "forward_peak_mA": 305.431443,
+                "steady_avg_mA": 37.547456,
+                "aux_reverse_charge_nC": 0.0567,
+                "aux_reverse_energy_uJ": 0.000216,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 0.297819,
+                "min_signed_mA": -0.297819,
+                "t_reverse_peak_us": 349.9923,
+                "forward_peak_mA": 682.171234,
+                "steady_avg_mA": 58.647323,
+                "aux_reverse_charge_nC": 0.0134,
+                "aux_reverse_energy_uJ": 5.6e-05,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "LB",
+            "max_single_branch_abs_reverse_peak_mA": 2.272384,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        },
+        "b02_600ns_0c_wc_4p7u_3nh": {
+          "case_id": "w1_w1_k2_pp_b02_600ns_0c_wc_4p7u_3nh",
+          "desc": "4-cycle bounce 600ns 0C WC 4.7uF 3nH",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_pp_b02_600ns_0c_wc_4p7u_3nh.cir",
+          "log": "power_validation/logs/w1_w1_k2_pp_b02_600ns_0c_wc_4p7u_3nh.log",
+          "metrics": {
+            "samples": 27903,
+            "measurement_window_us": [
+              295.0,
+              900.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.152805,
+                "t_reverse_peak_us": 408.2078,
+                "forward_peak_mA": 0.164193,
+                "steady_avg_mA": 0.157979,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 0.285677,
+                "min_signed_mA": -0.285677,
+                "t_reverse_peak_us": 408.2018,
+                "forward_peak_mA": 40.317749,
+                "steady_avg_mA": 0.161406,
+                "aux_reverse_charge_nC": 0.0026,
+                "aux_reverse_energy_uJ": 9e-06,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 1.939041,
+                "min_signed_mA": -1.939041,
+                "t_reverse_peak_us": 353.8752,
+                "forward_peak_mA": 313.451174,
+                "steady_avg_mA": 37.889157,
+                "aux_reverse_charge_nC": 0.1011,
+                "aux_reverse_energy_uJ": 0.000384,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 0.383989,
+                "min_signed_mA": -0.383989,
+                "t_reverse_peak_us": 355.8793,
+                "forward_peak_mA": 699.586644,
+                "steady_avg_mA": 58.633707,
+                "aux_reverse_charge_nC": 0.0215,
+                "aux_reverse_energy_uJ": 8.9e-05,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "LB",
+            "max_single_branch_abs_reverse_peak_mA": 1.939041,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        },
+        "b03_600ns_60c_wc_4p7u_10nh": {
+          "case_id": "w1_w1_k2_pp_b03_600ns_60c_wc_4p7u_10nh",
+          "desc": "4-cycle bounce 600ns 60C WC 4.7uF 10nH",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_pp_b03_600ns_60c_wc_4p7u_10nh.cir",
+          "log": "power_validation/logs/w1_w1_k2_pp_b03_600ns_60c_wc_4p7u_10nh.log",
+          "metrics": {
+            "samples": 28028,
+            "measurement_window_us": [
+              295.0,
+              900.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.146027,
+                "t_reverse_peak_us": 412.6081,
+                "forward_peak_mA": 0.160604,
+                "steady_avg_mA": 0.152098,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 0.192708,
+                "min_signed_mA": -0.192708,
+                "t_reverse_peak_us": 412.5954,
+                "forward_peak_mA": 40.311492,
+                "steady_avg_mA": 0.157005,
+                "aux_reverse_charge_nC": 0.0012,
+                "aux_reverse_energy_uJ": 4e-06,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 4.40857,
+                "min_signed_mA": -4.40857,
+                "t_reverse_peak_us": 358.038,
+                "forward_peak_mA": 292.196859,
+                "steady_avg_mA": 37.61164,
+                "aux_reverse_charge_nC": 0.531,
+                "aux_reverse_energy_uJ": 0.002018,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 0.116912,
+                "min_signed_mA": -0.116912,
+                "t_reverse_peak_us": 355.2912,
+                "forward_peak_mA": 658.36359,
+                "steady_avg_mA": 58.654137,
+                "aux_reverse_charge_nC": 0.0035,
+                "aux_reverse_energy_uJ": 1.5e-05,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "LB",
+            "max_single_branch_abs_reverse_peak_mA": 4.40857,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        },
+        "b04_600ns_0c_wc_dcbias_2p2u_10nh": {
+          "case_id": "w1_w1_k2_pp_b04_600ns_0c_wc_dcbias_2p2u_10nh",
+          "desc": "4-cycle bounce 600ns 0C WC DC-bias derated 2.2uF 10nH",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_pp_b04_600ns_0c_wc_dcbias_2p2u_10nh.cir",
+          "log": "power_validation/logs/w1_w1_k2_pp_b04_600ns_0c_wc_dcbias_2p2u_10nh.log",
+          "metrics": {
+            "samples": 28812,
+            "measurement_window_us": [
+              295.0,
+              900.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.153669,
+                "t_reverse_peak_us": 385.2726,
+                "forward_peak_mA": 0.164477,
+                "steady_avg_mA": 0.157977,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 0.348682,
+                "min_signed_mA": -0.348682,
+                "t_reverse_peak_us": 395.8293,
+                "forward_peak_mA": 40.317781,
+                "steady_avg_mA": 0.161227,
+                "aux_reverse_charge_nC": 0.0042,
+                "aux_reverse_energy_uJ": 1.4e-05,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 8.370241,
+                "min_signed_mA": -8.370241,
+                "t_reverse_peak_us": 349.9475,
+                "forward_peak_mA": 292.05973,
+                "steady_avg_mA": 37.5207,
+                "aux_reverse_charge_nC": 1.2908,
+                "aux_reverse_energy_uJ": 0.004905,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 1.947946,
+                "min_signed_mA": -1.947946,
+                "t_reverse_peak_us": 318.1957,
+                "forward_peak_mA": 721.804804,
+                "steady_avg_mA": 58.630786,
+                "aux_reverse_charge_nC": 0.0084,
+                "aux_reverse_energy_uJ": 3.5e-05,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "LB",
+            "max_single_branch_abs_reverse_peak_mA": 8.370241,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        }
+      },
+      "monotonic_hotplug": {
+        "hp01_t1_19_1us_600ns_0c_wc": {
+          "case_id": "w1_w1_k2_pp_hp01_t1_19_1us_600ns_0c_wc",
+          "desc": "t1_19 1us hot-plug 600ns 0C WC",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_pp_hp01_t1_19_1us_600ns_0c_wc.cir",
+          "log": "power_validation/logs/w1_w1_k2_pp_hp01_t1_19_1us_600ns_0c_wc.log",
+          "metrics": {
+            "samples": 12709,
+            "measurement_window_us": [
+              295.0,
+              600.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.151791,
+                "t_reverse_peak_us": 357.2086,
+                "forward_peak_mA": 0.164904,
+                "steady_avg_mA": 0.158004,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 0.315981,
+                "min_signed_mA": -0.315981,
+                "t_reverse_peak_us": 357.1895,
+                "forward_peak_mA": 40.317749,
+                "steady_avg_mA": 0.169537,
+                "aux_reverse_charge_nC": 0.0044,
+                "aux_reverse_energy_uJ": 1.5e-05,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.033219,
+                "t_reverse_peak_us": 393.8277,
+                "forward_peak_mA": 299.515253,
+                "steady_avg_mA": 40.482775,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.053239,
+                "t_reverse_peak_us": 358.0269,
+                "forward_peak_mA": 700.348649,
+                "steady_avg_mA": 58.639082,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "RR",
+            "max_single_branch_abs_reverse_peak_mA": 0.315981,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        },
+        "hp02_t1_20_rr0v_short_600ns_0c_wc": {
+          "case_id": "w1_w1_k2_pp_hp02_t1_20_rr0v_short_600ns_0c_wc",
+          "desc": "t1_20 RR=0V hard-short hot-plug 600ns 0C WC",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_pp_hp02_t1_20_rr0v_short_600ns_0c_wc.cir",
+          "log": "power_validation/logs/w1_w1_k2_pp_hp02_t1_20_rr0v_short_600ns_0c_wc.log",
+          "metrics": {
+            "samples": 12721,
+            "measurement_window_us": [
+              295.0,
+              600.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.281114,
+                "min_signed_mA": -0.281114,
+                "t_reverse_peak_us": 380.2488,
+                "forward_peak_mA": 38.097842,
+                "steady_avg_mA": 0.169711,
+                "aux_reverse_charge_nC": 0.0038,
+                "aux_reverse_energy_uJ": 1.2e-05,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 0.017847,
+                "min_signed_mA": -0.017847,
+                "t_reverse_peak_us": 300.4623,
+                "forward_peak_mA": 0.0,
+                "steady_avg_mA": -0.015561,
+                "aux_reverse_charge_nC": 4.7475,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.03336,
+                "t_reverse_peak_us": 388.1574,
+                "forward_peak_mA": 426.352987,
+                "steady_avg_mA": 40.5026,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.054234,
+                "t_reverse_peak_us": 357.7245,
+                "forward_peak_mA": 856.678204,
+                "steady_avg_mA": 58.649218,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "RB",
+            "max_single_branch_abs_reverse_peak_mA": 0.281114,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        },
+        "hp03_t1_21_50ns_600ns_0c_wc": {
+          "case_id": "w1_w1_k2_pp_hp03_t1_21_50ns_600ns_0c_wc",
+          "desc": "t1_21 50ns metallic snap 600ns 0C WC",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_pp_hp03_t1_21_50ns_600ns_0c_wc.cir",
+          "log": "power_validation/logs/w1_w1_k2_pp_hp03_t1_21_50ns_600ns_0c_wc.log",
+          "metrics": {
+            "samples": 30880,
+            "measurement_window_us": [
+              295.0,
+              600.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.524461,
+                "min_signed_mA": -0.524461,
+                "t_reverse_peak_us": 326.4938,
+                "forward_peak_mA": 9.044465,
+                "steady_avg_mA": 0.162721,
+                "aux_reverse_charge_nC": 0.0087,
+                "aux_reverse_energy_uJ": 2.9e-05,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 0.467583,
+                "min_signed_mA": -0.467583,
+                "t_reverse_peak_us": 343.1072,
+                "forward_peak_mA": 31.158172,
+                "steady_avg_mA": 0.166242,
+                "aux_reverse_charge_nC": 0.0077,
+                "aux_reverse_energy_uJ": 2.6e-05,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.033518,
+                "t_reverse_peak_us": 398.5254,
+                "forward_peak_mA": 318.326648,
+                "steady_avg_mA": 39.381746,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.053196,
+                "t_reverse_peak_us": 357.6449,
+                "forward_peak_mA": 719.275237,
+                "steady_avg_mA": 58.647826,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "RB",
+            "max_single_branch_abs_reverse_peak_mA": 0.524461,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        }
+      },
+      "tb6_50mvus": {
+        "tb01_50mvus_80ns_27c_nom": {
+          "case_id": "w1_w1_k2_pp_tb01_50mvus_80ns_27c_nom",
+          "desc": "50mV/us 80ns 27C nom",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_pp_tb01_50mvus_80ns_27c_nom.cir",
+          "log": "power_validation/logs/w1_w1_k2_pp_tb01_50mvus_80ns_27c_nom.log",
+          "metrics": {
+            "samples": 9968,
+            "measurement_window_us": [
+              295.0,
+              380.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.012148,
+                "t_reverse_peak_us": 301.158,
+                "forward_peak_mA": 0.342058,
+                "steady_avg_mA": 0.03071,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 1.09855,
+                "min_signed_mA": -1.09855,
+                "t_reverse_peak_us": 301.6836,
+                "forward_peak_mA": 10.63278,
+                "steady_avg_mA": 0.030908,
+                "aux_reverse_charge_nC": 0.0219,
+                "aux_reverse_energy_uJ": 7e-05,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 1.184369,
+                "min_signed_mA": -1.184369,
+                "t_reverse_peak_us": 307.1983,
+                "forward_peak_mA": 20.225389,
+                "steady_avg_mA": 0.029294,
+                "aux_reverse_charge_nC": 0.0198,
+                "aux_reverse_energy_uJ": 6.4e-05,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 1.124815,
+                "min_signed_mA": -1.124815,
+                "t_reverse_peak_us": 308.6188,
+                "forward_peak_mA": 58.513055,
+                "steady_avg_mA": 0.029489,
+                "aux_reverse_charge_nC": 0.0137,
+                "aux_reverse_energy_uJ": 4.5e-05,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "LB",
+            "max_single_branch_abs_reverse_peak_mA": 1.184369,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.998327,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        },
+        "tb02_50mvus_600ns_0c_wc": {
+          "case_id": "w1_w1_k2_pp_tb02_50mvus_600ns_0c_wc",
+          "desc": "50mV/us 600ns 0C WC",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_pp_tb02_50mvus_600ns_0c_wc.cir",
+          "log": "power_validation/logs/w1_w1_k2_pp_tb02_50mvus_600ns_0c_wc.log",
+          "metrics": {
+            "samples": 9914,
+            "measurement_window_us": [
+              295.0,
+              380.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.014728,
+                "t_reverse_peak_us": 324.0,
+                "forward_peak_mA": 0.163405,
+                "steady_avg_mA": 0.030659,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 5.234095,
+                "min_signed_mA": -5.234095,
+                "t_reverse_peak_us": 302.278,
+                "forward_peak_mA": 19.148246,
+                "steady_avg_mA": 0.030856,
+                "aux_reverse_charge_nC": 1.4897,
+                "aux_reverse_energy_uJ": 0.004767,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 2.401944,
+                "min_signed_mA": -2.401944,
+                "t_reverse_peak_us": 307.8516,
+                "forward_peak_mA": 26.462308,
+                "steady_avg_mA": 0.029246,
+                "aux_reverse_charge_nC": 0.7899,
+                "aux_reverse_energy_uJ": 0.002543,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 7.205679,
+                "min_signed_mA": -7.205679,
+                "t_reverse_peak_us": 309.3622,
+                "forward_peak_mA": 63.710624,
+                "steady_avg_mA": 0.029441,
+                "aux_reverse_charge_nC": 2.332,
+                "aux_reverse_energy_uJ": 0.007556,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "LR",
+            "max_single_branch_abs_reverse_peak_mA": 7.205679,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 7.068938,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        },
+        "tb03_50mvus_600ns_60c_wc": {
+          "case_id": "w1_w1_k2_pp_tb03_50mvus_600ns_60c_wc",
+          "desc": "50mV/us 600ns 60C WC",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_pp_tb03_50mvus_600ns_60c_wc.cir",
+          "log": "power_validation/logs/w1_w1_k2_pp_tb03_50mvus_600ns_60c_wc.log",
+          "metrics": {
+            "samples": 9984,
+            "measurement_window_us": [
+              295.0,
+              380.0
+            ],
+            "per_branch": {
+              "RB": {
+                "abs_reverse_peak_mA": 0.0,
+                "min_signed_mA": 0.008789,
+                "t_reverse_peak_us": 324.0,
+                "forward_peak_mA": 0.185593,
+                "steady_avg_mA": 0.024713,
+                "aux_reverse_charge_nC": 0.0,
+                "aux_reverse_energy_uJ": 0.0,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "RR": {
+                "abs_reverse_peak_mA": 6.24765,
+                "min_signed_mA": -6.24765,
+                "t_reverse_peak_us": 302.2787,
+                "forward_peak_mA": 19.160784,
+                "steady_avg_mA": 0.02491,
+                "aux_reverse_charge_nC": 1.8877,
+                "aux_reverse_energy_uJ": 0.006041,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LB": {
+                "abs_reverse_peak_mA": 3.09386,
+                "min_signed_mA": -3.09386,
+                "t_reverse_peak_us": 307.8524,
+                "forward_peak_mA": 26.471383,
+                "steady_avg_mA": 0.023288,
+                "aux_reverse_charge_nC": 1.0925,
+                "aux_reverse_energy_uJ": 0.003518,
+                "tb6_strict_lt_10mA_pass": true
+              },
+              "LR": {
+                "abs_reverse_peak_mA": 7.575043,
+                "min_signed_mA": -7.575043,
+                "t_reverse_peak_us": 309.3626,
+                "forward_peak_mA": 63.715298,
+                "steady_avg_mA": 0.023482,
+                "aux_reverse_charge_nC": 2.4889,
+                "aux_reverse_energy_uJ": 0.008064,
+                "tb6_strict_lt_10mA_pass": true
+              }
+            },
+            "worst_reverse_branch": "LR",
+            "max_single_branch_abs_reverse_peak_mA": 7.575043,
+            "simultaneous_4branch_sum_abs_reverse_peak_mA": 7.44999,
+            "tb6_all_4_branches_strict_lt_10mA": true
+          }
+        }
+      },
+      "zero_chatter": {
+        "ch01_light_6p25mA_60c_wc_10u": {
+          "case_id": "w1_w1_k2_pp_ch01_light_6p25mA_60c_wc_10u",
+          "desc": "6.25mA light-load branch + fast-CL stability 60C WC",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_pp_ch01_light_6p25mA_60c_wc_10u.cir",
+          "log": "power_validation/logs/w1_w1_k2_pp_ch01_light_6p25mA_60c_wc_10u.log",
+          "meas": {
+            "vg_pp": 0.0,
+            "vglim_pp": 0.0,
+            "vbus_min": 4.144437,
+            "vdrop_avg": 0.05242207
+          },
+          "max_gate_pp_V": 0.0,
+          "zero_chatter_pass": true
+        },
+        "ch02_step_40_100_250mA_60c_wc_10u": {
+          "case_id": "w1_w1_k2_pp_ch02_step_40_100_250mA_60c_wc_10u",
+          "desc": "40->100->250mA step 10uF 60C WC -1%/-0.1%",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_pp_ch02_step_40_100_250mA_60c_wc_10u.cir",
+          "log": "power_validation/logs/w1_w1_k2_pp_ch02_step_40_100_250mA_60c_wc_10u.log",
+          "meas": {
+            "vg_pp_40": 0.0,
+            "vg_pp_100": 0.0001775,
+            "vg_pp_250": 0.00584539,
+            "vbus_min": 3.709174
+          },
+          "max_gate_pp_V": 0.00584539,
+          "zero_chatter_pass": true
+        },
+        "ch03_step_40_100_250mA_0c_wc_47u": {
+          "case_id": "w1_w1_k2_pp_ch03_step_40_100_250mA_0c_wc_47u",
+          "desc": "40->100->250mA step 47uF 0C WC -1%/-0.1%",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_pp_ch03_step_40_100_250mA_0c_wc_47u.cir",
+          "log": "power_validation/logs/w1_w1_k2_pp_ch03_step_40_100_250mA_0c_wc_47u.log",
+          "meas": {
+            "vg_pp_40": 0.0,
+            "vg_pp_100": 0.0013358,
+            "vg_pp_250": 0.00063673,
+            "vbus_min": 3.721885
+          },
+          "max_gate_pp_V": 0.0013358,
+          "zero_chatter_pass": true
+        }
+      },
+      "dc_reverse": {
+        "dc01_rev_4p20v_60c_wc": {
+          "case_id": "w1_w1_k2_pp_dc01_rev_4p20v_60c_wc",
+          "v_cell_V": 4.2,
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_pp_dc01_rev_4p20v_60c_wc.cir",
+          "log": "power_validation/logs/w1_w1_k2_pp_dc01_rev_4p20v_60c_wc.log",
+          "min_signed_mA": 0.145619,
+          "abs_reverse_peak_mA": 0.0,
+          "ss_leak_mA": 0.190502,
+          "tb6_strict_lt_10mA_pass": true
+        },
+        "dc02_rev_3p20v_60c_wc": {
+          "case_id": "w1_w1_k2_pp_dc02_rev_3p20v_60c_wc",
+          "v_cell_V": 3.2,
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_pp_dc02_rev_3p20v_60c_wc.cir",
+          "log": "power_validation/logs/w1_w1_k2_pp_dc02_rev_3p20v_60c_wc.log",
+          "min_signed_mA": 0.131196,
+          "abs_reverse_peak_mA": 0.0,
+          "ss_leak_mA": 0.17078,
+          "tb6_strict_lt_10mA_pass": true
+        }
+      },
+      "quiescent_and_sharing": {
+        "iq01_1act_3blk_3p8v": {
+          "case_id": "w1_w1_k2_pp_iq01_1act_3blk_3p8v",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_pp_iq01_1act_3blk_3p8v.cir",
+          "log": "power_validation/logs/w1_w1_k2_pp_iq01_1act_3blk_3p8v.log",
+          "meas": {
+            "iq_rb_ua": 170.2577,
+            "iq_lr_ua": 717.6035,
+            "p_iq_mw": 4.8098
+          }
+        },
+        "iq02_4act_400mw_share_3p8v": {
+          "case_id": "w1_w1_k2_pp_iq02_4act_400mw_share_3p8v",
+          "rc": 0,
+          "netlist": "power_validation/netlists/w1_w1_k2_pp_iq02_4act_400mw_share_3p8v.cir",
+          "log": "power_validation/logs/w1_w1_k2_pp_iq02_4act_400mw_share_3p8v.log",
+          "meas": {
+            "i_rb_ma": 22.8789,
+            "i_rr_ma": 30.3239,
+            "i_lb_ma": 22.8789,
+            "i_lr_ma": 30.3239,
+            "iq_4act_ua": 1145.639,
+            "vbus_avg": 3.7387
+          }
+        }
+      }
+    }
+  },
+  "part_c_dual_small_hw_coordination_and_520ms_energy": {
+    "w1_c01_k2od_b170_s0_4ms_wc_esr130_FAIL_RETAINED": {
+      "case_id": "w1_c01_k2od_b170_s0_4ms_wc_esr130_FAIL_RETAINED",
+      "desc": "Retained negative control: B170 S0 (4.0ms legacy) WC 60C +30% ESR on W1-K2-OD -> FAILS <3.00V",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "mode": "dual_small_rblb",
+      "p_eff_mW": 170.0,
+      "corner": "WC_LOW_LIM_60C_ESR130",
+      "shed_mode": "S0_4MS",
+      "step": "20u",
+      "rc": 0,
+      "netlist": "power_validation/netlists/w1_c01_k2od_b170_s0_4ms_wc_esr130_FAIL_RETAINED.cir",
+      "log": "power_validation/logs/w1_c01_k2od_b170_s0_4ms_wc_esr130_FAIL_RETAINED.log",
+      "v3_min_V": 2.802029,
+      "t_v3_min_ms": 33.67,
+      "v3_ss_V": 3.085324,
+      "vbus_min_V": 2.823423,
+      "ishunt_pk_30_40_mA": 136.3952,
+      "ibatt_pk_30_40_mA": 136.7753,
+      "ishunt_ss_mA": 64.8624,
+      "ibatt_ss_mA": 65.0565,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false
+    },
+    "w1_c02_k2od_a190_s0_4ms_wc_esr130_FAIL_RETAINED": {
+      "case_id": "w1_c02_k2od_a190_s0_4ms_wc_esr130_FAIL_RETAINED",
+      "desc": "Retained negative control: A190 S0 (4.0ms legacy) WC 60C +30% ESR on W1-K2-OD -> FAILS <3.00V",
+      "route": "A",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "mode": "dual_small_rblb",
+      "p_eff_mW": 190.0,
+      "corner": "WC_LOW_LIM_60C_ESR130",
+      "shed_mode": "S0_4MS",
+      "step": "20u",
+      "rc": 0,
+      "netlist": "power_validation/netlists/w1_c02_k2od_a190_s0_4ms_wc_esr130_FAIL_RETAINED.cir",
+      "log": "power_validation/logs/w1_c02_k2od_a190_s0_4ms_wc_esr130_FAIL_RETAINED.log",
+      "v3_min_V": 2.873996,
+      "t_v3_min_ms": 33.65,
+      "v3_ss_V": 3.088674,
+      "vbus_min_V": 2.891633,
+      "ishunt_pk_30_40_mA": 129.1201,
+      "ibatt_pk_30_40_mA": 129.5002,
+      "ishunt_ss_mA": 64.9466,
+      "ibatt_ss_mA": 65.1408,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false
+    },
+    "w1_c03_k2od_b170_s1_2ms_wc_esr130_fw_dep": {
+      "case_id": "w1_c03_k2od_b170_s1_2ms_wc_esr130_fw_dep",
+      "desc": "Candidate S1 (2.0ms FW-dependent) B170 WC 60C +30% ESR on W1-K2-OD (REQUIRES UNPROVEN 2ms ESP32-S3 FW!)",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "mode": "dual_small_rblb",
+      "p_eff_mW": 170.0,
+      "corner": "WC_LOW_LIM_60C_ESR130",
+      "shed_mode": "S1_2MS",
+      "step": "20u",
+      "rc": 0,
+      "netlist": "power_validation/netlists/w1_c03_k2od_b170_s1_2ms_wc_esr130_fw_dep.cir",
+      "log": "power_validation/logs/w1_c03_k2od_b170_s1_2ms_wc_esr130_fw_dep.log",
+      "v3_min_V": 2.960343,
+      "t_v3_min_ms": 31.69,
+      "v3_ss_V": 3.085324,
+      "vbus_min_V": 2.981891,
+      "ishunt_pk_30_40_mA": 136.3952,
+      "ibatt_pk_30_40_mA": 136.7753,
+      "ishunt_ss_mA": 64.8624,
+      "ibatt_ss_mA": 65.0565,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false
+    },
+    "w1_c04_k2od_a190_s1_2ms_wc_esr130_fw_dep": {
+      "case_id": "w1_c04_k2od_a190_s1_2ms_wc_esr130_fw_dep",
+      "desc": "Candidate S1 (2.0ms FW-dependent) A190 WC 60C +30% ESR on W1-K2-OD (REQUIRES UNPROVEN 2ms ESP32-S3 FW!)",
+      "route": "A",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "mode": "dual_small_rblb",
+      "p_eff_mW": 190.0,
+      "corner": "WC_LOW_LIM_60C_ESR130",
+      "shed_mode": "S1_2MS",
+      "step": "20u",
+      "rc": 0,
+      "netlist": "power_validation/netlists/w1_c04_k2od_a190_s1_2ms_wc_esr130_fw_dep.cir",
+      "log": "power_validation/logs/w1_c04_k2od_a190_s1_2ms_wc_esr130_fw_dep.log",
+      "v3_min_V": 2.997723,
+      "t_v3_min_ms": 31.65,
+      "v3_ss_V": 3.088674,
+      "vbus_min_V": 3.015602,
+      "ishunt_pk_30_40_mA": 129.1201,
+      "ibatt_pk_30_40_mA": 129.5002,
+      "ishunt_ss_mA": 64.9466,
+      "ibatt_ss_mA": 65.1408,
+      "v3_ge_3p05V": false,
+      "v3_ge_3p00V": false
+    },
+    "w1_c05_k2od_b170_hw_coord_wc_esr130_520ms": {
+      "case_id": "w1_c05_k2od_b170_hw_coord_wc_esr130_520ms",
+      "desc": "HW Turn-Off Coordination (HW_SHED_N cuts 3V3 aux peripheral rail in <20us; 0 fast-FW dependency!) B170 WC 60C +30% ESR 520ms",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "mode": "dual_small_rblb",
+      "p_eff_mW": 170.0,
+      "corner": "WC_LOW_LIM_60C_ESR130",
+      "shed_mode": "S_HW_COORD_20US",
+      "step": "5u",
+      "rc": 0,
+      "netlist": "power_validation/netlists/w1_c05_k2od_b170_hw_coord_wc_esr130_520ms.cir",
+      "log": "power_validation/logs/w1_c05_k2od_b170_hw_coord_wc_esr130_520ms.log",
+      "v3_min_V": 3.074322,
+      "t_v3_min_ms": 30.004,
+      "v3_ss_V": 3.085324,
+      "vbus_min_V": 3.10246,
+      "ishunt_pk_30_40_mA": 136.3952,
+      "ibatt_pk_30_40_mA": 136.7753,
+      "ishunt_ss_mA": 64.8624,
+      "ibatt_ss_mA": 65.0565,
+      "v3_ge_3p05V": true,
+      "v3_ge_3p00V": true,
+      "energy_520ms": {
+        "dwell_window_ms": [
+          30.0001,
+          550.0
+        ],
+        "dwell_duration_ms": 519.9999,
+        "samples_integrated": 104122,
+        "v3v3_min_V": 3.074322,
+        "v3v3_ss_avg_V": 3.085324,
+        "vbus_min_V": 3.10246,
+        "i_batt_ss_avg_mA": 65.0565,
+        "energy_ledger_mJ": {
+          "E_in_batt_mJ": 108.268706,
+          "E_in_refs_mJ": 0.08636,
+          "E_in_total_mJ": 108.355066,
+          "E_load_eff_mJ": 88.408332,
+          "E_loss_passives_mJ": 1.564432,
+          "E_loss_conv_mJ": 12.368264,
+          "E_port_4br_mJ": 3.348526,
+          "E_port_o02_mJ": 2.665325,
+          "dE_stor_top_mJ": 0.000183,
+          "dE_stor_int_diag_mJ": -2.4e-05,
+          "E_accounted_total_mJ": 108.355064,
+          "independent_residual_uJ": 0.002721,
+          "relative_closure_error_pct": 3e-06
+        },
+        "energy_closure_lt_0p5pct_pass": true
+      },
+      "waveform_gz": {
+        "waveform_rel": "power_validation/waveforms/w1_c05_k2od_b170_hw_coord_wc_esr130_520ms.dat.gz",
+        "raw_uncompressed_bytes": 53469990,
+        "raw_uncompressed_sha256": "34ababffc112b416c6e2046ee102f87daab135755a1b6ac99dd002d373f0817c",
+        "gzip_compressed_bytes": 4186963,
+        "gzip_compressed_sha256": "9f1e3d1caf4a6b539838d13ac796fd7f7fd8a4d51b73066fb0ca8a39f99cc755",
+        "lossless_bit_exact_reconstructable": true
+      }
+    },
+    "w1_c06_k2od_a190_hw_coord_wc_esr130": {
+      "case_id": "w1_c06_k2od_a190_hw_coord_wc_esr130",
+      "desc": "HW Turn-Off Coordination (0 fast-FW dependency!) A190 WC 60C +30% ESR on W1-K2-OD",
+      "route": "A",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "mode": "dual_small_rblb",
+      "p_eff_mW": 190.0,
+      "corner": "WC_LOW_LIM_60C_ESR130",
+      "shed_mode": "S_HW_COORD_20US",
+      "step": "20u",
+      "rc": 0,
+      "netlist": "power_validation/netlists/w1_c06_k2od_a190_hw_coord_wc_esr130.cir",
+      "log": "power_validation/logs/w1_c06_k2od_a190_hw_coord_wc_esr130.log",
+      "v3_min_V": 3.083029,
+      "t_v3_min_ms": 30.004,
+      "v3_ss_V": 3.088674,
+      "vbus_min_V": 3.10341,
+      "ishunt_pk_30_40_mA": 129.1201,
+      "ibatt_pk_30_40_mA": 129.5002,
+      "ishunt_ss_mA": 64.9466,
+      "ibatt_ss_mA": 65.1408,
+      "v3_ge_3p05V": true,
+      "v3_ge_3p00V": true
+    },
+    "w1_c07_k2od_b170_hw_coord_wc_high_soa": {
+      "case_id": "w1_c07_k2od_b170_hw_coord_wc_high_soa",
+      "desc": "HW Turn-Off Coordination B170 WC_HIGH_LIM 60C cell-SOA current upper bound check (physical SOA NOT_RUN)",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "mode": "dual_small_rblb",
+      "p_eff_mW": 170.0,
+      "corner": "WC_HIGH_LIM_60C",
+      "shed_mode": "S_HW_COORD_20US",
+      "step": "20u",
+      "rc": 0,
+      "netlist": "power_validation/netlists/w1_c07_k2od_b170_hw_coord_wc_high_soa.cir",
+      "log": "power_validation/logs/w1_c07_k2od_b170_hw_coord_wc_high_soa.log",
+      "v3_min_V": 3.083279,
+      "t_v3_min_ms": 30.004,
+      "v3_ss_V": 3.0942,
+      "vbus_min_V": 3.111351,
+      "ishunt_pk_30_40_mA": 136.111,
+      "ibatt_pk_30_40_mA": 136.4911,
+      "ishunt_ss_mA": 64.7401,
+      "ibatt_ss_mA": 64.9342,
+      "v3_ge_3p05V": true,
+      "v3_ge_3p00V": true
+    },
+    "w1_c08_k2od_b80_single_520ms_energy": {
+      "case_id": "w1_c08_k2od_b80_single_520ms_energy",
+      "desc": "W1-K2-OD Route B single-cell 80mW 520ms (5us) independent energy closure",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "mode": "single_rb",
+      "p_eff_mW": 80.0,
+      "corner": "NOM_27C",
+      "shed_mode": "S0_4MS",
+      "step": "5u",
+      "rc": 0,
+      "netlist": "power_validation/netlists/w1_c08_k2od_b80_single_520ms_energy.cir",
+      "log": "power_validation/logs/w1_c08_k2od_b80_single_520ms_energy.log",
+      "v3_min_V": 3.103498,
+      "t_v3_min_ms": 421.4319,
+      "v3_ss_V": 3.103498,
+      "vbus_min_V": 3.112801,
+      "ishunt_pk_30_40_mA": 94.3212,
+      "ibatt_pk_30_40_mA": 94.7012,
+      "ishunt_ss_mA": 32.7261,
+      "ibatt_ss_mA": 32.8197,
+      "v3_ge_3p05V": true,
+      "v3_ge_3p00V": true,
+      "energy_520ms": {
+        "dwell_window_ms": [
+          30.0001,
+          550.0
+        ],
+        "dwell_duration_ms": 519.9999,
+        "samples_integrated": 104257,
+        "v3v3_min_V": 3.103498,
+        "v3v3_ss_avg_V": 3.103498,
+        "vbus_min_V": 3.112801,
+        "i_batt_ss_avg_mA": 32.8197,
+        "energy_ledger_mJ": {
+          "E_in_batt_mJ": 54.599589,
+          "E_in_refs_mJ": 0.09477,
+          "E_in_total_mJ": 54.694358,
+          "E_load_eff_mJ": 41.600619,
+          "E_loss_passives_mJ": 0.608943,
+          "E_loss_conv_mJ": 7.695313,
+          "E_port_4br_mJ": 2.147323,
+          "E_port_o02_mJ": 2.654674,
+          "dE_stor_top_mJ": -0.012516,
+          "dE_stor_int_diag_mJ": -6.9e-05,
+          "E_accounted_total_mJ": 54.694356,
+          "independent_residual_uJ": 0.002289,
+          "relative_closure_error_pct": 4e-06
+        },
+        "energy_closure_lt_0p5pct_pass": true
+      },
+      "waveform_gz": {
+        "waveform_rel": "power_validation/waveforms/w1_c08_k2od_b80_single_520ms_energy.dat.gz",
+        "raw_uncompressed_bytes": 53539245,
+        "raw_uncompressed_sha256": "83743375e65cd4920d5af712844cd50b2789a880799c2daacc4e153e61bb59da",
+        "gzip_compressed_bytes": 4529319,
+        "gzip_compressed_sha256": "a02adec9d73ac89eb4d271f2e2610b0b5a0b6a01b6aece86a2c8b17ef3d65d76",
+        "lossless_bit_exact_reconstructable": true
+      }
+    },
+    "w1_c09_k2od_a100_single_520ms_energy": {
+      "case_id": "w1_c09_k2od_a100_single_520ms_energy",
+      "desc": "W1-K2-OD Route A single-cell 100mW 520ms (5us) independent energy closure",
+      "route": "A",
+      "subckt": "HALO_BRANCH_W1_K2_2STG_0P50",
+      "mode": "single_rb",
+      "p_eff_mW": 100.0,
+      "corner": "NOM_27C",
+      "shed_mode": "S0_4MS",
+      "step": "5u",
+      "rc": 0,
+      "netlist": "power_validation/netlists/w1_c09_k2od_a100_single_520ms_energy.cir",
+      "log": "power_validation/logs/w1_c09_k2od_a100_single_520ms_energy.log",
+      "v3_min_V": 3.100951,
+      "t_v3_min_ms": 198.577,
+      "v3_ss_V": 3.100951,
+      "vbus_min_V": 3.108852,
+      "ishunt_pk_30_40_mA": 89.5018,
+      "ibatt_pk_30_40_mA": 89.8818,
+      "ishunt_ss_mA": 35.639,
+      "ibatt_ss_mA": 35.7326,
+      "v3_ge_3p05V": true,
+      "v3_ge_3p00V": true,
+      "energy_520ms": {
+        "dwell_window_ms": [
+          30.0001,
+          550.0
+        ],
+        "dwell_duration_ms": 519.9999,
+        "samples_integrated": 104248,
+        "v3v3_min_V": 3.100951,
+        "v3v3_ss_avg_V": 3.100951,
+        "vbus_min_V": 3.108852,
+        "i_batt_ss_avg_mA": 35.7326,
+        "energy_ledger_mJ": {
+          "E_in_batt_mJ": 59.441302,
+          "E_in_refs_mJ": 0.09477,
+          "E_in_total_mJ": 59.536072,
+          "E_load_eff_mJ": 52.000568,
+          "E_loss_passives_mJ": 0.69188,
+          "E_loss_conv_mJ": 1.952263,
+          "E_port_4br_mJ": 2.258781,
+          "E_port_o02_mJ": 2.650113,
+          "dE_stor_top_mJ": -0.017535,
+          "dE_stor_int_diag_mJ": -8.1e-05,
+          "E_accounted_total_mJ": 59.53607,
+          "independent_residual_uJ": 0.001679,
+          "relative_closure_error_pct": 3e-06
+        },
+        "energy_closure_lt_0p5pct_pass": true
+      },
+      "waveform_gz": {
+        "waveform_rel": "power_validation/waveforms/w1_c09_k2od_a100_single_520ms_energy.dat.gz",
+        "raw_uncompressed_bytes": 53534628,
+        "raw_uncompressed_sha256": "ebcf6f64090f26b08273cb31a80676fee8afc5c1ab9e3de8da6cba89ed1e2768",
+        "gzip_compressed_bytes": 4501175,
+        "gzip_compressed_sha256": "b4778de2d59860e3054fce611fc5471dd6757d7ae5b63fc521f354d53f879142",
+        "lossless_bit_exact_reconstructable": true
+      }
+    },
+    "w1_c10_k2pp_b80_single_520ms_energy": {
+      "case_id": "w1_c10_k2pp_b80_single_520ms_energy",
+      "desc": "W1-K2-PP Route B single-cell 80mW 520ms (5us) independent energy closure",
+      "route": "B",
+      "subckt": "HALO_BRANCH_W1_K2_PP_0P50",
+      "mode": "single_rb",
+      "p_eff_mW": 80.0,
+      "corner": "NOM_27C",
+      "shed_mode": "S0_4MS",
+      "step": "5u",
+      "rc": 0,
+      "netlist": "power_validation/netlists/w1_c10_k2pp_b80_single_520ms_energy.cir",
+      "log": "power_validation/logs/w1_c10_k2pp_b80_single_520ms_energy.log",
+      "v3_min_V": 3.103556,
+      "t_v3_min_ms": 407.583,
+      "v3_ss_V": 3.103556,
+      "vbus_min_V": 3.112858,
+      "ishunt_pk_30_40_mA": 94.3212,
+      "ibatt_pk_30_40_mA": 94.7012,
+      "ishunt_ss_mA": 32.6834,
+      "ibatt_ss_mA": 32.777,
+      "v3_ge_3p05V": true,
+      "v3_ge_3p00V": true,
+      "energy_520ms": {
+        "dwell_window_ms": [
+          30.0001,
+          550.0
+        ],
+        "dwell_duration_ms": 519.9999,
+        "samples_integrated": 104357,
+        "v3v3_min_V": 3.103556,
+        "v3v3_ss_avg_V": 3.103556,
+        "vbus_min_V": 3.112858,
+        "i_batt_ss_avg_mA": 32.777,
+        "energy_ledger_mJ": {
+          "E_in_batt_mJ": 54.528585,
+          "E_in_refs_mJ": 0.09477,
+          "E_in_total_mJ": 54.623355,
+          "E_load_eff_mJ": 41.600619,
+          "E_loss_passives_mJ": 0.607655,
+          "E_loss_conv_mJ": 7.695647,
+          "E_port_4br_mJ": 2.077121,
+          "E_port_o02_mJ": 2.654775,
+          "dE_stor_top_mJ": -0.012464,
+          "dE_stor_int_diag_mJ": -6.9e-05,
+          "E_accounted_total_mJ": 54.623352,
+          "independent_residual_uJ": 0.002335,
+          "relative_closure_error_pct": 4e-06
+        },
+        "energy_closure_lt_0p5pct_pass": true
+      },
+      "waveform_gz": {
+        "waveform_rel": "power_validation/waveforms/w1_c10_k2pp_b80_single_520ms_energy.dat.gz",
+        "raw_uncompressed_bytes": 53590545,
+        "raw_uncompressed_sha256": "432888cd66396ae6d3d0cfd5702f0f96f538fe8c292c279ccacb35f2bb8c6a82",
+        "gzip_compressed_bytes": 4516447,
+        "gzip_compressed_sha256": "deeb2340d279d2c0e5d214826b91b3732196f6418f6b82e7954674f51fde7f64",
+        "lossless_bit_exact_reconstructable": true
+      }
+    }
+  },
+  "part_d_central_integration_refdes_and_interface_ledger": {
+    "anchor_baseline": "R1-V C2-377 (377 FPs = 213 PCB1 / 148 PCB2 / 16 PCB3, pinned 04 ME 1fc2395c)",
+    "formal_pcb_untouched": "1db37ef3 (338 FPs = 183 PCB1 / 139 PCB2 / 16 PCB3) — READ ONLY!",
+    "W1_K2_OD_refdes_deltas_vs_C2_377": [
+      {
+        "action": "REPLACE_PKG_MERGE_SKU",
+        "board": "PCB1/PCB2",
+        "refdes": [
+          "U_CMP_R",
+          "U_CMP_L"
+        ],
+        "from": "TI TLV9024RUCR (14-X2QFN 0.40mm pitch, 2.1x2.1x0.40mm)",
+        "to": "TI TLV9022DSGR (8-WSON 0.50mm pitch, 2.1x2.1x0.80mm MAX, IPC CrtYd 2.65x2.30mm; merged with U19!)",
+        "fp_delta": 0
+      },
+      {
+        "action": "REPLACE_PKG_TO_0P50MM",
+        "board": "PCB1/PCB2",
+        "refdes": [
+          "U_SRV_R",
+          "U_SRV_L"
+        ],
+        "from": "TI TLV9002SIRUGR (10-X2QFN 0.40mm pitch, 2.1x1.6x0.40mm)",
+        "to": "TI TLV9002IDSGR (8-WSON 0.50mm pitch, 2.1x2.1x0.80mm MAX, IPC CrtYd 2.65x2.30mm, SBOS833)",
+        "fp_delta": 0
+      },
+      {
+        "action": "DELETE_SHARED_VOUT_DIV",
+        "board": "PCB1/PCB2",
+        "refdes": [
+          "R_SP_T_RB",
+          "R_SP_B_RB",
+          "R_SP_T_RR",
+          "R_SP_B_RR",
+          "R_SP_T_LB",
+          "R_SP_B_LB",
+          "R_SP_T_LR",
+          "R_SP_B_LR"
+        ],
+        "from": "8x Yageo RT0402 0.1% 0402 (20k/200k)",
+        "to": "DELETED (srv_inp shares R_FP_T/R_FP_B node)",
+        "fp_delta": -8
+      },
+      {
+        "action": "DELETE_SHARED_VOUT_CAP",
+        "board": "PCB1/PCB2",
+        "refdes": [
+          "C_SP_B_RB",
+          "C_SP_B_RR",
+          "C_SP_B_LB",
+          "C_SP_B_LR"
+        ],
+        "from": "4x 4.7pF 0201",
+        "to": "DELETED (shares C_FP_B)",
+        "fp_delta": -4
+      },
+      {
+        "action": "DOWNGRADE_0402_TO_0201",
+        "board": "PCB1/PCB2",
+        "refdes": [
+          "R_SM_T_RB",
+          "R_SM_B_RB",
+          "R_SM_T_RR",
+          "R_SM_B_RR",
+          "R_SM_T_LB",
+          "R_SM_B_LB",
+          "R_SM_T_LR",
+          "R_SM_B_LR"
+        ],
+        "from": "8x 0.1% 0402 (20k/178k)",
+        "to": "8x standard 1% 0201 (Yageo RC0201 20k/174k -> 36->20 0402s!)",
+        "fp_delta": 0
+      },
+      {
+        "action": "DELETE_SPECIALTY_RLOC",
+        "board": "PCB1/PCB2",
+        "refdes": [
+          "R_LOC_R",
+          "R_LOC_L"
+        ],
+        "from": "2x ROHM UCR006YVPFLR220 (0.22 ohm 0201 overseas specialty)",
+        "to": "DELETED (direct native 0.015 ohm MLCC ESR cures Mechanism A!)",
+        "fp_delta": -2
+      },
+      {
+        "action": "UPGRADE_CLOC_REALLOC",
+        "board": "PCB1/PCB2",
+        "refdes": [
+          "C_LOC_R",
+          "C_LOC_L"
+        ],
+        "from": "2x 1.0uF 0201 (131+1=132uF/side)",
+        "to": "2x 10uF 10V X5R 0402 (GRM155R61A106ME44D, >=4.7uF effective @ 4.2V; 127.3+4.7=132.0uF/side = EXACT 264.0uF frozen total!)",
+        "fp_delta": 0
+      },
+      {
+        "action": "VALUE_ONLY_FAST_CL_LOOP",
+        "board": "PCB1/PCB2",
+        "refdes": [
+          "R_CSA_{RB,RR,LB,LR}",
+          "C_FILT_{RB,RR,LB,LR}",
+          "C_FB_{RB,RR,LB,LR}",
+          "R_G_{RB,RR,LB,LR}"
+        ],
+        "from": "47k / 4.7nF / 4.7nF / 4.7k (221us lag)",
+        "to": "4.7k / 470pF / 470pF / 470 ohm (0201 value-only, 0 FP delta, 0 Iq delta)",
+        "fp_delta": 0
+      }
+    ],
+    "W1_K2_PP_additional_delta_vs_W1_K2_OD": [
+      {
+        "action": "REPLACE_OD_WITH_PP_WSON8",
+        "board": "PCB1/PCB2",
+        "refdes": [
+          "U_CMP_R",
+          "U_CMP_L"
+        ],
+        "from": "TI TLV9022DSGR",
+        "to": "TI TLV9032DSGR (8-WSON 0.50mm pitch; SNOSDA3H Sec 6.4.3 ESD caveat)",
+        "fp_delta": 0
+      },
+      {
+        "action": "DELETE_4X_RPU",
+        "board": "PCB1/PCB2",
+        "refdes": [
+          "R_PU_RB",
+          "R_PU_RR",
+          "R_PU_LB",
+          "R_PU_LR"
+        ],
+        "from": "4x 220k 0201 pull-up",
+        "to": "DELETED",
+        "fp_delta": -4
+      }
+    ],
+    "optional_hw_coord_3v3_aux_rail_for_0ms_fw_independence": {
+      "status": "OPTIONAL_STUDY_CANDIDATE_NOT_FROZEN",
+      "mechanism": "Gate non-MCU auxiliary 3V3 peripheral rail (e.g. Wi-Fi PA / sensor sub-rail, 95-115 mW) directly by existing HW_SHED_N (<20us cut) via 1x small P-MOSFET load switch (DMG2301L or TPS22916, +2 FPs on PCB1) so dual-small B170/A190 stay >3.05V at WC 60C +30% ESR WITHOUT relying on unproven 2.0ms ESP32-S3 FW latency!",
+      "b170_hw_coord_wc_v3min_V": 3.074322,
+      "a190_hw_coord_wc_v3min_V": 3.083029,
+      "fw_interface_impact": "ZERO change to GPIO35/HW_SHED_N polarity or 35ms recovery proposal; decouples hardware brownout safety from 02_FW ISR worst-case latency during Flash/Wi-Fi critical sections."
+    }
+  },
+  "total_ngspice_runs": 49,
+  "all_rc_zero": true,
+  "command_logs": [
+    {
+      "case_id": "w1_a01_k1_bounce_600ns_0c_wc_4p7u_10nh",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_a01_k1_bounce_600ns_0c_wc_4p7u_10nh.cir' -o '../logs/w1_a01_k1_bounce_600ns_0c_wc_4p7u_10nh.log'",
+      "netlist_rel": "power_validation/netlists/w1_a01_k1_bounce_600ns_0c_wc_4p7u_10nh.cir",
+      "log_rel": "power_validation/logs/w1_a01_k1_bounce_600ns_0c_wc_4p7u_10nh.log",
+      "netlist_sha256": "83622cb7ad611438d092b8b7fa400e306b76eaa30873ab3695e48f315234911a",
+      "log_sha256": "56746de479406d9ca829916eb2590973f1f28bbcdeaab43bbde657149622ed89",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 0.0001546936,
+        "pk_rr": -0.0003246405,
+        "pk_lb": -0.0019604,
+        "pk_lr": -2.693063e-05,
+        "ss_lr": 0.05863456
+      }
+    },
+    {
+      "case_id": "w1_a02_k3_1stg_od_bounce_600ns_0c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_a02_k3_1stg_od_bounce_600ns_0c_wc.cir' -o '../logs/w1_a02_k3_1stg_od_bounce_600ns_0c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_a02_k3_1stg_od_bounce_600ns_0c_wc.cir",
+      "log_rel": "power_validation/logs/w1_a02_k3_1stg_od_bounce_600ns_0c_wc.log",
+      "netlist_sha256": "effd01a47d22e7446a9a369e0e77bdc66b932710ff39e29728b7c004768faaa2",
+      "log_sha256": "917837f895b3a5ad2cd3790d3d484385e9d4a5eed666950d1e3bf2baefac15df",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 0.0001374593,
+        "pk_rr": -0.01049717,
+        "pk_lb": -0.007600715,
+        "pk_lr": 6.325254e-05,
+        "ss_lr": 0.05867782
+      }
+    },
+    {
+      "case_id": "w1_a03_k4_1stg_pp_bounce_600ns_0c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_a03_k4_1stg_pp_bounce_600ns_0c_wc.cir' -o '../logs/w1_a03_k4_1stg_pp_bounce_600ns_0c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_a03_k4_1stg_pp_bounce_600ns_0c_wc.cir",
+      "log_rel": "power_validation/logs/w1_a03_k4_1stg_pp_bounce_600ns_0c_wc.log",
+      "netlist_sha256": "f1d60f40265aa25c084c9dc8634e56b520fc51da59010a2a4bed472a7aa92b7c",
+      "log_sha256": "bfc24b2be09f60d4bae14b0d07b8b951bf1e4d5733c9d6b64163e2251c0ad668",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 0.0001370422,
+        "pk_rr": -0.01040682,
+        "pk_lb": -0.002348627,
+        "pk_lr": 6.340306e-05,
+        "ss_lr": 0.05867852
+      }
+    },
+    {
+      "case_id": "w1_a04_k3_1stg_od_dcrev_4p2v_60c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_a04_k3_1stg_od_dcrev_4p2v_60c_wc.cir' -o '../logs/w1_a04_k3_1stg_od_dcrev_4p2v_60c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_a04_k3_1stg_od_dcrev_4p2v_60c_wc.cir",
+      "log_rel": "power_validation/logs/w1_a04_k3_1stg_od_dcrev_4p2v_60c_wc.log",
+      "netlist_sha256": "4698dbfdcdd86fe151e4ee665a35a6bf859b91d67c676bc9988759875b7be436",
+      "log_sha256": "68aa8202d8a70e5978be97bc0e6b3c94bbf754ba52ddfd4cd73b3bfa59d4d24f",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "min_ib": -0.01290409,
+        "ss_ib": 0.0001566712
+      }
+    },
+    {
+      "case_id": "w1_a05_k4_1stg_pp_dcrev_4p2v_60c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_a05_k4_1stg_pp_dcrev_4p2v_60c_wc.cir' -o '../logs/w1_a05_k4_1stg_pp_dcrev_4p2v_60c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_a05_k4_1stg_pp_dcrev_4p2v_60c_wc.cir",
+      "log_rel": "power_validation/logs/w1_a05_k4_1stg_pp_dcrev_4p2v_60c_wc.log",
+      "netlist_sha256": "15057293bbd9affe33ccc11667a715e40d87d1af11f9c7516b3023ab1d8342d2",
+      "log_sha256": "601914bcf547623eedaba64eab44a6ecd3984be5172f66ee8da639332db1e09d",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "min_ib": -0.01270551,
+        "ss_ib": 0.0001566715
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_od_b01_80ns_27c_nom_4p7u",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_od_b01_80ns_27c_nom_4p7u.cir' -o '../logs/w1_w1_k2_od_b01_80ns_27c_nom_4p7u.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_od_b01_80ns_27c_nom_4p7u.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_od_b01_80ns_27c_nom_4p7u.log",
+      "netlist_sha256": "c38644784f357a61b9b1a98414db798e283be836c3789bb9b08d33e26b4a888d",
+      "log_sha256": "2e02fdc5cd04dc12ac9577c3bc8bbeab6af65b34b11cbbaed7f5e9de2d415f3b",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 0.0001272804,
+        "pk_rr": -0.0004730567,
+        "pk_lb": -0.001780468,
+        "pk_lr": -0.0003973921,
+        "ss_lr": 0.05864979
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_od_b02_600ns_0c_wc_4p7u_3nh",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_od_b02_600ns_0c_wc_4p7u_3nh.cir' -o '../logs/w1_w1_k2_od_b02_600ns_0c_wc_4p7u_3nh.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_od_b02_600ns_0c_wc_4p7u_3nh.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_od_b02_600ns_0c_wc_4p7u_3nh.log",
+      "netlist_sha256": "98bd2b58401b9fbb8d44356f9b3b82cd77e9669792d02cc2b6530f2fee7df2cd",
+      "log_sha256": "910d843fbbb01904564f85a410c28953f696021c1ad461f7f743122de2f67253",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 0.0001538305,
+        "pk_rr": -0.0003241623,
+        "pk_lb": -0.002033206,
+        "pk_lr": -0.0003015463,
+        "ss_lr": 0.05863649
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_od_b03_600ns_60c_wc_4p7u_10nh",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_od_b03_600ns_60c_wc_4p7u_10nh.cir' -o '../logs/w1_w1_k2_od_b03_600ns_60c_wc_4p7u_10nh.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_od_b03_600ns_60c_wc_4p7u_10nh.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_od_b03_600ns_60c_wc_4p7u_10nh.log",
+      "netlist_sha256": "675f9d56c70a7d7330ac099c7194135556f19040bbc1bf47fbbd0310d603c420",
+      "log_sha256": "95c3219ddf9b4ec7303af10cbb6c33cad7bd0ce1c0f22c302f00d131ba7de0aa",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 0.0001493259,
+        "pk_rr": -0.0002018296,
+        "pk_lb": -0.003041012,
+        "pk_lr": 2.617525e-05,
+        "ss_lr": 0.05865729
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_od_b04_600ns_0c_wc_dcbias_2p2u_10nh",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_od_b04_600ns_0c_wc_dcbias_2p2u_10nh.cir' -o '../logs/w1_w1_k2_od_b04_600ns_0c_wc_dcbias_2p2u_10nh.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_od_b04_600ns_0c_wc_dcbias_2p2u_10nh.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_od_b04_600ns_0c_wc_dcbias_2p2u_10nh.log",
+      "netlist_sha256": "ff5d1e83e2606f4c52e7f603e1f0cc2a3eb79a1473939cd7371cea3b75619ff3",
+      "log_sha256": "6ec93e18893ed1eeb703c68460869b39a9a9b82d5512034278eb3264854e576e",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 0.00015365,
+        "pk_rr": -0.0003933722,
+        "pk_lb": -0.007265129,
+        "pk_lr": -0.003318382,
+        "ss_lr": 0.05863642
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_od_hp01_t1_19_1us_600ns_0c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_od_hp01_t1_19_1us_600ns_0c_wc.cir' -o '../logs/w1_w1_k2_od_hp01_t1_19_1us_600ns_0c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_od_hp01_t1_19_1us_600ns_0c_wc.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_od_hp01_t1_19_1us_600ns_0c_wc.log",
+      "netlist_sha256": "c4b5b6174a3fda79a5ea0ac273f26e1effa537ac104e52f85244f39c2be8eeb4",
+      "log_sha256": "460593213409991cf9b81d981e5fd13efdc42e4a8c18389a915d390134d3c4bd",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 0.0001566459,
+        "pk_rr": -0.0004305817,
+        "pk_lb": 3.320964e-05,
+        "pk_lr": 5.345308e-05,
+        "ss_lr": 0.05864203
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_od_hp02_t1_20_rr0v_short_600ns_0c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_od_hp02_t1_20_rr0v_short_600ns_0c_wc.cir' -o '../logs/w1_w1_k2_od_hp02_t1_20_rr0v_short_600ns_0c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_od_hp02_t1_20_rr0v_short_600ns_0c_wc.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_od_hp02_t1_20_rr0v_short_600ns_0c_wc.log",
+      "netlist_sha256": "bfd9dd4bc41fa812c5144d5e0369293afbee4de868845451437aab5ef1da351d",
+      "log_sha256": "c917219f8461f85ae7ab4e354d7124710f8fabe282918ca5ec4ed0aa0d61360e",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.0003502026,
+        "pk_rr": -1.785175e-05,
+        "pk_lb": 3.338051e-05,
+        "pk_lr": 5.423959e-05,
+        "ss_lr": 0.05865282
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_od_hp03_t1_21_50ns_600ns_0c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_od_hp03_t1_21_50ns_600ns_0c_wc.cir' -o '../logs/w1_w1_k2_od_hp03_t1_21_50ns_600ns_0c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_od_hp03_t1_21_50ns_600ns_0c_wc.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_od_hp03_t1_21_50ns_600ns_0c_wc.log",
+      "netlist_sha256": "e516c8bbb8df67767b9f0fc80d1180131622777c280419c0d0ef440ddc39d641",
+      "log_sha256": "d825202cba5a66346f192d7e98094f954a92de34ca706fb3fbcc3b350e44888f",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.00056487,
+        "pk_rr": -0.0005364426,
+        "pk_lb": 3.351614e-05,
+        "pk_lr": 5.327143e-05,
+        "ss_lr": 0.05864815
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_od_tb01_50mvus_80ns_27c_nom",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_od_tb01_50mvus_80ns_27c_nom.cir' -o '../logs/w1_w1_k2_od_tb01_50mvus_80ns_27c_nom.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_od_tb01_50mvus_80ns_27c_nom.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_od_tb01_50mvus_80ns_27c_nom.log",
+      "netlist_sha256": "c28d5e3ad7135dcba62907b6248e621265bbfb0a8da3d0f9c3aec8cff5305a05",
+      "log_sha256": "f103563b1f864f9fd379668bfd6c9d3665f67ecf619b1721c9ba8f660988587b",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -2.546626e-05,
+        "pk_rr": -0.001124323,
+        "pk_lb": -0.001193208,
+        "pk_lr": -0.00113297
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_od_tb02_50mvus_600ns_0c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_od_tb02_50mvus_600ns_0c_wc.cir' -o '../logs/w1_w1_k2_od_tb02_50mvus_600ns_0c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_od_tb02_50mvus_600ns_0c_wc.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_od_tb02_50mvus_600ns_0c_wc.log",
+      "netlist_sha256": "806a958bb012d9ac9b8c10849ddf2f0358a7dbcdef4ebb8fc8c7bb0c88f52775",
+      "log_sha256": "627e4662ae8f9e20f9c1c6c69cb0280f8521406d628b872c207650825663d03f",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 1.47287e-05,
+        "pk_rr": -0.005176518,
+        "pk_lb": -0.002369071,
+        "pk_lr": -0.00708871
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_od_tb03_50mvus_600ns_60c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_od_tb03_50mvus_600ns_60c_wc.cir' -o '../logs/w1_w1_k2_od_tb03_50mvus_600ns_60c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_od_tb03_50mvus_600ns_60c_wc.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_od_tb03_50mvus_600ns_60c_wc.log",
+      "netlist_sha256": "86e2d510e85d23f7f051b32426e5eb40cd0c50c45fae6ae982008e7b85ec9ece",
+      "log_sha256": "0cf4f9a05f1427517c7015a030f07049f086170890798f3c3ad19db9821b4e64",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 8.789479e-06,
+        "pk_rr": -0.006158269,
+        "pk_lb": -0.00305408,
+        "pk_lr": -0.007454153
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_od_ch01_light_6p25mA_60c_wc_10u",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_od_ch01_light_6p25mA_60c_wc_10u.cir' -o '../logs/w1_w1_k2_od_ch01_light_6p25mA_60c_wc_10u.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_od_ch01_light_6p25mA_60c_wc_10u.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_od_ch01_light_6p25mA_60c_wc_10u.log",
+      "netlist_sha256": "eb8fc7017c2985480f1d15e64db33713cce9493e54319af48f16e974bfd81f5c",
+      "log_sha256": "67af1c35d89e73939a00fbb7272228d47af9f015b5dee385f69eefa1190b919b",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "vg_pp": 1.713296e-12,
+        "vglim_pp": 1.216804e-13,
+        "vbus_min": 4.144436,
+        "vdrop_avg": 0.05242344
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_od_ch02_step_40_100_250mA_60c_wc_10u",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_od_ch02_step_40_100_250mA_60c_wc_10u.cir' -o '../logs/w1_w1_k2_od_ch02_step_40_100_250mA_60c_wc_10u.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_od_ch02_step_40_100_250mA_60c_wc_10u.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_od_ch02_step_40_100_250mA_60c_wc_10u.log",
+      "netlist_sha256": "a882f617954353ddeb7ff4c4e1015c6fa53fe10586eefc45126349ee3052e1bb",
+      "log_sha256": "5b0b630af21a5790fee03cfd4e7e3afd728277d90c713e5abf2354d7149c1945",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "vg_pp_40": 1.224354e-12,
+        "vg_pp_100": 0.0001762084,
+        "vg_pp_250": 0.005845411,
+        "vbus_min": 3.709179
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_od_ch03_step_40_100_250mA_0c_wc_47u",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_od_ch03_step_40_100_250mA_0c_wc_47u.cir' -o '../logs/w1_w1_k2_od_ch03_step_40_100_250mA_0c_wc_47u.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_od_ch03_step_40_100_250mA_0c_wc_47u.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_od_ch03_step_40_100_250mA_0c_wc_47u.log",
+      "netlist_sha256": "8bce8ebb3650baf6a207580a4004854ead193fa6794a7376e1b9d54c5681ac43",
+      "log_sha256": "e2f96f824a78d61e35ad9355b5a4f83f30ecda78a2def71637e41f059b9da11a",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "vg_pp_40": 1.097344e-12,
+        "vg_pp_100": 0.001335778,
+        "vg_pp_250": 0.000636728,
+        "vbus_min": 3.721885
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_od_dc01_rev_4p20v_60c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_od_dc01_rev_4p20v_60c_wc.cir' -o '../logs/w1_w1_k2_od_dc01_rev_4p20v_60c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_od_dc01_rev_4p20v_60c_wc.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_od_dc01_rev_4p20v_60c_wc.log",
+      "netlist_sha256": "15dee3ad22334a37d255db58e351b78bc1d983b394b8f9be7a4ded8956e7cd18",
+      "log_sha256": "45433b8bf554e030f8ce8f7ca4140155490b49a48379efecc391546d4637675e",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "min_ib": 0.0001436105,
+        "ss_ib": 0.0001905018
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_od_dc02_rev_3p20v_60c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_od_dc02_rev_3p20v_60c_wc.cir' -o '../logs/w1_w1_k2_od_dc02_rev_3p20v_60c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_od_dc02_rev_3p20v_60c_wc.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_od_dc02_rev_3p20v_60c_wc.log",
+      "netlist_sha256": "d3e04e4620c8a4d8c5398837bc13426a054be10f1b0389766492c38374538c67",
+      "log_sha256": "5246487174075913e45b7699add646c9ec3cfd77e0d785493f10923528e35ec7",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "min_ib": 0.0001239874,
+        "ss_ib": 0.0001707795
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_od_iq01_1act_3blk_3p8v",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_od_iq01_1act_3blk_3p8v.cir' -o '../logs/w1_w1_k2_od_iq01_1act_3blk_3p8v.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_od_iq01_1act_3blk_3p8v.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_od_iq01_1act_3blk_3p8v.log",
+      "netlist_sha256": "06972968747e865c3861150e1e1782df54088a2b64efc08f80e5a2235767e5e4",
+      "log_sha256": "39eead23aa454792b2d0df8b37ca4be1a582bf58684993fc38dd0b249abc6689",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "iq_rb_ua": 170.2579,
+        "iq_lr_ua": 771.3499,
+        "p_iq_mw": 5.024784
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_od_iq02_4act_400mw_share_3p8v",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_od_iq02_4act_400mw_share_3p8v.cir' -o '../logs/w1_w1_k2_od_iq02_4act_400mw_share_3p8v.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_od_iq02_4act_400mw_share_3p8v.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_od_iq02_4act_400mw_share_3p8v.log",
+      "netlist_sha256": "25ae606ee0e9c987f127bd4696546dc63d3f8b422d3b87d570a2d7208c569201",
+      "log_sha256": "0bfbcd0b5eaf2ad6fa3f83161ca087771f7086ffd21bce9275538822537d2e40",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "i_rb_ma": 22.87888,
+        "i_rr_ma": 30.32394,
+        "i_lb_ma": 22.87888,
+        "i_lr_ma": 30.32394,
+        "iq_4act_ua": 1145.639,
+        "vbus_avg": 3.73867
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_pp_b01_80ns_27c_nom_4p7u",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_pp_b01_80ns_27c_nom_4p7u.cir' -o '../logs/w1_w1_k2_pp_b01_80ns_27c_nom_4p7u.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_pp_b01_80ns_27c_nom_4p7u.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_pp_b01_80ns_27c_nom_4p7u.log",
+      "netlist_sha256": "86e0f80c540973d7ad5ef307c69d5988bca637e149e4a6351e368e191a0522a9",
+      "log_sha256": "b39b61b2684a9be5f0e58131fe95cd9f41811e37a43a1a6bb158f650da6fd560",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 0.0001195825,
+        "pk_rr": -0.0004578586,
+        "pk_lb": -0.002272384,
+        "pk_lr": -0.0002978194,
+        "ss_lr": 0.05864968
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_pp_b02_600ns_0c_wc_4p7u_3nh",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_pp_b02_600ns_0c_wc_4p7u_3nh.cir' -o '../logs/w1_w1_k2_pp_b02_600ns_0c_wc_4p7u_3nh.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_pp_b02_600ns_0c_wc_4p7u_3nh.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_pp_b02_600ns_0c_wc_4p7u_3nh.log",
+      "netlist_sha256": "93c27e540b4f6afb1d575a2eb48b1dbf7388d8d7b5b311e141d5eb01346caada",
+      "log_sha256": "0fb8f433ab6428208057c31524f23318121cf999900aab447a057efce1eb2ab4",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 0.0001528051,
+        "pk_rr": -0.0002856767,
+        "pk_lb": -0.001939041,
+        "pk_lr": -0.0003839893,
+        "ss_lr": 0.05863655
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_pp_b03_600ns_60c_wc_4p7u_10nh",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_pp_b03_600ns_60c_wc_4p7u_10nh.cir' -o '../logs/w1_w1_k2_pp_b03_600ns_60c_wc_4p7u_10nh.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_pp_b03_600ns_60c_wc_4p7u_10nh.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_pp_b03_600ns_60c_wc_4p7u_10nh.log",
+      "netlist_sha256": "bc622559c90e738c46e287c0946c1a5389321ffbc48f8e1c65a939bea0062137",
+      "log_sha256": "3b6c76eb8630e04c9f6ae2215450b7669b951707c917b3a2b8097fd98ad75538",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 0.000146027,
+        "pk_rr": -0.0001927081,
+        "pk_lb": -0.00440857,
+        "pk_lr": -0.0001169119,
+        "ss_lr": 0.05865744
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_pp_b04_600ns_0c_wc_dcbias_2p2u_10nh",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_pp_b04_600ns_0c_wc_dcbias_2p2u_10nh.cir' -o '../logs/w1_w1_k2_pp_b04_600ns_0c_wc_dcbias_2p2u_10nh.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_pp_b04_600ns_0c_wc_dcbias_2p2u_10nh.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_pp_b04_600ns_0c_wc_dcbias_2p2u_10nh.log",
+      "netlist_sha256": "af7a9e1d432621b83a9c66197e9baf1a495c9164513440e99dbf3b393883dd30",
+      "log_sha256": "64dcbdf7e43dae3c22baaa2cb5e3e4e7f9995af1d3de1fd38552955c8d031782",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 0.0001536689,
+        "pk_rr": -0.0003486821,
+        "pk_lb": -0.008370241,
+        "pk_lr": -0.001947946,
+        "ss_lr": 0.05863387
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_pp_hp01_t1_19_1us_600ns_0c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_pp_hp01_t1_19_1us_600ns_0c_wc.cir' -o '../logs/w1_w1_k2_pp_hp01_t1_19_1us_600ns_0c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_pp_hp01_t1_19_1us_600ns_0c_wc.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_pp_hp01_t1_19_1us_600ns_0c_wc.log",
+      "netlist_sha256": "9dc507c3ae8d70b7e949b994860a1721ba937d3cc9974dca6dc15eb7577cd52f",
+      "log_sha256": "a4f075af5c9f508333b7a4932c68cffd230cb0117880a8f6b4712e53ed00a8a8",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 0.0001517912,
+        "pk_rr": -0.0003159811,
+        "pk_lb": 3.321893e-05,
+        "pk_lr": 5.323868e-05,
+        "ss_lr": 0.05864176
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_pp_hp02_t1_20_rr0v_short_600ns_0c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_pp_hp02_t1_20_rr0v_short_600ns_0c_wc.cir' -o '../logs/w1_w1_k2_pp_hp02_t1_20_rr0v_short_600ns_0c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_pp_hp02_t1_20_rr0v_short_600ns_0c_wc.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_pp_hp02_t1_20_rr0v_short_600ns_0c_wc.log",
+      "netlist_sha256": "ee485e8a5e858120ad5a5ee969fd4c5dfebe45a7dcd57b954194f4a8776883d5",
+      "log_sha256": "18ad2818dd97a8ab00bfc45128cb2b071d5063840f908cd79be07ddfd14af9df",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.0002811143,
+        "pk_rr": -1.784667e-05,
+        "pk_lb": 3.335965e-05,
+        "pk_lr": 5.423417e-05,
+        "ss_lr": 0.05865344
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_pp_hp03_t1_21_50ns_600ns_0c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_pp_hp03_t1_21_50ns_600ns_0c_wc.cir' -o '../logs/w1_w1_k2_pp_hp03_t1_21_50ns_600ns_0c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_pp_hp03_t1_21_50ns_600ns_0c_wc.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_pp_hp03_t1_21_50ns_600ns_0c_wc.log",
+      "netlist_sha256": "565f13a739965c3a3148a66ba1599b95c5b493cc1208af30a0b390b9b15897ae",
+      "log_sha256": "5256b12f36e58f51cf6b67686bcb3da37e548cb1458e53258ad745a5d2a2ccc1",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.0005244611,
+        "pk_rr": -0.0004675829,
+        "pk_lb": 3.35184e-05,
+        "pk_lr": 5.319573e-05,
+        "ss_lr": 0.05864817
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_pp_tb01_50mvus_80ns_27c_nom",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_pp_tb01_50mvus_80ns_27c_nom.cir' -o '../logs/w1_w1_k2_pp_tb01_50mvus_80ns_27c_nom.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_pp_tb01_50mvus_80ns_27c_nom.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_pp_tb01_50mvus_80ns_27c_nom.log",
+      "netlist_sha256": "4266649b555e82f0b561c52bb6cc13c8f2706d46e10735aa75735a7a43b232d0",
+      "log_sha256": "25734bbcfcdff5e5b6253b7c02eca163e1ef0a365eabcb67b33017743c1e5174",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 1.214793e-05,
+        "pk_rr": -0.00109855,
+        "pk_lb": -0.001184369,
+        "pk_lr": -0.001124815
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_pp_tb02_50mvus_600ns_0c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_pp_tb02_50mvus_600ns_0c_wc.cir' -o '../logs/w1_w1_k2_pp_tb02_50mvus_600ns_0c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_pp_tb02_50mvus_600ns_0c_wc.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_pp_tb02_50mvus_600ns_0c_wc.log",
+      "netlist_sha256": "d6cc2a48a1eac695df689559f720ea33544bd76f5b5cac85a27ddbaecea2c794",
+      "log_sha256": "928b5d71416ada4e5776418dbca5860bb30b7cc771d1eb410ec6dd752ff8405a",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 1.472805e-05,
+        "pk_rr": -0.005234095,
+        "pk_lb": -0.002401944,
+        "pk_lr": -0.007205679
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_pp_tb03_50mvus_600ns_60c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_pp_tb03_50mvus_600ns_60c_wc.cir' -o '../logs/w1_w1_k2_pp_tb03_50mvus_600ns_60c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_pp_tb03_50mvus_600ns_60c_wc.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_pp_tb03_50mvus_600ns_60c_wc.log",
+      "netlist_sha256": "78d04bd915e1e6e130bf562468689a37379c304302c2fede15fc099afae269bb",
+      "log_sha256": "2beeb4e70bea1fa7a6ee3ae910ede4bfaa49b0ff2b269efdaf80491a3246389a",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 8.78853e-06,
+        "pk_rr": -0.00624765,
+        "pk_lb": -0.00309386,
+        "pk_lr": -0.007575043
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_pp_ch01_light_6p25mA_60c_wc_10u",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_pp_ch01_light_6p25mA_60c_wc_10u.cir' -o '../logs/w1_w1_k2_pp_ch01_light_6p25mA_60c_wc_10u.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_pp_ch01_light_6p25mA_60c_wc_10u.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_pp_ch01_light_6p25mA_60c_wc_10u.log",
+      "netlist_sha256": "d928a862ce2dc0e70e771c19b979ab9b0043ff9f4bfbacb4c0cb7ccc7f091a3e",
+      "log_sha256": "a7ac3614fcd8b900ab1a56c7ab7f7ffb0ed648acca375fd7cf59e110f6d3a97d",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "vg_pp": 1.873612e-12,
+        "vglim_pp": 1.203482e-13,
+        "vbus_min": 4.144437,
+        "vdrop_avg": 0.05242207
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_pp_ch02_step_40_100_250mA_60c_wc_10u",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_pp_ch02_step_40_100_250mA_60c_wc_10u.cir' -o '../logs/w1_w1_k2_pp_ch02_step_40_100_250mA_60c_wc_10u.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_pp_ch02_step_40_100_250mA_60c_wc_10u.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_pp_ch02_step_40_100_250mA_60c_wc_10u.log",
+      "netlist_sha256": "6066b3c029ad3ec4f99152024447885a9df3c9d716ff014c7833b696f17ae6c8",
+      "log_sha256": "238abf7e6fcff18e8ebaf693f27e49a7e99e1a20fe30c9e89c06193f7ff7349e",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "vg_pp_40": 1.397549e-12,
+        "vg_pp_100": 0.0001775043,
+        "vg_pp_250": 0.005845394,
+        "vbus_min": 3.709174
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_pp_ch03_step_40_100_250mA_0c_wc_47u",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_pp_ch03_step_40_100_250mA_0c_wc_47u.cir' -o '../logs/w1_w1_k2_pp_ch03_step_40_100_250mA_0c_wc_47u.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_pp_ch03_step_40_100_250mA_0c_wc_47u.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_pp_ch03_step_40_100_250mA_0c_wc_47u.log",
+      "netlist_sha256": "0efe0276ead295da7129bebe8468f5dae6be458528c19114a95931e5c1cd8998",
+      "log_sha256": "fc52603fb7f403e775a41e54b179f17f6980d05a5dbdc1299dd883467db666d0",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "vg_pp_40": 1.525891e-12,
+        "vg_pp_100": 0.001335799,
+        "vg_pp_250": 0.0006367271,
+        "vbus_min": 3.721885
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_pp_dc01_rev_4p20v_60c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_pp_dc01_rev_4p20v_60c_wc.cir' -o '../logs/w1_w1_k2_pp_dc01_rev_4p20v_60c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_pp_dc01_rev_4p20v_60c_wc.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_pp_dc01_rev_4p20v_60c_wc.log",
+      "netlist_sha256": "ae2c478e67055ed2b25df1bb86045f32fa6a0be56b58ee8a7ec7717fbd16b376",
+      "log_sha256": "7447b9f3848a80c0a9f66d6fd3f8e3286c7bf00711f299e2f956375c59a46566",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "min_ib": 0.0001456189,
+        "ss_ib": 0.000190502
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_pp_dc02_rev_3p20v_60c_wc",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_pp_dc02_rev_3p20v_60c_wc.cir' -o '../logs/w1_w1_k2_pp_dc02_rev_3p20v_60c_wc.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_pp_dc02_rev_3p20v_60c_wc.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_pp_dc02_rev_3p20v_60c_wc.log",
+      "netlist_sha256": "cfe345187287c2975cd6dc7ee53782f7312297db497daa05aabe23896629bb22",
+      "log_sha256": "5389146ed0c579c03e2fd64868b4c792307c8aab17f47afb15d5d04b303fb39f",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "min_ib": 0.0001311958,
+        "ss_ib": 0.0001707796
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_pp_iq01_1act_3blk_3p8v",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_pp_iq01_1act_3blk_3p8v.cir' -o '../logs/w1_w1_k2_pp_iq01_1act_3blk_3p8v.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_pp_iq01_1act_3blk_3p8v.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_pp_iq01_1act_3blk_3p8v.log",
+      "netlist_sha256": "874fc742e1947a57c1f3a3af54ac2997fca27f42d5eee1a3039043c92a834320",
+      "log_sha256": "eac4e5b842ed3414bf61506487787864ead6b19efa992e6c57cf3edbcbdb556e",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "iq_rb_ua": 170.2577,
+        "iq_lr_ua": 717.6035,
+        "p_iq_mw": 4.809796
+      }
+    },
+    {
+      "case_id": "w1_w1_k2_pp_iq02_4act_400mw_share_3p8v",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_w1_k2_pp_iq02_4act_400mw_share_3p8v.cir' -o '../logs/w1_w1_k2_pp_iq02_4act_400mw_share_3p8v.log'",
+      "netlist_rel": "power_validation/netlists/w1_w1_k2_pp_iq02_4act_400mw_share_3p8v.cir",
+      "log_rel": "power_validation/logs/w1_w1_k2_pp_iq02_4act_400mw_share_3p8v.log",
+      "netlist_sha256": "a5f1720046ed731c50889a1cce138e31080f0f30a70362548deb74987d0411bf",
+      "log_sha256": "e075b923b9884eaefe3170f72d7bd796a81d054358e50690c51796c65a9f8a12",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "i_rb_ma": 22.87888,
+        "i_rr_ma": 30.32394,
+        "i_lb_ma": 22.87888,
+        "i_lr_ma": 30.32394,
+        "iq_4act_ua": 1145.639,
+        "vbus_avg": 3.73867
+      }
+    },
+    {
+      "case_id": "w1_c01_k2od_b170_s0_4ms_wc_esr130_FAIL_RETAINED",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_c01_k2od_b170_s0_4ms_wc_esr130_FAIL_RETAINED.cir' -o '../logs/w1_c01_k2od_b170_s0_4ms_wc_esr130_FAIL_RETAINED.log'",
+      "netlist_rel": "power_validation/netlists/w1_c01_k2od_b170_s0_4ms_wc_esr130_FAIL_RETAINED.cir",
+      "log_rel": "power_validation/logs/w1_c01_k2od_b170_s0_4ms_wc_esr130_FAIL_RETAINED.log",
+      "netlist_sha256": "8b47866dae229d64867ba425e60a5d12f5ae99e82c65b173967200b35a16a881",
+      "log_sha256": "b8d14afc6ed011b9b9abe3a6abe531e79c4da5d129ed08df745c0a1a359f0d16",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "v3_min": 2.802029,
+        "t_v3_min": 0.03367,
+        "v3_ss": 3.085324,
+        "vbus_min": 2.823423,
+        "ibatt_pk_30_40": 0.1367753,
+        "ishunt_pk_30_40": 0.1363952,
+        "ishunt_pk_post": 0.07258174,
+        "ishunt_ss": 0.06486236,
+        "ibatt_ss": 0.06505652
+      }
+    },
+    {
+      "case_id": "w1_c02_k2od_a190_s0_4ms_wc_esr130_FAIL_RETAINED",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_c02_k2od_a190_s0_4ms_wc_esr130_FAIL_RETAINED.cir' -o '../logs/w1_c02_k2od_a190_s0_4ms_wc_esr130_FAIL_RETAINED.log'",
+      "netlist_rel": "power_validation/netlists/w1_c02_k2od_a190_s0_4ms_wc_esr130_FAIL_RETAINED.cir",
+      "log_rel": "power_validation/logs/w1_c02_k2od_a190_s0_4ms_wc_esr130_FAIL_RETAINED.log",
+      "netlist_sha256": "82cc1835a0160c5ea77ed2fe5b9ae1656b5510df94de7c77664908e3157d15d7",
+      "log_sha256": "47809b905a722746453a9ac43a55d5c7a3c61a6957ffff381da52a3db27c2b24",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "v3_min": 2.873996,
+        "t_v3_min": 0.03365,
+        "v3_ss": 3.088674,
+        "vbus_min": 2.891633,
+        "ibatt_pk_30_40": 0.1295002,
+        "ishunt_pk_30_40": 0.1291201,
+        "ishunt_pk_post": 0.0725817,
+        "ishunt_ss": 0.06494663,
+        "ibatt_ss": 0.06514079
+      }
+    },
+    {
+      "case_id": "w1_c03_k2od_b170_s1_2ms_wc_esr130_fw_dep",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_c03_k2od_b170_s1_2ms_wc_esr130_fw_dep.cir' -o '../logs/w1_c03_k2od_b170_s1_2ms_wc_esr130_fw_dep.log'",
+      "netlist_rel": "power_validation/netlists/w1_c03_k2od_b170_s1_2ms_wc_esr130_fw_dep.cir",
+      "log_rel": "power_validation/logs/w1_c03_k2od_b170_s1_2ms_wc_esr130_fw_dep.log",
+      "netlist_sha256": "26d22d6f185f49a61557f55b250ec99d319616653fd2ada4879742a7d000b9a7",
+      "log_sha256": "d5667f08983790ae8564e91607621c4d3e770076fc6158d3083b70d2aa1b473d",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "v3_min": 2.960343,
+        "t_v3_min": 0.03169,
+        "v3_ss": 3.085324,
+        "vbus_min": 2.981891,
+        "ibatt_pk_30_40": 0.1367753,
+        "ishunt_pk_30_40": 0.1363952,
+        "ishunt_pk_post": 0.0725811,
+        "ishunt_ss": 0.06486236,
+        "ibatt_ss": 0.06505652
+      }
+    },
+    {
+      "case_id": "w1_c04_k2od_a190_s1_2ms_wc_esr130_fw_dep",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_c04_k2od_a190_s1_2ms_wc_esr130_fw_dep.cir' -o '../logs/w1_c04_k2od_a190_s1_2ms_wc_esr130_fw_dep.log'",
+      "netlist_rel": "power_validation/netlists/w1_c04_k2od_a190_s1_2ms_wc_esr130_fw_dep.cir",
+      "log_rel": "power_validation/logs/w1_c04_k2od_a190_s1_2ms_wc_esr130_fw_dep.log",
+      "netlist_sha256": "693a68568574628363a399e63b18c6c4cf66ee58551d1526f21f95ef9fe31fad",
+      "log_sha256": "ba0d6b4b7b199544f84ec464810a7de254503de53c355ea983b9205b39b4630a",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "v3_min": 2.997723,
+        "t_v3_min": 0.03165,
+        "v3_ss": 3.088674,
+        "vbus_min": 3.015602,
+        "ibatt_pk_30_40": 0.1295002,
+        "ishunt_pk_30_40": 0.1291201,
+        "ishunt_pk_post": 0.07256534,
+        "ishunt_ss": 0.06494663,
+        "ibatt_ss": 0.06514079
+      }
+    },
+    {
+      "case_id": "w1_c05_k2od_b170_hw_coord_wc_esr130_520ms",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_c05_k2od_b170_hw_coord_wc_esr130_520ms.cir' -o '../logs/w1_c05_k2od_b170_hw_coord_wc_esr130_520ms.log'",
+      "netlist_rel": "power_validation/netlists/w1_c05_k2od_b170_hw_coord_wc_esr130_520ms.cir",
+      "log_rel": "power_validation/logs/w1_c05_k2od_b170_hw_coord_wc_esr130_520ms.log",
+      "netlist_sha256": "1075021e5e9ce0362e3e9d93b72aa4959048e5c2451ee7a5cfe91a5d08699988",
+      "log_sha256": "d261f23ecc8308d49dc6282333521311eff9b6e582193d34f65a4f1730ef3325",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "v3_min": 3.074322,
+        "t_v3_min": 0.03000399,
+        "v3_ss": 3.085324,
+        "vbus_min": 3.10246,
+        "ibatt_pk_30_40": 0.1367753,
+        "ishunt_pk_30_40": 0.1363952,
+        "ishunt_pk_post": 0.06655603,
+        "ishunt_ss": 0.06486236,
+        "ibatt_ss": 0.06505652
+      }
+    },
+    {
+      "case_id": "w1_c06_k2od_a190_hw_coord_wc_esr130",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_c06_k2od_a190_hw_coord_wc_esr130.cir' -o '../logs/w1_c06_k2od_a190_hw_coord_wc_esr130.log'",
+      "netlist_rel": "power_validation/netlists/w1_c06_k2od_a190_hw_coord_wc_esr130.cir",
+      "log_rel": "power_validation/logs/w1_c06_k2od_a190_hw_coord_wc_esr130.log",
+      "netlist_sha256": "59d75e63664be7b38cff5ced210efd8c628672413f31fe9b9a4a53649712aad9",
+      "log_sha256": "14e4f300fbc755a9d5fa7f78d133ab534ade1f933d8a961d607acd88840188c2",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "v3_min": 3.083029,
+        "t_v3_min": 0.03000399,
+        "v3_ss": 3.088674,
+        "vbus_min": 3.10341,
+        "ibatt_pk_30_40": 0.1295002,
+        "ishunt_pk_30_40": 0.1291201,
+        "ishunt_pk_post": 0.06589599,
+        "ishunt_ss": 0.06494663,
+        "ibatt_ss": 0.06514079
+      }
+    },
+    {
+      "case_id": "w1_c07_k2od_b170_hw_coord_wc_high_soa",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_c07_k2od_b170_hw_coord_wc_high_soa.cir' -o '../logs/w1_c07_k2od_b170_hw_coord_wc_high_soa.log'",
+      "netlist_rel": "power_validation/netlists/w1_c07_k2od_b170_hw_coord_wc_high_soa.cir",
+      "log_rel": "power_validation/logs/w1_c07_k2od_b170_hw_coord_wc_high_soa.log",
+      "netlist_sha256": "fc7ac3c24ec4ece377f4c770d8966d792f1559ff2f4a6ae59a58d89a32ba8173",
+      "log_sha256": "7849dd67eaed72c6e23f0f93764c7e568db1431efba9356d0312242bc29ba921",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "v3_min": 3.083279,
+        "t_v3_min": 0.03000398,
+        "v3_ss": 3.0942,
+        "vbus_min": 3.111351,
+        "ibatt_pk_30_40": 0.1364911,
+        "ishunt_pk_30_40": 0.136111,
+        "ishunt_pk_post": 0.06643526,
+        "ishunt_ss": 0.06474007,
+        "ibatt_ss": 0.0649342
+      }
+    },
+    {
+      "case_id": "w1_c08_k2od_b80_single_520ms_energy",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_c08_k2od_b80_single_520ms_energy.cir' -o '../logs/w1_c08_k2od_b80_single_520ms_energy.log'",
+      "netlist_rel": "power_validation/netlists/w1_c08_k2od_b80_single_520ms_energy.cir",
+      "log_rel": "power_validation/logs/w1_c08_k2od_b80_single_520ms_energy.log",
+      "netlist_sha256": "52cc2077cd03e805c393affdb667d8c601e22f73154c4f6b53b23a163de01725",
+      "log_sha256": "9ebed8e388cee710cb8d3b85026cbe6ce78fd05a055b9ca399b483cdfcdb0c2d",
+      "stdout_tail": "get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/w1_c08_k2od_b80_single_520ms_energy.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "v3_min": 3.103498,
+        "t_v3_min": 0.4214319,
+        "v3_ss": 3.103498,
+        "vbus_min": 3.112801,
+        "ibatt_pk_30_40": 0.09470122,
+        "ishunt_pk_30_40": 0.09432119,
+        "ishunt_pk_post": 0.03272609,
+        "ishunt_ss": 0.03272609,
+        "ibatt_ss": 0.03281967
+      }
+    },
+    {
+      "case_id": "w1_c09_k2od_a100_single_520ms_energy",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_c09_k2od_a100_single_520ms_energy.cir' -o '../logs/w1_c09_k2od_a100_single_520ms_energy.log'",
+      "netlist_rel": "power_validation/netlists/w1_c09_k2od_a100_single_520ms_energy.cir",
+      "log_rel": "power_validation/logs/w1_c09_k2od_a100_single_520ms_energy.log",
+      "netlist_sha256": "d0ff190fa172a695e34d1bb29b81182b157a03cf2b7e5b03865f9b23089a197f",
+      "log_sha256": "7445c371f5fa851ebc82872f96e03697107f4cf64bcbee2491ebadc44c86c0ed",
+      "stdout_tail": "et your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/w1_c09_k2od_a100_single_520ms_energy.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "v3_min": 3.100951,
+        "t_v3_min": 0.198577,
+        "v3_ss": 3.100951,
+        "vbus_min": 3.108852,
+        "ibatt_pk_30_40": 0.08988179,
+        "ishunt_pk_30_40": 0.08950176,
+        "ishunt_pk_post": 0.035639,
+        "ishunt_ss": 0.035639,
+        "ibatt_ss": 0.03573259
+      }
+    },
+    {
+      "case_id": "w1_c10_k2pp_b80_single_520ms_energy",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1w_closure/power_validation/netlists' && ngspice -b 'w1_c10_k2pp_b80_single_520ms_energy.cir' -o '../logs/w1_c10_k2pp_b80_single_520ms_energy.log'",
+      "netlist_rel": "power_validation/netlists/w1_c10_k2pp_b80_single_520ms_energy.cir",
+      "log_rel": "power_validation/logs/w1_c10_k2pp_b80_single_520ms_energy.log",
+      "netlist_sha256": "22ebd01b48bc102259eacf8f971b6b3f182c87e05b33d2984fe9d57e60493e39",
+      "log_sha256": "0d9cbcfc27dac0087a07fdf168e51b26315e1b4a5a79e2680e6d0566154285cb",
+      "stdout_tail": "get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sun Mar 31 20:15:14 UTC 2024\n******\n\nBatch mode\n\nComments and warnings go to log-file: ../logs/w1_c10_k2pp_b80_single_520ms_energy.log",
+      "stderr_tail": "w\u0000s\u0000l\u0000:\u0000 \u0000�hKm0R \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006tM�n\f�FO*g\\��P0R \u0000W\u0000S\u0000L\u0000\u00020N\u0000A\u0000T\u0000 \u0000!j\u000f_\u000bN�v \u0000W\u0000S\u0000L\u0000 \u0000\rN/e\u0001c \u0000l\u0000o\u0000c\u0000a\u0000l\u0000h\u0000o\u0000s\u0000t\u0000 \u0000�N\u0006t\u00020\r\u0000\n\u0000",
+      "meas": {
+        "v3_min": 3.103556,
+        "t_v3_min": 0.407583,
+        "v3_ss": 3.103556,
+        "vbus_min": 3.112858,
+        "ibatt_pk_30_40": 0.09470122,
+        "ishunt_pk_30_40": 0.09432119,
+        "ishunt_pk_post": 0.03268338,
+        "ishunt_ss": 0.03268338,
+        "ibatt_ss": 0.03277697
+      }
+    }
+  ]
+}

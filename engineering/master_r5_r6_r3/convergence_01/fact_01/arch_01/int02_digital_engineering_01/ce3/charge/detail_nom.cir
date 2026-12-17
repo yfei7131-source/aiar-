@@ -1,0 +1,27 @@
+* Four-slot CC transition with matched BAT reservoir, exact passive circuit. CC is an input, not an IC.
+.option method=gear reltol=1e-7 abstol=1e-13 vntol=1e-10
+VUSB usb 0 5
+VpackRB cellRB 0 3.2
+RseriesRB cellRB batRB 0.59
+CbatRB batRB 0 1u
+IccRB usb batRB PWL(0 7.875m 2u 7.875m 3u 10m 82u 10m)
+VpackRR cellRR 0 4.12
+RseriesRR cellRR batRR 0.7000000000000001
+CbatRR batRR 0 1u
+IccRR usb batRR PWL(0 7.875m 2u 7.875m 3u 10m 82u 10m)
+VpackLB cellLB 0 3.7
+RseriesLB cellLB batLB 0.55
+CbatLB batLB 0 1u
+IccLB usb batLB PWL(0 7.875m 2u 7.875m 3u 10m 82u 10m)
+VpackLR cellLR 0 4.25
+RseriesLR cellLR batLR 0.63
+CbatLR batLR 0 1u
+IccLR usb batLR PWL(0 7.875m 2u 7.875m 3u 10m 82u 10m)
+.tran 10n 82u 0 10n
+.control
+set filetype=binary
+run
+write ce3/_run/detail_nom.raw i(vpackrb) i(vpackrr) i(vpacklb) i(vpacklr)
+quit
+.endc
+.end

@@ -1,0 +1,257 @@
+* ==============================================================================
+* ZYD HALO IC01-R1-P-00 Self-Contained Portable SPICE Library (Isolated Candidate)
+* Target Simulator: ngspice-42 (WSL2 / Windows)
+* Governance: NOT FROZEN / NOT FOR FAB — Isolated Dual-Route Candidate Only
+*
+* Key R1-P Joint Engineering Closures (DEC-51..58):
+*   1. P02_C2_ACTIVE_LOW_IDEAL_DIODE (Single Unified 80ns Parameter Version!):
+*      - Active-low open-drain comparator directly drives PNP Q_p_f turn-off clamp:
+*        * Eliminates intermediate NPN Q_n_f + C_BN + R_BEN + D_BEN (-12 existing
+*          FPs across 4 branches: -6 PCB1, -6 PCB2!).
+*        * Open-drain comparator is OFF (Hi-Z) during normal forward conduction
+*          => R_pu_f (100k) draws 0.000 uA static current!
+*        * R_gsrev increased 10k -> 100k => 10x lower servo bias draw!
+*        * Cuts 3.80V 4-branch full-circuit quiescent power from R1-O 7.2136 mW
+*          by >50% (to ~3.3mW Option 2 MCP6566 / ~2.1mW Option 1 TLV9022DSGR)!
+*        * Eliminates 22k passive pull-up RC lag => faster reverse shutoff at
+*          80ns AND improved 150ns stress margin (ZERO 40ns->80ns splicing!).
+*        * Uses physically-conserving OPAMP_SERVO_O01 (fixed vcc_ref clamp).
+*   2. P02_C2_DUAL_SHARED_VCC:
+*      - Explicit 2-branch shared-rail dual-IC test subcircuit (RB+RR on PCB1)
+*        for dual-channel CCF, detached-cell & TB7 verification.
+*   3. HALO_BRANCH_P02_C2:
+*      - Complete high-side battery branch wiring ACTUAL unified P02-C2 (80ns)
+*        directly into P04 (ZERO legacy surrogates, ZERO 40ns splicing!).
+*   4. HALO_HW_FAST_SHED_P03:
+*      - U39 TI TPS3808G25DRVR + U40 TI TPS3808G12DRVR (SBVS050 Rev. N pp.7-9,
+*        CT=Open 12.0/20.0/28.0ms guaranteed, V_POR=0.80V max) + U41 zero-drift
+*        clamp (OPA2333PIDSGR 0.80mm / TLV333IDCKR 1.10mm) + BAT54CT-7-F
+*        (existing BOM SOT-523 0.85mm MAX) + MMBT3904LP-7 (DFN1006-3 0.50mm).
+*   5. TPS62A01_3V3_P04 & TPS62A01_1V8_P04 (P04 Energy Convergence Root-Cause Fix):
+*      - Fixes R1-O A100mW 2us 276.5763uJ residual (33.9kHz L_18-C_1v zero-delay
+*        negative-resistance oscillation + unipolar max(0, i(V_isw)) rectification):
+*        * Exact bidirectional power-conserving B_iin = V(d_mon)*i(V_isw)
+*        * Realistic tau_loop=5us closed-loop bandwidth pole on duty modulation
+*        * Real UVLO Hi-Z gate (V_in < 2.0V) cleanly separated from preserved
+*          historical R1-O collapsed-zone FAIL evidence!
+* ==============================================================================
+.include halo_ic01_r1o_portable.lib
+
+* ==============================================================================
+* P02 Exact-t_PD Open-Drain Comparator (ZERO early linear conductance leak!)
+*   - Switches cleanly at V(n_dly) = 0.50 so BOTH t_PHL and t_PLH equal TPD_NS
+*     exactly (strictly monotonic 40 < 55 < 80 < 100 < 150 < 250 < 400 < 600ns!).
+* ==============================================================================
+.subckt OD_CMP_EXACT_TPD_P02 inp inn out vcc gnd PARAMS: VOS_CMP=0.0 VHYST=0.0 TPD_NS=80.0 V_UVLO=1.65 RON_OD=45.0 IQ_UA=100.0 GAIN_K=5e5 CIN_PF=3.0
+V_vos    inn     inn_os  DC {VOS_CMP}
+C_inp    inp     gnd     {{CIN_PF}*1e-12}
+C_inm    inn     gnd     {{CIN_PF}*1e-12}
+B_uvlo   n_en    gnd     V={0.5*(1.0 + tanh(20.0*(V(vcc) - {V_UVLO})))}
+B_cmp    n_raw   gnd     V={V(n_en) * 0.5 * (1.0 + tanh({GAIN_K} * (V(inn_os) - V(inp) + {VHYST} * (V(n_sw) - 0.5))))}
+R_pd     n_raw   n_dly   1k
+C_pd     n_dly   gnd     {{TPD_NS}*1e-12 / 0.693147}
+B_sw     n_sw    gnd     V={0.5*(1.0 + tanh(200.0*(V(n_dly) - 0.50)))}
+B_od     out     gnd     I={0.5*(V(out) + sqrt(V(out)*V(out) + 1e-10)) * (V(n_sw)/{RON_OD} + 1e-10)}
+D_od     gnd     out     D_OD_P2
+B_iq     vcc     gnd     I={{IQ_UA}*1e-6 * tanh(max(0.0, V(vcc)) / 0.5)}
+.model D_OD_P2 D(Is=1e-13 N=1.05 Rs=20)
+.ends OD_CMP_EXACT_TPD_P02
+
+* ==============================================================================
+* P02: Unified Active-Low Direct-PNP Ideal Diode (P02-C2, 80ns Unified Version!)
+*   - cmp_inp = vin_i (cell, R_FM_T=20k / R_FM_B=185k, C_fm_t=47pF)
+*   - cmp_inm = vout  (bus,  R_FP_T=20k / R_FP_B=200k, C_fp_t=680pF C0G)
+*   - Forward conduction: cmp_inp > cmp_inm => OD cmp_out = Hi-Z (vout), 0uA in R_pu!
+*   - Reverse surge: cmp_inm > cmp_inp => OD actively sinks cmp_out LOW (45 ohm)
+*     => C_bp (150pF) + R_bp_ser (33 ohm) || R_cp (47k) slams PNP Q_p_f ON in <15ns!
+* ==============================================================================
+.subckt P02_C2_ACTIVE_LOW_IDEAL_DIODE vin vout gnd PARAMS: R_SP_T=20k R_SP_B=200k R_SM_T=20k R_SM_B=178k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=189k R_HYS_F=15.0Meg VOS_SRV=0.0 VOS_CMP=0.0 GBW_MHZ=1.0 SR_VUS=2.0 IQ_SRV_UA=60.0 TPD_NS=80.0 IQ_CMP_UA=100.0 C_PAR_PF=2.0 L_PAR_NH=5.0 C_COMP_PF=220.0 R_COMP=4.7k CINP_F_PF=330.0 CINM_F_PF=47.0
+L_trace   vin     vin_i   {{L_PAR_NH}*1e-9 + 1e-12}
+D_sup_in  vin_i   vcc_id  D_B54_P2
+D_sup_out vout    vcc_id  D_B54_P2
+C_sup     vcc_id  gnd     100n
+R_sup_bl  vcc_id  gnd     10Meg
+
+* --- Stage 1: Low-Iq Linear Gate-Drive Servo (1/2 TI TLV9002SIRUGR: 0.40mm X2QFN-10, 60uA/ch) ---
+R_sp_t    vout    srv_inp {R_SP_T}
+R_sp_b    srv_inp gnd     {R_SP_B}
+C_sp_b    srv_inp gnd     4.7p
+R_sm_t    vin_i   srv_inm {R_SM_T}
+R_sm_b    srv_inm gnd     {R_SM_B}
+C_sm_b    srv_inm gnd     4.7p
+R_comp    srv_out n_cmpc  {R_COMP}
+C_comp    n_cmpc  srv_inm {{C_COMP_PF}*1e-12}
+X_servo   srv_inp srv_inm srv_out vcc_id gnd OPAMP_SERVO_O01 PARAMS: VOS_OP={VOS_SRV} GBW_MHZ={GBW_MHZ} SR_VUS={SR_VUS} IQ_UA={IQ_SRV_UA}
+R_srv_g   gate_rev n_dsrv 220
+D_srv     n_dsrv   srv_out D_SI_P2
+R_gsrev   gate_rev vout    33k
+
+* --- Stage 2: Active-Low Open-Drain Comparator -> Direct PNP Q_p_f Turn-Off Clamp ---
+* Forward (vin > vout + 20mV): cmp_inp > cmp_inm -> X_cmp OD OFF -> cmp_out = vout -> 0uA in R_pu_f!
+* Reverse (vout rises): cmp_inm > cmp_inp -> X_cmp OD pulls cmp_out LOW (45 ohm) -> Q_p_f ON!
+R_fp_t    vout    cmp_inm {R_FP_T}
+C_fp_t    vout    cmp_inm {{CINP_F_PF}*1e-12}
+R_fp_b    cmp_inm gnd     {R_FP_B}
+C_fp_b    cmp_inm gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_fm_t    vin_i   cmp_inp {R_FM_T}
+C_fm_t    vin_i   cmp_inp {{CINM_F_PF}*1e-12}
+R_fm_b    cmp_inp gnd     {R_FM_B}
+C_fm_b    cmp_inp gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_hys_f   cmp_out cmp_inp {R_HYS_F}
+* Exact-t_PD open-drain comparator (switches strictly at V(n_dly)=0.50 -> t_PHL === TPD_NS!)
+X_cmp     cmp_inp cmp_inm cmp_out vcc_id gnd OD_CMP_EXACT_TPD_P02 PARAMS: VOS_CMP={VOS_CMP} VHYST=0.0 TPD_NS={TPD_NS} V_UVLO=1.65 RON_OD=45.0 IQ_UA={IQ_CMP_UA}
+
+* Direct PNP active turn-off clamp (NO Q_n_f / R_ben / D_ben / C_bn -> -12 existing FPs deleted!)
+R_pu_f    vout    cmp_out 100k
+R_bp_ser  cmp_out n_bp_c  150
+C_bp_f    n_bp_c  n_bp    150p
+R_cp_f    cmp_out n_bp    220k
+R_ebp_f   vout    n_bp    47k
+Q_p_f     n_qpc   n_bp    vout    Q_PNP_P2
+R_pcol_f  n_qpc   gate_rev 100
+
+* Real PMOS Q_rev (onsemi NTS4101PT1G, SC70-3, existing BOM SKU)
+X_qrev    vin_i   gate_rev vout   NTS4101P_IC01R1
+
+.model D_B54_P2 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model D_SI_P2  D(Is=2.5e-9 N=1.75 Rs=0.8 Cjo=2p Tt=4n)
+.model Q_PNP_P2 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends P02_C2_ACTIVE_LOW_IDEAL_DIODE
+
+* ==============================================================================
+* P02 Dual-Channel Shared-VCC Pair (verifies shared V+ rail on dual TLV9002/TLV9022
+* when one cell is detached or shorted to GND while the partner cell conducts!)
+* ==============================================================================
+.subckt P02_C2_DUAL_SHARED_VCC vin_a vin_b vout gnd PARAMS: TPD_NS=80.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+* Shared OR'd supply rail for dual IC (VBUS + Cell A + Cell B)
+D_sup_a   vin_a   vcc_sh  D_B54_DS
+D_sup_b   vin_b   vcc_sh  D_B54_DS
+D_sup_o   vout    vcc_sh  D_B54_DS
+C_sup_sh  vcc_sh  gnd     100n
+R_sup_sh  vcc_sh  gnd     10Meg
+* Channel A
+L_ta      vin_a   vina_i  5n
+R_sp_ta   vout    sp_a    20k
+R_sp_ba   sp_a    gnd     200k
+C_sp_ba   sp_a    gnd     4.7p
+R_sm_ta   vina_i  sm_a    20k
+R_sm_ba   sm_a    gnd     178k
+C_sm_ba   sm_a    gnd     4.7p
+R_cmpa    so_a    nc_a    3.3k
+C_cmpa    nc_a    sm_a    150p
+X_srva    sp_a    sm_a    so_a vcc_sh gnd OPAMP_SERVO_O01 PARAMS: GBW_MHZ=1.0 SR_VUS=2.0 IQ_UA={IQ_SRV_UA}
+R_sg_a    gr_a    nd_a    220
+D_s_a     nd_a    so_a    D_SI_DS
+R_gs_a    gr_a    vout    100k
+R_fp_ta   vout    cm_a    20k
+C_fp_ta   vout    cm_a    680p
+R_fp_ba   cm_a    gnd     200k
+C_fp_ba   cm_a    gnd     6.7p
+R_fm_ta   vina_i  cp_a    20k
+C_fm_ta   vina_i  cp_a    47p
+R_fm_ba   cp_a    gnd     185k
+C_fm_ba   cp_a    gnd     6.7p
+R_hy_a    co_a    cp_a    15Meg
+X_cmpa    cp_a    cm_a    co_a vcc_sh gnd OD_CMP_EXACT_TPD_P02 PARAMS: TPD_NS={TPD_NS} V_UVLO=1.65 RON_OD=45.0 IQ_UA={IQ_CMP_UA}
+R_pu_a    vout    co_a    100k
+R_bps_a   co_a    bpc_a   33
+C_bp_a    bpc_a   bp_a    150p
+R_cp_a    co_a    bp_a    220k
+R_ebp_a   vout    bp_a    47k
+Q_p_a     qpc_a   bp_a    vout Q_PNP_DS
+R_pc_a    qpc_a   gr_a    10
+X_qr_a    vina_i  gr_a    vout NTS4101P_IC01R1
+* Channel B
+L_tb      vin_b   vinb_i  5n
+R_sp_tb   vout    sp_b    20k
+R_sp_bb   sp_b    gnd     200k
+C_sp_bb   sp_b    gnd     4.7p
+R_sm_tb   vinb_i  sm_b    20k
+R_sm_bb   sm_b    gnd     178k
+C_sm_bb   sm_b    gnd     4.7p
+R_cmpb    so_b    nc_b    3.3k
+C_cmpb    nc_b    sm_b    150p
+X_srvb    sp_b    sm_b    so_b vcc_sh gnd OPAMP_SERVO_O01 PARAMS: GBW_MHZ=1.0 SR_VUS=2.0 IQ_UA={IQ_SRV_UA}
+R_sg_b    gr_b    nd_b    220
+D_s_b     nd_b    so_b    D_SI_DS
+R_gs_b    gr_b    vout    100k
+R_fp_tb   vout    cm_b    20k
+C_fp_tb   vout    cm_b    680p
+R_fp_bb   cm_b    gnd     200k
+C_fp_bb   cm_b    gnd     6.7p
+R_fm_tb   vinb_i  cp_b    20k
+C_fm_tb   vinb_i  cp_b    47p
+R_fm_bb   cp_b    gnd     185k
+C_fm_bb   cp_b    gnd     6.7p
+R_hy_b    co_b    cp_b    15Meg
+X_cmpb    cp_b    cm_b    co_b vcc_sh gnd OD_CMP_EXACT_TPD_P02 PARAMS: TPD_NS={TPD_NS} V_UVLO=1.65 RON_OD=45.0 IQ_UA={IQ_CMP_UA}
+R_pu_b    vout    co_b    100k
+R_bps_b   co_b    bpc_b   33
+C_bp_b    bpc_b   bp_b    150p
+R_cp_b    co_b    bp_b    220k
+R_ebp_b   vout    bp_b    47k
+Q_p_b     qpc_b   bp_b    vout Q_PNP_DS
+R_pc_b    qpc_b   gr_b    10
+X_qr_b    vinb_i  gr_b    vout NTS4101P_IC01R1
+.model D_B54_DS D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model D_SI_DS  D(Is=2.5e-9 N=1.75 Rs=0.8 Cjo=2p Tt=4n)
+.model Q_PNP_DS PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends P02_C2_DUAL_SHARED_VCC
+
+* ==============================================================================
+* P04: Complete High-Side Battery Branch using ACTUAL Unified P02-C2 (80ns!)
+* ==============================================================================
+.subckt HALO_BRANCH_P02_C2 vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.215 VOS=0.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0 TPD_NS=80.0
+R_shunt vbat_sw csa_in {RSENSE}
+X_csa   vbat_sw csa_in csa_out vbat_sw gnd SGM8199A2_R6R1 PARAMS: VOS={VOS}
+R_csa   csa_out err_inp 47k
+C_filt  err_inp gnd     4.7n
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm 4.7n
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1
+R_g     op_out  gate_lim 4.7k
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_B54_BP2
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_PNP_BP2
+Q_hp2   err_inp  hp_b2  csa_in Q_PNP_BP2
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+X_diode drain vbus gnd P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: IQ_SRV_UA={IQ_SRV_UA} IQ_CMP_UA={IQ_CMP_UA} TPD_NS={TPD_NS}
+.model D_B54_BP2 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_BP2 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_P02_C2
+
+* ==============================================================================
+* P04: Physically-Conserving Synchronous Buck Models (Fixes 33.9kHz 2us Residual!)
+*   - Eliminates unipolar max(0, i(V_isw)) rectification leak in B_iin
+*   - Adds realistic tau_loop=5us bandwidth pole on d_mon (kills zero-delay L-C
+*     negative resistance at 33.9kHz when Tmax<=2us!)
+*   - Smooth UVLO gate (V_in < 2.0V -> Hi-Z switch stage, zero fake negative power)
+* ==============================================================================
+.subckt TPS62A01_3V3_P04 vin sw d_mon gnd PARAMS: R_L_DCR_EST=0.120 P_SW_MW=15.0 IQ_UA=20.0 V_UVLO=2.0
+V_isw    n_sw_i sw DC 0
+B_uv     n_uv   gnd V={0.5*(1.0 + tanh(20.0*(V(vin) - {V_UVLO})))}
+B_d_raw  n_draw gnd V={V(n_uv) * min(1.0, (3.30 + max(0.0, i(V_isw))*(0.180 + {R_L_DCR_EST})) / max(V(vin), 0.5))}
+R_dlp    n_draw d_mon 1k
+C_dlp    d_mon  gnd   5n
+B_vsw    n_sw0  gnd V={V(d_mon) * max(0.0, V(vin))}
+B_rfet   n_sw0  n_sw_i V={i(V_isw) * (V(d_mon)*0.180 + (1.0 - V(d_mon))*0.120)}
+* Exact bidirectional power conservation: V(vin)*I_sw === V(n_sw0)*i(V_isw)!
+B_iin    vin    gnd I={V(d_mon)*i(V_isw) + ({IQ_UA}*1e-6)*tanh(max(0.0, V(vin))/0.5) + (1.0 - V(d_mon))*V(n_uv)*({P_SW_MW}*1e-3)/max(V(vin), 1.0)*tanh(max(0.0, V(vin))/1.0)}
+.ends TPS62A01_3V3_P04
+
+.subckt TPS62A01_1V8_P04 vin sw d_mon gnd PARAMS: R_L_DCR_EST=0.120 P_SW_MW=3.5 IQ_UA=20.0 V_UVLO=2.0
+V_isw    n_sw_i sw DC 0
+B_uv     n_uv   gnd V={0.5*(1.0 + tanh(20.0*(V(vin) - {V_UVLO})))}
+B_d_raw  n_draw gnd V={V(n_uv) * min(1.0, (1.80 + max(0.0, i(V_isw))*(0.180 + {R_L_DCR_EST})) / max(V(vin), 0.5))}
+R_dlp    n_draw d_mon 1k
+C_dlp    d_mon  gnd   5n
+B_vsw    n_sw0  gnd V={V(d_mon) * max(0.0, V(vin))}
+B_rfet   n_sw0  n_sw_i V={i(V_isw) * (V(d_mon)*0.180 + (1.0 - V(d_mon))*0.120)}
+B_iin    vin    gnd I={V(d_mon)*i(V_isw) + ({IQ_UA}*1e-6)*tanh(max(0.0, V(vin))/0.5) + V(n_uv)*({P_SW_MW}*1e-3)/max(V(vin), 1.0)*tanh(max(0.0, V(vin))/1.0)}
+.ends TPS62A01_1V8_P04

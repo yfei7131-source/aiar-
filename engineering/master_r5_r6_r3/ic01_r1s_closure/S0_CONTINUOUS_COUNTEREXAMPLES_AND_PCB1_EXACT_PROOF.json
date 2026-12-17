@@ -1,0 +1,1192 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-S-00-S0-CONTINUOUS-COUNTEREXAMPLES-AND-PCB1-EXACT-PROOF",
+  "timestamp_utc": "2026-12-09T21:23:11.506264+00:00",
+  "governance": {
+    "status": "NOT FROZEN / NOT FOR FAB — ISOLATED CONTINUOUS GEOMETRY AUDIT",
+    "formal_pcb_1db37ef3_unmodified": true,
+    "board_expansion_performed": false,
+    "apg_cutout_performed": false,
+    "verdict_taxonomy": [
+      "FEASIBLE_WITNESS_VERIFIED",
+      "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "NOT_FOUND_WITHIN_BUDGET",
+      "UNKNOWN"
+    ],
+    "explicit_model_assumptions_and_scope_boundary": {
+      "geometry_model": "Exact continuous 2D orthogonal (0/90 deg) axis-aligned bounding boxes (KiCad CrtYd from frozen 1db37ef3 PCB1, 183 formal FPs — strict optimistic upper bound omitting the 13 R1-L isolated FPs).",
+      "fixed_obstacles": "Existing non-deleted formal PCB1 footprints remain at frozen coordinates (NO unapproved relocation of existing footprints).",
+      "fixed_board_outline": "42.00 x 7.80 x 0.80 mm (NO board expansion, NO APG_R cutout, NO temple thickening).",
+      "what_is_NOT_claimed": "Does NOT claim infeasibility under authorized global repack/relocation of existing footprints, board expansion, non-orthogonal angles, or alternative <=0.60mm hardware packages."
+    }
+  },
+  "s0_a_counterexamples": {
+    "CE01_central_continuous_outward_rounding_R1R_GPT_HW_01": {
+      "purpose": "Exact reproduction of Central Review counterexample: 1x1mm zone, 0.05mm obstacle, 0.95x1mm item, touching allowed (0.0mm clearance, 0.0mm edge margin). Note: pure algorithmic counterexample, NOT real PCB.",
+      "input": {
+        "zone_mm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "obstacles_mm": [
+          [
+            0.0,
+            0.0,
+            0.05,
+            1.0
+          ]
+        ],
+        "items_mm": [
+          [
+            "ITEM_0p95x1p00",
+            0.95,
+            1.0
+          ]
+        ],
+        "clearance_mm": 0.0
+      },
+      "original_r1r_b7785ef8_buggy_output": {
+        "valid_single_item_positions": {
+          "ITEM_0p95x1p00": 0
+        },
+        "all_fit_simultaneously": false,
+        "search_exhaustive": true,
+        "defect_confirmed": true
+      },
+      "new_exact_continuous_milp_output": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 4.75,
+        "relevant_obstacles_count": 1,
+        "requested_count": 1,
+        "exact_max_packable": 1,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "witness_independent_shapely_audit": {
+          "all_inside_zone": true,
+          "max_obstacle_overlap_mm2": 0.0,
+          "max_pairwise_overlap_mm2": 0.0,
+          "min_obstacle_dist_mm": 0.0,
+          "min_pairwise_dist_mm": null,
+          "witness_verified": true
+        },
+        "witness_placements": [
+          {
+            "ref": "ITEM_0p95x1p00",
+            "rot_deg": 0.0,
+            "box_mm": [
+              0.05,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "center_mm": [
+              0.525,
+              0.5
+            ],
+            "dims_mm": [
+              0.95,
+              1.0
+            ]
+          }
+        ]
+      }
+    },
+    "CE02_contact_vs_engineering_clearance_separation": {
+      "purpose": "Same geometry as CE-01 but with explicit engineering clearance = 0.05mm -> proves strict separation between touching-allowed mathematical model and engineering clearance model.",
+      "input": {
+        "zone_mm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "obstacles_mm": [
+          [
+            0.0,
+            0.0,
+            0.05,
+            1.0
+          ]
+        ],
+        "items_mm": [
+          [
+            "ITEM_0p95x1p00",
+            0.95,
+            1.0
+          ]
+        ],
+        "clearance_mm": 0.05
+      },
+      "new_exact_continuous_milp_output": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "elapsed_ms": 1.18,
+        "relevant_obstacles_count": 1,
+        "requested_count": 1,
+        "exact_max_packable": null,
+        "clearance_mm": 0.05,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+      }
+    },
+    "CE03_rotation_0_vs_90_deg": {
+      "purpose": "Non-square 2.60x2.10mm inductor in 2.15x2.65mm pocket: PROVED_INFEASIBLE at 0 deg only, FEASIBLE_WITNESS_VERIFIED at 90 deg.",
+      "zero_deg_only": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "elapsed_ms": 0.87,
+        "relevant_obstacles_count": 0,
+        "requested_count": 1,
+        "exact_max_packable": null,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          2.15,
+          2.65
+        ],
+        "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+      },
+      "zero_or_90_deg": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 0.93,
+        "relevant_obstacles_count": 0,
+        "requested_count": 1,
+        "exact_max_packable": 1,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          2.15,
+          2.65
+        ],
+        "witness_independent_shapely_audit": {
+          "all_inside_zone": true,
+          "max_obstacle_overlap_mm2": 0.0,
+          "max_pairwise_overlap_mm2": 0.0,
+          "min_obstacle_dist_mm": null,
+          "min_pairwise_dist_mm": null,
+          "witness_verified": true
+        },
+        "witness_placements": [
+          {
+            "ref": "L_1V8_2p60x2p10",
+            "rot_deg": 90.0,
+            "box_mm": [
+              0.0,
+              0.0,
+              2.1,
+              2.6
+            ],
+            "center_mm": [
+              1.05,
+              1.3
+            ],
+            "dims_mm": [
+              2.1,
+              2.6
+            ]
+          }
+        ]
+      }
+    },
+    "CE04_subgrid_obstacle_inflation_2p56mm_continuous_gap": {
+      "purpose": "2.56mm true continuous gap between two 0.02mm obstacles fits 2.50mm WSON; 0.10mm outward rounding inflates obstacles to 0.10mm each (gap 2.40mm) causing FALSE UNSAT.",
+      "original_r1r_b7785ef8_buggy_output": {
+        "valid_single_item_positions": {
+          "WSON_2p50x2p50": 0
+        },
+        "all_fit_simultaneously": false,
+        "search_exhaustive": true,
+        "defect_confirmed": true
+      },
+      "new_exact_continuous_milp_output": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 0.98,
+        "relevant_obstacles_count": 2,
+        "requested_count": 1,
+        "exact_max_packable": 1,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          2.6,
+          2.5
+        ],
+        "witness_independent_shapely_audit": {
+          "all_inside_zone": true,
+          "max_obstacle_overlap_mm2": 0.0,
+          "max_pairwise_overlap_mm2": 0.0,
+          "min_obstacle_dist_mm": 0.0,
+          "min_pairwise_dist_mm": null,
+          "witness_verified": true
+        },
+        "witness_placements": [
+          {
+            "ref": "WSON_2p50x2p50",
+            "rot_deg": 0.0,
+            "box_mm": [
+              0.02,
+              0.0,
+              2.52,
+              2.5
+            ],
+            "center_mm": [
+              1.27,
+              1.25
+            ],
+            "dims_mm": [
+              2.5,
+              2.5
+            ]
+          }
+        ]
+      }
+    },
+    "CE05_stride2_gt250_candidates_false_unsat_R1R_GPT_HW_02": {
+      "purpose": "27.0x2.1mm zone split by a 0.1mm barrier into open Row 0 (261 cands for 1x1 Item A, indices 0..260) and Row 1 single pocket [10,1.1,11,2.1] (index 261, ODD!). Item B (27x1) uniquely fills Row 0, forcing Item A into odd index 261 — R1-R cands[::2] skips index 261 and falsely reports all_fit=False with search_exhaustive=True!",
+      "original_r1r_b7785ef8_buggy_output": {
+        "valid_single_item_positions": {
+          "ITEM_A_1x1": 262,
+          "ITEM_B_27x1": 1
+        },
+        "exact_max_simultaneously_packable": 1,
+        "all_fit_simultaneously": false,
+        "search_exhaustive": true,
+        "defect_confirmed": true
+      },
+      "new_exact_continuous_milp_output": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 1.27,
+        "relevant_obstacles_count": 3,
+        "requested_count": 2,
+        "exact_max_packable": 2,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          27.0,
+          2.1
+        ],
+        "witness_independent_shapely_audit": {
+          "all_inside_zone": true,
+          "max_obstacle_overlap_mm2": 0.0,
+          "max_pairwise_overlap_mm2": 0.0,
+          "min_obstacle_dist_mm": 0.0,
+          "min_pairwise_dist_mm": 0.1,
+          "witness_verified": true
+        },
+        "witness_placements": [
+          {
+            "ref": "ITEM_A_1x1",
+            "rot_deg": 0.0,
+            "box_mm": [
+              10.0,
+              1.1,
+              11.0,
+              2.1
+            ],
+            "center_mm": [
+              10.5,
+              1.6
+            ],
+            "dims_mm": [
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "ref": "ITEM_B_27x1",
+            "rot_deg": 0.0,
+            "box_mm": [
+              0.0,
+              0.0,
+              27.0,
+              1.0
+            ],
+            "center_mm": [
+              13.5,
+              0.5
+            ],
+            "dims_mm": [
+              27.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    },
+    "CE06_node_limit_truncation_audit_R1R_GPT_HW_02": {
+      "purpose": "Documents exact R1-R cases that hit MAX_NODES=120,000 (search_exhaustive=False); under R1-S contract any budget-truncated search MUST be labeled NOT_FOUND_WITHIN_BUDGET / UNKNOWN and NEVER global UNSAT.",
+      "truncated_r1r_cases": {
+        "z2_opt1_r1p_route_a_5_tall": {
+          "nodes": 120003,
+          "search_exhaustive": false,
+          "reported_max": 2,
+          "requested": 5
+        },
+        "z2_opt1_upper_bound_all0201_stripped_r1r_ra_4_tall": {
+          "nodes": 120003,
+          "search_exhaustive": false,
+          "reported_max": 3,
+          "requested": 4
+        },
+        "z2_opt1_upper_bound_all0201_stripped_r1r_rb_3_tall": {
+          "nodes": 120003,
+          "search_exhaustive": false,
+          "reported_max": 2,
+          "requested": 3
+        }
+      }
+    }
+  },
+  "s0_b_pcb1_exact_continuous_cmers": {
+    "B_Cu_Z2_Opt1_eng_edge0p30": {
+      "exact_x_coords_count": 68,
+      "exact_y_coords_count": 66,
+      "total_exact_cmers_ge_min_side": 6,
+      "exact_max_inscribed_square_mm": 2.64,
+      "top_exact_cmers": [
+        {
+          "min_side_mm": 2.64,
+          "w_mm": 2.64,
+          "h_mm": 3.105,
+          "area_mm2": 8.1972,
+          "box_mm": [
+            24.7,
+            0.3,
+            27.34,
+            3.405
+          ]
+        },
+        {
+          "min_side_mm": 2.595,
+          "w_mm": 2.595,
+          "h_mm": 2.935,
+          "area_mm2": 7.616325,
+          "box_mm": [
+            24.765,
+            4.565,
+            27.36,
+            7.5
+          ]
+        }
+      ]
+    },
+    "B_Cu_Z2_Opt1_pure_edge0p00": {
+      "exact_x_coords_count": 68,
+      "exact_y_coords_count": 66,
+      "total_exact_cmers_ge_min_side": 6,
+      "exact_max_inscribed_square_mm": 2.64,
+      "top_exact_cmers": [
+        {
+          "min_side_mm": 2.64,
+          "w_mm": 2.64,
+          "h_mm": 3.405,
+          "area_mm2": 8.9892,
+          "box_mm": [
+            24.7,
+            0.0,
+            27.34,
+            3.405
+          ]
+        },
+        {
+          "min_side_mm": 2.595,
+          "w_mm": 2.595,
+          "h_mm": 3.235,
+          "area_mm2": 8.394825,
+          "box_mm": [
+            24.765,
+            4.565,
+            27.36,
+            7.8
+          ]
+        }
+      ]
+    },
+    "B_Cu_Z2_Opt2_eng_edge0p30": {
+      "exact_x_coords_count": 70,
+      "exact_y_coords_count": 70,
+      "total_exact_cmers_ge_min_side": 0,
+      "exact_max_inscribed_square_mm": 0.0,
+      "top_exact_cmers": []
+    },
+    "B_Cu_Z2_Opt2_pure_edge0p00": {
+      "exact_x_coords_count": 70,
+      "exact_y_coords_count": 70,
+      "total_exact_cmers_ge_min_side": 0,
+      "exact_max_inscribed_square_mm": 0.0,
+      "top_exact_cmers": []
+    },
+    "B_Cu_Z2_Opt1_all0201_stripped_eng_edge0p30": {
+      "exact_x_coords_count": 31,
+      "exact_y_coords_count": 23,
+      "total_exact_cmers_ge_min_side": 6,
+      "exact_max_inscribed_square_mm": 3.0,
+      "top_exact_cmers": [
+        {
+          "min_side_mm": 3.0,
+          "w_mm": 3.0,
+          "h_mm": 7.2,
+          "area_mm2": 21.6,
+          "box_mm": [
+            24.7,
+            0.3,
+            27.7,
+            7.5
+          ]
+        },
+        {
+          "min_side_mm": 1.98,
+          "w_mm": 3.03,
+          "h_mm": 1.98,
+          "area_mm2": 5.9994,
+          "box_mm": [
+            29.44,
+            5.52,
+            32.47,
+            7.5
+          ]
+        },
+        {
+          "min_side_mm": 1.7,
+          "w_mm": 1.7,
+          "h_mm": 3.955,
+          "area_mm2": 6.7235,
+          "box_mm": [
+            31.3,
+            2.02,
+            33.0,
+            5.975
+          ]
+        }
+      ]
+    },
+    "B_Cu_Z2_Opt1_all0201_stripped_pure_edge0p00": {
+      "exact_x_coords_count": 31,
+      "exact_y_coords_count": 23,
+      "total_exact_cmers_ge_min_side": 6,
+      "exact_max_inscribed_square_mm": 3.18,
+      "top_exact_cmers": [
+        {
+          "min_side_mm": 3.18,
+          "w_mm": 3.57,
+          "h_mm": 3.18,
+          "area_mm2": 11.3526,
+          "box_mm": [
+            24.13,
+            4.62,
+            27.7,
+            7.8
+          ]
+        },
+        {
+          "min_side_mm": 3.0,
+          "w_mm": 3.0,
+          "h_mm": 7.8,
+          "area_mm2": 23.4,
+          "box_mm": [
+            24.7,
+            0.0,
+            27.7,
+            7.8
+          ]
+        },
+        {
+          "min_side_mm": 2.28,
+          "w_mm": 3.03,
+          "h_mm": 2.28,
+          "area_mm2": 6.9084,
+          "box_mm": [
+            29.44,
+            5.52,
+            32.47,
+            7.8
+          ]
+        },
+        {
+          "min_side_mm": 1.7,
+          "w_mm": 1.7,
+          "h_mm": 3.955,
+          "area_mm2": 6.7235,
+          "box_mm": [
+            31.3,
+            2.02,
+            33.0,
+            5.975
+          ]
+        }
+      ]
+    },
+    "F_Cu_Front_eng_edge0p30": {
+      "exact_x_coords_count": 32,
+      "exact_y_coords_count": 40,
+      "total_exact_cmers_ge_min_side": 0,
+      "exact_max_inscribed_square_mm": 0.0,
+      "top_exact_cmers": []
+    },
+    "F_Cu_Front_pure_edge0p00": {
+      "exact_x_coords_count": 32,
+      "exact_y_coords_count": 40,
+      "total_exact_cmers_ge_min_side": 0,
+      "exact_max_inscribed_square_mm": 0.0,
+      "top_exact_cmers": []
+    },
+    "B_Cu_Z3_eng_edge0p30": {
+      "exact_x_coords_count": 67,
+      "exact_y_coords_count": 70,
+      "total_exact_cmers_ge_min_side": 4,
+      "exact_max_inscribed_square_mm": 2.625,
+      "top_exact_cmers": [
+        {
+          "min_side_mm": 2.625,
+          "w_mm": 2.625,
+          "h_mm": 2.77,
+          "area_mm2": 7.27125,
+          "box_mm": [
+            33.82,
+            0.75,
+            36.445,
+            3.52
+          ]
+        }
+      ]
+    },
+    "F_Cu_APG_R_eng_edge0p30": {
+      "exact_x_coords_count": 125,
+      "exact_y_coords_count": 93,
+      "total_exact_cmers_ge_min_side": 6,
+      "exact_max_inscribed_square_mm": 1.015,
+      "top_exact_cmers": [
+        {
+          "min_side_mm": 1.015,
+          "w_mm": 1.015,
+          "h_mm": 1.185,
+          "area_mm2": 1.202775,
+          "box_mm": [
+            24.83,
+            3.845,
+            25.845,
+            5.03
+          ]
+        },
+        {
+          "min_side_mm": 0.995,
+          "w_mm": 1.0,
+          "h_mm": 0.995,
+          "area_mm2": 0.995,
+          "box_mm": [
+            21.72,
+            3.805,
+            22.72,
+            4.8
+          ]
+        },
+        {
+          "min_side_mm": 0.81,
+          "w_mm": 0.93,
+          "h_mm": 0.81,
+          "area_mm2": 0.7533,
+          "box_mm": [
+            17.05,
+            3.84,
+            17.98,
+            4.65
+          ]
+        },
+        {
+          "min_side_mm": 0.8,
+          "w_mm": 1.005,
+          "h_mm": 0.8,
+          "area_mm2": 0.804,
+          "box_mm": [
+            32.725,
+            6.7,
+            33.73,
+            7.5
+          ]
+        }
+      ]
+    }
+  },
+  "s0_b_pcb1_exact_continuous_milp_results": {
+    "fcu_front_wson_eng_edge0p30": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_ms": 1.71,
+      "relevant_obstacles_count": 22,
+      "requested_count": 1,
+      "exact_max_packable": null,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        0.3,
+        0.3,
+        6.5,
+        7.5
+      ],
+      "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+    },
+    "fcu_front_wson_pure_edge0p00": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_ms": 1.38,
+      "relevant_obstacles_count": 22,
+      "requested_count": 1,
+      "exact_max_packable": null,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        0.0,
+        0.0,
+        6.5,
+        7.8
+      ],
+      "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+    },
+    "z2_opt1_r1p_ra_5tall_eng0p30_decision": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_ms": 10.45,
+      "relevant_obstacles_count": 45,
+      "requested_count": 5,
+      "exact_max_packable": null,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        5.0,
+        0.3,
+        33.0,
+        7.5
+      ],
+      "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+    },
+    "z2_opt1_r1p_rb_4tall_eng0p30_decision": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_ms": 7.81,
+      "relevant_obstacles_count": 45,
+      "requested_count": 4,
+      "exact_max_packable": null,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        5.0,
+        0.3,
+        33.0,
+        7.5
+      ],
+      "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+    },
+    "z2_opt1_r1r_ra_4tall_eng0p30_decision": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_ms": 7.83,
+      "relevant_obstacles_count": 45,
+      "requested_count": 4,
+      "exact_max_packable": null,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        5.0,
+        0.3,
+        33.0,
+        7.5
+      ],
+      "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+    },
+    "z2_opt1_r1r_rb_3tall_eng0p30_decision": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_ms": 6.38,
+      "relevant_obstacles_count": 45,
+      "requested_count": 3,
+      "exact_max_packable": null,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        5.0,
+        0.3,
+        33.0,
+        7.5
+      ],
+      "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+    },
+    "z2_opt1_r1r_rb_2tall_eng0p30_witness": {
+      "verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "solver_status_code": 0,
+      "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "elapsed_ms": 13.28,
+      "relevant_obstacles_count": 45,
+      "requested_count": 2,
+      "exact_max_packable": 2,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        5.0,
+        0.3,
+        33.0,
+        7.5
+      ],
+      "witness_independent_shapely_audit": {
+        "all_inside_zone": true,
+        "max_obstacle_overlap_mm2": 0.0,
+        "max_pairwise_overlap_mm2": 0.0,
+        "min_obstacle_dist_mm": 0.0,
+        "min_pairwise_dist_mm": 2.2,
+        "witness_verified": true
+      },
+      "witness_placements": [
+        {
+          "ref": "U_CMP_R",
+          "rot_deg": 0.0,
+          "box_mm": [
+            24.765,
+            0.3,
+            27.265,
+            2.8
+          ],
+          "center_mm": [
+            26.015,
+            1.55
+          ],
+          "dims_mm": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "ref": "U40_G12",
+          "rot_deg": 0.0,
+          "box_mm": [
+            24.765,
+            5.0,
+            27.265,
+            7.5
+          ],
+          "center_mm": [
+            26.015,
+            6.25
+          ],
+          "dims_mm": [
+            2.5,
+            2.5
+          ]
+        }
+      ]
+    },
+    "z2_opt1_r1r_ra_4tall_pure0p00_decision": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_ms": 8.14,
+      "relevant_obstacles_count": 45,
+      "requested_count": 4,
+      "exact_max_packable": null,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        5.0,
+        0.0,
+        33.0,
+        7.8
+      ],
+      "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+    },
+    "z2_opt1_r1r_rb_3tall_pure0p00_decision": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_ms": 6.0,
+      "relevant_obstacles_count": 45,
+      "requested_count": 3,
+      "exact_max_packable": null,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        5.0,
+        0.0,
+        33.0,
+        7.8
+      ],
+      "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+    },
+    "z2_opt2_r1r_ra_3tall_eng0p30_decision": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_ms": 4.87,
+      "relevant_obstacles_count": 47,
+      "requested_count": 3,
+      "exact_max_packable": null,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        5.0,
+        0.3,
+        33.0,
+        7.5
+      ],
+      "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+    },
+    "z2_opt2_r1r_rb_2tall_eng0p30_decision": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_ms": 3.33,
+      "relevant_obstacles_count": 47,
+      "requested_count": 2,
+      "exact_max_packable": null,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        5.0,
+        0.3,
+        33.0,
+        7.5
+      ],
+      "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+    },
+    "z2_opt2_r1r_rb_1wson_pure0p00_decision": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_ms": 2.07,
+      "relevant_obstacles_count": 47,
+      "requested_count": 1,
+      "exact_max_packable": null,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        5.0,
+        0.0,
+        33.0,
+        7.8
+      ],
+      "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+    },
+    "z2_opt1_no0201_r1r_ra_4tall_eng0p30_decision": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_ms": 3.33,
+      "relevant_obstacles_count": 17,
+      "requested_count": 4,
+      "exact_max_packable": null,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        5.0,
+        0.3,
+        33.0,
+        7.5
+      ],
+      "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+    },
+    "z2_opt1_no0201_r1r_rb_3tall_eng0p30_decision": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_ms": 2.52,
+      "relevant_obstacles_count": 17,
+      "requested_count": 3,
+      "exact_max_packable": null,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        5.0,
+        0.3,
+        33.0,
+        7.5
+      ],
+      "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+    },
+    "z2_opt1_no0201_r1r_rb_3tall_pure0p00_decision": {
+      "verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "solver_status_code": 0,
+      "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "elapsed_ms": 9.75,
+      "relevant_obstacles_count": 17,
+      "requested_count": 3,
+      "exact_max_packable": 3,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        5.0,
+        0.0,
+        33.0,
+        7.8
+      ],
+      "witness_independent_shapely_audit": {
+        "all_inside_zone": true,
+        "max_obstacle_overlap_mm2": 0.0,
+        "max_pairwise_overlap_mm2": 0.0,
+        "min_obstacle_dist_mm": 0.0,
+        "min_pairwise_dist_mm": 0.0,
+        "witness_verified": true
+      },
+      "witness_placements": [
+        {
+          "ref": "U_CMP_R",
+          "rot_deg": 0.0,
+          "box_mm": [
+            25.2,
+            2.5,
+            27.7,
+            5.0
+          ],
+          "center_mm": [
+            26.45,
+            3.75
+          ],
+          "dims_mm": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "ref": "U40_G12",
+          "rot_deg": 0.0,
+          "box_mm": [
+            25.2,
+            5.3,
+            27.7,
+            7.8
+          ],
+          "center_mm": [
+            26.45,
+            6.55
+          ],
+          "dims_mm": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "ref": "U41_OPA2333",
+          "rot_deg": 0.0,
+          "box_mm": [
+            25.2,
+            0.0,
+            27.7,
+            2.5
+          ],
+          "center_mm": [
+            26.45,
+            1.25
+          ],
+          "dims_mm": [
+            2.5,
+            2.5
+          ]
+        }
+      ]
+    },
+    "z2_opt1_no0201_r1r_ra_4tall_pure0p00_decision": {
+      "verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "solver_status_code": 0,
+      "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "elapsed_ms": 13.4,
+      "relevant_obstacles_count": 17,
+      "requested_count": 4,
+      "exact_max_packable": 4,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        5.0,
+        0.0,
+        33.0,
+        7.8
+      ],
+      "witness_independent_shapely_audit": {
+        "all_inside_zone": true,
+        "max_obstacle_overlap_mm2": 0.0,
+        "max_pairwise_overlap_mm2": 0.0,
+        "min_obstacle_dist_mm": 0.0,
+        "min_pairwise_dist_mm": 0.0,
+        "witness_verified": true
+      },
+      "witness_placements": [
+        {
+          "ref": "U_CMP_R",
+          "rot_deg": 0.0,
+          "box_mm": [
+            24.7,
+            2.5,
+            27.2,
+            5.0
+          ],
+          "center_mm": [
+            25.95,
+            3.75
+          ],
+          "dims_mm": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "ref": "U40_G12",
+          "rot_deg": 0.0,
+          "box_mm": [
+            24.7,
+            0.0,
+            27.2,
+            2.5
+          ],
+          "center_mm": [
+            25.95,
+            1.25
+          ],
+          "dims_mm": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "ref": "U41_OPA2333",
+          "rot_deg": 0.0,
+          "box_mm": [
+            24.7,
+            5.3,
+            27.2,
+            7.8
+          ],
+          "center_mm": [
+            25.95,
+            6.55
+          ],
+          "dims_mm": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "ref": "L_1V8",
+          "rot_deg": 0.0,
+          "box_mm": [
+            29.44,
+            5.52,
+            32.04,
+            7.62
+          ],
+          "center_mm": [
+            30.74,
+            6.57
+          ],
+          "dims_mm": [
+            2.6,
+            2.1
+          ]
+        }
+      ]
+    },
+    "bcu_z3_thin_4items_eng0p30_decision": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_ms": 7.06,
+      "relevant_obstacles_count": 39,
+      "requested_count": 4,
+      "exact_max_packable": null,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        33.0,
+        0.3,
+        41.7,
+        7.5
+      ],
+      "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+    },
+    "bcu_z3_thin_3items_eng0p30_witness": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_ms": 5.99,
+      "relevant_obstacles_count": 39,
+      "requested_count": 3,
+      "exact_max_packable": null,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        33.0,
+        0.3,
+        41.7,
+        7.5
+      ],
+      "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+    },
+    "fcu_apg_single_rb521_eng0p30_witness": {
+      "verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "solver_status_code": 0,
+      "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "elapsed_ms": 14.63,
+      "relevant_obstacles_count": 69,
+      "requested_count": 1,
+      "exact_max_packable": 1,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        6.5,
+        0.3,
+        41.5,
+        7.5
+      ],
+      "witness_independent_shapely_audit": {
+        "all_inside_zone": true,
+        "max_obstacle_overlap_mm2": 0.0,
+        "max_pairwise_overlap_mm2": 0.0,
+        "min_obstacle_dist_mm": 0.0,
+        "min_pairwise_dist_mm": null,
+        "witness_verified": true
+      },
+      "witness_placements": [
+        {
+          "ref": "D_VDD_OR2_RB521_pad",
+          "rot_deg": 90.0,
+          "box_mm": [
+            25.145,
+            3.605,
+            25.845,
+            4.755
+          ],
+          "center_mm": [
+            25.495,
+            4.18
+          ],
+          "dims_mm": [
+            0.7,
+            1.15
+          ]
+        }
+      ]
+    },
+    "fcu_apg_single_usrvr_eng0p30_decision": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_ms": 5.56,
+      "relevant_obstacles_count": 69,
+      "requested_count": 1,
+      "exact_max_packable": null,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        6.5,
+        0.3,
+        41.5,
+        7.5
+      ],
+      "proof_certificate": "HiGHS exact continuous-coordinate branch-and-cut MILP proved linear-disjunctive infeasibility with 0 grid rounding, 0 stride sampling, and 0 artificial node cap."
+    }
+  }
+}

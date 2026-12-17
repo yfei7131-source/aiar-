@@ -1,0 +1,49 @@
+* T01: Original Historical M09 TB3-A Single-Branch (UNMODIFIED 44.96 Ohm Permanent Load — MUST STAY FAIL!)
+.include ../lib/halo_ic01_r1d_portable.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+* Baseline DMP2160UW-7 (R6-R3 exact)
+V_BAT_D  n_ocd  0 DC 4.35
+R_CEL_D  n_ocd  vbatd 0.620
+V_REF_D  n_refd 0 DC 1.2519
+X_LIM_D  vbatd  voutd n_refd 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.21285 VOS=-0.00025
+C_OUT_D  voutd  0 47u
+R_LD0_D  voutd  0 200
+V_SW1_D  c1d    0 PWL(0 0 1.99m 0 2.01m 5 14m 5)
+S_LD1_D  voutd  nr1d c1d 0 SW_LD
+R_LD1_D  nr1d   0 58
+V_SW2_D  c2d    0 PWL(0 0 4.99m 0 5.01m 5 7.99m 5 8.01m 0 14m 0)
+S_LD2_D  voutd  nr2d c2d 0 SW_LD
+R_LD2_D  nr2d   0 12
+
+* Upgraded NTS4101PT1G (IC01-R1-C active -20V PMOS)
+V_BAT_N  n_ocn  0 DC 4.35
+R_CEL_N  n_ocn  vbatn 0.620
+V_REF_N  n_refn 0 DC 1.2519
+X_LIM_N  vbatn  voutn n_refn 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.21285 VOS=-0.00025
+C_OUT_N  voutn  0 47u
+R_LD0_N  voutn  0 200
+V_SW1_N  c1n    0 PWL(0 0 1.99m 0 2.01m 5 14m 5)
+S_LD1_N  voutn  nr1n c1n 0 SW_LD
+R_LD1_N  nr1n   0 58
+V_SW2_N  c2n    0 PWL(0 0 4.99m 0 5.01m 5 7.99m 5 8.01m 0 14m 0)
+S_LD2_N  voutn  nr2n c2n 0 SW_LD
+R_LD2_N  nr2n   0 12
+
+.model SW_LD SW(Ron=0.1 Roff=10Meg Vt=2.5 Vh=0.2)
+.tran 5u 14m 0 5u
+.control
+run
+set wr_vecnames
+wrdata ../waveforms/t01_orig_m09_tb3a_preserved.dat v(voutd) v(voutn)
+let id = -i(V_BAT_D)
+let in = -i(V_BAT_N)
+meas tran orig_dmp2160_vout_rec AVG v(voutd) from=11m to=13.8m
+meas tran orig_dmp2160_i_rec    AVG id       from=11m to=13.8m
+meas tran orig_dmp2160_i_pk_ovl MAX id       from=5m to=8m
+meas tran orig_nts4101_vout_rec AVG v(voutn) from=11m to=13.8m
+meas tran orig_nts4101_i_rec    AVG in       from=11m to=13.8m
+meas tran orig_nts4101_i_pk_ovl MAX in       from=5m to=8m
+quit
+.endc
+.end

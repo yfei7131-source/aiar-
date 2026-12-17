@@ -1,0 +1,50 @@
+* W1-K3 1-Stage OD 4-cycle bounce 600ns 0C WC
+.include ../lib/halo_ic01_r1w_eval.lib
+.temp 0.0
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 cshunt=1e-12 itl1=400 itl4=250 trtol=7
+V_rb n_rb0 0 DC 3.2
+R_rb n_rb0 n_rb 0.440
+V_rr n_rr0 0 DC 3.35
+R_rr n_rr0 n_rr 0.550
+V_lb n_lb0 0 DC 3.80
+R_lb n_lb0 n_lb 0.400
+V_lr n_lr0 0 DC 4.15
+R_lr n_lr0 n_lr 0.480
+V_ref_cl vref_cl 0 DC 1.250
+X_br_rb n_rb n_r_out vref_cl 0 HALO_BRANCH_W1_K3_1STG_OD PARAMS: RSENSE=0.330 TPD_NS=600.0 IQ_CMP_UA=16.0 R_FP_T=20020 R_FP_B=199800 R_FM_T=19980 R_FM_B=200200 VOS_CMP=0.0020
+X_br_rr n_rr n_r_out vref_cl 0 HALO_BRANCH_W1_K3_1STG_OD PARAMS: RSENSE=0.215 TPD_NS=600.0 IQ_CMP_UA=16.0 R_FP_T=20020 R_FP_B=199800 R_FM_T=19980 R_FM_B=200200 VOS_CMP=0.0020
+X_br_lb n_lb n_l_out vref_cl 0 HALO_BRANCH_W1_K3_1STG_OD PARAMS: RSENSE=0.330 TPD_NS=600.0 IQ_CMP_UA=16.0 R_FP_T=20020 R_FP_B=199800 R_FM_T=19980 R_FM_B=200200 VOS_CMP=0.0020
+X_br_lr n_lr n_l_out vref_cl 0 HALO_BRANCH_W1_K3_1STG_OD PARAMS: RSENSE=0.215 TPD_NS=600.0 IQ_CMP_UA=16.0 R_FP_T=20020 R_FP_B=199800 R_FM_T=19980 R_FM_B=200200 VOS_CMP=0.0020
+R_loc_r n_r_out n_loc_r 0.015
+C_loc_r n_loc_r 0 4.7u
+R_loc_l n_l_out n_loc_l 0.015
+C_loc_l n_loc_l 0 4.7u
+R_pogo_r n_r_out n_rp 0.050
+L_pogo_r n_rp vbus_r 3n
+V_hp_ctrl n_hp 0 PWL(0 0 0.300000m 0 0.300050m 3.3 0.308000m 3.3 0.308050m 0 0.323000m 0 0.323050m 3.3 0.345000m 3.3 0.345050m 0 0.385000m 0 0.385050m 3.3 0.430000m 3.3 0.430050m 0 0.550000m 0 0.550050m 3.3 0.950000m 3.3)
+S_pogo_l n_l_out n_lp n_hp 0 SW_W1
+.model SW_W1 SW(Ron=0.050 Roff=100Meg Vt=1.65 Vh=-0.5)
+L_pogo_l n_lp vbus_l 3n
+C_bus_r vbus_r n_esr_r 127.3u
+R_esr_r n_esr_r 0 0.020
+C_bus_l vbus_l n_esr_l 127.3u
+R_esr_l n_esr_l 0 0.020
+R_fpc_vsys vbus_r n_fpc_mid 0.180
+L_fpc_vsys n_fpc_mid vbus_l 15n
+R_sys_idle vbus_r 0 82.0
+.tran 25n 0.900000m 0.295m 25n
+.control
+run
+let i_rb = -i(V_rb)
+let i_rr = -i(V_rr)
+let i_lb = -i(V_lb)
+let i_lr = -i(V_lr)
+meas tran pk_rb MIN i_rb FROM=0.295m TO=0.900000m
+meas tran pk_rr MIN i_rr FROM=0.295m TO=0.900000m
+meas tran pk_lb MIN i_lb FROM=0.295m TO=0.900000m
+meas tran pk_lr MIN i_lr FROM=0.295m TO=0.900000m
+meas tran ss_lr AVG i_lr FROM=0.820000m TO=0.900000m
+wrdata ../waveforms/w1_a02_k3_1stg_od_bounce_600ns_0c_wc.dat i_rb i_rr i_lb i_lr v(vbus_r) v(vbus_l)
+quit
+.endc
+.end

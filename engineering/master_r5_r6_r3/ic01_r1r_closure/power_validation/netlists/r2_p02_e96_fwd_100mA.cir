@@ -1,0 +1,18 @@
+* R2 Affected Regression: r2_p02_e96_fwd_100mA (R_FM_B=187k E96, R_HYS_F=10.0M existing BOM)
+.include ../lib/halo_ic01_r1r_portable.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9
+V_bat vin 0 DC 3.80
+X_id vin vout 0 P02_C2_R1R_E96_IDEAL_DIODE PARAMS: TPD_NS=80.0 IQ_CMP_UA=16.0
+C_bus vout 0 47u
+I_ld vout 0 DC 100m
+.tran 1u 8m 0 1u
+.control
+run
+let vd = v(vin) - v(vout)
+meas tran vdrop_avg AVG vd FROM=4m TO=8m
+meas tran vg_min MIN v(x_id.x_core.gate_rev) FROM=4m TO=8m
+meas tran vg_max MAX v(x_id.x_core.gate_rev) FROM=4m TO=8m
+meas tran i_in_avg AVG i(V_bat) FROM=4m TO=8m
+quit
+.endc
+.end

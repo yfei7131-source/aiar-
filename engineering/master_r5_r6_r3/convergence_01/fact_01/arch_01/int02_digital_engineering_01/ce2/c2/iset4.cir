@@ -1,0 +1,27 @@
+* CE02 Incremental impedance seen at four ISET pins, ideal AC port. RC is a hypothesis.
+IRB 0 iset_RB AC 1u
+RisetRB iset_RB 0 15000.0
+RzRB iset_RB zRB 1000
+CzRB zRB 0 10n
+IRR 0 iset_RR AC 1u
+RisetRR iset_RR 0 19100.0
+RzRR iset_RR zRR 1000
+CzRR zRR 0 10n
+ILB 0 iset_LB AC 1u
+RisetLB iset_LB 0 15000.0
+RzLB iset_LB zLB 1000
+CzLB zLB 0 10n
+ILR 0 iset_LR AC 1u
+RisetLR iset_LR 0 19100.0
+RzLR iset_LR zLR 1000
+CzLR zLR 0 10n
+.ac dec 20 10 1Meg
+.control
+set wr_vecnames
+set wr_singlescale
+set numdgt=12
+run
+wrdata delivery/ce2/iset4.dat vm(iset_RB) vm(iset_RR) vm(iset_LB) vm(iset_LR)
+quit
+.endc
+.end

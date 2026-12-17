@@ -1,0 +1,18 @@
+* Y0 C_SM_B Necessity (50mV/us surge): y0_03_pp_surge50_csmb0p0
+.include ../lib/halo_ic01_r1y_eval.lib
+.temp 60.0
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_in n_in0 0 DC 3.20
+R_in n_in0 n_in 0.440
+X_d n_in vout 0 P02_Y0_K2_PP_CSMB PARAMS: TPD_NS=80.0 VOS_CMP=0.002 VOS_SRV=-0.0016 C_SM_B_PF=0.0 C_COMP_PF=220.0
+V_s n_s 0 PWL(0 3.15 0.300m 3.15 0.324m 4.35 0.400m 4.35)
+R_s n_s vout 0.010
+.tran 10n 0.380m 0.295m 10n
+.control
+run
+let i_in = -i(V_in)
+meas tran min_i_in MIN i_in FROM=0.295m TO=0.380m
+meas tran grev_max MAX v(x_d.gate_rev) FROM=0.295m TO=0.380m
+quit
+.endc
+.end

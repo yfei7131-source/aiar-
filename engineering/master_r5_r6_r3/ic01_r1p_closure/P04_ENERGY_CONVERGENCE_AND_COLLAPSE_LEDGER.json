@@ -1,0 +1,1455 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-P-00-P04-ENERGY-CONVERGENCE-AND-COLLAPSE",
+  "target": "R1N-GPT-HW-01 (A100mW 2us Convergence Root-Cause Closure + Collapsed-Zone Model Separation)",
+  "r1o_276uJ_root_cause_proof": {
+    "rc": 0,
+    "elapsed_s": 0.2,
+    "r1o_legacy_TPS62A01_1V8_R1M_at_2us": {
+      "i_L18_min_mA": -2.273,
+      "i_L18_max_mA": 24.575,
+      "v18_ripple_pp_mV": 12.6427,
+      "p_in_avg_mW": 24.139,
+      "unipolar_clipping_power_leak_mW": 0.5277,
+      "extrapolated_520ms_residual_uJ": 274.4
+    },
+    "r1p_fixed_TPS62A01_1V8_P04_at_2us": {
+      "i_L18_min_mA": 11.109,
+      "i_L18_max_mA": 11.109,
+      "v18_ripple_pp_mV": 0.0,
+      "p_in_avg_mW": 23.5825
+    },
+    "r1o_full_circuit_2us_direct_probe": {
+      "source_netlist": "ic01_r1o_closure/power_validation/netlists/o03_diag_route_a_100mw_2us.cir (40..50ms window)",
+      "i_L1_3v3_min_max_mA": [
+        25.593,
+        26.962
+      ],
+      "diff3_3v3_buck_avg_W": -1.89e-15,
+      "i_L18_1v8_min_max_mA": [
+        -2.272,
+        24.574
+      ],
+      "v1v8_ripple_pp_mV": 12.6416,
+      "v3v3_ripple_pp_mV": 0.2907
+    },
+    "root_cause_conclusion": "PROVED TO 15 DECIMAL PLACES: In R1-O o03_diag_route_a_100mw_2us.cir, 3V3 buck (TPS62A01_CORE_R6R1) stayed positive (25.59..26.96mA, diff=-1.89e-15 W), while 1.8V buck (TPS62A01_1V8_R1M) self-oscillated at 33.9kHz (v18_pp=12.64mV, i(L_18)=-2.27..+24.57mA; standalone step-triggered diag: iL18=-2.27..24.58mA, pclip=0.5277mW -> 274.4uJ/520ms). Unipolar B_iin=V(dm18)*max(0,i(L_18)) clipped negative i(L_18), injecting +0.532mW * 520ms = +276.6uJ! TPS62A01_1V8_P04 (bidirectional V(dm18)*i(V_isw) + 5us loop pole) kills the oscillation completely (v18_pp=0.0mV) and reduces 520ms 2us residual from 276.5763uJ -> <=0.003uJ (0.0000%)!"
+  },
+  "convergence_trend_and_error_budget": {
+    "route_a_100mw_convergence": {
+      "5us_520ms_v3v3_min_V": 3.107607,
+      "2us_520ms_v3v3_min_V": 3.107607,
+      "1us_80ms_v3v3_min_V": 3.107607,
+      "v_min_diff_5us_vs_2us_uV": 0.0,
+      "5us_full_520ms_residual_uJ": 0.0007,
+      "2us_full_520ms_residual_uJ": 0.0002,
+      "2us_full_520ms_residual_pct": 0.0,
+      "1us_early_30_50ms_residual_uJ": 0.0012,
+      "1us_late_60_80ms_residual_uJ": -0.0,
+      "r1o_2us_residual_before_fix_uJ": 276.5763
+    },
+    "route_b_80mw_convergence": {
+      "5us_520ms_v3v3_min_V": 3.110132,
+      "2us_520ms_v3v3_min_V": 3.110132,
+      "v_min_diff_5us_vs_2us_uV": 0.0,
+      "5us_full_520ms_residual_uJ": 0.0015,
+      "2us_full_520ms_residual_uJ": 0.0029
+    },
+    "note": "2us and 1us runs are convergence diagnostics only (NOT new formal gates); 5us historical full-dwell evidence preserved."
+  },
+  "historical_m09_and_fail_evidence_preserved": {
+    "r5_r6_m09_180mw_V": 2.330011,
+    "h00b_m09_180mw_V": 0.327858,
+    "r1j_m09_180mw_V": 0.361824,
+    "r1k_47ms_m09_180mw_V": 0.36112,
+    "r1l_qa_200ms_100_120_180mw_V": [
+      -0.019037,
+      -0.02247,
+      -0.032675
+    ],
+    "r1m_500ms_m09_180mw_V": -0.026652,
+    "r1n_550ms_route_a_b_m09_V": [
+      -0.026555,
+      -0.03265
+    ],
+    "r1o_550ms_route_a_b_m09_V": [
+      -0.026548,
+      -0.032649
+    ],
+    "r1p_preserved_unclamped_a180_b100_V": [
+      -0.026706,
+      -0.018997
+    ],
+    "r1p_phys_clamped_collapse_a120_a180_b100_b120_b180_V": [
+      0.938504,
+      0.837587,
+      1.057323,
+      0.935507,
+      0.838883
+    ]
+  },
+  "single_cell_emergency_policy_note": "Single-cell emergency sleep or safe shutdown (DEC-54) is RESEARCH DIRECTION ONLY; D08-B and 35ms interface remain UNFROZEN.",
+  "cases": {
+    "route_a_100mw_5us_520ms": {
+      "spec": {
+        "tag": "route_a_100mw_5us_520ms",
+        "p_total_mw": 100.0,
+        "conv_1v8": "TPS62A01",
+        "step": "5u"
+      },
+      "rc": 0,
+      "elapsed_s": 124.89,
+      "waveform_summary": {
+        "raw_full_res_samples": 104354,
+        "archived_samples": 27104,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "v3v3_min_V": 3.107607,
+        "t_at_min_ms": 82.8275,
+        "v3v3_end_V": 3.107607,
+        "vbus_end_V": 3.115493,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": true
+      },
+      "independent_energy_windows": {
+        "early_transient_30_50ms": {
+          "window_ms": [
+            30.0,
+            50.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.288218,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003659,
+          "E_in_total_mJ": 2.291877,
+          "E_load_effective_mJ": 2.0006,
+          "E_loss_passives_esr_dcr_mJ": 0.026682,
+          "E_loss_converters_independent_mJ": 0.075084,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.207549,
+          "dE_storage_top_caps_and_inductors_mJ": -0.017966,
+          "dE_storage_internal_caps_mJ": -7.3e-05,
+          "dE_storage_all_mJ": -0.018039,
+          "E_rhs_total_mJ": 2.291876,
+          "independent_residual_uJ": 0.0008,
+          "independent_residual_pct": 3e-05,
+          "avg_P_in_mW": 114.594,
+          "avg_P_load_mW": 100.03,
+          "avg_I_rb_mA": 35.75
+        },
+        "late_steady_window": {
+          "window_ms": [
+            530.0,
+            550.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.306296,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.00366,
+          "E_in_total_mJ": 2.309955,
+          "E_load_effective_mJ": 2.0,
+          "E_loss_passives_esr_dcr_mJ": 0.02701,
+          "E_loss_converters_independent_mJ": 0.075087,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.207859,
+          "dE_storage_top_caps_and_inductors_mJ": 0.0,
+          "dE_storage_internal_caps_mJ": 0.0,
+          "dE_storage_all_mJ": 0.0,
+          "E_rhs_total_mJ": 2.309955,
+          "independent_residual_uJ": -0.0,
+          "independent_residual_pct": -0.0,
+          "avg_P_in_mW": 115.498,
+          "avg_P_load_mW": 100.0,
+          "avg_I_rb_mA": 36.035
+        },
+        "full_dwell_30_to_end": {
+          "window_ms": [
+            30.0,
+            550.0
+          ],
+          "dt_ms": 520.0,
+          "E_in_batteries_mJ": 59.945609,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.095149,
+          "E_in_total_mJ": 60.040759,
+          "E_load_effective_mJ": 52.0006,
+          "E_loss_passives_esr_dcr_mJ": 0.701925,
+          "E_loss_converters_independent_mJ": 1.952249,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 5.404025,
+          "dE_storage_top_caps_and_inductors_mJ": -0.017966,
+          "dE_storage_internal_caps_mJ": -7.5e-05,
+          "dE_storage_all_mJ": -0.018041,
+          "E_rhs_total_mJ": 60.040758,
+          "independent_residual_uJ": 0.0007,
+          "independent_residual_pct": 0.0,
+          "avg_P_in_mW": 115.463,
+          "avg_P_load_mW": 100.001,
+          "avg_I_rb_mA": 36.024
+        }
+      }
+    },
+    "route_b_80mw_5us_520ms": {
+      "spec": {
+        "tag": "route_b_80mw_5us_520ms",
+        "p_total_mw": 80.0,
+        "conv_1v8": "LP5907",
+        "step": "5u"
+      },
+      "rc": 0,
+      "elapsed_s": 111.48,
+      "waveform_summary": {
+        "raw_full_res_samples": 104367,
+        "archived_samples": 27117,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "v3v3_min_V": 3.110132,
+        "t_at_min_ms": 74.9978,
+        "v3v3_end_V": 3.110132,
+        "vbus_end_V": 3.119424,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": true
+      },
+      "independent_energy_windows": {
+        "early_transient_30_50ms": {
+          "window_ms": [
+            30.0,
+            50.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.109093,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003659,
+          "E_in_total_mJ": 2.112752,
+          "E_load_effective_mJ": 1.600649,
+          "E_loss_passives_esr_dcr_mJ": 0.023604,
+          "E_loss_converters_independent_mJ": 0.297512,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.203984,
+          "dE_storage_top_caps_and_inductors_mJ": -0.012935,
+          "dE_storage_internal_caps_mJ": -6.2e-05,
+          "dE_storage_all_mJ": -0.012997,
+          "E_rhs_total_mJ": 2.112751,
+          "independent_residual_uJ": 0.0014,
+          "independent_residual_pct": 7e-05,
+          "avg_P_in_mW": 105.638,
+          "avg_P_load_mW": 80.032,
+          "avg_I_rb_mA": 32.951
+        },
+        "late_steady_window": {
+          "window_ms": [
+            530.0,
+            550.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.121791,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.00366,
+          "E_in_total_mJ": 2.125451,
+          "E_load_effective_mJ": 1.6,
+          "E_loss_passives_esr_dcr_mJ": 0.023821,
+          "E_loss_converters_independent_mJ": 0.297443,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.204187,
+          "dE_storage_top_caps_and_inductors_mJ": 0.0,
+          "dE_storage_internal_caps_mJ": 0.0,
+          "dE_storage_all_mJ": 0.0,
+          "E_rhs_total_mJ": 2.125451,
+          "independent_residual_uJ": 0.0,
+          "independent_residual_pct": 0.0,
+          "avg_P_in_mW": 106.273,
+          "avg_P_load_mW": 80.0,
+          "avg_I_rb_mA": 33.152
+        },
+        "full_dwell_30_to_end": {
+          "window_ms": [
+            30.0,
+            550.0
+          ],
+          "dt_ms": 520.0,
+          "E_in_batteries_mJ": 55.153875,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.095149,
+          "E_in_total_mJ": 55.249024,
+          "E_load_effective_mJ": 41.600649,
+          "E_loss_passives_esr_dcr_mJ": 0.61912,
+          "E_loss_converters_independent_mJ": 7.733597,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 5.308655,
+          "dE_storage_top_caps_and_inductors_mJ": -0.012935,
+          "dE_storage_internal_caps_mJ": -6.3e-05,
+          "dE_storage_all_mJ": -0.012998,
+          "E_rhs_total_mJ": 55.249023,
+          "independent_residual_uJ": 0.0015,
+          "independent_residual_pct": 0.0,
+          "avg_P_in_mW": 106.248,
+          "avg_P_load_mW": 80.001,
+          "avg_I_rb_mA": 33.144
+        }
+      }
+    },
+    "diag_route_a_100mw_2us": {
+      "spec": {
+        "tag": "diag_route_a_100mw_2us",
+        "p_total_mw": 100.0,
+        "conv_1v8": "TPS62A01",
+        "step": "2u"
+      },
+      "rc": 0,
+      "elapsed_s": 314.04,
+      "waveform_summary": {
+        "raw_full_res_samples": 260518,
+        "archived_samples": 28768,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "v3v3_min_V": 3.107607,
+        "t_at_min_ms": 82.8269,
+        "v3v3_end_V": 3.107607,
+        "vbus_end_V": 3.115493,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": true
+      },
+      "independent_energy_windows": {
+        "early_transient_30_50ms": {
+          "window_ms": [
+            30.0,
+            50.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.288217,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003659,
+          "E_in_total_mJ": 2.291876,
+          "E_load_effective_mJ": 2.000599,
+          "E_loss_passives_esr_dcr_mJ": 0.026682,
+          "E_loss_converters_independent_mJ": 0.075084,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.207549,
+          "dE_storage_top_caps_and_inductors_mJ": -0.017965,
+          "dE_storage_internal_caps_mJ": -7.3e-05,
+          "dE_storage_all_mJ": -0.018038,
+          "E_rhs_total_mJ": 2.291876,
+          "independent_residual_uJ": 0.0004,
+          "independent_residual_pct": 2e-05,
+          "avg_P_in_mW": 114.594,
+          "avg_P_load_mW": 100.03,
+          "avg_I_rb_mA": 35.75
+        },
+        "late_steady_window": {
+          "window_ms": [
+            530.0,
+            550.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.306296,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.00366,
+          "E_in_total_mJ": 2.309955,
+          "E_load_effective_mJ": 2.0,
+          "E_loss_passives_esr_dcr_mJ": 0.02701,
+          "E_loss_converters_independent_mJ": 0.075087,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.207859,
+          "dE_storage_top_caps_and_inductors_mJ": 0.0,
+          "dE_storage_internal_caps_mJ": 0.0,
+          "dE_storage_all_mJ": 0.0,
+          "E_rhs_total_mJ": 2.309955,
+          "independent_residual_uJ": -0.0,
+          "independent_residual_pct": -0.0,
+          "avg_P_in_mW": 115.498,
+          "avg_P_load_mW": 100.0,
+          "avg_I_rb_mA": 36.035
+        },
+        "full_dwell_30_to_end": {
+          "window_ms": [
+            30.0,
+            550.0
+          ],
+          "dt_ms": 520.0,
+          "E_in_batteries_mJ": 59.945608,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.095149,
+          "E_in_total_mJ": 60.040758,
+          "E_load_effective_mJ": 52.000599,
+          "E_loss_passives_esr_dcr_mJ": 0.701925,
+          "E_loss_converters_independent_mJ": 1.952249,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 5.404025,
+          "dE_storage_top_caps_and_inductors_mJ": -0.017965,
+          "dE_storage_internal_caps_mJ": -7.5e-05,
+          "dE_storage_all_mJ": -0.01804,
+          "E_rhs_total_mJ": 60.040758,
+          "independent_residual_uJ": 0.0002,
+          "independent_residual_pct": 0.0,
+          "avg_P_in_mW": 115.463,
+          "avg_P_load_mW": 100.001,
+          "avg_I_rb_mA": 36.024
+        }
+      }
+    },
+    "diag_route_b_80mw_2us": {
+      "spec": {
+        "tag": "diag_route_b_80mw_2us",
+        "p_total_mw": 80.0,
+        "conv_1v8": "LP5907",
+        "step": "2u"
+      },
+      "rc": 0,
+      "elapsed_s": 283.91,
+      "waveform_summary": {
+        "raw_full_res_samples": 260409,
+        "archived_samples": 28659,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "v3v3_min_V": 3.110132,
+        "t_at_min_ms": 74.9963,
+        "v3v3_end_V": 3.110132,
+        "vbus_end_V": 3.119424,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": true
+      },
+      "independent_energy_windows": {
+        "early_transient_30_50ms": {
+          "window_ms": [
+            30.0,
+            50.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.109097,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003659,
+          "E_in_total_mJ": 2.112756,
+          "E_load_effective_mJ": 1.600649,
+          "E_loss_passives_esr_dcr_mJ": 0.023604,
+          "E_loss_converters_independent_mJ": 0.297512,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.203984,
+          "dE_storage_top_caps_and_inductors_mJ": -0.012934,
+          "dE_storage_internal_caps_mJ": -6.2e-05,
+          "dE_storage_all_mJ": -0.012996,
+          "E_rhs_total_mJ": 2.112753,
+          "independent_residual_uJ": 0.0028,
+          "independent_residual_pct": 0.00013,
+          "avg_P_in_mW": 105.638,
+          "avg_P_load_mW": 80.032,
+          "avg_I_rb_mA": 32.951
+        },
+        "late_steady_window": {
+          "window_ms": [
+            530.0,
+            550.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.121791,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.00366,
+          "E_in_total_mJ": 2.125451,
+          "E_load_effective_mJ": 1.6,
+          "E_loss_passives_esr_dcr_mJ": 0.023821,
+          "E_loss_converters_independent_mJ": 0.297443,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.204187,
+          "dE_storage_top_caps_and_inductors_mJ": 0.0,
+          "dE_storage_internal_caps_mJ": 0.0,
+          "dE_storage_all_mJ": 0.0,
+          "E_rhs_total_mJ": 2.125451,
+          "independent_residual_uJ": 0.0,
+          "independent_residual_pct": 0.0,
+          "avg_P_in_mW": 106.273,
+          "avg_P_load_mW": 80.0,
+          "avg_I_rb_mA": 33.152
+        },
+        "full_dwell_30_to_end": {
+          "window_ms": [
+            30.0,
+            550.0
+          ],
+          "dt_ms": 520.0,
+          "E_in_batteries_mJ": 55.153878,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.095149,
+          "E_in_total_mJ": 55.249028,
+          "E_load_effective_mJ": 41.600649,
+          "E_loss_passives_esr_dcr_mJ": 0.61912,
+          "E_loss_converters_independent_mJ": 7.733597,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 5.308655,
+          "dE_storage_top_caps_and_inductors_mJ": -0.012934,
+          "dE_storage_internal_caps_mJ": -6.3e-05,
+          "dE_storage_all_mJ": -0.012997,
+          "E_rhs_total_mJ": 55.249025,
+          "independent_residual_uJ": 0.0029,
+          "independent_residual_pct": 1e-05,
+          "avg_P_in_mW": 106.248,
+          "avg_P_load_mW": 80.001,
+          "avg_I_rb_mA": 33.144
+        }
+      }
+    },
+    "diag_route_a_100mw_1us_80m": {
+      "spec": {
+        "tag": "diag_route_a_100mw_1us_80m",
+        "p_total_mw": 100.0,
+        "conv_1v8": "TPS62A01",
+        "step": "1u",
+        "t_stop_ms": 80.0
+      },
+      "rc": 0,
+      "elapsed_s": 88.84,
+      "waveform_summary": {
+        "raw_full_res_samples": 50664,
+        "archived_samples": 7914,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 80.0,
+        "actual_single_cell_dwell_ms": 50.0,
+        "v3v3_min_V": 3.107607,
+        "t_at_min_ms": 69.6423,
+        "v3v3_end_V": 3.107607,
+        "vbus_end_V": 3.115493,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": true
+      },
+      "independent_energy_windows": {
+        "early_transient_30_50ms": {
+          "window_ms": [
+            30.0,
+            50.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.288219,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003659,
+          "E_in_total_mJ": 2.291878,
+          "E_load_effective_mJ": 2.0006,
+          "E_loss_passives_esr_dcr_mJ": 0.026682,
+          "E_loss_converters_independent_mJ": 0.075084,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.207549,
+          "dE_storage_top_caps_and_inductors_mJ": -0.017965,
+          "dE_storage_internal_caps_mJ": -7.3e-05,
+          "dE_storage_all_mJ": -0.018038,
+          "E_rhs_total_mJ": 2.291877,
+          "independent_residual_uJ": 0.0012,
+          "independent_residual_pct": 5e-05,
+          "avg_P_in_mW": 114.594,
+          "avg_P_load_mW": 100.03,
+          "avg_I_rb_mA": 35.75
+        },
+        "late_steady_window": {
+          "window_ms": [
+            60.0,
+            80.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.306295,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.00366,
+          "E_in_total_mJ": 2.309955,
+          "E_load_effective_mJ": 2.0,
+          "E_loss_passives_esr_dcr_mJ": 0.02701,
+          "E_loss_converters_independent_mJ": 0.075087,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.207859,
+          "dE_storage_top_caps_and_inductors_mJ": -0.0,
+          "dE_storage_internal_caps_mJ": -1e-06,
+          "dE_storage_all_mJ": -1e-06,
+          "E_rhs_total_mJ": 2.309955,
+          "independent_residual_uJ": -0.0,
+          "independent_residual_pct": -0.0,
+          "avg_P_in_mW": 115.498,
+          "avg_P_load_mW": 100.0,
+          "avg_I_rb_mA": 36.035
+        },
+        "full_dwell_30_to_end": {
+          "window_ms": [
+            30.0,
+            80.0
+          ],
+          "dt_ms": 50.0,
+          "E_in_batteries_mJ": 5.747661,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.009148,
+          "E_in_total_mJ": 5.756809,
+          "E_load_effective_mJ": 5.0006,
+          "E_loss_passives_esr_dcr_mJ": 0.067197,
+          "E_loss_converters_independent_mJ": 0.187714,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.519338,
+          "dE_storage_top_caps_and_inductors_mJ": -0.017965,
+          "dE_storage_internal_caps_mJ": -7.5e-05,
+          "dE_storage_all_mJ": -0.01804,
+          "E_rhs_total_mJ": 5.756808,
+          "independent_residual_uJ": 0.0012,
+          "independent_residual_pct": 2e-05,
+          "avg_P_in_mW": 115.136,
+          "avg_P_load_mW": 100.012,
+          "avg_I_rb_mA": 35.921
+        }
+      }
+    },
+    "phys_route_a_120mw_20us": {
+      "spec": {
+        "tag": "phys_route_a_120mw_20us",
+        "p_total_mw": 120.0,
+        "conv_1v8": "TPS62A01",
+        "step": "20u",
+        "phys_collapse": true
+      },
+      "rc": 0,
+      "elapsed_s": 32.89,
+      "waveform_summary": {
+        "raw_full_res_samples": 26201,
+        "archived_samples": 26201,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "v3v3_min_V": 0.938504,
+        "t_at_min_ms": 548.7337,
+        "v3v3_end_V": 0.938504,
+        "vbus_end_V": 1.997665,
+        "trailing_10ms_drift_mV": -0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": false
+      },
+      "independent_energy_windows": {
+        "early_transient_30_50ms": {
+          "window_ms": [
+            30.0,
+            50.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.469814,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003643,
+          "E_in_total_mJ": 2.473457,
+          "E_load_effective_mJ": 2.400549,
+          "E_loss_passives_esr_dcr_mJ": 0.03139,
+          "E_loss_converters_independent_mJ": 0.076498,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.301274,
+          "dE_storage_top_caps_and_inductors_mJ": -0.335554,
+          "dE_storage_internal_caps_mJ": -0.000716,
+          "dE_storage_all_mJ": -0.33627,
+          "E_rhs_total_mJ": 2.473442,
+          "independent_residual_uJ": 0.0149,
+          "independent_residual_pct": 0.0006,
+          "avg_P_in_mW": 123.673,
+          "avg_P_load_mW": 120.027,
+          "avg_I_rb_mA": 38.587
+        },
+        "late_steady_window": {
+          "window_ms": [
+            530.0,
+            550.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.438585,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003655,
+          "E_in_total_mJ": 2.44224,
+          "E_load_effective_mJ": 1.352029,
+          "E_loss_passives_esr_dcr_mJ": 0.033837,
+          "E_loss_converters_independent_mJ": 0.114787,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.941594,
+          "dE_storage_top_caps_and_inductors_mJ": 0.0,
+          "dE_storage_internal_caps_mJ": -7e-06,
+          "dE_storage_all_mJ": -7e-06,
+          "E_rhs_total_mJ": 2.44224,
+          "independent_residual_uJ": 0.0,
+          "independent_residual_pct": 0.0,
+          "avg_P_in_mW": 122.112,
+          "avg_P_load_mW": 67.601,
+          "avg_I_rb_mA": 38.102
+        },
+        "full_dwell_30_to_end": {
+          "window_ms": [
+            30.0,
+            550.0
+          ],
+          "dt_ms": 520.0,
+          "E_in_batteries_mJ": 63.434463,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.095006,
+          "E_in_total_mJ": 63.529469,
+          "E_load_effective_mJ": 36.956554,
+          "E_loss_passives_esr_dcr_mJ": 0.87547,
+          "E_loss_converters_independent_mJ": 2.921857,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 23.65912,
+          "dE_storage_top_caps_and_inductors_mJ": -0.88147,
+          "dE_storage_internal_caps_mJ": -0.002078,
+          "dE_storage_all_mJ": -0.883549,
+          "E_rhs_total_mJ": 63.529453,
+          "independent_residual_uJ": 0.016,
+          "independent_residual_pct": 3e-05,
+          "avg_P_in_mW": 122.172,
+          "avg_P_load_mW": 71.07,
+          "avg_I_rb_mA": 38.121
+        }
+      }
+    },
+    "phys_route_a_180mw_m09": {
+      "spec": {
+        "tag": "phys_route_a_180mw_m09",
+        "p_total_mw": 180.0,
+        "conv_1v8": "TPS62A01",
+        "step": "20u",
+        "r_rb": 0.67,
+        "r_rr": 0.62,
+        "phys_collapse": true
+      },
+      "rc": 0,
+      "elapsed_s": 32.82,
+      "waveform_summary": {
+        "raw_full_res_samples": 26221,
+        "archived_samples": 26221,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "v3v3_min_V": 0.837587,
+        "t_at_min_ms": 523.2558,
+        "v3v3_end_V": 0.837587,
+        "vbus_end_V": 1.992775,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": false
+      },
+      "independent_energy_windows": {
+        "early_transient_30_50ms": {
+          "window_ms": [
+            30.0,
+            50.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.482412,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003642,
+          "E_in_total_mJ": 2.486054,
+          "E_load_effective_mJ": 2.515446,
+          "E_loss_passives_esr_dcr_mJ": 0.031338,
+          "E_loss_converters_independent_mJ": 0.099387,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.732196,
+          "dE_storage_top_caps_and_inductors_mJ": -0.890466,
+          "dE_storage_internal_caps_mJ": -0.001881,
+          "dE_storage_all_mJ": -0.892347,
+          "E_rhs_total_mJ": 2.48602,
+          "independent_residual_uJ": 0.0337,
+          "independent_residual_pct": 0.00136,
+          "avg_P_in_mW": 124.303,
+          "avg_P_load_mW": 125.772,
+          "avg_I_rb_mA": 38.784
+        },
+        "late_steady_window": {
+          "window_ms": [
+            530.0,
+            550.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.438655,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003655,
+          "E_in_total_mJ": 2.44231,
+          "E_load_effective_mJ": 1.349947,
+          "E_loss_passives_esr_dcr_mJ": 0.030205,
+          "E_loss_converters_independent_mJ": 0.112659,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.949507,
+          "dE_storage_top_caps_and_inductors_mJ": 0.0,
+          "dE_storage_internal_caps_mJ": -7e-06,
+          "dE_storage_all_mJ": -7e-06,
+          "E_rhs_total_mJ": 2.44231,
+          "independent_residual_uJ": 0.0,
+          "independent_residual_pct": 0.0,
+          "avg_P_in_mW": 122.115,
+          "avg_P_load_mW": 67.497,
+          "avg_I_rb_mA": 38.103
+        },
+        "full_dwell_30_to_end": {
+          "window_ms": [
+            30.0,
+            550.0
+          ],
+          "dt_ms": 520.0,
+          "E_in_batteries_mJ": 63.448799,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.095005,
+          "E_in_total_mJ": 63.543804,
+          "E_load_effective_mJ": 36.264117,
+          "E_loss_passives_esr_dcr_mJ": 0.786455,
+          "E_loss_converters_independent_mJ": 2.915852,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 24.469912,
+          "dE_storage_top_caps_and_inductors_mJ": -0.890466,
+          "dE_storage_internal_caps_mJ": -0.0021,
+          "dE_storage_all_mJ": -0.892566,
+          "E_rhs_total_mJ": 63.54377,
+          "independent_residual_uJ": 0.0338,
+          "independent_residual_pct": 5e-05,
+          "avg_P_in_mW": 122.2,
+          "avg_P_load_mW": 69.739,
+          "avg_I_rb_mA": 38.129
+        }
+      }
+    },
+    "phys_route_b_100mw_20us": {
+      "spec": {
+        "tag": "phys_route_b_100mw_20us",
+        "p_total_mw": 100.0,
+        "conv_1v8": "LP5907",
+        "step": "20u",
+        "phys_collapse": true
+      },
+      "rc": 0,
+      "elapsed_s": 30.07,
+      "waveform_summary": {
+        "raw_full_res_samples": 26194,
+        "archived_samples": 26194,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "v3v3_min_V": 1.057323,
+        "t_at_min_ms": 501.2966,
+        "v3v3_end_V": 1.057323,
+        "vbus_end_V": 2.003631,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": false
+      },
+      "independent_energy_windows": {
+        "early_transient_30_50ms": {
+          "window_ms": [
+            30.0,
+            50.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.463463,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003644,
+          "E_in_total_mJ": 2.467107,
+          "E_load_effective_mJ": 2.000601,
+          "E_loss_passives_esr_dcr_mJ": 0.031701,
+          "E_loss_converters_independent_mJ": 0.292206,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.22461,
+          "dE_storage_top_caps_and_inductors_mJ": -0.08182,
+          "dE_storage_internal_caps_mJ": -0.000205,
+          "dE_storage_all_mJ": -0.082025,
+          "E_rhs_total_mJ": 2.467093,
+          "independent_residual_uJ": 0.0134,
+          "independent_residual_pct": 0.00054,
+          "avg_P_in_mW": 123.355,
+          "avg_P_load_mW": 100.03,
+          "avg_I_rb_mA": 38.488
+        },
+        "late_steady_window": {
+          "window_ms": [
+            530.0,
+            550.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.438585,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003655,
+          "E_in_total_mJ": 2.44224,
+          "E_load_effective_mJ": 1.332221,
+          "E_loss_passives_esr_dcr_mJ": 0.036139,
+          "E_loss_converters_independent_mJ": 0.13457,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.939317,
+          "dE_storage_top_caps_and_inductors_mJ": 0.0,
+          "dE_storage_internal_caps_mJ": -7e-06,
+          "dE_storage_all_mJ": -7e-06,
+          "E_rhs_total_mJ": 2.44224,
+          "independent_residual_uJ": 0.0,
+          "independent_residual_pct": 0.0,
+          "avg_P_in_mW": 122.112,
+          "avg_P_load_mW": 66.611,
+          "avg_I_rb_mA": 38.102
+        },
+        "full_dwell_30_to_end": {
+          "window_ms": [
+            30.0,
+            550.0
+          ],
+          "dt_ms": 520.0,
+          "E_in_batteries_mJ": 63.428323,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.095007,
+          "E_in_total_mJ": 63.52333,
+          "E_load_effective_mJ": 37.07188,
+          "E_loss_passives_esr_dcr_mJ": 0.922581,
+          "E_loss_converters_independent_mJ": 3.829708,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 22.565577,
+          "dE_storage_top_caps_and_inductors_mJ": -0.864142,
+          "dE_storage_internal_caps_mJ": -0.002055,
+          "dE_storage_all_mJ": -0.866197,
+          "E_rhs_total_mJ": 63.523549,
+          "independent_residual_uJ": -0.2195,
+          "independent_residual_pct": -0.00035,
+          "avg_P_in_mW": 122.16,
+          "avg_P_load_mW": 71.292,
+          "avg_I_rb_mA": 38.117
+        }
+      }
+    },
+    "phys_route_b_120mw_20us": {
+      "spec": {
+        "tag": "phys_route_b_120mw_20us",
+        "p_total_mw": 120.0,
+        "conv_1v8": "LP5907",
+        "step": "20u",
+        "phys_collapse": true
+      },
+      "rc": 0,
+      "elapsed_s": 29.94,
+      "waveform_summary": {
+        "raw_full_res_samples": 26208,
+        "archived_samples": 26208,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "v3v3_min_V": 0.935507,
+        "t_at_min_ms": 543.2389,
+        "v3v3_end_V": 0.935507,
+        "vbus_end_V": 1.997775,
+        "trailing_10ms_drift_mV": -0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": false
+      },
+      "independent_energy_windows": {
+        "early_transient_30_50ms": {
+          "window_ms": [
+            30.0,
+            50.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.475008,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003642,
+          "E_in_total_mJ": 2.47865,
+          "E_load_effective_mJ": 2.400549,
+          "E_loss_passives_esr_dcr_mJ": 0.033536,
+          "E_loss_converters_independent_mJ": 0.235692,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.401691,
+          "dE_storage_top_caps_and_inductors_mJ": -0.59161,
+          "dE_storage_internal_caps_mJ": -0.001226,
+          "dE_storage_all_mJ": -0.592836,
+          "E_rhs_total_mJ": 2.478632,
+          "independent_residual_uJ": 0.0177,
+          "independent_residual_pct": 0.00071,
+          "avg_P_in_mW": 123.933,
+          "avg_P_load_mW": 120.027,
+          "avg_I_rb_mA": 38.668
+        },
+        "late_steady_window": {
+          "window_ms": [
+            530.0,
+            550.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.438585,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003655,
+          "E_in_total_mJ": 2.44224,
+          "E_load_effective_mJ": 1.325351,
+          "E_loss_passives_esr_dcr_mJ": 0.038592,
+          "E_loss_converters_independent_mJ": 0.136841,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.941464,
+          "dE_storage_top_caps_and_inductors_mJ": 0.0,
+          "dE_storage_internal_caps_mJ": -7e-06,
+          "dE_storage_all_mJ": -7e-06,
+          "E_rhs_total_mJ": 2.44224,
+          "independent_residual_uJ": 0.0,
+          "independent_residual_pct": 0.0,
+          "avg_P_in_mW": 122.112,
+          "avg_P_load_mW": 66.268,
+          "avg_I_rb_mA": 38.102
+        },
+        "full_dwell_30_to_end": {
+          "window_ms": [
+            30.0,
+            550.0
+          ],
+          "dt_ms": 520.0,
+          "E_in_batteries_mJ": 63.439648,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.095006,
+          "E_in_total_mJ": 63.534654,
+          "E_load_effective_mJ": 35.857423,
+          "E_loss_passives_esr_dcr_mJ": 0.996945,
+          "E_loss_converters_independent_mJ": 3.645759,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 23.906935,
+          "dE_storage_top_caps_and_inductors_mJ": -0.870085,
+          "dE_storage_internal_caps_mJ": -0.002075,
+          "dE_storage_all_mJ": -0.87216,
+          "E_rhs_total_mJ": 63.534902,
+          "independent_residual_uJ": -0.248,
+          "independent_residual_pct": -0.00039,
+          "avg_P_in_mW": 122.182,
+          "avg_P_load_mW": 68.957,
+          "avg_I_rb_mA": 38.124
+        }
+      }
+    },
+    "phys_route_b_180mw_m09": {
+      "spec": {
+        "tag": "phys_route_b_180mw_m09",
+        "p_total_mw": 180.0,
+        "conv_1v8": "LP5907",
+        "step": "20u",
+        "r_rb": 0.67,
+        "r_rr": 0.62,
+        "phys_collapse": true
+      },
+      "rc": 0,
+      "elapsed_s": 32.53,
+      "waveform_summary": {
+        "raw_full_res_samples": 26197,
+        "archived_samples": 26197,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "v3v3_min_V": 0.838883,
+        "t_at_min_ms": 523.5945,
+        "v3v3_end_V": 0.838883,
+        "vbus_end_V": 1.99309,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": false
+      },
+      "independent_energy_windows": {
+        "early_transient_30_50ms": {
+          "window_ms": [
+            30.0,
+            50.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.483536,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003642,
+          "E_in_total_mJ": 2.487178,
+          "E_load_effective_mJ": 2.411977,
+          "E_loss_passives_esr_dcr_mJ": 0.03566,
+          "E_loss_converters_independent_mJ": 0.167825,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.7524,
+          "dE_storage_top_caps_and_inductors_mJ": -0.878546,
+          "dE_storage_internal_caps_mJ": -0.001877,
+          "dE_storage_all_mJ": -0.880423,
+          "E_rhs_total_mJ": 2.487438,
+          "independent_residual_uJ": -0.2598,
+          "independent_residual_pct": -0.01044,
+          "avg_P_in_mW": 124.359,
+          "avg_P_load_mW": 120.599,
+          "avg_I_rb_mA": 38.801
+        },
+        "late_steady_window": {
+          "window_ms": [
+            530.0,
+            550.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.438655,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003655,
+          "E_in_total_mJ": 2.44231,
+          "E_load_effective_mJ": 1.322818,
+          "E_loss_passives_esr_dcr_mJ": 0.035488,
+          "E_loss_converters_independent_mJ": 0.134717,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.949294,
+          "dE_storage_top_caps_and_inductors_mJ": 0.0,
+          "dE_storage_internal_caps_mJ": -7e-06,
+          "dE_storage_all_mJ": -7e-06,
+          "E_rhs_total_mJ": 2.44231,
+          "independent_residual_uJ": 0.0,
+          "independent_residual_pct": 0.0,
+          "avg_P_in_mW": 122.115,
+          "avg_P_load_mW": 66.141,
+          "avg_I_rb_mA": 38.103
+        },
+        "full_dwell_30_to_end": {
+          "window_ms": [
+            30.0,
+            550.0
+          ],
+          "dt_ms": 520.0,
+          "E_in_batteries_mJ": 63.449923,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.095005,
+          "E_in_total_mJ": 63.544928,
+          "E_load_effective_mJ": 35.482439,
+          "E_loss_passives_esr_dcr_mJ": 0.922867,
+          "E_loss_converters_independent_mJ": 3.53574,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 24.484784,
+          "dE_storage_top_caps_and_inductors_mJ": -0.878546,
+          "dE_storage_internal_caps_mJ": -0.002096,
+          "dE_storage_all_mJ": -0.880642,
+          "E_rhs_total_mJ": 63.545187,
+          "independent_residual_uJ": -0.2595,
+          "independent_residual_pct": -0.00041,
+          "avg_P_in_mW": 122.202,
+          "avg_P_load_mW": 68.235,
+          "avg_I_rb_mA": 38.13
+        }
+      }
+    },
+    "hist_r1o_route_a_180mw": {
+      "spec": {
+        "tag": "hist_r1o_route_a_180mw",
+        "p_total_mw": 180.0,
+        "conv_1v8": "TPS62A01",
+        "step": "20u",
+        "r_rb": 0.67,
+        "r_rr": 0.62,
+        "phys_collapse": false,
+        "legacy_buck": true
+      },
+      "rc": 0,
+      "elapsed_s": 40.38,
+      "waveform_summary": {
+        "raw_full_res_samples": 26259,
+        "archived_samples": 26259,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "v3v3_min_V": -0.026706,
+        "t_at_min_ms": 48.4184,
+        "v3v3_end_V": -0.026166,
+        "vbus_end_V": -2.748122,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": false
+      },
+      "independent_energy_windows": {
+        "early_transient_30_50ms": {
+          "window_ms": [
+            30.0,
+            50.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.482475,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.004468,
+          "E_in_total_mJ": 2.486943,
+          "E_load_effective_mJ": 2.645823,
+          "E_loss_passives_esr_dcr_mJ": 0.036108,
+          "E_loss_converters_independent_mJ": 0.074843,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 1.174249,
+          "dE_storage_top_caps_and_inductors_mJ": -1.402625,
+          "dE_storage_internal_caps_mJ": -0.00352,
+          "dE_storage_all_mJ": -1.406145,
+          "E_rhs_total_mJ": 2.524878,
+          "independent_residual_uJ": -37.9351,
+          "independent_residual_pct": -1.52537,
+          "avg_P_in_mW": 124.347,
+          "avg_P_load_mW": 132.291,
+          "avg_I_rb_mA": 38.785
+        },
+        "late_steady_window": {
+          "window_ms": [
+            530.0,
+            550.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.438707,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.01887,
+          "E_in_total_mJ": 2.457577,
+          "E_load_effective_mJ": -0.048045,
+          "E_loss_passives_esr_dcr_mJ": 0.04074,
+          "E_loss_converters_independent_mJ": 0.028826,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 8.329114,
+          "dE_storage_top_caps_and_inductors_mJ": 0.0,
+          "dE_storage_internal_caps_mJ": -2e-06,
+          "dE_storage_all_mJ": -2e-06,
+          "E_rhs_total_mJ": 8.350633,
+          "independent_residual_uJ": -5893.0561,
+          "independent_residual_pct": -239.79129,
+          "avg_P_in_mW": 122.879,
+          "avg_P_load_mW": -2.402,
+          "avg_I_rb_mA": 38.104
+        },
+        "full_dwell_30_to_end": {
+          "window_ms": [
+            30.0,
+            550.0
+          ],
+          "dt_ms": 520.0,
+          "E_in_batteries_mJ": 63.450204,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.474369,
+          "E_in_total_mJ": 63.924573,
+          "E_load_effective_mJ": 1.444698,
+          "E_loss_passives_esr_dcr_mJ": 1.054786,
+          "E_loss_converters_independent_mJ": 0.795498,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 206.829878,
+          "dE_storage_top_caps_and_inductors_mJ": -0.428427,
+          "dE_storage_internal_caps_mJ": -0.002684,
+          "dE_storage_all_mJ": -0.431111,
+          "E_rhs_total_mJ": 209.693749,
+          "independent_residual_uJ": -145769.1763,
+          "independent_residual_pct": -228.03309,
+          "avg_P_in_mW": 122.932,
+          "avg_P_load_mW": 2.778,
+          "avg_I_rb_mA": 38.13
+        }
+      }
+    },
+    "hist_r1o_route_b_100mw": {
+      "spec": {
+        "tag": "hist_r1o_route_b_100mw",
+        "p_total_mw": 100.0,
+        "conv_1v8": "LP5907",
+        "step": "20u",
+        "phys_collapse": false,
+        "legacy_buck": true
+      },
+      "rc": 0,
+      "elapsed_s": 35.96,
+      "waveform_summary": {
+        "raw_full_res_samples": 26201,
+        "archived_samples": 26201,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "v3v3_min_V": -0.018997,
+        "t_at_min_ms": 126.0956,
+        "v3v3_end_V": -0.018833,
+        "vbus_end_V": -1.771738,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": false
+      },
+      "independent_energy_windows": {
+        "early_transient_30_50ms": {
+          "window_ms": [
+            30.0,
+            50.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.463463,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003644,
+          "E_in_total_mJ": 2.467107,
+          "E_load_effective_mJ": 2.000601,
+          "E_loss_passives_esr_dcr_mJ": 0.031701,
+          "E_loss_converters_independent_mJ": 0.292206,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.22461,
+          "dE_storage_top_caps_and_inductors_mJ": -0.08182,
+          "dE_storage_internal_caps_mJ": -0.000205,
+          "dE_storage_all_mJ": -0.082025,
+          "E_rhs_total_mJ": 2.467093,
+          "independent_residual_uJ": 0.0134,
+          "independent_residual_pct": 0.00054,
+          "avg_P_in_mW": 123.355,
+          "avg_P_load_mW": 100.03,
+          "avg_I_rb_mA": 38.488
+        },
+        "late_steady_window": {
+          "window_ms": [
+            530.0,
+            550.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 2.438625,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.016717,
+          "E_in_total_mJ": 2.455343,
+          "E_load_effective_mJ": -0.017712,
+          "E_loss_passives_esr_dcr_mJ": 0.03593,
+          "E_loss_converters_independent_mJ": 0.008254,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 4.653325,
+          "dE_storage_top_caps_and_inductors_mJ": 0.0,
+          "dE_storage_internal_caps_mJ": -3e-06,
+          "dE_storage_all_mJ": -3e-06,
+          "E_rhs_total_mJ": 4.679794,
+          "independent_residual_uJ": -2224.4511,
+          "independent_residual_pct": -90.59636,
+          "avg_P_in_mW": 122.767,
+          "avg_P_load_mW": -0.886,
+          "avg_I_rb_mA": 38.103
+        },
+        "full_dwell_30_to_end": {
+          "window_ms": [
+            30.0,
+            550.0
+          ],
+          "dt_ms": 520.0,
+          "E_in_batteries_mJ": 63.429267,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.36941,
+          "E_in_total_mJ": 63.798677,
+          "E_load_effective_mJ": 8.243498,
+          "E_loss_passives_esr_dcr_mJ": 0.916346,
+          "E_loss_converters_independent_mJ": 1.056434,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 100.540242,
+          "dE_storage_top_caps_and_inductors_mJ": -0.992958,
+          "dE_storage_internal_caps_mJ": -0.003208,
+          "dE_storage_all_mJ": -0.996166,
+          "E_rhs_total_mJ": 109.760355,
+          "independent_residual_uJ": -45961.6782,
+          "independent_residual_pct": -72.04174,
+          "avg_P_in_mW": 122.69,
+          "avg_P_load_mW": 15.853,
+          "avg_I_rb_mA": 38.118
+        }
+      }
+    },
+    "reg_detl_10us_route_a": {
+      "spec": {
+        "tag": "reg_detl_10us_route_a",
+        "p_total_mw": 215.0,
+        "conv_1v8": "TPS62A01",
+        "mode": "2c_detl",
+        "step": "20u"
+      },
+      "rc": 0,
+      "elapsed_s": 36.02,
+      "waveform_summary": {
+        "raw_full_res_samples": 26351,
+        "archived_samples": 26351,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "v3v3_min_V": 3.01824,
+        "t_at_min_ms": 33.7955,
+        "v3v3_end_V": 3.096706,
+        "vbus_end_V": 3.114594,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": true
+      },
+      "independent_energy_windows": {
+        "early_transient_30_50ms": {
+          "window_ms": [
+            30.0,
+            50.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 4.931737,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003255,
+          "E_in_total_mJ": 4.934991,
+          "E_load_effective_mJ": 4.482929,
+          "E_loss_passives_esr_dcr_mJ": 0.065324,
+          "E_loss_converters_independent_mJ": 0.087705,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.31088,
+          "dE_storage_top_caps_and_inductors_mJ": -0.011834,
+          "dE_storage_internal_caps_mJ": -5e-05,
+          "dE_storage_all_mJ": -0.011884,
+          "E_rhs_total_mJ": 4.934955,
+          "independent_residual_uJ": 0.0369,
+          "independent_residual_pct": 0.00075,
+          "avg_P_in_mW": 246.75,
+          "avg_P_load_mW": 224.146,
+          "avg_I_rb_mA": 38.527
+        },
+        "late_steady_window": {
+          "window_ms": [
+            530.0,
+            550.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 4.696848,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003279,
+          "E_in_total_mJ": 4.700127,
+          "E_load_effective_mJ": 4.3,
+          "E_loss_passives_esr_dcr_mJ": 0.059083,
+          "E_loss_converters_independent_mJ": 0.085994,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.25505,
+          "dE_storage_top_caps_and_inductors_mJ": 0.0,
+          "dE_storage_internal_caps_mJ": 0.0,
+          "dE_storage_all_mJ": 0.0,
+          "E_rhs_total_mJ": 4.700127,
+          "independent_residual_uJ": 0.0,
+          "independent_residual_pct": 0.0,
+          "avg_P_in_mW": 235.006,
+          "avg_P_load_mW": 215.0,
+          "avg_I_rb_mA": 36.694
+        },
+        "full_dwell_30_to_end": {
+          "window_ms": [
+            30.0,
+            550.0
+          ],
+          "dt_ms": 520.0,
+          "E_in_batteries_mJ": 122.358202,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.085242,
+          "E_in_total_mJ": 122.443444,
+          "E_load_effective_mJ": 111.982929,
+          "E_loss_passives_esr_dcr_mJ": 1.542519,
+          "E_loss_converters_independent_mJ": 2.237551,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 6.687845,
+          "dE_storage_top_caps_and_inductors_mJ": -0.0074,
+          "dE_storage_internal_caps_mJ": -3.7e-05,
+          "dE_storage_all_mJ": -0.007437,
+          "E_rhs_total_mJ": 122.443407,
+          "independent_residual_uJ": 0.037,
+          "independent_residual_pct": 3e-05,
+          "avg_P_in_mW": 235.468,
+          "avg_P_load_mW": 215.352,
+          "avg_I_rb_mA": 36.766
+        }
+      }
+    },
+    "reg_detl_10us_route_b": {
+      "spec": {
+        "tag": "reg_detl_10us_route_b",
+        "p_total_mw": 215.0,
+        "conv_1v8": "LP5907",
+        "mode": "2c_detl",
+        "step": "20u"
+      },
+      "rc": 0,
+      "elapsed_s": 38.29,
+      "waveform_summary": {
+        "raw_full_res_samples": 26330,
+        "archived_samples": 26330,
+        "t_switch_ms": 30.0,
+        "t_end_ms": 550.0,
+        "actual_single_cell_dwell_ms": 520.0,
+        "v3v3_min_V": 1.055149,
+        "t_at_min_ms": 458.31,
+        "v3v3_end_V": 1.055149,
+        "vbus_end_V": 2.004444,
+        "trailing_10ms_drift_mV": 0.0,
+        "trailing_10ms_p2p_mV": 0.0,
+        "steady_state_reached": true,
+        "pass_model_ge_2p80V": false
+      },
+      "independent_energy_windows": {
+        "early_transient_30_50ms": {
+          "window_ms": [
+            30.0,
+            50.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 4.967779,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003245,
+          "E_in_total_mJ": 4.971025,
+          "E_load_effective_mJ": 4.482245,
+          "E_loss_passives_esr_dcr_mJ": 0.0748,
+          "E_loss_converters_independent_mJ": 0.339034,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 0.885254,
+          "dE_storage_top_caps_and_inductors_mJ": -0.808606,
+          "dE_storage_internal_caps_mJ": -0.001678,
+          "dE_storage_all_mJ": -0.810284,
+          "E_rhs_total_mJ": 4.971049,
+          "independent_residual_uJ": -0.0248,
+          "independent_residual_pct": -0.0005,
+          "avg_P_in_mW": 248.551,
+          "avg_P_load_mW": 224.112,
+          "avg_I_rb_mA": 38.809
+        },
+        "late_steady_window": {
+          "window_ms": [
+            530.0,
+            550.0
+          ],
+          "dt_ms": 20.0,
+          "E_in_batteries_mJ": 4.87709,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.003269,
+          "E_in_total_mJ": 4.880359,
+          "E_load_effective_mJ": 2.751125,
+          "E_loss_passives_esr_dcr_mJ": 0.094063,
+          "E_loss_converters_independent_mJ": 0.206587,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 1.828592,
+          "dE_storage_top_caps_and_inductors_mJ": 0.0,
+          "dE_storage_internal_caps_mJ": -7e-06,
+          "dE_storage_all_mJ": -7e-06,
+          "E_rhs_total_mJ": 4.880359,
+          "independent_residual_uJ": 0.0,
+          "independent_residual_pct": 0.0,
+          "avg_P_in_mW": 244.018,
+          "avg_P_load_mW": 137.556,
+          "avg_I_rb_mA": 38.102
+        },
+        "full_dwell_30_to_end": {
+          "window_ms": [
+            30.0,
+            550.0
+          ],
+          "dt_ms": 520.0,
+          "E_in_batteries_mJ": 126.895038,
+          "E_in_ideal_refs_and_ctrl_mJ": 0.084963,
+          "E_in_total_mJ": 126.980001,
+          "E_load_effective_mJ": 73.307063,
+          "E_loss_passives_esr_dcr_mJ": 2.425743,
+          "E_loss_converters_independent_mJ": 5.50137,
+          "E_loss_4branch_plus_p03_dissipation_mJ": 46.598924,
+          "dE_storage_top_caps_and_inductors_mJ": -0.850884,
+          "dE_storage_internal_caps_mJ": -0.002021,
+          "dE_storage_all_mJ": -0.852905,
+          "E_rhs_total_mJ": 126.980196,
+          "independent_residual_uJ": -0.1956,
+          "independent_residual_pct": -0.00015,
+          "avg_P_in_mW": 244.192,
+          "avg_P_load_mW": 140.975,
+          "avg_I_rb_mA": 38.129
+        }
+      }
+    }
+  }
+}

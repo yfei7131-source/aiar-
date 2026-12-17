@@ -1,0 +1,24 @@
+* P02-C2 Unified 80ns Active-Low Forward Conduction @ 40mA (10uF + 47uF, Fwd WC)
+.include ../lib/halo_ic01_r1p_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_cell n_c0 0 DC 4.200
+R_cell n_c0 vin 0.440
+C_in   vin 0 10u
+X_id   vin vbus 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: R_SP_T=19962 R_SP_B=200380 R_SM_T=20038 R_SM_B=177662 R_FP_T=19962 R_FP_B=200380 R_FM_T=20038 R_FM_B=188641 R_HYS_F=15150000 VOS_SRV=0.00160 VOS_CMP=-0.00650 GBW_MHZ=1.0 SR_VUS=2.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0 C_COMP_PF=220.0 R_COMP=4.7k CINP_F_PF=330.0 CINM_F_PF=47.0 TPD_NS=80.0
+C_bus  vbus 0 47u
+I_load vbus 0 DC 0.0400
+.tran 50n 600u 300u 100n
+.control
+run
+set wr_vecnames
+let vsd = v(vin) - v(vbus)
+let vgate = v(x_id.gate_rev)
+meas tran vsd_avg AVG vsd from=350u to=600u
+meas tran vsd_min MIN vsd from=350u to=600u
+meas tran vsd_max MAX vsd from=350u to=600u
+meas tran vg_min MIN vgate from=350u to=600u
+meas tran vg_max MAX vgate from=350u to=600u
+wrdata /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1p_closure/power_validation/waveforms/p02_fwd_c2_80ns_40mA.dat vsd vgate
+quit
+.endc
+.end

@@ -1,0 +1,19 @@
+* Y0 C_SM_B Necessity (6.25mA WC_MIN_DROP light load): y0_08_od_light_csmb0p0
+.include ../lib/halo_ic01_r1y_eval.lib
+.temp 60.0
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_b n_b0 0 DC 4.20
+R_b n_b0 n_b 0.480
+V_ref vref 0 DC 1.250
+X_br n_b vbus vref 0 HALO_BRANCH_Y0_K2_OD PARAMS: RSENSE=0.215 R_SM_T=19.8k R_SM_B=175.74k R_FP_T=20.02k R_FP_B=199.8k R_FM_T=19.98k R_FM_B=200.2k VOS_SRV=-0.0016 VOS_CMP=-0.002 C_SM_B_PF=0.0 C_COMP_PF=220.0
+C_load vbus 0 10u
+I_load vbus 0 DC 0.00625
+.tran 500n 2.0m 0.5m 500n
+.control
+run
+let vdrop = v(n_b) - v(vbus)
+meas tran vgrev_pp PP v(x_br.x_diode.gate_rev) FROM=1.0m TO=2.0m
+meas tran vdrop_avg AVG vdrop FROM=1.0m TO=2.0m
+quit
+.endc
+.end

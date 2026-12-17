@@ -1,0 +1,91 @@
+* K01-3: R1J-HW-DOUBLEFAULT-01 Comprehensive Simultaneous, Staggered & Recovery Matrix
+* Uses REAL calibrated supervisor t_PD (20/16us typ AND 50/50us WC!) + strict 0.000000ms (>0.8V) criterion!
+.include ../lib/halo_ic01_r1k_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+
+V_dl dl_hi 0 DC 3.3
+V_dr dr_hi 0 DC 3.3
+
+* DF1: Simultaneous U38+U12 -> 0V in 1us @ 50.0ms during VSYS=2.95V (REAL typ t_PD=20us/16us; direct R1-J counterexample!)
+V_vsys_df1 vsys_df1 0 DC 2.95
+V_3v3_df1  v3v3_df1 0 DC 2.95
+V_r25_df1  r25_df1  0 PWL(0 2.50 49.999m 2.50 50.000m 0.0 60.0m 0.0)
+V_r12_df1  r12_df1  0 PWL(0 1.25 49.999m 1.25 50.000m 0.0 60.0m 0.0)
+X_df1 vsys_df1 v3v3_df1 r25_df1 r12_df1 dl_hi dr_hi hws_df1 hwl_df1 sdr_df1 sdl_df1 opt_df1 dl_df1 dr_df1 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CH2=0.010 TPD_U39=20.0 TPD_U40=16.0
+
+* DF2: Simultaneous U38+U12 -> 0V in 1us @ 50.0ms during VSYS=3.00V/3V3=3.30V (WORST-CASE t_PD=50us/50us + 50dB Ch2 WC!)
+V_vsys_df2 vsys_df2 0 DC 3.00
+V_3v3_df2  v3v3_df2 0 DC 3.30
+V_r25_df2  r25_df2  0 PWL(0 2.50 49.999m 2.50 50.000m 0.0 60.0m 0.0)
+V_r12_df2  r12_df2  0 PWL(0 1.25 49.999m 1.25 50.000m 0.0 60.0m 0.0)
+X_df2 vsys_df2 v3v3_df2 r25_df2 r12_df2 dl_hi dr_hi hws_df2 hwl_df2 sdr_df2 sdl_df2 opt_df2 dl_df2 dr_df2 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+* DF3: Staggered U38 fails FIRST @ 50.0ms, U12 fails 400us LATER @ 50.4ms (50us WC t_PD)
+V_vsys_df3 vsys_df3 0 DC 2.95
+V_3v3_df3  v3v3_df3 0 DC 2.95
+V_r25_df3  r25_df3  0 PWL(0 2.50 49.999m 2.50 50.000m 0.0 60.0m 0.0)
+V_r12_df3  r12_df3  0 PWL(0 1.25 50.399m 1.25 50.400m 0.0 60.0m 0.0)
+X_df3 vsys_df3 v3v3_df3 r25_df3 r12_df3 dl_hi dr_hi hws_df3 hwl_df3 sdr_df3 sdl_df3 opt_df3 dl_df3 dr_df3 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+* DF4: Staggered U12 fails FIRST @ 50.000ms, U38 fails 25us LATER @ 50.025ms (worst microsecond race at 50us WC t_PD!)
+V_vsys_df4 vsys_df4 0 DC 2.95
+V_3v3_df4  v3v3_df4 0 DC 2.95
+V_r12_df4  r12_df4  0 PWL(0 1.25 49.999m 1.25 50.000m 0.0 60.0m 0.0)
+V_r25_df4  r25_df4  0 PWL(0 2.50 50.024m 2.50 50.025m 0.0 60.0m 0.0)
+X_df4 vsys_df4 v3v3_df4 r25_df4 r12_df4 dl_hi dr_hi hws_df4 hwl_df4 sdr_df4 sdl_df4 opt_df4 dl_df4 dr_df4 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+* DF5: Staggered U12 fails FIRST @ 50.0ms, U38 fails 500us LATER @ 50.5ms (50us WC t_PD)
+V_vsys_df5 vsys_df5 0 DC 2.95
+V_3v3_df5  v3v3_df5 0 DC 2.95
+V_r12_df5  r12_df5  0 PWL(0 1.25 49.999m 1.25 50.000m 0.0 60.0m 0.0)
+V_r25_df5  r25_df5  0 PWL(0 2.50 50.499m 2.50 50.500m 0.0 60.0m 0.0)
+X_df5 vsys_df5 v3v3_df5 r25_df5 r12_df5 dl_hi dr_hi hws_df5 hwl_df5 sdr_df5 sdl_df5 opt_df5 dl_df5 dr_df5 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+* DF6: Long-staggered U12 fails FIRST @ 45.0ms, U38 fails 5.0ms LATER @ 50.0ms (C_H12 decayed -> proves U40 locks LOW!)
+V_vsys_df6 vsys_df6 0 DC 2.95
+V_3v3_df6  v3v3_df6 0 DC 2.95
+V_r12_df6  r12_df6  0 PWL(0 1.25 44.999m 1.25 45.000m 0.0 60.0m 0.0)
+V_r25_df6  r25_df6  0 PWL(0 2.50 49.999m 2.50 50.000m 0.0 60.0m 0.0)
+X_df6 vsys_df6 v3v3_df6 r25_df6 r12_df6 dl_hi dr_hi hws_df6 hwl_df6 sdr_df6 sdl_df6 opt_df6 dl_df6 dr_df6 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+* DF7: Simultaneous U38+U12 500us pulse drop (50.0->50.5ms) THEN BOTH RECOVER (VSYS=2.95V brownout -> must stay LOW!)
+V_vsys_df7 vsys_df7 0 DC 2.95
+V_3v3_df7  v3v3_df7 0 DC 2.95
+V_r25_df7  r25_df7  0 PWL(0 2.50 49.999m 2.50 50.000m 0.0 50.500m 0.0 50.510m 2.50 60.0m 2.50)
+V_r12_df7  r12_df7  0 PWL(0 1.25 49.999m 1.25 50.000m 0.0 50.500m 0.0 50.510m 1.25 60.0m 1.25)
+X_df7 vsys_df7 v3v3_df7 r25_df7 r12_df7 dl_hi dr_hi hws_df7 hwl_df7 sdr_df7 sdl_df7 opt_df7 dl_df7 dr_df7 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+* DF8: Simultaneous U38+U12 500us pulse drop (50.0->50.5ms) THEN BOTH RECOVER during NORMAL VSYS=3.80V (must shed then cleanly release after 20ms POR!)
+V_vsys_df8 vsys_df8 0 DC 3.80
+V_3v3_df8  v3v3_df8 0 DC 3.30
+V_r25_df8  r25_df8  0 PWL(0 2.50 49.999m 2.50 50.000m 0.0 50.500m 0.0 50.510m 2.50 80.0m 2.50)
+V_r12_df8  r12_df8  0 PWL(0 1.25 49.999m 1.25 50.000m 0.0 50.500m 0.0 50.510m 1.25 80.0m 1.25)
+X_df8 vsys_df8 v3v3_df8 r25_df8 r12_df8 dl_hi dr_hi hws_df8 hwl_df8 sdr_df8 sdl_df8 opt_df8 dl_df8 dr_df8 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+* DF9: Cold startup 0->2.95V with BOTH U38 & U12 lagging 5ms (check entire 0..60ms window!)
+V_vsys_df9 vsys_df9 0 PWL(0 0.0 0.2m 2.95 80.0m 2.95)
+V_3v3_df9  v3v3_df9 0 PWL(0 0.0 0.2m 2.95 80.0m 2.95)
+V_r25_df9  r25_df9  0 PWL(0 0.0 5.0m 0.0 5.5m 2.50 80.0m 2.50)
+V_r12_df9  r12_df9  0 PWL(0 0.0 5.0m 0.0 5.5m 1.25 80.0m 1.25)
+X_df9 vsys_df9 v3v3_df9 r25_df9 r12_df9 dl_hi dr_hi hws_df9 hwl_df9 sdr_df9 sdl_df9 opt_df9 dl_df9 dr_df9 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+.tran 2u 80m 0 5u
+.control
+run
+set wr_vecnames
+wrdata /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1k_closure/power_validation/waveforms/k01_3_doublefault_waveforms.dat v(hws_df1) v(hws_df2) v(hws_df3) v(hws_df4) v(hws_df5) v(hws_df6) v(hws_df7) v(hws_df8) v(hws_df9)
+meas tran df1_max MAX v(hws_df1) from=49.5m to=60.0m
+meas tran df2_max MAX v(hws_df2) from=49.5m to=60.0m
+meas tran df3_max MAX v(hws_df3) from=49.5m to=60.0m
+meas tran df4_max MAX v(hws_df4) from=49.5m to=60.0m
+meas tran df5_max MAX v(hws_df5) from=49.5m to=60.0m
+meas tran df6_max MAX v(hws_df6) from=44.5m to=60.0m
+meas tran df7_max MAX v(hws_df7) from=49.5m to=60.0m
+meas tran df8_pre AVG v(hws_df8) from=45.0m to=49.5m
+meas tran df8_during_min MIN v(hws_df8) from=50.05m to=55.0m
+meas tran df8_t_release WHEN v(hws_df8)=1.65 RISE=1 TD=50.5m
+meas tran df8_post_avg AVG v(hws_df8) from=75.0m to=79.5m
+meas tran df9_cold_max MAX v(hws_df9) from=0.0m to=79.5m
+quit
+.endc
+.end

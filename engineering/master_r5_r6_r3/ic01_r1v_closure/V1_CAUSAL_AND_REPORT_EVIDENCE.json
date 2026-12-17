@@ -1,0 +1,2232 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-V-00-V1-CAUSAL-AND-REPORT-EVIDENCE",
+  "timestamp_utc": "2026-12-10T18:25:56.347673+00:00",
+  "simulator": "** ngspice-42 : Circuit level simulation program",
+  "contract_anchor": {
+    "commit": "92b378818bc4a723480d3fed331c60d6405ebfd7",
+    "path": "research/INT-02/CR01-R5-R6-R3/IC01-R1-V/TASK_PLAN_AND_PROMPTS.md",
+    "blob": "7a5335134c75b76046ae9ef2d48a48ec3ccaf4b1"
+  },
+  "governance": {
+    "status": "NOT FROZEN / NOT FOR FAB — ISOLATED CAUSAL PROOF & REPORT CONSISTENCY EVIDENCE ONLY",
+    "p0_defect_linkage": {
+      "R1U-HW-POGO-RLC-RING-01": "OPEN (P0, LINKED TO R1T-HW-P02C2-ACCLAMP-PRETRIP-01 — NOT double-counted as an unrelated independent root cause; monotonic hot-plug SPICE model mitigated, physical EVM NOT_RUN).",
+      "R1T-HW-P02C2-ACCLAMP-PRETRIP-01": "OPEN (P0; monotonic hot-plug SPICE model mitigated, physical EVM & low-OD MAX t_PD BLOCKED/NOT_RUN).",
+      "R1V-HW-POGO-BOUNCE-BREAK-BACKFEED-01": "NEWLY DISCOVERED P0 FAILURE IN V1 METALLIC POGO MULTI-BOUNCE STRESS (LINKED TO HOT-PLUG P0 FAMILY): When left magnetic Pogo bounces OPEN mid-inrush (t=308us or 430us) while both LB (3.80V) and LR (4.15V) are forward-conducting into the lower-SOC bus, LR's pre-current-limit inrush (~500-800mA during SGM8199A2 221us filter lag) drives n_l_out (1.0uF) upward at ~500-800 mV/us (10-16x faster than 50 mV/us) while LB's Q_REV MOSFET is still wide open, causing LB reverse backfeed exceeding TB6 <10mA across ALL 5 bounce cases (C2: -21.50mA @ 80ns, -59.44..-62.90mA @ 600ns; C3: -38.53mA @ 600ns). Reported honestly without relaxing stimulus or claiming PASS!"
+    },
+    "preserved_physical_model_elements": "Finite Brow-FPC (0.18 ohm / 15 nH), finite Pogo (0.05 ohm / 3 nH nominal + 10 nH sensitivity), asymmetric cells & DCIR (0.44/0.55/0.40/0.48 ohm), exact 264.0 uF frozen bus, and complete upstream PACK-142 active hardware current limiters preserved.",
+    "model_not_equal_physical": true,
+    "blocked_or_not_run": [
+      "BLOCKED: TI TLV902x/TLV903x (SNOSDA3H) low-OD 10/20 mV MAX t_PD (no manufacturer MAX).",
+      "NOT_RUN: Physical metallic Pogo contact bounce spectrum, real PCB/Pogo parasitic inductance L_pogo, and EVM reverse-current waveforms."
+    ]
+  },
+  "part_a_u0_netlist_parameter_and_topology_diff_audit": {
+    "defect_addressed": "R1U-GPT-HW-02 (P1)",
+    "summary": "Programmatic diff of all 11 pinned R1-U u0_*.cir netlists exposes 3 cases (SV-3, SV-4B, SV-5) that changed 3-4 parameters simultaneously and 1 case (SV-6) that reallocated topology on top of draft 205k/47k/100k parameters. Combined interventions are strictly reclassified and NEVER claimed as single-parameter proofs.",
+    "audit_table": [
+      {
+        "r1u_case_id": "u0_sv1_t1_19_settled_5ms_only",
+        "r1u_netlist_sha256": "12377226b437742f3fd493abce645944e0295fd61b59b784b2370694072f561a",
+        "compared_against_base": "u0_repro_t1_19",
+        "actual_changed_parameters_or_topology": {
+          "t_hp_ms": {
+            "from": 0.3,
+            "to": 5.0
+          }
+        },
+        "changed_count": 1,
+        "r1v_honest_classification": "TRUE_SINGLE_VARIABLE (t_hp only)",
+        "matches_final_promoted_c2_200k_68k_150k_220k": false
+      },
+      {
+        "r1u_case_id": "u0_sv2_t1_19_rfmb_205k_only",
+        "r1u_netlist_sha256": "6bc49b5a310da8475c9aba94cc6fe67d50194ee396f435669ee24e1a9d93c67e",
+        "compared_against_base": "u0_repro_t1_19",
+        "actual_changed_parameters_or_topology": {
+          "R_FM_B": {
+            "from": "187k",
+            "to": "205k"
+          }
+        },
+        "changed_count": 1,
+        "r1v_honest_classification": "TRUE_SINGLE_VARIABLE_FOR_DRAFT_205K_NOT_FINAL_200K",
+        "matches_final_promoted_c2_200k_68k_150k_220k": false
+      },
+      {
+        "r1u_case_id": "u0_sv3_t1_19_dc_bias_187k_exposes_chatter",
+        "r1u_netlist_sha256": "d31c2746fce6ad2d1bfc20ae480d47d782e160ed156544654ca162751d2f0d61",
+        "compared_against_base": "u0_repro_t1_19",
+        "actual_changed_parameters_or_topology": {
+          "R_CP_F": {
+            "from": "220k",
+            "to": "47k"
+          },
+          "R_EBP_F": {
+            "from": "47k",
+            "to": "100k"
+          },
+          "R_SRV_G": {
+            "from": "220",
+            "to": "2.2k"
+          }
+        },
+        "changed_count": 3,
+        "r1v_honest_classification": "COMBINED_INTERVENTION_3_PARAMS_MISLABELED_SINGLE_VARIABLE_IN_R1U",
+        "matches_final_promoted_c2_200k_68k_150k_220k": false
+      },
+      {
+        "r1u_case_id": "u0_sv4a_50mvus_no_cbpf_legacy_220k_fails",
+        "r1u_netlist_sha256": "9aacc9b387bea4f64baf2b8f1faf341f18eea54e368312d956edb22a498896bd",
+        "compared_against_base": "u0_repro_t1_19",
+        "actual_changed_parameters_or_topology": {
+          "C_BP_F_PF": {
+            "from": "150.0 (t1_16)",
+            "to": "0.1"
+          }
+        },
+        "changed_count": 1,
+        "r1v_honest_classification": "TRUE_SINGLE_VARIABLE_VS_T1_16_50MVUS (C_BP_F_PF 150->0.1 only)",
+        "matches_final_promoted_c2_200k_68k_150k_220k": false
+      },
+      {
+        "r1u_case_id": "u0_sv4b_50mvus_no_cbpf_dc_47k_205k_recovers",
+        "r1u_netlist_sha256": "300a2ac87e33e80c90c3d737b12a8a96603b0b6aa1539b2490648806825f69b0",
+        "compared_against_base": "u0_sv4a_50mvus_no_cbpf_legacy_220k_fails",
+        "actual_changed_parameters_or_topology": {
+          "R_FM_B": {
+            "from": "187k",
+            "to": "205k"
+          },
+          "R_CP_F": {
+            "from": "220k",
+            "to": "47k"
+          },
+          "R_EBP_F": {
+            "from": "47k",
+            "to": "100k"
+          },
+          "R_SRV_G": {
+            "from": "220",
+            "to": "2.2k"
+          }
+        },
+        "changed_count": 4,
+        "r1v_honest_classification": "COMBINED_INTERVENTION_4_PARAMS_MISLABELED_SINGLE_VARIABLE_IN_R1U",
+        "matches_final_promoted_c2_200k_68k_150k_220k": false
+      },
+      {
+        "r1u_case_id": "u0_sv5_t1_21_dc_clamp_205k_only_falsifies_pretrip",
+        "r1u_netlist_sha256": "ccaf02199717796620ebb43338c5d61e3225d46885678f92721273b027c5e91f",
+        "compared_against_base": "u0_repro_t1_21",
+        "actual_changed_parameters_or_topology": {
+          "R_FM_B": {
+            "from": "187k",
+            "to": "205k"
+          },
+          "R_CP_F": {
+            "from": "220k",
+            "to": "47k"
+          },
+          "R_EBP_F": {
+            "from": "47k",
+            "to": "100k"
+          },
+          "R_SRV_G": {
+            "from": "220",
+            "to": "2.2k"
+          }
+        },
+        "changed_count": 4,
+        "r1v_honest_classification": "COMBINED_INTERVENTION_4_PARAMS_VALID_FALSIFICATION_NOT_SINGLE_PARAM",
+        "matches_final_promoted_c2_200k_68k_150k_220k": false
+      },
+      {
+        "r1u_case_id": "u0_sv6_t1_21_reallocate_1u_pogo_cap_only",
+        "r1u_netlist_sha256": "66b6432c414251338b542567cd35a3f84e3a8461cb7c14104bdb3cca53a3af79",
+        "compared_against_base": "u0_sv5_t1_21_dc_clamp_205k_only_falsifies_pretrip",
+        "actual_changed_parameters_or_topology": {
+          "C_bus_per_side": {
+            "from": "132u",
+            "to": "131u"
+          },
+          "has_loc_rc_pogo": {
+            "from": false,
+            "to": true
+          },
+          "R_loc": {
+            "from": null,
+            "to": "0.22"
+          },
+          "C_loc": {
+            "from": null,
+            "to": "1.0u"
+          }
+        },
+        "changed_count": 4,
+        "r1v_honest_classification": "COMBINED_TOPOLOGY_REALLOCATION_ON_DRAFT_205K_BASE_NOT_FINAL_200K",
+        "matches_final_promoted_c2_200k_68k_150k_220k": false
+      },
+      {
+        "r1u_case_id": "u0_sv7_t1_21_lb_0p5ns_zoom_kcl_proof",
+        "r1u_netlist_sha256": "9dcd2533798dcd1938b2800dac579fc128eb66e2d19af61aa73955a9f190e16a",
+        "compared_against_base": "u0_repro_t1_21",
+        "actual_changed_parameters_or_topology": {},
+        "changed_count": 0,
+        "r1v_honest_classification": "DIAGNOSTIC_PROBE_ZERO_CIRCUIT_CHANGE",
+        "matches_final_promoted_c2_200k_68k_150k_220k": false
+      }
+    ]
+  },
+  "part_b_true_single_variable_controls_final_c2_params": {
+    "v1_b01_t1_19_ONLY_rfmb_200k": {
+      "group": "B1_t1_19_single_variable_ablations",
+      "experimental_rigor_tag": "TRUE_SINGLE_VARIABLE",
+      "intervention": "ONLY R_FM_B: 187k -> 200k (final promoted value; legacy 220k/47k/100k/220/132u unchanged)",
+      "params_overridden_from_legacy": {
+        "R_FM_B": "200k"
+      },
+      "c_bus_per_side": "132u",
+      "loc_rc": null,
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_b01_t1_19_ONLY_rfmb_200k.cir",
+      "log": "power_validation/logs/v1_b01_t1_19_ONLY_rfmb_200k.log",
+      "waveform_dat": "power_validation/waveforms/v1_b01_t1_19_ONLY_rfmb_200k.dat",
+      "metrics": {
+        "samples": 17061,
+        "measurement_window_us": [
+          295.0,
+          600.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 1.717446,
+            "min_signed_mA": -1.717446,
+            "t_reverse_peak_us": 334.4766,
+            "forward_peak_mA": 2.257092,
+            "steady_avg_mA": 0.156136,
+            "aux_reverse_charge_nC": 0.0405,
+            "aux_reverse_energy_uJ": 0.00013,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 1.395728,
+            "min_signed_mA": -1.395728,
+            "t_reverse_peak_us": 334.5147,
+            "forward_peak_mA": 40.369479,
+            "steady_avg_mA": 0.159054,
+            "aux_reverse_charge_nC": 0.0449,
+            "aux_reverse_energy_uJ": 0.00015,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 10.55774,
+            "min_signed_mA": -10.55774,
+            "t_reverse_peak_us": 300.3553,
+            "forward_peak_mA": 273.705878,
+            "steady_avg_mA": 0.168298,
+            "aux_reverse_charge_nC": 0.0772,
+            "aux_reverse_energy_uJ": 0.000293,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.481035,
+            "t_reverse_peak_us": 300.3463,
+            "forward_peak_mA": 719.977351,
+            "steady_avg_mA": 268.594541,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "LB",
+        "max_single_branch_abs_reverse_peak_mA": 10.55774,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+        "tb6_all_4_branches_strict_lt_10mA": false
+      },
+      "ss_lr_mA": 268.614
+    },
+    "v1_b02_t1_19_ONLY_rcpf_68k": {
+      "group": "B1_t1_19_single_variable_ablations",
+      "experimental_rigor_tag": "TRUE_SINGLE_VARIABLE",
+      "intervention": "ONLY R_CP_F: 220k -> 68k (legacy 187k/47k/100k/220/132u unchanged)",
+      "params_overridden_from_legacy": {
+        "R_CP_F": "68k"
+      },
+      "c_bus_per_side": "132u",
+      "loc_rc": null,
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_b02_t1_19_ONLY_rcpf_68k.cir",
+      "log": "power_validation/logs/v1_b02_t1_19_ONLY_rcpf_68k.log",
+      "waveform_dat": "power_validation/waveforms/v1_b02_t1_19_ONLY_rcpf_68k.dat",
+      "metrics": {
+        "samples": 67760,
+        "measurement_window_us": [
+          295.0,
+          600.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 13.054079,
+            "min_signed_mA": -13.054079,
+            "t_reverse_peak_us": 342.4875,
+            "forward_peak_mA": 75.896169,
+            "steady_avg_mA": 0.156101,
+            "aux_reverse_charge_nC": 102.0918,
+            "aux_reverse_energy_uJ": 0.326694,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 25.354149,
+            "min_signed_mA": -25.354149,
+            "t_reverse_peak_us": 389.9375,
+            "forward_peak_mA": 132.347314,
+            "steady_avg_mA": 0.15315,
+            "aux_reverse_charge_nC": 360.2736,
+            "aux_reverse_energy_uJ": 1.206916,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 1.057818,
+            "min_signed_mA": -1.057818,
+            "t_reverse_peak_us": 466.3777,
+            "forward_peak_mA": 412.498283,
+            "steady_avg_mA": 25.001389,
+            "aux_reverse_charge_nC": 0.8292,
+            "aux_reverse_energy_uJ": 0.003151,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 4.268057,
+            "t_reverse_peak_us": 298.3207,
+            "forward_peak_mA": 1027.66292,
+            "steady_avg_mA": 60.850661,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "RR",
+        "max_single_branch_abs_reverse_peak_mA": 25.354149,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+        "tb6_all_4_branches_strict_lt_10mA": false
+      },
+      "ss_lr_mA": 60.821
+    },
+    "v1_b03_t1_19_ONLY_rebpf_150k": {
+      "group": "B1_t1_19_single_variable_ablations",
+      "experimental_rigor_tag": "TRUE_SINGLE_VARIABLE",
+      "intervention": "ONLY R_EBP_F: 47k -> 150k (legacy 187k/220k/100k/220/132u unchanged)",
+      "params_overridden_from_legacy": {
+        "R_EBP_F": "150k"
+      },
+      "c_bus_per_side": "132u",
+      "loc_rc": null,
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_b03_t1_19_ONLY_rebpf_150k.cir",
+      "log": "power_validation/logs/v1_b03_t1_19_ONLY_rebpf_150k.log",
+      "waveform_dat": "power_validation/waveforms/v1_b03_t1_19_ONLY_rebpf_150k.dat",
+      "metrics": {
+        "samples": 38337,
+        "measurement_window_us": [
+          295.0,
+          600.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 58.743858,
+            "min_signed_mA": -58.743858,
+            "t_reverse_peak_us": 361.3625,
+            "forward_peak_mA": 79.253017,
+            "steady_avg_mA": 0.155649,
+            "aux_reverse_charge_nC": 1228.4915,
+            "aux_reverse_energy_uJ": 3.931173,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 81.521358,
+            "min_signed_mA": -81.521358,
+            "t_reverse_peak_us": 420.4109,
+            "forward_peak_mA": 132.673148,
+            "steady_avg_mA": 0.152939,
+            "aux_reverse_charge_nC": 2752.0733,
+            "aux_reverse_energy_uJ": 9.219445,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 1.005187,
+            "min_signed_mA": -1.005187,
+            "t_reverse_peak_us": 471.8767,
+            "forward_peak_mA": 415.656079,
+            "steady_avg_mA": 38.328304,
+            "aux_reverse_charge_nC": 0.286,
+            "aux_reverse_energy_uJ": 0.001087,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 1.161948,
+            "t_reverse_peak_us": 298.8841,
+            "forward_peak_mA": 945.376876,
+            "steady_avg_mA": 63.610151,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "RR",
+        "max_single_branch_abs_reverse_peak_mA": 81.521358,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+        "tb6_all_4_branches_strict_lt_10mA": false
+      },
+      "ss_lr_mA": 63.462
+    },
+    "v1_b04_t1_19_ONLY_rsrvg_2k2": {
+      "group": "B1_t1_19_single_variable_ablations",
+      "experimental_rigor_tag": "TRUE_SINGLE_VARIABLE",
+      "intervention": "ONLY R_SRV_G: 220 -> 2.2k (legacy 187k/220k/47k/100k/132u unchanged)",
+      "params_overridden_from_legacy": {
+        "R_SRV_G": "2.2k"
+      },
+      "c_bus_per_side": "132u",
+      "loc_rc": null,
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_b04_t1_19_ONLY_rsrvg_2k2.cir",
+      "log": "power_validation/logs/v1_b04_t1_19_ONLY_rsrvg_2k2.log",
+      "waveform_dat": "power_validation/waveforms/v1_b04_t1_19_ONLY_rsrvg_2k2.dat",
+      "metrics": {
+        "samples": 33086,
+        "measurement_window_us": [
+          295.0,
+          600.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 174.334858,
+            "min_signed_mA": -174.334858,
+            "t_reverse_peak_us": 405.8985,
+            "forward_peak_mA": 82.29478,
+            "steady_avg_mA": 0.157533,
+            "aux_reverse_charge_nC": 9997.4684,
+            "aux_reverse_energy_uJ": 31.991899,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 158.031147,
+            "min_signed_mA": -158.031147,
+            "t_reverse_peak_us": 470.0702,
+            "forward_peak_mA": 137.174082,
+            "steady_avg_mA": 0.152928,
+            "aux_reverse_charge_nC": 10288.2858,
+            "aux_reverse_energy_uJ": 34.465758,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 3.268476,
+            "min_signed_mA": -3.268476,
+            "t_reverse_peak_us": 513.8067,
+            "forward_peak_mA": 400.598407,
+            "steady_avg_mA": 5.634454,
+            "aux_reverse_charge_nC": 1.3179,
+            "aux_reverse_energy_uJ": 0.005008,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.748938,
+            "t_reverse_peak_us": 300.3462,
+            "forward_peak_mA": 943.601423,
+            "steady_avg_mA": 300.361275,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "RB",
+        "max_single_branch_abs_reverse_peak_mA": 174.334858,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+        "tb6_all_4_branches_strict_lt_10mA": false
+      },
+      "ss_lr_mA": 285.769
+    },
+    "v1_b05_t1_19_ONLY_rpuf_220k": {
+      "group": "B1_t1_19_single_variable_ablations",
+      "experimental_rigor_tag": "TRUE_SINGLE_VARIABLE",
+      "intervention": "ONLY R_PU_F: 100k -> 220k (legacy 187k/220k/47k/220/132u unchanged)",
+      "params_overridden_from_legacy": {
+        "R_PU_F": "220k"
+      },
+      "c_bus_per_side": "132u",
+      "loc_rc": null,
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_b05_t1_19_ONLY_rpuf_220k.cir",
+      "log": "power_validation/logs/v1_b05_t1_19_ONLY_rpuf_220k.log",
+      "waveform_dat": "power_validation/waveforms/v1_b05_t1_19_ONLY_rpuf_220k.dat",
+      "metrics": {
+        "samples": 17651,
+        "measurement_window_us": [
+          295.0,
+          600.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 26.589882,
+            "min_signed_mA": -26.589882,
+            "t_reverse_peak_us": 339.6125,
+            "forward_peak_mA": 48.378788,
+            "steady_avg_mA": 0.157706,
+            "aux_reverse_charge_nC": 340.14,
+            "aux_reverse_energy_uJ": 1.088448,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 82.486616,
+            "min_signed_mA": -82.486616,
+            "t_reverse_peak_us": 411.1375,
+            "forward_peak_mA": 109.516511,
+            "steady_avg_mA": 0.153216,
+            "aux_reverse_charge_nC": 2783.4882,
+            "aux_reverse_energy_uJ": 9.324685,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 1.296236,
+            "min_signed_mA": -1.296236,
+            "t_reverse_peak_us": 457.6776,
+            "forward_peak_mA": 383.249054,
+            "steady_avg_mA": 0.118579,
+            "aux_reverse_charge_nC": 1.8853,
+            "aux_reverse_energy_uJ": 0.007164,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.688653,
+            "t_reverse_peak_us": 300.3477,
+            "forward_peak_mA": 858.003886,
+            "steady_avg_mA": 286.538646,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "RR",
+        "max_single_branch_abs_reverse_peak_mA": 82.486616,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+        "tb6_all_4_branches_strict_lt_10mA": false
+      },
+      "ss_lr_mA": 286.566
+    },
+    "v1_b06_t1_19_ONLY_loccap_1u_0p22_on_legacy": {
+      "group": "B1_t1_19_single_variable_ablations",
+      "experimental_rigor_tag": "TOPOLOGY_SINGLE_INTERVENTION",
+      "intervention": "ONLY Pogo local cap 131+1uF (+0.22ohm) on legacy 187k/220k/47k/100k/220 (proves Pogo cap alone does NOT fix t1_19 pre-trip!)",
+      "params_overridden_from_legacy": {},
+      "c_bus_per_side": "131u",
+      "loc_rc": [
+        0.22,
+        "1.0u"
+      ],
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_b06_t1_19_ONLY_loccap_1u_0p22_on_legacy.cir",
+      "log": "power_validation/logs/v1_b06_t1_19_ONLY_loccap_1u_0p22_on_legacy.log",
+      "waveform_dat": "power_validation/waveforms/v1_b06_t1_19_ONLY_loccap_1u_0p22_on_legacy.dat",
+      "metrics": {
+        "samples": 15450,
+        "measurement_window_us": [
+          295.0,
+          600.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 26.164119,
+            "min_signed_mA": -26.164119,
+            "t_reverse_peak_us": 339.0875,
+            "forward_peak_mA": 47.791128,
+            "steady_avg_mA": 0.157617,
+            "aux_reverse_charge_nC": 332.6763,
+            "aux_reverse_energy_uJ": 1.064564,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 82.512542,
+            "min_signed_mA": -82.512542,
+            "t_reverse_peak_us": 410.8875,
+            "forward_peak_mA": 109.462648,
+            "steady_avg_mA": 0.15324,
+            "aux_reverse_charge_nC": 2785.9166,
+            "aux_reverse_energy_uJ": 9.332821,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 0.973454,
+            "min_signed_mA": -0.973454,
+            "t_reverse_peak_us": 457.2578,
+            "forward_peak_mA": 382.720858,
+            "steady_avg_mA": 0.134226,
+            "aux_reverse_charge_nC": 1.2813,
+            "aux_reverse_energy_uJ": 0.004869,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.484668,
+            "t_reverse_peak_us": 295.0085,
+            "forward_peak_mA": 837.654489,
+            "steady_avg_mA": 285.562205,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "RR",
+        "max_single_branch_abs_reverse_peak_mA": 82.512542,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+        "tb6_all_4_branches_strict_lt_10mA": false
+      },
+      "ss_lr_mA": 285.59
+    },
+    "v1_b07_50mvus_nocbpf_ONLY_rcpf_68k": {
+      "group": "B2_50mvus_depleted_cbpf_single_variable_ablations",
+      "experimental_rigor_tag": "TRUE_SINGLE_VARIABLE",
+      "intervention": "From SV-4A (C_bp_f=0.1pF, 187k/220k/47k/100k/220): ONLY R_CP_F 220k->68k",
+      "params_overridden_from_legacy": {
+        "C_BP_F_PF": "0.1",
+        "R_CP_F": "68k"
+      },
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_b07_50mvus_nocbpf_ONLY_rcpf_68k.cir",
+      "log": "power_validation/logs/v1_b07_50mvus_nocbpf_ONLY_rcpf_68k.log",
+      "waveform_dat": "power_validation/waveforms/v1_b07_50mvus_nocbpf_ONLY_rcpf_68k.dat",
+      "metrics": {
+        "samples": 10037,
+        "measurement_window_us": [
+          295.0,
+          380.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 0.013336,
+            "min_signed_mA": -0.013336,
+            "t_reverse_peak_us": 300.6807,
+            "forward_peak_mA": 0.15233,
+            "steady_avg_mA": 0.031284,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 0.001282,
+            "min_signed_mA": -0.001282,
+            "t_reverse_peak_us": 314.1897,
+            "forward_peak_mA": 22.49054,
+            "steady_avg_mA": 0.031485,
+            "aux_reverse_charge_nC": 0.0008,
+            "aux_reverse_energy_uJ": 3e-06,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.008748,
+            "t_reverse_peak_us": 325.6582,
+            "forward_peak_mA": 28.900496,
+            "steady_avg_mA": 0.02989,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.007774,
+            "t_reverse_peak_us": 327.7982,
+            "forward_peak_mA": 65.741163,
+            "steady_avg_mA": 0.030089,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "RB",
+        "max_single_branch_abs_reverse_peak_mA": 0.013336,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+        "tb6_all_4_branches_strict_lt_10mA": true
+      }
+    },
+    "v1_b08_50mvus_nocbpf_ONLY_rebpf_150k": {
+      "group": "B2_50mvus_depleted_cbpf_single_variable_ablations",
+      "experimental_rigor_tag": "TRUE_SINGLE_VARIABLE",
+      "intervention": "From SV-4A: ONLY R_EBP_F 47k->150k",
+      "params_overridden_from_legacy": {
+        "C_BP_F_PF": "0.1",
+        "R_EBP_F": "150k"
+      },
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_b08_50mvus_nocbpf_ONLY_rebpf_150k.cir",
+      "log": "power_validation/logs/v1_b08_50mvus_nocbpf_ONLY_rebpf_150k.log",
+      "waveform_dat": "power_validation/waveforms/v1_b08_50mvus_nocbpf_ONLY_rebpf_150k.dat",
+      "metrics": {
+        "samples": 9295,
+        "measurement_window_us": [
+          295.0,
+          380.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 0.015523,
+            "min_signed_mA": -0.015523,
+            "t_reverse_peak_us": 300.6807,
+            "forward_peak_mA": 0.154943,
+            "steady_avg_mA": 0.031284,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 1.661647,
+            "min_signed_mA": -1.661647,
+            "t_reverse_peak_us": 301.5791,
+            "forward_peak_mA": 22.49054,
+            "steady_avg_mA": 0.031485,
+            "aux_reverse_charge_nC": 0.2659,
+            "aux_reverse_energy_uJ": 0.000851,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.008658,
+            "t_reverse_peak_us": 325.6398,
+            "forward_peak_mA": 28.900496,
+            "steady_avg_mA": 0.02989,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.007679,
+            "t_reverse_peak_us": 327.7698,
+            "forward_peak_mA": 65.741163,
+            "steady_avg_mA": 0.030089,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "RR",
+        "max_single_branch_abs_reverse_peak_mA": 1.661647,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+        "tb6_all_4_branches_strict_lt_10mA": true
+      }
+    },
+    "v1_b09_50mvus_nocbpf_ONLY_rsrvg_2k2": {
+      "group": "B2_50mvus_depleted_cbpf_single_variable_ablations",
+      "experimental_rigor_tag": "TRUE_SINGLE_VARIABLE",
+      "intervention": "From SV-4A: ONLY R_SRV_G 220->2.2k",
+      "params_overridden_from_legacy": {
+        "C_BP_F_PF": "0.1",
+        "R_SRV_G": "2.2k"
+      },
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_b09_50mvus_nocbpf_ONLY_rsrvg_2k2.cir",
+      "log": "power_validation/logs/v1_b09_50mvus_nocbpf_ONLY_rsrvg_2k2.log",
+      "waveform_dat": "power_validation/waveforms/v1_b09_50mvus_nocbpf_ONLY_rsrvg_2k2.dat",
+      "metrics": {
+        "samples": 9106,
+        "measurement_window_us": [
+          295.0,
+          380.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 0.016653,
+            "min_signed_mA": -0.016653,
+            "t_reverse_peak_us": 300.6839,
+            "forward_peak_mA": 0.157137,
+            "steady_avg_mA": 0.031284,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 12.342413,
+            "min_signed_mA": -12.342413,
+            "t_reverse_peak_us": 302.674,
+            "forward_peak_mA": 22.487806,
+            "steady_avg_mA": 0.031485,
+            "aux_reverse_charge_nC": 23.1001,
+            "aux_reverse_energy_uJ": 0.07392,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 5.068493,
+            "min_signed_mA": -5.068493,
+            "t_reverse_peak_us": 308.5277,
+            "forward_peak_mA": 28.898608,
+            "steady_avg_mA": 0.029887,
+            "aux_reverse_charge_nC": 11.7635,
+            "aux_reverse_energy_uJ": 0.037878,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 45.780767,
+            "min_signed_mA": -45.780767,
+            "t_reverse_peak_us": 313.3577,
+            "forward_peak_mA": 65.739066,
+            "steady_avg_mA": 0.030085,
+            "aux_reverse_charge_nC": 227.546,
+            "aux_reverse_energy_uJ": 0.737249,
+            "tb6_strict_lt_10mA_pass": false
+          }
+        },
+        "worst_reverse_branch": "LR",
+        "max_single_branch_abs_reverse_peak_mA": 45.780767,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 45.715714,
+        "tb6_all_4_branches_strict_lt_10mA": false
+      }
+    },
+    "v1_b10_50mvus_nocbpf_COMBO_final_c2": {
+      "group": "B2_50mvus_depleted_cbpf_single_variable_ablations",
+      "experimental_rigor_tag": "COMBINED_PARAMETER_SET_NOT_SINGLE_VARIABLE",
+      "intervention": "COMBINED final C2 DC-clamp set (200k/68k/150k/220k/2.2k) with C_bp_f STILL depleted (0.1pF)",
+      "params_overridden_from_legacy": {
+        "C_BP_F_PF": "0.1",
+        "R_FM_B": "200k",
+        "R_CP_F": "68k",
+        "R_EBP_F": "150k",
+        "R_PU_F": "220k",
+        "R_SRV_G": "2.2k"
+      },
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_b10_50mvus_nocbpf_COMBO_final_c2.cir",
+      "log": "power_validation/logs/v1_b10_50mvus_nocbpf_COMBO_final_c2.log",
+      "waveform_dat": "power_validation/waveforms/v1_b10_50mvus_nocbpf_COMBO_final_c2.dat",
+      "metrics": {
+        "samples": 9761,
+        "measurement_window_us": [
+          295.0,
+          380.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 0.020278,
+            "min_signed_mA": -0.020278,
+            "t_reverse_peak_us": 301.3881,
+            "forward_peak_mA": 0.149848,
+            "steady_avg_mA": 0.03038,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 2.85515,
+            "min_signed_mA": -2.85515,
+            "t_reverse_peak_us": 301.62,
+            "forward_peak_mA": 22.487701,
+            "steady_avg_mA": 0.030575,
+            "aux_reverse_charge_nC": 0.4144,
+            "aux_reverse_energy_uJ": 0.001326,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 0.50553,
+            "min_signed_mA": -0.50553,
+            "t_reverse_peak_us": 306.8399,
+            "forward_peak_mA": 28.898072,
+            "steady_avg_mA": 0.028975,
+            "aux_reverse_charge_nC": 0.0484,
+            "aux_reverse_energy_uJ": 0.000156,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 0.110051,
+            "min_signed_mA": -0.110051,
+            "t_reverse_peak_us": 308.3537,
+            "forward_peak_mA": 65.738619,
+            "steady_avg_mA": 0.029168,
+            "aux_reverse_charge_nC": 0.0025,
+            "aux_reverse_energy_uJ": 8e-06,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "RR",
+        "max_single_branch_abs_reverse_peak_mA": 2.85515,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+        "tb6_all_4_branches_strict_lt_10mA": true
+      }
+    },
+    "v1_b11_t1_21_COMBO_final_c2_no_loccap": {
+      "group": "B3_t1_21_final_c2_factorial_and_rdamp_isolation",
+      "experimental_rigor_tag": "COMBINED_PARAMETER_SET_NOT_SINGLE_VARIABLE",
+      "intervention": "Final C2 DC clamp (200k/68k/150k/220k/2.2k) WITHOUT local Pogo cap (132+132uF) -> proves LB still fails!",
+      "params_overridden_from_legacy": {
+        "R_FM_B": "200k",
+        "R_CP_F": "68k",
+        "R_EBP_F": "150k",
+        "R_PU_F": "220k",
+        "R_SRV_G": "2.2k"
+      },
+      "c_bus_per_side": "132u",
+      "loc_rc": null,
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_b11_t1_21_COMBO_final_c2_no_loccap.cir",
+      "log": "power_validation/logs/v1_b11_t1_21_COMBO_final_c2_no_loccap.log",
+      "waveform_dat": "power_validation/waveforms/v1_b11_t1_21_COMBO_final_c2_no_loccap.dat",
+      "metrics": {
+        "samples": 37069,
+        "measurement_window_us": [
+          295.0,
+          600.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 1.327116,
+            "min_signed_mA": -1.327116,
+            "t_reverse_peak_us": 330.9995,
+            "forward_peak_mA": 9.225458,
+            "steady_avg_mA": 0.158069,
+            "aux_reverse_charge_nC": 0.0558,
+            "aux_reverse_energy_uJ": 0.000184,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 1.121883,
+            "min_signed_mA": -1.121883,
+            "t_reverse_peak_us": 330.9995,
+            "forward_peak_mA": 31.022601,
+            "steady_avg_mA": 0.158464,
+            "aux_reverse_charge_nC": 0.0408,
+            "aux_reverse_energy_uJ": 0.000135,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 36.990838,
+            "min_signed_mA": -36.990838,
+            "t_reverse_peak_us": 300.0248,
+            "forward_peak_mA": 289.773541,
+            "steady_avg_mA": 0.168393,
+            "aux_reverse_charge_nC": 0.2094,
+            "aux_reverse_energy_uJ": 0.000796,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.493251,
+            "t_reverse_peak_us": 300.0174,
+            "forward_peak_mA": 736.287664,
+            "steady_avg_mA": 272.430243,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "LB",
+        "max_single_branch_abs_reverse_peak_mA": 36.990838,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+        "tb6_all_4_branches_strict_lt_10mA": false
+      },
+      "ss_lr_mA": 272.438
+    },
+    "v1_b12_t1_21_ONLY_add_1u_mlcc_esr0p015_from_b11": {
+      "group": "B3_t1_21_final_c2_factorial_and_rdamp_isolation",
+      "experimental_rigor_tag": "TRUE_SINGLE_VARIABLE_CAP_REALLOC",
+      "intervention": "From v1_b11: reallocate ONLY 1.0uF MLCC (native 0.015ohm ESR, NO 0.22ohm damping resistor!) to temple Pogo nodes (131+1=132uF/side)",
+      "params_overridden_from_legacy": {
+        "R_FM_B": "200k",
+        "R_CP_F": "68k",
+        "R_EBP_F": "150k",
+        "R_PU_F": "220k",
+        "R_SRV_G": "2.2k"
+      },
+      "c_bus_per_side": "131u",
+      "loc_rc": [
+        0.015,
+        "1.0u"
+      ],
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_b12_t1_21_ONLY_add_1u_mlcc_esr0p015_from_b11.cir",
+      "log": "power_validation/logs/v1_b12_t1_21_ONLY_add_1u_mlcc_esr0p015_from_b11.log",
+      "waveform_dat": "power_validation/waveforms/v1_b12_t1_21_ONLY_add_1u_mlcc_esr0p015_from_b11.dat",
+      "metrics": {
+        "samples": 31395,
+        "measurement_window_us": [
+          295.0,
+          600.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 0.926697,
+            "min_signed_mA": -0.926697,
+            "t_reverse_peak_us": 323.5189,
+            "forward_peak_mA": 9.225452,
+            "steady_avg_mA": 0.158069,
+            "aux_reverse_charge_nC": 0.0096,
+            "aux_reverse_energy_uJ": 3.2e-05,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 0.95737,
+            "min_signed_mA": -0.95737,
+            "t_reverse_peak_us": 330.3118,
+            "forward_peak_mA": 31.022595,
+            "steady_avg_mA": 0.158464,
+            "aux_reverse_charge_nC": 0.0095,
+            "aux_reverse_energy_uJ": 3.1e-05,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 1.060803,
+            "min_signed_mA": -1.060803,
+            "t_reverse_peak_us": 518.1455,
+            "forward_peak_mA": 287.477714,
+            "steady_avg_mA": 0.168379,
+            "aux_reverse_charge_nC": 0.0146,
+            "aux_reverse_energy_uJ": 5.5e-05,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.493267,
+            "t_reverse_peak_us": 300.0174,
+            "forward_peak_mA": 733.803722,
+            "steady_avg_mA": 271.921729,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "LB",
+        "max_single_branch_abs_reverse_peak_mA": 1.060803,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+        "tb6_all_4_branches_strict_lt_10mA": true
+      },
+      "ss_lr_mA": 271.93
+    },
+    "v1_b13_t1_21_ONLY_rdamp_0p015_to_0p22_from_b12": {
+      "group": "B3_t1_21_final_c2_factorial_and_rdamp_isolation",
+      "experimental_rigor_tag": "TRUE_SINGLE_VARIABLE_RDAMP",
+      "intervention": "From v1_b12: change ONLY R_loc 0.015ohm -> 0.22ohm series damping resistor (full final C2 candidate)",
+      "params_overridden_from_legacy": {
+        "R_FM_B": "200k",
+        "R_CP_F": "68k",
+        "R_EBP_F": "150k",
+        "R_PU_F": "220k",
+        "R_SRV_G": "2.2k"
+      },
+      "c_bus_per_side": "131u",
+      "loc_rc": [
+        0.22,
+        "1.0u"
+      ],
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_b13_t1_21_ONLY_rdamp_0p015_to_0p22_from_b12.cir",
+      "log": "power_validation/logs/v1_b13_t1_21_ONLY_rdamp_0p015_to_0p22_from_b12.log",
+      "waveform_dat": "power_validation/waveforms/v1_b13_t1_21_ONLY_rdamp_0p015_to_0p22_from_b12.dat",
+      "metrics": {
+        "samples": 32807,
+        "measurement_window_us": [
+          295.0,
+          600.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 0.585631,
+            "min_signed_mA": -0.585631,
+            "t_reverse_peak_us": 323.5245,
+            "forward_peak_mA": 9.225452,
+            "steady_avg_mA": 0.158069,
+            "aux_reverse_charge_nC": 0.0145,
+            "aux_reverse_energy_uJ": 4.8e-05,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 0.474735,
+            "min_signed_mA": -0.474735,
+            "t_reverse_peak_us": 330.3235,
+            "forward_peak_mA": 31.022595,
+            "steady_avg_mA": 0.158464,
+            "aux_reverse_charge_nC": 0.0112,
+            "aux_reverse_energy_uJ": 3.7e-05,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 0.492997,
+            "min_signed_mA": -0.492997,
+            "t_reverse_peak_us": 518.2946,
+            "forward_peak_mA": 287.421655,
+            "steady_avg_mA": 0.168378,
+            "aux_reverse_charge_nC": 0.0172,
+            "aux_reverse_energy_uJ": 6.5e-05,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.493262,
+            "t_reverse_peak_us": 300.0174,
+            "forward_peak_mA": 734.024194,
+            "steady_avg_mA": 271.902859,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "RB",
+        "max_single_branch_abs_reverse_peak_mA": 0.585631,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+        "tb6_all_4_branches_strict_lt_10mA": true
+      },
+      "ss_lr_mA": 271.911
+    },
+    "v1_b14_t1_21_ONLY_loccap_1u_0p22_on_legacy": {
+      "group": "B3_t1_21_final_c2_factorial_and_rdamp_isolation",
+      "experimental_rigor_tag": "TOPOLOGY_SINGLE_INTERVENTION",
+      "intervention": "On verbatim legacy t1_21 (187k/220k/47k/100k/220): apply ONLY 131+1uF (+0.22ohm) -> completes 2x2 factorial dissociation!",
+      "params_overridden_from_legacy": {},
+      "c_bus_per_side": "131u",
+      "loc_rc": [
+        0.22,
+        "1.0u"
+      ],
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_b14_t1_21_ONLY_loccap_1u_0p22_on_legacy.cir",
+      "log": "power_validation/logs/v1_b14_t1_21_ONLY_loccap_1u_0p22_on_legacy.log",
+      "waveform_dat": "power_validation/waveforms/v1_b14_t1_21_ONLY_loccap_1u_0p22_on_legacy.dat",
+      "metrics": {
+        "samples": 33561,
+        "measurement_window_us": [
+          295.0,
+          600.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 58.694969,
+            "min_signed_mA": -58.694969,
+            "t_reverse_peak_us": 377.3811,
+            "forward_peak_mA": 88.432612,
+            "steady_avg_mA": 0.154664,
+            "aux_reverse_charge_nC": 1556.4422,
+            "aux_reverse_energy_uJ": 5.136259,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 69.645108,
+            "min_signed_mA": -69.645108,
+            "t_reverse_peak_us": 387.9111,
+            "forward_peak_mA": 102.790394,
+            "steady_avg_mA": 0.155518,
+            "aux_reverse_charge_nC": 1974.407,
+            "aux_reverse_energy_uJ": 6.555031,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 1.180627,
+            "min_signed_mA": -1.180627,
+            "t_reverse_peak_us": 452.1562,
+            "forward_peak_mA": 356.512653,
+            "steady_avg_mA": 0.166724,
+            "aux_reverse_charge_nC": 0.3712,
+            "aux_reverse_energy_uJ": 0.001411,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.454436,
+            "t_reverse_peak_us": 297.3745,
+            "forward_peak_mA": 811.150453,
+            "steady_avg_mA": 279.983963,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "RR",
+        "max_single_branch_abs_reverse_peak_mA": 69.645108,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+        "tb6_all_4_branches_strict_lt_10mA": false
+      },
+      "ss_lr_mA": 279.995
+    }
+  },
+  "part_c_metallic_pogo_bounce_and_wc_pvt_delay_energy_stress": {
+    "v1_c01_c2_pogo_bounce_80ns_27c_nom": {
+      "test_class": "METALLIC_POGO_4CYCLE_CONTACT_BOUNCE",
+      "candidate": "C2_PRIMARY_OD",
+      "tpd_ns": 80.0,
+      "temp_C": 27.0,
+      "l_pogo": "3n",
+      "description": "C2 primary 4-cycle metallic Pogo bounce (50ns edges, 80ns, 27C nom)",
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_c01_c2_pogo_bounce_80ns_27c_nom.cir",
+      "log": "power_validation/logs/v1_c01_c2_pogo_bounce_80ns_27c_nom.log",
+      "waveform_dat": "power_validation/waveforms/v1_c01_c2_pogo_bounce_80ns_27c_nom.dat",
+      "metrics": {
+        "samples": 50620,
+        "measurement_window_us": [
+          295.0,
+          900.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 0.247005,
+            "min_signed_mA": -0.247005,
+            "t_reverse_peak_us": 372.8906,
+            "forward_peak_mA": 0.552014,
+            "steady_avg_mA": 0.156324,
+            "aux_reverse_charge_nC": 0.0029,
+            "aux_reverse_energy_uJ": 9e-06,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 0.208146,
+            "min_signed_mA": -0.208146,
+            "t_reverse_peak_us": 372.8909,
+            "forward_peak_mA": 40.377391,
+            "steady_avg_mA": 0.15923,
+            "aux_reverse_charge_nC": 0.0026,
+            "aux_reverse_energy_uJ": 9e-06,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 21.499297,
+            "min_signed_mA": -21.499297,
+            "t_reverse_peak_us": 308.0189,
+            "forward_peak_mA": 233.870079,
+            "steady_avg_mA": 0.169543,
+            "aux_reverse_charge_nC": 0.1443,
+            "aux_reverse_energy_uJ": 0.000548,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 2.521739,
+            "min_signed_mA": -2.521739,
+            "t_reverse_peak_us": 315.2937,
+            "forward_peak_mA": 736.309183,
+            "steady_avg_mA": 98.526021,
+            "aux_reverse_charge_nC": 1.101,
+            "aux_reverse_energy_uJ": 0.004569,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "LB",
+        "max_single_branch_abs_reverse_peak_mA": 21.499297,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 1.850315,
+        "tb6_all_4_branches_strict_lt_10mA": false
+      },
+      "epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_TPD_AND_PHYSICAL_BOUNCE_NOT_RUN",
+      "verdict": "FAIL_EXCEEDS_10MA"
+    },
+    "v1_c02_c2_pogo_bounce_600ns_60c_wcvos": {
+      "test_class": "METALLIC_POGO_4CYCLE_CONTACT_BOUNCE",
+      "candidate": "C2_PRIMARY_OD",
+      "tpd_ns": 600.0,
+      "temp_C": 60.0,
+      "l_pogo": "3n",
+      "description": "C2 primary 4-cycle metallic Pogo bounce (600ns, 60C, WC V_OS=+2.0mV & 0.1% res)",
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_c02_c2_pogo_bounce_600ns_60c_wcvos.cir",
+      "log": "power_validation/logs/v1_c02_c2_pogo_bounce_600ns_60c_wcvos.log",
+      "waveform_dat": "power_validation/waveforms/v1_c02_c2_pogo_bounce_600ns_60c_wcvos.dat",
+      "metrics": {
+        "samples": 32287,
+        "measurement_window_us": [
+          295.0,
+          900.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.077639,
+            "t_reverse_peak_us": 389.8873,
+            "forward_peak_mA": 0.217284,
+            "steady_avg_mA": 0.15047,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 0.292321,
+            "min_signed_mA": -0.292321,
+            "t_reverse_peak_us": 389.8629,
+            "forward_peak_mA": 40.353944,
+            "steady_avg_mA": 0.153375,
+            "aux_reverse_charge_nC": 0.003,
+            "aux_reverse_energy_uJ": 1e-05,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 59.436325,
+            "min_signed_mA": -59.436325,
+            "t_reverse_peak_us": 430.7471,
+            "forward_peak_mA": 231.713814,
+            "steady_avg_mA": 0.166533,
+            "aux_reverse_charge_nC": 23.0604,
+            "aux_reverse_energy_uJ": 0.08763,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 2.127951,
+            "min_signed_mA": -2.127951,
+            "t_reverse_peak_us": 314.3767,
+            "forward_peak_mA": 712.884118,
+            "steady_avg_mA": 102.37108,
+            "aux_reverse_charge_nC": 0.3081,
+            "aux_reverse_energy_uJ": 0.001279,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "LB",
+        "max_single_branch_abs_reverse_peak_mA": 59.436325,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 1.314529,
+        "tb6_all_4_branches_strict_lt_10mA": false
+      },
+      "epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_TPD_AND_PHYSICAL_BOUNCE_NOT_RUN",
+      "verdict": "FAIL_EXCEEDS_10MA"
+    },
+    "v1_c03_c2_pogo_bounce_600ns_0c_wcvos": {
+      "test_class": "METALLIC_POGO_4CYCLE_CONTACT_BOUNCE",
+      "candidate": "C2_PRIMARY_OD",
+      "tpd_ns": 600.0,
+      "temp_C": 0.0,
+      "l_pogo": "3n",
+      "description": "C2 primary 4-cycle metallic Pogo bounce (600ns, 0C, WC V_OS=+2.0mV & 0.1% res)",
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_c03_c2_pogo_bounce_600ns_0c_wcvos.cir",
+      "log": "power_validation/logs/v1_c03_c2_pogo_bounce_600ns_0c_wcvos.log",
+      "waveform_dat": "power_validation/waveforms/v1_c03_c2_pogo_bounce_600ns_0c_wcvos.dat",
+      "metrics": {
+        "samples": 32859,
+        "measurement_window_us": [
+          295.0,
+          900.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.085419,
+            "t_reverse_peak_us": 387.9253,
+            "forward_peak_mA": 0.224394,
+            "steady_avg_mA": 0.156392,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 0.393767,
+            "min_signed_mA": -0.393767,
+            "t_reverse_peak_us": 387.895,
+            "forward_peak_mA": 40.360761,
+            "steady_avg_mA": 0.159302,
+            "aux_reverse_charge_nC": 0.0045,
+            "aux_reverse_energy_uJ": 1.5e-05,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 62.904071,
+            "min_signed_mA": -62.904071,
+            "t_reverse_peak_us": 430.7186,
+            "forward_peak_mA": 236.792529,
+            "steady_avg_mA": 0.169072,
+            "aux_reverse_charge_nC": 24.3579,
+            "aux_reverse_energy_uJ": 0.09256,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 3.162921,
+            "min_signed_mA": -3.162921,
+            "t_reverse_peak_us": 313.9684,
+            "forward_peak_mA": 753.780145,
+            "steady_avg_mA": 96.211697,
+            "aux_reverse_charge_nC": 0.4769,
+            "aux_reverse_energy_uJ": 0.001979,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "LB",
+        "max_single_branch_abs_reverse_peak_mA": 62.904071,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 2.347171,
+        "tb6_all_4_branches_strict_lt_10mA": false
+      },
+      "epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_TPD_AND_PHYSICAL_BOUNCE_NOT_RUN",
+      "verdict": "FAIL_EXCEEDS_10MA"
+    },
+    "v1_c04_c3_pogo_bounce_600ns_60c_wcvos": {
+      "test_class": "METALLIC_POGO_4CYCLE_CONTACT_BOUNCE",
+      "candidate": "C3_SECONDARY_PP",
+      "tpd_ns": 600.0,
+      "temp_C": 60.0,
+      "l_pogo": "3n",
+      "description": "C3 secondary push-pull 4-cycle metallic Pogo bounce (600ns, 60C, WC V_OS=+2.0mV & 0.1% res)",
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_c04_c3_pogo_bounce_600ns_60c_wcvos.cir",
+      "log": "power_validation/logs/v1_c04_c3_pogo_bounce_600ns_60c_wcvos.log",
+      "waveform_dat": "power_validation/waveforms/v1_c04_c3_pogo_bounce_600ns_60c_wcvos.dat",
+      "metrics": {
+        "samples": 33803,
+        "measurement_window_us": [
+          295.0,
+          900.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 9.885891,
+            "min_signed_mA": -9.885891,
+            "t_reverse_peak_us": 397.2402,
+            "forward_peak_mA": 87.538443,
+            "steady_avg_mA": 0.150555,
+            "aux_reverse_charge_nC": 37.2356,
+            "aux_reverse_energy_uJ": 0.119154,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 0.383634,
+            "min_signed_mA": -0.383634,
+            "t_reverse_peak_us": 564.1225,
+            "forward_peak_mA": 82.600498,
+            "steady_avg_mA": 0.153906,
+            "aux_reverse_charge_nC": 0.0046,
+            "aux_reverse_energy_uJ": 1.5e-05,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 38.533579,
+            "min_signed_mA": -38.533579,
+            "t_reverse_peak_us": 430.805,
+            "forward_peak_mA": 403.907874,
+            "steady_avg_mA": 31.353746,
+            "aux_reverse_charge_nC": 8.1284,
+            "aux_reverse_energy_uJ": 0.030888,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 2.07322,
+            "min_signed_mA": -2.07322,
+            "t_reverse_peak_us": 312.5792,
+            "forward_peak_mA": 809.79357,
+            "steady_avg_mA": 56.659732,
+            "aux_reverse_charge_nC": 0.0683,
+            "aux_reverse_energy_uJ": 0.000283,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "LB",
+        "max_single_branch_abs_reverse_peak_mA": 38.533579,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 0.0,
+        "tb6_all_4_branches_strict_lt_10mA": false
+      },
+      "epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_TPD_AND_PHYSICAL_BOUNCE_NOT_RUN",
+      "verdict": "FAIL_EXCEEDS_10MA"
+    },
+    "v1_c05_c2_pogo_bounce_600ns_60c_lpogo10nh": {
+      "test_class": "METALLIC_POGO_4CYCLE_CONTACT_BOUNCE",
+      "candidate": "C2_PRIMARY_OD",
+      "tpd_ns": 600.0,
+      "temp_C": 60.0,
+      "l_pogo": "10n",
+      "description": "C2 primary 4-cycle bounce + 3.3x elevated parasitic L_pogo=10nH (600ns, 60C, WC V_OS=+2.0mV)",
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_c05_c2_pogo_bounce_600ns_60c_lpogo10nh.cir",
+      "log": "power_validation/logs/v1_c05_c2_pogo_bounce_600ns_60c_lpogo10nh.log",
+      "waveform_dat": "power_validation/waveforms/v1_c05_c2_pogo_bounce_600ns_60c_lpogo10nh.dat",
+      "metrics": {
+        "samples": 32753,
+        "measurement_window_us": [
+          295.0,
+          900.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 0.0,
+            "min_signed_mA": 0.073435,
+            "t_reverse_peak_us": 389.9319,
+            "forward_peak_mA": 0.225114,
+            "steady_avg_mA": 0.150469,
+            "aux_reverse_charge_nC": 0.0,
+            "aux_reverse_energy_uJ": 0.0,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 0.296598,
+            "min_signed_mA": -0.296598,
+            "t_reverse_peak_us": 389.8953,
+            "forward_peak_mA": 40.353944,
+            "steady_avg_mA": 0.153375,
+            "aux_reverse_charge_nC": 0.0032,
+            "aux_reverse_energy_uJ": 1.1e-05,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 58.71838,
+            "min_signed_mA": -58.71838,
+            "t_reverse_peak_us": 430.7414,
+            "forward_peak_mA": 231.703509,
+            "steady_avg_mA": 0.166531,
+            "aux_reverse_charge_nC": 22.7421,
+            "aux_reverse_energy_uJ": 0.08642,
+            "tb6_strict_lt_10mA_pass": false
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 2.110117,
+            "min_signed_mA": -2.110117,
+            "t_reverse_peak_us": 314.3827,
+            "forward_peak_mA": 712.797844,
+            "steady_avg_mA": 102.450761,
+            "aux_reverse_charge_nC": 0.3069,
+            "aux_reverse_energy_uJ": 0.001274,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "LB",
+        "max_single_branch_abs_reverse_peak_mA": 58.71838,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 1.249391,
+        "tb6_all_4_branches_strict_lt_10mA": false
+      },
+      "epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_TPD_AND_PHYSICAL_BOUNCE_NOT_RUN",
+      "verdict": "FAIL_EXCEEDS_10MA"
+    },
+    "v1_c06_c2_tb6_50mvus_600ns_60c_wcvos": {
+      "test_class": "TB6_50MVUS_600NS_WORST_CASE_PVT",
+      "candidate": "C2_PRIMARY_OD",
+      "tpd_ns": 600.0,
+      "temp_C": 60.0,
+      "description": "C2 primary 50mV/us 600ns 60C WC V_OS=+2.0mV & 0.1% res",
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_c06_c2_tb6_50mvus_600ns_60c_wcvos.cir",
+      "log": "power_validation/logs/v1_c06_c2_tb6_50mvus_600ns_60c_wcvos.log",
+      "waveform_dat": "power_validation/waveforms/v1_c06_c2_tb6_50mvus_600ns_60c_wcvos.dat",
+      "metrics": {
+        "samples": 9797,
+        "measurement_window_us": [
+          295.0,
+          380.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 0.154548,
+            "min_signed_mA": -0.154548,
+            "t_reverse_peak_us": 302.0825,
+            "forward_peak_mA": 0.306,
+            "steady_avg_mA": 0.024512,
+            "aux_reverse_charge_nC": 0.0008,
+            "aux_reverse_energy_uJ": 3e-06,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 6.892021,
+            "min_signed_mA": -6.892021,
+            "t_reverse_peak_us": 302.065,
+            "forward_peak_mA": 19.643682,
+            "steady_avg_mA": 0.024707,
+            "aux_reverse_charge_nC": 2.0621,
+            "aux_reverse_energy_uJ": 0.006599,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 3.272358,
+            "min_signed_mA": -3.272358,
+            "t_reverse_peak_us": 307.5787,
+            "forward_peak_mA": 26.830916,
+            "steady_avg_mA": 0.023094,
+            "aux_reverse_charge_nC": 1.1865,
+            "aux_reverse_energy_uJ": 0.00382,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 7.442812,
+            "min_signed_mA": -7.442812,
+            "t_reverse_peak_us": 309.0834,
+            "forward_peak_mA": 64.014823,
+            "steady_avg_mA": 0.023287,
+            "aux_reverse_charge_nC": 2.4778,
+            "aux_reverse_energy_uJ": 0.008028,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "LR",
+        "max_single_branch_abs_reverse_peak_mA": 7.442812,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 7.316384,
+        "tb6_all_4_branches_strict_lt_10mA": true
+      },
+      "epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_BLOCKED",
+      "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+    },
+    "v1_c07_c2_tb6_50mvus_600ns_0c_wcvos": {
+      "test_class": "TB6_50MVUS_600NS_WORST_CASE_PVT",
+      "candidate": "C2_PRIMARY_OD",
+      "tpd_ns": 600.0,
+      "temp_C": 0.0,
+      "description": "C2 primary 50mV/us 600ns 0C WC V_OS=+2.0mV & 0.1% res",
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_c07_c2_tb6_50mvus_600ns_0c_wcvos.cir",
+      "log": "power_validation/logs/v1_c07_c2_tb6_50mvus_600ns_0c_wcvos.log",
+      "waveform_dat": "power_validation/waveforms/v1_c07_c2_tb6_50mvus_600ns_0c_wcvos.dat",
+      "metrics": {
+        "samples": 9804,
+        "measurement_window_us": [
+          295.0,
+          380.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 0.179863,
+            "min_signed_mA": -0.179863,
+            "t_reverse_peak_us": 302.0817,
+            "forward_peak_mA": 0.333915,
+            "steady_avg_mA": 0.030457,
+            "aux_reverse_charge_nC": 0.001,
+            "aux_reverse_energy_uJ": 3e-06,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 6.205063,
+            "min_signed_mA": -6.205063,
+            "t_reverse_peak_us": 302.0656,
+            "forward_peak_mA": 19.631175,
+            "steady_avg_mA": 0.030653,
+            "aux_reverse_charge_nC": 1.7753,
+            "aux_reverse_energy_uJ": 0.005681,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 2.722483,
+            "min_signed_mA": -2.722483,
+            "t_reverse_peak_us": 307.5773,
+            "forward_peak_mA": 26.821844,
+            "steady_avg_mA": 0.029052,
+            "aux_reverse_charge_nC": 0.9412,
+            "aux_reverse_energy_uJ": 0.003031,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 7.164794,
+            "min_signed_mA": -7.164794,
+            "t_reverse_peak_us": 309.0842,
+            "forward_peak_mA": 64.010174,
+            "steady_avg_mA": 0.029246,
+            "aux_reverse_charge_nC": 2.3563,
+            "aux_reverse_energy_uJ": 0.007634,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "LR",
+        "max_single_branch_abs_reverse_peak_mA": 7.164794,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 7.026327,
+        "tb6_all_4_branches_strict_lt_10mA": true
+      },
+      "epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_BLOCKED",
+      "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+    },
+    "v1_c08_c3_tb6_50mvus_600ns_60c_wcvos": {
+      "test_class": "TB6_50MVUS_600NS_WORST_CASE_PVT",
+      "candidate": "C3_SECONDARY_PP",
+      "tpd_ns": 600.0,
+      "temp_C": 60.0,
+      "description": "C3 secondary PP 50mV/us 600ns 60C WC V_OS=+2.0mV & 0.1% res",
+      "rc": 0,
+      "netlist": "power_validation/netlists/v1_c08_c3_tb6_50mvus_600ns_60c_wcvos.cir",
+      "log": "power_validation/logs/v1_c08_c3_tb6_50mvus_600ns_60c_wcvos.log",
+      "waveform_dat": "power_validation/waveforms/v1_c08_c3_tb6_50mvus_600ns_60c_wcvos.dat",
+      "metrics": {
+        "samples": 9821,
+        "measurement_window_us": [
+          295.0,
+          380.0
+        ],
+        "per_branch": {
+          "RB": {
+            "abs_reverse_peak_mA": 0.153253,
+            "min_signed_mA": -0.153253,
+            "t_reverse_peak_us": 302.0927,
+            "forward_peak_mA": 0.314495,
+            "steady_avg_mA": 0.024512,
+            "aux_reverse_charge_nC": 0.0008,
+            "aux_reverse_energy_uJ": 3e-06,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "RR": {
+            "abs_reverse_peak_mA": 7.003733,
+            "min_signed_mA": -7.003733,
+            "t_reverse_peak_us": 302.0753,
+            "forward_peak_mA": 19.643682,
+            "steady_avg_mA": 0.024707,
+            "aux_reverse_charge_nC": 2.1294,
+            "aux_reverse_energy_uJ": 0.006814,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LB": {
+            "abs_reverse_peak_mA": 3.314177,
+            "min_signed_mA": -3.314177,
+            "t_reverse_peak_us": 307.5883,
+            "forward_peak_mA": 26.830916,
+            "steady_avg_mA": 0.023094,
+            "aux_reverse_charge_nC": 1.2179,
+            "aux_reverse_energy_uJ": 0.003921,
+            "tb6_strict_lt_10mA_pass": true
+          },
+          "LR": {
+            "abs_reverse_peak_mA": 7.57916,
+            "min_signed_mA": -7.57916,
+            "t_reverse_peak_us": 309.0909,
+            "forward_peak_mA": 64.014823,
+            "steady_avg_mA": 0.023287,
+            "aux_reverse_charge_nC": 2.5518,
+            "aux_reverse_energy_uJ": 0.008268,
+            "tb6_strict_lt_10mA_pass": true
+          }
+        },
+        "worst_reverse_branch": "LR",
+        "max_single_branch_abs_reverse_peak_mA": 7.57916,
+        "simultaneous_4branch_sum_abs_reverse_peak_mA": 7.450066,
+        "tb6_all_4_branches_strict_lt_10mA": true
+      },
+      "epistemic_tag": "SPICE_MODEL_SCOPED_LOW_OD_MAX_TPD_BLOCKED",
+      "verdict": "PASS_MODEL_SCOPED_LT_10MA"
+    }
+  },
+  "part_d_report_consistency_reconciliation": {
+    "r1u_gpt_hw_03_gt_3p28v_summary_correction": {
+      "defect_id": "R1U-GPT-HW-03",
+      "severity": "P2",
+      "erroneous_r1u_locations": [
+        "ic01_r1u_closure/U1_POWER_CANDIDATE_NECESSARY_GATES.json:40 (U1-C1-DC-OD-DSG a100_b80_520ms_energy_closure: 'A100 & B80 both stable >3.28V, residual <0.5%')",
+        "ic01_r1u_closure/U1_POWER_CANDIDATE_NECESSARY_GATES.json:54 (U1-C2-DC-OD-RUC a100_b80_520ms_energy_closure: 'A100 & B80 both stable >3.28V, residual <0.5%')"
+      ],
+      "root_cause": "Hardcoded nominal-SOC (~3.80V) summary string in run_u1_power_candidate_gates.py lines 1095 & 1109 was not bound dynamically to the actual low-SOC (V_batt=3.20V, R_cell=0.871 ohm) 520ms dwell measurements.",
+      "read_only_policy": "Pinned R1-U files at c556216f are NOT edited in place; authoritative corrected values are bound below directly to verified archived waveform SHA-256 & samples.",
+      "corrected_waveform_bound_summary": {
+        "C1_C2_Route_A_100mW_low_SOC_3p20V": {
+          "operating_condition": "Single small cell RB (V_oc=3.20V, R_cell=0.871 ohm, 27C), Route A (dual TPS62A01), P_eff=100.0 mW, exact 30.0..550.0 ms (520.0 ms) dwell, max step 5 us",
+          "v3v3_min_V": 3.10804,
+          "v3v3_ss_avg_530_550ms_V": 3.10804,
+          "vbus_min_V": 3.115924,
+          "i_rb_ss_avg_mA": 35.7161,
+          "independent_energy_residual_uJ": 0.078358,
+          "relative_closure_error_pct": 0.00013,
+          "rail_interpretation": "Stable at 3.108040 V (TPS62A01 100% pass-through at 3.20V low-SOC; +58.04 mV above 3.05 V UVLO ref & +108.04 mV above 3.00 V ESP32-S3 floor; NOT >3.28 V!).",
+          "source_audit": {
+            "source_waveform_gz": "ic01_r1u_closure/power_validation/waveforms/u1_f01_u1c12_a100_520ms_energy_ledger.dat.gz",
+            "source_waveform_gz_sha256": "28472216b31f5491a4ffecfbabd673eb6a7417ebb5d8dc0ea55e9fae89b1a582",
+            "source_waveform_raw_sha256": "ce76ec89f92b3eb7e56c8b14aebacf3a41b8450dc8c84431a9603a415a8f3a0f",
+            "source_netlist_sha256": "b4f38c38b3c567d730ae2953296b237104af599062311323624497f17c6b8a8f",
+            "measurement_window_ms": [
+              30.0001,
+              550.0
+            ],
+            "steady_state_window_ms": [
+              530.0,
+              550.0
+            ],
+            "dwell_samples_recounted": 104286,
+            "v3v3_min_V": 3.10804,
+            "v3v3_ss_avg_V": 3.10804,
+            "vbus_min_V": 3.115924,
+            "vbus_ss_avg_V": 3.115924,
+            "i_rb_ss_avg_mA": 35.7161
+          }
+        },
+        "C1_C2_Route_B_80mW_low_SOC_3p20V": {
+          "operating_condition": "Single small cell RB (V_oc=3.20V, R_cell=0.871 ohm, 27C), Route B (TPS62A01 + LP5907 1V8), P_eff=80.0 mW, exact 30.0..550.0 ms (520.0 ms) dwell, max step 5 us",
+          "v3v3_min_V": 3.110562,
+          "v3v3_ss_avg_530_550ms_V": 3.110562,
+          "vbus_min_V": 3.119853,
+          "i_rb_ss_avg_mA": 32.8352,
+          "independent_energy_residual_uJ": 0.066592,
+          "relative_closure_error_pct": 0.00012,
+          "rail_interpretation": "Stable at 3.110562 V (+60.56 mV above 3.05 V UVLO ref & +110.56 mV above 3.00 V ESP32-S3 floor; NOT >3.28 V!).",
+          "source_audit": {
+            "source_waveform_gz": "ic01_r1u_closure/power_validation/waveforms/u1_f02_u1c12_b80_520ms_energy_ledger.dat.gz",
+            "source_waveform_gz_sha256": "b3e2c2acb67ca63c2d7a23efcd3094d2967925f36505a30b4892d880ca992659",
+            "source_waveform_raw_sha256": "47f28232e30cfd19ad6a1de6928d9e4662a6ae2b30b444d4cd7a627a47cdd7bd",
+            "source_netlist_sha256": "df43092b14a00dd15f8d13d1c1f917f6d0a8c74ff3cfccfbadc9d6119149d740",
+            "measurement_window_ms": [
+              30.0001,
+              550.0
+            ],
+            "steady_state_window_ms": [
+              530.0,
+              550.0
+            ],
+            "dwell_samples_recounted": 104290,
+            "v3v3_min_V": 3.110562,
+            "v3v3_ss_avg_V": 3.110562,
+            "vbus_min_V": 3.119853,
+            "vbus_ss_avg_V": 3.119853,
+            "i_rb_ss_avg_mA": 32.8352
+          }
+        },
+        "C3_PP_Route_B_80mW_low_SOC_3p20V": {
+          "operating_condition": "Single small cell RB (V_oc=3.20V, R_cell=0.871 ohm, 27C), Route B, Push-Pull TLV9034RUCR, P_eff=80.0 mW, exact 30.0..550.0 ms (520.0 ms) dwell, max step 5 us",
+          "v3v3_min_V": 3.11062,
+          "v3v3_ss_avg_530_550ms_V": 3.11062,
+          "vbus_min_V": 3.119911,
+          "i_rb_ss_avg_mA": 32.7924,
+          "independent_energy_residual_uJ": 0.066252,
+          "relative_closure_error_pct": 0.00012,
+          "rail_interpretation": "Stable at 3.110620 V (+60.62 mV above 3.05 V UVLO ref & +110.62 mV above 3.00 V ESP32-S3 floor; NOT >3.28 V!).",
+          "source_audit": {
+            "source_waveform_gz": "ic01_r1u_closure/power_validation/waveforms/u1_f03_u1c3_pp_b80_520ms_energy_ledger.dat.gz",
+            "source_waveform_gz_sha256": "676afdb9e991ef3ae00306c7ffc411365924fa7c0198d1c39d0c153123530769",
+            "source_waveform_raw_sha256": "a87306d6ce4bf47839e5113620be1060875843ccafdcf0334784bcbec13726fc",
+            "source_netlist_sha256": "f867206e8c39af50c30cceeb6fb2f7ec4f3a999c07a2d07f071fd7490d530746",
+            "measurement_window_ms": [
+              30.0001,
+              550.0
+            ],
+            "steady_state_window_ms": [
+              530.0,
+              550.0
+            ],
+            "dwell_samples_recounted": 104390,
+            "v3v3_min_V": 3.11062,
+            "v3v3_ss_avg_V": 3.11062,
+            "vbus_min_V": 3.119911,
+            "vbus_ss_avg_V": 3.119911,
+            "i_rb_ss_avg_mA": 32.7924
+          }
+        }
+      },
+      "verdict": "RECONCILED_AND_WAVEFORM_BOUND_IN_R1V"
+    },
+    "additional_r1u_stale_prose_reconciliations": [
+      {
+        "id": "R1V-RECON-01",
+        "r1u_locations": [
+          "ic01_r1u_closure/U1_POWER_CANDIDATE_NECESSARY_GATES.json:1255,1268",
+          "ic01_r1u_closure/U2_GEOMETRY_AND_JOINT_MATRIX.json:1482,1621"
+        ],
+        "stale_text": "R_cp_f=47k (and R_pu_f=100k for OD)",
+        "actual_executed_spice_truth": "R_cp_f=68k, R_ebp_f=150k, R_pu_f=220k, R_srv_g=2.2k, R_FM_B=200k (per halo_ic01_r1u_eval.lib lines 124/128/163/198/199/210)."
+      },
+      {
+        "id": "R1V-RECON-02",
+        "r1u_locations": [
+          "ic01_r1u_closure/U1_POWER_CANDIDATE_NECESSARY_GATES.json:63 (U1-C3 key_changes_vs_u1_c2)"
+        ],
+        "stale_text": "deletes 4x R_pu_f (100k, -4 FPs across 4 branches, saves ~33uA/blocked-branch pull-up drain)",
+        "actual_executed_spice_truth": "Deletes 4x R_pu_f (220k in final U1-C2), saving 174.731 - 157.484 = 17.247 uA/blocked-branch (0.1966 mW across 3 blocked branches @ 3.80V per u1_e01/u1_e02 logs)."
+      },
+      {
+        "id": "R1V-RECON-03",
+        "r1u_locations": [
+          "ic01_r1u_closure/U2_GEOMETRY_AND_JOINT_MATRIX.json:1564,1704",
+          "ic01_r1u_closure/power_validation/lib/halo_ic01_r1u_eval.lib:121,161 (comments only)"
+        ],
+        "stale_text": "RT0402-205k / R_FM_B=205k / 196k",
+        "actual_executed_spice_truth": "Actual executed U1-C1/C2/C3 subcircuits use matched existing-BOM R_FM_B=200k (RT0402BRD07200KL), deleting the 187k SKU (0 new thin-film resistor SKU)."
+      }
+    ]
+  },
+  "command_logs": [
+    {
+      "case_id": "v1_b01_t1_19_ONLY_rfmb_200k",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_b01_t1_19_ONLY_rfmb_200k.cir' -o '../logs/v1_b01_t1_19_ONLY_rfmb_200k.log'",
+      "netlist_rel": "power_validation/netlists/v1_b01_t1_19_ONLY_rfmb_200k.cir",
+      "log_rel": "power_validation/logs/v1_b01_t1_19_ONLY_rfmb_200k.log",
+      "netlist_sha256": "941bc070de64eb380b1371480438ffccd7f4399a9e7bf752fb733ccdc5b6e40a",
+      "log_sha256": "f7c994a50e1ac4adfafe0486d0c31ec02921881f3bdfebe604be5430d984ce35",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.001717446,
+        "pk_rr": -0.001395728,
+        "pk_lb": -0.01055774,
+        "pk_lr": 0.000481035,
+        "ss_lr": 0.2686145
+      }
+    },
+    {
+      "case_id": "v1_b02_t1_19_ONLY_rcpf_68k",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_b02_t1_19_ONLY_rcpf_68k.cir' -o '../logs/v1_b02_t1_19_ONLY_rcpf_68k.log'",
+      "netlist_rel": "power_validation/netlists/v1_b02_t1_19_ONLY_rcpf_68k.cir",
+      "log_rel": "power_validation/logs/v1_b02_t1_19_ONLY_rcpf_68k.log",
+      "netlist_sha256": "cc2b48ea34f48ea25cc62b096706bdc8e6740b145bf5c4b119cbe77d58faae2a",
+      "log_sha256": "dfcbff83329c02b875b83fa5829606e3c43d033b5f323f4622970dd126dfc756",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.01305408,
+        "pk_rr": -0.02535415,
+        "pk_lb": -0.001057818,
+        "pk_lr": 0.004268057,
+        "ss_lr": 0.06082129
+      }
+    },
+    {
+      "case_id": "v1_b03_t1_19_ONLY_rebpf_150k",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_b03_t1_19_ONLY_rebpf_150k.cir' -o '../logs/v1_b03_t1_19_ONLY_rebpf_150k.log'",
+      "netlist_rel": "power_validation/netlists/v1_b03_t1_19_ONLY_rebpf_150k.cir",
+      "log_rel": "power_validation/logs/v1_b03_t1_19_ONLY_rebpf_150k.log",
+      "netlist_sha256": "3f35449ec7f1a37910608ce9f88448477a8afc0fa875bc27a5f8b490015afb0c",
+      "log_sha256": "f18bca082e2cb1a3ea3b7dabf9e97798a85bd4960cfcdeb43e4789f1acc2bffc",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.05874386,
+        "pk_rr": -0.08152136,
+        "pk_lb": -0.001005187,
+        "pk_lr": 0.001161948,
+        "ss_lr": 0.06346248
+      }
+    },
+    {
+      "case_id": "v1_b04_t1_19_ONLY_rsrvg_2k2",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_b04_t1_19_ONLY_rsrvg_2k2.cir' -o '../logs/v1_b04_t1_19_ONLY_rsrvg_2k2.log'",
+      "netlist_rel": "power_validation/netlists/v1_b04_t1_19_ONLY_rsrvg_2k2.cir",
+      "log_rel": "power_validation/logs/v1_b04_t1_19_ONLY_rsrvg_2k2.log",
+      "netlist_sha256": "b4d7e60c5ccac21c6263a21e72ab8b734f53c0d919f606daebb992bf14738840",
+      "log_sha256": "38bd70166286ee1f60bef02e6466abe8bcb0a7f1101464071cf85cda17b4a436",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.1743349,
+        "pk_rr": -0.1580311,
+        "pk_lb": -0.003268476,
+        "pk_lr": 0.0007489375,
+        "ss_lr": 0.2857695
+      }
+    },
+    {
+      "case_id": "v1_b05_t1_19_ONLY_rpuf_220k",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_b05_t1_19_ONLY_rpuf_220k.cir' -o '../logs/v1_b05_t1_19_ONLY_rpuf_220k.log'",
+      "netlist_rel": "power_validation/netlists/v1_b05_t1_19_ONLY_rpuf_220k.cir",
+      "log_rel": "power_validation/logs/v1_b05_t1_19_ONLY_rpuf_220k.log",
+      "netlist_sha256": "ba412b8b760460d4ef83593734e88f472971e1f954f7751e741ef5973c3e13f0",
+      "log_sha256": "f4a7ce62d4f73621805bbc8b22833e638cbaea132b6392bf1efc77dc59093b8f",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.02658988,
+        "pk_rr": -0.08248662,
+        "pk_lb": -0.001296236,
+        "pk_lr": 0.000688653,
+        "ss_lr": 0.2865658
+      }
+    },
+    {
+      "case_id": "v1_b06_t1_19_ONLY_loccap_1u_0p22_on_legacy",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_b06_t1_19_ONLY_loccap_1u_0p22_on_legacy.cir' -o '../logs/v1_b06_t1_19_ONLY_loccap_1u_0p22_on_legacy.log'",
+      "netlist_rel": "power_validation/netlists/v1_b06_t1_19_ONLY_loccap_1u_0p22_on_legacy.cir",
+      "log_rel": "power_validation/logs/v1_b06_t1_19_ONLY_loccap_1u_0p22_on_legacy.log",
+      "netlist_sha256": "c8b1d366f0dbc502292a8dd1b2c9b85481438245fde3a9a1fa8843374f26cc5e",
+      "log_sha256": "81949e517e48da18bc23feb977d9cf04fa7ad71edeb88dffb170bb95e9e75404",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.02616412,
+        "pk_rr": -0.08251254,
+        "pk_lb": -0.0009734545,
+        "pk_lr": 0.0004846676,
+        "ss_lr": 0.2855897
+      }
+    },
+    {
+      "case_id": "v1_b07_50mvus_nocbpf_ONLY_rcpf_68k",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_b07_50mvus_nocbpf_ONLY_rcpf_68k.cir' -o '../logs/v1_b07_50mvus_nocbpf_ONLY_rcpf_68k.log'",
+      "netlist_rel": "power_validation/netlists/v1_b07_50mvus_nocbpf_ONLY_rcpf_68k.cir",
+      "log_rel": "power_validation/logs/v1_b07_50mvus_nocbpf_ONLY_rcpf_68k.log",
+      "netlist_sha256": "0839883871d5fcb3fa3e8c3f15fb214e7efbcc1b1c3fb6dfa39fd4d373f972d4",
+      "log_sha256": "d823908a7949cc324e3d83afa9dc0b7bc08740c2e893e863f5237e7b4b58dbaa",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -1.333647e-05,
+        "pk_rr": -1.28247e-06,
+        "pk_lb": 8.748426e-06,
+        "pk_lr": 7.773973e-06
+      }
+    },
+    {
+      "case_id": "v1_b08_50mvus_nocbpf_ONLY_rebpf_150k",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_b08_50mvus_nocbpf_ONLY_rebpf_150k.cir' -o '../logs/v1_b08_50mvus_nocbpf_ONLY_rebpf_150k.log'",
+      "netlist_rel": "power_validation/netlists/v1_b08_50mvus_nocbpf_ONLY_rebpf_150k.cir",
+      "log_rel": "power_validation/logs/v1_b08_50mvus_nocbpf_ONLY_rebpf_150k.log",
+      "netlist_sha256": "0a7f927849142b36c114d318463baf5035aeae94fdfb2fb914965fa1cc6ab09f",
+      "log_sha256": "70dc37aeb98c2bd6b63f1a2ea3b91ecefe945a8dba312401d20eb7f51db43f85",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -1.552318e-05,
+        "pk_rr": -0.001661647,
+        "pk_lb": 8.657531e-06,
+        "pk_lr": 7.678595e-06
+      }
+    },
+    {
+      "case_id": "v1_b09_50mvus_nocbpf_ONLY_rsrvg_2k2",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_b09_50mvus_nocbpf_ONLY_rsrvg_2k2.cir' -o '../logs/v1_b09_50mvus_nocbpf_ONLY_rsrvg_2k2.log'",
+      "netlist_rel": "power_validation/netlists/v1_b09_50mvus_nocbpf_ONLY_rsrvg_2k2.cir",
+      "log_rel": "power_validation/logs/v1_b09_50mvus_nocbpf_ONLY_rsrvg_2k2.log",
+      "netlist_sha256": "071bf2f940bf5dea224ec6a53bfbac370eaa3fc9a0ecf7d4e77a13a75e52299b",
+      "log_sha256": "91e052294bfaf9bd3a7e673d64946cc2bb61f7835af1fc164f94e1438b386645",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -1.665321e-05,
+        "pk_rr": -0.01234241,
+        "pk_lb": -0.005068493,
+        "pk_lr": -0.04578077
+      }
+    },
+    {
+      "case_id": "v1_b10_50mvus_nocbpf_COMBO_final_c2",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_b10_50mvus_nocbpf_COMBO_final_c2.cir' -o '../logs/v1_b10_50mvus_nocbpf_COMBO_final_c2.log'",
+      "netlist_rel": "power_validation/netlists/v1_b10_50mvus_nocbpf_COMBO_final_c2.cir",
+      "log_rel": "power_validation/logs/v1_b10_50mvus_nocbpf_COMBO_final_c2.log",
+      "netlist_sha256": "046d3ab6fc5481b98686119a4200e7aca3ba75e79151898d59a7de1b2b09474b",
+      "log_sha256": "0ba4526cb742de298ea0735dca9ba5b27c37982de30066fdfbeed250d981df88",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -2.027777e-05,
+        "pk_rr": -0.00285515,
+        "pk_lb": -0.00050553,
+        "pk_lr": -0.0001100513
+      }
+    },
+    {
+      "case_id": "v1_b11_t1_21_COMBO_final_c2_no_loccap",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_b11_t1_21_COMBO_final_c2_no_loccap.cir' -o '../logs/v1_b11_t1_21_COMBO_final_c2_no_loccap.log'",
+      "netlist_rel": "power_validation/netlists/v1_b11_t1_21_COMBO_final_c2_no_loccap.cir",
+      "log_rel": "power_validation/logs/v1_b11_t1_21_COMBO_final_c2_no_loccap.log",
+      "netlist_sha256": "93dfdeee09d5d72049941f083829aad0c9c2c172a6995238b74aaf63331022b3",
+      "log_sha256": "0e5542b48807ff850910ad5568c3e6d3d2b05c6da9129792ae001e655df0b43f",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.001327116,
+        "pk_rr": -0.001121883,
+        "pk_lb": -0.03699084,
+        "pk_lr": 0.0004932506,
+        "ss_lr": 0.2724384
+      }
+    },
+    {
+      "case_id": "v1_b12_t1_21_ONLY_add_1u_mlcc_esr0p015_from_b11",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_b12_t1_21_ONLY_add_1u_mlcc_esr0p015_from_b11.cir' -o '../logs/v1_b12_t1_21_ONLY_add_1u_mlcc_esr0p015_from_b11.log'",
+      "netlist_rel": "power_validation/netlists/v1_b12_t1_21_ONLY_add_1u_mlcc_esr0p015_from_b11.cir",
+      "log_rel": "power_validation/logs/v1_b12_t1_21_ONLY_add_1u_mlcc_esr0p015_from_b11.log",
+      "netlist_sha256": "68d6e30d1f3dae1b55bc979d43358dc7b9256160f93b0a9b2e0322707a098829",
+      "log_sha256": "475e67b123aa4c583d8ccb931c5e5462bbd25e5fa5029ea001af5b2426662cde",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.0009266974,
+        "pk_rr": -0.0009573702,
+        "pk_lb": -0.001060803,
+        "pk_lr": 0.0004932669,
+        "ss_lr": 0.2719298
+      }
+    },
+    {
+      "case_id": "v1_b13_t1_21_ONLY_rdamp_0p015_to_0p22_from_b12",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_b13_t1_21_ONLY_rdamp_0p015_to_0p22_from_b12.cir' -o '../logs/v1_b13_t1_21_ONLY_rdamp_0p015_to_0p22_from_b12.log'",
+      "netlist_rel": "power_validation/netlists/v1_b13_t1_21_ONLY_rdamp_0p015_to_0p22_from_b12.cir",
+      "log_rel": "power_validation/logs/v1_b13_t1_21_ONLY_rdamp_0p015_to_0p22_from_b12.log",
+      "netlist_sha256": "2372406bde159a154842a9be95f49caf15d1203302c6223dbe04cea670fa0556",
+      "log_sha256": "7b17f64a8d9b2efabe8e4d47c335dc95a454638003b58e725ca1b195ee5961cf",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.0005856306,
+        "pk_rr": -0.0004747353,
+        "pk_lb": -0.0004929969,
+        "pk_lr": 0.0004932618,
+        "ss_lr": 0.271911
+      }
+    },
+    {
+      "case_id": "v1_b14_t1_21_ONLY_loccap_1u_0p22_on_legacy",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_b14_t1_21_ONLY_loccap_1u_0p22_on_legacy.cir' -o '../logs/v1_b14_t1_21_ONLY_loccap_1u_0p22_on_legacy.log'",
+      "netlist_rel": "power_validation/netlists/v1_b14_t1_21_ONLY_loccap_1u_0p22_on_legacy.cir",
+      "log_rel": "power_validation/logs/v1_b14_t1_21_ONLY_loccap_1u_0p22_on_legacy.log",
+      "netlist_sha256": "b1020dcadfc83fcb75a5407e0eb9f5b928249bdd85e2d9c99847dab689c61736",
+      "log_sha256": "dd572867085f8bf714661f74393bfaa5a169f5c42847bf84467b1ba7354e94ca",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.05869497,
+        "pk_rr": -0.06964511,
+        "pk_lb": -0.001180627,
+        "pk_lr": 0.0004544364,
+        "ss_lr": 0.2799947
+      }
+    },
+    {
+      "case_id": "v1_c01_c2_pogo_bounce_80ns_27c_nom",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_c01_c2_pogo_bounce_80ns_27c_nom.cir' -o '../logs/v1_c01_c2_pogo_bounce_80ns_27c_nom.log'",
+      "netlist_rel": "power_validation/netlists/v1_c01_c2_pogo_bounce_80ns_27c_nom.cir",
+      "log_rel": "power_validation/logs/v1_c01_c2_pogo_bounce_80ns_27c_nom.log",
+      "netlist_sha256": "d31185b22c2ad59ae97d3afc938895a1543dab4224e4380571ead3d967f1b07f",
+      "log_sha256": "0dfd049629e23f564e91448f1cebe903fdc43a151ac9966b69c467ee3527aa23",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.0002470054,
+        "pk_rr": -0.0002081457,
+        "pk_lb": -0.0214993,
+        "pk_lr": -0.002521739,
+        "ss_lr": 0.09853024
+      }
+    },
+    {
+      "case_id": "v1_c02_c2_pogo_bounce_600ns_60c_wcvos",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_c02_c2_pogo_bounce_600ns_60c_wcvos.cir' -o '../logs/v1_c02_c2_pogo_bounce_600ns_60c_wcvos.log'",
+      "netlist_rel": "power_validation/netlists/v1_c02_c2_pogo_bounce_600ns_60c_wcvos.cir",
+      "log_rel": "power_validation/logs/v1_c02_c2_pogo_bounce_600ns_60c_wcvos.log",
+      "netlist_sha256": "48bad3e2540ea25e578a06d293e1532cb7fd3303ff1ee07c989b9d2e0e8a8df3",
+      "log_sha256": "b109ea465b58700bfd5d3f7fb1e00d2d9a38726b82ac59625cdb2e665f1271c9",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 7.763927e-05,
+        "pk_rr": -0.0002923206,
+        "pk_lb": -0.05943633,
+        "pk_lr": -0.002127951,
+        "ss_lr": 0.1023773
+      }
+    },
+    {
+      "case_id": "v1_c03_c2_pogo_bounce_600ns_0c_wcvos",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_c03_c2_pogo_bounce_600ns_0c_wcvos.cir' -o '../logs/v1_c03_c2_pogo_bounce_600ns_0c_wcvos.log'",
+      "netlist_rel": "power_validation/netlists/v1_c03_c2_pogo_bounce_600ns_0c_wcvos.cir",
+      "log_rel": "power_validation/logs/v1_c03_c2_pogo_bounce_600ns_0c_wcvos.log",
+      "netlist_sha256": "70452ed606caf0a314c4b458dc36a1d04518aec911aa18385d883a2d0bed364c",
+      "log_sha256": "48ab85e0c648b7fc82b33729dece64b3b78761b61db2990cef187e3a547be08b",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 8.541912e-05,
+        "pk_rr": -0.0003937671,
+        "pk_lb": -0.06290407,
+        "pk_lr": -0.003162921,
+        "ss_lr": 0.09621427
+      }
+    },
+    {
+      "case_id": "v1_c04_c3_pogo_bounce_600ns_60c_wcvos",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_c04_c3_pogo_bounce_600ns_60c_wcvos.cir' -o '../logs/v1_c04_c3_pogo_bounce_600ns_60c_wcvos.log'",
+      "netlist_rel": "power_validation/netlists/v1_c04_c3_pogo_bounce_600ns_60c_wcvos.cir",
+      "log_rel": "power_validation/logs/v1_c04_c3_pogo_bounce_600ns_60c_wcvos.log",
+      "netlist_sha256": "cd41af907ceb2245189c86d1df6b7d87156595f678c259d0bb0457c28b92a11e",
+      "log_sha256": "d0923212b13ecb6a7d8c38da2ee84e0b5b59ddaa64fd938330c3c35c2712f2ac",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.009885891,
+        "pk_rr": -0.0003836335,
+        "pk_lb": -0.03853358,
+        "pk_lr": -0.00207322,
+        "ss_lr": 0.05665963
+      }
+    },
+    {
+      "case_id": "v1_c05_c2_pogo_bounce_600ns_60c_lpogo10nh",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_c05_c2_pogo_bounce_600ns_60c_lpogo10nh.cir' -o '../logs/v1_c05_c2_pogo_bounce_600ns_60c_lpogo10nh.log'",
+      "netlist_rel": "power_validation/netlists/v1_c05_c2_pogo_bounce_600ns_60c_lpogo10nh.cir",
+      "log_rel": "power_validation/logs/v1_c05_c2_pogo_bounce_600ns_60c_lpogo10nh.log",
+      "netlist_sha256": "713baa473a36f7ba92546b0bec87749a5a54fe9571556b76b28e3614dad60ad6",
+      "log_sha256": "f67b0d8ae9a4d70e68e52f74c75956958b92a1093abe676ffa5dc6c9552e961b",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": 7.34352e-05,
+        "pk_rr": -0.0002965982,
+        "pk_lb": -0.05871838,
+        "pk_lr": -0.002110117,
+        "ss_lr": 0.102457
+      }
+    },
+    {
+      "case_id": "v1_c06_c2_tb6_50mvus_600ns_60c_wcvos",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_c06_c2_tb6_50mvus_600ns_60c_wcvos.cir' -o '../logs/v1_c06_c2_tb6_50mvus_600ns_60c_wcvos.log'",
+      "netlist_rel": "power_validation/netlists/v1_c06_c2_tb6_50mvus_600ns_60c_wcvos.cir",
+      "log_rel": "power_validation/logs/v1_c06_c2_tb6_50mvus_600ns_60c_wcvos.log",
+      "netlist_sha256": "091028c87699f56979d283aea5d4ba7c62f896c005ffa24046a4d89037200f2b",
+      "log_sha256": "323c73a04297ea48832cfed9a79a4e28c2511b24ab778088837cf8fcf7584428",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.0001545479,
+        "pk_rr": -0.006892021,
+        "pk_lb": -0.003272358,
+        "pk_lr": -0.007442812
+      }
+    },
+    {
+      "case_id": "v1_c07_c2_tb6_50mvus_600ns_0c_wcvos",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_c07_c2_tb6_50mvus_600ns_0c_wcvos.cir' -o '../logs/v1_c07_c2_tb6_50mvus_600ns_0c_wcvos.log'",
+      "netlist_rel": "power_validation/netlists/v1_c07_c2_tb6_50mvus_600ns_0c_wcvos.cir",
+      "log_rel": "power_validation/logs/v1_c07_c2_tb6_50mvus_600ns_0c_wcvos.log",
+      "netlist_sha256": "081f5518ae1e771c51a2686a8438b0dd9a665d4328c19c5641444715673dd9f6",
+      "log_sha256": "f1ccd710f68fc8ee2d5ca73620925b8789af6a9b7198a9ff8bef24bb01df5cf6",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.0001798634,
+        "pk_rr": -0.006205063,
+        "pk_lb": -0.002722483,
+        "pk_lr": -0.007164794
+      }
+    },
+    {
+      "case_id": "v1_c08_c3_tb6_50mvus_600ns_60c_wcvos",
+      "rc": 0,
+      "tran_aborted": false,
+      "cmd": "cd '/mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1v_closure/power_validation/netlists' && ngspice -b 'v1_c08_c3_tb6_50mvus_600ns_60c_wcvos.cir' -o '../logs/v1_c08_c3_tb6_50mvus_600ns_60c_wcvos.log'",
+      "netlist_rel": "power_validation/netlists/v1_c08_c3_tb6_50mvus_600ns_60c_wcvos.cir",
+      "log_rel": "power_validation/logs/v1_c08_c3_tb6_50mvus_600ns_60c_wcvos.log",
+      "netlist_sha256": "112fec1ddbcc3d5fb9024f83a216c4d38a6ec3c1d8d2079c8a3d8d2fd28d84a4",
+      "log_sha256": "4e1947df1fccce421fc97792711e59f11f6a2f66e8e269854e1aa0ae0071cf60",
+      "stdout_tail": "reused_identical_cir_from_same_session_run",
+      "stderr_tail": "",
+      "meas": {
+        "pk_rb": -0.0001532528,
+        "pk_rr": -0.007003733,
+        "pk_lb": -0.003314177,
+        "pk_lr": -0.00757916
+      }
+    }
+  ]
+}

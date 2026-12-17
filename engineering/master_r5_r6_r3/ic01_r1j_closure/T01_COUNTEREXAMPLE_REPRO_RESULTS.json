@@ -1,0 +1,69 @@
+{
+  "schema": "zyd_halo_ic01_r1j_t01_repro_v1",
+  "timestamp_utc": "2026-12-07T10:30:48.088607+00:00",
+  "ngspice_version": "** ngspice-42 : Circuit level simulation program",
+  "t01a_d1_d7_repro": {
+    "rc": 0,
+    "cmd": "ngspice -b netlists/t01a_d1_d7_and_10p_vs_100n_repro.cir",
+    "D1_100n_glitch_hws_max_V": 2.76348,
+    "D1_100n_dangerous_release_ms": 2.0959,
+    "D1_10p_surrogate_hws_max_V": 2.68936,
+    "audit_10p_vs_100n_finding": "CVREFG_VAL=10p (tau=1us) used in H02/H04 collapsed Ch2 discharge delay from 2.096 ms down to <1 us, masking D1..D5 & D7 in H02/H04; real 100nF BOM cap exposes all 7 dynamic failures.",
+    "D2_glitch_hws_max_V": 3.09131,
+    "D2_dangerous_release_ms": 0.9749,
+    "D3_glitch_hws_max_V": 2.76348,
+    "D3_dangerous_release_ms": 0.5087,
+    "D4_permanent_end_hws_V": 2.76348,
+    "D5_brownout_hws_max_V": 2.76392,
+    "D5_unprotected_brownout_ms": 1.6468,
+    "D6_3v3_overshoot_hws_min_V": 0.03591,
+    "D7_fast_powercycle_repower_hws_max_V": 2.7159,
+    "all_7_qa_counterexamples_reproduced": true
+  },
+  "t01b_option_c_vosm10_repro": {
+    "rc": 0,
+    "cmd": "ngspice -b netlists/t01b_optc_mcp6566_vosm10_repro.cir",
+    "cases": {
+      "optc_4v2_wc_vos0": {
+        "vbus_V": 4.2,
+        "vos_mV": 0.0,
+        "ifwd_p60mv_mA": 468.242,
+        "irev_m15mv_mA": 0.057,
+        "irev_m100mv_mA": 0.0223,
+        "irev_fast_pk_mA": -1.676,
+        "irev_ss_uA": 14.27,
+        "blocks_m15mv_cleanly": true
+      },
+      "optc_4v2_wc_vosm10": {
+        "vbus_V": 4.2,
+        "vos_mV": -10.0,
+        "ifwd_p60mv_mA": 468.242,
+        "irev_m15mv_mA": -116.8075,
+        "irev_m100mv_mA": 0.0223,
+        "irev_fast_pk_mA": -1.676,
+        "irev_ss_uA": 14.27,
+        "blocks_m15mv_cleanly": false
+      },
+      "optc_3v2_wc_vosm10": {
+        "vbus_V": 3.2,
+        "vos_mV": -10.0,
+        "ifwd_p60mv_mA": 425.233,
+        "irev_m15mv_mA": -105.9003,
+        "irev_m100mv_mA": 0.0174,
+        "irev_fast_pk_mA": -1.681,
+        "irev_ss_uA": 9.447,
+        "blocks_m15mv_cleanly": false
+      },
+      "leg_4v2_wc_vosm10": {
+        "vbus_V": 4.2,
+        "vos_mV": -10.0,
+        "ifwd_p60mv_mA": 468.233,
+        "irev_m15mv_mA": -116.8185,
+        "irev_m100mv_mA": 0.0051,
+        "irev_fast_pk_mA": -1.693,
+        "irev_ss_uA": 1.732,
+        "blocks_m15mv_cleanly": false
+      }
+    }
+  }
+}

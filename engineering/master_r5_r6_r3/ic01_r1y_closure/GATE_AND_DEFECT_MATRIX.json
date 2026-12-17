@@ -1,0 +1,47 @@
+{
+  "document_id": "IC01_R1Y_00_MASTER_GATE_AND_DEFECT_MATRIX",
+  "task_id": "IC01-R1-Y-00",
+  "decision_ref": "DEC-129",
+  "timestamp_utc": "2026-12-11T18:38:46.977054+00:00",
+  "standing_formal_metrics_unchanged": {
+    "formal_38_gates": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED",
+    "ar_progress_pct": 40,
+    "a0_progress_pct": 75,
+    "formal_gate_ratio": "2/11 = 18.18%",
+    "historical_score": "82/100",
+    "snap1_status": "BLOCKED",
+    "final_generated": false,
+    "formal_pcb_1db37ef3": "UNTOUCHED (338 FPs / 86 tracks / 0 vias / 815 unrouted / 189 DRC warnings)",
+    "m09_historical": "FAIL",
+    "t02_gate": "OPEN",
+    "tb6_strict_gate": "< 10.0 mA/branch",
+    "d08b_35ms_2ms_4ms_155mW_135mW": "UNFROZEN",
+    "perf_track": "NOT_STARTED"
+  },
+  "r1y_items": [
+    {
+      "id": "X0-LEDGER-RECON-01",
+      "topic": "Reconcile 363/359 vs 367/363 vs 371/367 across 00/04/05 & SPICE",
+      "evidence_grade": "LIVE_PCB_EXTRACT + NATIVE_NGSPICE_42_PROOF",
+      "status": "CLOSED_AT_00_PENDING_CENTRAL_PIN",
+      "summary": "Proved 363/359 came from phantom -4 C_SP_B deduction (never in C2-377) and 371/367 came from 4x discrete C_SM_B in SPICE (Y0 11-run ngspice-42 proves C_SM_B unnecessary: surge delta -0.001532 mA, while C_COMP ablation triggers 693.1508 mV oscillation -> strictly mandatory). Authoritative unified counts: K2-OD-UNIFIED-367 (208/143/16, 357 phys, 10 non-comp) & K2-PP-UNIFIED-363 (206/141/16, 353 phys, 10 non-comp); precision 0402 = 20 delta / 22 whole-board.",
+      "evidence_ref": "Y0_UNIFIED_REFDES_LEDGER.json, Y0_UNIFIED_REFDES_LEDGER.csv"
+    },
+    {
+      "id": "R1X-X1-DEF-04",
+      "topic": "Pre-fault power boundary (155 mW / 135 mW), domain clarity & burst counterexamples",
+      "evidence_grade": "SPICE_MODEL (UNFROZEN; PHYSICAL BLOCKED)",
+      "status": "OPEN_BOUNDARIES_AND_COUNTEREXAMPLES_QUANTIFIED",
+      "summary": "95-115 mW independent 3V3 HW switch permanently retracted. 155 mW is ONLY 3V3 load (Pbatt_pre=334.598 mW Route B / 311.855 mW Route A). Without FW shed (50ms), Route B 155 mW FAILS (2.529474 V), while Route B 135 mW (3.083428 V OD / 3.083451 V PP) and Route A 155 mW (3.087864 V) achieve 0-FW-dependence. Instantaneous 330 mW bursts collapse avg-155 mW to 2.621163 V (2ms) / 1.333083 V (4ms).",
+      "evidence_ref": "Y1_PREFAULT_POWER_BOUNDARY.json"
+    },
+    {
+      "id": "SCM-R1X-BLK-04_AND_SOA",
+      "topic": "Extreme C_LOC DC-bias (1.5 / 1.0 uF @ 4.35 V 60 C 10 nH 600 ns) & cell pulse-SOA",
+      "evidence_grade": "SPICE_MODEL_PASS_TB6 / VENDOR_AND_PHYSICAL_BLOCKED",
+      "status": "BLOCKED",
+      "summary": "All 4/4 extreme C_LOC runs PASS strict TB6 <10 mA (max reverse 3.8729 mA OD / 2.8597 mA PP down to 1.0 uF @ 4.35 V); however forward LR microsecond bounce spike reaches 1747.132 mA -> PACK-142/149 cell pulse-SOA, GRM155R61A106ME44D vendor curve, and TLV9022/9032 low-OD MAX TPD remain strictly BLOCKED.",
+      "evidence_ref": "Y1_PREFAULT_POWER_BOUNDARY.json (Part B)"
+    }
+  ]
+}

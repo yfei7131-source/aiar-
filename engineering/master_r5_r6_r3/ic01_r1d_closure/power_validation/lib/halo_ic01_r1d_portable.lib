@@ -1,0 +1,60 @@
+* ZYD HALO IC01-R1-D Self-Contained Portable SPICE Library (Relative Includes Only)
+.include halo_ic01_r1_ext.lib
+
+* DIAGNOSTIC CANDIDATE ONLY (T04 trade-off analysis, NOT applied to baseline power loop):
+.subckt HALO_BRANCH_NTS4101_FAST_DIAG vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.215 VOS=0.0 VOS_CMP=0.0
+R_shunt vbat_sw csa_in {RSENSE}
+X_csa   vbat_sw csa_in csa_out vbat_sw gnd SGM8199A2_R6R1 PARAMS: VOS={VOS}
+R_csa   csa_out err_inp 47k
+C_filt  err_inp gnd     1.0n
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm 1.0n
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1
+R_g     op_out  gate_lim 4.7k
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_BAT54WS_R6
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_MMDT3906_R6
+Q_hp2   err_inp  hp_b2  csa_in Q_MMDT3906_R6
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+X_diode drain vbus gnd FAST_IDEAL_DIODE_NTS4101 PARAMS: VOS_CMP={VOS_CMP}
+.model D_BAT54WS_R6 D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_MMDT3906_R6 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_NTS4101_FAST_DIAG
+
+* =============================================================================
+* IC01-R1-D M02 (FW02-R1C-D03) REAL HARDWARE FAST-SHED ENGINE SUBCIRCUIT
+* Matches PCB1 U19 (MCP6566T-E/LT) + Q_SHED_R (NST3946DXV6T1G) + D_SHED_DET/OPT (RB521CM-30T2R)!
+* Trips HW_SHED_N LOW in <1us when VSYS < 3.083V (1.25*(1+220k/150k)) OR DET_L_REM=HIGH ->
+* clamps SDMODE_R < 0.05V (MAX98357A shutdown < 0.16V!) & VSYS_OPT_EN < 0.25V autonomously!
+* =============================================================================
+.subckt HALO_HW_FAST_SHED_R1D vsys v3v3 vref det_l_rem hw_shed_n sdmode_r opt_en_out gnd
+* U19 MCP6566T-E/LT open-drain comparator (IN+ = VSYS_SNS, IN- = VREF 1.25V)
+R_shed_v1  vsys      vsys_sns  220k
+R_shed_v2  vsys_sns  gnd       150k
+R_shed_hys vsys_sns  hw_shed_n 4.7Meg
+R_shed_pu  v3v3      hw_shed_n 100k
+X_u19      vsys_sns  vref      hw_shed_n vsys gnd MCP6566_OD_R6R3 PARAMS: VOS_CMP=0.005
+* Q_SHED_R (NST3946DXV6T1G): Q1 PNP inverts HW_SHED_N -> N_SHED_DRV, wired-OR w/ DET_L_REM via D_SHED_DET!
+R_shed_pb  hw_shed_n n_shed_pb 47k
+Q_shed_p   n_shed_drv n_shed_pb v3v3 Q_NST3946_PNP
+D_shed_det det_l_rem  n_shed_drv D_RB521_SHED
+R_shed_nb  n_shed_drv n_shed_nb  10k
+R_shed_npd n_shed_nb  gnd        100k
+* Q2 NPN saturates SDMODE_R to ~0.03V (<< 0.16V MAX98357A mute threshold!)
+R_sdmode_r vsys       sdmode_r   270k
+C_sdmode_p sdmode_r   gnd        15p
+Q_shed_n   sdmode_r   n_shed_nb  gnd Q_NST3946_NPN
+* D_SHED_OPT clamps VSYS_OPT_EN LOW via R_OPT_SER=10k from U2.7 (driven high=3.3V)
+R_opt_ser  v3v3       opt_en_out 10k
+R_opt_pd   opt_en_out gnd        100k
+D_shed_opt opt_en_out hw_shed_n  D_RB521_SHED
+.model D_RB521_SHED  D(Is=2e-7 N=1.05 Rs=1.2 Cjo=8p Tt=2n)
+.model Q_NST3946_PNP PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n)
+.model Q_NST3946_NPN NPN(Is=6.73f Bf=200 Br=4.0 Vaf=74.0 Ikf=0.10 Rb=10 Rc=2.0 Re=0.5 Cje=8p Cjc=4.0p Tf=0.4n)
+.ends HALO_HW_FAST_SHED_R1D

@@ -1,0 +1,405 @@
+{
+  "task": "HALO-CONV-01-FACT-00",
+  "base_file": "FACT_01_LEDGER.json",
+  "base_sha256": "f22c08a7cc6cddff1408362e5ce4bf50d35ddefb966200fe09d99488740af8a0",
+  "reconstruction": "negative_tests.py creates single-mutation UTF-8 JSON payloads via stdin. No persistent corrupt copies. Positive reads base file. Exit 2 is expected only for precise rejection.",
+  "tests": [
+    {
+      "mutation": null,
+      "input_sha256": "f22c08a7cc6cddff1408362e5ce4bf50d35ddefb966200fe09d99488740af8a0",
+      "argv": [
+        "python",
+        "-B",
+        "validate_fact_ledger.py"
+      ],
+      "expected": "PASS",
+      "rc": 0,
+      "stdout": "PASS 730 keys, 710 mounts, 20 noncomponents, 221/221 historical positions, 5 conflict groups, source bindings\r\n",
+      "stderr": "",
+      "ok": true
+    },
+    {
+      "mutation": {
+        "index": 30,
+        "original_key": [
+          "OD-367",
+          "PCB1:U19"
+        ],
+        "path": [
+          "COPY"
+        ],
+        "value": null
+      },
+      "input_sha256": "99786ae160080706eef523fc08f7b1f2d6b4a0990742a15aa07c6f773edefe54",
+      "argv": [
+        "python",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "expected": "DUPLICATE_KEY",
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT DUPLICATE_KEY\r\n",
+      "ok": true
+    },
+    {
+      "mutation": {
+        "index": 30,
+        "original_key": [
+          "OD-367",
+          ""
+        ],
+        "path": [
+          "uid"
+        ],
+        "value": ""
+      },
+      "input_sha256": "1eb162bbe1487cad787e85d1f0459cc4d5a89c0f0e6bb6f40bce818602118722",
+      "argv": [
+        "python",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "expected": "MISSING_UID",
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT MISSING_UID\r\n",
+      "ok": true
+    },
+    {
+      "mutation": {
+        "index": 322,
+        "original_key": [
+          "OD-367",
+          "PCB1:U_CMP_R"
+        ],
+        "path": [
+          "exact_MPN"
+        ],
+        "value": "TLV9032DSGR"
+      },
+      "input_sha256": "1269429ae0360554525ac7a66046cd73c4ad9b4f6fd9524f8d3bda74ce55892d",
+      "argv": [
+        "python",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "expected": "CROSS_VARIANT",
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT CROSS_VARIANT\r\n",
+      "ok": true
+    },
+    {
+      "mutation": {
+        "index": 0,
+        "original_key": [
+          "OD-367",
+          "PCB1:C_BP_RR"
+        ],
+        "path": [
+          "entity"
+        ],
+        "value": "VIRTUAL_PARASITIC"
+      },
+      "input_sha256": "5efc5110da7f13c7a94cc9a764b2b7004974fb2c5d53cc0a3a2982fe8cd0cfd0",
+      "argv": [
+        "python",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "expected": "VIRTUAL_BUY",
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VIRTUAL_BUY\r\n",
+      "ok": true
+    },
+    {
+      "mutation": {
+        "index": 58,
+        "original_key": [
+          "OD-367",
+          "PCB1:H_MK1_ACOUSTIC"
+        ],
+        "path": [
+          "procurement",
+          "order_qty"
+        ],
+        "value": 1
+      },
+      "input_sha256": "cb8e0ef58c2a8a75c6aca687187a718b21fdb734c4f166d87ce563fc90808f7a",
+      "argv": [
+        "python",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "expected": "VIRTUAL_BUY",
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VIRTUAL_BUY\r\n",
+      "ok": true
+    },
+    {
+      "mutation": {
+        "index": 0,
+        "original_key": [
+          "OD-367",
+          "PCB1:C_BP_RR"
+        ],
+        "path": [
+          "exact_MPN"
+        ],
+        "value": "100nF"
+      },
+      "input_sha256": "2f296614033b76ecbf4032c4f46e72854e1db05b84579418b056205762ac5122",
+      "argv": [
+        "python",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "expected": "PARAM_AS_MPN",
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT PARAM_AS_MPN\r\n",
+      "ok": true
+    },
+    {
+      "mutation": {
+        "index": 0,
+        "original_key": [
+          "OD-367",
+          "PCB1:C_BP_RR"
+        ],
+        "path": [
+          "geometry",
+          "body_max_XYZ",
+          0
+        ],
+        "value": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC"
+      },
+      "input_sha256": "c76b59d65a0981a2a703c504068d83925cf66dd9f9501b4883cdbc93f0e7b285",
+      "argv": [
+        "python",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "expected": "LIBRARY_AS_XYZ",
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT LIBRARY_AS_XYZ\r\n",
+      "ok": true
+    },
+    {
+      "mutation": {
+        "index": 346,
+        "original_key": [
+          "OD-367",
+          "PCB1:U38"
+        ],
+        "path": [
+          "classification"
+        ],
+        "value": "CONFIRMED"
+      },
+      "input_sha256": "dc2f565d100a4eba1b60a3817aa21ed7d35df7090a962e93911f7d5b95da8632",
+      "argv": [
+        "python",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "expected": "UNSUPPORTED_CONFIRMED",
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT UNSUPPORTED_CONFIRMED\r\n",
+      "ok": true
+    },
+    {
+      "mutation": {
+        "index": 30,
+        "original_key": [
+          "OD-367",
+          "PCB1:U19"
+        ],
+        "path": [
+          "drawing",
+          "source_key"
+        ],
+        "value": "UNKNOWN"
+      },
+      "input_sha256": "9e13226cc1934659bbaaca71a54f8a4a3b74f33db6c0cbd6fb72b68ff29d1c08",
+      "argv": [
+        "python",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "expected": "UNSUPPORTED_CONFIRMED",
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT UNSUPPORTED_CONFIRMED\r\n",
+      "ok": true
+    },
+    {
+      "mutation": {
+        "index": 30,
+        "original_key": [
+          "OD-367",
+          "PCB1:U19"
+        ],
+        "path": [
+          "design_qty"
+        ],
+        "value": -1
+      },
+      "input_sha256": "15378d6ad54b5cefb45c36bc6760e655e2dab5cb92cb2ec143c6092212c34303",
+      "argv": [
+        "python",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "expected": "BAD_QTY",
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT BAD_QTY\r\n",
+      "ok": true
+    },
+    {
+      "mutation": {
+        "index": 30,
+        "original_key": [
+          "OD-367",
+          "PCB1:U19"
+        ],
+        "path": [
+          "design_qty"
+        ],
+        "value": true
+      },
+      "input_sha256": "bc0e5fe73fe86e62b895ffefe615cc3227492321c0f8669283d8041c218465b8",
+      "argv": [
+        "python",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "expected": "BAD_QTY",
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT BAD_QTY\r\n",
+      "ok": true
+    },
+    {
+      "mutation": {
+        "index": 30,
+        "original_key": [
+          "OD-367",
+          "PCB1:U19"
+        ],
+        "path": [
+          "unit"
+        ],
+        "value": "reels"
+      },
+      "input_sha256": "de4cdc6ec19252e166485c4b1c8390b486e74655385990816115021d7ceb83ad",
+      "argv": [
+        "python",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "expected": "BAD_UNIT",
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT BAD_UNIT\r\n",
+      "ok": true
+    },
+    {
+      "mutation": {
+        "index": 30,
+        "original_key": [
+          "OD-367",
+          "PCB1:U19"
+        ],
+        "path": [
+          "geometry",
+          "unit"
+        ],
+        "value": "mil"
+      },
+      "input_sha256": "2da83c3ca6f1580c02ef7e00ffaa3f2c6e95b2ddba768867dd956145672154dd",
+      "argv": [
+        "python",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "expected": "BAD_UNIT",
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT BAD_UNIT\r\n",
+      "ok": true
+    },
+    {
+      "mutation": {
+        "index": 76,
+        "original_key": [
+          "OD-367",
+          "PCB1:R_SHED_V1"
+        ],
+        "path": [
+          "electrical",
+          "conflict_group"
+        ],
+        "value": "NONE"
+      },
+      "input_sha256": "5f7fc458c5d1e6b57adb24a9ddc94f2b0252a50d3817c2c82358c3a7ca35ca80",
+      "argv": [
+        "python",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "expected": "CONFLICT_OVERRIDE",
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT CONFLICT_OVERRIDE\r\n",
+      "ok": true
+    },
+    {
+      "mutation": {
+        "index": 30,
+        "original_key": [
+          "OD-367",
+          "PCB1:U19"
+        ],
+        "path": [
+          "source_rows",
+          "Y0_zero_index"
+        ],
+        "value": 999
+      },
+      "input_sha256": "4a2b633f73f74704ea9ad5a4c5fd0c82fcd307fbb022f5bf599b2b6f16d7437b",
+      "argv": [
+        "python",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "expected": "SOURCE_BINDING",
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT SOURCE_BINDING\r\n",
+      "ok": true
+    }
+  ],
+  "all_expected": true
+}

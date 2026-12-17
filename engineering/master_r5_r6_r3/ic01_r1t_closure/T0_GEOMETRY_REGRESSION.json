@@ -1,0 +1,2317 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-T-00-T0-GEOMETRY-REGRESSION",
+  "timestamp_utc": "2026-12-09T22:17:58.209813+00:00",
+  "governance": {
+    "status": "NOT FROZEN / NOT FOR FAB — ISOLATED CONTINUOUS GEOMETRY ALGORITHM FIX & PCB1 RE-AUDIT",
+    "formal_pcb_1db37ef3_unmodified": true,
+    "board_expansion_performed": false,
+    "apg_cutout_performed": false,
+    "formal_layout_modified": false,
+    "verdict_enum": [
+      "FEASIBLE_WITNESS_VERIFIED",
+      "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "NOT_FOUND_WITHIN_BUDGET",
+      "UNKNOWN",
+      "INVALID_INPUT"
+    ],
+    "mathematical_proof_policy": "Floating-point HiGHS status=2 is NEVER promoted to PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL. Exact infeasibility requires an independent zero-floating-point fractions.Fraction certificate (SINGLE_ITEM_CMER, FREE_AREA_BOUND, or SUBSET_LINF_CLIQUE_COVER); otherwise verdict is strictly demoted to UNKNOWN."
+  },
+  "mathematical_proof_of_bigM_and_lossless_clipping": {
+    "theorem_1_lossless_expanded_zone_clipping": "For any placed box B_i subset Z=[zx0,zx1]x[zy0,zy1] with w_i,h_i>0 and clearance c>=0, an obstacle O=[ox0,ox1]x[oy0,oy1] with ox1<=zx0-c or ox0>=zx1+c or oy1<=zy0-c or oy0>=zy1+c satisfies at least one of (L,R,B,T) unconditionally and is dropped losslessly. Every remaining obstacle is clipped to O_clip=[max(ox0,zx0-c),min(ox1,zx1+c)]x[max(oy0,zy0-c),min(oy1,zy1+c)]; whenever a side is clipped (e.g. ox0 < zx0-c -> cx0=zx0-c), x_i+W_i+c > zx0 >= cx0 > ox0 so that disjunction branch is identically False for both O and O_clip.",
+    "theorem_2_domain_valid_bigM_bounds_in_shifted_frame": "Shifting origin to (zx0,zy0) maps x'_i in [0,W_z], y'_i in [0,H_z], guaranteeing exact translation invariance and tight numerical conditioning. Exact per-constraint bounds: M_zone_x(i)=W_max_i+1e-6, M_zone_y(i)=H_max_i+1e-6; M_obs_L(i,o)=max(0,W_z+W_max_i+c-cx0)+1e-6, M_obs_R(i,o)=max(0,cx1+c)+1e-6, M_obs_B(i,o)=max(0,H_z+H_max_i+c-cy0)+1e-6, M_obs_T(i,o)=max(0,cy1+c)+1e-6; M_pair_L(i,j)=W_z+W_max_i+c+1e-6, M_pair_R(i,j)=W_z+W_max_j+c+1e-6, M_pair_B(i,j)=H_z+H_max_i+c+1e-6, M_pair_T(i,j)=H_z+H_max_j+c+1e-6; M_sym=W_z+1e-6. Verified over full variable box before every solve."
+  },
+  "t0_a_reproductions_and_soundness_suite": {
+    "REPRO_R1S_GPT_HW_01_bigM_overhang_obstacle": {
+      "defect_id": "R1S-GPT-HW-01",
+      "root_cause": "Pinned R1-S (759df70a) computed M_x = W_z + max(w,h) + c + 10 = 12.0, so for obstacle (-100,0,0.05,1) with pL=0 the inactive L-constraint x+W <= -100 + 12 = -88 remained violated!",
+      "pinned_r1s_759df70a_before": {
+        "obs_0_0_0p05_1_verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "obs_m100_0_0p05_1_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "obs_m100_0_0p05_1_status": 2,
+        "bug_reproduced": true
+      },
+      "r1t_fixed_after": {
+        "obs_0_0_0p05_1": {
+          "verdict": "FEASIBLE_WITNESS_VERIFIED",
+          "solver_status_code": 0,
+          "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "elapsed_ms": 1.858,
+          "big_m_domain_audit_ok": true,
+          "relevant_clipped_obstacles_count": 1,
+          "requested_count": 1,
+          "exact_max_packable": 1,
+          "clearance_mm": 0.0,
+          "zone_box_mm": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "witness_independent_audit": {
+            "witness_verified": true,
+            "exact_rational_zero_tol_verified": true,
+            "tolerance_mm": 1e-06,
+            "max_zone_violation_mm": 0.0,
+            "min_obstacle_linf_gap_mm": 0.0,
+            "min_obstacle_euclid_dist_mm": 0.0,
+            "max_obstacle_overlap_mm2": 0.0,
+            "min_pairwise_linf_gap_mm": null,
+            "min_pairwise_euclid_dist_mm": null,
+            "max_pairwise_overlap_mm2": 0.0,
+            "checked_against_unclipped_obstacles_count": 1
+          },
+          "witness_placements": [
+            {
+              "ref": "X",
+              "rot_deg": 0.0,
+              "box_mm": [
+                0.05,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "center_mm": [
+                0.525,
+                0.5
+              ],
+              "dims_mm": [
+                0.95,
+                1.0
+              ]
+            }
+          ]
+        },
+        "obs_m100_0_0p05_1": {
+          "verdict": "FEASIBLE_WITNESS_VERIFIED",
+          "solver_status_code": 0,
+          "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "elapsed_ms": 1.3,
+          "big_m_domain_audit_ok": true,
+          "relevant_clipped_obstacles_count": 1,
+          "requested_count": 1,
+          "exact_max_packable": 1,
+          "clearance_mm": 0.0,
+          "zone_box_mm": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "witness_independent_audit": {
+            "witness_verified": true,
+            "exact_rational_zero_tol_verified": true,
+            "tolerance_mm": 1e-06,
+            "max_zone_violation_mm": 0.0,
+            "min_obstacle_linf_gap_mm": 0.0,
+            "min_obstacle_euclid_dist_mm": 0.0,
+            "max_obstacle_overlap_mm2": 0.0,
+            "min_pairwise_linf_gap_mm": null,
+            "min_pairwise_euclid_dist_mm": null,
+            "max_pairwise_overlap_mm2": 0.0,
+            "checked_against_unclipped_obstacles_count": 1
+          },
+          "witness_placements": [
+            {
+              "ref": "X",
+              "rot_deg": 0.0,
+              "box_mm": [
+                0.05,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "center_mm": [
+                0.525,
+                0.5
+              ],
+              "dims_mm": [
+                0.95,
+                1.0
+              ]
+            }
+          ]
+        },
+        "fixed_verified": true
+      }
+    },
+    "REPRO_R1S_GPT_HW_02_empty_items_valid_zone": {
+      "defect_id": "R1S-GPT-HW-02",
+      "root_cause": "Pinned R1-S (759df70a) line 35 grouped `n == 0` with `W_z <= 0 or H_z <= 0` and returned PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL.",
+      "pinned_r1s_759df70a_before": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "status": "empty_zone_or_items",
+        "bug_reproduced": true
+      },
+      "r1t_fixed_after": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "status": "trivially_feasible_empty_items",
+        "solver_status_code": 0,
+        "requested_count": 0,
+        "exact_max_packable": 0,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "trivially_feasible_empty_items": true,
+          "checked_against_unclipped_obstacles_count": 0
+        },
+        "witness_placements": [],
+        "elapsed_ms": 0.007
+      },
+      "fixed_verified": true
+    },
+    "CE01_retained_central_outward_rounding": {
+      "r1r_bug_confirmed": true,
+      "r1t_result": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 1.278,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 1,
+        "requested_count": 1,
+        "exact_max_packable": 1,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": 0.0,
+          "min_obstacle_euclid_dist_mm": 0.0,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": null,
+          "min_pairwise_euclid_dist_mm": null,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 1
+        },
+        "witness_placements": [
+          {
+            "ref": "X",
+            "rot_deg": 0.0,
+            "box_mm": [
+              0.05,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "center_mm": [
+              0.525,
+              0.5
+            ],
+            "dims_mm": [
+              0.95,
+              1.0
+            ]
+          }
+        ]
+      }
+    },
+    "CE02_retained_clearance_0p05_separation": {
+      "r1t_result": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": true,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_SINGLE_ITEM_CMER",
+          "blocking_item": "X",
+          "item_dims_exact": [
+            "19/20",
+            "1"
+          ],
+          "allow_rotation": true,
+          "total_exact_cmers": 1,
+          "max_inscribed_square_exact": "9/10",
+          "max_inscribed_square_mm": 0.9
+        },
+        "elapsed_ms": 1.27,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 1,
+        "requested_count": 1,
+        "clearance_mm": 0.05,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "CE03_retained_rotation_0_vs_90": {
+      "zero_deg_only": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": true,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_SINGLE_ITEM_CMER",
+          "blocking_item": "L_1V8_2p60x2p10",
+          "item_dims_exact": [
+            "13/5",
+            "21/10"
+          ],
+          "allow_rotation": false,
+          "total_exact_cmers": 1,
+          "max_inscribed_square_exact": "43/20",
+          "max_inscribed_square_mm": 2.15
+        },
+        "elapsed_ms": 1.773,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 0,
+        "requested_count": 1,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          2.15,
+          2.65
+        ]
+      },
+      "zero_or_90_deg": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 1.484,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 0,
+        "requested_count": 1,
+        "exact_max_packable": 1,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          2.15,
+          2.65
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": null,
+          "min_obstacle_euclid_dist_mm": null,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": null,
+          "min_pairwise_euclid_dist_mm": null,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 0
+        },
+        "witness_placements": [
+          {
+            "ref": "L_1V8_2p60x2p10",
+            "rot_deg": 90.0,
+            "box_mm": [
+              0.0,
+              0.0,
+              2.1,
+              2.6
+            ],
+            "center_mm": [
+              1.05,
+              1.3
+            ],
+            "dims_mm": [
+              2.1,
+              2.6
+            ]
+          }
+        ]
+      }
+    },
+    "CE04_retained_subgrid_inflation": {
+      "r1r_bug_confirmed": true,
+      "r1t_result": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 1.999,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 2,
+        "requested_count": 1,
+        "exact_max_packable": 1,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          2.6,
+          2.5
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": 0.0,
+          "min_obstacle_euclid_dist_mm": 0.0,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": null,
+          "min_pairwise_euclid_dist_mm": null,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 2
+        },
+        "witness_placements": [
+          {
+            "ref": "WSON",
+            "rot_deg": 0.0,
+            "box_mm": [
+              0.02,
+              0.0,
+              2.52,
+              2.5
+            ],
+            "center_mm": [
+              1.27,
+              1.25
+            ],
+            "dims_mm": [
+              2.5,
+              2.5
+            ]
+          }
+        ]
+      }
+    },
+    "CE05_retained_stride2_gt250_cands": {
+      "r1r_bug_confirmed": true,
+      "r1t_result": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 2.157,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 3,
+        "requested_count": 2,
+        "exact_max_packable": 2,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          27.0,
+          2.1
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": 0.0,
+          "min_obstacle_euclid_dist_mm": 0.0,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": 0.1,
+          "min_pairwise_euclid_dist_mm": 0.1,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 3
+        },
+        "witness_placements": [
+          {
+            "ref": "ITEM_A_1x1",
+            "rot_deg": 0.0,
+            "box_mm": [
+              10.0,
+              1.1,
+              11.0,
+              2.1
+            ],
+            "center_mm": [
+              10.5,
+              1.6
+            ],
+            "dims_mm": [
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "ref": "ITEM_B_27x1",
+            "rot_deg": 0.0,
+            "box_mm": [
+              0.0,
+              0.0,
+              27.0,
+              1.0
+            ],
+            "center_mm": [
+              13.5,
+              0.5
+            ],
+            "dims_mm": [
+              27.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    },
+    "CE06_retained_node_limit_truncation_audit": {
+      "truncated_r1r_cases": {
+        "z2_opt1_r1p_route_a_5_tall": {
+          "nodes": 120003,
+          "search_exhaustive": false
+        },
+        "z2_opt1_upper_bound_all0201_stripped_r1r_ra_4_tall": {
+          "nodes": 120003,
+          "search_exhaustive": false
+        },
+        "z2_opt1_upper_bound_all0201_stripped_r1r_rb_3_tall": {
+          "nodes": 120003,
+          "search_exhaustive": false
+        }
+      }
+    },
+    "CE07_overhang_all_4_directions_and_extreme_1e5": {
+      "left_overhang_m1e5": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 1.625,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 1,
+        "requested_count": 1,
+        "exact_max_packable": 1,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": 0.0,
+          "min_obstacle_euclid_dist_mm": 0.0,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": null,
+          "min_pairwise_euclid_dist_mm": null,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 1
+        },
+        "witness_placements": [
+          {
+            "ref": "X",
+            "rot_deg": 0.0,
+            "box_mm": [
+              0.05,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "center_mm": [
+              0.525,
+              0.5
+            ],
+            "dims_mm": [
+              0.95,
+              1.0
+            ]
+          }
+        ]
+      },
+      "right_overhang_p1e5": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 1.355,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 1,
+        "requested_count": 1,
+        "exact_max_packable": 1,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": 0.0,
+          "min_obstacle_euclid_dist_mm": 0.0,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": null,
+          "min_pairwise_euclid_dist_mm": null,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 1
+        },
+        "witness_placements": [
+          {
+            "ref": "X",
+            "rot_deg": 0.0,
+            "box_mm": [
+              0.0,
+              0.0,
+              0.95,
+              1.0
+            ],
+            "center_mm": [
+              0.475,
+              0.5
+            ],
+            "dims_mm": [
+              0.95,
+              1.0
+            ]
+          }
+        ]
+      },
+      "bottom_overhang_m1e5": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 1.299,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 1,
+        "requested_count": 1,
+        "exact_max_packable": 1,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": 0.0,
+          "min_obstacle_euclid_dist_mm": 0.0,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": null,
+          "min_pairwise_euclid_dist_mm": null,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 1
+        },
+        "witness_placements": [
+          {
+            "ref": "X",
+            "rot_deg": 0.0,
+            "box_mm": [
+              0.0,
+              0.05,
+              1.0,
+              1.0
+            ],
+            "center_mm": [
+              0.5,
+              0.525
+            ],
+            "dims_mm": [
+              1.0,
+              0.95
+            ]
+          }
+        ]
+      },
+      "top_overhang_p1e5": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 1.435,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 1,
+        "requested_count": 1,
+        "exact_max_packable": 1,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": 0.0,
+          "min_obstacle_euclid_dist_mm": 0.0,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": null,
+          "min_pairwise_euclid_dist_mm": null,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 1
+        },
+        "witness_placements": [
+          {
+            "ref": "X",
+            "rot_deg": 0.0,
+            "box_mm": [
+              0.0,
+              0.0,
+              1.0,
+              0.95
+            ],
+            "center_mm": [
+              0.5,
+              0.475
+            ],
+            "dims_mm": [
+              1.0,
+              0.95
+            ]
+          }
+        ]
+      },
+      "all_4_sides_simultaneous_overhang": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 3.192,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 4,
+        "requested_count": 1,
+        "exact_max_packable": 1,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          2.0,
+          2.0
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": 0.0,
+          "min_obstacle_euclid_dist_mm": 0.0,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": null,
+          "min_pairwise_euclid_dist_mm": null,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 4
+        },
+        "witness_placements": [
+          {
+            "ref": "CENTER",
+            "rot_deg": 0.0,
+            "box_mm": [
+              0.25,
+              0.25,
+              1.75,
+              1.75
+            ],
+            "center_mm": [
+              1.0,
+              1.0
+            ],
+            "dims_mm": [
+              1.5,
+              1.5
+            ]
+          }
+        ]
+      }
+    },
+    "CE08_translation_invariance": {
+      "shift_mm": [
+        1000.25,
+        -500.75
+      ],
+      "base_verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "shifted_verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "max_coordinate_drift_mm": 0.0,
+      "bit_exact_translation_invariant": true
+    },
+    "CE09_positive_clearance_external_obstacle_within_c": {
+      "purpose": "Proves clipping MUST use expanded zone [zx0-c, zx1+c], NOT raw zone [zx0, zx1]!",
+      "item_0p98_must_be_infeasible": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": true,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_SINGLE_ITEM_CMER",
+          "blocking_item": "TOO_WIDE",
+          "item_dims_exact": [
+            "49/50",
+            "1"
+          ],
+          "allow_rotation": false,
+          "total_exact_cmers": 1,
+          "max_inscribed_square_exact": "97/100",
+          "max_inscribed_square_mm": 0.97
+        },
+        "elapsed_ms": 1.394,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 1,
+        "requested_count": 1,
+        "clearance_mm": 0.05,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ]
+      },
+      "item_0p97_must_be_feasible_at_x0p03": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 2.089,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 1,
+        "requested_count": 1,
+        "exact_max_packable": 1,
+        "clearance_mm": 0.05,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": 0.05,
+          "min_obstacle_euclid_dist_mm": 0.05,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": null,
+          "min_pairwise_euclid_dist_mm": null,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 1
+        },
+        "witness_placements": [
+          {
+            "ref": "EXACT_FIT",
+            "rot_deg": 0.0,
+            "box_mm": [
+              0.03,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "center_mm": [
+              0.515,
+              0.5
+            ],
+            "dims_mm": [
+              0.97,
+              1.0
+            ]
+          }
+        ]
+      }
+    },
+    "CE10_pairwise_exclusion_rotation_and_subset_mode": {
+      "two_1x1_in_2p05x1_with_c0p05_feasible": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 1.762,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 0,
+        "requested_count": 2,
+        "exact_max_packable": 2,
+        "clearance_mm": 0.05,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          2.05,
+          1.0
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": null,
+          "min_obstacle_euclid_dist_mm": null,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": 0.05,
+          "min_pairwise_euclid_dist_mm": 0.05,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 0
+        },
+        "witness_placements": [
+          {
+            "ref": "A",
+            "rot_deg": 0.0,
+            "box_mm": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "center_mm": [
+              0.5,
+              0.5
+            ],
+            "dims_mm": [
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "ref": "B",
+            "rot_deg": 0.0,
+            "box_mm": [
+              1.05,
+              0.0,
+              2.05,
+              1.0
+            ],
+            "center_mm": [
+              1.55,
+              0.5
+            ],
+            "dims_mm": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "two_1x1_in_2p04x1_with_c0p05_infeasible": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": true,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_SUBSET_LINF_CLIQUE_COVER",
+          "subset_min_side_exact": "1",
+          "required_sep_exact": "21/20",
+          "subset_items_required": 2,
+          "subset_items": [
+            "A",
+            "B"
+          ],
+          "exact_clique_upper_bound": 1,
+          "all_cliques_diameter_lt_sep_verified": true,
+          "all_feasible_corner_tiles_covered_verified": true,
+          "clique_boxes_mm": [
+            [
+              0.0,
+              0.0,
+              1.04,
+              0.0
+            ]
+          ],
+          "pigeonhole_conclusion": "Exact rational feasible corner set F_s is 100% covered by 1 closed boxes each of L_inf diameter < 1.050000 mm -> at most 1 < 2 items from subset can ever fit in continuous R^2."
+        },
+        "elapsed_ms": 1.974,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 0,
+        "requested_count": 2,
+        "clearance_mm": 0.05,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          2.04,
+          1.0
+        ]
+      },
+      "subset_mode_3_squares_in_2p05x1_c0p05": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "fp_solver_claimed_max_subset": 2,
+        "lower_bound_verified_witness_count": 2,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_FREE_AREA_BOUND",
+          "total_item_area_exact": "3",
+          "exact_free_area_exact": "41/20",
+          "total_item_area_mm2": 3.0,
+          "exact_free_area_mm2": 2.05
+        },
+        "elapsed_ms": 13.413,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 0,
+        "requested_count": 3,
+        "clearance_mm": 0.05,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          2.05,
+          1.0
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": null,
+          "min_obstacle_euclid_dist_mm": null,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": 0.05,
+          "min_pairwise_euclid_dist_mm": 0.05,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 0
+        },
+        "witness_placements": [
+          {
+            "ref": "A",
+            "rot_deg": 0.0,
+            "box_mm": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "center_mm": [
+              0.5,
+              0.5
+            ],
+            "dims_mm": [
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "ref": "B",
+            "rot_deg": 0.0,
+            "box_mm": [
+              1.05,
+              0.0,
+              2.05,
+              1.0
+            ],
+            "center_mm": [
+              1.55,
+              0.5
+            ],
+            "dims_mm": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    },
+    "CE11_invalid_nonfinite_and_degenerate_inputs": {
+      "nan_zone": {
+        "verdict": "INVALID_INPUT",
+        "error": "non-finite value (NaN/Inf) in zone_box, clearance, or time_limit_s",
+        "elapsed_ms": 0.005
+      },
+      "inf_obstacle": {
+        "verdict": "INVALID_INPUT",
+        "error": "non-finite obstacle[0]",
+        "elapsed_ms": 0.006
+      },
+      "negative_clearance": {
+        "verdict": "INVALID_INPUT",
+        "error": "negative clearance (-0.01) is invalid",
+        "elapsed_ms": 0.004
+      },
+      "inverted_zone": {
+        "verdict": "INVALID_INPUT",
+        "error": "inverted zone_box (2.0,0.0,1.0,1.0)",
+        "elapsed_ms": 0.002
+      },
+      "zero_width_item": {
+        "verdict": "INVALID_INPUT",
+        "error": "non-positive item[0] dimensions (0.0, 0.5)",
+        "elapsed_ms": 0.004
+      },
+      "inverted_obstacle": {
+        "verdict": "INVALID_INPUT",
+        "error": "inverted obstacle[0] (0.5,0.0,0.2,1.0)",
+        "elapsed_ms": 0.004
+      },
+      "degenerate_zero_area_zone_with_item": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "status": "degenerate_zero_area_zone_with_items",
+        "requested_count": 1,
+        "exact_max_packable": 0,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_DEGENERATE_ZERO_AREA_ZONE",
+          "details": "Zone has zero exact width or height while n > 0 positive-area items are required."
+        },
+        "elapsed_ms": 0.022
+      },
+      "degenerate_zero_area_zone_empty_items": {
+        "verdict": "UNKNOWN",
+        "status": "degenerate_zero_area_zone_empty_items",
+        "requested_count": 0,
+        "elapsed_ms": 0.002
+      }
+    },
+    "CE12_timeout_and_fp_status2_demotion_to_UNKNOWN": {
+      "fp_status2_natural_heterogeneous_no_exact_cert": {
+        "verdict": "UNKNOWN",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": false,
+        "exact_rational_certificate": {
+          "proved": false,
+          "certificate_type": null,
+          "exact_free_area_mm2": 9.0,
+          "total_item_area_mm2": 8.14,
+          "total_exact_cmers": 1,
+          "note": "No independent exact-rational CMER, area, or subset L_inf clique-cover certificate closed this instance."
+        },
+        "epistemic_note": "Floating-point MILP status=2 is NOT a mathematically complete continuous-space proof certificate without an independent exact rational certificate -> strictly demoted to UNKNOWN!",
+        "elapsed_ms": 2.378,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 0,
+        "requested_count": 4,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          3.0,
+          3.0
+        ]
+      },
+      "fp_status2_forced_no_cert_check": {
+        "verdict": "UNKNOWN",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": false,
+        "exact_rational_certificate": {
+          "proved": false,
+          "certificate_type": null,
+          "note": "Deliberately withheld for FP-status-2 demotion test"
+        },
+        "epistemic_note": "Floating-point MILP status=2 is NOT a mathematically complete continuous-space proof certificate without an independent exact rational certificate -> strictly demoted to UNKNOWN!",
+        "elapsed_ms": 2.307,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 1,
+        "requested_count": 1,
+        "clearance_mm": 0.05,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ]
+      },
+      "timeout_budget_truncation": {
+        "verdict": "NOT_FOUND_WITHIN_BUDGET",
+        "solver_status_code": 1,
+        "solver_message": "Time limit reached. (HiGHS Status 13: model_status is Time limit reached; primal_status is None)",
+        "elapsed_ms": 22.975,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 64,
+        "requested_count": 18,
+        "clearance_mm": 0.02,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          10.0,
+          10.0
+        ],
+        "warning": "Solver did not finish within time/numerical budget -> NEVER claim UNSAT!"
+      }
+    }
+  },
+  "t0_b_pcb1_affected_fixed_models_reaudit": {
+    "fcu_front_wson_eng_edge0p30": {
+      "r1s_old_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "r1t_new_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "overhanging_obstacles_in_pcb1_zone": 2,
+      "r1t_detail": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": true,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_SINGLE_ITEM_CMER",
+          "blocking_item": "SINGLE_WSON_2p5x2p5",
+          "item_dims_exact": [
+            "5/2",
+            "5/2"
+          ],
+          "allow_rotation": true,
+          "total_exact_cmers": 57,
+          "max_inscribed_square_exact": "32/25",
+          "max_inscribed_square_mm": 1.28
+        },
+        "elapsed_ms": 1.746,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 22,
+        "requested_count": 1,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.3,
+          0.3,
+          6.5,
+          7.5
+        ]
+      }
+    },
+    "fcu_front_wson_pure_edge0p00": {
+      "r1s_old_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "r1t_new_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "overhanging_obstacles_in_pcb1_zone": 2,
+      "r1t_detail": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": true,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_SINGLE_ITEM_CMER",
+          "blocking_item": "SINGLE_WSON_2p5x2p5",
+          "item_dims_exact": [
+            "5/2",
+            "5/2"
+          ],
+          "allow_rotation": true,
+          "total_exact_cmers": 57,
+          "max_inscribed_square_exact": "32/25",
+          "max_inscribed_square_mm": 1.28
+        },
+        "elapsed_ms": 1.843,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 22,
+        "requested_count": 1,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          0.0,
+          0.0,
+          6.5,
+          7.8
+        ]
+      }
+    },
+    "z2_opt1_r1r_ra_4tall_eng0p30_decision": {
+      "r1s_old_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "r1t_new_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "overhanging_obstacles_in_pcb1_zone": 7,
+      "r1t_detail": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": true,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_SUBSET_LINF_CLIQUE_COVER",
+          "subset_min_side_exact": "5/2",
+          "required_sep_exact": "5/2",
+          "subset_items_required": 3,
+          "subset_items": [
+            "U_CMP_R",
+            "U40_G12",
+            "U41_OPA2333"
+          ],
+          "exact_clique_upper_bound": 2,
+          "all_cliques_diameter_lt_sep_verified": true,
+          "all_feasible_corner_tiles_covered_verified": true,
+          "clique_boxes_mm": [
+            [
+              24.7,
+              0.3,
+              24.84,
+              0.905
+            ],
+            [
+              24.765,
+              4.565,
+              24.86,
+              5.0
+            ]
+          ],
+          "pigeonhole_conclusion": "Exact rational feasible corner set F_s is 100% covered by 2 closed boxes each of L_inf diameter < 2.500000 mm -> at most 2 < 3 items from subset can ever fit in continuous R^2."
+        },
+        "elapsed_ms": 9.033,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 45,
+        "requested_count": 4,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          5.0,
+          0.3,
+          33.0,
+          7.5
+        ]
+      }
+    },
+    "z2_opt1_r1r_rb_3tall_eng0p30_decision": {
+      "r1s_old_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "r1t_new_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "overhanging_obstacles_in_pcb1_zone": 7,
+      "r1t_detail": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": true,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_SUBSET_LINF_CLIQUE_COVER",
+          "subset_min_side_exact": "5/2",
+          "required_sep_exact": "5/2",
+          "subset_items_required": 3,
+          "subset_items": [
+            "U_CMP_R",
+            "U40_G12",
+            "U41_OPA2333"
+          ],
+          "exact_clique_upper_bound": 2,
+          "all_cliques_diameter_lt_sep_verified": true,
+          "all_feasible_corner_tiles_covered_verified": true,
+          "clique_boxes_mm": [
+            [
+              24.7,
+              0.3,
+              24.84,
+              0.905
+            ],
+            [
+              24.765,
+              4.565,
+              24.86,
+              5.0
+            ]
+          ],
+          "pigeonhole_conclusion": "Exact rational feasible corner set F_s is 100% covered by 2 closed boxes each of L_inf diameter < 2.500000 mm -> at most 2 < 3 items from subset can ever fit in continuous R^2."
+        },
+        "elapsed_ms": 7.879,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 45,
+        "requested_count": 3,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          5.0,
+          0.3,
+          33.0,
+          7.5
+        ]
+      }
+    },
+    "z2_opt1_r1r_rb_2tall_eng0p30_witness": {
+      "r1s_old_verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "r1t_new_verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "overhanging_obstacles_in_pcb1_zone": 7,
+      "r1t_detail": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 18.849,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 45,
+        "requested_count": 2,
+        "exact_max_packable": 2,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          5.0,
+          0.3,
+          33.0,
+          7.5
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": 0.0,
+          "min_obstacle_euclid_dist_mm": 0.0,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": 2.2,
+          "min_pairwise_euclid_dist_mm": 2.2,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 86
+        },
+        "witness_placements": [
+          {
+            "ref": "U_CMP_R",
+            "rot_deg": 0.0,
+            "box_mm": [
+              24.765,
+              0.3,
+              27.265,
+              2.8
+            ],
+            "center_mm": [
+              26.015,
+              1.55
+            ],
+            "dims_mm": [
+              2.5,
+              2.5
+            ]
+          },
+          {
+            "ref": "U40_G12",
+            "rot_deg": 0.0,
+            "box_mm": [
+              24.765,
+              5.0,
+              27.265,
+              7.5
+            ],
+            "center_mm": [
+              26.015,
+              6.25
+            ],
+            "dims_mm": [
+              2.5,
+              2.5
+            ]
+          }
+        ]
+      }
+    },
+    "z2_opt1_r1r_rb_2tall_eng0p30_posclear0p05": {
+      "r1s_old_verdict": "NEW_IN_R1T",
+      "r1t_new_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "overhanging_obstacles_in_pcb1_zone": 4,
+      "r1t_detail": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": true,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_SUBSET_LINF_CLIQUE_COVER",
+          "subset_min_side_exact": "5/2",
+          "required_sep_exact": "51/20",
+          "subset_items_required": 2,
+          "subset_items": [
+            "U_CMP_R",
+            "U40_G12"
+          ],
+          "exact_clique_upper_bound": 1,
+          "all_cliques_diameter_lt_sep_verified": true,
+          "all_feasible_corner_tiles_covered_verified": true,
+          "clique_boxes_mm": [
+            [
+              24.75,
+              0.3,
+              24.79,
+              0.855
+            ]
+          ],
+          "pigeonhole_conclusion": "Exact rational feasible corner set F_s is 100% covered by 1 closed boxes each of L_inf diameter < 2.550000 mm -> at most 1 < 2 items from subset can ever fit in continuous R^2."
+        },
+        "elapsed_ms": 4.241,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 45,
+        "requested_count": 2,
+        "clearance_mm": 0.05,
+        "zone_box_mm": [
+          5.0,
+          0.3,
+          33.0,
+          7.5
+        ]
+      }
+    },
+    "z2_opt1_r1r_ra_4tall_pure0p00_decision": {
+      "r1s_old_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "r1t_new_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "overhanging_obstacles_in_pcb1_zone": 7,
+      "r1t_detail": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": true,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_SUBSET_LINF_CLIQUE_COVER",
+          "subset_min_side_exact": "5/2",
+          "required_sep_exact": "5/2",
+          "subset_items_required": 3,
+          "subset_items": [
+            "U_CMP_R",
+            "U40_G12",
+            "U41_OPA2333"
+          ],
+          "exact_clique_upper_bound": 2,
+          "all_cliques_diameter_lt_sep_verified": true,
+          "all_feasible_corner_tiles_covered_verified": true,
+          "clique_boxes_mm": [
+            [
+              24.7,
+              0.0,
+              24.84,
+              0.905
+            ],
+            [
+              24.765,
+              4.565,
+              24.86,
+              5.3
+            ]
+          ],
+          "pigeonhole_conclusion": "Exact rational feasible corner set F_s is 100% covered by 2 closed boxes each of L_inf diameter < 2.500000 mm -> at most 2 < 3 items from subset can ever fit in continuous R^2."
+        },
+        "elapsed_ms": 11.539,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 45,
+        "requested_count": 4,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          5.0,
+          0.0,
+          33.0,
+          7.8
+        ]
+      }
+    },
+    "z2_opt1_r1r_rb_3tall_pure0p00_decision": {
+      "r1s_old_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "r1t_new_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "overhanging_obstacles_in_pcb1_zone": 7,
+      "r1t_detail": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": true,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_SUBSET_LINF_CLIQUE_COVER",
+          "subset_min_side_exact": "5/2",
+          "required_sep_exact": "5/2",
+          "subset_items_required": 3,
+          "subset_items": [
+            "U_CMP_R",
+            "U40_G12",
+            "U41_OPA2333"
+          ],
+          "exact_clique_upper_bound": 2,
+          "all_cliques_diameter_lt_sep_verified": true,
+          "all_feasible_corner_tiles_covered_verified": true,
+          "clique_boxes_mm": [
+            [
+              24.7,
+              0.0,
+              24.84,
+              0.905
+            ],
+            [
+              24.765,
+              4.565,
+              24.86,
+              5.3
+            ]
+          ],
+          "pigeonhole_conclusion": "Exact rational feasible corner set F_s is 100% covered by 2 closed boxes each of L_inf diameter < 2.500000 mm -> at most 2 < 3 items from subset can ever fit in continuous R^2."
+        },
+        "elapsed_ms": 7.039,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 45,
+        "requested_count": 3,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          5.0,
+          0.0,
+          33.0,
+          7.8
+        ]
+      }
+    },
+    "z2_opt2_r1r_ra_3tall_eng0p30_decision": {
+      "r1s_old_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "r1t_new_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "overhanging_obstacles_in_pcb1_zone": 7,
+      "r1t_detail": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": true,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_SINGLE_ITEM_CMER",
+          "blocking_item": "U40_G12",
+          "item_dims_exact": [
+            "5/2",
+            "5/2"
+          ],
+          "allow_rotation": true,
+          "total_exact_cmers": 123,
+          "max_inscribed_square_exact": "23/25",
+          "max_inscribed_square_mm": 0.92
+        },
+        "elapsed_ms": 6.733,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 47,
+        "requested_count": 3,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          5.0,
+          0.3,
+          33.0,
+          7.5
+        ]
+      }
+    },
+    "z2_opt2_r1r_rb_2tall_eng0p30_decision": {
+      "r1s_old_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "r1t_new_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "overhanging_obstacles_in_pcb1_zone": 7,
+      "r1t_detail": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": true,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_SINGLE_ITEM_CMER",
+          "blocking_item": "U40_G12",
+          "item_dims_exact": [
+            "5/2",
+            "5/2"
+          ],
+          "allow_rotation": true,
+          "total_exact_cmers": 123,
+          "max_inscribed_square_exact": "23/25",
+          "max_inscribed_square_mm": 0.92
+        },
+        "elapsed_ms": 4.17,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 47,
+        "requested_count": 2,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          5.0,
+          0.3,
+          33.0,
+          7.5
+        ]
+      }
+    },
+    "z2_opt2_r1r_rb_1wson_pure0p00_decision": {
+      "r1s_old_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "r1t_new_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "overhanging_obstacles_in_pcb1_zone": 7,
+      "r1t_detail": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": true,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_SINGLE_ITEM_CMER",
+          "blocking_item": "U40_G12",
+          "item_dims_exact": [
+            "5/2",
+            "5/2"
+          ],
+          "allow_rotation": true,
+          "total_exact_cmers": 123,
+          "max_inscribed_square_exact": "23/25",
+          "max_inscribed_square_mm": 0.92
+        },
+        "elapsed_ms": 3.336,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 47,
+        "requested_count": 1,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          5.0,
+          0.0,
+          33.0,
+          7.8
+        ]
+      }
+    },
+    "z2_opt1_no0201_r1r_ra_4tall_eng0p30_decision": {
+      "r1s_old_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "r1t_new_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "overhanging_obstacles_in_pcb1_zone": 3,
+      "r1t_detail": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": true,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_SUBSET_LINF_CLIQUE_COVER",
+          "subset_min_side_exact": "5/2",
+          "required_sep_exact": "5/2",
+          "subset_items_required": 3,
+          "subset_items": [
+            "U_CMP_R",
+            "U40_G12",
+            "U41_OPA2333"
+          ],
+          "exact_clique_upper_bound": 2,
+          "all_cliques_diameter_lt_sep_verified": true,
+          "all_feasible_corner_tiles_covered_verified": true,
+          "clique_boxes_mm": [
+            [
+              24.13,
+              2.65,
+              25.2,
+              5.0
+            ],
+            [
+              24.7,
+              0.3,
+              25.2,
+              2.65
+            ]
+          ],
+          "pigeonhole_conclusion": "Exact rational feasible corner set F_s is 100% covered by 2 closed boxes each of L_inf diameter < 2.500000 mm -> at most 2 < 3 items from subset can ever fit in continuous R^2."
+        },
+        "elapsed_ms": 5.194,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 17,
+        "requested_count": 4,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          5.0,
+          0.3,
+          33.0,
+          7.5
+        ]
+      }
+    },
+    "z2_opt1_no0201_r1r_rb_3tall_eng0p30_decision": {
+      "r1s_old_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "r1t_new_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "overhanging_obstacles_in_pcb1_zone": 3,
+      "r1t_detail": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": true,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_SUBSET_LINF_CLIQUE_COVER",
+          "subset_min_side_exact": "5/2",
+          "required_sep_exact": "5/2",
+          "subset_items_required": 3,
+          "subset_items": [
+            "U_CMP_R",
+            "U40_G12",
+            "U41_OPA2333"
+          ],
+          "exact_clique_upper_bound": 2,
+          "all_cliques_diameter_lt_sep_verified": true,
+          "all_feasible_corner_tiles_covered_verified": true,
+          "clique_boxes_mm": [
+            [
+              24.13,
+              2.65,
+              25.2,
+              5.0
+            ],
+            [
+              24.7,
+              0.3,
+              25.2,
+              2.65
+            ]
+          ],
+          "pigeonhole_conclusion": "Exact rational feasible corner set F_s is 100% covered by 2 closed boxes each of L_inf diameter < 2.500000 mm -> at most 2 < 3 items from subset can ever fit in continuous R^2."
+        },
+        "elapsed_ms": 4.02,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 17,
+        "requested_count": 3,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          5.0,
+          0.3,
+          33.0,
+          7.5
+        ]
+      }
+    },
+    "z2_opt1_no0201_r1r_rb_3tall_pure0p00_decision": {
+      "r1s_old_verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "r1t_new_verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "overhanging_obstacles_in_pcb1_zone": 3,
+      "r1t_detail": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 12.612,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 17,
+        "requested_count": 3,
+        "exact_max_packable": 3,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          5.0,
+          0.0,
+          33.0,
+          7.8
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": 0.0,
+          "min_obstacle_euclid_dist_mm": 0.0,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": 0.0,
+          "min_pairwise_euclid_dist_mm": 0.0,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 29
+        },
+        "witness_placements": [
+          {
+            "ref": "U_CMP_R",
+            "rot_deg": 0.0,
+            "box_mm": [
+              25.2,
+              2.5,
+              27.7,
+              5.0
+            ],
+            "center_mm": [
+              26.45,
+              3.75
+            ],
+            "dims_mm": [
+              2.5,
+              2.5
+            ]
+          },
+          {
+            "ref": "U40_G12",
+            "rot_deg": 0.0,
+            "box_mm": [
+              25.2,
+              5.3,
+              27.7,
+              7.8
+            ],
+            "center_mm": [
+              26.45,
+              6.55
+            ],
+            "dims_mm": [
+              2.5,
+              2.5
+            ]
+          },
+          {
+            "ref": "U41_OPA2333",
+            "rot_deg": 0.0,
+            "box_mm": [
+              25.2,
+              0.0,
+              27.7,
+              2.5
+            ],
+            "center_mm": [
+              26.45,
+              1.25
+            ],
+            "dims_mm": [
+              2.5,
+              2.5
+            ]
+          }
+        ]
+      }
+    },
+    "z2_opt1_no0201_r1r_ra_4tall_pure0p00_decision": {
+      "r1s_old_verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "r1t_new_verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "overhanging_obstacles_in_pcb1_zone": 3,
+      "r1t_detail": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 20.382,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 17,
+        "requested_count": 4,
+        "exact_max_packable": 4,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          5.0,
+          0.0,
+          33.0,
+          7.8
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": 0.0,
+          "min_obstacle_euclid_dist_mm": 0.0,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": 0.0,
+          "min_pairwise_euclid_dist_mm": 0.0,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 29
+        },
+        "witness_placements": [
+          {
+            "ref": "U_CMP_R",
+            "rot_deg": 0.0,
+            "box_mm": [
+              24.7,
+              2.5,
+              27.2,
+              5.0
+            ],
+            "center_mm": [
+              25.95,
+              3.75
+            ],
+            "dims_mm": [
+              2.5,
+              2.5
+            ]
+          },
+          {
+            "ref": "U40_G12",
+            "rot_deg": 0.0,
+            "box_mm": [
+              24.7,
+              0.0,
+              27.2,
+              2.5
+            ],
+            "center_mm": [
+              25.95,
+              1.25
+            ],
+            "dims_mm": [
+              2.5,
+              2.5
+            ]
+          },
+          {
+            "ref": "U41_OPA2333",
+            "rot_deg": 0.0,
+            "box_mm": [
+              24.7,
+              5.3,
+              27.2,
+              7.8
+            ],
+            "center_mm": [
+              25.95,
+              6.55
+            ],
+            "dims_mm": [
+              2.5,
+              2.5
+            ]
+          },
+          {
+            "ref": "L_1V8",
+            "rot_deg": 0.0,
+            "box_mm": [
+              29.44,
+              5.52,
+              32.04,
+              7.62
+            ],
+            "center_mm": [
+              30.74,
+              6.57
+            ],
+            "dims_mm": [
+              2.6,
+              2.1
+            ]
+          }
+        ]
+      }
+    },
+    "z2_opt1_no0201_r1r_ra_4tall_pure0p00_posclear0p05": {
+      "r1s_old_verdict": "NEW_IN_R1T",
+      "r1t_new_verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "overhanging_obstacles_in_pcb1_zone": 3,
+      "r1t_detail": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 15.886,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 17,
+        "requested_count": 4,
+        "exact_max_packable": 4,
+        "clearance_mm": 0.05,
+        "zone_box_mm": [
+          5.0,
+          0.0,
+          33.0,
+          7.8
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": 0.05,
+          "min_obstacle_euclid_dist_mm": 0.05,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": 0.05,
+          "min_pairwise_euclid_dist_mm": 0.05,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 29
+        },
+        "witness_placements": [
+          {
+            "ref": "U_CMP_R",
+            "rot_deg": 0.0,
+            "box_mm": [
+              24.75,
+              2.55,
+              27.25,
+              5.05
+            ],
+            "center_mm": [
+              26.0,
+              3.8
+            ],
+            "dims_mm": [
+              2.5,
+              2.5
+            ]
+          },
+          {
+            "ref": "U40_G12",
+            "rot_deg": 0.0,
+            "box_mm": [
+              24.75,
+              0.0,
+              27.25,
+              2.5
+            ],
+            "center_mm": [
+              26.0,
+              1.25
+            ],
+            "dims_mm": [
+              2.5,
+              2.5
+            ]
+          },
+          {
+            "ref": "U41_OPA2333",
+            "rot_deg": 0.0,
+            "box_mm": [
+              24.75,
+              5.3,
+              27.25,
+              7.8
+            ],
+            "center_mm": [
+              26.0,
+              6.55
+            ],
+            "dims_mm": [
+              2.5,
+              2.5
+            ]
+          },
+          {
+            "ref": "L_1V8",
+            "rot_deg": 0.0,
+            "box_mm": [
+              29.49,
+              5.57,
+              32.09,
+              7.67
+            ],
+            "center_mm": [
+              30.79,
+              6.62
+            ],
+            "dims_mm": [
+              2.6,
+              2.1
+            ]
+          }
+        ]
+      }
+    },
+    "fcu_apg_single_rb521_eng0p30_witness": {
+      "r1s_old_verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "r1t_new_verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "overhanging_obstacles_in_pcb1_zone": 2,
+      "r1t_detail": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 19.021,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 69,
+        "requested_count": 1,
+        "exact_max_packable": 1,
+        "clearance_mm": 0.0,
+        "zone_box_mm": [
+          6.5,
+          0.3,
+          41.5,
+          7.5
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": 0.0,
+          "min_obstacle_euclid_dist_mm": 0.0,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": null,
+          "min_pairwise_euclid_dist_mm": null,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 89
+        },
+        "witness_placements": [
+          {
+            "ref": "D_VDD_OR2_RB521_pad",
+            "rot_deg": 90.0,
+            "box_mm": [
+              25.145,
+              3.605,
+              25.845,
+              4.755
+            ],
+            "center_mm": [
+              25.495,
+              4.18
+            ],
+            "dims_mm": [
+              0.7,
+              1.15
+            ]
+          }
+        ]
+      }
+    },
+    "fcu_apg_single_rb521_eng0p30_posclear0p05": {
+      "r1s_old_verdict": "NEW_IN_R1T",
+      "r1t_new_verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "overhanging_obstacles_in_pcb1_zone": 3,
+      "r1t_detail": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 9.639,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 70,
+        "requested_count": 1,
+        "exact_max_packable": 1,
+        "clearance_mm": 0.05,
+        "zone_box_mm": [
+          6.5,
+          0.3,
+          41.5,
+          7.5
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": 0.05,
+          "min_obstacle_euclid_dist_mm": 0.05,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": null,
+          "min_pairwise_euclid_dist_mm": null,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 89
+        },
+        "witness_placements": [
+          {
+            "ref": "D_VDD_OR2_RB521_pad",
+            "rot_deg": 0.0,
+            "box_mm": [
+              24.53,
+              3.895,
+              25.68,
+              4.595
+            ],
+            "center_mm": [
+              25.105,
+              4.245
+            ],
+            "dims_mm": [
+              1.15,
+              0.7
+            ]
+          }
+        ]
+      }
+    },
+    "bcu_z2_opt1_single_lm66200_2p5x2p0_eng0p30": {
+      "r1s_old_verdict": "NEW_IN_R1T",
+      "r1t_new_verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "overhanging_obstacles_in_pcb1_zone": 4,
+      "r1t_detail": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 10.904,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 45,
+        "requested_count": 1,
+        "exact_max_packable": 1,
+        "clearance_mm": 0.05,
+        "zone_box_mm": [
+          5.0,
+          0.3,
+          33.0,
+          7.5
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": 0.05,
+          "min_obstacle_euclid_dist_mm": 0.05,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": null,
+          "min_pairwise_euclid_dist_mm": null,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 86
+        },
+        "witness_placements": [
+          {
+            "ref": "U_ID_R_LM66200",
+            "rot_deg": 0.0,
+            "box_mm": [
+              24.75,
+              0.3,
+              27.25,
+              2.3
+            ],
+            "center_mm": [
+              26.0,
+              1.3
+            ],
+            "dims_mm": [
+              2.5,
+              2.0
+            ]
+          }
+        ]
+      }
+    },
+    "fcu_apg_single_lm66200_2p5x2p0_eng0p30": {
+      "r1s_old_verdict": "NEW_IN_R1T",
+      "r1t_new_verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "overhanging_obstacles_in_pcb1_zone": 3,
+      "r1t_detail": {
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "solver_status_code": 2,
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "fp_solver_claimed_infeasible": true,
+        "independent_exact_rational_proof_verified": true,
+        "exact_rational_certificate": {
+          "proved": true,
+          "certificate_type": "EXACT_RATIONAL_SINGLE_ITEM_CMER",
+          "blocking_item": "U_ID_R_LM66200",
+          "item_dims_exact": [
+            "5/2",
+            "2"
+          ],
+          "allow_rotation": true,
+          "total_exact_cmers": 162,
+          "max_inscribed_square_exact": "183/200",
+          "max_inscribed_square_mm": 0.915
+        },
+        "elapsed_ms": 5.449,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 70,
+        "requested_count": 1,
+        "clearance_mm": 0.05,
+        "zone_box_mm": [
+          6.5,
+          0.3,
+          41.5,
+          7.5
+        ]
+      }
+    },
+    "bcu_z3_single_lm66200_2p5x2p0_eng0p30": {
+      "r1s_old_verdict": "NEW_IN_R1T",
+      "r1t_new_verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "overhanging_obstacles_in_pcb1_zone": 6,
+      "r1t_detail": {
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "solver_status_code": 0,
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "elapsed_ms": 3.03,
+        "big_m_domain_audit_ok": true,
+        "relevant_clipped_obstacles_count": 39,
+        "requested_count": 1,
+        "exact_max_packable": 1,
+        "clearance_mm": 0.05,
+        "zone_box_mm": [
+          33.0,
+          0.3,
+          41.7,
+          7.5
+        ],
+        "witness_independent_audit": {
+          "witness_verified": true,
+          "exact_rational_zero_tol_verified": true,
+          "tolerance_mm": 1e-06,
+          "max_zone_violation_mm": 0.0,
+          "min_obstacle_linf_gap_mm": 0.05,
+          "min_obstacle_euclid_dist_mm": 0.05,
+          "max_obstacle_overlap_mm2": 0.0,
+          "min_pairwise_linf_gap_mm": null,
+          "min_pairwise_euclid_dist_mm": null,
+          "max_pairwise_overlap_mm2": 0.0,
+          "checked_against_unclipped_obstacles_count": 86
+        },
+        "witness_placements": [
+          {
+            "ref": "U_ID_R_LM66200",
+            "rot_deg": 0.0,
+            "box_mm": [
+              33.87,
+              1.47,
+              36.37,
+              3.47
+            ],
+            "center_mm": [
+              35.12,
+              2.47
+            ],
+            "dims_mm": [
+              2.5,
+              2.0
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

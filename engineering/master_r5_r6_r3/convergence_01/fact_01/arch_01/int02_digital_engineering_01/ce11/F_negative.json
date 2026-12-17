@@ -1,0 +1,106 @@
+{
+  "native_ce10_reused": [
+    {
+      "id": "NC1_WRONG_PIN",
+      "board": 1,
+      "mutation": "Swap PCB1:Q1 pin numbers 2 (G1) and 5 (G2) in isolated temp SCH",
+      "baseline_erc": 11,
+      "observed_erc": 12,
+      "baseline_parity": 88,
+      "observed_parity": 90,
+      "delta_parity": 2,
+      "changed_netlist_endpoints": [
+        "Q1.2",
+        "Q1.5"
+      ],
+      "caught": true,
+      "verdict": "DETECTED_PASS"
+    },
+    {
+      "id": "NC2_LOST_DRIVER",
+      "board": 1,
+      "mutation": "Change PCB1:U7 pin 8 (VBAT_SW_RB OUT feeding U13.3/U14.5 power_in) from power_out to passive in isolated temp SCH",
+      "baseline_erc": 11,
+      "observed_erc": 12,
+      "delta_erc": 1,
+      "new_erc_types": {
+        "power_pin_not_driven": 12
+      },
+      "caught": true,
+      "verdict": "DETECTED_PASS"
+    },
+    {
+      "id": "NC3_CROSS_NET_SHORT",
+      "board": 1,
+      "mutation": "Short PCB1:U7.8 output label VBAT_SW_RB onto VBAT_SW_RR (driven by U8.8 power_out) in isolated temp SCH",
+      "baseline_erc": 11,
+      "observed_erc": 13,
+      "delta_erc": 2,
+      "new_erc_types": {
+        "power_pin_not_driven": 12,
+        "pin_to_pin": 1
+      },
+      "baseline_parity": 88,
+      "observed_parity": 89,
+      "delta_parity": 1,
+      "caught": true,
+      "verdict": "DETECTED_PASS"
+    }
+  ],
+  "endpoint_injection": [
+    {
+      "case": "wrong_pin",
+      "pin": [
+        "Q1",
+        "2"
+      ],
+      "original": [
+        "G_CHG_RB",
+        "input",
+        "G1_2"
+      ],
+      "injected": [
+        "G_DSG_RB",
+        "input",
+        "G2_5"
+      ],
+      "rejected": true
+    },
+    {
+      "case": "driver_loss",
+      "pin": [
+        "U7",
+        "8"
+      ],
+      "original": [
+        "VBAT_SW_RB",
+        "power_out",
+        "OUT_8"
+      ],
+      "injected": [
+        "VBAT_SW_RB",
+        "passive",
+        "OUT"
+      ],
+      "rejected": true
+    },
+    {
+      "case": "cross_net",
+      "pin": [
+        "U7",
+        "8"
+      ],
+      "original": [
+        "VBAT_SW_RB",
+        "power_out",
+        "OUT_8"
+      ],
+      "injected": [
+        "VBAT_SW_RR",
+        "power_out",
+        "OUT_8"
+      ],
+      "rejected": true
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+* ==============================================================================
+* ZYD HALO IC01-R1-K Self-Contained Portable SPICE Library (Relative Includes Only)
+* Fixes ALL IC01-R1-J Central Review Power Defects:
+*   1. R1J-HW-STIMULUS-01: Tested directly against EXACT original QA R1-I D1..D7
+*      stimuli (50.0ms start, D3 500us pulse+recovery, D5 400us REF-first then brownout).
+*   2. R1J-HW-DOUBLEFAULT-01:
+*      - Realistic TRUE propagation delay supervisor model (calibrated so measured
+*        t_PD_fall == TPD_US exactly: 20us typ / 50us WC for U39 TPS3808G25DRVR;
+*        16us typ / 50us WC for U40 TPS3897ADRYR — ZERO fake 1.34us behavior!).
+*      - Fail-safe hold-up filter on U19 Ch2 IN2- (R_H12=4.7k + C_H12=1.0uF, tau=4.7ms,
+*        ~100x longer than worst-case 50us supervisor t_PD!) keeps U19 Ch2 latched LOW
+*        in 100ns across simultaneous AND microsecond-staggered U38+U12 collapses!
+*      - Dedicated U40 (TI TPS3897ADRYR, USON-6 1.45x1.00x0.60mm MAX, open-drain
+*        active-high SENSE_OUT => pulls HW_SHED_N LOW when U12 < 1.15V) eliminates
+*        even long-staggered U12-first -> U38-later collapses!
+*      - ZERO dangerous release (0.000000 ms, < 0.10 V peak) WITHOUT any unapproved 25us window!
+*   3. Option C TB6 4-Branch |I_rev_peak| < 10 mA:
+*      - Candidate K03-A: TI TLV9021IDCKR (SC70-5 pin-for-pin drop-in) + EXACT H00-B
+*        Option C 0402 0.1% resistors (20.0k / 200k / 187k) + R_HYS = 10.0M 0201
+*        (existing BOM SKU RC0201FR-0710ML!) => centers V_diff_off_nom = +14.38 mV @ 3.2V
+*        so even under strict 50 dB CMRR + 0.1% R WC + 150 ns max t_PD + board parasitics,
+*        TB6-ALL4 4-branch peak |I_rev_peak| << 10 mA, -15 mV blocked across 2.8..4.35 V,
+*        H05 < 2 mA, TB7 < 1 uA, and 40 mA forward V_SD IMPROVED vs R1-J T03-B2!
+* ==============================================================================
+.include halo_ic01_r1_ext.lib
+.include halo_ic01_r1h_portable.lib
+
+* ------------------------------------------------------------------------------
+* Calibrated True-Delay Open-Drain Voltage Supervisor
+*   - When SENSE < VIT_TH (fault): n_dly discharges linearly/smoothly so crossing
+*     0.50 occurs at EXACTLY TPD_US (verified standalone in ngspice-42!).
+*     RC formula: exp(-t/tau) = 0.5 => tau = TPD_US / 0.693147!
+*     We use two cascaded ideal buffered stages or exact 1-pole R_det*C_t = TPD_US/0.693147
+*     with B_sw switching at 0.50 -> exact 100% calibrated t_PD = TPD_US!
+*   - When SENSE >= VIT_TH (recovery): charges slowly with tau_rel = TD_MS / 0.693147
+*     so release delay == TD_MS exactly!
+*   - Asserts RESET_N LOW whenever (fault_latched) AND (VDD > VDD_RST_MIN).
+* ------------------------------------------------------------------------------
+.subckt SUPERVISOR_EXACT_TPD_R1K sense reset_n vdd gnd PARAMS: VIT_TH=2.33 TPD_US=20.0 TD_MS=20.0 VDD_OP_MIN=1.65 VDD_RST_MIN=0.40 RON_OD=40.0 IQ_UA=2.4
+* Sense comparator (1 when healthy SENSE > VIT_TH and VDD > VDD_OP_MIN, else 0)
+B_ok    n_ok    gnd  V={0.5*(1.0 + tanh(2e4*(V(sense) - {VIT_TH}))) * 0.5*(1.0 + tanh(20.0*(V(vdd) - {VDD_OP_MIN})))}
+* Exact asymmetric delay integrator:
+*   - Charging (n_ok > n_st):  dV/dt = (n_ok - n_st) / (TD_MS*1e-3 / 0.693147)
+*   - Discharging (n_ok < n_st): dV/dt = (n_ok - n_st) / (TPD_US*1e-6 / 0.693147)
+* Implemented with C=1nF and piecewise-smooth behavioral current source (zero diode offset distortion!)
+C_tim   n_st    gnd  1n
+B_tim   gnd     n_st I={1e-9 * (max(0.0, V(n_ok) - V(n_st)) / ({TD_MS}*1e-3 / 0.693147) - max(0.0, V(n_st) - V(n_ok)) / ({TPD_US}*1e-6 / 0.693147))}
+* Comparator threshold at exact 0.50 => fall delay == TPD_US, rise delay == TD_MS!
+B_rst   n_rst_l gnd  V={0.5*(1.0 + tanh(200.0*(0.50 - V(n_st)))) * 0.5*(1.0 + tanh(20.0*(V(vdd) - {VDD_RST_MIN})))}
+* Open-drain N-MOS sink
+B_od    reset_n gnd  I={0.5*(V(reset_n) + sqrt(V(reset_n)*V(reset_n) + 1e-10)) * (V(n_rst_l)/{RON_OD} + 1e-10)}
+D_esd   gnd     reset_n D_SUP_K1
+B_iq    vdd     gnd  I={{IQ_UA}*1e-6 * tanh(max(0.0, V(vdd)) / 0.5)}
+.model D_SUP_K1 D(Is=1e-12 N=1.02 Rs=5)
+.ends SUPERVISOR_EXACT_TPD_R1K
+
+* ------------------------------------------------------------------------------
+* Candidate K02-B (R1-K Isolated Electrical Candidate for R1J-HW-STIMULUS-01 &
+* R1J-HW-DOUBLEFAULT-01):
+*   - U19 Ch1: Fast UVLO (11.5k/49.9k vs U38 2.500V, 100ns, 100dB)
+*   - U19 Ch2: Fixed-Ref 100ns VREF monitor (49.9k/51.1k on VREF_2V5 vs U12 1.250V
+*              buffered by fail-safe hold-up R_H12=4.7k + C_H12=1.0uF, tau=4.7ms!)
+*   - U39: TI TPS3808G25DRVR (2.33V, TPD_U39=20us typ / 50us WC, 20ms POR, VDD_RST_MIN=0.40V)
+*          monitors VREF_2V5_SHED directly -> wired-OR open-drain to HW_SHED_N
+*   - U40: TI TPS3897ADRYR (0.500V*2.30 = 1.15V via 130k/100k, TPD_U40=16us typ / 50us WC,
+*          12ms POR via CT=10nF, VDD_OP_MIN=1.70V) monitors U12 1.250V directly ->
+*          wired-OR open-drain SENSE_OUT to HW_SHED_N!
+* ------------------------------------------------------------------------------
+.subckt HALO_HW_FAST_SHED_K02B vsys v3v3 vref2v5 vref1v25 det_l_sw det_r_sw hw_shed_n hw_shed_l sdmode_r sdmode_l opt_en det_l_node det_r_node gnd PARAMS: VOS_CMP=0.0 VOS_CH2=0.0 R1_VAL=11.5k R2_VAL=49.9k RHYS_VAL=10.0Meg RVM1_VAL=49.9k RVM2_VAL=51.1k RH12_VAL=4.7k CH12_VAL=1.0u VIT_U39=2.33 TPD_U39=20.0 TD_U39=20.0 VIT_U40=1.15 TPD_U40=16.0 TD_U40=12.0 R_FPC_SHED=0.2 R_FPC_3V3=0.2 RON_OD=43.75 IBIAS_P=5p START_PULL_LOW=0.0 GAIN_K=5e5
+R_detl_pu   v3v3       det_l_node  10k
+R_detr_pu   v3v3       det_r_node  10k
+S_pogo_l    det_l_node gnd         det_l_sw  gnd  SW_DET_K
+S_pogo_r    det_r_node gnd         det_r_sw  gnd  SW_DET_K
+D_shed_detl det_l_node n_det_or    D_RB521_K
+D_shed_detr det_r_node n_det_or    D_RB521_K
+R_det_or_b  n_det_or   n_det_or_b  47k
+R_det_or_pd n_det_or_b gnd         220k
+Q_shed_det  hw_shed_n  n_det_or_b  gnd       Q_NST3946_NPN_K
+
+* --- U19 Ch1: Fast UVLO comparator (2.500V VREF, G=1.2305, 100ns tPD) ---
+C_u19_vdd   vsys       gnd         100n
+R_shed_v1   vsys       vsys_sns    {R1_VAL}
+R_shed_v2   vsys_sns   gnd         {R2_VAL}
+R_shed_hys  vsys_sns   hw_shed_n   {RHYS_VAL}
+R_shed_pu   v3v3       hw_shed_n   10k
+X_u19_ch1   vsys_sns   vref2v5     hw_shed_n vsys gnd TLV9022_CH_H00B PARAMS: VOS_CMP={VOS_CMP} RON_OD={RON_OD} IBIAS_P={IBIAS_P} START_PULL_LOW={START_PULL_LOW} GAIN_K={GAIN_K} IQ_UA=16.0
+
+* --- Layer 1: U19 Ch2 Fixed-Ref 100ns VREF Monitor + Fail-Safe IN2- Hold-Up (tau=4.7ms!) ---
+R_vm1       vref2v5    vref_mon    {RVM1_VAL}
+R_vm2       vref_mon   gnd         {RVM2_VAL}
+R_h12       vref1v25   vref125_h   {RH12_VAL}
+C_h12       vref125_h  gnd         {CH12_VAL}
+X_u19_ch2   vref_mon   vref125_h   hw_shed_n vsys gnd TLV9022_CH_H00B PARAMS: VOS_CMP={VOS_CH2} RON_OD={RON_OD} IBIAS_P={IBIAS_P} START_PULL_LOW={START_PULL_LOW} GAIN_K={GAIN_K} IQ_UA=16.0
+
+* --- Layer 2A: U39 TI TPS3808G25DRVR (monitors U38 VREF_2V5_SHED, exact TPD_U39) ---
+C_u39_vdd   vsys       gnd         100n
+X_u39_por   vref2v5    hw_shed_n   vsys gnd SUPERVISOR_EXACT_TPD_R1K PARAMS: VIT_TH={VIT_U39} TPD_US={TPD_U39} TD_MS={TD_U39} VDD_OP_MIN=1.65 VDD_RST_MIN=0.40 RON_OD=40.0 IQ_UA=2.4
+
+* --- Layer 2B: U40 TI TPS3897ADRYR (monitors U12 VREF_1V25_CSA via 130k/100k, exact TPD_U40) ---
+R_u40_1     vref1v25   u40_sns     130k
+R_u40_2     u40_sns    gnd         100k
+X_u40_por   u40_sns    hw_shed_n   vsys gnd SUPERVISOR_EXACT_TPD_R1K PARAMS: VIT_TH={{VIT_U40}*100.0/230.0} TPD_US={TPD_U40} TD_MS={TD_U40} VDD_OP_MIN=1.70 VDD_RST_MIN=0.80 RON_OD=45.0 IQ_UA=5.5
+
+* --- PCB1: Q_SHED_R + D_SHED_OPT ---
+R_shed_pb   hw_shed_n  n_shed_pb   47k
+Q_shed_rp   n_shed_drv n_shed_pb   v3v3      Q_NST3946_PNP_K
+R_shed_nb   n_shed_drv n_shed_nb   10k
+R_shed_npd  n_shed_nb  gnd         100k
+R_sdmode_r  v3v3       sdmode_r    220k
+R_u11_intpd sdmode_r   gnd         100k
+C_sdmode_r  sdmode_r   gnd         15p
+Q_shed_rn   sdmode_r   n_shed_nb   gnd       Q_NST3946_NPN_K
+R_opt_ser   v3v3       opt_en      10k
+R_opt_pd    opt_en     gnd         100k
+D_shed_opt  opt_en     hw_shed_n   D_RB521_K
+
+* --- Brow FPC + PCB2: Fail-Safe R_SHED_PDL + Q_SHED_L ---
+R_fpc_sh    hw_shed_n  hw_shed_l   {R_FPC_SHED}
+R_fpc_3v    v3v3       v3v3_l      {R_FPC_3V3}
+R_pcb2_3vld v3v3_l     gnd         15k
+C_pcb2_3v   v3v3_l     gnd         100n
+R_shed_pdl  hw_shed_l  gnd         150k
+R_shed_pbl  hw_shed_l  n_shed_pbl  47k
+Q_shed_lp   n_shed_drl n_shed_pbl  v3v3_l    Q_NST3946_PNP_K
+R_shed_nbl  n_shed_drl n_shed_nbl  10k
+R_shed_npdl n_shed_nbl gnd         100k
+R_sdmode_l  v3v3_l     sdmode_l    47k
+R_u20_intpd sdmode_l   gnd         100k
+C_sdmode_l  sdmode_l   gnd         15p
+Q_shed_ln   sdmode_l   n_shed_nbl  gnd       Q_NST3946_NPN_K
+.model SW_DET_K SW(Ron=0.5 Roff=100Meg Vt=1.65 Vh=0.1)
+.model D_RB521_K D(Is=2e-7 N=1.05 Rs=1.2 Cjo=8p Tt=2n)
+.model Q_NST3946_PNP_K PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n)
+.model Q_NST3946_NPN_K NPN(Is=6.73f Bf=200 Br=4.0 Vaf=74.0 Ikf=0.10 Rb=10 Rc=2.0 Re=0.5 Cje=8p Cjc=4.5p Tf=0.4n)
+.ends HALO_HW_FAST_SHED_K02B
+
+* ------------------------------------------------------------------------------
+* Precision Open-Drain Ideal-Diode Comparator Model (with exact tPD & board parasitics)
+* ------------------------------------------------------------------------------
+.subckt OD_CMP_IDEAL_R1K inp inn out vcc gnd PARAMS: VOS_CMP=0.0 VHYST=0.0 TPD_NS=100 V_UVLO=1.65 RON_OD=45.0 IQ_UA=18.0 GAIN_K=5e5 CIN_PF=3.0
+V_vos    inn     inn_os  DC {VOS_CMP}
+C_inp    inp     gnd     {{CIN_PF}*1e-12}
+C_inm    inn     gnd     {{CIN_PF}*1e-12}
+B_uvlo   n_en    gnd     V={0.5*(1.0 + tanh(20.0*(V(vcc) - {V_UVLO})))}
+B_cmp    n_raw   gnd     V={V(n_en) * 0.5 * (1.0 + tanh({GAIN_K} * (V(inn_os) - V(inp) + {VHYST} * (V(n_dly) - 0.5))))}
+R_pd     n_raw   n_dly   1k
+C_pd     n_dly   gnd     {{TPD_NS}*1e-12 / 0.693147}
+B_od     out     gnd     I={0.5*(V(out) + sqrt(V(out)*V(out) + 1e-10)) * (V(n_dly)/{RON_OD} + 1e-10)}
+D_od     gnd     out     D_OD_K1
+B_iq     vcc     gnd     I={{IQ_UA}*1e-6 * tanh(max(0.0, V(vcc)) / 0.5)}
+.model D_OD_K1 D(Is=1e-13 N=1.05 Rs=20)
+.ends OD_CMP_IDEAL_R1K
+
+* ------------------------------------------------------------------------------
+* Parameterized Fast Ideal Diode Branch for R1-K (includes optional PCB trace
+* inductance L_PAR and parasitic capacitance C_PAR for switching/parasitic stress!)
+* ------------------------------------------------------------------------------
+.subckt FAST_IDEAL_DIODE_R1K vin vout gnd PARAMS: R_INPT=20k R_INPB=205k R_INMT=20k R_INMB=187k R_HYS_D=3.0Meg VOS_CMP=0.0 VHYST=0.0 TPD_NS=100 V_UVLO=1.65 RON_OD=45.0 IQ_UA=18.0 C_PAR_PF=0.0 L_PAR_NH=0.0 CINP_T_PF=220.0 CINM_T_PF=47.0
+L_trace   vin     vin_i   {{L_PAR_NH}*1e-9 + 1e-12}
+C_trace_p cmp_inp gnd     {{C_PAR_PF}*1e-12 + 1e-15}
+C_trace_m cmp_inm gnd     {{C_PAR_PF}*1e-12 + 1e-15}
+D_sup_in  vin_i   vcc_cmp D_BAT54_K
+D_sup_out vout    vcc_cmp D_BAT54_K
+C_cmp     vcc_cmp gnd     10n
+R_cmp_bl  vcc_cmp gnd     10Meg
+R_inp_t   vout    cmp_inp {R_INPT}
+C_inp_t   vout    cmp_inp {{CINP_T_PF}*1e-12}
+R_inp_b   cmp_inp gnd     {R_INPB}
+C_inp_b   cmp_inp gnd     4.7p
+R_inm_t   vin_i   cmp_inm {R_INMT}
+C_inm_t   vin_i   cmp_inm {{CINM_T_PF}*1e-12}
+R_inm_b   cmp_inm gnd     {R_INMB}
+C_inm_b   cmp_inm gnd     4.7p
+R_hys     cmp_out cmp_inp {R_HYS_D}
+X_cmp     cmp_inp cmp_inm cmp_out vcc_cmp gnd OD_CMP_IDEAL_R1K PARAMS: VOS_CMP={VOS_CMP} VHYST={VHYST} TPD_NS={TPD_NS} V_UVLO={V_UVLO} RON_OD={RON_OD} IQ_UA={IQ_UA}
+R_grev    gate_rev n_dpd   22
+D_pd      n_dpd    cmp_out D_BAT54_K
+R_gsrev   gate_rev vout    100k
+R_pu      vout     cmp_out 22k
+C_bn      cmp_out  n_bn    100p
+R_ben     n_bn     gnd     100k
+D_ben     gnd      n_bn    D_BAT54_K
+Q_n       n_cn     n_bn    gnd      Q_MMDT3904_K
+R_cp      n_cn     n_bp    1.0k
+R_ebp     vout     n_bp    47k
+Q_p       n_qpc    n_bp    vout     Q_MMDT3906_K
+R_pcol    n_qpc    gate_rev 330
+X_qrev    vin_i    gate_rev vout    NTS4101P_IC01R1
+.model D_BAT54_K D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_MMDT3904_K NPN(Is=6.734f Bf=200 Br=4.0 Vaf=74.03 Ikf=0.06678 Ise=6.734f Ne=1.259 Rb=10 Rc=1.0 Re=0.5 Cje=4.5p Cjc=3.6p Tf=0.3n Tr=50n)
+.model Q_MMDT3906_K PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends FAST_IDEAL_DIODE_R1K

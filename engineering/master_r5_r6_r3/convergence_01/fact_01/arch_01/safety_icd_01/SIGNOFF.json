@@ -1,0 +1,92 @@
+{
+  "document_id": "IC01_CONV_04_SIGNOFF",
+  "task_id": "IC01-CONV-04 / HALO-SAFETY-ICD-01",
+  "window": "00-MASTER (ZYD-HALO-00-MASTER)",
+  "decision_ref": "DEC-179, DEC-180, DEC-181, DEC-182, DEC-183, DEC-184",
+  "timestamp_utc": "2026-12-12T16:07:59.848466+00:00",
+  "input_commits": {
+    "central_fixed_commit": "55e66a4253df7245d55d566307645763c348bf6b",
+    "central_fixed_tree": "b57eab6c810ae56073ddf38825f44a5bb69596f8",
+    "engineering_parent_commit": "d25f68e908f91cd8f4fb0341f8173818b3308e68",
+    "engineering_parent_tree": "52b009d891ec61361869aa373c344b096f89dd7a",
+    "scm_05_readonly_commit": "6413ffaf2c5bbd38785ba6894979b796e631a1f4",
+    "scm_05_readonly_tree": "406d6aea15d4c6e8edbe8bd4edffc7f9aca50219",
+    "external_pcbk_readonly_commit": "520aa88857800a600cb3229bfc8223d1f6255095",
+    "external_pcbk_readonly_tree": "74284e318194594d267e7719330da62156d363f4"
+  },
+  "input_blobs": {
+    "STATE.md": "f28d6fb2dbf771b4f0072d27f0be302e78914f1f",
+    "SAFETY_ICD_01_CONTRACT_AND_PROMPT_QA.md": "0c12dd69c5bbf983bac61202de6d4f30058c0f82",
+    "IC01_CONV_03_CENTRAL_REVIEW.md": "7f48fa2d136ad55e1592f36ff766a6e07121e4d3",
+    "RFQ_01_05_READINESS.json": "b2414d8d76b470dac3d2500fcdb912c85b7087db",
+    "EVIDENCE_01_REGISTER.json": "780179fe4406f81b2ab49832366b95b8d52dac96",
+    "EXT_PCBK_LICENSE": "9ba3382eecc4bc489b574e13daf44910194cb065"
+  },
+  "verified_items": [
+    "A0 incremental preflight: 20/20 AIAR pinned objects & 7/7 external pinned Blobs verified; 0 dirty files; target dir newly created",
+    "A1 (DEC-180): Separated SC-01..SC-04 safety contract draft (DRAFT_WAIT_APPROVAL) reusing REQ-CONV-01 provenance with 0 new SPICE & standing TB6 unchanged",
+    "A2 (DEC-181): Primary vendor evidence audit (LP400718, GRP220535, GRP220550, BQ25170 SLUSDJ8A §7.3.1.1 <50 mA RC gap, BQ29700/29703+CSD85301Q2 coordination, NTC) + minimal RFQ-01/02/03 delta drafts (NOT_SENT)",
+    "A3 (DEC-182): Bilateral Pogo 4-hop audit discovering PCB2/PCB3 un-mirrored 1x8 0.70 mm flex footprint vs RFQ-03 2x4 1.27 mm; brow FPC 3-connector & camera privacy/6-pin U1 budget audit; rank-2 unobservability proof",
+    "A4 (DEC-183): Static read-only PCB-K Agent review (30 unreviewed rules, Top-K safety omission remediation, 5 JLCPCB CLI distinctions, real-artifact A/B efficiency protocol, 0 third-party scripts run) + 18/18 candidate validator positive/negative tests for CONV03-GPT-01/02/03 & anti-Top-K guard"
+  ],
+  "closed_defects": [],
+  "candidate_fixes_submitted_for_central_review": [
+    "CONV03-GPT-01 (candidate read-only archive verifier + output-isolated revalidation; awaits Central independent verification)",
+    "CONV03-GPT-02 (candidate finite/type/node/window TB6 gate; awaits Central independent verification)",
+    "CONV03-GPT-03 (candidate bilateral 4-hop Pogo mating validator; awaits Central independent verification)"
+  ],
+  "remaining_defects": [
+    "R1Z-GPT-04 (P0 review): Standing TB6 bidirectional <10 mA vs continuous power/charging conflict — DRAFT_WAIT_APPROVAL",
+    "PACK-142/149 signed cell DCIR/pulse-SOA/reverse-tolerance/PCM/NTC — WAIT_EVIDENCE (RFQ 0/5 sent)",
+    "PACK-149 (1+3) vs fixed 2+2 board charging slot mismatch — CONFLICT_SLOT_MISMATCH / WAIT_APPROVAL",
+    "BQ25170 <50 mA ISET RC stability filter missing & R_VSET/R_ISET/NTC MPNs UNKNOWN — WAIT_EVIDENCE / NO_ECO",
+    "Bilateral Pogo 1x8-to-2x4 flex mapping, signed 2x4 drawing, L/R mirror & make/break tilt stack — UNKNOWN_WAIT_EVIDENCE",
+    "Camera exact MPN, D0..D7/XCLK/PWDN, brow-FPC schematic, U1 6-pin shortfall & hardware privacy power/clock interlock — UNKNOWN_WAIT_EVIDENCE",
+    "Historical M09 FAIL, T02 OPEN, D08-B unfrozen, CMRR/DET/SOA/EVT physical blockers — ALL RETAINED"
+  ],
+  "owner_approval_required": [
+    "TB6 safety contract separation ruling (SC-01..SC-04 DRAFT_WAIT_APPROVAL)",
+    "PACK-149 (1+3) vs fixed 2+2 board slot disposition",
+    "Lawful outbound RFQ-01/02/03 dispatch authorization (including minimal delta questions)",
+    "Future authorized S0 non-intrusive 4-branch bench fixture & any future external CLI synthetic capability test"
+  ],
+  "physical_blockers": [
+    "No live energizing or physical bench SOA/DCIR/Pogo-bounce/CMRR/G26-thermal/camera-privacy-interlock measurements executed",
+    "JLCPCB EDA CLI external execution NOT_RUN (requires separate authorization; ONLINE-only & headless-export limitations documented)"
+  ],
+  "standing_governance_unchanged": {
+    "a0_wbs_progress": "38/100 (unchanged)",
+    "formal_stage_progress": "2/11 = 18.18% (unchanged)",
+    "gates_38_summary": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED (unchanged)",
+    "standing_tb6_gate": "Per-branch absolute peak strictly < 10.0 mA (unchanged; 16/16 Z1 FAIL retained)",
+    "m09_and_t02": "M09 FAIL / T02 OPEN / D08-B unfrozen",
+    "active_research_candidates": [
+      "K2-OD-UNIFIED-367",
+      "K2-PP-UNIFIED-363"
+    ],
+    "mvp_plan_status": "S0..S5 PLAN_ONLY",
+    "formal_pcb_status": "338 FP / 86 seg / 0 via / 815 unconn / 189 DRC warn — untouched",
+    "release_status": "SNAP-1 BLOCKED / FINAL NOT GENERATED / formal_routing_authorized=false / NOT FROZEN / NOT FOR FAB",
+    "perf_00_status": "CONDITIONAL / 0/7 (100x UNPROVEN)",
+    "kicad_main_platform_and_eda_v327": "KiCad 9.0.9 formal main platform unchanged; EDA v3.2.7 production boundary unchanged"
+  },
+  "evidence_paths": [
+    "SAFETY_CONTRACT_DRAFT.json",
+    "VENDOR_EVIDENCE.json",
+    "SYSTEM_ICD.json",
+    "EDA_KNOWLEDGE_REVIEW.json",
+    "SOURCE_INDEX.json",
+    "NEXT_ACTIONS.json",
+    "VALIDATION_RESULTS.json",
+    "COMMANDS_AND_EVIDENCE.json",
+    "candidate_validators.py",
+    "run_all_safety_icd_01_verify.py",
+    "scripts/build_safety_icd_01_docs.py",
+    "scripts/test_safety_icd_01_candidates.py",
+    "scripts/seal_safety_icd_01_delivery.py",
+    "README.md",
+    "MANIFEST.json",
+    "SHA256SUMS.txt"
+  ],
+  "verdict": "REWORK_SCOPED_CONVERGENCE_AND_CANDIDATE_VALIDATORS_DELIVERED"
+}

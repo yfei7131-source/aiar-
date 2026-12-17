@@ -1,0 +1,231 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-O-00-O04-FOOTPRINT-OPTIMIZATION-AND-IMPACT",
+  "governance": {
+    "status": "NOT FROZEN / NOT FOR FAB — ISOLATED DUAL-ROUTE CANDIDATE ONLY",
+    "final_architecture_selected": false,
+    "d08_b_status": "UNAPPROVED",
+    "formal_routing_authorized": false,
+    "fabrication_authorized": false,
+    "purchase_authorized": false,
+    "budget_pass_claimed": false,
+    "audit_status_by_04_me_and_05_scm": "NOT_YET_AUDITED (04_ME and 05_SCM have NOT reviewed or signed off this R1-O revision; ZERO fabricated supplier quotes or layout clearance claims!)"
+  },
+  "baseline_separation_contract": {
+    "formal_master_3board_baseline_fps": 338,
+    "formal_master_status": "READ_ONLY — untouched formal 3-board KiCad baseline (bbb4ee3d)",
+    "r1l_04me_pcb1_occupancy_study_fps": 196,
+    "r1l_04me_study_status": "Pinned 04_ME R1-L (3a339995) PCB1 saturation reference (R1L-ME-SAT-01); strictly separated from formal 338-FP 3-board total!",
+    "r1n_net_added_fps_baseline": {
+      "Route_A_100mW": {
+        "total_added": 41,
+        "pcb1_added": 27,
+        "pcb2_added": 14
+      },
+      "Route_B_80mW": {
+        "total_added": 37,
+        "pcb1_added": 23,
+        "pcb2_added": 14
+      }
+    }
+  },
+  "r1o_footprint_optimization_summary": {
+    "Option_1_Primary_Dual_Consolidation": {
+      "description": "Consolidate 4x TLV9001 -> 2x TLV9002IDSGR (-2 ICs, -2 bypass caps, -0.30mm Z), 4x MCP6566 -> 2x MCP6567T-E/MF (-2 ICs, -0.10mm Z), 4x 1N4148WS -> 2x BAS16DW (-2 FPs, -0.20mm Z), and U40 TPS3897+2R+C_CT -> TPS3808G12DRVR CT=Open (-3 FPs on PCB1).",
+      "total_fp_reduction_vs_r1n": -11,
+      "pcb1_fp_reduction_vs_r1n": -7,
+      "pcb2_fp_reduction_vs_r1n": -4,
+      "Route_A_100mW_net_added_vs_r1l_baseline": {
+        "total_added": 30,
+        "pcb1_added": 20,
+        "pcb2_added": 10,
+        "reduction_pct_vs_r1n_41": -26.8
+      },
+      "Route_B_80mW_net_added_vs_r1l_baseline": {
+        "total_added": 26,
+        "pcb1_added": 16,
+        "pcb2_added": 10,
+        "reduction_pct_vs_r1n_37": -29.7
+      }
+    },
+    "Option_2_Zero_New_Comparator_MPN_Fallback": {
+      "description": "Keep existing BOM SKU 4x MCP6566T-E/LT (SC70-5) while applying 2x TLV9002IDSGR (-4 FPs), 2x BAS16DW (-2 FPs), and U40 TPS3808G12DRVR (-3 FPs).",
+      "total_fp_reduction_vs_r1n": -9,
+      "pcb1_fp_reduction_vs_r1n": -6,
+      "pcb2_fp_reduction_vs_r1n": -3,
+      "Route_A_100mW_net_added_vs_r1l_baseline": {
+        "total_added": 32,
+        "pcb1_added": 21,
+        "pcb2_added": 11,
+        "reduction_pct_vs_r1n_41": -22.0
+      },
+      "Route_B_80mW_net_added_vs_r1l_baseline": {
+        "total_added": 28,
+        "pcb1_added": 17,
+        "pcb2_added": 11,
+        "reduction_pct_vs_r1n_37": -24.3
+      }
+    },
+    "honest_me_saturation_assessment": "R1-O cuts PCB1 added footprints by -7 FPs (-25.9% on Route A: +27 -> +20; -30.4% on Route B: +23 -> +16) AND reduces op-amp/diode Z-height by 0.20..0.30 mm, BUT PCB1 still adds +16..+20 FPs onto the already-saturated 196-FP PCB1 (R1L-ME-SAT-01). 04_ME physical placement/keepout/rework audit is REQUIRED before any layout or routing claim."
+  },
+  "component_net_change_ledger": [
+    {
+      "change_id": "O04-CHG-01",
+      "module": "O01-C1 Ideal Diode Linear Servo (4 channels: RB/RR on PCB1, LB/LR on PCB2)",
+      "action": "REPLACE_CONSOLIDATE",
+      "removed_from_r1n": "4x TI TLV9001IDCKR (SC70-5, 2.20x2.40x1.10mm MAX) + 2x 0201 100nF per-channel bypass caps = -6 FPs (-3 PCB1, -3 PCB2)",
+      "added_in_r1o": "2x TI TLV9002IDSGR (8-WSON 2.00x2.00x0.80mm MAX, 1MHz, 2V/us, 60uA/ch, DigiKey 11k+ in stock ~$0.78/ea) = +2 FPs (+1 PCB1, +1 PCB2)",
+      "net_fp_delta_vs_r1n": {
+        "total": -4,
+        "pcb1": -2,
+        "pcb2": -2
+      },
+      "z_height_delta_mm": -0.3,
+      "iq_delta_mA": 0.0,
+      "mass_delta_g_est": -0.004,
+      "provisional_cost_note": "Dual TLV9002IDSGR (~$0.78 x 2 = ~$1.56) is roughly neutral/lower than 4x TLV9001IDCKR; 05_SCM owns formal BOM costing."
+    },
+    {
+      "change_id": "O04-CHG-02",
+      "module": "O01-C1 Fast Reverse Open-Drain Comparator (4 channels: RB/RR on PCB1, LB/LR on PCB2)",
+      "action": "REPLACE_CONSOLIDATE_OPTION_1 (or RETAIN_EXISTING_4x_MCP6566_OPTION_2)",
+      "removed_from_r1n": "4x Microchip MCP6566T-E/LT (SC70-5, 2.20x2.40x1.00mm MAX, existing BOM ¥26.22) = -4 FPs (-2 PCB1, -2 PCB2)",
+      "added_in_r1o": "2x Microchip MCP6567T-E/MF (8-DFN 2.00x3.00x0.90mm MAX, 100uA/ch, OD, DigiKey 28k+ in stock ~$0.75-1.03/ea) = +2 FPs (+1 PCB1, +1 PCB2)",
+      "net_fp_delta_vs_r1n": {
+        "total": -2,
+        "pcb1": -1,
+        "pcb2": -1
+      },
+      "z_height_delta_mm": -0.1,
+      "iq_delta_mA": 0.0,
+      "mass_delta_g_est": -0.002,
+      "provisional_cost_note": "Option 1 saves 2 FPs & 0.10mm Z with 28k+ stock; Option 2 retains existing BOM SKU 4x MCP6566T-E/LT with 0 new MPN. BOTH remain BLOCKED for guaranteed 10/20mV low-OD max t_PD (DS22143 Sec 1.0)."
+    },
+    {
+      "change_id": "O04-CHG-03",
+      "module": "O01-C1 Servo Gate Isolation Diodes (4 channels)",
+      "action": "REPLACE_CONSOLIDATE",
+      "removed_from_r1n": "4x 1N4148WS (SOD-323, 2.70x1.35x1.15mm MAX) = -4 FPs (-2 PCB1, -2 PCB2)",
+      "added_in_r1o": "2x BAS16DW (SOT-363 dual isolated diode, 2.10x2.00x0.95mm MAX) = +2 FPs (+1 PCB1, +1 PCB2)",
+      "net_fp_delta_vs_r1n": {
+        "total": -2,
+        "pcb1": -1,
+        "pcb2": -1
+      },
+      "z_height_delta_mm": -0.2,
+      "iq_delta_mA": 0.0,
+      "mass_delta_g_est": -0.004,
+      "provisional_cost_note": "Jellybean dual SOT-363 diode (~$0.05/ea); 05_SCM owns formal BOM costing."
+    },
+    {
+      "change_id": "O04-CHG-04",
+      "module": "O01-C1 Unified 80ns Anti-Reverse Tuning (Zero Extra Footprints!)",
+      "action": "VALUE_TUNE_ONLY",
+      "removed_from_r1n": "R_FM_B=189k, CINP_F=220pF, C_bn_f=150pF, R_cp_f=680, R_pcol_f=100",
+      "added_in_r1o": "R_FM_B=184k (0402 0.1%), CINP_F=680pF (0402 C0G), C_bn_f=68pF (0201 C0G), R_cp_f=220 (0201), R_pcol_f=10 (0201)",
+      "net_fp_delta_vs_r1n": {
+        "total": 0,
+        "pcb1": 0,
+        "pcb2": 0
+      },
+      "z_height_delta_mm": 0.0,
+      "iq_delta_mA": 0.0,
+      "mass_delta_g_est": 0.0,
+      "provisional_cost_note": "Zero footprint, zero Iq, and zero BOM cost delta; fixes 80ns @ 50mV/us from -14.97mA -> -7.39mA WC (0..60C)."
+    },
+    {
+      "change_id": "O04-CHG-05",
+      "module": "O02 U40 Supervisor Manufacturer-Guaranteed POR Closure (PCB1)",
+      "action": "REPLACE_AND_DELETE_3_PASSIVES",
+      "removed_from_r1n": "U40 TI TPS3897ADRYR (6-SON, SLVSB08 typ-only -> BLOCKED) + R_u40_1 (130k, 0402) + R_u40_2 (100k, 0402) + C_CT (2.2nF, 0201) = -4 FPs on PCB1",
+      "added_in_r1o": "U40 TI TPS3808G12DRVR (6-WSON 2.00x2.00x0.80mm MAX, SBVS050 Rev. N fixed V_IT=1.12V direct on VREF_1V25, CT=Open guaranteed 12.0..28.0ms, V_POR=0.80V max) = +1 FP on PCB1",
+      "net_fp_delta_vs_r1n": {
+        "total": -3,
+        "pcb1": -3,
+        "pcb2": 0
+      },
+      "z_height_delta_mm": 0.2,
+      "iq_delta_mA": -0.011,
+      "mass_delta_g_est": -0.001,
+      "provisional_cost_note": "SUPPLY WATCH FOR 05_SCM: TPS3808G12DRVR DigiKey stock is variable ($1.30-$2.36); 05_SCM must verify live stock/lead time before any freeze (same family/footprint as U39 TPS3808G25DRVR!)."
+    },
+    {
+      "change_id": "O04-CHG-06",
+      "module": "Route A 1.8V Buck Reuse (M01-A2, Route A ONLY — unchanged from R1-N)",
+      "action": "RETAINED_FROM_R1N",
+      "removed_from_r1n": "LP5907SNX-1.8 (Route A replaces with TPS62A01DRLR + 2016 inductor + 2x0201 FB + Cff + 10uF 0402 = +4 FPs on PCB1 vs Route B)",
+      "added_in_r1o": "Unchanged from R1-N (+4 FPs on PCB1 vs Route B)",
+      "net_fp_delta_vs_r1n": {
+        "total": 0,
+        "pcb1": 0,
+        "pcb2": 0
+      },
+      "z_height_delta_mm": 0.0,
+      "iq_delta_mA": 0.0,
+      "mass_delta_g_est": 0.0,
+      "provisional_cost_note": "Route A adds 1x TPS62A01DRLR + 2016 inductor vs Route B; Route B requires D08-B <= 80mW & 02_FW power-staging approval."
+    }
+  ],
+  "dual_route_integrated_comparison_r1o": {
+    "Route_A_M01A2_100mW": {
+      "bundle": "M01-A2 (TPS62A01 1.8V buck, 100mW) + O01-C1 (unified 80ns, 2x TLV9002 + 2x MCP6567/4x MCP6566 + 2x BAS16DW) + O02 (U39 TPS3808G25 + U40 TPS3808G12 + U41 TLV333 + BAT54CW)",
+      "actual_single_cell_dwell_ms": 520.0,
+      "v3v3_min_5us_V": 3.107833,
+      "v3v3_min_2us_V": 3.107442,
+      "v3v3_end_5us_V": 3.107833,
+      "steady_state_reached": true,
+      "full_dwell_E_in_mJ": 60.14006,
+      "full_dwell_independent_residual_uJ": 0.0025,
+      "full_dwell_independent_residual_pct": 0.0,
+      "early_30_50ms_residual_pct": 0.00011,
+      "late_530_550ms_residual_pct": 0.0,
+      "avg_I_rb_late_mA": 36.105,
+      "detl_10us_v3v3_min_V": 3.063747,
+      "preserved_failures_v3v3_min_V": {
+        "120mW": -0.016452,
+        "180mW_M09": -0.026565
+      },
+      "o01_80ns_50mV_us_wc_0_27_60C_mA": {
+        "0C_LB": -7.3875,
+        "27C_LB": -6.8938,
+        "60C_LB": -6.9765
+      },
+      "o02_u40_por_min_typ_max_ms": [
+        12.409,
+        20.682,
+        28.955
+      ],
+      "net_added_fps_vs_r1l": "+30 (+20 PCB1, +10 PCB2) [Option 2: +32 (+21 PCB1, +11 PCB2)] — down from R1-N +41 (+27/+14)",
+      "mass_delta_est_vs_r1l_39p0653g": "+0.044g est. (CAD model << 50g hard & < 40g opt; physical weighing NOT_RUN)",
+      "verdict": "CONDITIONAL_ISOLATED_CANDIDATE (NOT SELECTED; blocked on guaranteed low-OD t_PD, D08-B/T02, 04_ME SAT/ROUTE, 05_SCM stock/budget)"
+    },
+    "Route_B_M01B_80mW": {
+      "bundle": "M01-B (LP5907 1.8V LDO unchanged, 80mW proposal) + O01-C1 (unified 80ns) + O02 (U39 TPS3808G25 + U40 TPS3808G12 + U41 TLV333 + BAT54CW)",
+      "actual_single_cell_dwell_ms": 520.0,
+      "v3v3_min_5us_V": 3.110331,
+      "v3v3_min_2us_V": 3.110331,
+      "v3v3_end_5us_V": 3.110331,
+      "steady_state_reached": true,
+      "full_dwell_E_in_mJ": 55.346866,
+      "full_dwell_independent_residual_uJ": 0.002,
+      "full_dwell_independent_residual_pct": 0.0,
+      "early_30_50ms_residual_pct": 0.0001,
+      "late_530_550ms_residual_pct": -0.0,
+      "avg_I_rb_late_mA": 33.222,
+      "detl_10us_v3v3_min_V": 3.009737,
+      "preserved_failures_v3v3_min_V": {
+        "100mW": -0.019019,
+        "120mW": -0.022466,
+        "180mW_M09": -0.032668
+      },
+      "net_added_fps_vs_r1l": "+26 (+16 PCB1, +10 PCB2) [Option 2: +28 (+17 PCB1, +11 PCB2)] — down from R1-N +37 (+23/+14)",
+      "mass_delta_est_vs_r1l_39p0653g": "+0.019g est. (CAD model << 50g hard & < 40g opt; physical weighing NOT_RUN)",
+      "verdict": "CONDITIONAL_ISOLATED_CANDIDATE (NOT SELECTED; blocked on D08-B <=80mW & 02_FW staging, guaranteed low-OD t_PD, 04_ME SAT/ROUTE, 05_SCM stock/budget)"
+    }
+  },
+  "handoff_triggers_for_downstream_windows": {
+    "01_QA": "Independent re-audit of O01 (80ns unified 50mV/us <10mA + low-OD BLOCKED honesty), O02 (TPS3808G12 SBVS050 12..28ms + slow-droop/D1..D7/DF1..DF9/CMRR), O03 (true independent energy ledger re-integration from archived 13-col TSV waveforms), and O04 (footprint/mass/BOM delta audit).",
+    "02_FW": "Read-only proposal notice only: 35ms POR unmask (>=25% above 28.0ms SBVS050 max for U39 & U40) and Route B <=80mW emergency budget staging (NOT frozen; 02_FW untouched).",
+    "04_ME": "REQUIRED new audit of R1-O PCB1 (+20 Route A / +16 Route B vs R1-N +27/+23) & PCB2 (+10 vs +14), 8-WSON/8-DFN/SOT-363 footprint keepouts, U40 TPS3808G12DRVR 2.0x2.0x0.80mm placement, R1L-ME-SAT-01, R1L-ME-ROUTE-01, R1L-ME-PIN-01, R1L-ME-RWK-01.",
+    "05_SCM": "REQUIRED live stock/lead-time/cost audit of TPS3808G12DRVR (variable DigiKey stock!), TLV9002IDSGR, MCP6567T-E/MF (vs retaining 4x MCP6566), BAS16DW, and full BOM reconciliation against ¥3,000 hard gate & RFQ-01..05."
+  }
+}

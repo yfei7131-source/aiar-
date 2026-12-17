@@ -1,0 +1,49 @@
+* T01b: Faithful Reproduction of QA Option C & Legacy MCP6566 V_OS=-10mV Reverse Conduction Failure
+.include ../lib/halo_ic01_r1h_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_bus_optc_4v2_wc_vos0 vbus_optc_4v2_wc_vos0 0 DC 4.20
+V_in_optc_4v2_wc_vos0  vin_src_optc_4v2_wc_vos0 0 PWL(0 4.260 0.5m 4.260 2.0m 4.185 3.0m 4.185 3.8m 4.100 4.0000m 4.100 4.0001m 3.000 5.0m 3.000)
+R_src_optc_4v2_wc_vos0 vin_src_optc_4v2_wc_vos0 vin_m_optc_4v2_wc_vos0 0.05
+V_im_optc_4v2_wc_vos0  vin_m_optc_4v2_wc_vos0 vin_optc_4v2_wc_vos0 DC 0
+X_id_optc_4v2_wc_vos0  vin_optc_4v2_wc_vos0 vbus_optc_4v2_wc_vos0 0 FAST_IDEAL_DIODE_H00B PARAMS: R_INPT=20038.00 R_INPB=199620.00 R_INMT=19962.00 R_INMB=187355.30 R_HYS_D=2970000.00 VOS_CMP=0.0000
+V_bus_optc_4v2_wc_vosm10 vbus_optc_4v2_wc_vosm10 0 DC 4.20
+V_in_optc_4v2_wc_vosm10  vin_src_optc_4v2_wc_vosm10 0 PWL(0 4.260 0.5m 4.260 2.0m 4.185 3.0m 4.185 3.8m 4.100 4.0000m 4.100 4.0001m 3.000 5.0m 3.000)
+R_src_optc_4v2_wc_vosm10 vin_src_optc_4v2_wc_vosm10 vin_m_optc_4v2_wc_vosm10 0.05
+V_im_optc_4v2_wc_vosm10  vin_m_optc_4v2_wc_vosm10 vin_optc_4v2_wc_vosm10 DC 0
+X_id_optc_4v2_wc_vosm10  vin_optc_4v2_wc_vosm10 vbus_optc_4v2_wc_vosm10 0 FAST_IDEAL_DIODE_H00B PARAMS: R_INPT=20038.00 R_INPB=199620.00 R_INMT=19962.00 R_INMB=187355.30 R_HYS_D=2970000.00 VOS_CMP=-0.0100
+V_bus_optc_3v2_wc_vosm10 vbus_optc_3v2_wc_vosm10 0 DC 3.20
+V_in_optc_3v2_wc_vosm10  vin_src_optc_3v2_wc_vosm10 0 PWL(0 3.260 0.5m 3.260 2.0m 3.185 3.0m 3.185 3.8m 3.100 4.0000m 3.100 4.0001m 2.000 5.0m 2.000)
+R_src_optc_3v2_wc_vosm10 vin_src_optc_3v2_wc_vosm10 vin_m_optc_3v2_wc_vosm10 0.05
+V_im_optc_3v2_wc_vosm10  vin_m_optc_3v2_wc_vosm10 vin_optc_3v2_wc_vosm10 DC 0
+X_id_optc_3v2_wc_vosm10  vin_optc_3v2_wc_vosm10 vbus_optc_3v2_wc_vosm10 0 FAST_IDEAL_DIODE_H00B PARAMS: R_INPT=20038.00 R_INPB=199620.00 R_INMT=19962.00 R_INMB=187355.30 R_HYS_D=2970000.00 VOS_CMP=-0.0100
+V_bus_leg_4v2_wc_vosm10 vbus_leg_4v2_wc_vosm10 0 DC 4.20
+V_in_leg_4v2_wc_vosm10  vin_src_leg_4v2_wc_vosm10 0 PWL(0 4.260 0.5m 4.260 2.0m 4.185 3.0m 4.185 3.8m 4.100 4.0000m 4.100 4.0001m 3.000 5.0m 3.000)
+R_src_leg_4v2_wc_vosm10 vin_src_leg_4v2_wc_vosm10 vin_m_leg_4v2_wc_vosm10 0.05
+V_im_leg_4v2_wc_vosm10  vin_m_leg_4v2_wc_vosm10 vin_leg_4v2_wc_vosm10 DC 0
+X_id_leg_4v2_wc_vosm10  vin_leg_4v2_wc_vosm10 vbus_leg_4v2_wc_vosm10 0 FAST_IDEAL_DIODE_H00B PARAMS: R_INPT=150285.00 R_INPB=1497150.00 R_INMT=149715.00 R_INMB=1402660.00 R_HYS_D=21780000.00 VOS_CMP=-0.0100
+.tran 2u 5m 0 2u
+.control
+run
+meas tran optc_4v2_wc_vos0_ifwd_p60mv AVG i(V_im_optc_4v2_wc_vos0) from=0.2m to=0.45m
+meas tran optc_4v2_wc_vos0_irev_m15mv AVG i(V_im_optc_4v2_wc_vos0) from=2.3m to=2.9m
+meas tran optc_4v2_wc_vos0_irev_m100mv AVG i(V_im_optc_4v2_wc_vos0) from=3.85m to=3.98m
+meas tran optc_4v2_wc_vos0_irev_fast_pk MIN i(V_im_optc_4v2_wc_vos0) from=3.99m to=4.05m
+meas tran optc_4v2_wc_vos0_irev_ss AVG i(V_im_optc_4v2_wc_vos0) from=4.5m to=4.9m
+meas tran optc_4v2_wc_vosm10_ifwd_p60mv AVG i(V_im_optc_4v2_wc_vosm10) from=0.2m to=0.45m
+meas tran optc_4v2_wc_vosm10_irev_m15mv AVG i(V_im_optc_4v2_wc_vosm10) from=2.3m to=2.9m
+meas tran optc_4v2_wc_vosm10_irev_m100mv AVG i(V_im_optc_4v2_wc_vosm10) from=3.85m to=3.98m
+meas tran optc_4v2_wc_vosm10_irev_fast_pk MIN i(V_im_optc_4v2_wc_vosm10) from=3.99m to=4.05m
+meas tran optc_4v2_wc_vosm10_irev_ss AVG i(V_im_optc_4v2_wc_vosm10) from=4.5m to=4.9m
+meas tran optc_3v2_wc_vosm10_ifwd_p60mv AVG i(V_im_optc_3v2_wc_vosm10) from=0.2m to=0.45m
+meas tran optc_3v2_wc_vosm10_irev_m15mv AVG i(V_im_optc_3v2_wc_vosm10) from=2.3m to=2.9m
+meas tran optc_3v2_wc_vosm10_irev_m100mv AVG i(V_im_optc_3v2_wc_vosm10) from=3.85m to=3.98m
+meas tran optc_3v2_wc_vosm10_irev_fast_pk MIN i(V_im_optc_3v2_wc_vosm10) from=3.99m to=4.05m
+meas tran optc_3v2_wc_vosm10_irev_ss AVG i(V_im_optc_3v2_wc_vosm10) from=4.5m to=4.9m
+meas tran leg_4v2_wc_vosm10_ifwd_p60mv AVG i(V_im_leg_4v2_wc_vosm10) from=0.2m to=0.45m
+meas tran leg_4v2_wc_vosm10_irev_m15mv AVG i(V_im_leg_4v2_wc_vosm10) from=2.3m to=2.9m
+meas tran leg_4v2_wc_vosm10_irev_m100mv AVG i(V_im_leg_4v2_wc_vosm10) from=3.85m to=3.98m
+meas tran leg_4v2_wc_vosm10_irev_fast_pk MIN i(V_im_leg_4v2_wc_vosm10) from=3.99m to=4.05m
+meas tran leg_4v2_wc_vosm10_irev_ss AVG i(V_im_leg_4v2_wc_vosm10) from=4.5m to=4.9m
+quit
+.endc
+.end

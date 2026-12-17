@@ -1,0 +1,63 @@
+{
+  "schema": "zyd_halo_ic01_r1k_master_signoff_v1",
+  "task_id": "IC01-R1-K-00",
+  "window": "ZYD-HALO-00-MASTER",
+  "generated_utc": "2026-12-07T15:35:01.340670+00:00",
+  "governance_status": "NOT FROZEN / NOT FOR FAB",
+  "repository": "https://github.com/yfei7131-source/aiar-",
+  "branch": "agent/master-r5-r6-r3",
+  "starting_head": "50de3204cc1cda7d2b44dd3dcf0ca77b46478bc0",
+  "pr_url": "https://github.com/yfei7131-source/aiar-/pull/14",
+  "pr_merge_authorized": false,
+  "overall_verdict": "ISOLATED_ELECTRICAL_CANDIDATE_READY_FOR_INDEPENDENT_QA_ME_SCM_VERIFICATION",
+  "self_signing_prohibition": "00_MASTER does NOT self-sign independent 01_QA verification, 04_ME 3D layout, 05_SCM authoritative cash/sourcing signoff, 02_FW boot timing, or Owner/Formal gates.",
+  "item_verdicts": {
+    "R1J-HW-STIMULUS-01": {
+      "status": "PASS_SCOPED_ISOLATED_CANDIDATE_K02B",
+      "evidence": "Exact original QA R1-I D1..D7 stimuli (t0=50.0ms, D3 500us pulse+recovery, D5 400us REF-first then brownout, D6 3.65V overshoot, D7 repower) verified side-by-side H00-B vs K02-B in native ngspice-42 (rc=0): 0.000000 ms dangerous release on D1..D5 & D7 (peak <= 0.1193V), zero D6 false trip (3.0919V)."
+    },
+    "R1J-HW-DOUBLEFAULT-01": {
+      "status": "PASS_SCOPED_ISOLATED_CANDIDATE_K02B",
+      "evidence": "Calibrated true supervisor t_PD (19.29us/15.38us typ & 48.08us WC; zero fake 1.34us shortcut; zero unapproved 25us window). Fail-safe R_H12/C_H12 (4.7k/1.0uF, tau=4.7ms) + U39 (TPS3808G25) + U40 (TPS3897) achieves 0.000000 ms > 0.8V across all 9 simultaneous, staggered (U38-first & U12-first 25us/500us/5ms), recovery, and cold-boot scenarios (max 0.0462V runtime, 0.1774V cold ramp from 0V; closes 2.63665V/1.311us counterexample)."
+    },
+    "R1F-HW-CMRR-01": {
+      "status": "BLOCKED",
+      "evidence": "K02-B clears 60/54/50 dB stress sims (V_fall min 3.06153V > 3.05V, V_rise max 3.09297V <= 3.10V, 3.12V release 3.0914V), but TI SNOSDA3H lacks a 3.08 V factory test point; actual silicon CMRR remains BLOCKED pending EVT bench test."
+    },
+    "OPTC-U505F-IDEAL-DIODE-ELECTRICAL": {
+      "status": "PASS_SCOPED_ISOLATED_CANDIDATE_K03D",
+      "evidence": "Candidate K03-D (TI TLV9021IDCKR + exact Option C 20.0k/200k/187k + 10.0M existing SKU + C_INP_T=220pF 0201 C0G) achieves |I_rev_peak| < 10 mA across ALL 4 branches RB/LB/RR/LR under 60dB (-6.45..-0.08mA), strict 50dB+5% cap WC+150ns t_PD (-0.14..-0.41mA), 2pF/5nH parasitics (-0.18..-0.36mA), 4.0V HV (-0.007mA), 6mV/us med (-0.017mA), and 1mV/us slow (-0.120mA) ramps \u2014 ZERO charge substitution, -15mV blocked across 2.80..4.35V, H05=-3.32mA, TB7=-0.446uA, 40mA V_SD improved (12.6..36.4mV vs R1-J 42.79mV), 4-branch Iq=214.52uA (-204.5uA vs legacy). Formal PCB layout NOT modified / PCB PASS NOT claimed."
+    },
+    "T04_affected_regressions": {
+      "status": "PASS_SCOPED_ISOLATED_CANDIDATE",
+      "evidence": "Real K02-B (zero 10p surrogates): F03 2c DET_L/DET_R V_3V3_min=3.053107V PASS; 5.73us model vs physical DET separated (0.38..0.58us true electrical); 1c 100mW=3.117031V PASS vs 120mW=2.662076V FAIL; M09 historical (2.330011V FAIL), H00-B (0.327858V FAIL), R1-J (0.361824V FAIL), R1-K (0.361120V FAIL) strictly separated; T02 OPEN, D08-B UNAPPROVED, physical timing/SOA/CMRR BLOCKED."
+    },
+    "R1J-SCM-COST-01": {
+      "status": "CORRECTED_ARITHMETIC__A0_CASH_HARD_GATE_OVER_CEILING_PENDING_05_SCM",
+      "evidence": "Corrected R1-J budget claim: R1-K provisional delta (+CNY 140.47 net / +CNY 194.52 gross) on verified R1-I H00-B+Option C baseline yields provisional CNY 3,249.19 (Lab) / CNY 3,326.89 (AXI), EXCEEDING CNY 3,000 hard ceiling. Budget PASS strictly NOT claimed; same-version recount owned by 05_SCM."
+    }
+  },
+  "frozen_governance_preserved": {
+    "total_formal_gates": 38,
+    "formal_gate_counts": {
+      "PASS": 6,
+      "OPEN": 29,
+      "CONDITIONAL": 1,
+      "FAIL": 1,
+      "BLOCKED": 1
+    },
+    "T02": "OPEN",
+    "D08_B": "UNAPPROVED",
+    "R1F_HW_CMRR_01": "BLOCKED",
+    "physical_det_soa_cmrr_mass_thermal": "BLOCKED / NOT_RUN",
+    "SNAP_1": "BLOCKED",
+    "FINAL_generated": false,
+    "formal_routing_authorized": false,
+    "progress_anchors": {
+      "AR_pct": 40,
+      "A0_pct": 75,
+      "formal_gates_pass": "2/11 = 18.2%",
+      "historical_score": "82/100"
+    }
+  }
+}

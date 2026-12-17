@@ -1,0 +1,114 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-R-00-GATE-AND-DEFECT-MATRIX",
+  "timestamp_utc": "2026-12-09T14:37:41.530644+00:00",
+  "formal_38_gates_unchanged": {
+    "PASS": 6,
+    "OPEN": 29,
+    "CONDITIONAL": 1,
+    "FAIL": 1,
+    "BLOCKED": 1,
+    "snapshot_metrics": {
+      "AR_pct": 40.0,
+      "A0_pct": 75.0,
+      "formal_passed_ratio": "2/11=18.2%",
+      "historical_score": "82/100"
+    },
+    "snap1_status": "BLOCKED",
+    "final_generated": false,
+    "d08_b_approved": false,
+    "t02_status": "OPEN",
+    "m09_status": "FAIL"
+  },
+  "defects": [
+    {
+      "id": "R1P-GPT-HW-01",
+      "title": "DET_L netlist wiring bug (opened RR+LR leaving RB+LB=76.2mA) & Dual-Small-Cell power boundary",
+      "model_layer": "CLOSED_IN_R1R_ISOLATED_CANDIDATE",
+      "manufacturer_layer": "NA",
+      "physical_layer": "BLOCKED_EVT_PHYSICAL_DET_AND_SOA",
+      "approval_layer": "WAIT_OWNER_D08B_AND_01_QA_INDEPENDENT_AUDIT",
+      "evidence": "R0_DETL_DUAL_DERATING_U40_CLOSURE.json: Reproduced R1-P bug (Route A 3.018240V unsafe margin / Route B 1.055149V collapse); verified true DET_L (RB+RR=96.6mA: A 3.076945V +23.8%, B 3.065757V +17.0%) & symmetric DET_R (LB+LR=96.6mA); derived dual-small-cell RB+LB (76.2mA) safe derated ceilings (>=10% headroom): Route A 190mW (+14.1%), Route B 170mW (+14.1%); identified non-DET UVLO hiccup requiring FW GPIO35 mute latch."
+    },
+    {
+      "id": "R1Q-GPT-HW-01",
+      "title": "U40 MPN citation mismatch (QA cited TPS3840PL30DBVR while citing SBVS050)",
+      "model_layer": "CLOSED_EXACT_NETLIST_AND_DATASHEET_AUDIT",
+      "manufacturer_layer": "CONDITIONAL (SBVS050 CT=Open 12/20/28ms & V_POR<=0.80V @ t_rise>=15us/V GUARANTEED; t_pd=20us typ only -> mitigated by U19 Ch2 + U41)",
+      "physical_layer": "BLOCKED_EVT_POR_AND_TPD_BENCH",
+      "approval_layer": "WAIT_01_QA_CORRECTION_AND_FW_35MS_UNFROZEN",
+      "evidence": "R0_DETL_DUAL_DERATING_U40_CLOSURE.json: Confirmed MASTER U40 === TI TPS3808G12DRVR identically across P01, P03, ME, SCM, and SPICE netlist X_u40_por (VIT=1.12V); separated DET 0.3us model delay vs 12.4/20.7/29.0ms POR release vs 35ms UNFROZEN FW proposal."
+    },
+    {
+      "id": "R1Q-ME-CNT-01",
+      "title": "4-FP discrepancy between R1-P headline (+16/+12/+18/+14) and ME_R1Q exact ledger (+20/+16/+22/+18)",
+      "model_layer": "CLOSED_RECONCILED_LINE_BY_LINE",
+      "manufacturer_layer": "NA",
+      "physical_layer": "NA",
+      "approval_layer": "WAIT_04_ME_AND_05_SCM_SYNC",
+      "evidence": "R1_UNIFIED_LEDGER_MPN_AND_PCB1_GEOMETRY.json: Reconciled P01 table sum (+20/+16/+22/+18) vs headline double-subtraction (-4 existing D_PD slots), preserved formal 338-FP (183/139/16) anchor unmodified, and logged complete SPICE passive completeness."
+    },
+    {
+      "id": "R1Q-ME-PCB1-SPATIAL-01",
+      "title": "PCB1 spatial placement FAIL across all 4 options (U40/U41/U_CMP_R/L_1V8 vs APG_R/Z2/Z3)",
+      "model_layer": "PROVED_GLOBAL_LOWER_BOUND_INFEASIBLE_ON_FROZEN_EXISTING_PCB1_POSITIONS",
+      "manufacturer_layer": "NA",
+      "physical_layer": "BLOCKED_NO_AUTHORIZED_REPACK_OR_OUTLINE_ECO",
+      "approval_layer": "OWNER_DECISION_REQUIRED_FOR_LAYOUT_UNLOCK",
+      "evidence": "R1_UNIFIED_LEDGER_MPN_AND_PCB1_GEOMETRY.json: Exact 0.10mm MER + exhaustive branch-and-bound solver on frozen 183-FP PCB1 proved: F.Cu Front has 0 WSON/BAT54 slots; Opt2 Z2 has 0 tall slots; Opt1 Z2 has exactly 2 pockets (U15/U18 = 2.6x3.1 & 2.5x2.9mm) -> max 2/4 (R1-R relief RA) or 2/3 (R1-R relief RB); even stripping ALL existing 0201s yields one 2.9x7.2mm strip fitting at most 2 WSONs (floor(7.2/2.5)=2)."
+    },
+    {
+      "id": "R1Q-SCM-STOCK-3904LP-01",
+      "title": "MMBT3904LP-7 (Q_U41) 0-stock non-stock supply risk & 0.35mm DFN pitch",
+      "model_layer": "CLOSED_BY_SSM3K15AMFV_NMOS_VERIFIED_IN_R2",
+      "manufacturer_layer": "PASS_IN_STOCK_GUARANTEED_SPECS (Toshiba SSM3K15AMFV,L3F SOT-723 0.55mm MAX, Vth 0.8-1.5V, Rds<=6ohm)",
+      "physical_layer": "BLOCKED_EVT_BENCH",
+      "approval_layer": "WAIT_04_ME_AND_05_SCM_VERIFICATION",
+      "evidence": "R1 & R2 JSONs: Replaced MMBT3904LP-7 with in-stock Toshiba SSM3K15AMFV,L3F (eliminates R_U41_B = -1 FP, removes 0.35mm BTC pitch); verified all 10us..50ms slow-droop & 3.8V WC corners in ngspice-42."
+    },
+    {
+      "id": "R1Q-SCM-RES-0201-01 / R1Q-GPT-SCM-02",
+      "title": "Non-existent thin-film 0201 0.1% 178k/200k, E192 189k/49.3k/50.5k, and non-standard 15M 0201",
+      "model_layer": "CLOSED_BY_STANDARD_E96_RT0402_AND_10M_EXISTING_BOM",
+      "manufacturer_layer": "PASS_REAL_IN_STOCK_E96_THIN_FILM (NO thick-film RE0201 auto-substitution!)",
+      "physical_layer": "BLOCKED_04_ME_AREA_REAUDIT_FOR_0402",
+      "approval_layer": "WAIT_04_ME_AND_05_SCM_VERIFICATION",
+      "evidence": "R1 & R2 JSONs: Replaced 189k->187k (RT0402BRD07187KL), 15M->10M (existing RC0201FR-0710ML), 49.3k/50.5k->49.9k/51.1k (existing RT0402BRD0749K9L + RT0402BRD0751K1L), and locked 178k/200k to real thin-film RT0402 0.1%; verified P02-C2 & P03 & 520ms integrated regressions in ngspice-42."
+    },
+    {
+      "id": "R1Q-SCM-PIN-BAS16-01",
+      "title": "BAS16LP-7 Pin 1/Pin 2 polarity audit & SOD-923 drop-in check",
+      "model_layer": "CLOSED_AUDITED_WITH_DROPIN_SOD923_ALTERNATIVE",
+      "manufacturer_layer": "VERIFIED (DS30505 Rev 14-2 p.1 Pin 1=K / Pin 2=A per Central Review; ROHM 1SS400CMT2R SOD-923 0.40mm MAX verified drop-in match to existing SOD923_VMN2M_ROHM_IPC!)",
+      "physical_layer": "FIRST_ARTICLE_AOI_POLARITY_CHECK_REQUIRED",
+      "approval_layer": "WAIT_05_SCM_QUOTE_FOR_1SS400CMT2R",
+      "evidence": "R1_UNIFIED_LEDGER_MPN_AND_PCB1_GEOMETRY.json"
+    },
+    {
+      "id": "R1O-HW-LOW-OD-TPD-01",
+      "title": "Comparator low-overdrive (10/20mV) guaranteed max t_PD missing (TLV9022 & MCP6566)",
+      "model_layer": "PASS_AT_80NS_TO_600NS_STRESS_TESTED",
+      "manufacturer_layer": "BLOCKED_NO_VENDOR_LOW_OD_GUARANTEE",
+      "physical_layer": "BLOCKED_EVT_BENCH_CHARACTERIZATION",
+      "approval_layer": "OPEN_BLOCKER",
+      "evidence": "R1 & R2 JSONs (honestly retained BLOCKED; never upgraded typical specs to guaranteed max)."
+    },
+    {
+      "id": "R1O-SCM-BUDGET-01",
+      "title": "A0 QTY=1 cash <= ¥3,000 hard gate (all 4 R1-Q groups FAIL: min ¥3,285.42 Lab Opt / ¥3,363.12 AXI Opt; RFQ 0/5)",
+      "model_layer": "NA",
+      "manufacturer_layer": "FAIL_ALL_4_R1Q_GROUPS_EXCEED_3000_CNY",
+      "physical_layer": "BLOCKED_FORMAL_RFQ_0_OF_5",
+      "approval_layer": "OWNER_BUDGET_OR_COSTDOWN_DECISION_REQUIRED",
+      "evidence": "R2_AFFECTED_REGRESSIONS_AND_JOINT_FEASIBILITY_MATRIX.json (pinned 6d603068 SCM_R1Q ledger; zero fabricated quotes or cost pass)."
+    },
+    {
+      "id": "R1F-HW-CMRR-01 / M09 / T02 / EVT_PHYSICAL",
+      "title": "Historical M09 FAIL, T02 OPEN, U19 CMRR @ 3.08V, physical DET, real cell SOA, <=41C thermal, G13/G16 scale mass",
+      "model_layer": "PRESERVED_UNMODIFIED",
+      "manufacturer_layer": "BLOCKED",
+      "physical_layer": "BLOCKED_EVT_HARDWARE",
+      "approval_layer": "OPEN_FROZEN_GOVERNANCE_GATES",
+      "evidence": "Preserved unmodified across R0/R1/R2."
+    }
+  ]
+}

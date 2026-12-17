@@ -1,0 +1,25 @@
+* M02 Forward Conduction & Chatter Test: m02_b1_servo_tlv9041_tlv9021 @ 40mA (10uF cell + 47uF bus)
+.include ../lib/halo_ic01_r1m_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_cell n_c0 0 DC 4.200
+R_cell n_c0 vin 0.440
+C_in   vin 0 10u
+X_id   vin vbus 0 M02_B_LINEAR_SERVO_HYBRID PARAMS: R_SP_T=20000 R_SP_B=200000 R_SM_T=20000 R_SM_B=180000 R_FP_T=20000 R_FP_B=200000 R_FM_T=20000 R_FM_B=192000 R_HYS_F=15000000 VOS_SRV=0.00225 VOS_CMP=0.00650 GBW_MHZ=0.35 SR_VUS=0.20 IQ_SRV_UA=10.0 TPD_NS=150.0 IQ_CMP_UA=18.0 C_COMP_PF=470.0 R_COMP=10.0k
+C_bus  vbus 0 47u
+I_load vbus 0 DC 0.0400
+.tran 50n 600u 300u 100n
+.control
+run
+set wr_vecnames
+let vsd = v(vin) - v(vbus)
+let vgate = v(x_id.gate_rev)
+meas tran vsd_avg AVG vsd from=350u to=600u
+meas tran vsd_min MIN vsd from=350u to=600u
+meas tran vsd_max MAX vsd from=350u to=600u
+meas tran vg_avg AVG vgate from=350u to=600u
+meas tran vg_min MIN vgate from=350u to=600u
+meas tran vg_max MAX vgate from=350u to=600u
+wrdata /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1m_closure/power_validation/waveforms/m02_fwd_m02_b1_servo_tlv9041_tlv9021_40mA.dat vsd vgate
+quit
+.endc
+.end

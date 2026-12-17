@@ -1,0 +1,15 @@
+* U4/U5 uninstalled capacitor demand under an imposed linear ramp. No regulator stability claim.
+Vsw sw 0 PWL(0 0 1m 3.318)
+Rd sw a .05
+Ctest a 0 22u
+Vlow l 0 PWL(0 0 .6m 0 1m 1.8)
+Rl l b .05
+Cl b 0 1u
+.tran 500n 2000u 0 500n
+.control
+set filetype=binary
+run
+write ce3/_run/ldoramp.raw i(vsw) i(vlow) v(a) v(b)
+quit
+.endc
+.end

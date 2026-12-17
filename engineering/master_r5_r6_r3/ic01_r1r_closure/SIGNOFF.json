@@ -1,0 +1,78 @@
+{
+  "task_id": "IC01-R1-R-00",
+  "window": "ZYD-HALO-00-MASTER",
+  "timestamp_utc": "2026-12-09T14:37:41.771278+00:00",
+  "branch": "agent/master-r5-r6-r3",
+  "parent_head_commit": "13c8d364d962dbe37cff7a5887899bc1a93ff032",
+  "input_commits": {
+    "central_auth": "c0c1923bcfc02fe28463305780243b0fe7e6810a",
+    "master_r1p": "13c8d364d962dbe37cff7a5887899bc1a93ff032",
+    "qa_r1q": "1dd66e51b106bc7f3d5cd12ebae0795f6a38471d",
+    "me_r1q": "b54a45ed21193ff29a3e6ce09d01eac3d0c71288",
+    "scm_r1q": "6d60306845c8e6fa84b16c3ff779da9f82477dc3"
+  },
+  "input_sha256": {
+    "formal_pcb1_1db37ef3": "bbd20f8380f6b4416cc7912498df9bacb7699bcb8eff7077da60b42229607b9d",
+    "formal_pcb2_1db37ef3": "3f322211c6956d5477adf6ad707211da81c9a210692300f64947ebf28eff8992",
+    "formal_pcb3_1db37ef3": "86c5c84f3a42c59dab76a3557afff309b4793eb9af85261aef14b4e9c2281ab1",
+    "task_plan_r1r_blob": "710988683568bca4639bbdf9134e1503ef18dece"
+  },
+  "verified_items": [
+    "R0-1: Reproduced R1-P DET_L wiring bug (RB+LB=76.2mA @ 215mW: Route A 3.018240V unsafe margin / Route B 1.055149V collapse)",
+    "R0-2: Verified corrected true DET_L (RB+RR=96.6mA, V_dl=0, V_dr=5) & symmetric DET_R (LB+LR=96.6mA) @ 215/220mW (A +23.8%, B +17.0% headroom)",
+    "R0-3: Derived Dual-Small-Cell RB+LB (76.2mA) derated safe power envelopes (>=10% headroom): Route A 190mW (+14.1%), Route B 170mW (+14.1%), plus proved non-DET UVLO hiccup requires FW GPIO35 mute latch",
+    "R0-4: Audited U40 === TI TPS3808G12DRVR (SBVS050 Rev. N pp.7-9, CT=Open 12/20/28ms, V_POR<=0.80V) and corrected QA TPS3840PL30DBVR mis-citation",
+    "R1-1: Reconciled 4-FP discrepancy (+16/+12/+18/+14 vs +20/+16/+22/+18) without modifying formal 338-FP anchor",
+    "R1-2: Front-loaded real MPNs & passive fixes (MMBT3904LP-7 -> in-stock SSM3K15AMFV; E192 189k/49.3k/50.5k -> E96 187k/49.9k/51.1k; 15M -> 10M existing BOM; thin-film RT0402 0.1%; BAS16LP-7 audited + 1SS400CMT2R drop-in SOD-923 alt; D_VDD_OR -> 2x RB521CM-30T2R Z2 relief)",
+    "R1-3: Proved exact 0.10mm MER & exhaustive branch-and-bound geometric infeasibility on frozen 183-FP PCB1 (max 2/4 RA, 2/3 RB in Z2; max 2 WSONs even with all 0201s stripped!)",
+    "R2: Verified affected P02-C2, P03, and 520ms integrated energy-ledger regressions in native ngspice-42 (all rc=0, residual < 0.1uJ) and assembled 4-group same-version Joint Feasibility Matrix"
+  ],
+  "closed_defects": [
+    "R1P-GPT-HW-01 (Model Layer — DET_L wiring bug fixed & dual-small-cell derated envelopes quantified)",
+    "R1Q-GPT-HW-01 (Documentation/Netlist Audit — U40 TPS3808G12DRVR verified & QA TPS3840 mis-citation corrected)",
+    "R1Q-ME-CNT-01 (Ledger Audit — 4-FP discrepancy reconciled line-by-line)",
+    "R1Q-SCM-STOCK-3904LP-01 (Isolated Candidate — replaced by in-stock Toshiba SSM3K15AMFV,L3F)",
+    "R1Q-SCM-RES-0201-01 / R1Q-GPT-SCM-02 (Isolated Candidate — standard in-stock E96 thin-film RT0402 + existing BOM 10M, zero thick-film auto-sub)",
+    "R1Q-SCM-PIN-BAS16-01 (Audited against DS30505 Rev 14-2 p.1 & KiCad SOD-923 + drop-in ROHM 1SS400CMT2R alternative)"
+  ],
+  "remaining_defects": [
+    "R1Q-ME-PCB1-SPATIAL-01 (PROVED GLOBAL LOWER-BOUND FAIL on frozen PCB1 layout: 2/4 Opt1 RA, 2/3 Opt1 RB, 0/3 Opt2 RA, 0/2 Opt2 RB — requires owner-authorized layout repack, thin-IC integration, or outline/cross-board ECO!)",
+    "R1O-HW-LOW-OD-TPD-01 (BLOCKED: zero manufacturer guaranteed max t_PD @ 10/20mV OD for TLV9022DSGR & MCP6566)",
+    "R1O-SCM-BUDGET-01 (FAIL: all 4 R1-Q groups exceed ¥3,000 QTY=1 hard cap, min ¥3,285.42 Lab Opt / ¥3,363.12 AXI Opt, RFQ 0/5)",
+    "R1F-HW-CMRR-01 (BLOCKED: U19 CMRR @ 3.08V no vendor guarantee)",
+    "M09_HISTORICAL_FAIL (2.330011V FAIL retained) & T02_OPEN"
+  ],
+  "owner_approval_required": [
+    "DEC_PENDING_PCB1_UNLOCK: Choose PCB1 spatial unlock path (authorized formal non-locked layout repack vs <=0.60mm supervisor/zero-drift redesign vs outline/cross-board ECO)",
+    "DEC_PENDING_D08B: Approve/reject dual-small-cell RB+LB derated envelopes (Route A 190mW / Route B 170mW) & single-cell Route A 100mW / Route B 80mW",
+    "DEC_PENDING_BUDGET_AND_RFQ: Resolve A0 QTY=1 <=¥3,000 hard gate (+¥285.42..+¥368.60 gap, RFQ 0/5)",
+    "DEC_PENDING_FW_35MS_AND_UVLO_MUTE_LATCH: Approve 35ms release interface & FW GPIO35 mute latch for non-DET dual-small-cell faults",
+    "DEC_PENDING_ROUTE_SELECTION: Final architecture remains UNSELECTED (final_architecture_selected=false)"
+  ],
+  "physical_blockers": [
+    "Real LiPo cell SOA & overcurrent protection bench verification",
+    "Physical Pogo DET switch ramp & ISR latency verification",
+    "Comparator 10/20mV low-overdrive propagation delay bench test",
+    "U40 TPS3808G12 sense-to-reset t_pd & U19 CMRR @ 3.08V bench test",
+    "G26 <=41C thermal wear chamber test & G13/G16 physical scale mass weighing"
+  ],
+  "evidence_paths": [
+    "FIXED_INPUT_INDEX.json",
+    "R0_DETL_DUAL_DERATING_U40_CLOSURE.json",
+    "R1_UNIFIED_LEDGER_MPN_AND_PCB1_GEOMETRY.json",
+    "R2_AFFECTED_REGRESSIONS_AND_JOINT_FEASIBILITY_MATRIX.json",
+    "GATE_AND_DEFECT_MATRIX.json",
+    "NATIVE_COMMAND_EXECUTION_LOG.json",
+    "power_validation/lib/halo_ic01_r1r_portable.lib",
+    "run_all_ic01_r1r_verify.py"
+  ],
+  "governance": {
+    "not_frozen_not_for_fab": true,
+    "formal_routing_authorized": false,
+    "final_architecture_selected": false,
+    "formal_38_gates": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED",
+    "snap1_status": "BLOCKED",
+    "final_generated": false
+  },
+  "verdict": "PARTIAL_CLOSURE_WITH_PROVED_PCB1_AND_COMMERCIAL_BLOCKERS_RETAINED"
+}

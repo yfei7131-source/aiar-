@@ -1,0 +1,84 @@
+* M03-1: QA T01A..E Reproduction (K02-B) vs M03 Fix (CH2-01, POR-01, VPOR-01)
+.include ../lib/halo_ic01_r1m_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+
+V_dl dl_hi 0 DC 3.3
+V_dr dr_hi 0 DC 3.3
+
+* --- T01A (POR-01): Simultaneous U38+U12 500us pulse + recovery ---
+* Baseline K02-B with real TPS3897A C_CT=10nF (40.04ms typ) vs M03 with C_CT=2.2nF (8.84ms typ)
+V_vsys_a vsys_a 0 DC 3.80
+V_3v3_a  v3v3_a 0 DC 3.30
+V_r25_a  r25_a  0 PWL(0 2.50 49.999m 2.50 50.000m 0.0 50.500m 0.0 50.510m 2.50 110.0m 2.50)
+V_r12_a  r12_a  0 PWL(0 1.25 49.999m 1.25 50.000m 0.0 50.500m 0.0 50.510m 1.25 110.0m 1.25)
+* Standalone U12 pulse (U38 stays healthy!) to verify U40 8.84ms typ release independently
+V_r25_ok r25_ok 0 DC 2.50
+X_t01a_k02b  vsys_a v3v3_a r25_a  r12_a dl_hi dr_hi hws_ak  hwl_ak  sdr_ak  sdl_ak  opt_ak  dl_ak  dr_ak  0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TD_U39=20.0 TPD_U40=50.0 TD_U40=40.04
+X_t01a_m03   vsys_a v3v3_a r25_a  r12_a dl_hi dr_hi hws_am  hwl_am  sdr_am  sdl_am  opt_am  dl_am  dr_am  0 HALO_HW_FAST_SHED_M03  PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TD_U39=20.0 TPD_U40=50.0 TD_U40=8.84
+X_t01a_m03u40 vsys_a v3v3_a r25_ok r12_a dl_hi dr_hi hws_au4 hwl_au4 sdr_au4 sdl_au4 opt_au4 dl_au4 dr_au4 0 HALO_HW_FAST_SHED_M03  PARAMS: VOS_CH2=0.010 TPD_U39=50.0 TD_U39=20.0 TPD_U40=50.0 TD_U40=8.84
+
+* --- T01B (CH2-01): Normal healthy 3.80V worst-case tolerance false-trip check ---
+* U38 low (-0.1634% = 2.495915V), R_VM1 +0.2375%, R_VM2 -0.2375%, U12 +0.20% (1.2525V) & +0.50% (1.25625V),
+* VOS_CH2 = -10mV (50dB WC), -6.5mV, -5.036mV (60dB WC), PLUS 3V3 step 3.30->3.65V!
+V_vsys_b vsys_b 0 DC 3.80
+V_3v3_b  v3v3_b 0 PWL(0 3.30 50.0m 3.30 50.05m 3.65 52.0m 3.65 52.05m 3.30 110.0m 3.30)
+V_r25_b  r25_b  0 DC 2.495915
+V_r12_b1 r12_b1 0 DC 1.2525
+V_r12_b2 r12_b2 0 DC 1.25625
+* Repro K02-B failure (49.9k +0.2375% = 50018.51, 51.1k -0.2375% = 50978.64)
+X_t01b_k02b_10m vsys_b v3v3_b r25_b r12_b1 dl_hi dr_hi hws_bk10 hwl_bk10 sdr_bk10 sdl_bk10 opt_bk10 dl_bk10 dr_bk10 0 HALO_HW_FAST_SHED_K02B PARAMS: RVM1_VAL=50018.51 RVM2_VAL=50978.64 VOS_CH2=-0.010 TPD_U39=50.0 TPD_U40=50.0
+* M03 fix (47.5k +0.2375% = 47612.81, 52.3k -0.2375% = 52175.79) under ALL 3 QA stress corners + extreme (-10mV + 0.50% U12!)
+X_t01b_m03_10m  vsys_b v3v3_b r25_b r12_b1 dl_hi dr_hi hws_bm10 hwl_bm10 sdr_bm10 sdl_bm10 opt_bm10 dl_bm10 dr_bm10 0 HALO_HW_FAST_SHED_M03 PARAMS: RVM1_VAL=47612.81 RVM2_VAL=52175.79 VOS_CH2=-0.010 TPD_U39=50.0 TPD_U40=50.0
+X_t01b_m03_6p5  vsys_b v3v3_b r25_b r12_b1 dl_hi dr_hi hws_bm65 hwl_bm65 sdr_bm65 sdl_bm65 opt_bm65 dl_bm65 dr_bm65 0 HALO_HW_FAST_SHED_M03 PARAMS: RVM1_VAL=47612.81 RVM2_VAL=52175.79 VOS_CH2=-0.0065 TPD_U39=50.0 TPD_U40=50.0
+X_t01b_m03_05p  vsys_b v3v3_b r25_b r12_b2 dl_hi dr_hi hws_bm05 hwl_bm05 sdr_bm05 sdl_bm05 opt_bm05 dl_bm05 dr_bm05 0 HALO_HW_FAST_SHED_M03 PARAMS: RVM1_VAL=47612.81 RVM2_VAL=52175.79 VOS_CH2=-0.005036 TPD_U39=50.0 TPD_U40=50.0
+X_t01b_m03_ext  vsys_b v3v3_b r25_b r12_b2 dl_hi dr_hi hws_bmex hwl_bmex sdr_bmex sdl_bmex opt_bmex dl_bmex dr_bmex 0 HALO_HW_FAST_SHED_M03 PARAMS: RVM1_VAL=47612.81 RVM2_VAL=52175.79 VOS_CH2=-0.010 TPD_U39=50.0 TPD_U40=50.0
+
+* --- T01C: Simultaneous partial droop (U38 2.50->2.15V, U12 1.25->1.00V) @ 2.95V brownout, TPD=100us, C_H12 -20% ---
+V_vsys_c vsys_c 0 DC 2.95
+V_3v3_c  v3v3_c 0 DC 2.95
+V_r25_c  r25_c  0 PWL(0 2.50 49.999m 2.50 50.000m 2.15 110.0m 2.15)
+V_r12_c  r12_c  0 PWL(0 1.25 49.999m 1.25 50.000m 1.00 110.0m 1.00)
+X_t01c_m03 vsys_c v3v3_c r25_c r12_c dl_hi dr_hi hws_cm hwl_cm sdr_cm sdl_cm opt_cm dl_cm dr_cm 0 HALO_HW_FAST_SHED_M03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 RH12_VAL=4.465k CH12_VAL=0.8u VOS_CH2=0.010 TPD_U39=100.0 TPD_U40=100.0
+
+* --- T01D (VPOR-01): Cold startup 5ms VSYS ramp + Sync 3V3 vs Async 1ms 3V3 back-power, REAL V_POR=0.80V ---
+V_vsys_d vsys_d 0 PWL(0 0.0 5.0m 2.95 110.0m 2.95)
+V_3v3_ds v3v3_ds 0 PWL(0 0.0 5.0m 2.95 110.0m 2.95)
+V_3v3_da v3v3_da 0 PWL(0 0.0 1.0m 3.30 110.0m 3.30)
+V_r25_d  r25_d  0 PWL(0 0.0 10.0m 0.0 10.5m 2.50 110.0m 2.50)
+V_r12_d  r12_d  0 PWL(0 0.0 10.0m 0.0 10.5m 1.25 110.0m 1.25)
+* Repro QA async glitch (USE_VDD_OR=0, VDD_RST_MIN=0.80V)
+X_t01d_repro_async vsys_d v3v3_da r25_d r12_d dl_hi dr_hi hws_dra hwl_dra sdr_dra sdl_dra opt_dra dl_dra dr_dra 0 HALO_HW_FAST_SHED_M03 PARAMS: USE_VDD_OR=0 VDD_RST_MIN_SUP=0.80 VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+* M03 fix sync + async (USE_VDD_OR=1 BAT54CW OR-ing, REAL VDD_RST_MIN=0.80V!)
+X_t01d_m03_sync    vsys_d v3v3_ds r25_d r12_d dl_hi dr_hi hws_dms hwl_dms sdr_dms sdl_dms opt_dms dl_dms dr_dms 0 HALO_HW_FAST_SHED_M03 PARAMS: USE_VDD_OR=1 VDD_RST_MIN_SUP=0.80 VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+X_t01d_m03_async   vsys_d v3v3_da r25_d r12_d dl_hi dr_hi hws_dma hwl_dma sdr_dma sdl_dma opt_dma dl_dma dr_dma 0 HALO_HW_FAST_SHED_M03 PARAMS: USE_VDD_OR=1 VDD_RST_MIN_SUP=0.80 VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+* --- T01E: Staggered U12-first -> 100us later U38 fail at TPD=100us, C_H12 -20% ---
+V_r12_e r12_e 0 PWL(0 1.25 49.999m 1.25 50.000m 0.0 110.0m 0.0)
+V_r25_e r25_e 0 PWL(0 2.50 50.099m 2.50 50.100m 0.0 110.0m 0.0)
+X_t01e_m03 vsys_c v3v3_c r25_e r12_e dl_hi dr_hi hws_em hwl_em sdr_em sdl_em opt_em dl_em dr_em 0 HALO_HW_FAST_SHED_M03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 RH12_VAL=4.465k CH12_VAL=0.8u VOS_CH2=0.010 TPD_U39=100.0 TPD_U40=100.0
+
+.tran 5u 110m 0 10u
+.control
+run
+set wr_vecnames
+meas tran t01a_k02b_trel WHEN v(hws_ak)=1.65 RISE=1 TD=50.5m
+meas tran t01a_m03_trel  WHEN v(hws_am)=1.65 RISE=1 TD=50.5m
+meas tran t01a_u40_trel  WHEN v(hws_au4)=1.65 RISE=1 TD=50.5m
+meas tran t01b_k02b_min  MIN v(hws_bk10) from=45.0m to=60.0m
+meas tran t01b_m03_10m   MIN v(hws_bm10) from=45.0m to=60.0m
+meas tran t01b_m03_6p5   MIN v(hws_bm65) from=45.0m to=60.0m
+meas tran t01b_m03_05p   MIN v(hws_bm05) from=45.0m to=60.0m
+meas tran t01b_m03_ext   MIN v(hws_bmex) from=45.0m to=60.0m
+meas tran t01c_m03_max   MAX v(hws_cm)   from=49.5m to=109.0m
+meas tran t01d_repro_max MAX v(hws_dra)  from=0.0m  to=109.0m
+meas tran t01d_sync_max  MAX v(hws_dms)  from=0.0m  to=109.0m
+meas tran t01d_async_max MAX v(hws_dma)  from=0.0m  to=109.0m
+meas tran t01d_async_opt MAX v(opt_dma)  from=0.0m  to=109.0m
+meas tran t01d_async_sdr MAX v(sdr_dma)  from=0.0m  to=109.0m
+meas tran t01d_async_sdl MAX v(sdl_dma)  from=0.0m  to=109.0m
+meas tran t01d_async_1m  MAX v(hws_dma)  from=0.5m  to=109.0m
+meas tran t01e_m03_max   MAX v(hws_em)   from=49.5m to=109.0m
+wrdata /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1m_closure/power_validation/waveforms/m03_1_t01_closure.dat v(hws_ak) v(hws_am) v(hws_bmex) v(hws_dra) v(hws_dma) v(opt_dma)
+quit
+.endc
+.end

@@ -1,0 +1,99 @@
+* ZYD HALO INT-02-CR01-R5-R6-R3 — TB7: Complete 4-Case Comparator UVLO, Brown-Out, Unplug & Stress Audit
+* Case A: Legacy Push-Pull TLV3201 brown-out (reproduces -344.865 mA FAIL hazard!)
+* Case C: R6-R2 Naive Open-Drain (100k pull-up only) brown-out (reproduces -28.797 mA FAIL transient!)
+* Case D: R6-R3 Rectified MCP6566 Open-Drain + MMDT3906V-7 Active Reverse Turn-Off (Vos=+10mV MAX spec!)
+* Case D_UNPLUG: R6-R3 Complete Battery Unplug (DRAIN=0V, VSYS=4.35V) + Q_m1 V_EB stress telemetry
+* Case D_HZ: Pure unpowered High-Z comparator check (VSYS=4.35V, DRAIN=0V)
+.include ../lib/halo_real_devices_r6r3.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10 itl1=400 itl4=250
+
+* Legacy R6-R2 Naive Open-Drain (for exact A/C/D comparison)
+.subckt FAST_IDEAL_DIODE_OD_LEGACY vin vout gnd PARAMS: VOS_CMP=0.0
+D_sup_in  vin  vcc_cmp D_BAT54_L
+D_sup_out vout vcc_cmp D_BAT54_L
+C_cmp     vcc_cmp gnd 10n
+R_cmp_bl  vcc_cmp gnd 10Meg
+R_inp_t vout    cmp_inp 150k
+C_inp_t vout    cmp_inp 47p
+R_inp_b cmp_inp gnd     1.50Meg
+C_inp_b cmp_inp gnd     4.7p
+R_inm_t vin     cmp_inm 150k
+C_inm_t vin     cmp_inm 47p
+R_inm_b cmp_inm gnd     1.40Meg
+C_inm_b cmp_inm gnd     4.7p
+R_hys   cmp_out cmp_inp 22Meg
+V_vos   cmp_inm inm_os DC {VOS_CMP}
+B_en    n_en  gnd V={0.5 * (1.0 + tanh((V(vcc_cmp) - 2.2) / 0.15))}
+B_on    n_on  gnd V={V(n_en) * 0.5 * (1.0 + tanh(1500.0 * (V(inm_os) - V(cmp_inp))))}
+R_pd    n_on  n_dly 400
+C_pd    n_dly gnd 100p
+B_od    cmp_out gnd I={max(0.0, V(cmp_out)) * (V(n_dly) / 40.0 + 1e-9)}
+R_grev  cmp_out gate_rev 22
+R_gsrev gate_rev vout    100k
+X_qrev  vin gate_rev vout DMP2160UW_R6R1
+.model D_BAT54_L D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.ends FAST_IDEAL_DIODE_OD_LEGACY
+
+* --- Case A: Legacy Push-Pull TLV3201 Brown-Out ---
+V_BAT_A  n_ba_oc 0 PWL(0 3.80 0.8m 3.80 1.2m 2.20 1.8m 1.20 2.4m 0.00 3.5m 0.00)
+R_BAT_A  n_ba_oc n_ba 0.620
+V_SYS_A  n_sa    0 PWL(0 3.65 0.8m 3.65 1.2m 2.40 1.8m 1.50 2.4m 0.00 3.5m 0.00)
+X_ID_A   n_ba n_sa 0 FAST_IDEAL_DIODE_R6R1 PARAMS: VOS_CMP=0.005
+
+* --- Case C: R6-R2 Naive Open-Drain Brown-Out ---
+V_BAT_C  n_bc_oc 0 PWL(0 3.80 0.8m 3.80 1.2m 2.20 1.8m 1.20 2.4m 0.00 3.5m 0.00)
+R_BAT_C  n_bc_oc n_bc 0.620
+V_SYS_C  n_sc    0 PWL(0 3.65 0.8m 3.65 1.2m 2.40 1.8m 1.50 2.4m 0.00 3.5m 0.00)
+X_ID_C   n_bc n_sc 0 FAST_IDEAL_DIODE_OD_LEGACY PARAMS: VOS_CMP=0.005
+
+* --- Case D: R6-R3 Rectified MCP6566 Open-Drain + Dual-PNP Active Turn-Off (Vos=+10mV max!) ---
+V_BAT_D  n_bd_oc 0 PWL(0 3.80 0.8m 3.80 1.2m 2.20 1.8m 1.20 2.4m 0.00 3.5m 0.00)
+R_BAT_D  n_bd_oc n_bd 0.620
+V_SYS_D  n_sd    0 PWL(0 3.65 0.8m 3.65 1.2m 2.40 1.8m 1.50 2.4m 0.00 3.5m 0.00)
+X_ID_D   n_bd n_sd 0 FAST_IDEAL_DIODE_R6R3 PARAMS: VOS_CMP=0.010
+
+* --- Case D_UNPLUG: R6-R3 Complete Battery Unplug (DRAIN=0V, VSYS=4.35V) ---
+V_BAT_U  n_bu_oc 0 DC 0.0
+R_BAT_U  n_bu_oc n_bu 0.620
+V_SYS_U  n_su    0 DC 4.35
+X_ID_U   n_bu n_su 0 FAST_IDEAL_DIODE_R6R3 PARAMS: VOS_CMP=0.010
+
+* --- Case D_HZ: Pure Unpowered High-Z (VSYS=4.35V, DRAIN=0V) ---
+V_SYS_HZ n_shz   0 DC 4.35
+R_DRN_HZ n_dhz   0 10
+R_GS_HZ  n_ghz   n_shz 100k
+R_CMP_HZ n_ghz   0 100Meg
+X_Q_HZ   n_dhz n_ghz n_shz DMP2160UW_R6R1
+
+.tran 0.1u 3.5m 0 0.25u
+.control
+set wr_vecnames
+run
+let i_bat_a   = -i(V_BAT_A)
+let vgs_a     = v(x_id_a.gate_rev) - v(n_sa)
+let i_bat_c   = -i(V_BAT_C)
+let vgs_c     = v(x_id_c.gate_rev) - v(n_sc)
+let i_bat_d   = -i(V_BAT_D)
+let vgs_d     = v(x_id_d.gate_rev) - v(n_sd)
+let i_bat_u   = -i(V_BAT_U)
+let vgs_u     = v(x_id_u.gate_rev) - v(n_su)
+let veb_qp_u  = v(n_su) - v(x_id_u.n_bp)
+let vce_qn_u  = v(x_id_u.n_cn)
+let vcc_d_max = v(x_id_d.vcc_cmp)
+let i_rev_hz  = i(V_SYS_HZ)
+wrdata ../raw_outputs/tb7_r6r3_step_halved.txt v(x_id_d.vcc_cmp) i_bat_a vgs_a i_bat_c vgs_c i_bat_d vgs_d i_bat_u veb_qp_u i_rev_hz
+meas tran i_rev_pp_uvlo_min   MIN i_bat_a  from=0.8m to=3.5m
+meas tran vgs_pp_uvlo_min     MIN vgs_a    from=1.05m to=3.5m
+meas tran i_rev_odleg_min     MIN i_bat_c  from=0.8m to=3.5m
+meas tran vgs_odleg_min       MIN vgs_c    from=1.05m to=3.5m
+meas tran i_rev_r6r3_uvlo_min MIN i_bat_d  from=0.8m to=3.5m
+meas tran i_rev_r6r3_uvlo_ss  AVG i_bat_d  from=2.6m to=3.4m
+meas tran vgs_r6r3_uvlo_min   MIN vgs_d    from=1.05m to=3.5m
+meas tran i_rev_r6r3_unplug   AVG i_bat_u  from=1.0m to=3.4m
+meas tran veb_qp_unplug_max   MAX veb_qp_u from=0.0m to=3.4m
+meas tran vce_qn_unplug_max   MAX vce_qn_u from=0.0m to=3.4m
+meas tran vcc_cmp_max_v       MAX vcc_d_max from=0 to=3.5m
+meas tran i_rev_hz_ss         AVG i_rev_hz from=1.0m to=3.4m
+quit
+.endc
+.end

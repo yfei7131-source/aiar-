@@ -1,0 +1,752 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-V-00-V2-GEOMETRY-INPUT-REGRESSION",
+  "timestamp_utc": "2026-12-10T18:28:34.996275+00:00",
+  "contract_anchor": {
+    "commit": "92b378818bc4a723480d3fed331c60d6405ebfd7",
+    "path": "research/INT-02/CR01-R5-R6-R3/IC01-R1-V/TASK_PLAN_AND_PROMPTS.md",
+    "blob": "7a5335134c75b76046ae9ef2d48a48ec3ccaf4b1"
+  },
+  "governance": {
+    "status": "NOT FROZEN / NOT FOR FAB — MINIMAL BOUNDARY FIX & AFFECTED REGRESSION ONLY",
+    "solver_rewritten": false,
+    "full_04_me_board_layout_performed": false,
+    "formal_pcb_1db37ef3_unmodified": true,
+    "invalid_input_never_classified_as_infeasible": true,
+    "pinned_r1u_script_audited": {
+      "path": "ic01_r1u_closure/scripts/run_u2_geometry_and_joint_matrix.py",
+      "commit": "c556216f2f7717f63d7bc86a091b681c5fa02a6a",
+      "git_blob": "571ed3dc166d63a763174ace783a540163e236ee",
+      "sha256": "66a227e184a0367998ec359295b9d12b6f93e595a418c3ab999c1c088e32f1a2"
+    }
+  },
+  "defect_closure_r1u_gpt_hw_01": {
+    "defect_id": "R1U-GPT-HW-01",
+    "severity": "P1",
+    "root_cause": "run_u2_geometry_and_joint_matrix.py line 80 called fv = float(val) without catching OverflowError on arbitrary-precision Python ints exceeding IEEE-754 float64 (~1.8e308), and did not guard finite-endpoint span subtraction overflow (e.g. 1e308 - (-1e308) -> inf) or giant-int repr() string-digit limit.",
+    "minimal_fix_applied": "Wrapped float(val) in try/except OverflowError returning structured INVALID_INPUT (error_code=NUMERIC_OVERFLOW_INT_TOO_LARGE_FOR_FLOAT, is_infeasibility_proof=False), added bit_length()-safe summary helper for giant ints (>1000 bits), and added math.isfinite() checks on box/obstacle/padded-item spans (error_code=NUMERIC_SPAN_OVERFLOW_NON_FINITE).",
+    "pinned_r1u_before_reproduction": {
+      "int_1e400_zone_x1": {
+        "raised_exception": true,
+        "exception_type": "OverflowError",
+        "exception_msg": "int too large to convert to float"
+      },
+      "neg_int_1e400_zone_x0": {
+        "raised_exception": true,
+        "exception_type": "OverflowError",
+        "exception_msg": "int too large to convert to float"
+      },
+      "int_1e400_obstacle_x1": {
+        "raised_exception": true,
+        "exception_type": "OverflowError",
+        "exception_msg": "int too large to convert to float"
+      },
+      "neg_int_1e400_obstacle_x0": {
+        "raised_exception": true,
+        "exception_type": "OverflowError",
+        "exception_msg": "int too large to convert to float"
+      },
+      "int_1e400_item_w": {
+        "raised_exception": true,
+        "exception_type": "OverflowError",
+        "exception_msg": "int too large to convert to float"
+      },
+      "int_1e5000_giant_item_h": {
+        "raised_exception": true,
+        "exception_type": "OverflowError",
+        "exception_msg": "int too large to convert to float"
+      },
+      "int_1e400_clearance": {
+        "raised_exception": true,
+        "exception_type": "OverflowError",
+        "exception_msg": "int too large to convert to float"
+      },
+      "int_1e400_time_limit_s": {
+        "raised_exception": true,
+        "exception_type": "OverflowError",
+        "exception_msg": "int too large to convert to float"
+      },
+      "float_span_overflow_zone": {
+        "raised_exception": false,
+        "verdict": "FEASIBLE_WITNESS_VERIFIED",
+        "error_code": null
+      },
+      "float_span_overflow_obstacle": {
+        "raised_exception": false,
+        "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+        "error_code": null
+      },
+      "float_nan_obstacle": {
+        "raised_exception": false,
+        "verdict": "INVALID_INPUT",
+        "error_code": "NON_FINITE_NUMERIC_VALUE"
+      },
+      "float_inf_clearance": {
+        "raised_exception": false,
+        "verdict": "INVALID_INPUT",
+        "error_code": "NON_FINITE_NUMERIC_VALUE"
+      }
+    },
+    "r1v_after_minimal_fix": {
+      "int_1e400_zone_x1": {
+        "verdict": "INVALID_INPUT",
+        "is_infeasibility_proof": false,
+        "elapsed_ms": 0.014,
+        "error_code": "NUMERIC_OVERFLOW_INT_TOO_LARGE_FOR_FLOAT",
+        "offending_field": "zone_box[2](zx1)",
+        "received_type": "int",
+        "received_repr": "<int sign=+ bit_length=1329>",
+        "error": "zone_box[2](zx1) integer exceeds IEEE-754 float64 finite range (int too large to convert to float)"
+      },
+      "neg_int_1e400_zone_x0": {
+        "verdict": "INVALID_INPUT",
+        "is_infeasibility_proof": false,
+        "elapsed_ms": 0.005,
+        "error_code": "NUMERIC_OVERFLOW_INT_TOO_LARGE_FOR_FLOAT",
+        "offending_field": "zone_box[0](zx0)",
+        "received_type": "int",
+        "received_repr": "<int sign=- bit_length=1329>",
+        "error": "zone_box[0](zx0) integer exceeds IEEE-754 float64 finite range (int too large to convert to float)"
+      },
+      "int_1e400_obstacle_x1": {
+        "verdict": "INVALID_INPUT",
+        "is_infeasibility_proof": false,
+        "elapsed_ms": 0.01,
+        "error_code": "NUMERIC_OVERFLOW_INT_TOO_LARGE_FOR_FLOAT",
+        "offending_field": "obstacles[0][2](ox1)",
+        "received_type": "int",
+        "received_repr": "<int sign=+ bit_length=1329>",
+        "error": "obstacles[0][2](ox1) integer exceeds IEEE-754 float64 finite range (int too large to convert to float)"
+      },
+      "neg_int_1e400_obstacle_x0": {
+        "verdict": "INVALID_INPUT",
+        "is_infeasibility_proof": false,
+        "elapsed_ms": 0.006,
+        "error_code": "NUMERIC_OVERFLOW_INT_TOO_LARGE_FOR_FLOAT",
+        "offending_field": "obstacles[0][0](ox0)",
+        "received_type": "int",
+        "received_repr": "<int sign=- bit_length=1329>",
+        "error": "obstacles[0][0](ox0) integer exceeds IEEE-754 float64 finite range (int too large to convert to float)"
+      },
+      "int_1e400_item_w": {
+        "verdict": "INVALID_INPUT",
+        "is_infeasibility_proof": false,
+        "elapsed_ms": 0.007,
+        "error_code": "NUMERIC_OVERFLOW_INT_TOO_LARGE_FOR_FLOAT",
+        "offending_field": "items[0][1](w)",
+        "received_type": "int",
+        "received_repr": "<int sign=+ bit_length=1329>",
+        "error": "items[0][1](w) integer exceeds IEEE-754 float64 finite range (int too large to convert to float)"
+      },
+      "int_1e5000_giant_item_h": {
+        "verdict": "INVALID_INPUT",
+        "is_infeasibility_proof": false,
+        "elapsed_ms": 0.007,
+        "error_code": "NUMERIC_OVERFLOW_INT_TOO_LARGE_FOR_FLOAT",
+        "offending_field": "items[0][2](h)",
+        "received_type": "int",
+        "received_repr": "<int sign=+ bit_length=16610>",
+        "error": "items[0][2](h) integer exceeds IEEE-754 float64 finite range (int too large to convert to float)"
+      },
+      "int_1e400_clearance": {
+        "verdict": "INVALID_INPUT",
+        "is_infeasibility_proof": false,
+        "elapsed_ms": 0.004,
+        "error_code": "NUMERIC_OVERFLOW_INT_TOO_LARGE_FOR_FLOAT",
+        "offending_field": "clearance",
+        "received_type": "int",
+        "received_repr": "<int sign=+ bit_length=1329>",
+        "error": "clearance integer exceeds IEEE-754 float64 finite range (int too large to convert to float)"
+      },
+      "int_1e400_time_limit_s": {
+        "verdict": "INVALID_INPUT",
+        "is_infeasibility_proof": false,
+        "elapsed_ms": 0.003,
+        "error_code": "NUMERIC_OVERFLOW_INT_TOO_LARGE_FOR_FLOAT",
+        "offending_field": "time_limit_s",
+        "received_type": "int",
+        "received_repr": "<int sign=+ bit_length=1329>",
+        "error": "time_limit_s integer exceeds IEEE-754 float64 finite range (int too large to convert to float)"
+      },
+      "float_span_overflow_zone": {
+        "verdict": "INVALID_INPUT",
+        "is_infeasibility_proof": false,
+        "elapsed_ms": 0.013,
+        "error_code": "NUMERIC_SPAN_OVERFLOW_NON_FINITE",
+        "offending_field": "zone_box",
+        "error": "zone_box width or height overflows IEEE-754 float64 finite span"
+      },
+      "float_span_overflow_obstacle": {
+        "verdict": "INVALID_INPUT",
+        "is_infeasibility_proof": false,
+        "elapsed_ms": 0.014,
+        "error_code": "NUMERIC_SPAN_OVERFLOW_NON_FINITE",
+        "offending_field": "obstacles[0]",
+        "error": "obstacles[0] span overflows IEEE-754 float64 finite range"
+      },
+      "float_nan_obstacle": {
+        "verdict": "INVALID_INPUT",
+        "is_infeasibility_proof": false,
+        "elapsed_ms": 0.007,
+        "error_code": "NON_FINITE_NUMERIC_VALUE",
+        "offending_field": "obstacles[0][0](ox0)",
+        "received_type": "float",
+        "received_repr": "nan",
+        "error": "obstacles[0][0](ox0) must be finite (NaN/Inf rejected), got nan"
+      },
+      "float_inf_clearance": {
+        "verdict": "INVALID_INPUT",
+        "is_infeasibility_proof": false,
+        "elapsed_ms": 0.004,
+        "error_code": "NON_FINITE_NUMERIC_VALUE",
+        "offending_field": "clearance",
+        "received_type": "float",
+        "received_repr": "inf",
+        "error": "clearance must be finite (NaN/Inf rejected), got inf"
+      }
+    },
+    "overflow_reproduced_count": 8,
+    "all_12_overflow_and_nonfinite_rejected_structured": true,
+    "verdict": "CLOSED_VERIFIED_IN_ISOLATED_R1V_VALIDATOR"
+  },
+  "retained_invalid_input_regressions": {
+    "hw01_str_obstacle_x0": {
+      "verdict": "INVALID_INPUT",
+      "is_infeasibility_proof": false,
+      "elapsed_ms": 0.007,
+      "error_code": "INVALID_OBSTACLE_COORDINATE_TYPE",
+      "offending_field": "obstacles[0][0](ox0)",
+      "received_type": "str",
+      "received_repr": "'bad'",
+      "error": "obstacles[0][0](ox0) must be a real int/float (bool rejected), got str: 'bad'"
+    },
+    "hw01_none_obstacle_y1": {
+      "verdict": "INVALID_INPUT",
+      "is_infeasibility_proof": false,
+      "elapsed_ms": 0.007,
+      "error_code": "INVALID_OBSTACLE_COORDINATE_TYPE",
+      "offending_field": "obstacles[0][3](oy1)",
+      "received_type": "NoneType",
+      "received_repr": "None",
+      "error": "obstacles[0][3](oy1) must be a real int/float (bool rejected), got NoneType: None"
+    },
+    "hw01_str_item_w": {
+      "verdict": "INVALID_INPUT",
+      "is_infeasibility_proof": false,
+      "elapsed_ms": 0.007,
+      "error_code": "INVALID_ITEM_DIMENSION_TYPE",
+      "offending_field": "items[0][1](w)",
+      "received_type": "str",
+      "received_repr": "'bad_w'",
+      "error": "items[0][1](w) must be a real int/float (bool rejected), got str: 'bad_w'"
+    },
+    "hw01_bool_obstacle": {
+      "verdict": "INVALID_INPUT",
+      "is_infeasibility_proof": false,
+      "elapsed_ms": 0.006,
+      "error_code": "INVALID_OBSTACLE_COORDINATE_TYPE",
+      "offending_field": "obstacles[0][0](ox0)",
+      "received_type": "bool",
+      "received_repr": "True",
+      "error": "obstacles[0][0](ox0) must be a real int/float (bool rejected), got bool: True"
+    },
+    "hw01_bool_clearance": {
+      "verdict": "INVALID_INPUT",
+      "is_infeasibility_proof": false,
+      "elapsed_ms": 0.003,
+      "error_code": "NON_NUMERIC_COORDINATE_OR_SCALAR",
+      "offending_field": "clearance",
+      "received_type": "bool",
+      "received_repr": "True",
+      "error": "clearance must be a real int/float (bool rejected), got bool: True"
+    },
+    "hw02_dup_refdes": {
+      "verdict": "INVALID_INPUT",
+      "is_infeasibility_proof": false,
+      "elapsed_ms": 0.009,
+      "error_code": "DUPLICATE_ENTITY_REFDES",
+      "offending_field": "items[1][0](refdes)",
+      "duplicate_refdes": "U1",
+      "first_index": 0,
+      "duplicate_index": 1,
+      "error": "duplicate entity refdes 'U1' at items[0] and items[1]"
+    },
+    "hw02_dup_refdes_ws": {
+      "verdict": "INVALID_INPUT",
+      "is_infeasibility_proof": false,
+      "elapsed_ms": 0.008,
+      "error_code": "DUPLICATE_ENTITY_REFDES",
+      "offending_field": "items[1][0](refdes)",
+      "duplicate_refdes": "U1",
+      "first_index": 0,
+      "duplicate_index": 1,
+      "error": "duplicate entity refdes 'U1' at items[0] and items[1]"
+    },
+    "hw02_blank_refdes": {
+      "verdict": "INVALID_INPUT",
+      "is_infeasibility_proof": false,
+      "elapsed_ms": 0.005,
+      "error_code": "INVALID_ENTITY_REFDES",
+      "offending_field": "items[0][0](refdes)",
+      "received_type": "str",
+      "received_repr": "'   '",
+      "error": "items[0] refdes must be a non-empty string, got '   '"
+    },
+    "hw02_nonstr_refdes": {
+      "verdict": "INVALID_INPUT",
+      "is_infeasibility_proof": false,
+      "elapsed_ms": 0.005,
+      "error_code": "INVALID_ENTITY_REFDES",
+      "offending_field": "items[0][0](refdes)",
+      "received_type": "int",
+      "received_repr": "123",
+      "error": "items[0] refdes must be a non-empty string, got 123"
+    }
+  },
+  "retained_and_adjacent_legal_probes": {
+    "RETAINED_R1S_HW01_bigM_overhang_m100": {
+      "verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "solver_status_code": 0,
+      "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "elapsed_ms": 1.231,
+      "big_m_domain_audit_ok": true,
+      "relevant_clipped_obstacles_count": 1,
+      "requested_count": 1,
+      "exact_max_packable": 1,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "witness_independent_audit": {
+        "witness_verified": true,
+        "exact_rational_zero_tol_verified": true,
+        "tolerance_mm": 1e-06,
+        "max_zone_violation_mm": 0.0,
+        "min_obstacle_linf_gap_mm": 0.0,
+        "min_obstacle_euclid_dist_mm": 0.0,
+        "max_obstacle_overlap_mm2": 0.0,
+        "min_pairwise_linf_gap_mm": null,
+        "min_pairwise_euclid_dist_mm": null,
+        "max_pairwise_overlap_mm2": 0.0,
+        "checked_against_unclipped_obstacles_count": 1
+      },
+      "witness_placements": [
+        {
+          "ref": "X",
+          "rot_deg": 0.0,
+          "box_mm": [
+            0.05,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "center_mm": [
+            0.525,
+            0.5
+          ],
+          "dims_mm": [
+            0.95,
+            1.0
+          ]
+        }
+      ]
+    },
+    "RETAINED_R1S_HW02_empty_items_valid_zone": {
+      "verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "status": "trivially_feasible_empty_items",
+      "solver_status_code": 0,
+      "requested_count": 0,
+      "exact_max_packable": 0,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "witness_independent_audit": {
+        "witness_verified": true,
+        "exact_rational_zero_tol_verified": true,
+        "trivially_feasible_empty_items": true,
+        "checked_against_unclipped_obstacles_count": 0
+      },
+      "witness_placements": [],
+      "elapsed_ms": 0.005
+    },
+    "ADJACENT_LEGAL_large_int_overhang_neg1e9": {
+      "verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "solver_status_code": 0,
+      "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "elapsed_ms": 0.977,
+      "big_m_domain_audit_ok": true,
+      "relevant_clipped_obstacles_count": 1,
+      "requested_count": 1,
+      "exact_max_packable": 1,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "witness_independent_audit": {
+        "witness_verified": true,
+        "exact_rational_zero_tol_verified": true,
+        "tolerance_mm": 1e-06,
+        "max_zone_violation_mm": 0.0,
+        "min_obstacle_linf_gap_mm": 0.0,
+        "min_obstacle_euclid_dist_mm": 0.0,
+        "max_obstacle_overlap_mm2": 0.0,
+        "min_pairwise_linf_gap_mm": null,
+        "min_pairwise_euclid_dist_mm": null,
+        "max_pairwise_overlap_mm2": 0.0,
+        "checked_against_unclipped_obstacles_count": 1
+      },
+      "witness_placements": [
+        {
+          "ref": "X",
+          "rot_deg": 0.0,
+          "box_mm": [
+            0.05,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "center_mm": [
+            0.525,
+            0.5
+          ],
+          "dims_mm": [
+            0.95,
+            1.0
+          ]
+        }
+      ]
+    },
+    "ADJACENT_LEGAL_huge_disjoint_int_1e12": {
+      "verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "solver_status_code": 0,
+      "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "elapsed_ms": 0.865,
+      "big_m_domain_audit_ok": true,
+      "relevant_clipped_obstacles_count": 0,
+      "requested_count": 1,
+      "exact_max_packable": 1,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "witness_independent_audit": {
+        "witness_verified": true,
+        "exact_rational_zero_tol_verified": true,
+        "tolerance_mm": 1e-06,
+        "max_zone_violation_mm": 0.0,
+        "min_obstacle_linf_gap_mm": 999999999999.05,
+        "min_obstacle_euclid_dist_mm": 1414213562371.7163,
+        "max_obstacle_overlap_mm2": 0.0,
+        "min_pairwise_linf_gap_mm": null,
+        "min_pairwise_euclid_dist_mm": null,
+        "max_pairwise_overlap_mm2": 0.0,
+        "checked_against_unclipped_obstacles_count": 1
+      },
+      "witness_placements": [
+        {
+          "ref": "X",
+          "rot_deg": 0.0,
+          "box_mm": [
+            0.0,
+            0.0,
+            0.95,
+            1.0
+          ],
+          "center_mm": [
+            0.475,
+            0.5
+          ],
+          "dims_mm": [
+            0.95,
+            1.0
+          ]
+        }
+      ]
+    },
+    "ADJACENT_LEGAL_exact_zero_clearance_fit": {
+      "verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "solver_status_code": 0,
+      "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "elapsed_ms": 0.877,
+      "big_m_domain_audit_ok": true,
+      "relevant_clipped_obstacles_count": 1,
+      "requested_count": 1,
+      "exact_max_packable": 1,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "witness_independent_audit": {
+        "witness_verified": true,
+        "exact_rational_zero_tol_verified": true,
+        "tolerance_mm": 1e-06,
+        "max_zone_violation_mm": 0.0,
+        "min_obstacle_linf_gap_mm": 0.0,
+        "min_obstacle_euclid_dist_mm": 0.0,
+        "max_obstacle_overlap_mm2": 0.0,
+        "min_pairwise_linf_gap_mm": null,
+        "min_pairwise_euclid_dist_mm": null,
+        "max_pairwise_overlap_mm2": 0.0,
+        "checked_against_unclipped_obstacles_count": 1
+      },
+      "witness_placements": [
+        {
+          "ref": "X",
+          "rot_deg": 0.0,
+          "box_mm": [
+            0.05,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "center_mm": [
+            0.525,
+            0.5
+          ],
+          "dims_mm": [
+            0.95,
+            1.0
+          ]
+        }
+      ]
+    },
+    "ADJACENT_LEGAL_infeasible_0p05_clearance": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "fp_solver_claimed_infeasible": true,
+      "independent_exact_rational_proof_verified": true,
+      "exact_rational_certificate": {
+        "proved": true,
+        "certificate_type": "EXACT_RATIONAL_SINGLE_ITEM_CMER",
+        "blocking_item": "X",
+        "item_dims_exact": [
+          "19/20",
+          "1"
+        ],
+        "allow_rotation": true,
+        "total_exact_cmers": 1,
+        "max_inscribed_square_exact": "9/10",
+        "max_inscribed_square_mm": 0.9
+      },
+      "elapsed_ms": 0.834,
+      "big_m_domain_audit_ok": true,
+      "relevant_clipped_obstacles_count": 1,
+      "requested_count": 1,
+      "clearance_mm": 0.05,
+      "zone_box_mm": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ADJACENT_LEGAL_rotation_0_infeasible": {
+      "verdict": "PROVED_INFEASIBLE_UNDER_EXPLICIT_MODEL",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "fp_solver_claimed_infeasible": true,
+      "independent_exact_rational_proof_verified": true,
+      "exact_rational_certificate": {
+        "proved": true,
+        "certificate_type": "EXACT_RATIONAL_SINGLE_ITEM_CMER",
+        "blocking_item": "L_1V8",
+        "item_dims_exact": [
+          "13/5",
+          "21/10"
+        ],
+        "allow_rotation": false,
+        "total_exact_cmers": 1,
+        "max_inscribed_square_exact": "43/20",
+        "max_inscribed_square_mm": 2.15
+      },
+      "elapsed_ms": 1.028,
+      "big_m_domain_audit_ok": true,
+      "relevant_clipped_obstacles_count": 0,
+      "requested_count": 1,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        0.0,
+        0.0,
+        2.15,
+        2.65
+      ]
+    },
+    "ADJACENT_LEGAL_rotation_90_feasible": {
+      "verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "solver_status_code": 0,
+      "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "elapsed_ms": 1.325,
+      "big_m_domain_audit_ok": true,
+      "relevant_clipped_obstacles_count": 0,
+      "requested_count": 1,
+      "exact_max_packable": 1,
+      "clearance_mm": 0.0,
+      "zone_box_mm": [
+        0.0,
+        0.0,
+        2.15,
+        2.65
+      ],
+      "witness_independent_audit": {
+        "witness_verified": true,
+        "exact_rational_zero_tol_verified": true,
+        "tolerance_mm": 1e-06,
+        "max_zone_violation_mm": 0.0,
+        "min_obstacle_linf_gap_mm": null,
+        "min_obstacle_euclid_dist_mm": null,
+        "max_obstacle_overlap_mm2": 0.0,
+        "min_pairwise_linf_gap_mm": null,
+        "min_pairwise_euclid_dist_mm": null,
+        "max_pairwise_overlap_mm2": 0.0,
+        "checked_against_unclipped_obstacles_count": 0
+      },
+      "witness_placements": [
+        {
+          "ref": "L_1V8",
+          "rot_deg": 90.0,
+          "box_mm": [
+            0.0,
+            0.0,
+            2.1,
+            2.6
+          ],
+          "center_mm": [
+            1.05,
+            1.3
+          ],
+          "dims_mm": [
+            2.1,
+            2.6
+          ]
+        }
+      ]
+    },
+    "ADJACENT_LEGAL_skip_cert_returns_UNKNOWN": {
+      "verdict": "UNKNOWN",
+      "solver_status_code": 2,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "fp_solver_claimed_infeasible": true,
+      "independent_exact_rational_proof_verified": false,
+      "exact_rational_certificate": {
+        "proved": false,
+        "certificate_type": null,
+        "note": "Deliberately withheld for FP-status-2 demotion test"
+      },
+      "epistemic_note": "Floating-point MILP status=2 is NOT a mathematically complete continuous-space proof certificate without an independent exact rational certificate -> strictly demoted to UNKNOWN!",
+      "elapsed_ms": 1.109,
+      "big_m_domain_audit_ok": true,
+      "relevant_clipped_obstacles_count": 1,
+      "requested_count": 1,
+      "clearance_mm": 0.05,
+      "zone_box_mm": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ADJACENT_LEGAL_C2_BCu_Z3_local_probe_0p05mm": {
+      "verdict": "FEASIBLE_WITNESS_VERIFIED",
+      "solver_status_code": 0,
+      "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "elapsed_ms": 23.25,
+      "big_m_domain_audit_ok": true,
+      "relevant_clipped_obstacles_count": 39,
+      "requested_count": 3,
+      "exact_max_packable": 3,
+      "clearance_mm": 0.05,
+      "zone_box_mm": [
+        33.0,
+        0.3,
+        41.7,
+        7.5
+      ],
+      "witness_independent_audit": {
+        "witness_verified": true,
+        "exact_rational_zero_tol_verified": true,
+        "tolerance_mm": 1e-06,
+        "max_zone_violation_mm": 0.0,
+        "min_obstacle_linf_gap_mm": 0.05,
+        "min_obstacle_euclid_dist_mm": 0.05,
+        "max_obstacle_overlap_mm2": 0.0,
+        "min_pairwise_linf_gap_mm": 1.015,
+        "min_pairwise_euclid_dist_mm": 1.015,
+        "max_pairwise_overlap_mm2": 0.0,
+        "checked_against_unclipped_obstacles_count": 86
+      },
+      "witness_placements": [
+        {
+          "ref": "U_CMP_R_RUC",
+          "rot_deg": 0.0,
+          "box_mm": [
+            33.895,
+            0.8,
+            36.395,
+            3.3
+          ],
+          "center_mm": [
+            35.145,
+            2.05
+          ],
+          "dims_mm": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "ref": "C_LOC_R_0201",
+          "rot_deg": 0.0,
+          "box_mm": [
+            33.295,
+            4.315,
+            34.195,
+            4.915
+          ],
+          "center_mm": [
+            33.745,
+            4.615
+          ],
+          "dims_mm": [
+            0.9,
+            0.6
+          ]
+        },
+        {
+          "ref": "R_LOC_R_0201",
+          "rot_deg": 0.0,
+          "box_mm": [
+            40.8,
+            5.275,
+            41.7,
+            5.875
+          ],
+          "center_mm": [
+            41.25,
+            5.575
+          ],
+          "dims_mm": [
+            0.9,
+            0.6
+          ]
+        }
+      ]
+    }
+  },
+  "overall_v2_verdict": "PASS_ALL_31_GEOMETRY_BOUNDARY_AND_REGRESSION_TESTS"
+}

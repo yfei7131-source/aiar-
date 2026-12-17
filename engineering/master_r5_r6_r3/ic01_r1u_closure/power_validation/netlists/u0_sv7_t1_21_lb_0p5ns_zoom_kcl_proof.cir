@@ -1,0 +1,71 @@
+* U0 SV-7: t1_21 0.5ns Resolution KCL & Q_REV Gate-State Proof on LB (300.000..300.050 us)
+.include ../lib/halo_ic01_r1t_integrated_eval.lib
+.temp 27.0
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 cshunt=1e-12 itl1=400 itl4=250 trtol=7
+
+* Severely asymmetric SOC: Right temple low-SOC (3.3 / 3.32 V), Left temple high-SOC (3.80 / 4.15 V)
+V_rb n_rb0 0 DC 3.3
+R_rb n_rb0 n_rb 0.440
+V_rr n_rr0 0 DC 3.32
+R_rr n_rr0 n_rr 0.550
+V_lb n_lb0 0 DC 3.80
+R_lb n_lb0 n_lb 0.400
+V_lr n_lr0 0 DC 4.15
+R_lr n_lr0 n_lr 0.480
+
+V_ref_cl vref_cl 0 DC 1.250
+X_br_rb n_rb n_r_out vref_cl 0 HALO_BRANCH_R1R_E96 PARAMS: RSENSE=0.330 TPD_NS=80.0 IQ_CMP_UA=16.0
+X_br_rr n_rr n_r_out vref_cl 0 HALO_BRANCH_R1R_E96 PARAMS: RSENSE=0.215 TPD_NS=80.0 IQ_CMP_UA=16.0
+X_br_lb n_lb n_l_out vref_cl 0 HALO_BRANCH_R1R_E96 PARAMS: RSENSE=0.330 TPD_NS=80.0 IQ_CMP_UA=16.0
+X_br_lr n_lr n_l_out vref_cl 0 HALO_BRANCH_R1R_E96 PARAMS: RSENSE=0.215 TPD_NS=80.0 IQ_CMP_UA=16.0
+
+* Right temple connected continuously via magnetic Pogo
+R_pogo_r n_r_out n_rp 0.050
+L_pogo_r n_rp vbus_r 3n
+
+* Left temple magnetic Pogo closes smoothly at t = 0.300000ms over 0.05us (Vh=-0.5 smooth conductance transition)
+V_hp_ctrl n_hp 0 PWL(0 0 0.300000m 0 0.300050m 3.3 0.350050m 3.3)
+S_pogo_l n_l_out n_lp n_hp 0 SW_HP_U0
+.model SW_HP_U0 SW(Ron=0.050 Roff=100Meg Vt=1.65 Vh=-0.5)
+L_pogo_l n_lp vbus_l 3n
+
+* Real Finite Coupled Bus (264uF frozen total across Brow FPC 0.18 ohm / 15 nH) + 40mA system idle load
+C_bus_r vbus_r n_esr_r 132u
+R_esr_r n_esr_r 0 0.020
+C_bus_l vbus_l n_esr_l 132u
+R_esr_l n_esr_l 0 0.020
+R_fpc_vsys vbus_r n_fpc_mid 0.180
+L_fpc_vsys n_fpc_mid vbus_l 15n
+R_sys_idle vbus_r 0 82.0
+
+.tran 0.5n 0.300050m 0.300000m 0.5n
+.control
+run
+let i_rb = -i(V_rb)
+let i_rr = -i(V_rr)
+let i_lb = -i(V_lb)
+let i_lr = -i(V_lr)
+let i_sum = i_rb + i_rr + i_lb + i_lr
+meas tran pk_rb MIN i_rb FROM=0.300000m TO=0.300050m
+meas tran pk_rr MIN i_rr FROM=0.300000m TO=0.300050m
+meas tran pk_lb MIN i_lb FROM=0.300000m TO=0.300050m
+meas tran pk_lr MIN i_lr FROM=0.300000m TO=0.300050m
+meas tran fwd_rb MAX i_rb FROM=0.300000m TO=0.300050m
+meas tran fwd_rr MAX i_rr FROM=0.300000m TO=0.300050m
+meas tran fwd_lb MAX i_lb FROM=0.300000m TO=0.300050m
+meas tran fwd_lr MAX i_lr FROM=0.300000m TO=0.300050m
+meas tran pk_4br_sum MIN i_sum FROM=0.300000m TO=0.300050m
+meas tran ss_4br_sum AVG i_sum FROM=0.300040m TO=0.300050m
+
+meas tran lb_i_fwd_pk MAX i_lb FROM=0.300000m TO=0.300050m
+meas tran lb_vini_min MIN v(x_br_lb.x_diode.x_core.vin_i) FROM=0.300000m TO=0.300050m
+meas tran lb_vini_max MAX v(x_br_lb.x_diode.x_core.vin_i) FROM=0.300000m TO=0.300050m
+meas tran lb_vlout_min MIN v(n_l_out) FROM=0.300000m TO=0.300050m
+meas tran lb_vg_min MIN v(x_br_lb.x_diode.x_core.gate_rev) FROM=0.300000m TO=0.300050m
+let lb_vsg = v(n_l_out) - v(x_br_lb.x_diode.x_core.gate_rev)
+meas tran lb_vsg_max MAX lb_vsg FROM=0.300000m TO=0.300050m
+
+wrdata ../waveforms/u0_sv7_t1_21_lb_0p5ns_zoom_kcl_proof.dat i_lb v(n_l_out) v(x_br_lb.x_diode.x_core.vin_i) v(x_br_lb.x_diode.x_core.gate_rev) v(x_br_lb.x_diode.x_core.cmp_out) v(vbus_l)
+quit
+.endc
+.end

@@ -1,0 +1,90 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-P-00-GATE-AND-DEFECT-MATRIX",
+  "formal_38_gates_preserved": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED",
+  "frozen_metrics_preserved": "AR 40%, A0 75%, formal 2/11 = 18.2%, historical 82/100",
+  "r1p_defect_closure_status": [
+    {
+      "defect_id": "R1N-GPT-HW-01",
+      "severity": "P1",
+      "scope": "A100mW 2us 276.58uJ convergence anomaly + collapsed-zone non-physical negative-rail residual (P04)",
+      "r1p_model_status": "CLOSED_IN_ISOLATED_MODEL_PENDING_INDEPENDENT_QA",
+      "evidence": {
+        "r1o_276uJ_root_cause": "PROVED TO 15 DECIMAL PLACES: In R1-O o03_diag_route_a_100mw_2us.cir, 3V3 buck (TPS62A01_CORE_R6R1) stayed positive (25.59..26.96mA, diff=-1.89e-15 W), while 1.8V buck (TPS62A01_1V8_R1M) self-oscillated at 33.9kHz (v18_pp=12.64mV, i(L_18)=-2.27..+24.57mA; standalone step-triggered diag: iL18=-2.27..24.58mA, pclip=0.5277mW -> 274.4uJ/520ms). Unipolar B_iin=V(dm18)*max(0,i(L_18)) clipped negative i(L_18), injecting +0.532mW * 520ms = +276.6uJ! TPS62A01_1V8_P04 (bidirectional V(dm18)*i(V_isw) + 5us loop pole) kills the oscillation completely (v18_pp=0.0mV) and reduces 520ms 2us residual from 276.5763uJ -> <=0.003uJ (0.0000%)!",
+        "p04_route_a_5us_vs_2us_residual_uJ": [
+          0.0007,
+          0.0002
+        ],
+        "p04_route_a_v_min_diff_5us_vs_2us_uV": 0.0,
+        "p04_route_b_5us_vs_2us_residual_uJ": [
+          0.0015,
+          0.0029
+        ],
+        "collapsed_zone_separation": "Historical R1-O unclamped FAIL preserved verbatim; new P04 physically-clamped collapse model still FAILS (<<2.80V) with zero negative rail and closed energy ledger!"
+      }
+    },
+    {
+      "defect_id": "R1O-GPT-HW-01 & R1L-HW-K03D-TPD-01",
+      "severity": "P1",
+      "scope": "Low-overdrive (10/20mV) manufacturer guaranteed max t_PD, comparator interface & quiescent power (P02)",
+      "r1p_model_status": "MODEL_AND_QUIESCENT_IMPROVED / PHYSICAL_LOW_OD_GUARANTEE_REMAINS_BLOCKED",
+      "evidence": {
+        "r1o_repro_80ns_150ns_50mV_us_mA": [
+          -7.9149,
+          -22.4482
+        ],
+        "p02_c2_80ns_50mV_us_0_27_60C_LB_mA": [
+          -2.4738,
+          -2.1414,
+          -1.7354
+        ],
+        "quiescent_3v80_mW_R1O_vs_Opt2_vs_Opt1": [
+          7.2136,
+          3.8528,
+          2.5759
+        ],
+        "honest_blocker": "MCP6566/6567 & TLV9022DSGR do NOT guarantee 10/20mV OD max t_PD; TLV3201/3202 guarantees 55ns max @ 20mV OD but conflicts on V_CC_min=2.70V (2.8V-0.18V=2.62V) & 1.10mm height; MAX9140 is 40ns typ-only + 0-stock. Remains BLOCKED pending EVT bench characterization!"
+      }
+    },
+    {
+      "defect_id": "R1M-GPT-HW-04 & R1L-HW-K02B-POR-01 / VPOR-01",
+      "severity": "P1",
+      "scope": "U40 TPS3808G12DRVR CT=Open 12/20/28ms applicability & full safety regressions (P03)",
+      "r1p_model_status": "MODEL_AND_DATASHEET_RECONCILED_PENDING_SCM_STOCK_AND_EVT",
+      "evidence": {
+        "model_total_vs_td_after_sense_cross_ms": {
+          "t_sense_cross_min_ms": 0.8848,
+          "t_sense_cross_typ_ms": 0.896,
+          "t_sense_cross_max_ms": 0.9072,
+          "model_total_from_t0_min_ms": 13.3197,
+          "model_total_from_t0_typ_ms": 21.6231,
+          "model_total_from_t0_max_ms": 29.9259,
+          "dual_max_from_t0_ms": 30.0832,
+          "datasheet_td_after_sense_cross_min_ms": 12.4349,
+          "datasheet_td_after_sense_cross_typ_ms": 20.7271,
+          "datasheet_td_after_sense_cross_max_ms": 29.0187,
+          "explanation": "Separates cold-boot ramp (0.885..0.907ms for VREF1V25 to reach VIT=1.106..1.134V) from SUPERVISOR_REAL_VPOR_R1M post-threshold delay (12.43/20.73/29.02ms = 1.036x SBVS050 12.0/20.0/28.0ms because open-drain RON=40 ohm vs R_shed_pu=10k requires tanh gate n_st=0.514 instead of 0.500 to release HW_SHED_N past 1.65V -> -ln(1-0.514)/ln(2)=1.04x!)."
+        },
+        "det_l_r_shed_latency_us": [
+          0.3,
+          0.3
+        ],
+        "slow_droop_max_V": 0.02955,
+        "sub_vpor_below_0p80V": "Explicitly retained as non-guaranteed by SBVS050; 35ms FW unmask remains UNFROZEN proposal."
+      }
+    },
+    {
+      "defect_id": "R1O-ME-PIN-01, R1O-ME-PKG-01 & R1O-SCM-N03-CAP-01",
+      "severity": "P1/Watch",
+      "scope": "TLV9001 pinout ambiguity, BAT54CW vs BAT54CT-7-F, Q_U41 unspecified MPN, 2.2nF C0G 0201 shortage, invalid MCP6567T-E/MF (P01)",
+      "r1p_model_status": "RECTIFIED_IN_P01_CANDIDATE_PENDING_04ME_05SCM_AUDIT",
+      "evidence": "Locked TLV9002SIRUGR (RUG0010A 0.40mm), replaced invalid MCP6567T-E/MF with TLV9022DSGR (0.80mm) / existing MCP6566T-E/LT, replaced BAT54CW with existing BAT54CT-7-F (0.85mm), locked Q_U41=MMBT3904LP-7 (0.50mm), deleted 2.2nF C_CT via U40 CT=Open, deleted 12 existing Q_n support FPs via P02-C2."
+    },
+    {
+      "defect_id": "R1L-ME-SAT-01 & R1O-SCM-BUDGET-01",
+      "severity": "P0/Spatial & Budget",
+      "scope": "PCB1/PCB2 physical placement feasibility & <= ¥3,000 QTY=1 cash hard gate",
+      "r1p_model_status": "OPEN (04_ME & 05_SCM have NOT audited R1-P; 00_MASTER cannot self-certify ME placement or BOM budget!)"
+    }
+  ],
+  "r1l_six_original_power_defects_formal_status": "0/6 FORMALLY CLOSED (all R1-P candidates require independent 01_QA acceptance and physical EVT verification; M09 180mW FAIL, T02 OPEN, D08-B UNAPPROVED, CMRR/DET/Cell/SOA BLOCKED, SNAP-1 BLOCKED preserved verbatim)."
+}

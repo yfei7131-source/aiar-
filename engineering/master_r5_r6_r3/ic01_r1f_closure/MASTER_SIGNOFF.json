@@ -1,0 +1,136 @@
+{
+  "task_id": "IC01-R1-F-00",
+  "window": "00_MASTER",
+  "input_commits": {
+    "repository": "https://github.com/yfei7131-source/aiar-",
+    "central_main_r1f": "a4ff595f6e62352c9c8c6b3e89e215a176f6051d",
+    "master_r1e_input_head": "67e2810503ec2b385ebcaf5bdb4c1f163d13fdb4",
+    "d09_w01_optical_mass_freeze": "af25bfe334c0956e6bb05fea59387adff6a54eff",
+    "01_QA": "bbb89bd6053854618cdcb22d39d3e9f0dfaeba95",
+    "02_FW": "625c31e2bc84839c9a1e777ff46e6f6d15ea9ab3",
+    "04_ME": "639b3ad58441489aed3ab9429f6ce163c26e34a1",
+    "05_SCM": "a42f1f81330d54567654200a9c803b0bfb69c13d",
+    "06_EDA": "215e90f86ca5869c6278d7cc8cea434b7d8d9e04"
+  },
+  "input_sha256": {
+    "a4ff595f:research/INT-02/CR01-R5-R6-R3/IC01-R1-F/OWNER_DECISIONS.json": "20f0940cfd3e2849edd97a792df1438fbdce548751d142151b8b66d22a252f2c",
+    "a4ff595f:research/INT-02/CR01-R5-R6-R3/IC01-R1-F/TASK_PLAN.md": "77eecfe74b3b063a59176f2f5c7e65d2dd25ecb5a8cdb309827263ebeb5ae1d4",
+    "a4ff595f:research/INT-02/CR01-R5-R6-R3/IC01-R1-F/AGENT_INDEX.json": "c7079d65bc8100ab4721533cdba5ff51dd57b779184c76a9416b70c9021777d3",
+    "a4ff595f:research/INT-02/CR01-R5-R6-R3/IC01-R1-F/ADMISSION_STATE.json": "d58e5867f1dff080a242f731779aa869e9a8e7f16a0583b8870014d669924c8b",
+    "bbb89bd6:engineering/qa/R1E_INDEPENDENT_DEFECT_MATRIX.json": "1b113a360cf351cf3b328fa6dac8316a6c0fd012c197bf6335a7d3f4a0f912c5",
+    "bbb89bd6:engineering/qa/R1E_OWNER_DECISION_RECOMMENDATIONS.json": "b31b3e266662d0fac465a617907a5c964f3098a89f33f0d8fa594ae8d90381d6",
+    "bbb89bd6:engineering/qa/evidence/ic01_r1e/IC01_R1E_PCB_COPPER_DIFF_3D4C_TO_67E2.json": "dce868e33c74d68a11ec1e0185b7b5a63b099d86bbe81da81d020d0b26238b3f",
+    "bbb89bd6:engineering/qa/evidence/ic01_r1e/IC01_R1E_NATIVE_RAW_RESULTS.json": "b912c388fc042a3fb0598b71c9a7bbc6f0083471184e029a7225e0f942539e2b",
+    "625c31e2:firmware/docs/ic01_r1e/FW_SIGNOFF.json": "4dacc4fc9eb8abcfd5c1a60291c6572a31b5921c922bfd07c627fd7679224717",
+    "639b3ad5:mechanical/ME_SIGNOFF.json": "f3be9da76f1f7d76046e8d98ffefc3eed8c76661219a14d1f49b11dace5613bc",
+    "639b3ad5:mechanical/ME_INCREMENTAL_GEOMETRY_R1E.json": "37b5d66d777b469bffbe289728551b0fa772a10273815884e8c09d3458425803",
+    "a42f1f81:sourcing/SCM_SIGNOFF.json": "d424507900ca0495757f449a2c5e64835e57994606acd7a1f9c7d7bb5470979c",
+    "a42f1f81:sourcing/SCM_MINIMAL_COST_CLOSURE_R1E.json": "a199245bea0dc4395258d8a666f4ec638494bf1b19ffce1a249a4c48283dd002",
+    "a42f1f81:sourcing/SCM_MANUFACTURING_EVIDENCE_R1E.json": "758773e93cb33f3f985689d2d35565f25b2809ecb34e98299008baab63b4e328",
+    "215e90f8:engineering/eda/EDA-03/PRODUCTION_DEPLOYMENT_HANDOFF.md": "2e00efb006f606ca9b329295f1476e740ca0e315311b83ae941000153040e3a2"
+  },
+  "verified_items": [
+    {
+      "item_id": "M01-DEC03-U19-TLV9022DSGR",
+      "expected": "Select stocked high-precision open-drain comparator + precision divider + bypass cap meeting full 0..60C guaranteed V_fall > 3.05V, V_rise <= 3.10V, reliable 3.12V release, AND <= 1.070mm APG_R height clearance.",
+      "actual": "Selected TI TLV9022DSGR (WSON-8 DSG0008A 2.00x2.00x0.80mm MAX, +-1.5mV 25C / +-2.0mV -40..125C MAX VOS, DigiKey 1,903+ & Mouser 2,563+ stock; rejects SC-70-5 TLV9021DCKR 1.10mm MAX which clashes 0.030mm into Thermal_APG_Spreader_R!) + Susumu RG1005P-203-B-T5 (20.0k) & RG1005P-1372-B-T5 (13.7k) 0402 0.1% 25ppm + 10.0M R_SHED_HYS + 100nF C_U19_VDD. ngspice-42 0..60C guaranteed: V_fall=3.05312V (>3.05V), V_rise=3.09770V (<=3.10V, +22.30mV @ 3.12V); F01b 4/4 cold-start/brownout/recovery PASS; F02 s6_rec_3v12_wc060hi HW_SHED_N=2.9216V PASS; F03 4c 400mW+30%ESR+wc060hi=3.1144V zero false trip.",
+      "status": "PASS_MODEL_AND_CAD",
+      "evidence": "engineering/master_r5_r6_r3/ic01_r1f_closure/R1F_COMPARATOR_TOLERANCE_RESULTS.json; engineering/master_r5_r6_r3/ic01_r1f_closure/R1F_HARDWARE_ECO_MATRIX.json"
+    },
+    {
+      "item_id": "M01-SCM01-ME01-C_FG_VDD",
+      "expected": "Replace OOS Murata GRM155R61A475MEAAD with stocked 0402 4.7uF 10V X5R (>=2.2uF @ 1.8V) and eliminate C_FG_VDD_R Z3 TAIL_FPC 0.010mm worst-case margin (MON-ME-R1E-01).",
+      "actual": "Switched to Samsung CL05A475MP5NRNC (LCSC C23733 1.45M+ stock, H_max=0.65mm, >=2.56uF WC @ 1.8V); relocated C_FG_VDD_R completely OUT of Z3 TAIL_FPC to PCB1 F.Cu (0.670, 5.020) rot=90 (+0.400mm cap / +0.550mm outer shell, edge=0.420mm). R_SHED_V2 (0.40mm MAX) in vacated Z3 slot has +0.250mm cap / +0.300mm TAIL_FPC clearance.",
+      "status": "PASS",
+      "evidence": "engineering/master_r5_r6_r3/eco_staging_candidate/native_verification/freecad_r6r3_eco_staging_audit.json"
+    },
+    {
+      "item_id": "M02-SURGICAL-CAD-NATIVE-VERIFY",
+      "expected": "Sync SCH/PCB/Netlist/BOM/Contracts with ZERO formal copper/via mutations, KiCad 9.0.9 DRC 0/0/0 err, 0 shorts, 0 dangling, 0 parity, ERC 0/0, and FreeCAD 1.1.3 0 clash / 0 height viol / 0 <0.30mm edge.",
+      "actual": "KiCad 9.0.9: PCB1(183 FPs,47 trk,1 via) / PCB2(139 FPs,47 trk,2 via) / PCB3(16 FPs,1 trk,0 via byte-identical) => DRC 0/0/0 err, 0 shorts, 0 dangling, 0 parity, ERC 0/0; 0 track/via delta (95/3 exact!). FreeCAD 1.1.3: 338 FPs, 0/12,741 comp-comp, 0/1,388 comp-mech (incl. Thermal_APG_Spreader_R 1.07mm & TAIL_FPC 0.70mm), 0 height viols, 0 <0.30mm edge => PASS=True.",
+      "status": "PASS",
+      "evidence": "engineering/master_r5_r6_r3/eco_staging_candidate/native_verification/eco_staging_kicad9_verification.json; engineering/master_r5_r6_r3/eco_staging_candidate/native_verification/freecad_r6r3_eco_staging_audit.json"
+    },
+    {
+      "item_id": "M03-DEC01-COPPER-WHITELIST-AND-HWDOC01",
+      "expected": "Build exact UUID/hash whitelist for 3 legacy vias + all dead stubs verified in isolated copy ONLY (ZERO formal PCB copper mutation); retract failed dog-bone; honestly correct all 4 HW-DOC-01 contradictions.",
+      "actual": "12-object whitelist (3 vias + 9 dead stubs, all unlocked, exact UUID/coords/SHA-256) verified in isolated KiCad 9.0.9 copy: PCB1 warn 106->104 (-2), unconn 442->442 (+0); PCB2 warn 85->81 (-4), unconn 315->313 (-2 isolated islands removed); 0 err/short/dang/parity, 0 remaining VIP/sub-0.40mm vias. Formal PCBs byte-identical before & after (95 tracks, 3 vias preserved!). All 4 HW-DOC-01 errata applied honestly (XTAL_P e9140517 disclosed as unauthorized unchanged-net historical deletion).",
+      "status": "PASS",
+      "evidence": "engineering/master_r5_r6_r3/ic01_r1f_closure/R1F_COPPER_CLEANUP_WHITELIST.json"
+    },
+    {
+      "item_id": "M04-JOINT-HANDOFF-AND-INFRA-PUBLIC-REQUEST",
+      "expected": "Deliver incremental deltas + SHA-256 bindings to 02_FW/04_ME/05_SCM and unsigned public signing request + controlled Stage 3 non-formal test snapshot manifest to Independent INFRA without touching private keys or 06_EDA code.",
+      "actual": "Delivered R1F_JOINT_HANDOFF.json with exact SHA-256 bindings, 0-key-touch declaration, Stage 3 non-formal signing request (formal_routing_authorized=false), and fail-closed disclosure of fixed v3.2.2 missing cryptographic snapshot_class field.",
+      "status": "PASS_FAIL_CLOSED_HANDOFF",
+      "evidence": "engineering/master_r5_r6_r3/ic01_r1f_closure/R1F_JOINT_HANDOFF.json"
+    }
+  ],
+  "closed_defects": [
+    "R1E-QA-P0-01 / DEC-03 (U19 MCP6566 +-10mV worst-case fail & 3.12V latch-up -> closed via TI TLV9022DSGR WSON-8 0.80mm MAX + Susumu 20.0k/13.7k 0402 0.1% + C_U19_VDD 100nF; 0..60C guar 3.0531..3.0977V, +22.30mV @ 3.12V, 4/4 startup/brownout PASS)",
+    "R1E-SCM-01 (OOS Murata GRM155R61A475MEAAD -> closed via stocked Samsung CL05A475MP5NRNC LCSC C23733 1.45M+)",
+    "R1E-SCM-02 (Non-existent Panasonic ERA-1AEB1023C/6982C on U19 divider -> closed via stocked Susumu RG1005P-203-B-T5 & RG1005P-1372-B-T5 0402 0.1% 25ppm; legacy 16x U5-05F honestly flagged CANDIDATE_PENDING_SCM_VERIFY)",
+    "MON-ME-R1E-01 (C_FG_VDD_R 0.010mm Z3 TAIL_FPC tangent margin -> closed by relocating C_FG_VDD_R to PCB1 F.Cu 0.670,5.020 +0.400mm cap / +0.550mm shell clearance)",
+    "HW-DOC-01 (All 4 R1-E documentation contradictions honestly corrected: XTAL_P e9140517 unauthorized unchanged-net history, retracted failed dog-bone 30.425,0.950, verbatim PCB2.kicad_dru PWR_BUS_WIDTH nets, E03/F03 pre-event window vs F01b cold-start clarification)"
+  ],
+  "remaining_defects": [
+    {
+      "id": "DEC-01-EXECUTION-PENDING",
+      "severity": "P0_OWNER_APPROVAL_REQUIRED",
+      "owner": "OWNER_AND_00_MASTER",
+      "summary": "12-object copper cleanup whitelist (3 orphaned legacy vias + 9 dead stubs) is isolated-copy verified ONLY; formal PCBs remain untouched (95 tracks, 3 vias) pending formal Owner DEC-01 execution authorization."
+    },
+    {
+      "id": "LEGACY-U5-05F-16X-VERIFY",
+      "severity": "P2_SCM_VERIFY_PENDING",
+      "owner": "05_SCM_AND_00_MASTER",
+      "summary": "16x legacy R6-R1 150k/1.40M/1.50M 0201 ideal-diode branch dividers in U5-05F flagged CANDIDATE_PENDING_SCM_VERIFY (ERA-1A 0201 0.1% caps at <=75kOhm); non-U19 ideal-diode branches await 05_SCM stocked MPN confirmation."
+    },
+    {
+      "id": "V322-SNAPSHOT-CLASS-SCHEMA-GAP",
+      "severity": "P1_GOVERNANCE_FAIL_CLOSED",
+      "owner": "OWNER_01_QA_INFRA",
+      "summary": "Fixed 06_EDA v3.2.2 verifier lacks engine-enforced `snapshot_class` / `formal_routing_authorized` split between Stage 3-4 capability test and Stage 6 formal clearance; fail-closed pending Owner/QA ruling."
+    },
+    {
+      "id": "ECO-ME-R1D-01_02",
+      "severity": "P2_NON_BLOCKING_CARRIED",
+      "owner": "00_MASTER_AND_04_ME",
+      "summary": "Carried non-blocking advisories: PCB2 Q_OFF_LR 0.270mm body edge & PCB1 C3 0.90mm B.Cu height monitor (+0.150mm to SPK_R)."
+    },
+    {
+      "id": "ORIG-M09-AND-COUNTEREXAMPLES",
+      "severity": "HISTORICAL_PRESERVED",
+      "owner": "OWNER_D08B",
+      "summary": "Original M09=2.330011V FAIL, 450mW=2.900V FAIL, SW-only 5ms=0.108V FAIL, 1c 120mW=2.671V FAIL, and 38 formal gates (6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED) preserved unmodified."
+    }
+  ],
+  "owner_approval_required": [
+    "DEC-01 Formal Execution Authorization: Approve applying the isolated-copy-verified 12-object copper cleanup whitelist (R1F_COPPER_CLEANUP_WHITELIST.json) onto formal PCB1 & PCB2 to achieve 0 VIPs and 0 sub-0.40/0.20mm vias (Ordinary TH \u00a5560).",
+    "D08-B Power Envelope Ruling: Formal ruling on conditional PACK-142 4/3/2/1-cell power envelopes (400/320/220/100mW) while retaining original M09 FAIL & T02 OPEN.",
+    "Owner Offline Ed25519 Key Generation + 01_QA Out-of-Band Public Fingerprint Lock + Stage 3 v3.2.2 snapshot_class governance ruling (before Stage 2-4 INFRA deployment & Stage 3 signing).",
+    "DEC-04 / Budget Ruling: Reconcile R1-F hardware ECO delta (+\u00a536.95 -> full 69-line BOM \u00a53,398.91 vs R1-E \u00a53,361.96; projected S2C-REAL-EXEC \u00a53,093.40 vs R1-E \u00a53,056.45) with 05_SCM LR-CD-01..03 optimizations & optional CD-ECO-02 (CD-ECO-03 remains REJECTED).",
+    "Independent 01_QA, 04_ME, and 05_SCM incremental re-verification before Stage 5 SNAP-1 freeze."
+  ],
+  "physical_blockers": [
+    "T02 Physical Power Bench & Real Cell Pulse-SOA/ESR Characterization (NOT_RUN; simulation cannot close T02).",
+    "0/5 External Supplier RFQs (RFQ-01..05: GRP220535, LP400718, 8-pin Mag QR, PA12/TR90 frame, 0712 open-ear speaker) \u2014 no formal quotes/STEPs/weighed samples yet.",
+    "Real ESP32-S3FH4R2 <=3.5ms HW_SHED_N Wi-Fi TX Abort ISR Physical Measurement & Target ESP-IDF Build (PWL latency != real FW bench).",
+    "Physical EVT Gates NOT_RUN: G13/G16 weighing, G14/G15 real cost gate, G26 skin thermal IR, G29 acoustic SPL/SNR, G32 10k-cycle hinge/FPC/QR fatigue, G33 thin-wall drop/stiffness.",
+    "INFRA Production POSIX Deployment & Offline Trust Root Installation (BLOCKED pending Owner offline keygen & INFRA execution)."
+  ],
+  "evidence_paths": [
+    "engineering/master_r5_r6_r3/ic01_r1f_closure/R1F_HARDWARE_ECO_MATRIX.json",
+    "engineering/master_r5_r6_r3/ic01_r1f_closure/R1F_COMPARATOR_TOLERANCE_RESULTS.json",
+    "engineering/master_r5_r6_r3/ic01_r1f_closure/R1F_COPPER_CLEANUP_WHITELIST.json",
+    "engineering/master_r5_r6_r3/ic01_r1f_closure/R1F_JOINT_HANDOFF.json",
+    "engineering/master_r5_r6_r3/ic01_r1f_closure/MASTER_SIGNOFF.json",
+    "engineering/master_r5_r6_r3/ic01_r1f_closure/UPDATED_BOM.csv",
+    "engineering/master_r5_r6_r3/ic01_r1f_closure/PLACEMENT_AND_HEIGHT_R1F.csv",
+    "engineering/master_r5_r6_r3/eco_staging_candidate/native_verification/eco_staging_kicad9_verification.json",
+    "engineering/master_r5_r6_r3/eco_staging_candidate/native_verification/freecad_r6r3_eco_staging_audit.json",
+    "contracts/HARDWARE_INTERFACE.json",
+    "contracts/BASELINE_LOCK.json"
+  ],
+  "verdict": "CONDITIONAL_PASS_ENGINEERING_REMEDIATION_SNAP1_REMAINS_BLOCKED"
+}

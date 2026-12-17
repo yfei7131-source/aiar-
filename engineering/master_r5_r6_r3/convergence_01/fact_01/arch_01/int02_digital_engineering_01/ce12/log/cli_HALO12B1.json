@@ -1,0 +1,16 @@
+{
+  "utc": "2026-12-17T21:36:24.304117+00:00",
+  "s": 0.8972742557525635,
+  "category": "P1",
+  "request": "if(!eda.sys_Environment.isOfflineMode()||eda.sys_Environment.isOnlineMode()||eda.sys_Environment.isHalfOfflineMode())throw Error('mode');\n const p=await eda.dmt_Project.getCurrentProjectInfo();const d=await eda.dmt_SelectControl.getCurrentDocumentInfo();\n if(p||d?.parentProjectUuid) throw Error('not blank');\nconst f=new File([new Uint8Array([bytes omitted])],'HALO12B1.zip',{type:'application/zip'});\n if(f.size!==171025)throw Error('bytes');\n const r=await eda.sys_FileManager.importProjectByProjectFile(f,'KiCad',\n {importOption:ESYS_ImportProjectImportOption.IMPORT_DOCUMENT,associateFootprint:false,associate3DModel:false},\n {operation:'Offline Client Local Path',folderPath:\"$D\\ce12\\iso\\native\\HALO12B1\",fileFormat:EDMT_ProjectFileFormat.EPRJ3},{updateExistingLibrariesWithTheSameName:false});\n return {size:f.size,uuid:r?.uuid||null,okFile:!!r};",
+  "response": {
+    "ok": true,
+    "value": {
+      "size": 171025,
+      "uuid": null,
+      "okFile": false
+    },
+    "logs": [],
+    "durationMs": 41
+  }
+}

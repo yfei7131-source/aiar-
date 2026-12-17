@@ -1,0 +1,28 @@
+* K01-1: Standalone Calibration of SUPERVISOR_EXACT_TPD_R1K (Proves TRUE 20us / 16us / 50us t_PD!)
+.include ../lib/halo_ic01_r1k_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+
+V_vdd vdd 0 DC 3.30
+* Step sense 2.50 -> 2.00 V at t = 30.000ms (after 20ms POR settled!)
+V_s25 s25 0 PWL(0 2.50 30.0000m 2.50 30.0001m 2.00 35.0m 2.00)
+* Step sense 0.54 -> 0.40 V at t = 30.000ms (for TPS3897 0.50V threshold!)
+V_s05 s05 0 PWL(0 0.54 30.0000m 0.54 30.0001m 0.40 35.0m 0.40)
+
+R_pu1 vdd rst_20u 10k
+X_u39_typ s25 rst_20u vdd 0 SUPERVISOR_EXACT_TPD_R1K PARAMS: VIT_TH=2.33 TPD_US=20.0 TD_MS=20.0
+
+R_pu2 vdd rst_16u 10k
+X_u40_typ s05 rst_16u vdd 0 SUPERVISOR_EXACT_TPD_R1K PARAMS: VIT_TH=0.50 TPD_US=16.0 TD_MS=12.0
+
+R_pu3 vdd rst_50u 10k
+X_u39_wc  s25 rst_50u vdd 0 SUPERVISOR_EXACT_TPD_R1K PARAMS: VIT_TH=2.33 TPD_US=50.0 TD_MS=20.0
+
+.tran 0.2u 30.2m 29.9m 0.5u
+.control
+run
+meas tran tpd_u39_typ_20u WHEN v(rst_20u)=1.65 FALL=1 TD=29.99m
+meas tran tpd_u40_typ_16u WHEN v(rst_16u)=1.65 FALL=1 TD=29.99m
+meas tran tpd_u39_wc_50u  WHEN v(rst_50u)=1.65 FALL=1 TD=29.99m
+quit
+.endc
+.end

@@ -1,0 +1,42 @@
+CR07 Wmid50 conditional reduced order test
+.temp 25
+C205 raw 0 0.0047 ic=0
+D201 raw aon DM
+.model DM D(IS=1e-7 N=1.1 RS=1)
+C206 aon 0 22u ic=0
+R201 aon 0 47k
+Vok health 0 1
+V1 ref 0 1
+Suv ref uv raw 0 UV
+.model UV SW(Ron=1 Roff=1e12 Vt=3.275 Vh=.275)
+Ruv uv 0 1meg
+Vtask w 0 pulse(0.0478535 0.3111935 1.2 2u 2u 0.000398 1.0)
+Ben run 0 v=v(uv)*v(health)
+Bbus raw 0 I=v(run)*v(w)/(0.8448*max(v(raw),2.9))
+VRB ocRB 0 3.7
+RRB ocRB zRB 0.4
+VeRB eRB 0 pwl(0 0 0.00998 0 0.01 1)
+BRB zRB raw I=v(eRB)*min(0.0075,max(0,(v(zRB)-v(raw)-.08)/6))
+VRR ocRR 0 3.7
+RRR ocRR zRR 0.6
+VeRR eRR 0 pwl(0 0 0.00998 0 0.01 1 1.50998 1 1.51 0 1.55998 0 1.56 1 1.60998 1 1.61 0 1.74998 0 1.75 1 1.75998 1 1.76 0 1.76998 0 1.77 1 1.77998 1 1.78 0 1.79998 0 1.8 1)
+BRR zRR raw I=v(eRR)*min(0.0075,max(0,(v(zRR)-v(raw)-.08)/6))
+VLB ocLB 0 3.7
+RLB ocLB zLB 0.4
+VeLB eLB 0 pwl(0 0 0.00998 0 0.01 1)
+BLB zLB raw I=v(eLB)*min(0.0075,max(0,(v(zLB)-v(raw)-.08)/6))
+VLR ocLR 0 3.7
+RLR ocLR zLR 0.6
+VeLR eLR 0 pwl(0 0 0.00998 0 0.01 1 1.40998 1 1.41 0 1.45998 0 1.46 1 1.60998 1 1.61 0 1.74998 0 1.75 1 1.75998 1 1.76 0 1.76998 0 1.77 1 1.78098 1 1.781 0 1.80198 0 1.802 1)
+BLR zLR raw I=v(eLR)*min(0.0075,max(0,(v(zLR)-v(raw)-.08)/6))
+
+.options reltol=1e-6 abstol=1e-12 vntol=1e-8 method=gear maxord=2
+.control
+set wr_vecnames
+set wr_singlescale
+set numdgt=15
+tran 5e-05 2.4 0 5e-05 uic
+wrdata ce7/_run/Wmid50.dat v(raw) v(aon) v(run) v(w) i(VRB) i(VRR) i(VLB) i(VLR)
+quit
+.endc
+.end

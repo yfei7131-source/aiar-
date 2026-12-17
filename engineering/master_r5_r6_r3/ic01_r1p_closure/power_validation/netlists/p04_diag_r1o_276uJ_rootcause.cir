@@ -1,0 +1,39 @@
+* P04 Root-Cause Proof: R1-O TPS62A01_1V8_R1M 33.9kHz Oscillation + Unipolar Clipping vs P04 Fix
+.include ../lib/halo_ic01_r1p_portable.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9
+
+* Identical 3.116V source with 20ms switching transient (matching 30ms event!) feeding legacy TPS62A01_1V8_R1M vs fixed TPS62A01_1V8_P04
+V_in_old vin_old 0 PWL(0 3.153 1.0m 3.153 1.05m 3.116 10m 3.116)
+X_bk_old vin_old sw_old dm_old 0 TPS62A01_1V8_R1M PARAMS: R_L_DCR_EST=0.120 P_SW_MW=3.5 IQ_UA=20.0
+R_l_old  sw_old l_old 0.120
+L_18_old l_old  v18_old 2.2u
+C_1v_old v18_old 0 10u
+B_ld_old v18_old 0 I={0.020 / max(1.0, V(v18_old))}
+
+V_in_new vin_new 0 PWL(0 3.153 1.0m 3.153 1.05m 3.116 10m 3.116)
+X_bk_new vin_new sw_new dm_new 0 TPS62A01_1V8_P04 PARAMS: R_L_DCR_EST=0.120 P_SW_MW=3.5 IQ_UA=20.0
+R_l_new  sw_new l_new 0.120
+L_18_new l_new  v18_new 2.2u
+C_1v_new v18_new 0 10u
+B_ld_new v18_new 0 I={0.020 / max(1.0, V(v18_new))}
+
+.tran 2u 10m 0 2u
+.control
+run
+let i_old = i(L_18_old)
+let i_new = i(L_18_new)
+let p_in_old = -v(vin_old)*i(V_in_old)
+let p_in_new = -v(vin_new)*i(V_in_new)
+let p_clip_old = v(vin_old)*v(dm_old)*(max(0, i_old) - i_old)
+meas tran il18_old_min MIN i_old from=5m to=10m
+meas tran il18_old_max MAX i_old from=5m to=10m
+meas tran v18_old_pp PP v(v18_old) from=5m to=10m
+meas tran pin_old_avg AVG p_in_old from=5m to=10m
+meas tran pclip_old_avg AVG p_clip_old from=5m to=10m
+meas tran il18_new_min MIN i_new from=5m to=10m
+meas tran il18_new_max MAX i_new from=5m to=10m
+meas tran v18_new_pp PP v(v18_new) from=5m to=10m
+meas tran pin_new_avg AVG p_in_new from=5m to=10m
+quit
+.endc
+.end

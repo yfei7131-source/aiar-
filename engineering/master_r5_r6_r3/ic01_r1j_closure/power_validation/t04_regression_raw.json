@@ -1,0 +1,50 @@
+{
+  "tool_version": "** ngspice-42 : Circuit level simulation program",
+  "rc_sys": 0,
+  "cmd_sys": "ngspice -b /mnt/d/AI-AR\u773c\u955c/\u4ea7\u54c1\u8bbe\u8ba1/AI\u773c\u955c/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1j_closure/power_validation/netlists/t04_r1j_affected_system_regressions.cir",
+  "rc_lat": 0,
+  "cmd_lat": "ngspice -b /mnt/d/AI-AR\u773c\u955c/\u4ea7\u54c1\u8bbe\u8ba1/AI\u773c\u955c/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1j_closure/power_validation/netlists/t04_latency_decomposition_10ns.cir",
+  "system_regressions": {
+    "detl_2c_3p5ms_esr130_wc50": {
+      "pre_unplug_hws_V": 2.491,
+      "v3v3_min_V": 3.054794,
+      "t_shed_hws_us": 5.7,
+      "pass_v3v3_ge_2p80": true
+    },
+    "detr_2c_3p5ms_esr130_wc50": {
+      "v3v3_min_V": 3.054794,
+      "t_shed_hws_us": 5.7,
+      "pass_v3v3_ge_2p80": true
+    },
+    "c1_100mw_esr130": {
+      "v3v3_min_V": 3.117303,
+      "pass_v3v3_ge_2p80": true
+    },
+    "c1_120mw_esr130": {
+      "v3v3_min_V": 2.662685,
+      "expected_fail_below_2p80": true
+    },
+    "h04_new_model_m09_180mw": {
+      "v3v3_min_V": 0.361824,
+      "expected_fail_below_2p80": true,
+      "strict_separation_note": "New-model H04 severe 1-cell 180mW result (strictly separated from historical original-topology M09 = 2.330011 V FAIL and original 2.329825 V FAIL!)."
+    }
+  },
+  "latency_decomposition_10ns": {
+    "mech_10us_ramp_from_t0_us": {
+      "det_cross_us": 5.35,
+      "hw_shed_n_le_0v80_us": 5.73,
+      "sd_mode_r_le_0v16_us": 5.91,
+      "sd_mode_l_le_0v16_us": 5.93,
+      "opt_en_le_0v40_us": 5.81
+    },
+    "true_electrical_100ns_break_from_t0_us": {
+      "det_cross_us": 0.1,
+      "hw_shed_n_le_0v80_us": 0.48,
+      "sd_mode_r_le_0v16_us": 0.66,
+      "sd_mode_l_le_0v16_us": 0.68,
+      "opt_en_le_0v40_us": 0.56
+    },
+    "candidate_response_criterion_note": "< 6 us is strictly a candidate engineering response criterion; physical contact bounce, pogo-pin break dynamics, and PCB parasitics remain BLOCKED until physical EVT hardware measurement."
+  }
+}

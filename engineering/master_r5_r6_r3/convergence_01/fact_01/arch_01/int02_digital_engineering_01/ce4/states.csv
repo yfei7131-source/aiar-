@@ -1,0 +1,7 @@
+state,condition,action,exit,next
+COLD,reset or no source,hard open workload and battery charge,valid RAW and rail + proved heartbeat + latched manual qualification,PROVE
+PROVE,before any grant,monitor only. Hold both independent gates low,only explicit authorization after power-good and self-test,WATCH
+WATCH,normal and left/right/both removal,electronic supervision only. No listening or app load,both alive and approved pulse and adequate energy,PROBE
+PROBE,2ms or earlier inhibit,only isolated non-application diagnostic,pulse ended and recharge sustainable,WATCH
+ANY,"wet, thermal, monitor invalid, timeout, rail failure, unknown contact, brownout or common-cause doubt",open both outputs and charger. Remove credits and latch,no automatic return,LOCK
+LOCK,rejoin or new voltage,continue monitors only if guaranteed supply else de-energize everything,new independent manual assessment and cold requalify,COLD

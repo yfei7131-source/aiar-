@@ -1,0 +1,468 @@
+{
+  "suite": "T02_SPICE_POWER_CLOSURE_R6R3",
+  "governance_status": "NOT FROZEN / NOT FOR FAB",
+  "t02_gate_recommendation": "FAIL_HISTORICAL_M09_PENDING_D08B / OPEN_EVT_PHYSICAL_BENCH (simulation != physical battery qualification)",
+  "overall_status": "FAIL_HISTORICAL_M09_PENDING_D08B",
+  "overall_status_if_d08b_approved_sim_only": "PASS_SIMULATION_ONLY_PENDING_D08B_AND_EVT_BENCH",
+  "historical_16_with_tb3a_pass": 15,
+  "proposed_16_with_tb3b_pass": 16,
+  "extended_checks_pass": "15/15",
+  "convergence_checks_pass": "8/8",
+  "m09_dual_verification": {
+    "historical_m09_tb3a": {
+      "metric_id": "M09_HIST_TB3A",
+      "name": "TB3A_vout_rec_original_r5r5_stimulus",
+      "value": 2.329903,
+      "unit": "V",
+      "threshold": ">= 3.90 V (Historical R5-R5 44.96-Ohm stimulus; Ohm's Law cap=3.057V -> remains FAIL until D08-B approved)",
+      "status": "FAIL"
+    },
+    "new_m09_tb3b": {
+      "metric_id": "M09_NEW_TB3B",
+      "name": "TB3B_vout_rec_fault_cleared_nominal",
+      "value": 4.198225,
+      "unit": "V",
+      "threshold": ">= 3.90 V (Proposed D08-B true fault-cleared recovery; NOT yet approved)",
+      "status": "PASS"
+    },
+    "governance_note": "Historical M09 (TB3-A=2.3357V on 44.96-Ohm load) is preserved as FAIL and NOT overwritten; TB3-B (4.1888V) awaits formal D08-B approval."
+  },
+  "metrics_15_common": [
+    {
+      "metric_id": "M01",
+      "name": "TB1_vbus_min",
+      "value": 3.582587,
+      "unit": "V",
+      "threshold": ">= 3.30 V",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "M02",
+      "name": "TB1_irr_max",
+      "value": 93.80139,
+      "unit": "mA",
+      "threshold": "<= 100.0 mA",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "M03",
+      "name": "TB1_ilr_max",
+      "value": 93.79698,
+      "unit": "mA",
+      "threshold": "<= 100.0 mA",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "M04",
+      "name": "TB1_irb_min",
+      "value": 0.132082,
+      "unit": "mA",
+      "threshold": ">= -100.0 mA",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "M05",
+      "name": "TB1_ilb_min",
+      "value": 0.132022,
+      "unit": "mA",
+      "threshold": ">= -100.0 mA",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "M06",
+      "name": "TB3_i_pk_step",
+      "value": 98.46603,
+      "unit": "mA",
+      "threshold": "<= 100.0 mA",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "M07",
+      "name": "TB3_i_ss_ovl",
+      "value": 58.18603,
+      "unit": "mA",
+      "threshold": "45.0..68.0 mA",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "M08",
+      "name": "TB3_p_pass_ovl",
+      "value": 208.8237,
+      "unit": "mW",
+      "threshold": "<= 250.0 mW",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "M10",
+      "name": "TB3_i_pk_rec",
+      "value": 58.21126,
+      "unit": "mA",
+      "threshold": "<= 100.0 mA",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "M11",
+      "name": "TB5_vbus_min",
+      "value": 3.144636,
+      "unit": "V",
+      "threshold": ">= 3.10 V",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "M12",
+      "name": "TB5_v3v3_min",
+      "value": 3.099264,
+      "unit": "V",
+      "threshold": ">= 3.00 V",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "M13",
+      "name": "TB5_v1v8_min",
+      "value": 1.793308,
+      "unit": "V",
+      "threshold": ">= 1.71 V",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "M14",
+      "name": "TB6_i_rev_pk",
+      "value": -16.05792,
+      "unit": "mA",
+      "threshold": "|I| <= 100.0 mA",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "M15",
+      "name": "TB6_q_rev_coulomb",
+      "value": 0.0078,
+      "unit": "uC",
+      "threshold": "<= 0.20 uC",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "M16",
+      "name": "TB6_i_rev_ss",
+      "value": 1.867722,
+      "unit": "uA",
+      "threshold": "|I| <= 5.0 uA",
+      "status": "PASS"
+    }
+  ],
+  "extended_r6r3_checks": [
+    {
+      "metric_id": "EXT1A",
+      "name": "TB5_ngspice_native_energy_balance_err",
+      "value": 0.000713,
+      "unit": "%",
+      "threshold": "< 0.50 %",
+      "status": "PASS",
+      "window_ms": [
+        0.5,
+        5.0
+      ],
+      "sim_end_ms": 5.1,
+      "tmax_us": 10.0
+    },
+    {
+      "metric_id": "EXT1B",
+      "name": "TB5_independent_waveform_trapz_energy_err",
+      "value": 0.000476,
+      "unit": "%",
+      "threshold": "< 0.50 %",
+      "status": "PASS",
+      "window_samples": 465,
+      "window_coverage_pct": 99.89
+    },
+    {
+      "metric_id": "EXT2",
+      "name": "TB6_all4_plus_WC5mV_WC10mV_pass_count",
+      "value": 6.0,
+      "unit": "count",
+      "threshold": "== 6/6 (incl. MCP6566 Vos=+10mV MAX)",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "EXT3",
+      "name": "TB5_legacy_480mOhm_v3v3_min",
+      "value": 3.047094,
+      "unit": "V",
+      "threshold": ">= 3.00 V",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "EXT4A",
+      "name": "MOD1_vcc_cmp_min",
+      "value": 3.031818,
+      "unit": "V",
+      "threshold": ">= 1.60 V MCP6566 spec (>= 2.70 V legacy check)",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "EXT4B",
+      "name": "MOD1_cm_margin_inp",
+      "value": 0.100993,
+      "unit": "V",
+      "threshold": ">= 0.05 V inside VCC",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "EXT5",
+      "name": "TB3B_raw_waveform_ovl_ripple_std",
+      "value": 0.003528,
+      "unit": "mA",
+      "threshold": "<= 1.0 mA (strict >=50 samples, >=95% cov)",
+      "status": "PASS",
+      "window_samples": 460,
+      "window_coverage_pct": 99.78
+    },
+    {
+      "metric_id": "EXT6A",
+      "name": "TB3C_pz3_4extreme_corners_pass",
+      "value": 4.0,
+      "unit": "count",
+      "threshold": "== 4/4",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "EXT6B",
+      "name": "PZ3_opt_10corners_strict_waveform_pass",
+      "value": 10.0,
+      "unit": "count",
+      "threshold": "== 10/10 + step-halving (strict >=50 samples)",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "EXT7A",
+      "name": "TB7_powerloss_highz_irev_ss",
+      "value": -0.479336,
+      "unit": "uA",
+      "threshold": "|I| <= 5.0 uA",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "EXT7B",
+      "name": "TB7_r6r3_uvlo_irev_pk",
+      "value": -4e-05,
+      "unit": "mA",
+      "threshold": "|I_pk| <= 1.0 mA (fixes -344.9mA PP & -28.8mA OD)",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "EXT7C",
+      "name": "TB7_r6r3_uvlo_irev_ss",
+      "value": -5.5e-05,
+      "unit": "uA",
+      "threshold": "|I_ss| <= 5.0 uA",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "EXT7D",
+      "name": "TB7_r6r3_unplug_irev_ss",
+      "value": -0.51667,
+      "unit": "uA",
+      "threshold": "|I_unplug| <= 5.0 uA",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "EXT7E",
+      "name": "TB7_r6r3_qp_veb_unplug_stress",
+      "value": 6.1e-05,
+      "unit": "V",
+      "threshold": "|V_EB| <= 4.5 V (MMDT3946 V_EBO=5.0V abs max)",
+      "status": "PASS"
+    },
+    {
+      "metric_id": "EXT7F",
+      "name": "TB7_r6r3_vcc_cmp_max_stress",
+      "value": 3.48673,
+      "unit": "V",
+      "threshold": "<= 5.5 V (MCP6566 VDD abs max)",
+      "status": "PASS"
+    }
+  ],
+  "step_halving_convergence": [
+    {
+      "conv_id": "CONV1A",
+      "name": "TB3B_i_pk_step",
+      "tmax_pair": "5.0us -> 2.5us",
+      "base": 98.46603,
+      "fine": 98.47907,
+      "abs_diff": 0.01304,
+      "rel_diff_pct": 0.0132,
+      "unit": "mA",
+      "tol_abs": 0.5,
+      "status": "PASS"
+    },
+    {
+      "conv_id": "CONV1B",
+      "name": "TB3B_vout_rec",
+      "tmax_pair": "5.0us -> 2.5us",
+      "base": 4.198225,
+      "fine": 4.198065,
+      "abs_diff": 0.00016,
+      "rel_diff_pct": 0.0038,
+      "unit": "V",
+      "tol_abs": 0.005,
+      "status": "PASS"
+    },
+    {
+      "conv_id": "CONV2A",
+      "name": "TB5_vbus_min",
+      "tmax_pair": "10.0us -> 2.5us",
+      "base": 3.144636,
+      "fine": 3.144636,
+      "abs_diff": 0.0,
+      "rel_diff_pct": 0.0,
+      "unit": "V",
+      "tol_abs": 0.005,
+      "status": "PASS"
+    },
+    {
+      "conv_id": "CONV2B",
+      "name": "TB5_e_in_tot",
+      "tmax_pair": "10.0us -> 2.5us",
+      "base": 2665.26,
+      "fine": 2665.25,
+      "abs_diff": 0.01,
+      "rel_diff_pct": 0.0004,
+      "unit": "uJ",
+      "tol_abs": 2.0,
+      "status": "PASS"
+    },
+    {
+      "conv_id": "CONV3A",
+      "name": "TB6_i_rev_pk",
+      "tmax_pair": "0.20us -> 0.10us",
+      "base": -16.05792,
+      "fine": -15.93621,
+      "abs_diff": 0.12171,
+      "rel_diff_pct": 0.7637,
+      "unit": "mA",
+      "tol_abs": 0.5,
+      "status": "PASS"
+    },
+    {
+      "conv_id": "CONV3B",
+      "name": "TB6_q_rev_coulomb",
+      "tmax_pair": "0.20us -> 0.10us",
+      "base": 0.0078,
+      "fine": 0.00761,
+      "abs_diff": 0.000191,
+      "rel_diff_pct": 2.5062,
+      "unit": "uC",
+      "tol_abs": 0.005,
+      "status": "PASS"
+    },
+    {
+      "conv_id": "CONV4A",
+      "name": "TB7_r6r3_uvlo_pk",
+      "tmax_pair": "0.50us -> 0.25us",
+      "base": -0.040457,
+      "fine": -0.041841,
+      "abs_diff": 0.001384,
+      "rel_diff_pct": 3.3085,
+      "unit": "uA",
+      "tol_abs": 0.05,
+      "status": "PASS"
+    },
+    {
+      "conv_id": "CONV4B",
+      "name": "TB7_r6r3_unplug_ss",
+      "tmax_pair": "0.50us -> 0.25us",
+      "base": -0.51667,
+      "fine": -0.51667,
+      "abs_diff": 0.0,
+      "rel_diff_pct": 0.0,
+      "unit": "uA",
+      "tol_abs": 0.05,
+      "status": "PASS"
+    }
+  ],
+  "tb6_all4_plus_wc_detail": {
+    "rb": {
+      "i_rev_pk_mA": -16.5544,
+      "q_rev_uC": 0.00807,
+      "i_rev_ss_uA": 1.8677,
+      "pass": true
+    },
+    "lb": {
+      "i_rev_pk_mA": -22.7927,
+      "q_rev_uC": 0.01137,
+      "i_rev_ss_uA": 1.8677,
+      "pass": true
+    },
+    "rr": {
+      "i_rev_pk_mA": -17.6347,
+      "q_rev_uC": 0.00867,
+      "i_rev_ss_uA": 1.8677,
+      "pass": true
+    },
+    "lr": {
+      "i_rev_pk_mA": -17.6347,
+      "q_rev_uC": 0.00867,
+      "i_rev_ss_uA": 1.8677,
+      "pass": true
+    },
+    "wc": {
+      "i_rev_pk_mA": -0.0026,
+      "q_rev_uC": 0.0001,
+      "i_rev_ss_uA": 1.8677,
+      "pass": true
+    },
+    "wc10": {
+      "i_rev_pk_mA": -0.0133,
+      "q_rev_uC": 0.0001,
+      "i_rev_ss_uA": 1.8677,
+      "pass": true
+    }
+  },
+  "tb5_itemized_device_losses_uJ": {
+    "e_loss_bat": 22.1222,
+    "e_loss_br": 41.7995,
+    "e_loss_poly": 0.0002,
+    "e_loss_bld": 0.4453,
+    "e_loss_buck": 28.9802,
+    "e_loss_ldo": 197.213,
+    "sum_items_uJ": 290.5604,
+    "e_loss_tot_uJ": 290.56,
+    "e_in_uJ": 2665.26,
+    "e_out_uJ": 2377.5,
+    "de_sto_uJ": -2.819,
+    "item_sum_vs_tot_diff_uJ": 0.00043
+  },
+  "tb5_historical_r2_ext1_audit": {
+    "r2_original_ext1a_pct": 0.000829,
+    "r2_original_ext1b_pct": 0.000518,
+    "r2_original_window_ms": [
+      0.5,
+      5.0
+    ],
+    "r2_original_sim_end_ms": 5.1,
+    "r2_original_6device_loss_sum_uJ": 280.8391,
+    "r2_original_e_loss_tot_uJ": 280.839,
+    "audit_verdict": "CONFIRMED_VALID_AVERAGED_MODEL: R2 TB5 EXT1A/EXT1B were genuinely computed on interior window [0.5ms, 5.0ms] inside 5.1ms run and re-verified natively in R6-R3 with step-halving (10us -> 2.5us). However, TPS62A01_CORE_R6R1 is a continuous-time averaged state-space macromodel and does NOT resolve cycle-by-cycle 2.4MHz switching ripple (switching-ripple verification remains an EVT bench & switching-SPICE gate)."
+  },
+  "tb7_uvlo_3way_rectification_comparison": {
+    "case_a_legacy_pushpull_tlv3201_pk_mA": -344.8638,
+    "case_a_legacy_pushpull_vgs_min_V": -1.5304,
+    "case_a_verdict": "FAIL_UNSAFE (-344.865 mA brown-out reverse backfeed)",
+    "case_c_r6r2_naive_opendrain_pk_mA": -28.9173,
+    "case_c_r6r2_naive_opendrain_vgs_min_V": -0.5222,
+    "case_c_verdict": "FAIL_UNSAFE (-28.797 mA transient due to 100k*627pF=62.7us slow passive gate discharge; omitted by R6-R2 verifier)",
+    "case_d_r6r3_mcp6566_mmdt3946_pk_uA": -0.040457,
+    "case_d_r6r3_mcp6566_mmdt3946_ss_uA": -5.5e-05,
+    "case_d_r6r3_vgs_min_V": -0.117702,
+    "case_d_r6r3_unplug_irev_uA": -0.51667,
+    "case_d_r6r3_qp_veb_unplug_V": 0.0001,
+    "case_d_r6r3_qn_vce_unplug_V": 4.3499,
+    "case_d_verdict": "PASS_SIMULATION_ONLY (MCP6566 Open-Drain + MMDT3946 complementary one-shot active turn-off cuts UVLO reverse transient from -344.9mA / -28.8mA down to sub-mA with zero reverse V_EB stress)",
+    "bom_delta_per_branch": "Replace TLV3201AIDCKR -> MCP6566T-E/LT (SC70-5 pin-compatible, 1.6-5.5V, 47ns, Open-Drain) + add 1x MMDT3946-7-F (SOT-363) or MMDT3946V-TP (SOT-563, 0.55mm height) + 1x BAT54S/2x BAT54WS Schottky diodes (D_pd, D_ben) + 6x 0201 passives (R_pu=22k, C_bn=100pF C0G, R_ben=100k, R_cp=1.0k, R_ebp=47k, R_pcol=330R)."
+  },
+  "model_boundaries_and_limitations": [
+    "TPS62A01_CORE_R6R1 is a continuous-time averaged state-space macromodel (validated for DC/low-frequency droop & energy closure, NOT 2.4 MHz cycle-by-cycle inductor current ripple or EMI).",
+    "Battery cells are modeled as ideal DC OCV sources + fixed lumped ESR (0.67/0.44/0.62/0.62 Ohm); chemical polarization, temperature-dependent impedance, cold-soak (-10C), and physical cell protection IC (DW01/S-8261) trip hysteresis require physical EVT bench tests.",
+    "MCP6566T-E/LT and SGM8199A2 macromodels use datasheet-bounded behavioral equations (Vos=+10mV MAX tested for MCP6566, tpd=47ns, UVLO High-Z below 1.6V); actual silicon corner variation across -20C..+85C and PCB parasitic inductance require hardware bring-up.",
+    "MMDT3946 complementary one-shot pull-up operates entirely on the VSYS side with zero reverse V_EB stress (<0.8V V_EB, <4.4V V_CE vs 40V V_CEO max); physical hot-unplug inductive kick and C_off reset timing must be scoped on EVT."
+  ]
+}

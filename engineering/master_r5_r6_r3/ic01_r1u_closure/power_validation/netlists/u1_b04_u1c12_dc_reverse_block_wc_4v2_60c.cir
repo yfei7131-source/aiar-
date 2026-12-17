@@ -1,0 +1,24 @@
+* U1-B04: Worst-Case DC Reverse Blocking Threshold Sweep (4.20V, 60C, V_OS_CMP=+2.0mV hardest to trip, 0.1% WC res)
+.include ../lib/halo_ic01_r1u_eval.lib
+.temp 60.0
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_in n_in 0 DC 4.200
+* Slow quasi-DC sweep of V_out from 4.190 V to 4.225 V (0.5 mV/ms)
+V_out n_out 0 PWL(0 4.190 1m 4.190 71m 4.225)
+* Hardest-to-trip corner: R_FP_T=20020, R_FP_B=199800 (lowers cmp_inm), R_FM_T=19980, R_FM_B=200200 (raises cmp_inp), VOS_CMP=+0.0020 (V(inn_os)=V(inn)-VOS_CMP -> lowers inn_os!)
+X_dut n_in n_out 0 P02_C2_U1_C1_DC_CLAMP PARAMS: R_FP_T=20020 R_FP_B=199800 R_FM_T=19980 R_FM_B=200200 VOS_CMP=0.0020 VOS_SRV=0.0016 TPD_NS=80.0 IQ_CMP_UA=35.0
+.tran 50u 71m 0 50u
+.control
+run
+let v_rev = v(n_out) - v(n_in)
+let v_co = v(x_dut.x_u1c1.cmp_out)
+let v_sg = v(n_out) - v(x_dut.x_u1c1.gate_rev)
+let i_rev_uA = i(V_in) * 1e6
+meas tran t_trip WHEN v_co=1.5 FALL=1 FROM=1m TO=71m
+meas tran vrev_at_trip FIND v_rev AT=t_trip
+meas tran vsg_at_15mv FIND v_sg WHEN v_rev=0.015 RISE=1 FROM=1m TO=71m
+meas tran irev_ua_at_20mv FIND i_rev_uA WHEN v_rev=0.020 RISE=1 FROM=1m TO=71m
+wrdata ../waveforms/u1_b04_u1c12_dc_reverse_block_wc_4v2_60c.dat v_rev v_co v_sg i_rev_uA v(n_out) v(n_in)
+quit
+.endc
+.end

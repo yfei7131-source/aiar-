@@ -1,0 +1,685 @@
+* E03 (IC01-R1-E True-to-PCB Distributed Regression): QA INC-02/04R, 3.0/3.5ms, +30% ESR, Tol, 4/3/2/1-Cell
+.include ../lib/halo_ic01_r1e_portable.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+V_REF n_ref 0 DC 1.250
+.model SW_EX SW(Ron=0.01 Roff=10Meg Vt=2.5 Vh=0.2)
+* Scenario inc02_2c_detl_3p0ms_nom (mode=NO_LEFT, FW=3.0ms, ESRx1.0, VOS=+0.0mV)
+V_ex_inc02_2c_detl_3p0ms_nom c_ex_inc02_2c_detl_3p0ms_nom 0 PWL(0 5 2.99m 5 3.01m 0 20.0m 0)
+V_rb_inc02_2c_detl_3p0ms_nom n_rb_o_inc02_2c_detl_3p0ms_nom 0 DC 3.20
+V_lb_inc02_2c_detl_3p0ms_nom n_lb_o_inc02_2c_detl_3p0ms_nom 0 DC 3.20
+V_rr_inc02_2c_detl_3p0ms_nom n_rr_o_inc02_2c_detl_3p0ms_nom 0 DC 3.20
+V_lr_inc02_2c_detl_3p0ms_nom n_lr_o_inc02_2c_detl_3p0ms_nom 0 DC 3.20
+R_rb_inc02_2c_detl_3p0ms_nom n_rb_o_inc02_2c_detl_3p0ms_nom n_rb_p_inc02_2c_detl_3p0ms_nom 0.67
+R_lb_inc02_2c_detl_3p0ms_nom n_lb_o_inc02_2c_detl_3p0ms_nom n_lb_p_inc02_2c_detl_3p0ms_nom 0.67
+R_rr_inc02_2c_detl_3p0ms_nom n_rr_o_inc02_2c_detl_3p0ms_nom n_rr_p_inc02_2c_detl_3p0ms_nom 0.62
+R_lr_inc02_2c_detl_3p0ms_nom n_lr_o_inc02_2c_detl_3p0ms_nom n_lr_p_inc02_2c_detl_3p0ms_nom 0.62
+R_ex_rb_inc02_2c_detl_3p0ms_nom n_rb_p_inc02_2c_detl_3p0ms_nom n_rb_sw_inc02_2c_detl_3p0ms_nom 1m
+R_ex_rr_inc02_2c_detl_3p0ms_nom n_rr_p_inc02_2c_detl_3p0ms_nom n_rr_sw_inc02_2c_detl_3p0ms_nom 1m
+S_ex_lb_inc02_2c_detl_3p0ms_nom n_lb_p_inc02_2c_detl_3p0ms_nom n_lb_sw_inc02_2c_detl_3p0ms_nom c_ex_inc02_2c_detl_3p0ms_nom 0 SW_EX
+S_ex_lr_inc02_2c_detl_3p0ms_nom n_lr_p_inc02_2c_detl_3p0ms_nom n_lr_sw_inc02_2c_detl_3p0ms_nom c_ex_inc02_2c_detl_3p0ms_nom 0 SW_EX
+X_rb_inc02_2c_detl_3p0ms_nom n_rb_sw_inc02_2c_detl_3p0ms_nom vsrc_r_inc02_2c_detl_3p0ms_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_inc02_2c_detl_3p0ms_nom n_rr_sw_inc02_2c_detl_3p0ms_nom vsrc_r_inc02_2c_detl_3p0ms_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgr_inc02_2c_detl_3p0ms_nom vsrc_r_inc02_2c_detl_3p0ms_nom vbus_inc02_2c_detl_3p0ms_nom 0.007
+X_lb_inc02_2c_detl_3p0ms_nom n_lb_sw_inc02_2c_detl_3p0ms_nom vsrc_l_inc02_2c_detl_3p0ms_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_inc02_2c_detl_3p0ms_nom n_lr_sw_inc02_2c_detl_3p0ms_nom vsrc_l_inc02_2c_detl_3p0ms_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_inc02_2c_detl_3p0ms_nom vsrc_l_inc02_2c_detl_3p0ms_nom vbus_inc02_2c_detl_3p0ms_nom 0.007
+R_po_inc02_2c_detl_3p0ms_nom vbus_inc02_2c_detl_3p0ms_nom ncp_inc02_2c_detl_3p0ms_nom 0.050
+C_po_inc02_2c_detl_3p0ms_nom ncp_inc02_2c_detl_3p0ms_nom 0 200u
+C_ml_inc02_2c_detl_3p0ms_nom vbus_inc02_2c_detl_3p0ms_nom 0 64u
+R_bl_inc02_2c_detl_3p0ms_nom vbus_inc02_2c_detl_3p0ms_nom 0 100k
+X_bk_inc02_2c_detl_3p0ms_nom vbus_inc02_2c_detl_3p0ms_nom sw_inc02_2c_detl_3p0ms_nom dm_inc02_2c_detl_3p0ms_nom 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_inc02_2c_detl_3p0ms_nom sw_inc02_2c_detl_3p0ms_nom l1_inc02_2c_detl_3p0ms_nom 0.120
+L_1_inc02_2c_detl_3p0ms_nom l1_inc02_2c_detl_3p0ms_nom v3v3_inc02_2c_detl_3p0ms_nom 2.2u
+C_3v_inc02_2c_detl_3p0ms_nom v3v3_inc02_2c_detl_3p0ms_nom 0 22u
+X_ld_inc02_2c_detl_3p0ms_nom v3v3_inc02_2c_detl_3p0ms_nom v1v8_inc02_2c_detl_3p0ms_nom 0 LP5907_CORE_1V8_R6R1
+C_1v_inc02_2c_detl_3p0ms_nom v1v8_inc02_2c_detl_3p0ms_nom 0 2.2u
+V_p3_inc02_2c_detl_3p0ms_nom np3_inc02_2c_detl_3p0ms_nom 0 PWL(0 0.0500 0.8m 0.2500 6.000m 0.2500 6.150m 0.1750 20.0m 0.1750)
+V_p1_inc02_2c_detl_3p0ms_nom np1_inc02_2c_detl_3p0ms_nom 0 PWL(0 0.0150 0.8m 0.0450 6.000m 0.0450 6.150m 0.0400 20.0m 0.0400)
+B_l3_inc02_2c_detl_3p0ms_nom v3v3_inc02_2c_detl_3p0ms_nom 0 I={V(np3_inc02_2c_detl_3p0ms_nom) / max(1.8, V(v3v3_inc02_2c_detl_3p0ms_nom))}
+B_l1_inc02_2c_detl_3p0ms_nom v1v8_inc02_2c_detl_3p0ms_nom 0 I={V(np1_inc02_2c_detl_3p0ms_nom) / max(1.0, V(v1v8_inc02_2c_detl_3p0ms_nom))}
+V_dl_inc02_2c_detl_3p0ms_nom dlsw_inc02_2c_detl_3p0ms_nom 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+V_dr_inc02_2c_detl_3p0ms_nom drsw_inc02_2c_detl_3p0ms_nom 0 DC 3.3
+X_sh_inc02_2c_detl_3p0ms_nom vbus_inc02_2c_detl_3p0ms_nom v3v3_inc02_2c_detl_3p0ms_nom n_ref dlsw_inc02_2c_detl_3p0ms_nom drsw_inc02_2c_detl_3p0ms_nom hws_inc02_2c_detl_3p0ms_nom hwl_inc02_2c_detl_3p0ms_nom sdr_inc02_2c_detl_3p0ms_nom sdl_inc02_2c_detl_3p0ms_nom opt_inc02_2c_detl_3p0ms_nom detl_inc02_2c_detl_3p0ms_nom detr_inc02_2c_detl_3p0ms_nom 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.0 R1_VAL=102.000k R2_VAL=69.800k RHYS_VAL=22Meg
+* SEPARATE DISTRIBUTED REAL LOADS (NO ideal combined switch!):
+*   1) PCB1 Right Speaker U11 (controlled SOLELY by SDMODE_R: OFF <0.16V, ON >0.77V)
+B_audr_inc02_2c_detl_3p0ms_nom vbus_inc02_2c_detl_3p0ms_nom 0 I={(0.001 + max(0.0, min(1.0, (V(sdr_inc02_2c_detl_3p0ms_nom)-0.16)/0.61)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_inc02_2c_detl_3p0ms_nom))}
+*   2) PCB2 Left Speaker U20 (controlled SOLELY by SDMODE_L: OFF <0.16V, ON >1.40V)
+B_audl_inc02_2c_detl_3p0ms_nom vbus_inc02_2c_detl_3p0ms_nom 0 I={(0.001 + max(0.0, min(1.0, (V(sdl_inc02_2c_detl_3p0ms_nom)-0.16)/1.24)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_inc02_2c_detl_3p0ms_nom))}
+*   3) Optics / Aux Power Switch (controlled SOLELY by VSYS_OPT_EN: OFF <0.40V, ON >1.20V)
+B_opt_inc02_2c_detl_3p0ms_nom  vbus_inc02_2c_detl_3p0ms_nom 0 I={(0.001 + max(0.0, min(1.0, (V(opt_inc02_2c_detl_3p0ms_nom)-0.40)/0.80)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_inc02_2c_detl_3p0ms_nom))}
+
+* Scenario inc02_2c_detl_3p5ms_nom (mode=NO_LEFT, FW=3.5ms, ESRx1.0, VOS=+0.0mV)
+V_ex_inc02_2c_detl_3p5ms_nom c_ex_inc02_2c_detl_3p5ms_nom 0 PWL(0 5 2.99m 5 3.01m 0 20.0m 0)
+V_rb_inc02_2c_detl_3p5ms_nom n_rb_o_inc02_2c_detl_3p5ms_nom 0 DC 3.20
+V_lb_inc02_2c_detl_3p5ms_nom n_lb_o_inc02_2c_detl_3p5ms_nom 0 DC 3.20
+V_rr_inc02_2c_detl_3p5ms_nom n_rr_o_inc02_2c_detl_3p5ms_nom 0 DC 3.20
+V_lr_inc02_2c_detl_3p5ms_nom n_lr_o_inc02_2c_detl_3p5ms_nom 0 DC 3.20
+R_rb_inc02_2c_detl_3p5ms_nom n_rb_o_inc02_2c_detl_3p5ms_nom n_rb_p_inc02_2c_detl_3p5ms_nom 0.67
+R_lb_inc02_2c_detl_3p5ms_nom n_lb_o_inc02_2c_detl_3p5ms_nom n_lb_p_inc02_2c_detl_3p5ms_nom 0.67
+R_rr_inc02_2c_detl_3p5ms_nom n_rr_o_inc02_2c_detl_3p5ms_nom n_rr_p_inc02_2c_detl_3p5ms_nom 0.62
+R_lr_inc02_2c_detl_3p5ms_nom n_lr_o_inc02_2c_detl_3p5ms_nom n_lr_p_inc02_2c_detl_3p5ms_nom 0.62
+R_ex_rb_inc02_2c_detl_3p5ms_nom n_rb_p_inc02_2c_detl_3p5ms_nom n_rb_sw_inc02_2c_detl_3p5ms_nom 1m
+R_ex_rr_inc02_2c_detl_3p5ms_nom n_rr_p_inc02_2c_detl_3p5ms_nom n_rr_sw_inc02_2c_detl_3p5ms_nom 1m
+S_ex_lb_inc02_2c_detl_3p5ms_nom n_lb_p_inc02_2c_detl_3p5ms_nom n_lb_sw_inc02_2c_detl_3p5ms_nom c_ex_inc02_2c_detl_3p5ms_nom 0 SW_EX
+S_ex_lr_inc02_2c_detl_3p5ms_nom n_lr_p_inc02_2c_detl_3p5ms_nom n_lr_sw_inc02_2c_detl_3p5ms_nom c_ex_inc02_2c_detl_3p5ms_nom 0 SW_EX
+X_rb_inc02_2c_detl_3p5ms_nom n_rb_sw_inc02_2c_detl_3p5ms_nom vsrc_r_inc02_2c_detl_3p5ms_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_inc02_2c_detl_3p5ms_nom n_rr_sw_inc02_2c_detl_3p5ms_nom vsrc_r_inc02_2c_detl_3p5ms_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgr_inc02_2c_detl_3p5ms_nom vsrc_r_inc02_2c_detl_3p5ms_nom vbus_inc02_2c_detl_3p5ms_nom 0.007
+X_lb_inc02_2c_detl_3p5ms_nom n_lb_sw_inc02_2c_detl_3p5ms_nom vsrc_l_inc02_2c_detl_3p5ms_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_inc02_2c_detl_3p5ms_nom n_lr_sw_inc02_2c_detl_3p5ms_nom vsrc_l_inc02_2c_detl_3p5ms_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_inc02_2c_detl_3p5ms_nom vsrc_l_inc02_2c_detl_3p5ms_nom vbus_inc02_2c_detl_3p5ms_nom 0.007
+R_po_inc02_2c_detl_3p5ms_nom vbus_inc02_2c_detl_3p5ms_nom ncp_inc02_2c_detl_3p5ms_nom 0.050
+C_po_inc02_2c_detl_3p5ms_nom ncp_inc02_2c_detl_3p5ms_nom 0 200u
+C_ml_inc02_2c_detl_3p5ms_nom vbus_inc02_2c_detl_3p5ms_nom 0 64u
+R_bl_inc02_2c_detl_3p5ms_nom vbus_inc02_2c_detl_3p5ms_nom 0 100k
+X_bk_inc02_2c_detl_3p5ms_nom vbus_inc02_2c_detl_3p5ms_nom sw_inc02_2c_detl_3p5ms_nom dm_inc02_2c_detl_3p5ms_nom 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_inc02_2c_detl_3p5ms_nom sw_inc02_2c_detl_3p5ms_nom l1_inc02_2c_detl_3p5ms_nom 0.120
+L_1_inc02_2c_detl_3p5ms_nom l1_inc02_2c_detl_3p5ms_nom v3v3_inc02_2c_detl_3p5ms_nom 2.2u
+C_3v_inc02_2c_detl_3p5ms_nom v3v3_inc02_2c_detl_3p5ms_nom 0 22u
+X_ld_inc02_2c_detl_3p5ms_nom v3v3_inc02_2c_detl_3p5ms_nom v1v8_inc02_2c_detl_3p5ms_nom 0 LP5907_CORE_1V8_R6R1
+C_1v_inc02_2c_detl_3p5ms_nom v1v8_inc02_2c_detl_3p5ms_nom 0 2.2u
+V_p3_inc02_2c_detl_3p5ms_nom np3_inc02_2c_detl_3p5ms_nom 0 PWL(0 0.0500 0.8m 0.2500 6.500m 0.2500 6.650m 0.1750 20.0m 0.1750)
+V_p1_inc02_2c_detl_3p5ms_nom np1_inc02_2c_detl_3p5ms_nom 0 PWL(0 0.0150 0.8m 0.0450 6.500m 0.0450 6.650m 0.0400 20.0m 0.0400)
+B_l3_inc02_2c_detl_3p5ms_nom v3v3_inc02_2c_detl_3p5ms_nom 0 I={V(np3_inc02_2c_detl_3p5ms_nom) / max(1.8, V(v3v3_inc02_2c_detl_3p5ms_nom))}
+B_l1_inc02_2c_detl_3p5ms_nom v1v8_inc02_2c_detl_3p5ms_nom 0 I={V(np1_inc02_2c_detl_3p5ms_nom) / max(1.0, V(v1v8_inc02_2c_detl_3p5ms_nom))}
+V_dl_inc02_2c_detl_3p5ms_nom dlsw_inc02_2c_detl_3p5ms_nom 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+V_dr_inc02_2c_detl_3p5ms_nom drsw_inc02_2c_detl_3p5ms_nom 0 DC 3.3
+X_sh_inc02_2c_detl_3p5ms_nom vbus_inc02_2c_detl_3p5ms_nom v3v3_inc02_2c_detl_3p5ms_nom n_ref dlsw_inc02_2c_detl_3p5ms_nom drsw_inc02_2c_detl_3p5ms_nom hws_inc02_2c_detl_3p5ms_nom hwl_inc02_2c_detl_3p5ms_nom sdr_inc02_2c_detl_3p5ms_nom sdl_inc02_2c_detl_3p5ms_nom opt_inc02_2c_detl_3p5ms_nom detl_inc02_2c_detl_3p5ms_nom detr_inc02_2c_detl_3p5ms_nom 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.0 R1_VAL=102.000k R2_VAL=69.800k RHYS_VAL=22Meg
+* SEPARATE DISTRIBUTED REAL LOADS (NO ideal combined switch!):
+*   1) PCB1 Right Speaker U11 (controlled SOLELY by SDMODE_R: OFF <0.16V, ON >0.77V)
+B_audr_inc02_2c_detl_3p5ms_nom vbus_inc02_2c_detl_3p5ms_nom 0 I={(0.001 + max(0.0, min(1.0, (V(sdr_inc02_2c_detl_3p5ms_nom)-0.16)/0.61)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_inc02_2c_detl_3p5ms_nom))}
+*   2) PCB2 Left Speaker U20 (controlled SOLELY by SDMODE_L: OFF <0.16V, ON >1.40V)
+B_audl_inc02_2c_detl_3p5ms_nom vbus_inc02_2c_detl_3p5ms_nom 0 I={(0.001 + max(0.0, min(1.0, (V(sdl_inc02_2c_detl_3p5ms_nom)-0.16)/1.24)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_inc02_2c_detl_3p5ms_nom))}
+*   3) Optics / Aux Power Switch (controlled SOLELY by VSYS_OPT_EN: OFF <0.40V, ON >1.20V)
+B_opt_inc02_2c_detl_3p5ms_nom  vbus_inc02_2c_detl_3p5ms_nom 0 I={(0.001 + max(0.0, min(1.0, (V(opt_inc02_2c_detl_3p5ms_nom)-0.40)/0.80)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_inc02_2c_detl_3p5ms_nom))}
+
+* Scenario inc02_2c_detl_3p5ms_esr130 (mode=NO_LEFT, FW=3.5ms, ESRx1.3, VOS=+3.0mV)
+V_ex_inc02_2c_detl_3p5ms_esr130 c_ex_inc02_2c_detl_3p5ms_esr130 0 PWL(0 5 2.99m 5 3.01m 0 20.0m 0)
+V_rb_inc02_2c_detl_3p5ms_esr130 n_rb_o_inc02_2c_detl_3p5ms_esr130 0 DC 3.20
+V_lb_inc02_2c_detl_3p5ms_esr130 n_lb_o_inc02_2c_detl_3p5ms_esr130 0 DC 3.20
+V_rr_inc02_2c_detl_3p5ms_esr130 n_rr_o_inc02_2c_detl_3p5ms_esr130 0 DC 3.20
+V_lr_inc02_2c_detl_3p5ms_esr130 n_lr_o_inc02_2c_detl_3p5ms_esr130 0 DC 3.20
+R_rb_inc02_2c_detl_3p5ms_esr130 n_rb_o_inc02_2c_detl_3p5ms_esr130 n_rb_p_inc02_2c_detl_3p5ms_esr130 0.871
+R_lb_inc02_2c_detl_3p5ms_esr130 n_lb_o_inc02_2c_detl_3p5ms_esr130 n_lb_p_inc02_2c_detl_3p5ms_esr130 0.871
+R_rr_inc02_2c_detl_3p5ms_esr130 n_rr_o_inc02_2c_detl_3p5ms_esr130 n_rr_p_inc02_2c_detl_3p5ms_esr130 0.806
+R_lr_inc02_2c_detl_3p5ms_esr130 n_lr_o_inc02_2c_detl_3p5ms_esr130 n_lr_p_inc02_2c_detl_3p5ms_esr130 0.806
+R_ex_rb_inc02_2c_detl_3p5ms_esr130 n_rb_p_inc02_2c_detl_3p5ms_esr130 n_rb_sw_inc02_2c_detl_3p5ms_esr130 1m
+R_ex_rr_inc02_2c_detl_3p5ms_esr130 n_rr_p_inc02_2c_detl_3p5ms_esr130 n_rr_sw_inc02_2c_detl_3p5ms_esr130 1m
+S_ex_lb_inc02_2c_detl_3p5ms_esr130 n_lb_p_inc02_2c_detl_3p5ms_esr130 n_lb_sw_inc02_2c_detl_3p5ms_esr130 c_ex_inc02_2c_detl_3p5ms_esr130 0 SW_EX
+S_ex_lr_inc02_2c_detl_3p5ms_esr130 n_lr_p_inc02_2c_detl_3p5ms_esr130 n_lr_sw_inc02_2c_detl_3p5ms_esr130 c_ex_inc02_2c_detl_3p5ms_esr130 0 SW_EX
+X_rb_inc02_2c_detl_3p5ms_esr130 n_rb_sw_inc02_2c_detl_3p5ms_esr130 vsrc_r_inc02_2c_detl_3p5ms_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_inc02_2c_detl_3p5ms_esr130 n_rr_sw_inc02_2c_detl_3p5ms_esr130 vsrc_r_inc02_2c_detl_3p5ms_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgr_inc02_2c_detl_3p5ms_esr130 vsrc_r_inc02_2c_detl_3p5ms_esr130 vbus_inc02_2c_detl_3p5ms_esr130 0.007
+X_lb_inc02_2c_detl_3p5ms_esr130 n_lb_sw_inc02_2c_detl_3p5ms_esr130 vsrc_l_inc02_2c_detl_3p5ms_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_inc02_2c_detl_3p5ms_esr130 n_lr_sw_inc02_2c_detl_3p5ms_esr130 vsrc_l_inc02_2c_detl_3p5ms_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_inc02_2c_detl_3p5ms_esr130 vsrc_l_inc02_2c_detl_3p5ms_esr130 vbus_inc02_2c_detl_3p5ms_esr130 0.007
+R_po_inc02_2c_detl_3p5ms_esr130 vbus_inc02_2c_detl_3p5ms_esr130 ncp_inc02_2c_detl_3p5ms_esr130 0.050
+C_po_inc02_2c_detl_3p5ms_esr130 ncp_inc02_2c_detl_3p5ms_esr130 0 200u
+C_ml_inc02_2c_detl_3p5ms_esr130 vbus_inc02_2c_detl_3p5ms_esr130 0 64u
+R_bl_inc02_2c_detl_3p5ms_esr130 vbus_inc02_2c_detl_3p5ms_esr130 0 100k
+X_bk_inc02_2c_detl_3p5ms_esr130 vbus_inc02_2c_detl_3p5ms_esr130 sw_inc02_2c_detl_3p5ms_esr130 dm_inc02_2c_detl_3p5ms_esr130 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_inc02_2c_detl_3p5ms_esr130 sw_inc02_2c_detl_3p5ms_esr130 l1_inc02_2c_detl_3p5ms_esr130 0.120
+L_1_inc02_2c_detl_3p5ms_esr130 l1_inc02_2c_detl_3p5ms_esr130 v3v3_inc02_2c_detl_3p5ms_esr130 2.2u
+C_3v_inc02_2c_detl_3p5ms_esr130 v3v3_inc02_2c_detl_3p5ms_esr130 0 22u
+X_ld_inc02_2c_detl_3p5ms_esr130 v3v3_inc02_2c_detl_3p5ms_esr130 v1v8_inc02_2c_detl_3p5ms_esr130 0 LP5907_CORE_1V8_R6R1
+C_1v_inc02_2c_detl_3p5ms_esr130 v1v8_inc02_2c_detl_3p5ms_esr130 0 2.2u
+V_p3_inc02_2c_detl_3p5ms_esr130 np3_inc02_2c_detl_3p5ms_esr130 0 PWL(0 0.0500 0.8m 0.2500 6.500m 0.2500 6.650m 0.1750 20.0m 0.1750)
+V_p1_inc02_2c_detl_3p5ms_esr130 np1_inc02_2c_detl_3p5ms_esr130 0 PWL(0 0.0150 0.8m 0.0450 6.500m 0.0450 6.650m 0.0400 20.0m 0.0400)
+B_l3_inc02_2c_detl_3p5ms_esr130 v3v3_inc02_2c_detl_3p5ms_esr130 0 I={V(np3_inc02_2c_detl_3p5ms_esr130) / max(1.8, V(v3v3_inc02_2c_detl_3p5ms_esr130))}
+B_l1_inc02_2c_detl_3p5ms_esr130 v1v8_inc02_2c_detl_3p5ms_esr130 0 I={V(np1_inc02_2c_detl_3p5ms_esr130) / max(1.0, V(v1v8_inc02_2c_detl_3p5ms_esr130))}
+V_dl_inc02_2c_detl_3p5ms_esr130 dlsw_inc02_2c_detl_3p5ms_esr130 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+V_dr_inc02_2c_detl_3p5ms_esr130 drsw_inc02_2c_detl_3p5ms_esr130 0 DC 3.3
+X_sh_inc02_2c_detl_3p5ms_esr130 vbus_inc02_2c_detl_3p5ms_esr130 v3v3_inc02_2c_detl_3p5ms_esr130 n_ref dlsw_inc02_2c_detl_3p5ms_esr130 drsw_inc02_2c_detl_3p5ms_esr130 hws_inc02_2c_detl_3p5ms_esr130 hwl_inc02_2c_detl_3p5ms_esr130 sdr_inc02_2c_detl_3p5ms_esr130 sdl_inc02_2c_detl_3p5ms_esr130 opt_inc02_2c_detl_3p5ms_esr130 detl_inc02_2c_detl_3p5ms_esr130 detr_inc02_2c_detl_3p5ms_esr130 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.003 R1_VAL=101.898k R2_VAL=69.870k RHYS_VAL=22Meg
+* SEPARATE DISTRIBUTED REAL LOADS (NO ideal combined switch!):
+*   1) PCB1 Right Speaker U11 (controlled SOLELY by SDMODE_R: OFF <0.16V, ON >0.77V)
+B_audr_inc02_2c_detl_3p5ms_esr130 vbus_inc02_2c_detl_3p5ms_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(sdr_inc02_2c_detl_3p5ms_esr130)-0.16)/0.61)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_inc02_2c_detl_3p5ms_esr130))}
+*   2) PCB2 Left Speaker U20 (controlled SOLELY by SDMODE_L: OFF <0.16V, ON >1.40V)
+B_audl_inc02_2c_detl_3p5ms_esr130 vbus_inc02_2c_detl_3p5ms_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(sdl_inc02_2c_detl_3p5ms_esr130)-0.16)/1.24)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_inc02_2c_detl_3p5ms_esr130))}
+*   3) Optics / Aux Power Switch (controlled SOLELY by VSYS_OPT_EN: OFF <0.40V, ON >1.20V)
+B_opt_inc02_2c_detl_3p5ms_esr130  vbus_inc02_2c_detl_3p5ms_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(opt_inc02_2c_detl_3p5ms_esr130)-0.40)/0.80)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_inc02_2c_detl_3p5ms_esr130))}
+
+* Scenario inc02_2c_detr_3p0ms_nom (mode=NO_RIGHT, FW=3.0ms, ESRx1.0, VOS=+0.0mV)
+V_ex_inc02_2c_detr_3p0ms_nom c_ex_inc02_2c_detr_3p0ms_nom 0 PWL(0 5 2.99m 5 3.01m 0 20.0m 0)
+V_rb_inc02_2c_detr_3p0ms_nom n_rb_o_inc02_2c_detr_3p0ms_nom 0 DC 3.20
+V_lb_inc02_2c_detr_3p0ms_nom n_lb_o_inc02_2c_detr_3p0ms_nom 0 DC 3.20
+V_rr_inc02_2c_detr_3p0ms_nom n_rr_o_inc02_2c_detr_3p0ms_nom 0 DC 3.20
+V_lr_inc02_2c_detr_3p0ms_nom n_lr_o_inc02_2c_detr_3p0ms_nom 0 DC 3.20
+R_rb_inc02_2c_detr_3p0ms_nom n_rb_o_inc02_2c_detr_3p0ms_nom n_rb_p_inc02_2c_detr_3p0ms_nom 0.67
+R_lb_inc02_2c_detr_3p0ms_nom n_lb_o_inc02_2c_detr_3p0ms_nom n_lb_p_inc02_2c_detr_3p0ms_nom 0.67
+R_rr_inc02_2c_detr_3p0ms_nom n_rr_o_inc02_2c_detr_3p0ms_nom n_rr_p_inc02_2c_detr_3p0ms_nom 0.62
+R_lr_inc02_2c_detr_3p0ms_nom n_lr_o_inc02_2c_detr_3p0ms_nom n_lr_p_inc02_2c_detr_3p0ms_nom 0.62
+S_ex_rb_inc02_2c_detr_3p0ms_nom n_rb_p_inc02_2c_detr_3p0ms_nom n_rb_sw_inc02_2c_detr_3p0ms_nom c_ex_inc02_2c_detr_3p0ms_nom 0 SW_EX
+S_ex_rr_inc02_2c_detr_3p0ms_nom n_rr_p_inc02_2c_detr_3p0ms_nom n_rr_sw_inc02_2c_detr_3p0ms_nom c_ex_inc02_2c_detr_3p0ms_nom 0 SW_EX
+R_ex_lb_inc02_2c_detr_3p0ms_nom n_lb_p_inc02_2c_detr_3p0ms_nom n_lb_sw_inc02_2c_detr_3p0ms_nom 1m
+R_ex_lr_inc02_2c_detr_3p0ms_nom n_lr_p_inc02_2c_detr_3p0ms_nom n_lr_sw_inc02_2c_detr_3p0ms_nom 1m
+X_rb_inc02_2c_detr_3p0ms_nom n_rb_sw_inc02_2c_detr_3p0ms_nom vsrc_r_inc02_2c_detr_3p0ms_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_inc02_2c_detr_3p0ms_nom n_rr_sw_inc02_2c_detr_3p0ms_nom vsrc_r_inc02_2c_detr_3p0ms_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgr_inc02_2c_detr_3p0ms_nom vsrc_r_inc02_2c_detr_3p0ms_nom vbus_inc02_2c_detr_3p0ms_nom 0.007
+X_lb_inc02_2c_detr_3p0ms_nom n_lb_sw_inc02_2c_detr_3p0ms_nom vsrc_l_inc02_2c_detr_3p0ms_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_inc02_2c_detr_3p0ms_nom n_lr_sw_inc02_2c_detr_3p0ms_nom vsrc_l_inc02_2c_detr_3p0ms_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_inc02_2c_detr_3p0ms_nom vsrc_l_inc02_2c_detr_3p0ms_nom vbus_inc02_2c_detr_3p0ms_nom 0.007
+R_po_inc02_2c_detr_3p0ms_nom vbus_inc02_2c_detr_3p0ms_nom ncp_inc02_2c_detr_3p0ms_nom 0.050
+C_po_inc02_2c_detr_3p0ms_nom ncp_inc02_2c_detr_3p0ms_nom 0 200u
+C_ml_inc02_2c_detr_3p0ms_nom vbus_inc02_2c_detr_3p0ms_nom 0 64u
+R_bl_inc02_2c_detr_3p0ms_nom vbus_inc02_2c_detr_3p0ms_nom 0 100k
+X_bk_inc02_2c_detr_3p0ms_nom vbus_inc02_2c_detr_3p0ms_nom sw_inc02_2c_detr_3p0ms_nom dm_inc02_2c_detr_3p0ms_nom 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_inc02_2c_detr_3p0ms_nom sw_inc02_2c_detr_3p0ms_nom l1_inc02_2c_detr_3p0ms_nom 0.120
+L_1_inc02_2c_detr_3p0ms_nom l1_inc02_2c_detr_3p0ms_nom v3v3_inc02_2c_detr_3p0ms_nom 2.2u
+C_3v_inc02_2c_detr_3p0ms_nom v3v3_inc02_2c_detr_3p0ms_nom 0 22u
+X_ld_inc02_2c_detr_3p0ms_nom v3v3_inc02_2c_detr_3p0ms_nom v1v8_inc02_2c_detr_3p0ms_nom 0 LP5907_CORE_1V8_R6R1
+C_1v_inc02_2c_detr_3p0ms_nom v1v8_inc02_2c_detr_3p0ms_nom 0 2.2u
+V_p3_inc02_2c_detr_3p0ms_nom np3_inc02_2c_detr_3p0ms_nom 0 PWL(0 0.0500 0.8m 0.2500 6.000m 0.2500 6.150m 0.1750 20.0m 0.1750)
+V_p1_inc02_2c_detr_3p0ms_nom np1_inc02_2c_detr_3p0ms_nom 0 PWL(0 0.0150 0.8m 0.0450 6.000m 0.0450 6.150m 0.0400 20.0m 0.0400)
+B_l3_inc02_2c_detr_3p0ms_nom v3v3_inc02_2c_detr_3p0ms_nom 0 I={V(np3_inc02_2c_detr_3p0ms_nom) / max(1.8, V(v3v3_inc02_2c_detr_3p0ms_nom))}
+B_l1_inc02_2c_detr_3p0ms_nom v1v8_inc02_2c_detr_3p0ms_nom 0 I={V(np1_inc02_2c_detr_3p0ms_nom) / max(1.0, V(v1v8_inc02_2c_detr_3p0ms_nom))}
+V_dl_inc02_2c_detr_3p0ms_nom dlsw_inc02_2c_detr_3p0ms_nom 0 DC 3.3
+V_dr_inc02_2c_detr_3p0ms_nom drsw_inc02_2c_detr_3p0ms_nom 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+X_sh_inc02_2c_detr_3p0ms_nom vbus_inc02_2c_detr_3p0ms_nom v3v3_inc02_2c_detr_3p0ms_nom n_ref dlsw_inc02_2c_detr_3p0ms_nom drsw_inc02_2c_detr_3p0ms_nom hws_inc02_2c_detr_3p0ms_nom hwl_inc02_2c_detr_3p0ms_nom sdr_inc02_2c_detr_3p0ms_nom sdl_inc02_2c_detr_3p0ms_nom opt_inc02_2c_detr_3p0ms_nom detl_inc02_2c_detr_3p0ms_nom detr_inc02_2c_detr_3p0ms_nom 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.0 R1_VAL=102.000k R2_VAL=69.800k RHYS_VAL=22Meg
+* SEPARATE DISTRIBUTED REAL LOADS (NO ideal combined switch!):
+*   1) PCB1 Right Speaker U11 (controlled SOLELY by SDMODE_R: OFF <0.16V, ON >0.77V)
+B_audr_inc02_2c_detr_3p0ms_nom vbus_inc02_2c_detr_3p0ms_nom 0 I={(0.001 + max(0.0, min(1.0, (V(sdr_inc02_2c_detr_3p0ms_nom)-0.16)/0.61)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_inc02_2c_detr_3p0ms_nom))}
+*   2) PCB2 Left Speaker U20 (controlled SOLELY by SDMODE_L: OFF <0.16V, ON >1.40V)
+B_audl_inc02_2c_detr_3p0ms_nom vbus_inc02_2c_detr_3p0ms_nom 0 I={(0.001 + max(0.0, min(1.0, (V(sdl_inc02_2c_detr_3p0ms_nom)-0.16)/1.24)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_inc02_2c_detr_3p0ms_nom))}
+*   3) Optics / Aux Power Switch (controlled SOLELY by VSYS_OPT_EN: OFF <0.40V, ON >1.20V)
+B_opt_inc02_2c_detr_3p0ms_nom  vbus_inc02_2c_detr_3p0ms_nom 0 I={(0.001 + max(0.0, min(1.0, (V(opt_inc02_2c_detr_3p0ms_nom)-0.40)/0.80)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_inc02_2c_detr_3p0ms_nom))}
+
+* Scenario inc02_2c_detr_3p5ms_esr130 (mode=NO_RIGHT, FW=3.5ms, ESRx1.3, VOS=+3.0mV)
+V_ex_inc02_2c_detr_3p5ms_esr130 c_ex_inc02_2c_detr_3p5ms_esr130 0 PWL(0 5 2.99m 5 3.01m 0 20.0m 0)
+V_rb_inc02_2c_detr_3p5ms_esr130 n_rb_o_inc02_2c_detr_3p5ms_esr130 0 DC 3.20
+V_lb_inc02_2c_detr_3p5ms_esr130 n_lb_o_inc02_2c_detr_3p5ms_esr130 0 DC 3.20
+V_rr_inc02_2c_detr_3p5ms_esr130 n_rr_o_inc02_2c_detr_3p5ms_esr130 0 DC 3.20
+V_lr_inc02_2c_detr_3p5ms_esr130 n_lr_o_inc02_2c_detr_3p5ms_esr130 0 DC 3.20
+R_rb_inc02_2c_detr_3p5ms_esr130 n_rb_o_inc02_2c_detr_3p5ms_esr130 n_rb_p_inc02_2c_detr_3p5ms_esr130 0.871
+R_lb_inc02_2c_detr_3p5ms_esr130 n_lb_o_inc02_2c_detr_3p5ms_esr130 n_lb_p_inc02_2c_detr_3p5ms_esr130 0.871
+R_rr_inc02_2c_detr_3p5ms_esr130 n_rr_o_inc02_2c_detr_3p5ms_esr130 n_rr_p_inc02_2c_detr_3p5ms_esr130 0.806
+R_lr_inc02_2c_detr_3p5ms_esr130 n_lr_o_inc02_2c_detr_3p5ms_esr130 n_lr_p_inc02_2c_detr_3p5ms_esr130 0.806
+S_ex_rb_inc02_2c_detr_3p5ms_esr130 n_rb_p_inc02_2c_detr_3p5ms_esr130 n_rb_sw_inc02_2c_detr_3p5ms_esr130 c_ex_inc02_2c_detr_3p5ms_esr130 0 SW_EX
+S_ex_rr_inc02_2c_detr_3p5ms_esr130 n_rr_p_inc02_2c_detr_3p5ms_esr130 n_rr_sw_inc02_2c_detr_3p5ms_esr130 c_ex_inc02_2c_detr_3p5ms_esr130 0 SW_EX
+R_ex_lb_inc02_2c_detr_3p5ms_esr130 n_lb_p_inc02_2c_detr_3p5ms_esr130 n_lb_sw_inc02_2c_detr_3p5ms_esr130 1m
+R_ex_lr_inc02_2c_detr_3p5ms_esr130 n_lr_p_inc02_2c_detr_3p5ms_esr130 n_lr_sw_inc02_2c_detr_3p5ms_esr130 1m
+X_rb_inc02_2c_detr_3p5ms_esr130 n_rb_sw_inc02_2c_detr_3p5ms_esr130 vsrc_r_inc02_2c_detr_3p5ms_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_inc02_2c_detr_3p5ms_esr130 n_rr_sw_inc02_2c_detr_3p5ms_esr130 vsrc_r_inc02_2c_detr_3p5ms_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgr_inc02_2c_detr_3p5ms_esr130 vsrc_r_inc02_2c_detr_3p5ms_esr130 vbus_inc02_2c_detr_3p5ms_esr130 0.007
+X_lb_inc02_2c_detr_3p5ms_esr130 n_lb_sw_inc02_2c_detr_3p5ms_esr130 vsrc_l_inc02_2c_detr_3p5ms_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_inc02_2c_detr_3p5ms_esr130 n_lr_sw_inc02_2c_detr_3p5ms_esr130 vsrc_l_inc02_2c_detr_3p5ms_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_inc02_2c_detr_3p5ms_esr130 vsrc_l_inc02_2c_detr_3p5ms_esr130 vbus_inc02_2c_detr_3p5ms_esr130 0.007
+R_po_inc02_2c_detr_3p5ms_esr130 vbus_inc02_2c_detr_3p5ms_esr130 ncp_inc02_2c_detr_3p5ms_esr130 0.050
+C_po_inc02_2c_detr_3p5ms_esr130 ncp_inc02_2c_detr_3p5ms_esr130 0 200u
+C_ml_inc02_2c_detr_3p5ms_esr130 vbus_inc02_2c_detr_3p5ms_esr130 0 64u
+R_bl_inc02_2c_detr_3p5ms_esr130 vbus_inc02_2c_detr_3p5ms_esr130 0 100k
+X_bk_inc02_2c_detr_3p5ms_esr130 vbus_inc02_2c_detr_3p5ms_esr130 sw_inc02_2c_detr_3p5ms_esr130 dm_inc02_2c_detr_3p5ms_esr130 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_inc02_2c_detr_3p5ms_esr130 sw_inc02_2c_detr_3p5ms_esr130 l1_inc02_2c_detr_3p5ms_esr130 0.120
+L_1_inc02_2c_detr_3p5ms_esr130 l1_inc02_2c_detr_3p5ms_esr130 v3v3_inc02_2c_detr_3p5ms_esr130 2.2u
+C_3v_inc02_2c_detr_3p5ms_esr130 v3v3_inc02_2c_detr_3p5ms_esr130 0 22u
+X_ld_inc02_2c_detr_3p5ms_esr130 v3v3_inc02_2c_detr_3p5ms_esr130 v1v8_inc02_2c_detr_3p5ms_esr130 0 LP5907_CORE_1V8_R6R1
+C_1v_inc02_2c_detr_3p5ms_esr130 v1v8_inc02_2c_detr_3p5ms_esr130 0 2.2u
+V_p3_inc02_2c_detr_3p5ms_esr130 np3_inc02_2c_detr_3p5ms_esr130 0 PWL(0 0.0500 0.8m 0.2500 6.500m 0.2500 6.650m 0.1750 20.0m 0.1750)
+V_p1_inc02_2c_detr_3p5ms_esr130 np1_inc02_2c_detr_3p5ms_esr130 0 PWL(0 0.0150 0.8m 0.0450 6.500m 0.0450 6.650m 0.0400 20.0m 0.0400)
+B_l3_inc02_2c_detr_3p5ms_esr130 v3v3_inc02_2c_detr_3p5ms_esr130 0 I={V(np3_inc02_2c_detr_3p5ms_esr130) / max(1.8, V(v3v3_inc02_2c_detr_3p5ms_esr130))}
+B_l1_inc02_2c_detr_3p5ms_esr130 v1v8_inc02_2c_detr_3p5ms_esr130 0 I={V(np1_inc02_2c_detr_3p5ms_esr130) / max(1.0, V(v1v8_inc02_2c_detr_3p5ms_esr130))}
+V_dl_inc02_2c_detr_3p5ms_esr130 dlsw_inc02_2c_detr_3p5ms_esr130 0 DC 3.3
+V_dr_inc02_2c_detr_3p5ms_esr130 drsw_inc02_2c_detr_3p5ms_esr130 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+X_sh_inc02_2c_detr_3p5ms_esr130 vbus_inc02_2c_detr_3p5ms_esr130 v3v3_inc02_2c_detr_3p5ms_esr130 n_ref dlsw_inc02_2c_detr_3p5ms_esr130 drsw_inc02_2c_detr_3p5ms_esr130 hws_inc02_2c_detr_3p5ms_esr130 hwl_inc02_2c_detr_3p5ms_esr130 sdr_inc02_2c_detr_3p5ms_esr130 sdl_inc02_2c_detr_3p5ms_esr130 opt_inc02_2c_detr_3p5ms_esr130 detl_inc02_2c_detr_3p5ms_esr130 detr_inc02_2c_detr_3p5ms_esr130 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.003 R1_VAL=101.898k R2_VAL=69.870k RHYS_VAL=22Meg
+* SEPARATE DISTRIBUTED REAL LOADS (NO ideal combined switch!):
+*   1) PCB1 Right Speaker U11 (controlled SOLELY by SDMODE_R: OFF <0.16V, ON >0.77V)
+B_audr_inc02_2c_detr_3p5ms_esr130 vbus_inc02_2c_detr_3p5ms_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(sdr_inc02_2c_detr_3p5ms_esr130)-0.16)/0.61)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_inc02_2c_detr_3p5ms_esr130))}
+*   2) PCB2 Left Speaker U20 (controlled SOLELY by SDMODE_L: OFF <0.16V, ON >1.40V)
+B_audl_inc02_2c_detr_3p5ms_esr130 vbus_inc02_2c_detr_3p5ms_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(sdl_inc02_2c_detr_3p5ms_esr130)-0.16)/1.24)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_inc02_2c_detr_3p5ms_esr130))}
+*   3) Optics / Aux Power Switch (controlled SOLELY by VSYS_OPT_EN: OFF <0.40V, ON >1.20V)
+B_opt_inc02_2c_detr_3p5ms_esr130  vbus_inc02_2c_detr_3p5ms_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(opt_inc02_2c_detr_3p5ms_esr130)-0.40)/0.80)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_inc02_2c_detr_3p5ms_esr130))}
+
+* Scenario mode_3c_detlr_5ms_esr130 (mode=NO_LR_3C, FW=5.0ms, ESRx1.3, VOS=+0.0mV)
+V_ex_mode_3c_detlr_5ms_esr130 c_ex_mode_3c_detlr_5ms_esr130 0 PWL(0 5 2.99m 5 3.01m 0 20.0m 0)
+V_rb_mode_3c_detlr_5ms_esr130 n_rb_o_mode_3c_detlr_5ms_esr130 0 DC 3.20
+V_lb_mode_3c_detlr_5ms_esr130 n_lb_o_mode_3c_detlr_5ms_esr130 0 DC 3.20
+V_rr_mode_3c_detlr_5ms_esr130 n_rr_o_mode_3c_detlr_5ms_esr130 0 DC 3.20
+V_lr_mode_3c_detlr_5ms_esr130 n_lr_o_mode_3c_detlr_5ms_esr130 0 DC 3.20
+R_rb_mode_3c_detlr_5ms_esr130 n_rb_o_mode_3c_detlr_5ms_esr130 n_rb_p_mode_3c_detlr_5ms_esr130 0.871
+R_lb_mode_3c_detlr_5ms_esr130 n_lb_o_mode_3c_detlr_5ms_esr130 n_lb_p_mode_3c_detlr_5ms_esr130 0.871
+R_rr_mode_3c_detlr_5ms_esr130 n_rr_o_mode_3c_detlr_5ms_esr130 n_rr_p_mode_3c_detlr_5ms_esr130 0.806
+R_lr_mode_3c_detlr_5ms_esr130 n_lr_o_mode_3c_detlr_5ms_esr130 n_lr_p_mode_3c_detlr_5ms_esr130 0.806
+R_ex_rb_mode_3c_detlr_5ms_esr130 n_rb_p_mode_3c_detlr_5ms_esr130 n_rb_sw_mode_3c_detlr_5ms_esr130 1m
+R_ex_rr_mode_3c_detlr_5ms_esr130 n_rr_p_mode_3c_detlr_5ms_esr130 n_rr_sw_mode_3c_detlr_5ms_esr130 1m
+R_ex_lb_mode_3c_detlr_5ms_esr130 n_lb_p_mode_3c_detlr_5ms_esr130 n_lb_sw_mode_3c_detlr_5ms_esr130 1m
+S_ex_lr_mode_3c_detlr_5ms_esr130 n_lr_p_mode_3c_detlr_5ms_esr130 n_lr_sw_mode_3c_detlr_5ms_esr130 c_ex_mode_3c_detlr_5ms_esr130 0 SW_EX
+X_rb_mode_3c_detlr_5ms_esr130 n_rb_sw_mode_3c_detlr_5ms_esr130 vsrc_r_mode_3c_detlr_5ms_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_mode_3c_detlr_5ms_esr130 n_rr_sw_mode_3c_detlr_5ms_esr130 vsrc_r_mode_3c_detlr_5ms_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgr_mode_3c_detlr_5ms_esr130 vsrc_r_mode_3c_detlr_5ms_esr130 vbus_mode_3c_detlr_5ms_esr130 0.007
+X_lb_mode_3c_detlr_5ms_esr130 n_lb_sw_mode_3c_detlr_5ms_esr130 vsrc_l_mode_3c_detlr_5ms_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_mode_3c_detlr_5ms_esr130 n_lr_sw_mode_3c_detlr_5ms_esr130 vsrc_l_mode_3c_detlr_5ms_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_mode_3c_detlr_5ms_esr130 vsrc_l_mode_3c_detlr_5ms_esr130 vbus_mode_3c_detlr_5ms_esr130 0.007
+R_po_mode_3c_detlr_5ms_esr130 vbus_mode_3c_detlr_5ms_esr130 ncp_mode_3c_detlr_5ms_esr130 0.050
+C_po_mode_3c_detlr_5ms_esr130 ncp_mode_3c_detlr_5ms_esr130 0 200u
+C_ml_mode_3c_detlr_5ms_esr130 vbus_mode_3c_detlr_5ms_esr130 0 64u
+R_bl_mode_3c_detlr_5ms_esr130 vbus_mode_3c_detlr_5ms_esr130 0 100k
+X_bk_mode_3c_detlr_5ms_esr130 vbus_mode_3c_detlr_5ms_esr130 sw_mode_3c_detlr_5ms_esr130 dm_mode_3c_detlr_5ms_esr130 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_mode_3c_detlr_5ms_esr130 sw_mode_3c_detlr_5ms_esr130 l1_mode_3c_detlr_5ms_esr130 0.120
+L_1_mode_3c_detlr_5ms_esr130 l1_mode_3c_detlr_5ms_esr130 v3v3_mode_3c_detlr_5ms_esr130 2.2u
+C_3v_mode_3c_detlr_5ms_esr130 v3v3_mode_3c_detlr_5ms_esr130 0 22u
+X_ld_mode_3c_detlr_5ms_esr130 v3v3_mode_3c_detlr_5ms_esr130 v1v8_mode_3c_detlr_5ms_esr130 0 LP5907_CORE_1V8_R6R1
+C_1v_mode_3c_detlr_5ms_esr130 v1v8_mode_3c_detlr_5ms_esr130 0 2.2u
+V_p3_mode_3c_detlr_5ms_esr130 np3_mode_3c_detlr_5ms_esr130 0 PWL(0 0.0500 0.8m 0.2500 8.000m 0.2500 8.150m 0.2700 20.0m 0.2700)
+V_p1_mode_3c_detlr_5ms_esr130 np1_mode_3c_detlr_5ms_esr130 0 PWL(0 0.0150 0.8m 0.0450 8.000m 0.0450 8.150m 0.0450 20.0m 0.0450)
+B_l3_mode_3c_detlr_5ms_esr130 v3v3_mode_3c_detlr_5ms_esr130 0 I={V(np3_mode_3c_detlr_5ms_esr130) / max(1.8, V(v3v3_mode_3c_detlr_5ms_esr130))}
+B_l1_mode_3c_detlr_5ms_esr130 v1v8_mode_3c_detlr_5ms_esr130 0 I={V(np1_mode_3c_detlr_5ms_esr130) / max(1.0, V(v1v8_mode_3c_detlr_5ms_esr130))}
+V_dl_mode_3c_detlr_5ms_esr130 dlsw_mode_3c_detlr_5ms_esr130 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+V_dr_mode_3c_detlr_5ms_esr130 drsw_mode_3c_detlr_5ms_esr130 0 DC 3.3
+X_sh_mode_3c_detlr_5ms_esr130 vbus_mode_3c_detlr_5ms_esr130 v3v3_mode_3c_detlr_5ms_esr130 n_ref dlsw_mode_3c_detlr_5ms_esr130 drsw_mode_3c_detlr_5ms_esr130 hws_mode_3c_detlr_5ms_esr130 hwl_mode_3c_detlr_5ms_esr130 sdr_mode_3c_detlr_5ms_esr130 sdl_mode_3c_detlr_5ms_esr130 opt_mode_3c_detlr_5ms_esr130 detl_mode_3c_detlr_5ms_esr130 detr_mode_3c_detlr_5ms_esr130 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.0 R1_VAL=102.000k R2_VAL=69.800k RHYS_VAL=22Meg
+* SEPARATE DISTRIBUTED REAL LOADS (NO ideal combined switch!):
+*   1) PCB1 Right Speaker U11 (controlled SOLELY by SDMODE_R: OFF <0.16V, ON >0.77V)
+B_audr_mode_3c_detlr_5ms_esr130 vbus_mode_3c_detlr_5ms_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(sdr_mode_3c_detlr_5ms_esr130)-0.16)/0.61)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_mode_3c_detlr_5ms_esr130))}
+*   2) PCB2 Left Speaker U20 (controlled SOLELY by SDMODE_L: OFF <0.16V, ON >1.40V)
+B_audl_mode_3c_detlr_5ms_esr130 vbus_mode_3c_detlr_5ms_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(sdl_mode_3c_detlr_5ms_esr130)-0.16)/1.24)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_mode_3c_detlr_5ms_esr130))}
+*   3) Optics / Aux Power Switch (controlled SOLELY by VSYS_OPT_EN: OFF <0.40V, ON >1.20V)
+B_opt_mode_3c_detlr_5ms_esr130  vbus_mode_3c_detlr_5ms_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(opt_mode_3c_detlr_5ms_esr130)-0.40)/0.80)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_mode_3c_detlr_5ms_esr130))}
+
+* Scenario mode_3c_nolb_5ms_nom (mode=NO_LB_3C, FW=5.0ms, ESRx1.0, VOS=+0.0mV)
+V_ex_mode_3c_nolb_5ms_nom c_ex_mode_3c_nolb_5ms_nom 0 PWL(0 5 2.99m 5 3.01m 0 20.0m 0)
+V_rb_mode_3c_nolb_5ms_nom n_rb_o_mode_3c_nolb_5ms_nom 0 DC 3.20
+V_lb_mode_3c_nolb_5ms_nom n_lb_o_mode_3c_nolb_5ms_nom 0 DC 3.20
+V_rr_mode_3c_nolb_5ms_nom n_rr_o_mode_3c_nolb_5ms_nom 0 DC 3.20
+V_lr_mode_3c_nolb_5ms_nom n_lr_o_mode_3c_nolb_5ms_nom 0 DC 3.20
+R_rb_mode_3c_nolb_5ms_nom n_rb_o_mode_3c_nolb_5ms_nom n_rb_p_mode_3c_nolb_5ms_nom 0.67
+R_lb_mode_3c_nolb_5ms_nom n_lb_o_mode_3c_nolb_5ms_nom n_lb_p_mode_3c_nolb_5ms_nom 0.67
+R_rr_mode_3c_nolb_5ms_nom n_rr_o_mode_3c_nolb_5ms_nom n_rr_p_mode_3c_nolb_5ms_nom 0.62
+R_lr_mode_3c_nolb_5ms_nom n_lr_o_mode_3c_nolb_5ms_nom n_lr_p_mode_3c_nolb_5ms_nom 0.62
+R_ex_rb_mode_3c_nolb_5ms_nom n_rb_p_mode_3c_nolb_5ms_nom n_rb_sw_mode_3c_nolb_5ms_nom 1m
+R_ex_rr_mode_3c_nolb_5ms_nom n_rr_p_mode_3c_nolb_5ms_nom n_rr_sw_mode_3c_nolb_5ms_nom 1m
+S_ex_lb_mode_3c_nolb_5ms_nom n_lb_p_mode_3c_nolb_5ms_nom n_lb_sw_mode_3c_nolb_5ms_nom c_ex_mode_3c_nolb_5ms_nom 0 SW_EX
+R_ex_lr_mode_3c_nolb_5ms_nom n_lr_p_mode_3c_nolb_5ms_nom n_lr_sw_mode_3c_nolb_5ms_nom 1m
+X_rb_mode_3c_nolb_5ms_nom n_rb_sw_mode_3c_nolb_5ms_nom vsrc_r_mode_3c_nolb_5ms_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_mode_3c_nolb_5ms_nom n_rr_sw_mode_3c_nolb_5ms_nom vsrc_r_mode_3c_nolb_5ms_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgr_mode_3c_nolb_5ms_nom vsrc_r_mode_3c_nolb_5ms_nom vbus_mode_3c_nolb_5ms_nom 0.007
+X_lb_mode_3c_nolb_5ms_nom n_lb_sw_mode_3c_nolb_5ms_nom vsrc_l_mode_3c_nolb_5ms_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_mode_3c_nolb_5ms_nom n_lr_sw_mode_3c_nolb_5ms_nom vsrc_l_mode_3c_nolb_5ms_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_mode_3c_nolb_5ms_nom vsrc_l_mode_3c_nolb_5ms_nom vbus_mode_3c_nolb_5ms_nom 0.007
+R_po_mode_3c_nolb_5ms_nom vbus_mode_3c_nolb_5ms_nom ncp_mode_3c_nolb_5ms_nom 0.050
+C_po_mode_3c_nolb_5ms_nom ncp_mode_3c_nolb_5ms_nom 0 200u
+C_ml_mode_3c_nolb_5ms_nom vbus_mode_3c_nolb_5ms_nom 0 64u
+R_bl_mode_3c_nolb_5ms_nom vbus_mode_3c_nolb_5ms_nom 0 100k
+X_bk_mode_3c_nolb_5ms_nom vbus_mode_3c_nolb_5ms_nom sw_mode_3c_nolb_5ms_nom dm_mode_3c_nolb_5ms_nom 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_mode_3c_nolb_5ms_nom sw_mode_3c_nolb_5ms_nom l1_mode_3c_nolb_5ms_nom 0.120
+L_1_mode_3c_nolb_5ms_nom l1_mode_3c_nolb_5ms_nom v3v3_mode_3c_nolb_5ms_nom 2.2u
+C_3v_mode_3c_nolb_5ms_nom v3v3_mode_3c_nolb_5ms_nom 0 22u
+X_ld_mode_3c_nolb_5ms_nom v3v3_mode_3c_nolb_5ms_nom v1v8_mode_3c_nolb_5ms_nom 0 LP5907_CORE_1V8_R6R1
+C_1v_mode_3c_nolb_5ms_nom v1v8_mode_3c_nolb_5ms_nom 0 2.2u
+V_p3_mode_3c_nolb_5ms_nom np3_mode_3c_nolb_5ms_nom 0 PWL(0 0.0500 0.8m 0.2500 8.000m 0.2500 8.150m 0.2700 20.0m 0.2700)
+V_p1_mode_3c_nolb_5ms_nom np1_mode_3c_nolb_5ms_nom 0 PWL(0 0.0150 0.8m 0.0450 8.000m 0.0450 8.150m 0.0450 20.0m 0.0450)
+B_l3_mode_3c_nolb_5ms_nom v3v3_mode_3c_nolb_5ms_nom 0 I={V(np3_mode_3c_nolb_5ms_nom) / max(1.8, V(v3v3_mode_3c_nolb_5ms_nom))}
+B_l1_mode_3c_nolb_5ms_nom v1v8_mode_3c_nolb_5ms_nom 0 I={V(np1_mode_3c_nolb_5ms_nom) / max(1.0, V(v1v8_mode_3c_nolb_5ms_nom))}
+V_dl_mode_3c_nolb_5ms_nom dlsw_mode_3c_nolb_5ms_nom 0 DC 3.3
+V_dr_mode_3c_nolb_5ms_nom drsw_mode_3c_nolb_5ms_nom 0 DC 3.3
+X_sh_mode_3c_nolb_5ms_nom vbus_mode_3c_nolb_5ms_nom v3v3_mode_3c_nolb_5ms_nom n_ref dlsw_mode_3c_nolb_5ms_nom drsw_mode_3c_nolb_5ms_nom hws_mode_3c_nolb_5ms_nom hwl_mode_3c_nolb_5ms_nom sdr_mode_3c_nolb_5ms_nom sdl_mode_3c_nolb_5ms_nom opt_mode_3c_nolb_5ms_nom detl_mode_3c_nolb_5ms_nom detr_mode_3c_nolb_5ms_nom 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.0 R1_VAL=102.000k R2_VAL=69.800k RHYS_VAL=22Meg
+* SEPARATE DISTRIBUTED REAL LOADS (NO ideal combined switch!):
+*   1) PCB1 Right Speaker U11 (controlled SOLELY by SDMODE_R: OFF <0.16V, ON >0.77V)
+B_audr_mode_3c_nolb_5ms_nom vbus_mode_3c_nolb_5ms_nom 0 I={(0.001 + max(0.0, min(1.0, (V(sdr_mode_3c_nolb_5ms_nom)-0.16)/0.61)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_mode_3c_nolb_5ms_nom))}
+*   2) PCB2 Left Speaker U20 (controlled SOLELY by SDMODE_L: OFF <0.16V, ON >1.40V)
+B_audl_mode_3c_nolb_5ms_nom vbus_mode_3c_nolb_5ms_nom 0 I={(0.001 + max(0.0, min(1.0, (V(sdl_mode_3c_nolb_5ms_nom)-0.16)/1.24)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_mode_3c_nolb_5ms_nom))}
+*   3) Optics / Aux Power Switch (controlled SOLELY by VSYS_OPT_EN: OFF <0.40V, ON >1.20V)
+B_opt_mode_3c_nolb_5ms_nom  vbus_mode_3c_nolb_5ms_nom 0 I={(0.001 + max(0.0, min(1.0, (V(opt_mode_3c_nolb_5ms_nom)-0.40)/0.80)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_mode_3c_nolb_5ms_nom))}
+
+* Scenario mode_4c_400mw_esr130 (mode=ALL_4C, FW=5.0ms, ESRx1.3, VOS=-3.0mV)
+V_ex_mode_4c_400mw_esr130 c_ex_mode_4c_400mw_esr130 0 PWL(0 5 2.99m 5 3.01m 0 20.0m 0)
+V_rb_mode_4c_400mw_esr130 n_rb_o_mode_4c_400mw_esr130 0 DC 3.20
+V_lb_mode_4c_400mw_esr130 n_lb_o_mode_4c_400mw_esr130 0 DC 3.20
+V_rr_mode_4c_400mw_esr130 n_rr_o_mode_4c_400mw_esr130 0 DC 3.20
+V_lr_mode_4c_400mw_esr130 n_lr_o_mode_4c_400mw_esr130 0 DC 3.20
+R_rb_mode_4c_400mw_esr130 n_rb_o_mode_4c_400mw_esr130 n_rb_p_mode_4c_400mw_esr130 0.871
+R_lb_mode_4c_400mw_esr130 n_lb_o_mode_4c_400mw_esr130 n_lb_p_mode_4c_400mw_esr130 0.871
+R_rr_mode_4c_400mw_esr130 n_rr_o_mode_4c_400mw_esr130 n_rr_p_mode_4c_400mw_esr130 0.806
+R_lr_mode_4c_400mw_esr130 n_lr_o_mode_4c_400mw_esr130 n_lr_p_mode_4c_400mw_esr130 0.806
+R_ex_rb_mode_4c_400mw_esr130 n_rb_p_mode_4c_400mw_esr130 n_rb_sw_mode_4c_400mw_esr130 1m
+R_ex_rr_mode_4c_400mw_esr130 n_rr_p_mode_4c_400mw_esr130 n_rr_sw_mode_4c_400mw_esr130 1m
+R_ex_lb_mode_4c_400mw_esr130 n_lb_p_mode_4c_400mw_esr130 n_lb_sw_mode_4c_400mw_esr130 1m
+R_ex_lr_mode_4c_400mw_esr130 n_lr_p_mode_4c_400mw_esr130 n_lr_sw_mode_4c_400mw_esr130 1m
+X_rb_mode_4c_400mw_esr130 n_rb_sw_mode_4c_400mw_esr130 vsrc_r_mode_4c_400mw_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_mode_4c_400mw_esr130 n_rr_sw_mode_4c_400mw_esr130 vsrc_r_mode_4c_400mw_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgr_mode_4c_400mw_esr130 vsrc_r_mode_4c_400mw_esr130 vbus_mode_4c_400mw_esr130 0.007
+X_lb_mode_4c_400mw_esr130 n_lb_sw_mode_4c_400mw_esr130 vsrc_l_mode_4c_400mw_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_mode_4c_400mw_esr130 n_lr_sw_mode_4c_400mw_esr130 vsrc_l_mode_4c_400mw_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_mode_4c_400mw_esr130 vsrc_l_mode_4c_400mw_esr130 vbus_mode_4c_400mw_esr130 0.007
+R_po_mode_4c_400mw_esr130 vbus_mode_4c_400mw_esr130 ncp_mode_4c_400mw_esr130 0.050
+C_po_mode_4c_400mw_esr130 ncp_mode_4c_400mw_esr130 0 200u
+C_ml_mode_4c_400mw_esr130 vbus_mode_4c_400mw_esr130 0 64u
+R_bl_mode_4c_400mw_esr130 vbus_mode_4c_400mw_esr130 0 100k
+X_bk_mode_4c_400mw_esr130 vbus_mode_4c_400mw_esr130 sw_mode_4c_400mw_esr130 dm_mode_4c_400mw_esr130 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_mode_4c_400mw_esr130 sw_mode_4c_400mw_esr130 l1_mode_4c_400mw_esr130 0.120
+L_1_mode_4c_400mw_esr130 l1_mode_4c_400mw_esr130 v3v3_mode_4c_400mw_esr130 2.2u
+C_3v_mode_4c_400mw_esr130 v3v3_mode_4c_400mw_esr130 0 22u
+X_ld_mode_4c_400mw_esr130 v3v3_mode_4c_400mw_esr130 v1v8_mode_4c_400mw_esr130 0 LP5907_CORE_1V8_R6R1
+C_1v_mode_4c_400mw_esr130 v1v8_mode_4c_400mw_esr130 0 2.2u
+V_p3_mode_4c_400mw_esr130 np3_mode_4c_400mw_esr130 0 PWL(0 0.0500 0.8m 0.2500 8.000m 0.2500 8.150m 0.2500 20.0m 0.2500)
+V_p1_mode_4c_400mw_esr130 np1_mode_4c_400mw_esr130 0 PWL(0 0.0150 0.8m 0.0450 8.000m 0.0450 8.150m 0.0450 20.0m 0.0450)
+B_l3_mode_4c_400mw_esr130 v3v3_mode_4c_400mw_esr130 0 I={V(np3_mode_4c_400mw_esr130) / max(1.8, V(v3v3_mode_4c_400mw_esr130))}
+B_l1_mode_4c_400mw_esr130 v1v8_mode_4c_400mw_esr130 0 I={V(np1_mode_4c_400mw_esr130) / max(1.0, V(v1v8_mode_4c_400mw_esr130))}
+V_dl_mode_4c_400mw_esr130 dlsw_mode_4c_400mw_esr130 0 DC 3.3
+V_dr_mode_4c_400mw_esr130 drsw_mode_4c_400mw_esr130 0 DC 3.3
+X_sh_mode_4c_400mw_esr130 vbus_mode_4c_400mw_esr130 v3v3_mode_4c_400mw_esr130 n_ref dlsw_mode_4c_400mw_esr130 drsw_mode_4c_400mw_esr130 hws_mode_4c_400mw_esr130 hwl_mode_4c_400mw_esr130 sdr_mode_4c_400mw_esr130 sdl_mode_4c_400mw_esr130 opt_mode_4c_400mw_esr130 detl_mode_4c_400mw_esr130 detr_mode_4c_400mw_esr130 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=-0.003 R1_VAL=102.102k R2_VAL=69.730k RHYS_VAL=22Meg
+* SEPARATE DISTRIBUTED REAL LOADS (NO ideal combined switch!):
+*   1) PCB1 Right Speaker U11 (controlled SOLELY by SDMODE_R: OFF <0.16V, ON >0.77V)
+B_audr_mode_4c_400mw_esr130 vbus_mode_4c_400mw_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(sdr_mode_4c_400mw_esr130)-0.16)/0.61)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_mode_4c_400mw_esr130))}
+*   2) PCB2 Left Speaker U20 (controlled SOLELY by SDMODE_L: OFF <0.16V, ON >1.40V)
+B_audl_mode_4c_400mw_esr130 vbus_mode_4c_400mw_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(sdl_mode_4c_400mw_esr130)-0.16)/1.24)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_mode_4c_400mw_esr130))}
+*   3) Optics / Aux Power Switch (controlled SOLELY by VSYS_OPT_EN: OFF <0.40V, ON >1.20V)
+B_opt_mode_4c_400mw_esr130  vbus_mode_4c_400mw_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(opt_mode_4c_400mw_esr130)-0.40)/0.80)) * max(0.0, 0.035 - 0.001)) / max(1.8, V(vbus_mode_4c_400mw_esr130))}
+
+* Scenario inc04_1c_100mw_nom (mode=ONLY_RB, FW=0.5ms, ESRx1.0, VOS=+0.0mV)
+V_ex_inc04_1c_100mw_nom c_ex_inc04_1c_100mw_nom 0 PWL(0 5 2.99m 5 3.01m 0 20.0m 0)
+V_rb_inc04_1c_100mw_nom n_rb_o_inc04_1c_100mw_nom 0 DC 3.20
+V_lb_inc04_1c_100mw_nom n_lb_o_inc04_1c_100mw_nom 0 DC 3.20
+V_rr_inc04_1c_100mw_nom n_rr_o_inc04_1c_100mw_nom 0 DC 3.20
+V_lr_inc04_1c_100mw_nom n_lr_o_inc04_1c_100mw_nom 0 DC 3.20
+R_rb_inc04_1c_100mw_nom n_rb_o_inc04_1c_100mw_nom n_rb_p_inc04_1c_100mw_nom 0.67
+R_lb_inc04_1c_100mw_nom n_lb_o_inc04_1c_100mw_nom n_lb_p_inc04_1c_100mw_nom 0.67
+R_rr_inc04_1c_100mw_nom n_rr_o_inc04_1c_100mw_nom n_rr_p_inc04_1c_100mw_nom 0.62
+R_lr_inc04_1c_100mw_nom n_lr_o_inc04_1c_100mw_nom n_lr_p_inc04_1c_100mw_nom 0.62
+R_ex_rb_inc04_1c_100mw_nom n_rb_p_inc04_1c_100mw_nom n_rb_sw_inc04_1c_100mw_nom 1m
+S_ex_rr_inc04_1c_100mw_nom n_rr_p_inc04_1c_100mw_nom n_rr_sw_inc04_1c_100mw_nom c_ex_inc04_1c_100mw_nom 0 SW_EX
+S_ex_lb_inc04_1c_100mw_nom n_lb_p_inc04_1c_100mw_nom n_lb_sw_inc04_1c_100mw_nom c_ex_inc04_1c_100mw_nom 0 SW_EX
+S_ex_lr_inc04_1c_100mw_nom n_lr_p_inc04_1c_100mw_nom n_lr_sw_inc04_1c_100mw_nom c_ex_inc04_1c_100mw_nom 0 SW_EX
+X_rb_inc04_1c_100mw_nom n_rb_sw_inc04_1c_100mw_nom vsrc_r_inc04_1c_100mw_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_inc04_1c_100mw_nom n_rr_sw_inc04_1c_100mw_nom vsrc_r_inc04_1c_100mw_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgr_inc04_1c_100mw_nom vsrc_r_inc04_1c_100mw_nom vbus_inc04_1c_100mw_nom 0.007
+X_lb_inc04_1c_100mw_nom n_lb_sw_inc04_1c_100mw_nom vsrc_l_inc04_1c_100mw_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_inc04_1c_100mw_nom n_lr_sw_inc04_1c_100mw_nom vsrc_l_inc04_1c_100mw_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_inc04_1c_100mw_nom vsrc_l_inc04_1c_100mw_nom vbus_inc04_1c_100mw_nom 0.007
+R_po_inc04_1c_100mw_nom vbus_inc04_1c_100mw_nom ncp_inc04_1c_100mw_nom 0.050
+C_po_inc04_1c_100mw_nom ncp_inc04_1c_100mw_nom 0 200u
+C_ml_inc04_1c_100mw_nom vbus_inc04_1c_100mw_nom 0 64u
+R_bl_inc04_1c_100mw_nom vbus_inc04_1c_100mw_nom 0 100k
+X_bk_inc04_1c_100mw_nom vbus_inc04_1c_100mw_nom sw_inc04_1c_100mw_nom dm_inc04_1c_100mw_nom 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_inc04_1c_100mw_nom sw_inc04_1c_100mw_nom l1_inc04_1c_100mw_nom 0.120
+L_1_inc04_1c_100mw_nom l1_inc04_1c_100mw_nom v3v3_inc04_1c_100mw_nom 2.2u
+C_3v_inc04_1c_100mw_nom v3v3_inc04_1c_100mw_nom 0 22u
+X_ld_inc04_1c_100mw_nom v3v3_inc04_1c_100mw_nom v1v8_inc04_1c_100mw_nom 0 LP5907_CORE_1V8_R6R1
+C_1v_inc04_1c_100mw_nom v1v8_inc04_1c_100mw_nom 0 2.2u
+V_p3_inc04_1c_100mw_nom np3_inc04_1c_100mw_nom 0 PWL(0 0.0500 0.8m 0.0770 3.500m 0.0770 3.650m 0.0770 20.0m 0.0770)
+V_p1_inc04_1c_100mw_nom np1_inc04_1c_100mw_nom 0 PWL(0 0.0150 0.8m 0.0200 3.500m 0.0200 3.650m 0.0200 20.0m 0.0200)
+B_l3_inc04_1c_100mw_nom v3v3_inc04_1c_100mw_nom 0 I={V(np3_inc04_1c_100mw_nom) / max(1.8, V(v3v3_inc04_1c_100mw_nom))}
+B_l1_inc04_1c_100mw_nom v1v8_inc04_1c_100mw_nom 0 I={V(np1_inc04_1c_100mw_nom) / max(1.0, V(v1v8_inc04_1c_100mw_nom))}
+V_dl_inc04_1c_100mw_nom dlsw_inc04_1c_100mw_nom 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+V_dr_inc04_1c_100mw_nom drsw_inc04_1c_100mw_nom 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+X_sh_inc04_1c_100mw_nom vbus_inc04_1c_100mw_nom v3v3_inc04_1c_100mw_nom n_ref dlsw_inc04_1c_100mw_nom drsw_inc04_1c_100mw_nom hws_inc04_1c_100mw_nom hwl_inc04_1c_100mw_nom sdr_inc04_1c_100mw_nom sdl_inc04_1c_100mw_nom opt_inc04_1c_100mw_nom detl_inc04_1c_100mw_nom detr_inc04_1c_100mw_nom 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.0 R1_VAL=102.000k R2_VAL=69.800k RHYS_VAL=22Meg
+* SEPARATE DISTRIBUTED REAL LOADS (NO ideal combined switch!):
+*   1) PCB1 Right Speaker U11 (controlled SOLELY by SDMODE_R: OFF <0.16V, ON >0.77V)
+B_audr_inc04_1c_100mw_nom vbus_inc04_1c_100mw_nom 0 I={(0.001 + max(0.0, min(1.0, (V(sdr_inc04_1c_100mw_nom)-0.16)/0.61)) * max(0.0, 0.001 - 0.001)) / max(1.8, V(vbus_inc04_1c_100mw_nom))}
+*   2) PCB2 Left Speaker U20 (controlled SOLELY by SDMODE_L: OFF <0.16V, ON >1.40V)
+B_audl_inc04_1c_100mw_nom vbus_inc04_1c_100mw_nom 0 I={(0.001 + max(0.0, min(1.0, (V(sdl_inc04_1c_100mw_nom)-0.16)/1.24)) * max(0.0, 0.001 - 0.001)) / max(1.8, V(vbus_inc04_1c_100mw_nom))}
+*   3) Optics / Aux Power Switch (controlled SOLELY by VSYS_OPT_EN: OFF <0.40V, ON >1.20V)
+B_opt_inc04_1c_100mw_nom  vbus_inc04_1c_100mw_nom 0 I={(0.001 + max(0.0, min(1.0, (V(opt_inc04_1c_100mw_nom)-0.40)/0.80)) * max(0.0, 0.001 - 0.001)) / max(1.8, V(vbus_inc04_1c_100mw_nom))}
+
+* Scenario inc04_1c_100mw_esr130 (mode=ONLY_RB, FW=0.5ms, ESRx1.3, VOS=+0.0mV)
+V_ex_inc04_1c_100mw_esr130 c_ex_inc04_1c_100mw_esr130 0 PWL(0 5 2.99m 5 3.01m 0 20.0m 0)
+V_rb_inc04_1c_100mw_esr130 n_rb_o_inc04_1c_100mw_esr130 0 DC 3.20
+V_lb_inc04_1c_100mw_esr130 n_lb_o_inc04_1c_100mw_esr130 0 DC 3.20
+V_rr_inc04_1c_100mw_esr130 n_rr_o_inc04_1c_100mw_esr130 0 DC 3.20
+V_lr_inc04_1c_100mw_esr130 n_lr_o_inc04_1c_100mw_esr130 0 DC 3.20
+R_rb_inc04_1c_100mw_esr130 n_rb_o_inc04_1c_100mw_esr130 n_rb_p_inc04_1c_100mw_esr130 0.871
+R_lb_inc04_1c_100mw_esr130 n_lb_o_inc04_1c_100mw_esr130 n_lb_p_inc04_1c_100mw_esr130 0.871
+R_rr_inc04_1c_100mw_esr130 n_rr_o_inc04_1c_100mw_esr130 n_rr_p_inc04_1c_100mw_esr130 0.806
+R_lr_inc04_1c_100mw_esr130 n_lr_o_inc04_1c_100mw_esr130 n_lr_p_inc04_1c_100mw_esr130 0.806
+R_ex_rb_inc04_1c_100mw_esr130 n_rb_p_inc04_1c_100mw_esr130 n_rb_sw_inc04_1c_100mw_esr130 1m
+S_ex_rr_inc04_1c_100mw_esr130 n_rr_p_inc04_1c_100mw_esr130 n_rr_sw_inc04_1c_100mw_esr130 c_ex_inc04_1c_100mw_esr130 0 SW_EX
+S_ex_lb_inc04_1c_100mw_esr130 n_lb_p_inc04_1c_100mw_esr130 n_lb_sw_inc04_1c_100mw_esr130 c_ex_inc04_1c_100mw_esr130 0 SW_EX
+S_ex_lr_inc04_1c_100mw_esr130 n_lr_p_inc04_1c_100mw_esr130 n_lr_sw_inc04_1c_100mw_esr130 c_ex_inc04_1c_100mw_esr130 0 SW_EX
+X_rb_inc04_1c_100mw_esr130 n_rb_sw_inc04_1c_100mw_esr130 vsrc_r_inc04_1c_100mw_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_inc04_1c_100mw_esr130 n_rr_sw_inc04_1c_100mw_esr130 vsrc_r_inc04_1c_100mw_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgr_inc04_1c_100mw_esr130 vsrc_r_inc04_1c_100mw_esr130 vbus_inc04_1c_100mw_esr130 0.007
+X_lb_inc04_1c_100mw_esr130 n_lb_sw_inc04_1c_100mw_esr130 vsrc_l_inc04_1c_100mw_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_inc04_1c_100mw_esr130 n_lr_sw_inc04_1c_100mw_esr130 vsrc_l_inc04_1c_100mw_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_inc04_1c_100mw_esr130 vsrc_l_inc04_1c_100mw_esr130 vbus_inc04_1c_100mw_esr130 0.007
+R_po_inc04_1c_100mw_esr130 vbus_inc04_1c_100mw_esr130 ncp_inc04_1c_100mw_esr130 0.050
+C_po_inc04_1c_100mw_esr130 ncp_inc04_1c_100mw_esr130 0 200u
+C_ml_inc04_1c_100mw_esr130 vbus_inc04_1c_100mw_esr130 0 64u
+R_bl_inc04_1c_100mw_esr130 vbus_inc04_1c_100mw_esr130 0 100k
+X_bk_inc04_1c_100mw_esr130 vbus_inc04_1c_100mw_esr130 sw_inc04_1c_100mw_esr130 dm_inc04_1c_100mw_esr130 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_inc04_1c_100mw_esr130 sw_inc04_1c_100mw_esr130 l1_inc04_1c_100mw_esr130 0.120
+L_1_inc04_1c_100mw_esr130 l1_inc04_1c_100mw_esr130 v3v3_inc04_1c_100mw_esr130 2.2u
+C_3v_inc04_1c_100mw_esr130 v3v3_inc04_1c_100mw_esr130 0 22u
+X_ld_inc04_1c_100mw_esr130 v3v3_inc04_1c_100mw_esr130 v1v8_inc04_1c_100mw_esr130 0 LP5907_CORE_1V8_R6R1
+C_1v_inc04_1c_100mw_esr130 v1v8_inc04_1c_100mw_esr130 0 2.2u
+V_p3_inc04_1c_100mw_esr130 np3_inc04_1c_100mw_esr130 0 PWL(0 0.0500 0.8m 0.0770 3.500m 0.0770 3.650m 0.0770 20.0m 0.0770)
+V_p1_inc04_1c_100mw_esr130 np1_inc04_1c_100mw_esr130 0 PWL(0 0.0150 0.8m 0.0200 3.500m 0.0200 3.650m 0.0200 20.0m 0.0200)
+B_l3_inc04_1c_100mw_esr130 v3v3_inc04_1c_100mw_esr130 0 I={V(np3_inc04_1c_100mw_esr130) / max(1.8, V(v3v3_inc04_1c_100mw_esr130))}
+B_l1_inc04_1c_100mw_esr130 v1v8_inc04_1c_100mw_esr130 0 I={V(np1_inc04_1c_100mw_esr130) / max(1.0, V(v1v8_inc04_1c_100mw_esr130))}
+V_dl_inc04_1c_100mw_esr130 dlsw_inc04_1c_100mw_esr130 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+V_dr_inc04_1c_100mw_esr130 drsw_inc04_1c_100mw_esr130 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+X_sh_inc04_1c_100mw_esr130 vbus_inc04_1c_100mw_esr130 v3v3_inc04_1c_100mw_esr130 n_ref dlsw_inc04_1c_100mw_esr130 drsw_inc04_1c_100mw_esr130 hws_inc04_1c_100mw_esr130 hwl_inc04_1c_100mw_esr130 sdr_inc04_1c_100mw_esr130 sdl_inc04_1c_100mw_esr130 opt_inc04_1c_100mw_esr130 detl_inc04_1c_100mw_esr130 detr_inc04_1c_100mw_esr130 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.0 R1_VAL=102.000k R2_VAL=69.800k RHYS_VAL=22Meg
+* SEPARATE DISTRIBUTED REAL LOADS (NO ideal combined switch!):
+*   1) PCB1 Right Speaker U11 (controlled SOLELY by SDMODE_R: OFF <0.16V, ON >0.77V)
+B_audr_inc04_1c_100mw_esr130 vbus_inc04_1c_100mw_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(sdr_inc04_1c_100mw_esr130)-0.16)/0.61)) * max(0.0, 0.001 - 0.001)) / max(1.8, V(vbus_inc04_1c_100mw_esr130))}
+*   2) PCB2 Left Speaker U20 (controlled SOLELY by SDMODE_L: OFF <0.16V, ON >1.40V)
+B_audl_inc04_1c_100mw_esr130 vbus_inc04_1c_100mw_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(sdl_inc04_1c_100mw_esr130)-0.16)/1.24)) * max(0.0, 0.001 - 0.001)) / max(1.8, V(vbus_inc04_1c_100mw_esr130))}
+*   3) Optics / Aux Power Switch (controlled SOLELY by VSYS_OPT_EN: OFF <0.40V, ON >1.20V)
+B_opt_inc04_1c_100mw_esr130  vbus_inc04_1c_100mw_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(opt_inc04_1c_100mw_esr130)-0.40)/0.80)) * max(0.0, 0.001 - 0.001)) / max(1.8, V(vbus_inc04_1c_100mw_esr130))}
+
+* Scenario inc04_1c_120mw_nom (mode=ONLY_RB, FW=0.5ms, ESRx1.0, VOS=+0.0mV)
+V_ex_inc04_1c_120mw_nom c_ex_inc04_1c_120mw_nom 0 PWL(0 5 2.99m 5 3.01m 0 20.0m 0)
+V_rb_inc04_1c_120mw_nom n_rb_o_inc04_1c_120mw_nom 0 DC 3.20
+V_lb_inc04_1c_120mw_nom n_lb_o_inc04_1c_120mw_nom 0 DC 3.20
+V_rr_inc04_1c_120mw_nom n_rr_o_inc04_1c_120mw_nom 0 DC 3.20
+V_lr_inc04_1c_120mw_nom n_lr_o_inc04_1c_120mw_nom 0 DC 3.20
+R_rb_inc04_1c_120mw_nom n_rb_o_inc04_1c_120mw_nom n_rb_p_inc04_1c_120mw_nom 0.67
+R_lb_inc04_1c_120mw_nom n_lb_o_inc04_1c_120mw_nom n_lb_p_inc04_1c_120mw_nom 0.67
+R_rr_inc04_1c_120mw_nom n_rr_o_inc04_1c_120mw_nom n_rr_p_inc04_1c_120mw_nom 0.62
+R_lr_inc04_1c_120mw_nom n_lr_o_inc04_1c_120mw_nom n_lr_p_inc04_1c_120mw_nom 0.62
+R_ex_rb_inc04_1c_120mw_nom n_rb_p_inc04_1c_120mw_nom n_rb_sw_inc04_1c_120mw_nom 1m
+S_ex_rr_inc04_1c_120mw_nom n_rr_p_inc04_1c_120mw_nom n_rr_sw_inc04_1c_120mw_nom c_ex_inc04_1c_120mw_nom 0 SW_EX
+S_ex_lb_inc04_1c_120mw_nom n_lb_p_inc04_1c_120mw_nom n_lb_sw_inc04_1c_120mw_nom c_ex_inc04_1c_120mw_nom 0 SW_EX
+S_ex_lr_inc04_1c_120mw_nom n_lr_p_inc04_1c_120mw_nom n_lr_sw_inc04_1c_120mw_nom c_ex_inc04_1c_120mw_nom 0 SW_EX
+X_rb_inc04_1c_120mw_nom n_rb_sw_inc04_1c_120mw_nom vsrc_r_inc04_1c_120mw_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_inc04_1c_120mw_nom n_rr_sw_inc04_1c_120mw_nom vsrc_r_inc04_1c_120mw_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgr_inc04_1c_120mw_nom vsrc_r_inc04_1c_120mw_nom vbus_inc04_1c_120mw_nom 0.007
+X_lb_inc04_1c_120mw_nom n_lb_sw_inc04_1c_120mw_nom vsrc_l_inc04_1c_120mw_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_inc04_1c_120mw_nom n_lr_sw_inc04_1c_120mw_nom vsrc_l_inc04_1c_120mw_nom n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_inc04_1c_120mw_nom vsrc_l_inc04_1c_120mw_nom vbus_inc04_1c_120mw_nom 0.007
+R_po_inc04_1c_120mw_nom vbus_inc04_1c_120mw_nom ncp_inc04_1c_120mw_nom 0.050
+C_po_inc04_1c_120mw_nom ncp_inc04_1c_120mw_nom 0 200u
+C_ml_inc04_1c_120mw_nom vbus_inc04_1c_120mw_nom 0 64u
+R_bl_inc04_1c_120mw_nom vbus_inc04_1c_120mw_nom 0 100k
+X_bk_inc04_1c_120mw_nom vbus_inc04_1c_120mw_nom sw_inc04_1c_120mw_nom dm_inc04_1c_120mw_nom 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_inc04_1c_120mw_nom sw_inc04_1c_120mw_nom l1_inc04_1c_120mw_nom 0.120
+L_1_inc04_1c_120mw_nom l1_inc04_1c_120mw_nom v3v3_inc04_1c_120mw_nom 2.2u
+C_3v_inc04_1c_120mw_nom v3v3_inc04_1c_120mw_nom 0 22u
+X_ld_inc04_1c_120mw_nom v3v3_inc04_1c_120mw_nom v1v8_inc04_1c_120mw_nom 0 LP5907_CORE_1V8_R6R1
+C_1v_inc04_1c_120mw_nom v1v8_inc04_1c_120mw_nom 0 2.2u
+V_p3_inc04_1c_120mw_nom np3_inc04_1c_120mw_nom 0 PWL(0 0.0500 0.8m 0.0970 3.500m 0.0970 3.650m 0.0970 20.0m 0.0970)
+V_p1_inc04_1c_120mw_nom np1_inc04_1c_120mw_nom 0 PWL(0 0.0150 0.8m 0.0200 3.500m 0.0200 3.650m 0.0200 20.0m 0.0200)
+B_l3_inc04_1c_120mw_nom v3v3_inc04_1c_120mw_nom 0 I={V(np3_inc04_1c_120mw_nom) / max(1.8, V(v3v3_inc04_1c_120mw_nom))}
+B_l1_inc04_1c_120mw_nom v1v8_inc04_1c_120mw_nom 0 I={V(np1_inc04_1c_120mw_nom) / max(1.0, V(v1v8_inc04_1c_120mw_nom))}
+V_dl_inc04_1c_120mw_nom dlsw_inc04_1c_120mw_nom 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+V_dr_inc04_1c_120mw_nom drsw_inc04_1c_120mw_nom 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+X_sh_inc04_1c_120mw_nom vbus_inc04_1c_120mw_nom v3v3_inc04_1c_120mw_nom n_ref dlsw_inc04_1c_120mw_nom drsw_inc04_1c_120mw_nom hws_inc04_1c_120mw_nom hwl_inc04_1c_120mw_nom sdr_inc04_1c_120mw_nom sdl_inc04_1c_120mw_nom opt_inc04_1c_120mw_nom detl_inc04_1c_120mw_nom detr_inc04_1c_120mw_nom 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.0 R1_VAL=102.000k R2_VAL=69.800k RHYS_VAL=22Meg
+* SEPARATE DISTRIBUTED REAL LOADS (NO ideal combined switch!):
+*   1) PCB1 Right Speaker U11 (controlled SOLELY by SDMODE_R: OFF <0.16V, ON >0.77V)
+B_audr_inc04_1c_120mw_nom vbus_inc04_1c_120mw_nom 0 I={(0.001 + max(0.0, min(1.0, (V(sdr_inc04_1c_120mw_nom)-0.16)/0.61)) * max(0.0, 0.001 - 0.001)) / max(1.8, V(vbus_inc04_1c_120mw_nom))}
+*   2) PCB2 Left Speaker U20 (controlled SOLELY by SDMODE_L: OFF <0.16V, ON >1.40V)
+B_audl_inc04_1c_120mw_nom vbus_inc04_1c_120mw_nom 0 I={(0.001 + max(0.0, min(1.0, (V(sdl_inc04_1c_120mw_nom)-0.16)/1.24)) * max(0.0, 0.001 - 0.001)) / max(1.8, V(vbus_inc04_1c_120mw_nom))}
+*   3) Optics / Aux Power Switch (controlled SOLELY by VSYS_OPT_EN: OFF <0.40V, ON >1.20V)
+B_opt_inc04_1c_120mw_nom  vbus_inc04_1c_120mw_nom 0 I={(0.001 + max(0.0, min(1.0, (V(opt_inc04_1c_120mw_nom)-0.40)/0.80)) * max(0.0, 0.001 - 0.001)) / max(1.8, V(vbus_inc04_1c_120mw_nom))}
+
+* Scenario inc04_1c_120mw_esr130 (mode=ONLY_RB, FW=0.5ms, ESRx1.3, VOS=+0.0mV)
+V_ex_inc04_1c_120mw_esr130 c_ex_inc04_1c_120mw_esr130 0 PWL(0 5 2.99m 5 3.01m 0 20.0m 0)
+V_rb_inc04_1c_120mw_esr130 n_rb_o_inc04_1c_120mw_esr130 0 DC 3.20
+V_lb_inc04_1c_120mw_esr130 n_lb_o_inc04_1c_120mw_esr130 0 DC 3.20
+V_rr_inc04_1c_120mw_esr130 n_rr_o_inc04_1c_120mw_esr130 0 DC 3.20
+V_lr_inc04_1c_120mw_esr130 n_lr_o_inc04_1c_120mw_esr130 0 DC 3.20
+R_rb_inc04_1c_120mw_esr130 n_rb_o_inc04_1c_120mw_esr130 n_rb_p_inc04_1c_120mw_esr130 0.871
+R_lb_inc04_1c_120mw_esr130 n_lb_o_inc04_1c_120mw_esr130 n_lb_p_inc04_1c_120mw_esr130 0.871
+R_rr_inc04_1c_120mw_esr130 n_rr_o_inc04_1c_120mw_esr130 n_rr_p_inc04_1c_120mw_esr130 0.806
+R_lr_inc04_1c_120mw_esr130 n_lr_o_inc04_1c_120mw_esr130 n_lr_p_inc04_1c_120mw_esr130 0.806
+R_ex_rb_inc04_1c_120mw_esr130 n_rb_p_inc04_1c_120mw_esr130 n_rb_sw_inc04_1c_120mw_esr130 1m
+S_ex_rr_inc04_1c_120mw_esr130 n_rr_p_inc04_1c_120mw_esr130 n_rr_sw_inc04_1c_120mw_esr130 c_ex_inc04_1c_120mw_esr130 0 SW_EX
+S_ex_lb_inc04_1c_120mw_esr130 n_lb_p_inc04_1c_120mw_esr130 n_lb_sw_inc04_1c_120mw_esr130 c_ex_inc04_1c_120mw_esr130 0 SW_EX
+S_ex_lr_inc04_1c_120mw_esr130 n_lr_p_inc04_1c_120mw_esr130 n_lr_sw_inc04_1c_120mw_esr130 c_ex_inc04_1c_120mw_esr130 0 SW_EX
+X_rb_inc04_1c_120mw_esr130 n_rb_sw_inc04_1c_120mw_esr130 vsrc_r_inc04_1c_120mw_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_inc04_1c_120mw_esr130 n_rr_sw_inc04_1c_120mw_esr130 vsrc_r_inc04_1c_120mw_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgr_inc04_1c_120mw_esr130 vsrc_r_inc04_1c_120mw_esr130 vbus_inc04_1c_120mw_esr130 0.007
+X_lb_inc04_1c_120mw_esr130 n_lb_sw_inc04_1c_120mw_esr130 vsrc_l_inc04_1c_120mw_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_inc04_1c_120mw_esr130 n_lr_sw_inc04_1c_120mw_esr130 vsrc_l_inc04_1c_120mw_esr130 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_inc04_1c_120mw_esr130 vsrc_l_inc04_1c_120mw_esr130 vbus_inc04_1c_120mw_esr130 0.007
+R_po_inc04_1c_120mw_esr130 vbus_inc04_1c_120mw_esr130 ncp_inc04_1c_120mw_esr130 0.050
+C_po_inc04_1c_120mw_esr130 ncp_inc04_1c_120mw_esr130 0 200u
+C_ml_inc04_1c_120mw_esr130 vbus_inc04_1c_120mw_esr130 0 64u
+R_bl_inc04_1c_120mw_esr130 vbus_inc04_1c_120mw_esr130 0 100k
+X_bk_inc04_1c_120mw_esr130 vbus_inc04_1c_120mw_esr130 sw_inc04_1c_120mw_esr130 dm_inc04_1c_120mw_esr130 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_inc04_1c_120mw_esr130 sw_inc04_1c_120mw_esr130 l1_inc04_1c_120mw_esr130 0.120
+L_1_inc04_1c_120mw_esr130 l1_inc04_1c_120mw_esr130 v3v3_inc04_1c_120mw_esr130 2.2u
+C_3v_inc04_1c_120mw_esr130 v3v3_inc04_1c_120mw_esr130 0 22u
+X_ld_inc04_1c_120mw_esr130 v3v3_inc04_1c_120mw_esr130 v1v8_inc04_1c_120mw_esr130 0 LP5907_CORE_1V8_R6R1
+C_1v_inc04_1c_120mw_esr130 v1v8_inc04_1c_120mw_esr130 0 2.2u
+V_p3_inc04_1c_120mw_esr130 np3_inc04_1c_120mw_esr130 0 PWL(0 0.0500 0.8m 0.0970 3.500m 0.0970 3.650m 0.0970 20.0m 0.0970)
+V_p1_inc04_1c_120mw_esr130 np1_inc04_1c_120mw_esr130 0 PWL(0 0.0150 0.8m 0.0200 3.500m 0.0200 3.650m 0.0200 20.0m 0.0200)
+B_l3_inc04_1c_120mw_esr130 v3v3_inc04_1c_120mw_esr130 0 I={V(np3_inc04_1c_120mw_esr130) / max(1.8, V(v3v3_inc04_1c_120mw_esr130))}
+B_l1_inc04_1c_120mw_esr130 v1v8_inc04_1c_120mw_esr130 0 I={V(np1_inc04_1c_120mw_esr130) / max(1.0, V(v1v8_inc04_1c_120mw_esr130))}
+V_dl_inc04_1c_120mw_esr130 dlsw_inc04_1c_120mw_esr130 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+V_dr_inc04_1c_120mw_esr130 drsw_inc04_1c_120mw_esr130 0 PWL(0 3.3 3.00m 3.3 3.01m 0 20.0m 0)
+X_sh_inc04_1c_120mw_esr130 vbus_inc04_1c_120mw_esr130 v3v3_inc04_1c_120mw_esr130 n_ref dlsw_inc04_1c_120mw_esr130 drsw_inc04_1c_120mw_esr130 hws_inc04_1c_120mw_esr130 hwl_inc04_1c_120mw_esr130 sdr_inc04_1c_120mw_esr130 sdl_inc04_1c_120mw_esr130 opt_inc04_1c_120mw_esr130 detl_inc04_1c_120mw_esr130 detr_inc04_1c_120mw_esr130 0 HALO_HW_FAST_SHED_R1E PARAMS: VOS_CMP=0.0 R1_VAL=102.000k R2_VAL=69.800k RHYS_VAL=22Meg
+* SEPARATE DISTRIBUTED REAL LOADS (NO ideal combined switch!):
+*   1) PCB1 Right Speaker U11 (controlled SOLELY by SDMODE_R: OFF <0.16V, ON >0.77V)
+B_audr_inc04_1c_120mw_esr130 vbus_inc04_1c_120mw_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(sdr_inc04_1c_120mw_esr130)-0.16)/0.61)) * max(0.0, 0.001 - 0.001)) / max(1.8, V(vbus_inc04_1c_120mw_esr130))}
+*   2) PCB2 Left Speaker U20 (controlled SOLELY by SDMODE_L: OFF <0.16V, ON >1.40V)
+B_audl_inc04_1c_120mw_esr130 vbus_inc04_1c_120mw_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(sdl_inc04_1c_120mw_esr130)-0.16)/1.24)) * max(0.0, 0.001 - 0.001)) / max(1.8, V(vbus_inc04_1c_120mw_esr130))}
+*   3) Optics / Aux Power Switch (controlled SOLELY by VSYS_OPT_EN: OFF <0.40V, ON >1.20V)
+B_opt_inc04_1c_120mw_esr130  vbus_inc04_1c_120mw_esr130 0 I={(0.001 + max(0.0, min(1.0, (V(opt_inc04_1c_120mw_esr130)-0.40)/0.80)) * max(0.0, 0.001 - 0.001)) / max(1.8, V(vbus_inc04_1c_120mw_esr130))}
+
+.tran 10u 20m 0 15u
+.control
+run
+set wr_vecnames
+wrdata ../waveforms/e03_distributed_inc02_boundary_and_modes.dat v(v3v3_inc02_2c_detl_3p0ms_nom) v(vbus_inc02_2c_detl_3p0ms_nom) v(hws_inc02_2c_detl_3p0ms_nom) v(sdr_inc02_2c_detl_3p0ms_nom) v(sdl_inc02_2c_detl_3p0ms_nom) v(v3v3_inc02_2c_detl_3p5ms_nom) v(vbus_inc02_2c_detl_3p5ms_nom) v(hws_inc02_2c_detl_3p5ms_nom) v(sdr_inc02_2c_detl_3p5ms_nom) v(sdl_inc02_2c_detl_3p5ms_nom) v(v3v3_inc02_2c_detl_3p5ms_esr130) v(vbus_inc02_2c_detl_3p5ms_esr130) v(hws_inc02_2c_detl_3p5ms_esr130) v(sdr_inc02_2c_detl_3p5ms_esr130) v(sdl_inc02_2c_detl_3p5ms_esr130) v(v3v3_inc02_2c_detr_3p0ms_nom) v(vbus_inc02_2c_detr_3p0ms_nom) v(hws_inc02_2c_detr_3p0ms_nom) v(sdr_inc02_2c_detr_3p0ms_nom) v(sdl_inc02_2c_detr_3p0ms_nom) v(v3v3_inc02_2c_detr_3p5ms_esr130) v(vbus_inc02_2c_detr_3p5ms_esr130) v(hws_inc02_2c_detr_3p5ms_esr130) v(sdr_inc02_2c_detr_3p5ms_esr130) v(sdl_inc02_2c_detr_3p5ms_esr130) v(v3v3_mode_3c_detlr_5ms_esr130) v(vbus_mode_3c_detlr_5ms_esr130) v(hws_mode_3c_detlr_5ms_esr130) v(sdr_mode_3c_detlr_5ms_esr130) v(sdl_mode_3c_detlr_5ms_esr130) v(v3v3_mode_3c_nolb_5ms_nom) v(vbus_mode_3c_nolb_5ms_nom) v(hws_mode_3c_nolb_5ms_nom) v(sdr_mode_3c_nolb_5ms_nom) v(sdl_mode_3c_nolb_5ms_nom) v(v3v3_mode_4c_400mw_esr130) v(vbus_mode_4c_400mw_esr130) v(hws_mode_4c_400mw_esr130) v(sdr_mode_4c_400mw_esr130) v(sdl_mode_4c_400mw_esr130) v(v3v3_inc04_1c_100mw_nom) v(vbus_inc04_1c_100mw_nom) v(hws_inc04_1c_100mw_nom) v(sdr_inc04_1c_100mw_nom) v(sdl_inc04_1c_100mw_nom) v(v3v3_inc04_1c_100mw_esr130) v(vbus_inc04_1c_100mw_esr130) v(hws_inc04_1c_100mw_esr130) v(sdr_inc04_1c_100mw_esr130) v(sdl_inc04_1c_100mw_esr130) v(v3v3_inc04_1c_120mw_nom) v(vbus_inc04_1c_120mw_nom) v(hws_inc04_1c_120mw_nom) v(sdr_inc04_1c_120mw_nom) v(sdl_inc04_1c_120mw_nom) v(v3v3_inc04_1c_120mw_esr130) v(vbus_inc04_1c_120mw_esr130) v(hws_inc04_1c_120mw_esr130) v(sdr_inc04_1c_120mw_esr130) v(sdl_inc04_1c_120mw_esr130)
+meas tran inc02_2c_detl_3p0ms_nom_cold_v3v3_min MIN v(v3v3_inc02_2c_detl_3p0ms_nom) from=0m to=3.0m
+meas tran inc02_2c_detl_3p0ms_nom_v3v3_min MIN v(v3v3_inc02_2c_detl_3p0ms_nom) from=3.0m to=19.5m
+meas tran inc02_2c_detl_3p0ms_nom_v3v3_end AVG v(v3v3_inc02_2c_detl_3p0ms_nom) from=17.5m to=19.5m
+meas tran inc02_2c_detl_3p0ms_nom_vbus_min MIN v(vbus_inc02_2c_detl_3p0ms_nom) from=3.0m to=19.5m
+meas tran inc02_2c_detl_3p0ms_nom_hws_min MIN v(hws_inc02_2c_detl_3p0ms_nom) from=3.0m to=19.5m
+meas tran inc02_2c_detl_3p0ms_nom_hws_end AVG v(hws_inc02_2c_detl_3p0ms_nom) from=17.5m to=19.5m
+meas tran inc02_2c_detl_3p0ms_nom_sdr_min MIN v(sdr_inc02_2c_detl_3p0ms_nom) from=3.05m to=19.5m
+meas tran inc02_2c_detl_3p0ms_nom_sdl_min MIN v(sdl_inc02_2c_detl_3p0ms_nom) from=3.05m to=19.5m
+meas tran inc02_2c_detl_3p0ms_nom_opt_min MIN v(opt_inc02_2c_detl_3p0ms_nom) from=3.05m to=19.5m
+let dv_fgr_inc02_2c_detl_3p0ms_nom = v(vsrc_r_inc02_2c_detl_3p0ms_nom) - v(vbus_inc02_2c_detl_3p0ms_nom)
+meas tran inc02_2c_detl_3p0ms_nom_fgr_drop_max MAX dv_fgr_inc02_2c_detl_3p0ms_nom from=3.0m to=19.5m
+meas tran inc02_2c_detl_3p5ms_nom_cold_v3v3_min MIN v(v3v3_inc02_2c_detl_3p5ms_nom) from=0m to=3.0m
+meas tran inc02_2c_detl_3p5ms_nom_v3v3_min MIN v(v3v3_inc02_2c_detl_3p5ms_nom) from=3.0m to=19.5m
+meas tran inc02_2c_detl_3p5ms_nom_v3v3_end AVG v(v3v3_inc02_2c_detl_3p5ms_nom) from=17.5m to=19.5m
+meas tran inc02_2c_detl_3p5ms_nom_vbus_min MIN v(vbus_inc02_2c_detl_3p5ms_nom) from=3.0m to=19.5m
+meas tran inc02_2c_detl_3p5ms_nom_hws_min MIN v(hws_inc02_2c_detl_3p5ms_nom) from=3.0m to=19.5m
+meas tran inc02_2c_detl_3p5ms_nom_hws_end AVG v(hws_inc02_2c_detl_3p5ms_nom) from=17.5m to=19.5m
+meas tran inc02_2c_detl_3p5ms_nom_sdr_min MIN v(sdr_inc02_2c_detl_3p5ms_nom) from=3.05m to=19.5m
+meas tran inc02_2c_detl_3p5ms_nom_sdl_min MIN v(sdl_inc02_2c_detl_3p5ms_nom) from=3.05m to=19.5m
+meas tran inc02_2c_detl_3p5ms_nom_opt_min MIN v(opt_inc02_2c_detl_3p5ms_nom) from=3.05m to=19.5m
+let dv_fgr_inc02_2c_detl_3p5ms_nom = v(vsrc_r_inc02_2c_detl_3p5ms_nom) - v(vbus_inc02_2c_detl_3p5ms_nom)
+meas tran inc02_2c_detl_3p5ms_nom_fgr_drop_max MAX dv_fgr_inc02_2c_detl_3p5ms_nom from=3.0m to=19.5m
+meas tran inc02_2c_detl_3p5ms_esr130_cold_v3v3_min MIN v(v3v3_inc02_2c_detl_3p5ms_esr130) from=0m to=3.0m
+meas tran inc02_2c_detl_3p5ms_esr130_v3v3_min MIN v(v3v3_inc02_2c_detl_3p5ms_esr130) from=3.0m to=19.5m
+meas tran inc02_2c_detl_3p5ms_esr130_v3v3_end AVG v(v3v3_inc02_2c_detl_3p5ms_esr130) from=17.5m to=19.5m
+meas tran inc02_2c_detl_3p5ms_esr130_vbus_min MIN v(vbus_inc02_2c_detl_3p5ms_esr130) from=3.0m to=19.5m
+meas tran inc02_2c_detl_3p5ms_esr130_hws_min MIN v(hws_inc02_2c_detl_3p5ms_esr130) from=3.0m to=19.5m
+meas tran inc02_2c_detl_3p5ms_esr130_hws_end AVG v(hws_inc02_2c_detl_3p5ms_esr130) from=17.5m to=19.5m
+meas tran inc02_2c_detl_3p5ms_esr130_sdr_min MIN v(sdr_inc02_2c_detl_3p5ms_esr130) from=3.05m to=19.5m
+meas tran inc02_2c_detl_3p5ms_esr130_sdl_min MIN v(sdl_inc02_2c_detl_3p5ms_esr130) from=3.05m to=19.5m
+meas tran inc02_2c_detl_3p5ms_esr130_opt_min MIN v(opt_inc02_2c_detl_3p5ms_esr130) from=3.05m to=19.5m
+let dv_fgr_inc02_2c_detl_3p5ms_esr130 = v(vsrc_r_inc02_2c_detl_3p5ms_esr130) - v(vbus_inc02_2c_detl_3p5ms_esr130)
+meas tran inc02_2c_detl_3p5ms_esr130_fgr_drop_max MAX dv_fgr_inc02_2c_detl_3p5ms_esr130 from=3.0m to=19.5m
+meas tran inc02_2c_detr_3p0ms_nom_cold_v3v3_min MIN v(v3v3_inc02_2c_detr_3p0ms_nom) from=0m to=3.0m
+meas tran inc02_2c_detr_3p0ms_nom_v3v3_min MIN v(v3v3_inc02_2c_detr_3p0ms_nom) from=3.0m to=19.5m
+meas tran inc02_2c_detr_3p0ms_nom_v3v3_end AVG v(v3v3_inc02_2c_detr_3p0ms_nom) from=17.5m to=19.5m
+meas tran inc02_2c_detr_3p0ms_nom_vbus_min MIN v(vbus_inc02_2c_detr_3p0ms_nom) from=3.0m to=19.5m
+meas tran inc02_2c_detr_3p0ms_nom_hws_min MIN v(hws_inc02_2c_detr_3p0ms_nom) from=3.0m to=19.5m
+meas tran inc02_2c_detr_3p0ms_nom_hws_end AVG v(hws_inc02_2c_detr_3p0ms_nom) from=17.5m to=19.5m
+meas tran inc02_2c_detr_3p0ms_nom_sdr_min MIN v(sdr_inc02_2c_detr_3p0ms_nom) from=3.05m to=19.5m
+meas tran inc02_2c_detr_3p0ms_nom_sdl_min MIN v(sdl_inc02_2c_detr_3p0ms_nom) from=3.05m to=19.5m
+meas tran inc02_2c_detr_3p0ms_nom_opt_min MIN v(opt_inc02_2c_detr_3p0ms_nom) from=3.05m to=19.5m
+let dv_fgr_inc02_2c_detr_3p0ms_nom = v(vsrc_r_inc02_2c_detr_3p0ms_nom) - v(vbus_inc02_2c_detr_3p0ms_nom)
+meas tran inc02_2c_detr_3p0ms_nom_fgr_drop_max MAX dv_fgr_inc02_2c_detr_3p0ms_nom from=3.0m to=19.5m
+meas tran inc02_2c_detr_3p5ms_esr130_cold_v3v3_min MIN v(v3v3_inc02_2c_detr_3p5ms_esr130) from=0m to=3.0m
+meas tran inc02_2c_detr_3p5ms_esr130_v3v3_min MIN v(v3v3_inc02_2c_detr_3p5ms_esr130) from=3.0m to=19.5m
+meas tran inc02_2c_detr_3p5ms_esr130_v3v3_end AVG v(v3v3_inc02_2c_detr_3p5ms_esr130) from=17.5m to=19.5m
+meas tran inc02_2c_detr_3p5ms_esr130_vbus_min MIN v(vbus_inc02_2c_detr_3p5ms_esr130) from=3.0m to=19.5m
+meas tran inc02_2c_detr_3p5ms_esr130_hws_min MIN v(hws_inc02_2c_detr_3p5ms_esr130) from=3.0m to=19.5m
+meas tran inc02_2c_detr_3p5ms_esr130_hws_end AVG v(hws_inc02_2c_detr_3p5ms_esr130) from=17.5m to=19.5m
+meas tran inc02_2c_detr_3p5ms_esr130_sdr_min MIN v(sdr_inc02_2c_detr_3p5ms_esr130) from=3.05m to=19.5m
+meas tran inc02_2c_detr_3p5ms_esr130_sdl_min MIN v(sdl_inc02_2c_detr_3p5ms_esr130) from=3.05m to=19.5m
+meas tran inc02_2c_detr_3p5ms_esr130_opt_min MIN v(opt_inc02_2c_detr_3p5ms_esr130) from=3.05m to=19.5m
+let dv_fgr_inc02_2c_detr_3p5ms_esr130 = v(vsrc_r_inc02_2c_detr_3p5ms_esr130) - v(vbus_inc02_2c_detr_3p5ms_esr130)
+meas tran inc02_2c_detr_3p5ms_esr130_fgr_drop_max MAX dv_fgr_inc02_2c_detr_3p5ms_esr130 from=3.0m to=19.5m
+meas tran mode_3c_detlr_5ms_esr130_cold_v3v3_min MIN v(v3v3_mode_3c_detlr_5ms_esr130) from=0m to=3.0m
+meas tran mode_3c_detlr_5ms_esr130_v3v3_min MIN v(v3v3_mode_3c_detlr_5ms_esr130) from=3.0m to=19.5m
+meas tran mode_3c_detlr_5ms_esr130_v3v3_end AVG v(v3v3_mode_3c_detlr_5ms_esr130) from=17.5m to=19.5m
+meas tran mode_3c_detlr_5ms_esr130_vbus_min MIN v(vbus_mode_3c_detlr_5ms_esr130) from=3.0m to=19.5m
+meas tran mode_3c_detlr_5ms_esr130_hws_min MIN v(hws_mode_3c_detlr_5ms_esr130) from=3.0m to=19.5m
+meas tran mode_3c_detlr_5ms_esr130_hws_end AVG v(hws_mode_3c_detlr_5ms_esr130) from=17.5m to=19.5m
+meas tran mode_3c_detlr_5ms_esr130_sdr_min MIN v(sdr_mode_3c_detlr_5ms_esr130) from=3.05m to=19.5m
+meas tran mode_3c_detlr_5ms_esr130_sdl_min MIN v(sdl_mode_3c_detlr_5ms_esr130) from=3.05m to=19.5m
+meas tran mode_3c_detlr_5ms_esr130_opt_min MIN v(opt_mode_3c_detlr_5ms_esr130) from=3.05m to=19.5m
+let dv_fgr_mode_3c_detlr_5ms_esr130 = v(vsrc_r_mode_3c_detlr_5ms_esr130) - v(vbus_mode_3c_detlr_5ms_esr130)
+meas tran mode_3c_detlr_5ms_esr130_fgr_drop_max MAX dv_fgr_mode_3c_detlr_5ms_esr130 from=3.0m to=19.5m
+meas tran mode_3c_nolb_5ms_nom_cold_v3v3_min MIN v(v3v3_mode_3c_nolb_5ms_nom) from=0m to=3.0m
+meas tran mode_3c_nolb_5ms_nom_v3v3_min MIN v(v3v3_mode_3c_nolb_5ms_nom) from=3.0m to=19.5m
+meas tran mode_3c_nolb_5ms_nom_v3v3_end AVG v(v3v3_mode_3c_nolb_5ms_nom) from=17.5m to=19.5m
+meas tran mode_3c_nolb_5ms_nom_vbus_min MIN v(vbus_mode_3c_nolb_5ms_nom) from=3.0m to=19.5m
+meas tran mode_3c_nolb_5ms_nom_hws_min MIN v(hws_mode_3c_nolb_5ms_nom) from=3.0m to=19.5m
+meas tran mode_3c_nolb_5ms_nom_hws_end AVG v(hws_mode_3c_nolb_5ms_nom) from=17.5m to=19.5m
+meas tran mode_3c_nolb_5ms_nom_sdr_min MIN v(sdr_mode_3c_nolb_5ms_nom) from=3.05m to=19.5m
+meas tran mode_3c_nolb_5ms_nom_sdl_min MIN v(sdl_mode_3c_nolb_5ms_nom) from=3.05m to=19.5m
+meas tran mode_3c_nolb_5ms_nom_opt_min MIN v(opt_mode_3c_nolb_5ms_nom) from=3.05m to=19.5m
+let dv_fgr_mode_3c_nolb_5ms_nom = v(vsrc_r_mode_3c_nolb_5ms_nom) - v(vbus_mode_3c_nolb_5ms_nom)
+meas tran mode_3c_nolb_5ms_nom_fgr_drop_max MAX dv_fgr_mode_3c_nolb_5ms_nom from=3.0m to=19.5m
+meas tran mode_4c_400mw_esr130_cold_v3v3_min MIN v(v3v3_mode_4c_400mw_esr130) from=0m to=3.0m
+meas tran mode_4c_400mw_esr130_v3v3_min MIN v(v3v3_mode_4c_400mw_esr130) from=3.0m to=19.5m
+meas tran mode_4c_400mw_esr130_v3v3_end AVG v(v3v3_mode_4c_400mw_esr130) from=17.5m to=19.5m
+meas tran mode_4c_400mw_esr130_vbus_min MIN v(vbus_mode_4c_400mw_esr130) from=3.0m to=19.5m
+meas tran mode_4c_400mw_esr130_hws_min MIN v(hws_mode_4c_400mw_esr130) from=3.0m to=19.5m
+meas tran mode_4c_400mw_esr130_hws_end AVG v(hws_mode_4c_400mw_esr130) from=17.5m to=19.5m
+meas tran mode_4c_400mw_esr130_sdr_min MIN v(sdr_mode_4c_400mw_esr130) from=3.05m to=19.5m
+meas tran mode_4c_400mw_esr130_sdl_min MIN v(sdl_mode_4c_400mw_esr130) from=3.05m to=19.5m
+meas tran mode_4c_400mw_esr130_opt_min MIN v(opt_mode_4c_400mw_esr130) from=3.05m to=19.5m
+let dv_fgr_mode_4c_400mw_esr130 = v(vsrc_r_mode_4c_400mw_esr130) - v(vbus_mode_4c_400mw_esr130)
+meas tran mode_4c_400mw_esr130_fgr_drop_max MAX dv_fgr_mode_4c_400mw_esr130 from=3.0m to=19.5m
+meas tran inc04_1c_100mw_nom_cold_v3v3_min MIN v(v3v3_inc04_1c_100mw_nom) from=0m to=3.0m
+meas tran inc04_1c_100mw_nom_v3v3_min MIN v(v3v3_inc04_1c_100mw_nom) from=3.0m to=19.5m
+meas tran inc04_1c_100mw_nom_v3v3_end AVG v(v3v3_inc04_1c_100mw_nom) from=17.5m to=19.5m
+meas tran inc04_1c_100mw_nom_vbus_min MIN v(vbus_inc04_1c_100mw_nom) from=3.0m to=19.5m
+meas tran inc04_1c_100mw_nom_hws_min MIN v(hws_inc04_1c_100mw_nom) from=3.0m to=19.5m
+meas tran inc04_1c_100mw_nom_hws_end AVG v(hws_inc04_1c_100mw_nom) from=17.5m to=19.5m
+meas tran inc04_1c_100mw_nom_sdr_min MIN v(sdr_inc04_1c_100mw_nom) from=3.05m to=19.5m
+meas tran inc04_1c_100mw_nom_sdl_min MIN v(sdl_inc04_1c_100mw_nom) from=3.05m to=19.5m
+meas tran inc04_1c_100mw_nom_opt_min MIN v(opt_inc04_1c_100mw_nom) from=3.05m to=19.5m
+let dv_fgr_inc04_1c_100mw_nom = v(vsrc_r_inc04_1c_100mw_nom) - v(vbus_inc04_1c_100mw_nom)
+meas tran inc04_1c_100mw_nom_fgr_drop_max MAX dv_fgr_inc04_1c_100mw_nom from=3.0m to=19.5m
+meas tran inc04_1c_100mw_esr130_cold_v3v3_min MIN v(v3v3_inc04_1c_100mw_esr130) from=0m to=3.0m
+meas tran inc04_1c_100mw_esr130_v3v3_min MIN v(v3v3_inc04_1c_100mw_esr130) from=3.0m to=19.5m
+meas tran inc04_1c_100mw_esr130_v3v3_end AVG v(v3v3_inc04_1c_100mw_esr130) from=17.5m to=19.5m
+meas tran inc04_1c_100mw_esr130_vbus_min MIN v(vbus_inc04_1c_100mw_esr130) from=3.0m to=19.5m
+meas tran inc04_1c_100mw_esr130_hws_min MIN v(hws_inc04_1c_100mw_esr130) from=3.0m to=19.5m
+meas tran inc04_1c_100mw_esr130_hws_end AVG v(hws_inc04_1c_100mw_esr130) from=17.5m to=19.5m
+meas tran inc04_1c_100mw_esr130_sdr_min MIN v(sdr_inc04_1c_100mw_esr130) from=3.05m to=19.5m
+meas tran inc04_1c_100mw_esr130_sdl_min MIN v(sdl_inc04_1c_100mw_esr130) from=3.05m to=19.5m
+meas tran inc04_1c_100mw_esr130_opt_min MIN v(opt_inc04_1c_100mw_esr130) from=3.05m to=19.5m
+let dv_fgr_inc04_1c_100mw_esr130 = v(vsrc_r_inc04_1c_100mw_esr130) - v(vbus_inc04_1c_100mw_esr130)
+meas tran inc04_1c_100mw_esr130_fgr_drop_max MAX dv_fgr_inc04_1c_100mw_esr130 from=3.0m to=19.5m
+meas tran inc04_1c_120mw_nom_cold_v3v3_min MIN v(v3v3_inc04_1c_120mw_nom) from=0m to=3.0m
+meas tran inc04_1c_120mw_nom_v3v3_min MIN v(v3v3_inc04_1c_120mw_nom) from=3.0m to=19.5m
+meas tran inc04_1c_120mw_nom_v3v3_end AVG v(v3v3_inc04_1c_120mw_nom) from=17.5m to=19.5m
+meas tran inc04_1c_120mw_nom_vbus_min MIN v(vbus_inc04_1c_120mw_nom) from=3.0m to=19.5m
+meas tran inc04_1c_120mw_nom_hws_min MIN v(hws_inc04_1c_120mw_nom) from=3.0m to=19.5m
+meas tran inc04_1c_120mw_nom_hws_end AVG v(hws_inc04_1c_120mw_nom) from=17.5m to=19.5m
+meas tran inc04_1c_120mw_nom_sdr_min MIN v(sdr_inc04_1c_120mw_nom) from=3.05m to=19.5m
+meas tran inc04_1c_120mw_nom_sdl_min MIN v(sdl_inc04_1c_120mw_nom) from=3.05m to=19.5m
+meas tran inc04_1c_120mw_nom_opt_min MIN v(opt_inc04_1c_120mw_nom) from=3.05m to=19.5m
+let dv_fgr_inc04_1c_120mw_nom = v(vsrc_r_inc04_1c_120mw_nom) - v(vbus_inc04_1c_120mw_nom)
+meas tran inc04_1c_120mw_nom_fgr_drop_max MAX dv_fgr_inc04_1c_120mw_nom from=3.0m to=19.5m
+meas tran inc04_1c_120mw_esr130_cold_v3v3_min MIN v(v3v3_inc04_1c_120mw_esr130) from=0m to=3.0m
+meas tran inc04_1c_120mw_esr130_v3v3_min MIN v(v3v3_inc04_1c_120mw_esr130) from=3.0m to=19.5m
+meas tran inc04_1c_120mw_esr130_v3v3_end AVG v(v3v3_inc04_1c_120mw_esr130) from=17.5m to=19.5m
+meas tran inc04_1c_120mw_esr130_vbus_min MIN v(vbus_inc04_1c_120mw_esr130) from=3.0m to=19.5m
+meas tran inc04_1c_120mw_esr130_hws_min MIN v(hws_inc04_1c_120mw_esr130) from=3.0m to=19.5m
+meas tran inc04_1c_120mw_esr130_hws_end AVG v(hws_inc04_1c_120mw_esr130) from=17.5m to=19.5m
+meas tran inc04_1c_120mw_esr130_sdr_min MIN v(sdr_inc04_1c_120mw_esr130) from=3.05m to=19.5m
+meas tran inc04_1c_120mw_esr130_sdl_min MIN v(sdl_inc04_1c_120mw_esr130) from=3.05m to=19.5m
+meas tran inc04_1c_120mw_esr130_opt_min MIN v(opt_inc04_1c_120mw_esr130) from=3.05m to=19.5m
+let dv_fgr_inc04_1c_120mw_esr130 = v(vsrc_r_inc04_1c_120mw_esr130) - v(vbus_inc04_1c_120mw_esr130)
+meas tran inc04_1c_120mw_esr130_fgr_drop_max MAX dv_fgr_inc04_1c_120mw_esr130 from=3.0m to=19.5m
+quit
+.endc
+.end

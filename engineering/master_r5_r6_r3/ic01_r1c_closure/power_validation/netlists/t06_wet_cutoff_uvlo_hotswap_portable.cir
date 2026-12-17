@@ -1,0 +1,84 @@
+* T06: Portable Wet-Cutoff (4.35V & 3.05V, 10k/50k wet vs 150k humid, Corrected RB521CM Polarity) + TB7 Dynamic UVLO (Vos=+10mV MAX) + Hot-Swap
+.include ../lib/halo_ic01_r1c_portable.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+* Part 1: Wet-Cutoff at 4.35V (10k wet R & L) AND 3.05V Low-SOC (50k wet vs 150k humid)
+V_VSYS_H vsys_h 0 DC 4.35
+V_3V3_H  v3v3_h 0 DC 3.30
+R_WINT_H v3v3_h wint_h 100k
+C_WINT_H wint_h 0 22p
+R_VTR1H  vsys_h vth_rh 100k
+R_VTR2H  vth_rh 0 100k
+C_VTRH   vth_rh 0 100n
+R_SNSRH  vsys_h wpad_rh 100k
+V_WRH    c_wrh  0 PWL(0 0 0.99m 0 1.01m 5 2.49m 5 2.51m 0 6m 0)
+S_WRH    wpad_rh nwrh c_wrh 0 SW_WET
+R_WRH    nwrh   0 10k
+X_U36H   wpad_rh vth_rh wen_rh vsys_h 0 TLV7031_PP_R1
+* RB521CM-30T2R corrected: Anode (Pin 2) = WET_INT, Cathode (Pin 1) = WET_EN_R!
+D_WET_RH wint_h wen_rh D_RB521_IC
+
+R_VTL1H  v3v3_h vth_lh 100k
+R_VTL2H  vth_lh 0 100k
+C_VTLH   vth_lh 0 100n
+R_SNSLH  v3v3_h wpad_lh 100k
+V_WLH    c_wlh  0 PWL(0 0 3.49m 0 3.51m 5 4.99m 5 5.01m 0 6m 0)
+S_WLH    wpad_lh nwlh c_wlh 0 SW_WET
+R_WLH    nwlh   0 10k
+X_U27H   wpad_lh vth_lh wen_lh v3v3_h 0 TLV7031_PP_R1
+D_WET_LH wint_h wen_lh D_RB521_IC
+
+* Low-SOC 3.05V Wet (50k @ 1..2.5ms) vs Humid (150k @ 3.5..5ms)
+V_VSYS_L vsys_l 0 DC 3.05
+R_WINT_L vsys_l wint_l 100k
+R_VTR1L  vsys_l vth_rl 100k
+R_VTR2L  vth_rl 0 100k
+C_VTRL   vth_rl 0 100n
+R_SNSRL  vsys_l wpad_rl 100k
+S_W50    wpad_rl nw50 c_wrh 0 SW_WET
+R_W50    nw50   0 50k
+S_H150   wpad_rl nh150 c_wlh 0 SW_WET
+R_H150   nh150  0 150k
+X_U36L   wpad_rl vth_rl wen_rl vsys_l 0 TLV7031_PP_R1
+D_WET_RL wint_l wen_rl D_RB521_IC
+
+* Part 2: TB7 Dynamic UVLO & Reverse Back-Feed on NTS4101PT1G with worst-case MCP6566 Vos=+10mV MAX
+V_UV_IN  vin_uv 0 DC 0.0
+R_UV_S   vin_uv drn_uv 0.05
+V_UV_OUT vout_uv 0 PWL(0 0 0.2m 0 0.25m 4.35 2.5m 4.35 2.55m 5.50 6m 5.50)
+X_ID_UV  drn_uv vout_uv 0 FAST_IDEAL_DIODE_NTS4101 PARAMS: VOS_CMP=0.010
+
+* Part 3: Live Hot-Swap Re-Plug of RR (3.70V cell plugged into 4.30V bus at t=1.5ms, unplugged at t=4.0ms!)
+V_REF_HS n_refhs 0 DC 1.250
+V_BUS_HS vbus_hs 0 DC 4.30
+V_CELL_H vcel_h  0 DC 3.70
+R_CELL_H vcel_h  n_hs_c 0.620
+V_SW_HS  c_hs    0 PWL(0 0 1.49m 0 1.51m 5 3.99m 5 4.01m 0 6m 0)
+S_HS     n_hs_c  n_hs_in c_hs 0 SW_WET
+X_BR_HS  n_hs_in vbus_hs n_refhs 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215 VOS_CMP=0.010
+
+.model SW_WET SW(Ron=0.1 Roff=100Meg Vt=2.5 Vh=0.2)
+.model D_RB521_IC D(Is=2e-7 N=1.05 Rs=1.2 Cjo=8p Tt=2n)
+.tran 5u 6m 0 5u
+.control
+run
+set wr_vecnames
+let i_rev_uv = -i(V_UV_IN)
+let i_hs_rr  = -i(V_CELL_H)
+wrdata ../waveforms/t06_wet_cutoff_uvlo_hotswap_portable.dat v(wint_h) v(wen_rh) v(wen_lh) v(wen_rl) i_rev_uv i_hs_rr
+meas tran wet4v35_dry_int   MAX v(wint_h) from=0.2m to=0.9m
+meas tran wet4v35_r_en_low  AVG v(wen_rh) from=1.3m to=2.3m
+meas tran wet4v35_r_int_irq AVG v(wint_h) from=1.3m to=2.3m
+meas tran wet4v35_r_l_iso   AVG v(wen_lh) from=1.3m to=2.3m
+meas tran wet4v35_l_en_low  AVG v(wen_lh) from=3.8m to=4.8m
+meas tran wet4v35_l_int_irq AVG v(wint_h) from=3.8m to=4.8m
+meas tran wet4v35_l_r_iso   AVG v(wen_rh) from=3.8m to=4.8m
+meas tran wet3v05_50k_low   AVG v(wen_rl) from=1.3m to=2.3m
+meas tran wet3v05_150k_high AVG v(wen_rl) from=3.8m to=4.8m
+meas tran uvlo_vos10_irev_pk MIN i_rev_uv from=0.2m to=5.9m
+meas tran uvlo_vos10_irev_ss AVG i_rev_uv from=4.5m to=5.8m
+meas tran hotswap_irev_pk    MIN i_hs_rr  from=1.4m to=4.5m
+meas tran hotswap_irev_ss    AVG i_hs_rr  from=2.5m to=3.8m
+quit
+.endc
+.end

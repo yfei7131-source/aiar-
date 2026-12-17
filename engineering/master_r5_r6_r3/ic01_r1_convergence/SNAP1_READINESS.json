@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0.0-ic01-r1",
+  "task_id": "INT-02-CR01-R5-R6-R3-IC01-R1",
+  "evaluated_at": "2026-12-05",
+  "central_management_main": "72420069cd2ab8ac27e9b2ac2e45d0053932aa71",
+  "snap1_ready": false,
+  "snap1_status": "BLOCKED / WAIT_INPUT",
+  "window_00_ic01_r1_exit_status": "WAIT_INPUT",
+  "baseline_lock_snap1_generated": false,
+  "governance_redlines": {
+    "not_frozen": true,
+    "not_for_fab": true,
+    "no_procurement": true,
+    "no_auto_merge_main": true,
+    "historical_38_gates_preserved": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED",
+    "t02_status": "OPEN / FAIL_HISTORICAL_M09_PENDING_D08B (NOT CLOSED)",
+    "d08_b_approved": false,
+    "int03_released": false
+  },
+  "window_00_preconditions_completed": [
+    {
+      "id": "W00-01",
+      "check": "Native KiCad 9.0.9 DRC/ERC/Parity/Netlists on all 3 boards",
+      "status": "PASS",
+      "evidence": "0/0/0 DRC err, 0/0/0 shorts, 0/0/0 dangling, 0/0/0 parity, 0/0/0 ERC err, 14 ERC warns (0 lib_symbol_issues), 3x .net"
+    },
+    {
+      "id": "W00-02",
+      "check": "02_FW netlist bugs F1..F5 + 4-cell ADC1 + 2x Skin NTC + EN_RST RC",
+      "status": "PASS_STAGED_AWAITING_FW_ACK",
+      "evidence": "U36.5->VSYS, VTH_1V65 dividers, D_WET_L/R + WET_INT, I2C0/1 pull-ups, 4x ADC1 + 2x Skin NTC, U2 P2..P6 wired"
+    },
+    {
+      "id": "W00-03",
+      "check": "05_SCM P0 DOA Y1 active XO -> passive 7D040000E01 + U5-05B NTS4101PT1G + real IPC footprints",
+      "status": "PASS",
+      "evidence": "12 real IPC-7351 footprints in HALO_R6R3_REAL.pretty (incl. U1/U11/U20 EPADs & U6/U21 3x3 DSBGA-9)"
+    },
+    {
+      "id": "W00-04",
+      "check": "04_ME IC01-ECO-01..05 (Q_REV_RR out of Z3 B.Cu, PCB3 U-slot, MK1/MK2 NPTH, DN_PCB1/2/3_1 25.5/12.0/3.5)",
+      "status": "PASS",
+      "evidence": "FreeCAD 1.1.3 PASS_FULL90_AND_IC01_ME01A_ME02_ME03_ZERO_COLLISION (0.0000mm3)"
+    },
+    {
+      "id": "W00-05",
+      "check": "Historical 385 & IC01-R1 525 unconnected classification (NO premature auto-routing)",
+      "status": "PASS",
+      "evidence": "ic01_r1_convergence/UNCONNECTED_CLASSIFICATION_385_AND_IC01R1.json & .csv"
+    },
+    {
+      "id": "W00-06",
+      "check": "Original M09 (2.330V FAIL preserved) + 4-branch load-share + NTS4101PT1G + F1/F2/F3 wet-cutoff ngspice-42 proof",
+      "status": "PASS_HONEST_DUAL_CRITERION",
+      "evidence": "ic01_r1_convergence/power_topology_audit/IC01_R1_POWER_TOPOLOGY_AUDIT.json"
+    },
+    {
+      "id": "W00-07",
+      "check": "D09 technical targets gap register (without overthrowing architecture or blocking IC01)",
+      "status": "PASS",
+      "evidence": "ic01_r1_convergence/D09_GAP_REGISTER.csv (10 quantified gaps)"
+    }
+  ],
+  "blocking_external_gates_preventing_snap1_release": [
+    {
+      "wait_id": "WAIT_01_QA_V3_1_INDEPENDENT_ADMISSION",
+      "owner_window": "01_QA (agent/qa-02 @ 23f32b19) + 06_EDA (agent/eda-03 @ 6f13e44c)",
+      "severity": "P0_HARD_GATE",
+      "current_state": "BLOCKED: 06_EDA v3.1.0-ic01 (6f13e44c) still has expected_manifest & self-signed whitelist issues noted in CENTRAL_REVIEW.md and has NOT been independently admitted by 01_QA.",
+      "required_artifact": "Fixed 06_EDA executor commit + 01_QA independent QA_ADMISSION.json admitting HALO v3.x AND countersigning 00_MASTER IC01-R1 candidate (with commit & SHA-256)."
+    },
+    {
+      "wait_id": "WAIT_02_FW_IC01_R1_INTERFACE_SIGNOFF",
+      "owner_window": "02_FW (agent/fw-02 @ 9a7a83e9)",
+      "severity": "P0_INTERFACE_GATE",
+      "current_state": "WAIT_INPUT: 00_MASTER implemented all F1..F5 fixes, 4x ADC1, 2x Skin NTCs, and ESP32-S3 GPIO map recommendations in IC01-R1; awaits 02_FW formal sign-off on contracts/HARDWARE_INTERFACE.json v1.2.0-ic01-r1.",
+      "required_artifact": "02_FW IC01-R1 sign-off JSON/MD binding contracts/HARDWARE_INTERFACE.json v1.2.0-ic01-r1 SHA-256 & 4MB vs 8MB Flash confirmation."
+    },
+    {
+      "wait_id": "WAIT_04_ME_IC01_R1_BREP_AND_USBC_ACK",
+      "owner_window": "04_ME (agent/me-02 @ 1fc5cd71)",
+      "severity": "P0_MECHANICAL_GATE",
+      "current_state": "WAIT_INPUT: 00_MASTER resolved IC01-ECO-01..05 (Q_REV_RR->Z2 F.Cu, PCB3 U-slot, MK1/MK2 NPTH, DN_PCB1/2/3_1=25.5/12.0/3.5, NTS4101PT1G 0.90mm); awaits 04_ME B-Rep regression on IC01-R1 PCBs + GCT USB4505/4510 mid-mount MPN & R=0.30/0.40mm corner confirmation.",
+      "required_artifact": "04_ME IC01-R1 audit JSON binding IC01-R1 PCB SHA-256s + locked mid-mount USB-C MPN."
+    },
+    {
+      "wait_id": "WAIT_05_SCM_IC01_R1_BOM_AND_RFQS",
+      "owner_window": "05_SCM (agent/scm-02 @ c06ee9d2)",
+      "severity": "P1_COST_AND_BOM_GATE",
+      "current_state": "WAIT_INPUT: 00_MASTER adopted 7D040000E01, NTS4101PT1G, +2x RB521CM, +31x 0201 FW-02 passives, and ¥560 2x6L+1x4L split; 5/5 external RFQs remain 0.0% formal vendor quotes.",
+      "required_artifact": "05_SCM IC01-R1 incremental cost check + PACK-142 lock confirmation + external RFQ-01..05 formal vendor quotes."
+    },
+    {
+      "wait_id": "WAIT_OWNER_D08B_PROCESS_AND_WHITELIST_RULING",
+      "owner_window": "CENTRAL_OWNER",
+      "severity": "P0_GOVERNANCE_GATE",
+      "current_state": "OPEN: D08-B unapproved (T02 stays FAIL/OPEN); PCB via process (dog-bone 91/267 legacy via-in-pad vs paid 6L POFV ¥680) & 06_EDA WL-PCB1-01..03/WL-PCB2-01 whitelist await formal owner approval.",
+      "required_artifact": "Central owner ruling on D08-B, 6L TH vs paid POFV + PCB3 4L split, PACK-142 vs PACK-149 lock, and authorized whitelist signature."
+    }
+  ]
+}

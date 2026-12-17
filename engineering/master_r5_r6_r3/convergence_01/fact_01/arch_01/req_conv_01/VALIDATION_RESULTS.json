@@ -1,0 +1,199 @@
+{
+  "document_id": "IC01_CONV_03_REQ_CONV_01_VALIDATION_RESULTS",
+  "task_id": "IC01-CONV-03 / REQ-CONV-01",
+  "timestamp_utc": "2026-12-12T15:12:35.457666+00:00",
+  "scope_note": "Minimal incremental anti-misjudgment guard tests ONLY (reuses DEC-174 closed 82/82 ARCH-01 validator tests without re-running them).",
+  "total_tests": 9,
+  "passed": 9,
+  "failed": 0,
+  "all_pass": true,
+  "tests": [
+    {
+      "id": "T01_strict_lt_10mA_boundary",
+      "description": "Exact 10.0 mA MUST FAIL strict '< 10.0 mA' gate; 9.9999 mA passes",
+      "input": {
+        "case_exact_10": [
+          10.0,
+          0.0
+        ],
+        "case_below_10": [
+          9.9999,
+          2.8178
+        ]
+      },
+      "expected": [
+        "FAIL",
+        "PASS"
+      ],
+      "actual": [
+        "FAIL",
+        "PASS"
+      ],
+      "pass": true
+    },
+    {
+      "id": "T02_dimensional_power_bounds",
+      "description": "N*V*10mA == 128.0/64.0 mW; 334.5984/205.785/128.0 all strictly incompatible",
+      "input": {
+        "4c_334.6mW": [
+          4,
+          3.2,
+          334.5984
+        ],
+        "2c_205.8mW": [
+          2,
+          3.2,
+          205.785
+        ],
+        "4c_exact_128mW": [
+          4,
+          3.2,
+          128.0
+        ]
+      },
+      "expected": [
+        [
+          false,
+          128.0
+        ],
+        [
+          false,
+          64.0
+        ],
+        [
+          false,
+          128.0
+        ]
+      ],
+      "actual": [
+        [
+          false,
+          128.0
+        ],
+        [
+          false,
+          64.0
+        ],
+        [
+          false,
+          128.0
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "id": "T03_unknown_node_or_window_rejected",
+      "description": "Missing measurement node or time window MUST return UNKNOWN_REJECT_PASS even if current < 10 mA",
+      "input": {
+        "missing_node": [
+          1.5,
+          0.5,
+          false,
+          true
+        ],
+        "missing_window": [
+          1.5,
+          0.5,
+          true,
+          false
+        ]
+      },
+      "expected": [
+        "UNKNOWN_REJECT_PASS",
+        "UNKNOWN_REJECT_PASS"
+      ],
+      "actual": [
+        "UNKNOWN_REJECT_PASS",
+        "UNKNOWN_REJECT_PASS"
+      ],
+      "pass": true
+    },
+    {
+      "id": "T04_reverse_pass_cannot_mask_fwd_fail",
+      "description": "Z1 PP_bounce_1p0 (fwd=1742.94mA, rev=0.47mA) MUST FAIL standing bidirectional gate",
+      "input": {
+        "fwd_mA": 1742.94,
+        "rev_mA": 0.469729
+      },
+      "expected": "FAIL",
+      "actual": "FAIL",
+      "pass": true
+    },
+    {
+      "id": "T05_missing_vendor_evidence_blocks_pass",
+      "description": "PACK-142 (2+2 count match) with vendor_pcm_verified=False MUST return WAIT_EVIDENCE",
+      "input": {
+        "board": [
+          2,
+          2
+        ],
+        "pack_142": [
+          2,
+          2
+        ],
+        "vendor_pcm_verified": false
+      },
+      "expected": "WAIT_EVIDENCE",
+      "actual": "WAIT_EVIDENCE",
+      "pass": true
+    },
+    {
+      "id": "T06_pack149_slot_mismatch_rejected",
+      "description": "PACK-149 (1x4.20V + 3x4.35V) against fixed 2+2 board MUST return CONFLICT_SLOT_MISMATCH",
+      "input": {
+        "board": [
+          2,
+          2
+        ],
+        "pack_149": [
+          1,
+          3
+        ]
+      },
+      "expected": "CONFLICT_SLOT_MISMATCH",
+      "actual": "CONFLICT_SLOT_MISMATCH",
+      "pass": true
+    },
+    {
+      "id": "T07_pogo_unknown_drawing_rejected",
+      "description": "Pogo DET=5 vs RFQ=7 with no signed vendor drawing MUST NOT pass or guess",
+      "input": {
+        "board_det_pad": 5,
+        "rfq_recess_contact": 7,
+        "signed_vendor_drawing_exists": false
+      },
+      "expected": "UNKNOWN_WAIT_EVIDENCE",
+      "actual": "UNKNOWN_WAIT_EVIDENCE",
+      "pass": true
+    },
+    {
+      "id": "T08_two_side_sum_unidentifiable",
+      "description": "(I_RB=20, I_RR=20) and (I_RB=35, I_RR=5) yield identical right-side sum 40 mA -> unidentifiable",
+      "input": {
+        "base": [
+          20.0,
+          20.0
+        ],
+        "delta": 15.0
+      },
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "T09_artifact_invariants_and_no_drift",
+      "description": "All 4 core REQ-CONV-01 JSON outputs satisfy standing governance & analytical invariants",
+      "input": {
+        "files": [
+          "REQ_TRACE.json",
+          "POWER_FEASIBILITY.json",
+          "INTERFACE_CONVERGENCE.json",
+          "NEXT_ACTIONS.json"
+        ]
+      },
+      "expected": true,
+      "actual": true,
+      "pass": true
+    }
+  ]
+}

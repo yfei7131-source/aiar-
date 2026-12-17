@@ -1,0 +1,21 @@
+包,来源与需求,目标,原理,路线与设计,方法和输入深度,实际突破,实测或计算指标,实际制品,剩余差距与恢复条件,成熟度与退出
+E1,DEC206 DG-RC01 CE03-CEN-01,A0端功率,KCL和能量守恒,按3V3及直接负载分项,无显示11模式4接入状态3电压,分出可暂停与保安负载,两基座3.7V监听代理88.748mW大于上界73.774mW,rails.csv modes.csv budget.py,实物轨迹和最低服务未定,条件反证
+E1,DEC206 DG-RC01,不等SOC切换,各路端功率上确界,独立DCIR和混合OCV,满电和偏差两种限额,两只满电基座也排除给定监听代理,4.2V两路上界83.774mW低于88.748mW,boundary.csv bounds.py,无法由功率反推均流或全温安全,理论排除
+E1,DEC206 DG-RC01,储能能否补突发,半CV平方和ESR及净回充,分侧聚合容量上界,131至388uF和两档ESR,周期能量约束,TX代理262uF及20mΩ约429us和5.47ms回充,duty.csv budget.json,真实偏压及时间缺失,CONDITIONAL
+E1,DEC206 DG-RC01,电源启动,输出电容储能,核U4和U5引脚与原生端点,22u和1u假设线性斜坡,3V3和1V8均无直接输出电容,122.72uJ大于双路1ms上限74uJ,keeper/ldoramp.cir lock.json,待滤波和真实启动边界,BLOCKED
+E1,DEC206 DG-RC01,最小保安域,双阻独立限流与双向断开,两级单向屏障加锁止,过载反灌低压和短路,消除试验自动反复使能,3次降到1次且单基座保持最低2.445V,keeper.py interlock.py por.json Lab.kicad_sch,漏电寄生温漂未证且服务待批,隔离仿真
+E2,DEC208 DG-RC01 CE03-CEN-02,四支路同版,原生位号UID与单位,逐脚绑定库和原理图网表及PCB,4乘42个支路元件逐项匹配,RC源恢复真实值,4路220.9us对旧2.209us,FACT.json RC.csv native.lib facts.py,分流器为系列占位且芯片宏未授权签认,映射限定
+E2,DEC208 DG-RC01,防止模型漂移,拒绝非同源参数,事实与网表双重拒绝,十倍百倍单位缺项交换反向等,实际拒绝两层错误,36个事实变异及24个网表变异,rejections.csv bind.py cross.py,仍需独立原厂模型,验证限定
+E2,DEC208 DG-RC01,原生保护峰值,四路电芯和局部分流观测,触点和故障瞬态,9个切换及恢复1000us或卡开2个切换,区分端口和分流读数,10组完整轨迹全越限且短栅样本239.079mA,native/results.json peaks.json measurement.csv,负载为82Ω压力测试且保护未证,FAIL
+E2,DEC208 DG-RC01,响应可信度,离散步长与接触方程,40ns及20ns对比,硬触点与有限斜率,剔除不稳硬边峰值的唯一性结论,平滑两次均59.650mA且末窗LR58.841mA,sweep.py native/smoothfine.cir,实际触点与低过驱未测,FAIL
+E2,DEC208 DG-RC01,轻负载反例保护,完整瞬态才可计数,470Ω等压初态和连续边替代,保留资源和收敛错误,零退出也识别中止,第一次158.45s中止及第二次550us截断,native/equal_limit.json native/balanced.partial.json,两种尝试后待新宏或真实启动输入,暂停
+E3,DEC207 DG-RC02 CE03-CEN-03,四槽低电流,保证区间与上电失效,170基线对155和180及4071,复位通信掉地和温控对照,识别地址与默认禁止差距,两种数字充电器复位均10mA且全温低流缺证,sources.md Lab.net charge_logic.csv,需要独立失效安全和全温保证,BLOCKED
+E3,DEC207 DG-RC02,预充与复位限峰,BAT电容及一阶KCL,四路预充加独立断开,1u和2u及失效轨迹并作10ns复核,区分数值超调及真实假设越限,10.5mA边界在1.486至1.719us越限,charge3.py charge.json reset.json charge_barrier.csv,仅注入式CC且未签认芯片时序,FAIL
+E3,DEC207 DG-RC02,PCM保护身份,REG和OVP极限组合,两种PCM四槽三款充电器,0至60°C及动作延迟,排除4.35V使用00,155与00最好负33.25mV而03最小正33.25mV,margins.csv ce2/slots.json,UVP和OCD及SOA缺证且U10及U25不换料,HOLD
+E3,DEC207 DG-RC02,独立温感,热敏并联偏置,专用返回与故障矩阵,开短路和正负100mV参考偏移,热点可能落入允许窗,45°C偏移后0.321至0.336V进入试验窗,thermal_return.csv Lab.kicad_sch,需NTC曲线及独立断能,FAIL
+E4,DEC209 DG-RC04 CE03-CEN-04,固定主控串行链,引脚复用和带宽,四线及申请与故障回读,4和8MHz及重传和缓存,签出额外导体需求,还缺3条指派且32KiB重传77.96ms,serial.csv link_budget.csv ICD.json,实配模组和独立可见状态与强制撤销未证,BLOCKED
+E4,DEC209 DG-RC03,物理配对,刚体对合和倾角,尾部8种对合与快拆四视向,原生焊盘坐标及84顺序三档倾角,尾接10点同号旋转270度重合,实体0/84且7脚GND与5脚DET不同,pogo.csv order.csv link.py,须确认四段配偶件与磨损边界,BLOCKED
+E4,DEC209 DG-RC06,右麦与铰链,实体交并和间距,参数导声槽和试轴,五深度五角度与天线位移,导声件跨3.60mm偏移,0.14mm名义在0.15mm误差下不足且5度干涉1.491mm³,mechanical/HALO.FCStd AcousticSection.step section.json,未签认试轴声学与射频,HOLD
+E5,DG-RC05 DG-RC06,三板增量,保留铜组和判据,成组移动未接铜封装,原生DRC及pcbnew保存回读,庭院13降至8并保留局部0.060mm,98段及1051端点均保留且812未连,placement.json copper.json eco1.json eco2.json,四库差异和8间距及叠层回流待解,HOLD
+E5,DG-RC05 DG-RC07,物料及驱动追踪,目标与物理并集,同版BOM和实脚型别,原生ERC和0402及二极管试放,明确新增5项电源错误,21项ERC及45缺16遗19争议217未知且报价0,BOM.csv DFM.json drivers.csv cost.json RFQ.md,待真驱动和报价及制造质量与G26证据,BLOCKED
+V,DEC210 HK01至06,联合复核,否决错误成功,哈希和原始波形全点扫描,工程根只读回归及封包CRC,区分完整与截断,36完整1139232点和1截断及1无波形中止,V.json cross.py seal03.py CE02_A_evidence.json,远端以包外回执为准且中央另验,REWORK_SCOPED

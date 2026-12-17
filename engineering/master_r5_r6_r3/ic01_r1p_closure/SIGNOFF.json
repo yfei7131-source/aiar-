@@ -1,0 +1,47 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-P-00-MASTER-SIGNOFF",
+  "generated_utc": "2026-12-08T23:26:37.450744+00:00",
+  "window": "ZYD-HALO-00-MASTER",
+  "task_id": "IC01-R1-P-00",
+  "owner_decisions": "DEC-51..58",
+  "verdict": "CONDITIONAL",
+  "verdict_reasons": [
+    "Model-level closures completed with native ngspice-42 rc=0 across P01..P04 (P01 -25/-23 FPs & invalid MCP6567T-E/MF corrected; P02 active-low 80ns/50mV/us <=-2.46mA WC & 3.80V Iq cut from 7.2136mW to 3.8528/2.5759mW; P03 U40 SBVS050 ramp vs t_d separated & DET=0.3us; P04 276.58uJ 2us root cause proved & fixed to <0.01uJ with collapsed-zone separation).",
+    "NOT PASS/FROZEN because: (1) R1O-GPT-HW-01 & R1L-HW-K03D-TPD-01 low-OD 10/20mV physical guarantee remains BLOCKED (bench required); (2) R1-P candidates have NOT been independently audited by 01_QA, 04_ME (native FreeCAD), or 05_SCM (live BOM/RFQ <=¥3,000); (3) D08-B, T02, 35ms interface, M09 FAIL, CMRR/DET/Cell/SOA bench & SNAP-1 remain open/blocked."
+  ],
+  "governance": {
+    "status": "NOT FROZEN / NOT FOR FAB",
+    "formal_routing_authorized": false,
+    "final_architecture_selected": false,
+    "d08_b_frozen": false,
+    "fw_35ms_interface_frozen": false,
+    "fabrication_authorized": false,
+    "purchase_authorized": false,
+    "snap1_status": "BLOCKED",
+    "formal_38_gates": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED",
+    "frozen_metrics": "AR 40%, A0 75%, formal 2/11 = 18.2%, historical 82/100"
+  },
+  "verified_r1p_highlights": {
+    "P01_net_added_fps_vs_r1l": "Opt1: A+16(13/3), B+12(9/3); Opt2: A+18(14/4), B+14(10/4) — vs R1-N A+41/B+37 & R1-O O04 Opt1 A+30/B+26",
+    "P02_80ns_50mV_us_0_27_60C_worst_mA": -2.4738,
+    "P02_3v80_4branch_iq_mW": {
+      "R1O_repro": 7.2136,
+      "P02_Opt2_MCP6566": 3.8528,
+      "P02_Opt1_TLV9022": 2.5759
+    },
+    "P03_det_latency_us": [
+      0.3,
+      0.3
+    ],
+    "P04_route_a_100mw_5us_2us_v_min_V": [
+      3.107607,
+      3.107607
+    ],
+    "P04_route_a_100mw_5us_2us_res_uJ": [
+      0.0007,
+      0.0002
+    ],
+    "P04_route_b_80mw_5us_v_min_V": 3.110132,
+    "P04_route_b_80mw_5us_res_uJ": 0.0015
+  }
+}

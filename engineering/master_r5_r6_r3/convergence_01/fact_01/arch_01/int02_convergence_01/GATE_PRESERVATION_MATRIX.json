@@ -1,0 +1,222 @@
+{
+  "task": "HALO-INT02-CONVERGENCE-01",
+  "baseline_sources": [
+    "contract section 3",
+    "wbs.technical_gate",
+    "review",
+    "s4/SIGNOFF.json",
+    "s3/SIGNOFF.json"
+  ],
+  "previous": {
+    "a0_wbs_progress": "38/100 (unchanged)",
+    "formal_stage_progress": "2/11 = 18.18% (unchanged)",
+    "gates_38_summary": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED (unchanged)",
+    "standing_tb6_gate": "Per-branch absolute peak strictly < 10.0 mA (unchanged; 16/16 Z1 FAIL retained)",
+    "m09_and_t02": "M09 FAIL / T02 OPEN / D08-B unfrozen",
+    "active_research_candidates": [
+      "K2-OD-UNIFIED-367",
+      "K2-PP-UNIFIED-363"
+    ],
+    "mvp_plan_status": "S0..S5 PLAN_ONLY",
+    "formal_pcb_status": "338 FP / 86 seg / 0 via / 815 unconn / 189 DRC warn — untouched",
+    "release_status": "SNAP-1 BLOCKED / FINAL NOT GENERATED / formal_routing_authorized=false / NOT FROZEN / NOT FOR FAB",
+    "perf_00_status": "CONDITIONAL / 0/7 (100x UNPROVEN)",
+    "kicad_main_platform_and_eda_v327": "KiCad 9.0.9 formal main platform unchanged; EDA v3.2.7 production boundary unchanged"
+  },
+  "gate_count": 38,
+  "before": {
+    "PASS": 6,
+    "OPEN": 29,
+    "CONDITIONAL": 1,
+    "FAIL": 1,
+    "BLOCKED": 1
+  },
+  "after": {
+    "PASS": 6,
+    "OPEN": 29,
+    "CONDITIONAL": 1,
+    "FAIL": 1,
+    "BLOCKED": 1
+  },
+  "status_changes": [],
+  "pass_scope": "Six inherited document or policy passes. The execution contract supplies aggregate counts and named constraints. No invented per-ID allocation or new qualification of 38 gates.",
+  "research_coverage_only": [
+    {
+      "id": "TB6",
+      "fixed_source": "contract",
+      "applicability_scope": "power",
+      "constraint": "Each branch peak absolute <10 mA",
+      "counterexample": "16 historical failures including forward current",
+      "executable_check": "validate_stage.py / TB6",
+      "evidence": "A1.history",
+      "status": "FAIL"
+    },
+    {
+      "id": "SLOT_PCM",
+      "fixed_source": "PCB1",
+      "applicability_scope": "battery",
+      "constraint": "Four independent slots with signed compatible charge/PCM and NTC",
+      "counterexample": "U10/U25 identity and 1+3 pack",
+      "executable_check": "validate_stage.py / SLOT_PCM",
+      "evidence": "A2.slots",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "FPC_DET",
+      "fixed_source": "PCB2",
+      "applicability_scope": "interface",
+      "constraint": "Bilateral signed four-plane mapping and timed safe order",
+      "counterexample": "Board pad 5 vs RFQ contact 7 without transformation",
+      "executable_check": "validate_stage.py / FPC_DET",
+      "evidence": "A3.sides",
+      "status": "WAIT_EVIDENCE"
+    },
+    {
+      "id": "G26",
+      "fixed_source": "contract",
+      "applicability_scope": "thermal",
+      "constraint": "At most 41 degC on skin",
+      "counterexample": "Unknown local transient impedance",
+      "executable_check": "validate_stage.py / G26",
+      "evidence": "C1.thermal",
+      "status": "OPEN"
+    },
+    {
+      "id": "M09",
+      "fixed_source": "s4/SIGNOFF.json",
+      "applicability_scope": "mechanical",
+      "constraint": "Preserve mechanical gate",
+      "counterexample": "Envelope and height chain open",
+      "executable_check": "validate_stage.py / M09",
+      "evidence": "C1.space",
+      "status": "FAIL"
+    },
+    {
+      "id": "T02",
+      "fixed_source": "s4/SIGNOFF.json",
+      "applicability_scope": "thermal",
+      "constraint": "Preserve thermal gate",
+      "counterexample": "No authorized temperature measurements",
+      "executable_check": "validate_stage.py / T02",
+      "evidence": "C1.thermal",
+      "status": "OPEN"
+    },
+    {
+      "id": "FIRMWARE",
+      "fixed_source": "contract",
+      "applicability_scope": "firmware",
+      "constraint": "No production change, preserve HOLD",
+      "counterexample": "No firmware requalification scope",
+      "executable_check": "validate_stage.py / FIRMWARE",
+      "evidence": "SIGNOFF.negative_scope",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CASH",
+      "fixed_source": "cash",
+      "applicability_scope": "procurement",
+      "constraint": "Full payable <=2000 CNY, target 1500",
+      "counterexample": "All eight cases have missing groups",
+      "executable_check": "validate_stage.py / CASH",
+      "evidence": "F1.cases",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "CAM_PRIV",
+      "fixed_source": "s4/SYSTEM_ICD.json",
+      "applicability_scope": "privacy",
+      "constraint": "Lawful consent, visible indication, independent shutdown",
+      "counterexample": "No independent rail/clock evidence",
+      "executable_check": "validate_stage.py / CAM_PRIV",
+      "evidence": "A4.privacy",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "DFM",
+      "fixed_source": "PCB1",
+      "applicability_scope": "pcb",
+      "constraint": "Ordinary through holes, unchanged board and process",
+      "counterexample": "Stroked courtyard 0.040 <0.050 and no EP vias",
+      "executable_check": "validate_stage.py / DFM",
+      "evidence": "D1.slot",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "ELECTRICAL",
+      "fixed_source": "HW",
+      "applicability_scope": "electrical",
+      "constraint": "Match actual component, terminal and transient budget",
+      "counterexample": "U19 table mismatch and 2-side readings",
+      "executable_check": "validate_stage.py / ELECTRICAL",
+      "evidence": "B1.observability",
+      "status": "BLOCKED"
+    }
+  ],
+  "catalog_bound_to": "guards.py / REAL_RULES. All loaded. No top-k. No production pass. 11 screens do not replace 38 gates.",
+  "advisory_knowledge": {
+    "source": "s4/EDA_KNOWLEDGE_REVIEW.json",
+    "count": 30,
+    "scene_counts": {
+      "power": 14,
+      "mcu": 8,
+      "usb": 8
+    },
+    "id_digest": "d29eabdb6f59043e44c10775a2d444ede40fe4043d0bea691279efb55707488d",
+    "admitted_as_mandatory": 0
+  },
+  "stage": "INT-02 REWORK_SCOPED",
+  "WBS_points": 38,
+  "formal": [
+    2,
+    11
+  ],
+  "formal_pct": "18.18%",
+  "M09": "FAIL",
+  "T02": "OPEN",
+  "D08_B": "UNFROZEN",
+  "G26_max_degC": 41,
+  "TB6": {
+    "per_branch": "absolute peak strictly <10 mA",
+    "historical_failed": 16,
+    "total": 16,
+    "exceptions": []
+  },
+  "power": "WAIT_EVIDENCE",
+  "active": [
+    "OD-367",
+    "PP-363"
+  ],
+  "S0_to_S5": "PLAN_ONLY",
+  "RFQ": "WAIT_SEND 0/5",
+  "SNAP_1": "BLOCKED",
+  "FINAL": "NOT_GENERATED",
+  "INT_03": "NOT_AUTHORIZED",
+  "formal_routing_authorized": false,
+  "product": "NOT FROZEN / NOT FOR FAB",
+  "pcb_history_only": {
+    "footprints": 338,
+    "segments": 86,
+    "vias": 0,
+    "unconnected": 815,
+    "warnings": 189,
+    "DRC_this_run": "NOT_RUN"
+  },
+  "roles": {
+    "00": "MASTER ONLY",
+    "01": "ISOLATED",
+    "02": "HOLD",
+    "03": "HOLD",
+    "04": "WAIT_PIN",
+    "05": "NO_NEW_TASK",
+    "06": "READ_ONLY",
+    "INFRA": "BLOCKED"
+  },
+  "EDA": "v3.2.7 production boundary unchanged",
+  "PERF_00": "CONDITIONAL 0/7. 100x UNPROVEN",
+  "constraints": [
+    "四电池，双快拆，独立充电，USB-C，眉框 FPC，后头围接口，靠耳麦",
+    "外观、镜腿厚度及板框不变。合法隐私、知情同意、可辨识采集状态、独立硬件保护",
+    "01005 下限，普通通孔优先，重量 ≤50 g，优化 <40 g，A0 无显示，双目光学另列 6–8 g",
+    "单套现金 ≤2000 元，优化 1500 元，耗材 240 与预备 150 各一次"
+  ]
+}

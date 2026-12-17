@@ -1,0 +1,19 @@
+* R2 Affected Regression: r2_p03_r1r_slow_droop_5ms (E96 49.9k/51.1k + SSM3K15AMFV Vth=1.50V WC + 2x RB521 D_VDD_OR)
+.include ../lib/halo_ic01_r1r_portable.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9
+V_sys vsys 0 DC 3.80
+V_3v3 v3v3 0 DC 3.30
+V_r1  vr1  0 DC 1.250
+V_r2  vr2  0 PWL(0 2.500 0.005000 2.500 0.010000 2.150 0.015000 2.150 0.015100 2.500 0.050000 2.500)
+V_dl  dlsw 0 DC 5
+V_dr  drsw 0 DC 5
+X_sh vsys v3v3 vr2 vr1 dlsw drsw hws hwl sdr sdl opt detl detr 0 HALO_HW_FAST_SHED_R1R PARAMS: RP1_VAL=49.9k RP2_VAL=51.1k VTH_NMOS=1.50 VOS_U41=10u
+.tran 20u 0.050000 0 20u
+.control
+run
+meas tran hws_pre AVG v(hws) FROM=0.002 TO=0.0045
+meas tran hws_droop_max MAX v(hws) FROM=0.010500 TO=0.014800
+meas tran hws_post AVG v(hws) FROM=0.048000 TO=0.050000
+quit
+.endc
+.end

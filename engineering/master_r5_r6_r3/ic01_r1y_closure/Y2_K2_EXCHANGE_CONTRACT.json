@@ -1,0 +1,205 @@
+{
+  "document_id": "IC01_R1Y_Y2_K2_EXCHANGE_CONTRACT",
+  "task_id": "IC01-R1-Y-00",
+  "decision_ref": "DEC-129",
+  "timestamp_utc": "2026-12-11T18:38:46.977054+00:00",
+  "governance": {
+    "contract_scope": "ISOLATED_EXCHANGE_CANDIDATE_FOR_CENTRAL_ACCEPTANCE_ONLY — NOT PRODUCT FREEZE / NOT FOR FAB / NOT FORMAL ECO",
+    "downstream_dispatch_rule": "04 ME & 05 SCM stay WAIT_PIN until central accepts & pins this unified candidate; 00 MASTER does NOT notify 04/05 to consume dynamic HEAD.",
+    "formal_pcb_1db37ef3_untouched": true
+  },
+  "authoritative_exchange_candidates": {
+    "primary_candidate": {
+      "candidate_id": "K2-OD-UNIFIED-367",
+      "topology": "Two-stage 0.50mm WSON-8 Open-Drain Ideal Diode (TLV9022DSGR + TLV9002IDSGR, shared vout 0.1% 0402 divider, 1% 0201 R_SM, fast-CL 4.7k/470p, C_LOC 10uF 0402 direct native ESR, mandatory C_U41_VDD, 4x R_COMP+4x C_COMP retained, 4x C_SM_B proven virtual parasitic only)",
+      "counts_five_categories": {
+        "cat1_pcb_footprints": {
+          "PCB1": 208,
+          "PCB2": 143,
+          "PCB3": 16,
+          "total": 367
+        },
+        "cat2_physical_smt": {
+          "PCB1": 201,
+          "PCB2": 140,
+          "PCB3": 16,
+          "total": 357
+        },
+        "cat3_non_component_mech_pad": {
+          "PCB1": 7,
+          "PCB2": 3,
+          "PCB3": 0,
+          "total": 10
+        },
+        "cat4_spice_virtual_groups": 4,
+        "cat5_scm_design_mounted_qty": 357,
+        "moq_and_price_commitment": "NONE_OWNED_BY_05_SCM"
+      },
+      "precision_0402": {
+        "delta_vs_formal_338": 20,
+        "formal_u19_existing": 2,
+        "whole_board_precision_0402": 22,
+        "additional_non_precision_mlcc_0402": 2
+      },
+      "spice_subckt_ref": "HALO_BRANCH_Y0_K2_OD (PARAMS: C_SM_B_PF=0.0, C_PAR_PF=2.0) in power_validation/lib/halo_ic01_r1y_eval.lib"
+    },
+    "secondary_candidate": {
+      "candidate_id": "K2-PP-UNIFIED-363",
+      "topology": "Push-Pull variant (TLV9032DSGR + TLV9002IDSGR, deletes 4x R_PU 220k 0201, retains TI SNOSDA3H Sec 6.4.3 ESD diode caveat)",
+      "counts_five_categories": {
+        "cat1_pcb_footprints": {
+          "PCB1": 206,
+          "PCB2": 141,
+          "PCB3": 16,
+          "total": 363
+        },
+        "cat2_physical_smt": {
+          "PCB1": 199,
+          "PCB2": 138,
+          "PCB3": 16,
+          "total": 353
+        },
+        "cat3_non_component_mech_pad": {
+          "PCB1": 7,
+          "PCB2": 3,
+          "PCB3": 0,
+          "total": 10
+        },
+        "cat4_spice_virtual_groups": 4,
+        "cat5_scm_design_mounted_qty": 353,
+        "moq_and_price_commitment": "NONE_OWNED_BY_05_SCM",
+        "caveat": "Retains TI SNOSDA3H Sec 6.4.3 ESD diode caveat"
+      },
+      "precision_0402": {
+        "delta_vs_formal_338": 20,
+        "formal_u19_existing": 2,
+        "whole_board_precision_0402": 22,
+        "additional_non_precision_mlcc_0402": 2
+      },
+      "spice_subckt_ref": "HALO_BRANCH_Y0_K2_PP (PARAMS: C_SM_B_PF=0.0, C_PAR_PF=2.0) in power_validation/lib/halo_ic01_r1y_eval.lib"
+    },
+    "permanently_retracted_from_exchange": {
+      "old_363_359_phantom_cspb_deduction": "RETRACTED (4x C_SP_B were never inside C2-377)",
+      "old_371_367_discrete_csmb_stress": "RETIRED_TO_VIRTUAL_PARASITIC (Y0 ngspice-42 proved discrete 4.7pF C_SM_B unnecessary)",
+      "old_95_115mW_independent_3v3_hw_switch": "PERMANENTLY_RETRACTED_AS_REAL_HW (DEC-128; historical model control only)"
+    }
+  },
+  "power_boundary_exchange_summary": {
+    "domain_breakdown_155mW_3V3": {
+      "what_155mW_actually_is": "ONLY the 3V3 rail load (B_l3 = ESP32-S3 + MK1 + MK2 + BMI270 + U2) BEFORE temple detach! It is NOT total system power and NOT battery-terminal power.",
+      "route_b_LP5907_domain_breakdown_mW": {
+        "p_3v3_load_mW": 155.0,
+        "p_3v3_buck_out_mW": 215.363,
+        "p_1v8_load_mW": 35.0,
+        "p_vsys_planeA_mW": 105.364,
+        "p_total_eff_load_mW": 295.364,
+        "p_batt_terminal_mW": 334.598,
+        "p_batt_ideal_src_mW": 337.63
+      },
+      "route_a_TPS62A01_1V8_domain_breakdown_mW": {
+        "p_3v3_load_mW": 155.0,
+        "p_3v3_buck_out_mW": 155.0,
+        "p_1v8_load_mW": 35.0,
+        "p_vsys_planeA_mW": 105.5,
+        "p_total_eff_load_mW": 295.5,
+        "p_batt_terminal_mW": 311.855,
+        "p_batt_ideal_src_mW": 314.485
+      },
+      "post_fault_steady_breakdown_route_b_mW": {
+        "p_3v3_load_mW": 135.0,
+        "p_1v8_load_mW": 32.0,
+        "p_vsys_planeA_mW": 3.0,
+        "p_batt_terminal_mW": 205.785
+      },
+      "post_fault_steady_breakdown_route_a_mW": {
+        "p_3v3_load_mW": 155.0,
+        "p_1v8_load_mW": 32.0,
+        "p_vsys_planeA_mW": 3.0,
+        "p_batt_terminal_mW": 206.048
+      }
+    },
+    "route_b_vs_route_a_zero_fw_boundary": {
+      "b170_155mW_no_fw_v3_min_V": 2.529474,
+      "b170_155mW_no_fw_v3_ss_V": 2.631162,
+      "b170_155mW_still_depends_on_fw_shed": true,
+      "a190_155mW_no_fw_v3_min_V": 3.087864,
+      "a190_155mW_no_fw_v3_ss_V": 3.087864,
+      "b170_135mW_no_fw_OD_v3_min_V": 3.083428,
+      "b170_135mW_no_fw_PP_v3_min_V": 3.083451
+    },
+    "instantaneous_burst_counterexamples": {
+      "burst_330mW_2ms_OD_V": 2.621163,
+      "burst_330mW_4ms_OD_V": 1.333083,
+      "burst_330mW_2ms_PP_V": 2.621369,
+      "burst_250mW_1ms_OD_V": 2.975801,
+      "engineering_verdict": "PROVEN_COUNTEREXAMPLE: Software average power budgeting (155 mW avg) DOES NOT protect against instantaneous ESP32-S3 Wi-Fi/Flash bursts (330 mW for 2-4 ms -> FAILS <3.00 V!). Real usability requires controlling instantaneous peak/burst envelope, not just average power."
+    },
+    "soc_and_cold_esr_sensitivity": {
+      "vcell_3p15V_aged_ESR_V": 3.015006,
+      "vcell_3p10V_aged_ESR_V": 2.955468,
+      "cold_0C_2x_ESR_3p20V_V": 3.049301
+    },
+    "c_loc_extreme_dcbias_1p5u_1p0u_4p35v": {
+      "cloc_1p5uF_OD_max_rev_mA": 1.9017,
+      "cloc_1p5uF_PP_max_rev_mA": 1.9007,
+      "cloc_1p0uF_OD_max_rev_mA": 3.8729,
+      "cloc_1p0uF_PP_max_rev_mA": 2.8597,
+      "all_4_extreme_cloc_tb6_lt_10mA": true,
+      "max_fwd_lr_bounce_inrush_mA": 1747.132,
+      "remaining_vendor_blocker": "SCM-R1X-BLK-04 (GRM155R61A106ME44D 4.2-4.35V 60C vendor curve), PACK-142/149 cell pulse SOA, and TLV9022/9032 low-OD MAX TPD remain strictly BLOCKED."
+    }
+  },
+  "downstream_incremental_impacts_after_central_pin": {
+    "for_04_ME_after_central_pin": [
+      "Unified denominator K2-OD-UNIFIED-367 (208/143/16, 357 phys) & K2-PP-UNIFIED-363 (206/141/16, 353 phys) MATCHES 04 ME R1-X reconciled placement exact 1-to-1 -> ZERO new components added vs ME R1-X 367/363!",
+      "Drop 363/359 & 371/367 shadow denominators and drop retracted HW_COORD (+2/+6) branches after central pins Y2.",
+      "Consume 05 SCM TI SBOS833 PDF to close X0-SBOS833-GAP-01; address open X1-DFM-0P50-PCB1-01 (ordinary-TH via/halo rule vs 0.20/0.35mm unapproved candidate) and R1W-GPT-ME-01 P1 clearance pairs."
+    ],
+    "for_05_SCM_after_central_pin": [
+      "Re-anchor K2 BOM design count from old 363/359 (353/349 phys) to unified 367/363 (357/353 phys) by retracting phantom -4 C_SP_B from X0-K2-05 (0 CNY delta if 4.7pF already zero-cost reel, verify exact cash & weight delta!).",
+      "Resolve SCM-R1X-BLK-04 (Murata GRM155R61A106ME44D vendor DC-bias curve @ 4.2-4.35V 60C); note Y1-B proves K2 reverse TB6 passes down to 1.0 uF @ 4.35V, but vendor curve & RFQ01-05 remain mandatory.",
+      "Continue legitimate RFQ01-05 for PACK-142/149 cell pulse-SOA curves (incl. 45.4mA/3.1ms & 661-1747mA microsecond Pogo bounce inrush) and live cash cost vs COST_GATE_V2.0 (<=2000 CNY hard / 1500 CNY opt)."
+    ],
+    "for_02_FW_after_central_pin": [
+      "Evaluate real feasibility & G01-G12 functional cost of pre-fault low-SOC 3V3 power ceilings: Route B 155 mW STILL depends on <=4 ms FW shed (155->135 mW; collapses to 2.5295V without FW!), whereas 135 mW (Route B) and 155 mW (Route A) achieve 0-FW-dependence (>=3.083V for 50ms).",
+      "CRITICAL: Average 155 mW DOES NOT protect against 330 mW 2-4 ms Wi-Fi/Flash bursts (2.621V / 1.333V collapse) or 250 mW 1 ms bursts (2.976V < 3.00V) — real policy must govern instantaneous TX/Flash burst concurrency at low SOC."
+    ]
+  },
+  "open_items_and_blockers": [
+    {
+      "id": "R1X-X1-DEF-04",
+      "severity": "P0",
+      "status": "OPEN (95-115mW independent 3V3 HW switch permanently retracted; real burst/pre-fault management unresolved)"
+    },
+    {
+      "id": "X0-LEDGER-RECON-01",
+      "severity": "P1",
+      "status": "CLOSED_IN_00_Y0_PENDING_CENTRAL_PIN_AND_04_05_SYNC"
+    },
+    {
+      "id": "PACK-CELL-SOA-P0",
+      "severity": "P0",
+      "status": "BLOCKED (RFQ 0/5; missing vendor cell pulse-SOA for 45.4mA/3.1ms & 661-1747mA Pogo bounce forward peaks & cold/aged DCIR)"
+    },
+    {
+      "id": "LOW-OD-TPD-MAX-P0",
+      "severity": "P0",
+      "status": "BLOCKED (TLV9022/9032 10-20mV low-overdrive MAX TPD unspecified in TI SNOSDA3H -> EVT bench required)"
+    },
+    {
+      "id": "SCM-R1X-BLK-04",
+      "severity": "P1",
+      "status": "BLOCKED (GRM155R61A106ME44D vendor DC-bias curve @ 4.2-4.35V 60C missing; SPICE model verified safe down to 1.0uF)"
+    },
+    {
+      "id": "X1-DFM-0P50-PCB1-01",
+      "severity": "P1",
+      "status": "OPEN (04 ME ordinary-TH 0.30/0.50mm via rule FAIL on PCB1 double-sided WSON-8; 0.20/0.35mm unapproved)"
+    },
+    {
+      "id": "EVT-PHYSICAL-M09-T02",
+      "severity": "P0",
+      "status": "BLOCKED / OPEN (M09 FAIL, T02 OPEN, U19 CMRR @ 3.08V, U40 POR, real DET bounce, ESP32-S3 live TX abort latency)"
+    }
+  ]
+}

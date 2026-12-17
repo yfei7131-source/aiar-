@@ -1,0 +1,532 @@
+{
+  "scanned": 24,
+  "windows": 108,
+  "modeled_fault_requirements": 84,
+  "inrush": "Electrical BAT capacitance connect test. 1u effective changed independently to 2u. No actual switched cell. Positive I(Vpack) is charging. Unilateral 7.875mA or nominal reset 10mA source approximates CC while connected only. Four independent cell sources. Shared USB applied ideal.",
+  "registers": "Not firmware. BQ25155 PMID 4.5V reset leaves only 150mV at RR/LR vs recommended >=200mV. Try 4.7V after checking VIN drop, PMID and thermal limits; 0x37[7:5]=100, bit0 inhibit before permit. VBAT 0x12 60/75, 0x13 code 6, 0x14 range bit 0. Confirm TS_EN, limits, timers, ID 0x35, no faults and exactly one bus channel before permission. I2C WDT expires to defaults. External CE high before valid input plus independently normally-open cell switch. Internal 900k pulldown vs 47k to 1.8 gives 1.71V nominal vs VIH 1.35V only if logic power present. VIO sequence and pin short not proven.",
+  "analogs": "TS pin 10k || NTC. Mathematical 3435K +/-1% R25, no beta drift. ADC 0.31..0.51V diagnostic window not charger thresholds. 10k fixed shunt alone at sensor open is <0.9V; require independent open and thermal interlock, four separate thermal returns. BQ25180 TS/MR shared. No real cell limits. Output switch control in ngspice is an imposed timeline to isolate mechanisms. Recharge path needs match AND state latch. Not proof of hardware response.",
+  "hot": "At 5.25V, 3V, 7.875mA charge loss 17.72mW each, sum 70.88mW plus device bias. RR/LR drop and thermal foldback unknown. BQ25155 74.4 C/W JEDEC ~1.32K per isolated package, BQ25180 107.1 C/W JEDEC. Neither establishes G26.",
+  "timing": "00/03 OVP delay up to 1.5s, input load may contribute extra current. At 7.875mA alone this adds 11.8125mC, voltage rise needs real differential capacity. UVP and short-circuit trip plus PCM release cannot be qualified without the complete cell, FET, polarity and independent temperature interface.",
+  "tests": {
+    "direct": {
+      "deck": "charge/chgdirect.cir",
+      "deck_sha256": "55a40e834f9229172cf8687faad6186faa54a6a24cecb39f43fb2d0593fb3c66",
+      "raw": "charge/chgdirect.raw.bp.xz",
+      "uncompressed": {
+        "bytes": 636361,
+        "sha256": "801c8cbc3234747d42627c5b19d540f2d76b26fcdb78e12c511e3c8fd4fee02a",
+        "git_blob": "18f55eaff2e2e6e9a0ca1ba03c259696b300b3c4"
+      },
+      "variables": [
+        "time",
+        "i(vpackrb)",
+        "v(batrb)",
+        "v(tsrb)",
+        "i(vpackrr)",
+        "v(batrr)",
+        "v(tsrr)",
+        "i(vpacklb)",
+        "v(batlb)",
+        "v(tslb)",
+        "i(vpacklr)",
+        "v(batlr)",
+        "v(tslr)"
+      ],
+      "samples": 6114,
+      "start": 5.000000000000001e-08,
+      "stop_s": 0.03,
+      "maxstep_s": 5.000000000001531e-06,
+      "rc": 0,
+      "branches": {
+        "RB": {
+          "min_mA": -5423.496736826695,
+          "max_mA": 9.720713430708017,
+          "abs_peak_mA": 5423.496736826695,
+          "last_mA": 0.0,
+          "pre_mA": 6.400000529538374e-07,
+          "link_mA": 5423.496736826695,
+          "cc_mA": 7.875000000004739,
+          "reset_mA": 1.7763568394002505e-12,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -3199.987200026318,
+          "strict": false
+        },
+        "RR": {
+          "min_mA": -5885.4983149118925,
+          "max_mA": 9.482842759314991,
+          "abs_peak_mA": 5885.4983149118925,
+          "last_mA": 0.0,
+          "pre_mA": 8.240004234494336e-07,
+          "link_mA": 5885.4983149118925,
+          "cc_mA": 7.875000000001187,
+          "reset_mA": 0.0,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -4119.983520033885,
+          "strict": false
+        },
+        "LB": {
+          "min_mA": -6726.965896460967,
+          "max_mA": 11.391239045501322,
+          "abs_peak_mA": 6726.965896460967,
+          "last_mA": 0.0,
+          "pre_mA": 7.400000612278745e-07,
+          "link_mA": 6726.965896460967,
+          "cc_mA": 7.874999999994969,
+          "reset_mA": 0.0,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -3699.9852000304304,
+          "strict": false
+        },
+        "LR": {
+          "min_mA": -6745.759702194297,
+          "max_mA": 12.51820123976799,
+          "abs_peak_mA": 6745.759702194297,
+          "last_mA": 1.7763568394002505e-12,
+          "pre_mA": 8.50000958507735e-07,
+          "link_mA": 6745.759702194297,
+          "cc_mA": 7.875000000000298,
+          "reset_mA": 1.7763568394002505e-12,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -4249.983000034954,
+          "strict": false
+        }
+      },
+      "input": {
+        "pre": false
+      }
+    },
+    "pre": {
+      "deck": "charge/chgpre.cir",
+      "deck_sha256": "dfc4111261b44f96a38fd53ce6f33c1b4825eb687abcb4434c75bcc6a83359d4",
+      "raw": "charge/chgpre.raw.bp.xz",
+      "uncompressed": {
+        "bytes": 635009,
+        "sha256": "32841f45f8f56513c9e21698eae472171038d58e38655a6584fefd0380fba15f",
+        "git_blob": "346f194ed068e887a08d1d9264b206a06b583c98"
+      },
+      "variables": [
+        "time",
+        "i(vpackrb)",
+        "v(batrb)",
+        "v(tsrb)",
+        "i(vpackrr)",
+        "v(batrr)",
+        "v(tsrr)",
+        "i(vpacklb)",
+        "v(batlb)",
+        "v(tslb)",
+        "i(vpacklr)",
+        "v(batlr)",
+        "v(tslr)"
+      ],
+      "samples": 6101,
+      "start": 5.000000000000001e-08,
+      "stop_s": 0.03,
+      "maxstep_s": 5.000000000001531e-06,
+      "rc": 0,
+      "branches": {
+        "RB": {
+          "min_mA": -2.855637810418088,
+          "max_mA": 7.917892640729285,
+          "abs_peak_mA": 7.917892640729285,
+          "last_mA": 0.0,
+          "pre_mA": 2.855637810418088,
+          "link_mA": 7.506254107170207e-05,
+          "cc_mA": 7.875000000004739,
+          "reset_mA": 1.7763568394002505e-12,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.00013914248686575093,
+          "strict": true
+        },
+        "RR": {
+          "min_mA": -3.676272808529113,
+          "max_mA": 7.921248102599421,
+          "abs_peak_mA": 7.921248102599421,
+          "last_mA": 0.0,
+          "pre_mA": 3.676272808529113,
+          "link_mA": 9.136363132711267e-05,
+          "cc_mA": 7.875000000001187,
+          "reset_mA": 0.0,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.00017944431807137562,
+          "strict": true
+        },
+        "LB": {
+          "min_mA": -3.3019490829495624,
+          "max_mA": 7.915607409563208,
+          "abs_peak_mA": 7.915607409563208,
+          "last_mA": 0.0,
+          "pre_mA": 3.3019490829495624,
+          "link_mA": 8.865835177118697e-05,
+          "cc_mA": 7.874999999994969,
+          "reset_mA": 0.0,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.00016078628339855072,
+          "strict": true
+        },
+        "LR": {
+          "min_mA": -3.792508591548227,
+          "max_mA": 7.919629790531957,
+          "abs_peak_mA": 7.919629790531957,
+          "last_mA": 1.7763568394002505e-12,
+          "pre_mA": 3.792508591548227,
+          "link_mA": 9.763856922972991e-05,
+          "cc_mA": 7.875000000000298,
+          "reset_mA": 1.7763568394002505e-12,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.0001849103989925993,
+          "strict": true
+        }
+      },
+      "input": {}
+    },
+    "tolerance": {
+      "deck": "charge/chgtolerance.cir",
+      "deck_sha256": "72c6a143439e694cbb3b24c4d0b800d846a1cb24bf75997bfa0cc6ce6a3b554a",
+      "raw": "charge/chgtolerance.raw.bp.xz",
+      "uncompressed": {
+        "bytes": 635009,
+        "sha256": "e559286b8f5437b83e220c92991971bc5b72204401ff7d49bbc2afd6fa802212",
+        "git_blob": "374e55b5aca0469e69146a838c7195866ef9ebde"
+      },
+      "variables": [
+        "time",
+        "i(vpackrb)",
+        "v(batrb)",
+        "v(tsrb)",
+        "i(vpackrr)",
+        "v(batrr)",
+        "v(tsrr)",
+        "i(vpacklb)",
+        "v(batlb)",
+        "v(tslb)",
+        "i(vpacklr)",
+        "v(batlr)",
+        "v(tslr)"
+      ],
+      "samples": 6101,
+      "start": 5.000000000000001e-08,
+      "stop_s": 0.03,
+      "maxstep_s": 5.000000000001531e-06,
+      "rc": 0,
+      "branches": {
+        "RB": {
+          "min_mA": -2.8556383388576023,
+          "max_mA": 7.955557190756579,
+          "abs_peak_mA": 7.955557190756579,
+          "last_mA": 0.0,
+          "pre_mA": 2.8556383388576023,
+          "link_mA": 0.5466362589352514,
+          "cc_mA": 7.875000000004739,
+          "reset_mA": 8.881784197001252e-13,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.6673033734987399,
+          "strict": true
+        },
+        "RR": {
+          "min_mA": -3.6762734887982873,
+          "max_mA": 7.969807227057757,
+          "abs_peak_mA": 7.969807227057757,
+          "last_mA": 0.0,
+          "pre_mA": 3.6762734887982873,
+          "link_mA": 0.6460633914864289,
+          "cc_mA": 7.87499999999941,
+          "reset_mA": 0.0,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.8598681117790719,
+          "strict": true
+        },
+        "LB": {
+          "min_mA": -3.301949693991446,
+          "max_mA": 7.948639889132636,
+          "abs_peak_mA": 7.948639889132636,
+          "last_mA": 0.0,
+          "pre_mA": 3.301949693991446,
+          "link_mA": 0.6533005379232293,
+          "cc_mA": 7.874999999998522,
+          "reset_mA": 0.0,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.771336125653832,
+          "strict": true
+        },
+        "LR": {
+          "min_mA": -3.792509293345958,
+          "max_mA": 7.961618495555101,
+          "abs_peak_mA": 7.961618495555101,
+          "last_mA": 1.7763568394002505e-12,
+          "pre_mA": 3.792509293345958,
+          "link_mA": 0.7031414434113259,
+          "cc_mA": 7.875000000000298,
+          "reset_mA": 1.7763568394002505e-12,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.8865304495389026,
+          "strict": true
+        }
+      },
+      "input": {
+        "C": 2
+      }
+    },
+    "reset": {
+      "deck": "charge/chgreset.cir",
+      "deck_sha256": "8a3050da866ec2cfb47b04dc719bac08a48ebab3c78af3372b1bcc5f9ba8dffb",
+      "raw": "charge/chgreset.raw.bp.xz",
+      "uncompressed": {
+        "bytes": 634593,
+        "sha256": "62398f2a4651638a33f9e2b9e6b519002a39226b6f5f295d4b5d2c79aa2bffcf",
+        "git_blob": "2570a956816f6f4ca7b13ad989c58e7b731c8cd1"
+      },
+      "variables": [
+        "time",
+        "i(vpackrb)",
+        "v(batrb)",
+        "v(tsrb)",
+        "i(vpackrr)",
+        "v(batrr)",
+        "v(tsrr)",
+        "i(vpacklb)",
+        "v(batlb)",
+        "v(tslb)",
+        "i(vpacklr)",
+        "v(batlr)",
+        "v(tslr)"
+      ],
+      "samples": 6097,
+      "start": 5.000000000000001e-08,
+      "stop_s": 0.03,
+      "maxstep_s": 5.000000000001531e-06,
+      "rc": 0,
+      "branches": {
+        "RB": {
+          "min_mA": -2.855637810418088,
+          "max_mA": 10.063760710530723,
+          "abs_peak_mA": 10.063760710530723,
+          "last_mA": 0.0,
+          "pre_mA": 2.855637810418088,
+          "link_mA": 7.506254107170207e-05,
+          "cc_mA": 7.875000000004739,
+          "reset_mA": 10.063760710530723,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.00013914248686575093,
+          "strict": false
+        },
+        "RR": {
+          "min_mA": -3.676272808529113,
+          "max_mA": 10.07006475206662,
+          "abs_peak_mA": 10.07006475206662,
+          "last_mA": 0.0,
+          "pre_mA": 3.676272808529113,
+          "link_mA": 9.136363132711267e-05,
+          "cc_mA": 7.875000000001187,
+          "reset_mA": 10.07006475206662,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.00017944431807137562,
+          "strict": false
+        },
+        "LB": {
+          "min_mA": -3.3019490829495624,
+          "max_mA": 10.066560245423517,
+          "abs_peak_mA": 10.066560245423517,
+          "last_mA": 0.0,
+          "pre_mA": 3.3019490829495624,
+          "link_mA": 8.865835177118697e-05,
+          "cc_mA": 7.874999999994969,
+          "reset_mA": 10.066560245423517,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.00016078628339855072,
+          "strict": false
+        },
+        "LR": {
+          "min_mA": -3.792508591548227,
+          "max_mA": 10.059901130178517,
+          "abs_peak_mA": 10.059901130178517,
+          "last_mA": 1.7763568394002505e-12,
+          "pre_mA": 3.792508591548227,
+          "link_mA": 9.763856922972991e-05,
+          "cc_mA": 7.875000000000298,
+          "reset_mA": 10.059901130178517,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.0001849103989925993,
+          "strict": false
+        }
+      },
+      "input": {
+        "live": true
+      }
+    },
+    "TS": {
+      "deck": "charge/chgTS.cir",
+      "deck_sha256": "08552bfe809f03e2ffb4c298c0a3957527aea59093278caef7cde6ed02bb6ea7",
+      "raw": "charge/chgTS.raw.bp.xz",
+      "uncompressed": {
+        "bytes": 635009,
+        "sha256": "8c0de3c19182e9a375e354e2089f74b695d4baa467772894ffee32b86bbb4abf",
+        "git_blob": "fbc3add0850a4edd64195c58e3b5a85df6487024"
+      },
+      "variables": [
+        "time",
+        "i(vpackrb)",
+        "v(batrb)",
+        "v(tsrb)",
+        "i(vpackrr)",
+        "v(batrr)",
+        "v(tsrr)",
+        "i(vpacklb)",
+        "v(batlb)",
+        "v(tslb)",
+        "i(vpacklr)",
+        "v(batlr)",
+        "v(tslr)"
+      ],
+      "samples": 6101,
+      "start": 5.000000000000001e-08,
+      "stop_s": 0.03,
+      "maxstep_s": 5.000000000001531e-06,
+      "rc": 0,
+      "branches": {
+        "RB": {
+          "min_mA": -2.855637810418088,
+          "max_mA": 7.917892640729285,
+          "abs_peak_mA": 7.917892640729285,
+          "last_mA": 0.0,
+          "pre_mA": 2.855637810418088,
+          "link_mA": 7.506254107170207e-05,
+          "cc_mA": 7.875000000004739,
+          "reset_mA": 1.7763568394002505e-12,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.00013914248686575093,
+          "strict": true
+        },
+        "RR": {
+          "min_mA": -3.676272808529113,
+          "max_mA": 9.312794091442811e-06,
+          "abs_peak_mA": 3.676272808529113,
+          "last_mA": 0.0,
+          "pre_mA": 3.676272808529113,
+          "link_mA": 9.136363132711267e-05,
+          "cc_mA": 8.881784197001252e-13,
+          "reset_mA": 0.0,
+          "TS_V": 0.21605839416058395,
+          "match_error_before_mV": -0.00017944431807137562,
+          "strict": true
+        },
+        "LB": {
+          "min_mA": -3.3019490829495624,
+          "max_mA": 7.915607409563208,
+          "abs_peak_mA": 7.915607409563208,
+          "last_mA": 0.0,
+          "pre_mA": 3.3019490829495624,
+          "link_mA": 8.865835177118697e-05,
+          "cc_mA": 7.874999999994969,
+          "reset_mA": 0.0,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.00016078628339855072,
+          "strict": true
+        },
+        "LR": {
+          "min_mA": -3.792508591548227,
+          "max_mA": 7.919629790531957,
+          "abs_peak_mA": 7.919629790531957,
+          "last_mA": 1.7763568394002505e-12,
+          "pre_mA": 3.792508591548227,
+          "link_mA": 9.763856922972991e-05,
+          "cc_mA": 7.875000000000298,
+          "reset_mA": 1.7763568394002505e-12,
+          "TS_V": 0.44999999999999996,
+          "match_error_before_mV": -0.0001849103989925993,
+          "strict": true
+        }
+      },
+      "input": {
+        "hot": true
+      }
+    },
+    "stuck": {
+      "deck": "charge/chgstuck.cir",
+      "deck_sha256": "3f909bd9fd55b616dd302d082ddfa733049c4fe0458bd549ece1b2f04d969a7f",
+      "raw": "charge/chgstuck.raw.bp.xz",
+      "uncompressed": {
+        "bytes": 635009,
+        "sha256": "4f053095ecf5f7735db4f2e83feda8f2c019af1ab72f92570398e19a43a52d26",
+        "git_blob": "d54114cf953c1feb4ddb181720f31e6928e1fe68"
+      },
+      "variables": [
+        "time",
+        "i(vpackrb)",
+        "v(batrb)",
+        "v(tsrb)",
+        "i(vpackrr)",
+        "v(batrr)",
+        "v(tsrr)",
+        "i(vpacklb)",
+        "v(batlb)",
+        "v(tslb)",
+        "i(vpacklr)",
+        "v(batlr)",
+        "v(tslr)"
+      ],
+      "samples": 6101,
+      "start": 5.000000000000001e-08,
+      "stop_s": 0.03,
+      "maxstep_s": 5.000000000001531e-06,
+      "rc": 0,
+      "branches": {
+        "RB": {
+          "min_mA": -2.855637810418088,
+          "max_mA": 10.054466845370591,
+          "abs_peak_mA": 10.054466845370591,
+          "last_mA": 0.0,
+          "pre_mA": 2.855637810418088,
+          "link_mA": 7.506254107170207e-05,
+          "cc_mA": 10.000000000005116,
+          "reset_mA": 1.7763568394002505e-12,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.00013914248686575093,
+          "strict": false
+        },
+        "RR": {
+          "min_mA": -3.676272808529113,
+          "max_mA": 10.058727749334473,
+          "abs_peak_mA": 10.058727749334473,
+          "last_mA": 0.0,
+          "pre_mA": 3.676272808529113,
+          "link_mA": 9.136363132711267e-05,
+          "cc_mA": 10.000000000000675,
+          "reset_mA": 0.0,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.00017944431807137562,
+          "strict": false
+        },
+        "LB": {
+          "min_mA": -3.3019490829495624,
+          "max_mA": 10.051564964527415,
+          "abs_peak_mA": 10.051564964527415,
+          "last_mA": 0.0,
+          "pre_mA": 3.3019490829495624,
+          "link_mA": 8.865835177118697e-05,
+          "cc_mA": 9.999999999994458,
+          "reset_mA": 0.0,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.00016078628339855072,
+          "strict": false
+        },
+        "LR": {
+          "min_mA": -3.792508591548227,
+          "max_mA": 10.056672749884754,
+          "abs_peak_mA": 10.056672749884754,
+          "last_mA": 1.7763568394002505e-12,
+          "pre_mA": 3.792508591548227,
+          "link_mA": 9.763856922972991e-05,
+          "cc_mA": 10.000000000001563,
+          "reset_mA": 1.7763568394002505e-12,
+          "TS_V": 0.39999999999999997,
+          "match_error_before_mV": -0.0001849103989925993,
+          "strict": false
+        }
+      },
+      "input": {
+        "cefail": true
+      }
+    }
+  }
+}

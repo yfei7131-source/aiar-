@@ -1,0 +1,133 @@
+* ZYD HALO INT-02-CR01-R5-R6-R2 — TB3-C: PZ3-opt Extreme Corner Verification in Native ngspice 42
+* Simultaneously simulates 4 independent channel instances under identical 12-Ohm hard overload step:
+*   1. NOM    : Nominal PZ3-opt (Rcsa=Rref=47k, Cfilt=Cfb=4.7nF, Bf=180, Cboot=330pF, Vto=-0.92V)
+*   2. C0G_WC : R6-R2 Locked C0G/NP0 +/-5% BOM Spec Worst-Case (Cfilt=-7%, Cfb=+7%, Rref=+1%, Bf=60, Cb=-5%, Vto=-0.45V)
+*   3. EXT30  : Legacy Abusive PZ_Extreme (Cfilt=-30%, Cfb=+30%, Rref=+5%)
+*   4. WC_ALL : Legacy Abusive Worst_All (Bf=60, Cb=-20%, SR=0.12V/us, Vto=-0.45V, Cfilt=-20%, Cfb=+20%)
+.include ../lib/halo_real_devices_r6r3.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+* Parameterized branch subcircuit for true multi-corner ngspice verification
+.subckt HALO_BRANCH_CORNER vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.215 RCSA=47k CFILT=4.7n RREF=47k CFB=4.7n CBOOT=330p BF_PNP=180 VTO_PM=-0.92 GM_OP=20u
+R_shunt vbat_sw csa_in {RSENSE}
+X_csa   vbat_sw csa_in csa_out vbat_sw gnd SGM8199A2_R6R1 PARAMS: VOS=0.0
+R_csa   csa_out err_inp {RCSA}
+C_filt  err_inp gnd     {CFILT}
+R_ref   vref_in err_inm {RREF}
+C_fb    op_out  err_inm {CFB}
+R_fb    op_out  err_inm 10Meg
+* Parameterized TLV9041 (GM_OP=20u -> SR=0.20V/us, GM_OP=12u -> SR=0.12V/us)
+D_esdp_hi err_inp vbat_sw D_ESD_C
+D_esdp_lo gnd err_inp D_ESD_C
+D_esdm_hi err_inm vbat_sw D_ESD_C
+D_esdm_lo gnd err_inm D_ESD_C
+B_gm  gnd n_int I={GM_OP * tanh((V(err_inp) - V(err_inm)) / 0.091)}
+R_dc  n_int gnd 50Meg
+C_dom n_int gnd 100p
+D_hi  n_int vbat_sw D_CLAMP_C
+D_lo  gnd n_int D_CLAMP_C
+B_buf out_i gnd V={min(max(0.0, V(vbat_sw)), max(0.0, V(n_int)))}
+R_o   out_i op_out 60
+R_ob  op_out gnd 10Meg
+R_g     op_out  gate_lim 4.7k
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     {CBOOT}
+D_dis   hp_node csa_in  D_BAT54WS_C
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_PNP_C
+Q_hp2   err_inp  hp_b2  csa_in Q_PNP_C
+* Parameterized DMG2301L
+M1 d_int g_int s_int s_int PMOS_C W=12m L=1u
+Rd drain d_int 0.038
+Rs csa_in s_int 0.038
+Rg gate_lim g_int 5.0
+Cgs g_int s_int 430p
+Cgd g_int d_int 45p
+Cds d_int s_int 60p
+Dbody d_int s_int D_BODY_C
+X_diode drain vbus gnd FAST_IDEAL_DIODE_R6R3 PARAMS: VOS_CMP=0.0
+.model D_BAT54WS_C D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model D_CLAMP_C D(Is=1e-12 N=0.5 Rs=10)
+.model D_ESD_C   D(Is=1e-12 N=1.05 Rs=25)
+.model D_BODY_C  D(Is=1e-11 N=1.08 Rs=0.12 Cjo=45p Tt=25n)
+.model PMOS_C    PMOS(Level=1 Vto={VTO_PM} Kp=4.8e-4 Lambda=0.025)
+.model Q_PNP_C   PNP(Is=1.41f Bf={BF_PNP} Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_CORNER
+
+V_REF n_vref 0 DC 1.250
+* Shared load switch control: 58 Ohm ON 2..8ms, 12 Ohm hard fault ON 5..8ms, cleared at 8ms -> 200 Ohm recovery
+V_SW1 c1 0 PWL(0 0 1.99m 0 2.01m 5 7.99m 5 8.01m 0 14m 0)
+V_SW2 c2 0 PWL(0 0 4.99m 0 5.01m 5 7.99m 5 8.01m 0 14m 0)
+.model SW_C SW(Ron=0.1 Roff=10Meg Vt=2.5 Vh=0.2)
+
+* --- Channel 1: NOMINAL ---
+V_B1 n1_oc 0 DC 4.35
+R_B1 n1_oc n1_in 0.620
+X_C1 n1_in v1_out n_vref 0 HALO_BRANCH_CORNER PARAMS: RSENSE=0.215 RCSA=47k CFILT=4.7n RREF=47k CFB=4.7n CBOOT=330p BF_PNP=180 VTO_PM=-0.92 GM_OP=20u
+C_O1 v1_out 0 47u
+R_01 v1_out 0 200
+S_11 v1_out n1_r1 c1 0 SW_C
+R_11 n1_r1 0 58
+S_21 v1_out n1_r2 c2 0 SW_C
+R_21 n1_r2 0 12
+
+* --- Channel 2: R6-R2 C0G +/-5% SPEC WORST-CASE (Cfilt=-7%, Cfb=+7%, Rref=+1%, Bf=60, Cb=-5%, Vto=-0.45V, SR=0.12) ---
+V_B2 n2_oc 0 DC 4.35
+R_B2 n2_oc n2_in 0.620
+X_C2 n2_in v2_out n_vref 0 HALO_BRANCH_CORNER PARAMS: RSENSE=0.215 RCSA=47k CFILT=4.371n RREF=47.47k CFB=5.029n CBOOT=313.5p BF_PNP=60 VTO_PM=-0.45 GM_OP=12u
+C_O2 v2_out 0 47u
+R_02 v2_out 0 200
+S_12 v2_out n2_r1 c1 0 SW_C
+R_12 n2_r1 0 58
+S_22 v2_out n2_r2 c2 0 SW_C
+R_22 n2_r2 0 12
+
+* --- Channel 3: LEGACY ABUSIVE PZ_EXTREME (-30% Cfilt, +30% Cfb, +5% Rref) ---
+V_B3 n3_oc 0 DC 4.35
+R_B3 n3_oc n3_in 0.620
+X_C3 n3_in v3_out n_vref 0 HALO_BRANCH_CORNER PARAMS: RSENSE=0.215 RCSA=47k CFILT=3.29n RREF=49.35k CFB=6.11n CBOOT=330p BF_PNP=180 VTO_PM=-0.92 GM_OP=20u
+C_O3 v3_out 0 47u
+R_03 v3_out 0 200
+S_13 v3_out n3_r1 c1 0 SW_C
+R_13 n3_r1 0 58
+S_23 v3_out n3_r2 c2 0 SW_C
+R_23 n3_r2 0 12
+
+* --- Channel 4: LEGACY ABUSIVE WORST_ALL (Bf=60, Cb=-20%, SR=0.12, Vto=-0.45, Cfilt=-20%, Cfb=+20%) ---
+V_B4 n4_oc 0 DC 4.35
+R_B4 n4_oc n4_in 0.620
+X_C4 n4_in v4_out n_vref 0 HALO_BRANCH_CORNER PARAMS: RSENSE=0.215 RCSA=47k CFILT=3.76n RREF=47k CFB=5.64n CBOOT=264p BF_PNP=60 VTO_PM=-0.45 GM_OP=12u
+C_O4 v4_out 0 47u
+R_04 v4_out 0 200
+S_14 v4_out n4_r1 c1 0 SW_C
+R_14 n4_r1 0 58
+S_24 v4_out n4_r2 c2 0 SW_C
+R_24 n4_r2 0 12
+
+.tran 2u 14m 0 5u
+.control
+set wr_vecnames
+run
+let i1 = -i(V_B1)
+let i2 = -i(V_B2)
+let i3 = -i(V_B3)
+let i4 = -i(V_B4)
+wrdata ../raw_outputs/tb3c_r6r3_pz3_extreme_corners.txt i1 i2 i3 i4 v(v1_out) v(v2_out) v(v3_out) v(v4_out)
+meas tran i_pk_nom    MAX i1 from=0 to=8m
+meas tran i_ss_nom    AVG i1 from=5.5m to=7.8m
+meas tran vrec_nom    AVG v(v1_out) from=11m to=13.8m
+meas tran i_pk_c0gwc  MAX i2 from=0 to=8m
+meas tran i_ss_c0gwc  AVG i2 from=5.5m to=7.8m
+meas tran vrec_c0gwc  AVG v(v2_out) from=11m to=13.8m
+meas tran i_pk_ext30  MAX i3 from=0 to=8m
+meas tran i_ss_ext30  AVG i3 from=5.5m to=7.8m
+meas tran vrec_ext30  AVG v(v3_out) from=11m to=13.8m
+meas tran i_pk_wcall  MAX i4 from=0 to=8m
+meas tran i_ss_wcall  AVG i4 from=5.5m to=7.8m
+meas tran vrec_wcall  AVG v(v4_out) from=11m to=13.8m
+quit
+.endc
+.end

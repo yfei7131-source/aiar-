@@ -1,0 +1,584 @@
+* M01-4 High-Efficiency 1.8V Buck Candidates (M01-A1 TPS62840, M01-A2 TPS62A01) 500ms Steady-State
+.include ../lib/halo_ic01_r1m_portable.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+.model SW_EX_M1 SW(Ron=0.01 Roff=10Meg Vt=2.5 Vh=0.2)
+* Scenario a1t_100 (P_total=100.0mW, 1V8=TPS62840, P_3V3=77.0mW, P_1V8=20.0mW)
+V_ex_a1t_100 c_ex_a1t_100 0 PWL(0 5 0.0299900 5 0.0300100 0 0.5000 0)
+V_ref1_a1t_100 n_ref1_a1t_100 0 DC 1.250
+V_ref2_a1t_100 n_ref2_a1t_100 0 DC 2.500000
+V_rb_a1t_100 n_rbo_a1t_100 0 DC 3.20
+R_rb_a1t_100 n_rbo_a1t_100 n_rbp_a1t_100 0.8710
+V_lb_a1t_100 n_lbo_a1t_100 0 DC 3.20
+R_lb_a1t_100 n_lbo_a1t_100 n_lbp_a1t_100 0.8710
+V_rr_a1t_100 n_rro_a1t_100 0 DC 3.20
+R_rr_a1t_100 n_rro_a1t_100 n_rrp_a1t_100 0.8060
+V_lr_a1t_100 n_lro_a1t_100 0 DC 3.20
+R_lr_a1t_100 n_lro_a1t_100 n_lrp_a1t_100 0.8060
+R_ex_rb_a1t_100 n_rbp_a1t_100 n_rbsw_a1t_100 1m
+S_ex_rr_a1t_100 n_rrp_a1t_100 n_rrsw_a1t_100 c_ex_a1t_100 0 SW_EX_M1
+S_ex_lb_a1t_100 n_lbp_a1t_100 n_lbsw_a1t_100 c_ex_a1t_100 0 SW_EX_M1
+S_ex_lr_a1t_100 n_lrp_a1t_100 n_lrsw_a1t_100 c_ex_a1t_100 0 SW_EX_M1
+V_dl_a1t_100 dlsw_a1t_100 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+V_dr_a1t_100 drsw_a1t_100 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+X_rb_a1t_100 n_rbsw_a1t_100 vsrc_r_a1t_100 n_ref1_a1t_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_a1t_100 n_rrsw_a1t_100 vsrc_r_a1t_100 n_ref1_a1t_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_ifgr_a1t_100 vsrc_r_a1t_100 vsrc_r2_a1t_100 DC 0
+R_fgr_a1t_100 vsrc_r2_a1t_100 vbus_a1t_100 0.007
+X_lb_a1t_100 n_lbsw_a1t_100 vsrc_l_a1t_100 n_ref1_a1t_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_a1t_100 n_lrsw_a1t_100 vsrc_l_a1t_100 n_ref1_a1t_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_a1t_100 vsrc_l_a1t_100 vbus_a1t_100 0.007
+R_po_a1t_100 vbus_a1t_100 ncp_a1t_100 0.050
+C_po_a1t_100 ncp_a1t_100 0 200u
+C_ml_a1t_100 vbus_a1t_100 0 64u
+R_bl_a1t_100 vbus_a1t_100 0 100k
+V_ibk3_a1t_100 vbus_a1t_100 vbk3in_a1t_100 DC 0
+X_bk_a1t_100 vbk3in_a1t_100 sw_a1t_100 dm_a1t_100 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_a1t_100 sw_a1t_100 l1_a1t_100 0.120
+L_1_a1t_100 l1_a1t_100 v3v3_a1t_100 2.2u
+C_3v_a1t_100 v3v3_a1t_100 0 22u
+V_i18in_a1t_100 vbus_a1t_100 v18in_a1t_100 DC 0
+X_bk18_a1t_100 v18in_a1t_100 sw18_a1t_100 dm18_a1t_100 0 TPS62840_1V8_R1M PARAMS: R_L_DCR_EST=0.180 P_SW_MW=2.00 IQ_UA=0.060
+R_l18_a1t_100 sw18_a1t_100 l18_a1t_100 0.180
+L_18_a1t_100 l18_a1t_100 v1v8_a1t_100 2.2u
+C_1v_a1t_100 v1v8_a1t_100 0 10u
+V_p3_a1t_100 np3_a1t_100 0 PWL(0 0.050 27.8m 0.077000 0.5000 0.077000)
+V_p1_a1t_100 np1_a1t_100 0 PWL(0 0.015 27.8m 0.020000 0.5000 0.020000)
+V_il3_a1t_100 v3v3_a1t_100 v3v3_ld_a1t_100 DC 0
+B_l3_a1t_100 v3v3_ld_a1t_100 0 I={V(np3_a1t_100) / max(1.8, V(v3v3_a1t_100))}
+V_il1_a1t_100 v1v8_a1t_100 v1v8_ld_a1t_100 DC 0
+B_l1_a1t_100 v1v8_ld_a1t_100 0 I={V(np1_a1t_100) / max(1.0, V(v1v8_a1t_100))}
+V_ishv_a1t_100 vbus_a1t_100 vbus_sh_a1t_100 DC 0
+V_ish3_a1t_100 v3v3_a1t_100 v3v3_sh_a1t_100 DC 0
+X_sh_a1t_100 vbus_sh_a1t_100 v3v3_sh_a1t_100 n_ref2_a1t_100 n_ref1_a1t_100 dlsw_a1t_100 drsw_a1t_100 hws_a1t_100 hwl_a1t_100 sdr_a1t_100 sdl_a1t_100 opt_a1t_100 detl_a1t_100 detr_a1t_100 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CMP=0.000000 R1_VAL=11500.0000 R2_VAL=49900.0000 RHYS_VAL=9830000.0 TPD_U39=50.0 TPD_U40=50.0
+B_audr_a1t_100 vbus_a1t_100 0 I={0.001000 / max(1.8, V(vbus_a1t_100))}
+B_audl_a1t_100 vbus_a1t_100 0 I={0.001000 / max(1.8, V(vbus_a1t_100))}
+B_opt_a1t_100  vbus_a1t_100 0 I={0.001000 / max(1.8, V(vbus_a1t_100))}
+
+* Scenario a1t_105 (P_total=105.0mW, 1V8=TPS62840, P_3V3=82.0mW, P_1V8=20.0mW)
+V_ex_a1t_105 c_ex_a1t_105 0 PWL(0 5 0.0299900 5 0.0300100 0 0.5000 0)
+V_ref1_a1t_105 n_ref1_a1t_105 0 DC 1.250
+V_ref2_a1t_105 n_ref2_a1t_105 0 DC 2.500000
+V_rb_a1t_105 n_rbo_a1t_105 0 DC 3.20
+R_rb_a1t_105 n_rbo_a1t_105 n_rbp_a1t_105 0.8710
+V_lb_a1t_105 n_lbo_a1t_105 0 DC 3.20
+R_lb_a1t_105 n_lbo_a1t_105 n_lbp_a1t_105 0.8710
+V_rr_a1t_105 n_rro_a1t_105 0 DC 3.20
+R_rr_a1t_105 n_rro_a1t_105 n_rrp_a1t_105 0.8060
+V_lr_a1t_105 n_lro_a1t_105 0 DC 3.20
+R_lr_a1t_105 n_lro_a1t_105 n_lrp_a1t_105 0.8060
+R_ex_rb_a1t_105 n_rbp_a1t_105 n_rbsw_a1t_105 1m
+S_ex_rr_a1t_105 n_rrp_a1t_105 n_rrsw_a1t_105 c_ex_a1t_105 0 SW_EX_M1
+S_ex_lb_a1t_105 n_lbp_a1t_105 n_lbsw_a1t_105 c_ex_a1t_105 0 SW_EX_M1
+S_ex_lr_a1t_105 n_lrp_a1t_105 n_lrsw_a1t_105 c_ex_a1t_105 0 SW_EX_M1
+V_dl_a1t_105 dlsw_a1t_105 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+V_dr_a1t_105 drsw_a1t_105 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+X_rb_a1t_105 n_rbsw_a1t_105 vsrc_r_a1t_105 n_ref1_a1t_105 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_a1t_105 n_rrsw_a1t_105 vsrc_r_a1t_105 n_ref1_a1t_105 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_ifgr_a1t_105 vsrc_r_a1t_105 vsrc_r2_a1t_105 DC 0
+R_fgr_a1t_105 vsrc_r2_a1t_105 vbus_a1t_105 0.007
+X_lb_a1t_105 n_lbsw_a1t_105 vsrc_l_a1t_105 n_ref1_a1t_105 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_a1t_105 n_lrsw_a1t_105 vsrc_l_a1t_105 n_ref1_a1t_105 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_a1t_105 vsrc_l_a1t_105 vbus_a1t_105 0.007
+R_po_a1t_105 vbus_a1t_105 ncp_a1t_105 0.050
+C_po_a1t_105 ncp_a1t_105 0 200u
+C_ml_a1t_105 vbus_a1t_105 0 64u
+R_bl_a1t_105 vbus_a1t_105 0 100k
+V_ibk3_a1t_105 vbus_a1t_105 vbk3in_a1t_105 DC 0
+X_bk_a1t_105 vbk3in_a1t_105 sw_a1t_105 dm_a1t_105 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_a1t_105 sw_a1t_105 l1_a1t_105 0.120
+L_1_a1t_105 l1_a1t_105 v3v3_a1t_105 2.2u
+C_3v_a1t_105 v3v3_a1t_105 0 22u
+V_i18in_a1t_105 vbus_a1t_105 v18in_a1t_105 DC 0
+X_bk18_a1t_105 v18in_a1t_105 sw18_a1t_105 dm18_a1t_105 0 TPS62840_1V8_R1M PARAMS: R_L_DCR_EST=0.180 P_SW_MW=2.00 IQ_UA=0.060
+R_l18_a1t_105 sw18_a1t_105 l18_a1t_105 0.180
+L_18_a1t_105 l18_a1t_105 v1v8_a1t_105 2.2u
+C_1v_a1t_105 v1v8_a1t_105 0 10u
+V_p3_a1t_105 np3_a1t_105 0 PWL(0 0.050 27.8m 0.082000 0.5000 0.082000)
+V_p1_a1t_105 np1_a1t_105 0 PWL(0 0.015 27.8m 0.020000 0.5000 0.020000)
+V_il3_a1t_105 v3v3_a1t_105 v3v3_ld_a1t_105 DC 0
+B_l3_a1t_105 v3v3_ld_a1t_105 0 I={V(np3_a1t_105) / max(1.8, V(v3v3_a1t_105))}
+V_il1_a1t_105 v1v8_a1t_105 v1v8_ld_a1t_105 DC 0
+B_l1_a1t_105 v1v8_ld_a1t_105 0 I={V(np1_a1t_105) / max(1.0, V(v1v8_a1t_105))}
+V_ishv_a1t_105 vbus_a1t_105 vbus_sh_a1t_105 DC 0
+V_ish3_a1t_105 v3v3_a1t_105 v3v3_sh_a1t_105 DC 0
+X_sh_a1t_105 vbus_sh_a1t_105 v3v3_sh_a1t_105 n_ref2_a1t_105 n_ref1_a1t_105 dlsw_a1t_105 drsw_a1t_105 hws_a1t_105 hwl_a1t_105 sdr_a1t_105 sdl_a1t_105 opt_a1t_105 detl_a1t_105 detr_a1t_105 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CMP=0.000000 R1_VAL=11500.0000 R2_VAL=49900.0000 RHYS_VAL=9830000.0 TPD_U39=50.0 TPD_U40=50.0
+B_audr_a1t_105 vbus_a1t_105 0 I={0.001000 / max(1.8, V(vbus_a1t_105))}
+B_audl_a1t_105 vbus_a1t_105 0 I={0.001000 / max(1.8, V(vbus_a1t_105))}
+B_opt_a1t_105  vbus_a1t_105 0 I={0.001000 / max(1.8, V(vbus_a1t_105))}
+
+* Scenario a1t_110 (P_total=110.0mW, 1V8=TPS62840, P_3V3=87.0mW, P_1V8=20.0mW)
+V_ex_a1t_110 c_ex_a1t_110 0 PWL(0 5 0.0299900 5 0.0300100 0 0.5000 0)
+V_ref1_a1t_110 n_ref1_a1t_110 0 DC 1.250
+V_ref2_a1t_110 n_ref2_a1t_110 0 DC 2.500000
+V_rb_a1t_110 n_rbo_a1t_110 0 DC 3.20
+R_rb_a1t_110 n_rbo_a1t_110 n_rbp_a1t_110 0.8710
+V_lb_a1t_110 n_lbo_a1t_110 0 DC 3.20
+R_lb_a1t_110 n_lbo_a1t_110 n_lbp_a1t_110 0.8710
+V_rr_a1t_110 n_rro_a1t_110 0 DC 3.20
+R_rr_a1t_110 n_rro_a1t_110 n_rrp_a1t_110 0.8060
+V_lr_a1t_110 n_lro_a1t_110 0 DC 3.20
+R_lr_a1t_110 n_lro_a1t_110 n_lrp_a1t_110 0.8060
+R_ex_rb_a1t_110 n_rbp_a1t_110 n_rbsw_a1t_110 1m
+S_ex_rr_a1t_110 n_rrp_a1t_110 n_rrsw_a1t_110 c_ex_a1t_110 0 SW_EX_M1
+S_ex_lb_a1t_110 n_lbp_a1t_110 n_lbsw_a1t_110 c_ex_a1t_110 0 SW_EX_M1
+S_ex_lr_a1t_110 n_lrp_a1t_110 n_lrsw_a1t_110 c_ex_a1t_110 0 SW_EX_M1
+V_dl_a1t_110 dlsw_a1t_110 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+V_dr_a1t_110 drsw_a1t_110 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+X_rb_a1t_110 n_rbsw_a1t_110 vsrc_r_a1t_110 n_ref1_a1t_110 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_a1t_110 n_rrsw_a1t_110 vsrc_r_a1t_110 n_ref1_a1t_110 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_ifgr_a1t_110 vsrc_r_a1t_110 vsrc_r2_a1t_110 DC 0
+R_fgr_a1t_110 vsrc_r2_a1t_110 vbus_a1t_110 0.007
+X_lb_a1t_110 n_lbsw_a1t_110 vsrc_l_a1t_110 n_ref1_a1t_110 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_a1t_110 n_lrsw_a1t_110 vsrc_l_a1t_110 n_ref1_a1t_110 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_a1t_110 vsrc_l_a1t_110 vbus_a1t_110 0.007
+R_po_a1t_110 vbus_a1t_110 ncp_a1t_110 0.050
+C_po_a1t_110 ncp_a1t_110 0 200u
+C_ml_a1t_110 vbus_a1t_110 0 64u
+R_bl_a1t_110 vbus_a1t_110 0 100k
+V_ibk3_a1t_110 vbus_a1t_110 vbk3in_a1t_110 DC 0
+X_bk_a1t_110 vbk3in_a1t_110 sw_a1t_110 dm_a1t_110 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_a1t_110 sw_a1t_110 l1_a1t_110 0.120
+L_1_a1t_110 l1_a1t_110 v3v3_a1t_110 2.2u
+C_3v_a1t_110 v3v3_a1t_110 0 22u
+V_i18in_a1t_110 vbus_a1t_110 v18in_a1t_110 DC 0
+X_bk18_a1t_110 v18in_a1t_110 sw18_a1t_110 dm18_a1t_110 0 TPS62840_1V8_R1M PARAMS: R_L_DCR_EST=0.180 P_SW_MW=2.00 IQ_UA=0.060
+R_l18_a1t_110 sw18_a1t_110 l18_a1t_110 0.180
+L_18_a1t_110 l18_a1t_110 v1v8_a1t_110 2.2u
+C_1v_a1t_110 v1v8_a1t_110 0 10u
+V_p3_a1t_110 np3_a1t_110 0 PWL(0 0.050 27.8m 0.087000 0.5000 0.087000)
+V_p1_a1t_110 np1_a1t_110 0 PWL(0 0.015 27.8m 0.020000 0.5000 0.020000)
+V_il3_a1t_110 v3v3_a1t_110 v3v3_ld_a1t_110 DC 0
+B_l3_a1t_110 v3v3_ld_a1t_110 0 I={V(np3_a1t_110) / max(1.8, V(v3v3_a1t_110))}
+V_il1_a1t_110 v1v8_a1t_110 v1v8_ld_a1t_110 DC 0
+B_l1_a1t_110 v1v8_ld_a1t_110 0 I={V(np1_a1t_110) / max(1.0, V(v1v8_a1t_110))}
+V_ishv_a1t_110 vbus_a1t_110 vbus_sh_a1t_110 DC 0
+V_ish3_a1t_110 v3v3_a1t_110 v3v3_sh_a1t_110 DC 0
+X_sh_a1t_110 vbus_sh_a1t_110 v3v3_sh_a1t_110 n_ref2_a1t_110 n_ref1_a1t_110 dlsw_a1t_110 drsw_a1t_110 hws_a1t_110 hwl_a1t_110 sdr_a1t_110 sdl_a1t_110 opt_a1t_110 detl_a1t_110 detr_a1t_110 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CMP=0.000000 R1_VAL=11500.0000 R2_VAL=49900.0000 RHYS_VAL=9830000.0 TPD_U39=50.0 TPD_U40=50.0
+B_audr_a1t_110 vbus_a1t_110 0 I={0.001000 / max(1.8, V(vbus_a1t_110))}
+B_audl_a1t_110 vbus_a1t_110 0 I={0.001000 / max(1.8, V(vbus_a1t_110))}
+B_opt_a1t_110  vbus_a1t_110 0 I={0.001000 / max(1.8, V(vbus_a1t_110))}
+
+* Scenario a1t_120 (P_total=120.0mW, 1V8=TPS62840, P_3V3=97.0mW, P_1V8=20.0mW)
+V_ex_a1t_120 c_ex_a1t_120 0 PWL(0 5 0.0299900 5 0.0300100 0 0.5000 0)
+V_ref1_a1t_120 n_ref1_a1t_120 0 DC 1.250
+V_ref2_a1t_120 n_ref2_a1t_120 0 DC 2.500000
+V_rb_a1t_120 n_rbo_a1t_120 0 DC 3.20
+R_rb_a1t_120 n_rbo_a1t_120 n_rbp_a1t_120 0.8710
+V_lb_a1t_120 n_lbo_a1t_120 0 DC 3.20
+R_lb_a1t_120 n_lbo_a1t_120 n_lbp_a1t_120 0.8710
+V_rr_a1t_120 n_rro_a1t_120 0 DC 3.20
+R_rr_a1t_120 n_rro_a1t_120 n_rrp_a1t_120 0.8060
+V_lr_a1t_120 n_lro_a1t_120 0 DC 3.20
+R_lr_a1t_120 n_lro_a1t_120 n_lrp_a1t_120 0.8060
+R_ex_rb_a1t_120 n_rbp_a1t_120 n_rbsw_a1t_120 1m
+S_ex_rr_a1t_120 n_rrp_a1t_120 n_rrsw_a1t_120 c_ex_a1t_120 0 SW_EX_M1
+S_ex_lb_a1t_120 n_lbp_a1t_120 n_lbsw_a1t_120 c_ex_a1t_120 0 SW_EX_M1
+S_ex_lr_a1t_120 n_lrp_a1t_120 n_lrsw_a1t_120 c_ex_a1t_120 0 SW_EX_M1
+V_dl_a1t_120 dlsw_a1t_120 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+V_dr_a1t_120 drsw_a1t_120 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+X_rb_a1t_120 n_rbsw_a1t_120 vsrc_r_a1t_120 n_ref1_a1t_120 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_a1t_120 n_rrsw_a1t_120 vsrc_r_a1t_120 n_ref1_a1t_120 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_ifgr_a1t_120 vsrc_r_a1t_120 vsrc_r2_a1t_120 DC 0
+R_fgr_a1t_120 vsrc_r2_a1t_120 vbus_a1t_120 0.007
+X_lb_a1t_120 n_lbsw_a1t_120 vsrc_l_a1t_120 n_ref1_a1t_120 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_a1t_120 n_lrsw_a1t_120 vsrc_l_a1t_120 n_ref1_a1t_120 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_a1t_120 vsrc_l_a1t_120 vbus_a1t_120 0.007
+R_po_a1t_120 vbus_a1t_120 ncp_a1t_120 0.050
+C_po_a1t_120 ncp_a1t_120 0 200u
+C_ml_a1t_120 vbus_a1t_120 0 64u
+R_bl_a1t_120 vbus_a1t_120 0 100k
+V_ibk3_a1t_120 vbus_a1t_120 vbk3in_a1t_120 DC 0
+X_bk_a1t_120 vbk3in_a1t_120 sw_a1t_120 dm_a1t_120 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_a1t_120 sw_a1t_120 l1_a1t_120 0.120
+L_1_a1t_120 l1_a1t_120 v3v3_a1t_120 2.2u
+C_3v_a1t_120 v3v3_a1t_120 0 22u
+V_i18in_a1t_120 vbus_a1t_120 v18in_a1t_120 DC 0
+X_bk18_a1t_120 v18in_a1t_120 sw18_a1t_120 dm18_a1t_120 0 TPS62840_1V8_R1M PARAMS: R_L_DCR_EST=0.180 P_SW_MW=2.00 IQ_UA=0.060
+R_l18_a1t_120 sw18_a1t_120 l18_a1t_120 0.180
+L_18_a1t_120 l18_a1t_120 v1v8_a1t_120 2.2u
+C_1v_a1t_120 v1v8_a1t_120 0 10u
+V_p3_a1t_120 np3_a1t_120 0 PWL(0 0.050 27.8m 0.097000 0.5000 0.097000)
+V_p1_a1t_120 np1_a1t_120 0 PWL(0 0.015 27.8m 0.020000 0.5000 0.020000)
+V_il3_a1t_120 v3v3_a1t_120 v3v3_ld_a1t_120 DC 0
+B_l3_a1t_120 v3v3_ld_a1t_120 0 I={V(np3_a1t_120) / max(1.8, V(v3v3_a1t_120))}
+V_il1_a1t_120 v1v8_a1t_120 v1v8_ld_a1t_120 DC 0
+B_l1_a1t_120 v1v8_ld_a1t_120 0 I={V(np1_a1t_120) / max(1.0, V(v1v8_a1t_120))}
+V_ishv_a1t_120 vbus_a1t_120 vbus_sh_a1t_120 DC 0
+V_ish3_a1t_120 v3v3_a1t_120 v3v3_sh_a1t_120 DC 0
+X_sh_a1t_120 vbus_sh_a1t_120 v3v3_sh_a1t_120 n_ref2_a1t_120 n_ref1_a1t_120 dlsw_a1t_120 drsw_a1t_120 hws_a1t_120 hwl_a1t_120 sdr_a1t_120 sdl_a1t_120 opt_a1t_120 detl_a1t_120 detr_a1t_120 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CMP=0.000000 R1_VAL=11500.0000 R2_VAL=49900.0000 RHYS_VAL=9830000.0 TPD_U39=50.0 TPD_U40=50.0
+B_audr_a1t_120 vbus_a1t_120 0 I={0.001000 / max(1.8, V(vbus_a1t_120))}
+B_audl_a1t_120 vbus_a1t_120 0 I={0.001000 / max(1.8, V(vbus_a1t_120))}
+B_opt_a1t_120  vbus_a1t_120 0 I={0.001000 / max(1.8, V(vbus_a1t_120))}
+
+* Scenario a1t_180 (P_total=180.0mW, 1V8=TPS62840, P_3V3=157.0mW, P_1V8=20.0mW)
+V_ex_a1t_180 c_ex_a1t_180 0 PWL(0 5 0.0299900 5 0.0300100 0 0.5000 0)
+V_ref1_a1t_180 n_ref1_a1t_180 0 DC 1.250
+V_ref2_a1t_180 n_ref2_a1t_180 0 DC 2.500000
+V_rb_a1t_180 n_rbo_a1t_180 0 DC 3.20
+R_rb_a1t_180 n_rbo_a1t_180 n_rbp_a1t_180 0.6700
+V_lb_a1t_180 n_lbo_a1t_180 0 DC 3.20
+R_lb_a1t_180 n_lbo_a1t_180 n_lbp_a1t_180 0.6700
+V_rr_a1t_180 n_rro_a1t_180 0 DC 3.20
+R_rr_a1t_180 n_rro_a1t_180 n_rrp_a1t_180 0.6200
+V_lr_a1t_180 n_lro_a1t_180 0 DC 3.20
+R_lr_a1t_180 n_lro_a1t_180 n_lrp_a1t_180 0.6200
+R_ex_rb_a1t_180 n_rbp_a1t_180 n_rbsw_a1t_180 1m
+S_ex_rr_a1t_180 n_rrp_a1t_180 n_rrsw_a1t_180 c_ex_a1t_180 0 SW_EX_M1
+S_ex_lb_a1t_180 n_lbp_a1t_180 n_lbsw_a1t_180 c_ex_a1t_180 0 SW_EX_M1
+S_ex_lr_a1t_180 n_lrp_a1t_180 n_lrsw_a1t_180 c_ex_a1t_180 0 SW_EX_M1
+V_dl_a1t_180 dlsw_a1t_180 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+V_dr_a1t_180 drsw_a1t_180 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+X_rb_a1t_180 n_rbsw_a1t_180 vsrc_r_a1t_180 n_ref1_a1t_180 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_a1t_180 n_rrsw_a1t_180 vsrc_r_a1t_180 n_ref1_a1t_180 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_ifgr_a1t_180 vsrc_r_a1t_180 vsrc_r2_a1t_180 DC 0
+R_fgr_a1t_180 vsrc_r2_a1t_180 vbus_a1t_180 0.007
+X_lb_a1t_180 n_lbsw_a1t_180 vsrc_l_a1t_180 n_ref1_a1t_180 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_a1t_180 n_lrsw_a1t_180 vsrc_l_a1t_180 n_ref1_a1t_180 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_a1t_180 vsrc_l_a1t_180 vbus_a1t_180 0.007
+R_po_a1t_180 vbus_a1t_180 ncp_a1t_180 0.050
+C_po_a1t_180 ncp_a1t_180 0 200u
+C_ml_a1t_180 vbus_a1t_180 0 64u
+R_bl_a1t_180 vbus_a1t_180 0 100k
+V_ibk3_a1t_180 vbus_a1t_180 vbk3in_a1t_180 DC 0
+X_bk_a1t_180 vbk3in_a1t_180 sw_a1t_180 dm_a1t_180 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_a1t_180 sw_a1t_180 l1_a1t_180 0.120
+L_1_a1t_180 l1_a1t_180 v3v3_a1t_180 2.2u
+C_3v_a1t_180 v3v3_a1t_180 0 22u
+V_i18in_a1t_180 vbus_a1t_180 v18in_a1t_180 DC 0
+X_bk18_a1t_180 v18in_a1t_180 sw18_a1t_180 dm18_a1t_180 0 TPS62840_1V8_R1M PARAMS: R_L_DCR_EST=0.180 P_SW_MW=2.00 IQ_UA=0.060
+R_l18_a1t_180 sw18_a1t_180 l18_a1t_180 0.180
+L_18_a1t_180 l18_a1t_180 v1v8_a1t_180 2.2u
+C_1v_a1t_180 v1v8_a1t_180 0 10u
+V_p3_a1t_180 np3_a1t_180 0 PWL(0 0.050 27.8m 0.157000 0.5000 0.157000)
+V_p1_a1t_180 np1_a1t_180 0 PWL(0 0.015 27.8m 0.020000 0.5000 0.020000)
+V_il3_a1t_180 v3v3_a1t_180 v3v3_ld_a1t_180 DC 0
+B_l3_a1t_180 v3v3_ld_a1t_180 0 I={V(np3_a1t_180) / max(1.8, V(v3v3_a1t_180))}
+V_il1_a1t_180 v1v8_a1t_180 v1v8_ld_a1t_180 DC 0
+B_l1_a1t_180 v1v8_ld_a1t_180 0 I={V(np1_a1t_180) / max(1.0, V(v1v8_a1t_180))}
+V_ishv_a1t_180 vbus_a1t_180 vbus_sh_a1t_180 DC 0
+V_ish3_a1t_180 v3v3_a1t_180 v3v3_sh_a1t_180 DC 0
+X_sh_a1t_180 vbus_sh_a1t_180 v3v3_sh_a1t_180 n_ref2_a1t_180 n_ref1_a1t_180 dlsw_a1t_180 drsw_a1t_180 hws_a1t_180 hwl_a1t_180 sdr_a1t_180 sdl_a1t_180 opt_a1t_180 detl_a1t_180 detr_a1t_180 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CMP=0.000000 R1_VAL=11500.0000 R2_VAL=49900.0000 RHYS_VAL=9830000.0 TPD_U39=50.0 TPD_U40=50.0
+B_audr_a1t_180 vbus_a1t_180 0 I={0.001000 / max(1.8, V(vbus_a1t_180))}
+B_audl_a1t_180 vbus_a1t_180 0 I={0.001000 / max(1.8, V(vbus_a1t_180))}
+B_opt_a1t_180  vbus_a1t_180 0 I={0.001000 / max(1.8, V(vbus_a1t_180))}
+
+* Scenario a1w_100 (P_total=100.0mW, 1V8=TPS62840, P_3V3=77.0mW, P_1V8=20.0mW)
+V_ex_a1w_100 c_ex_a1w_100 0 PWL(0 5 0.0299900 5 0.0300100 0 0.5000 0)
+V_ref1_a1w_100 n_ref1_a1w_100 0 DC 1.250
+V_ref2_a1w_100 n_ref2_a1w_100 0 DC 2.500000
+V_rb_a1w_100 n_rbo_a1w_100 0 DC 3.20
+R_rb_a1w_100 n_rbo_a1w_100 n_rbp_a1w_100 0.8710
+V_lb_a1w_100 n_lbo_a1w_100 0 DC 3.20
+R_lb_a1w_100 n_lbo_a1w_100 n_lbp_a1w_100 0.8710
+V_rr_a1w_100 n_rro_a1w_100 0 DC 3.20
+R_rr_a1w_100 n_rro_a1w_100 n_rrp_a1w_100 0.8060
+V_lr_a1w_100 n_lro_a1w_100 0 DC 3.20
+R_lr_a1w_100 n_lro_a1w_100 n_lrp_a1w_100 0.8060
+R_ex_rb_a1w_100 n_rbp_a1w_100 n_rbsw_a1w_100 1m
+S_ex_rr_a1w_100 n_rrp_a1w_100 n_rrsw_a1w_100 c_ex_a1w_100 0 SW_EX_M1
+S_ex_lb_a1w_100 n_lbp_a1w_100 n_lbsw_a1w_100 c_ex_a1w_100 0 SW_EX_M1
+S_ex_lr_a1w_100 n_lrp_a1w_100 n_lrsw_a1w_100 c_ex_a1w_100 0 SW_EX_M1
+V_dl_a1w_100 dlsw_a1w_100 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+V_dr_a1w_100 drsw_a1w_100 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+X_rb_a1w_100 n_rbsw_a1w_100 vsrc_r_a1w_100 n_ref1_a1w_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_a1w_100 n_rrsw_a1w_100 vsrc_r_a1w_100 n_ref1_a1w_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_ifgr_a1w_100 vsrc_r_a1w_100 vsrc_r2_a1w_100 DC 0
+R_fgr_a1w_100 vsrc_r2_a1w_100 vbus_a1w_100 0.007
+X_lb_a1w_100 n_lbsw_a1w_100 vsrc_l_a1w_100 n_ref1_a1w_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_a1w_100 n_lrsw_a1w_100 vsrc_l_a1w_100 n_ref1_a1w_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_a1w_100 vsrc_l_a1w_100 vbus_a1w_100 0.007
+R_po_a1w_100 vbus_a1w_100 ncp_a1w_100 0.050
+C_po_a1w_100 ncp_a1w_100 0 200u
+C_ml_a1w_100 vbus_a1w_100 0 64u
+R_bl_a1w_100 vbus_a1w_100 0 100k
+V_ibk3_a1w_100 vbus_a1w_100 vbk3in_a1w_100 DC 0
+X_bk_a1w_100 vbk3in_a1w_100 sw_a1w_100 dm_a1w_100 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_a1w_100 sw_a1w_100 l1_a1w_100 0.120
+L_1_a1w_100 l1_a1w_100 v3v3_a1w_100 2.2u
+C_3v_a1w_100 v3v3_a1w_100 0 22u
+V_i18in_a1w_100 vbus_a1w_100 v18in_a1w_100 DC 0
+X_bk18_a1w_100 v18in_a1w_100 sw18_a1w_100 dm18_a1w_100 0 TPS62840_1V8_R1M PARAMS: R_L_DCR_EST=0.180 P_SW_MW=3.20 IQ_UA=0.150
+R_l18_a1w_100 sw18_a1w_100 l18_a1w_100 0.180
+L_18_a1w_100 l18_a1w_100 v1v8_a1w_100 2.2u
+C_1v_a1w_100 v1v8_a1w_100 0 10u
+V_p3_a1w_100 np3_a1w_100 0 PWL(0 0.050 27.8m 0.077000 0.5000 0.077000)
+V_p1_a1w_100 np1_a1w_100 0 PWL(0 0.015 27.8m 0.020000 0.5000 0.020000)
+V_il3_a1w_100 v3v3_a1w_100 v3v3_ld_a1w_100 DC 0
+B_l3_a1w_100 v3v3_ld_a1w_100 0 I={V(np3_a1w_100) / max(1.8, V(v3v3_a1w_100))}
+V_il1_a1w_100 v1v8_a1w_100 v1v8_ld_a1w_100 DC 0
+B_l1_a1w_100 v1v8_ld_a1w_100 0 I={V(np1_a1w_100) / max(1.0, V(v1v8_a1w_100))}
+V_ishv_a1w_100 vbus_a1w_100 vbus_sh_a1w_100 DC 0
+V_ish3_a1w_100 v3v3_a1w_100 v3v3_sh_a1w_100 DC 0
+X_sh_a1w_100 vbus_sh_a1w_100 v3v3_sh_a1w_100 n_ref2_a1w_100 n_ref1_a1w_100 dlsw_a1w_100 drsw_a1w_100 hws_a1w_100 hwl_a1w_100 sdr_a1w_100 sdl_a1w_100 opt_a1w_100 detl_a1w_100 detr_a1w_100 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CMP=0.000000 R1_VAL=11500.0000 R2_VAL=49900.0000 RHYS_VAL=9830000.0 TPD_U39=50.0 TPD_U40=50.0
+B_audr_a1w_100 vbus_a1w_100 0 I={0.001000 / max(1.8, V(vbus_a1w_100))}
+B_audl_a1w_100 vbus_a1w_100 0 I={0.001000 / max(1.8, V(vbus_a1w_100))}
+B_opt_a1w_100  vbus_a1w_100 0 I={0.001000 / max(1.8, V(vbus_a1w_100))}
+
+* Scenario a1w_105 (P_total=105.0mW, 1V8=TPS62840, P_3V3=82.0mW, P_1V8=20.0mW)
+V_ex_a1w_105 c_ex_a1w_105 0 PWL(0 5 0.0299900 5 0.0300100 0 0.5000 0)
+V_ref1_a1w_105 n_ref1_a1w_105 0 DC 1.250
+V_ref2_a1w_105 n_ref2_a1w_105 0 DC 2.500000
+V_rb_a1w_105 n_rbo_a1w_105 0 DC 3.20
+R_rb_a1w_105 n_rbo_a1w_105 n_rbp_a1w_105 0.8710
+V_lb_a1w_105 n_lbo_a1w_105 0 DC 3.20
+R_lb_a1w_105 n_lbo_a1w_105 n_lbp_a1w_105 0.8710
+V_rr_a1w_105 n_rro_a1w_105 0 DC 3.20
+R_rr_a1w_105 n_rro_a1w_105 n_rrp_a1w_105 0.8060
+V_lr_a1w_105 n_lro_a1w_105 0 DC 3.20
+R_lr_a1w_105 n_lro_a1w_105 n_lrp_a1w_105 0.8060
+R_ex_rb_a1w_105 n_rbp_a1w_105 n_rbsw_a1w_105 1m
+S_ex_rr_a1w_105 n_rrp_a1w_105 n_rrsw_a1w_105 c_ex_a1w_105 0 SW_EX_M1
+S_ex_lb_a1w_105 n_lbp_a1w_105 n_lbsw_a1w_105 c_ex_a1w_105 0 SW_EX_M1
+S_ex_lr_a1w_105 n_lrp_a1w_105 n_lrsw_a1w_105 c_ex_a1w_105 0 SW_EX_M1
+V_dl_a1w_105 dlsw_a1w_105 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+V_dr_a1w_105 drsw_a1w_105 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+X_rb_a1w_105 n_rbsw_a1w_105 vsrc_r_a1w_105 n_ref1_a1w_105 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_a1w_105 n_rrsw_a1w_105 vsrc_r_a1w_105 n_ref1_a1w_105 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_ifgr_a1w_105 vsrc_r_a1w_105 vsrc_r2_a1w_105 DC 0
+R_fgr_a1w_105 vsrc_r2_a1w_105 vbus_a1w_105 0.007
+X_lb_a1w_105 n_lbsw_a1w_105 vsrc_l_a1w_105 n_ref1_a1w_105 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_a1w_105 n_lrsw_a1w_105 vsrc_l_a1w_105 n_ref1_a1w_105 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_a1w_105 vsrc_l_a1w_105 vbus_a1w_105 0.007
+R_po_a1w_105 vbus_a1w_105 ncp_a1w_105 0.050
+C_po_a1w_105 ncp_a1w_105 0 200u
+C_ml_a1w_105 vbus_a1w_105 0 64u
+R_bl_a1w_105 vbus_a1w_105 0 100k
+V_ibk3_a1w_105 vbus_a1w_105 vbk3in_a1w_105 DC 0
+X_bk_a1w_105 vbk3in_a1w_105 sw_a1w_105 dm_a1w_105 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_a1w_105 sw_a1w_105 l1_a1w_105 0.120
+L_1_a1w_105 l1_a1w_105 v3v3_a1w_105 2.2u
+C_3v_a1w_105 v3v3_a1w_105 0 22u
+V_i18in_a1w_105 vbus_a1w_105 v18in_a1w_105 DC 0
+X_bk18_a1w_105 v18in_a1w_105 sw18_a1w_105 dm18_a1w_105 0 TPS62840_1V8_R1M PARAMS: R_L_DCR_EST=0.180 P_SW_MW=3.20 IQ_UA=0.150
+R_l18_a1w_105 sw18_a1w_105 l18_a1w_105 0.180
+L_18_a1w_105 l18_a1w_105 v1v8_a1w_105 2.2u
+C_1v_a1w_105 v1v8_a1w_105 0 10u
+V_p3_a1w_105 np3_a1w_105 0 PWL(0 0.050 27.8m 0.082000 0.5000 0.082000)
+V_p1_a1w_105 np1_a1w_105 0 PWL(0 0.015 27.8m 0.020000 0.5000 0.020000)
+V_il3_a1w_105 v3v3_a1w_105 v3v3_ld_a1w_105 DC 0
+B_l3_a1w_105 v3v3_ld_a1w_105 0 I={V(np3_a1w_105) / max(1.8, V(v3v3_a1w_105))}
+V_il1_a1w_105 v1v8_a1w_105 v1v8_ld_a1w_105 DC 0
+B_l1_a1w_105 v1v8_ld_a1w_105 0 I={V(np1_a1w_105) / max(1.0, V(v1v8_a1w_105))}
+V_ishv_a1w_105 vbus_a1w_105 vbus_sh_a1w_105 DC 0
+V_ish3_a1w_105 v3v3_a1w_105 v3v3_sh_a1w_105 DC 0
+X_sh_a1w_105 vbus_sh_a1w_105 v3v3_sh_a1w_105 n_ref2_a1w_105 n_ref1_a1w_105 dlsw_a1w_105 drsw_a1w_105 hws_a1w_105 hwl_a1w_105 sdr_a1w_105 sdl_a1w_105 opt_a1w_105 detl_a1w_105 detr_a1w_105 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CMP=0.000000 R1_VAL=11500.0000 R2_VAL=49900.0000 RHYS_VAL=9830000.0 TPD_U39=50.0 TPD_U40=50.0
+B_audr_a1w_105 vbus_a1w_105 0 I={0.001000 / max(1.8, V(vbus_a1w_105))}
+B_audl_a1w_105 vbus_a1w_105 0 I={0.001000 / max(1.8, V(vbus_a1w_105))}
+B_opt_a1w_105  vbus_a1w_105 0 I={0.001000 / max(1.8, V(vbus_a1w_105))}
+
+* Scenario a2_95 (P_total=95.0mW, 1V8=TPS62A01, P_3V3=72.0mW, P_1V8=20.0mW)
+V_ex_a2_95 c_ex_a2_95 0 PWL(0 5 0.0299900 5 0.0300100 0 0.5000 0)
+V_ref1_a2_95 n_ref1_a2_95 0 DC 1.250
+V_ref2_a2_95 n_ref2_a2_95 0 DC 2.500000
+V_rb_a2_95 n_rbo_a2_95 0 DC 3.20
+R_rb_a2_95 n_rbo_a2_95 n_rbp_a2_95 0.8710
+V_lb_a2_95 n_lbo_a2_95 0 DC 3.20
+R_lb_a2_95 n_lbo_a2_95 n_lbp_a2_95 0.8710
+V_rr_a2_95 n_rro_a2_95 0 DC 3.20
+R_rr_a2_95 n_rro_a2_95 n_rrp_a2_95 0.8060
+V_lr_a2_95 n_lro_a2_95 0 DC 3.20
+R_lr_a2_95 n_lro_a2_95 n_lrp_a2_95 0.8060
+R_ex_rb_a2_95 n_rbp_a2_95 n_rbsw_a2_95 1m
+S_ex_rr_a2_95 n_rrp_a2_95 n_rrsw_a2_95 c_ex_a2_95 0 SW_EX_M1
+S_ex_lb_a2_95 n_lbp_a2_95 n_lbsw_a2_95 c_ex_a2_95 0 SW_EX_M1
+S_ex_lr_a2_95 n_lrp_a2_95 n_lrsw_a2_95 c_ex_a2_95 0 SW_EX_M1
+V_dl_a2_95 dlsw_a2_95 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+V_dr_a2_95 drsw_a2_95 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+X_rb_a2_95 n_rbsw_a2_95 vsrc_r_a2_95 n_ref1_a2_95 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_a2_95 n_rrsw_a2_95 vsrc_r_a2_95 n_ref1_a2_95 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_ifgr_a2_95 vsrc_r_a2_95 vsrc_r2_a2_95 DC 0
+R_fgr_a2_95 vsrc_r2_a2_95 vbus_a2_95 0.007
+X_lb_a2_95 n_lbsw_a2_95 vsrc_l_a2_95 n_ref1_a2_95 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_a2_95 n_lrsw_a2_95 vsrc_l_a2_95 n_ref1_a2_95 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_a2_95 vsrc_l_a2_95 vbus_a2_95 0.007
+R_po_a2_95 vbus_a2_95 ncp_a2_95 0.050
+C_po_a2_95 ncp_a2_95 0 200u
+C_ml_a2_95 vbus_a2_95 0 64u
+R_bl_a2_95 vbus_a2_95 0 100k
+V_ibk3_a2_95 vbus_a2_95 vbk3in_a2_95 DC 0
+X_bk_a2_95 vbk3in_a2_95 sw_a2_95 dm_a2_95 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_a2_95 sw_a2_95 l1_a2_95 0.120
+L_1_a2_95 l1_a2_95 v3v3_a2_95 2.2u
+C_3v_a2_95 v3v3_a2_95 0 22u
+V_i18in_a2_95 vbus_a2_95 v18in_a2_95 DC 0
+X_bk18_a2_95 v18in_a2_95 sw18_a2_95 dm18_a2_95 0 TPS62A01_1V8_R1M PARAMS: R_L_DCR_EST=0.120 P_SW_MW=3.50 IQ_UA=20.000
+R_l18_a2_95 sw18_a2_95 l18_a2_95 0.120
+L_18_a2_95 l18_a2_95 v1v8_a2_95 2.2u
+C_1v_a2_95 v1v8_a2_95 0 10u
+V_p3_a2_95 np3_a2_95 0 PWL(0 0.050 27.8m 0.072000 0.5000 0.072000)
+V_p1_a2_95 np1_a2_95 0 PWL(0 0.015 27.8m 0.020000 0.5000 0.020000)
+V_il3_a2_95 v3v3_a2_95 v3v3_ld_a2_95 DC 0
+B_l3_a2_95 v3v3_ld_a2_95 0 I={V(np3_a2_95) / max(1.8, V(v3v3_a2_95))}
+V_il1_a2_95 v1v8_a2_95 v1v8_ld_a2_95 DC 0
+B_l1_a2_95 v1v8_ld_a2_95 0 I={V(np1_a2_95) / max(1.0, V(v1v8_a2_95))}
+V_ishv_a2_95 vbus_a2_95 vbus_sh_a2_95 DC 0
+V_ish3_a2_95 v3v3_a2_95 v3v3_sh_a2_95 DC 0
+X_sh_a2_95 vbus_sh_a2_95 v3v3_sh_a2_95 n_ref2_a2_95 n_ref1_a2_95 dlsw_a2_95 drsw_a2_95 hws_a2_95 hwl_a2_95 sdr_a2_95 sdl_a2_95 opt_a2_95 detl_a2_95 detr_a2_95 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CMP=0.000000 R1_VAL=11500.0000 R2_VAL=49900.0000 RHYS_VAL=9830000.0 TPD_U39=50.0 TPD_U40=50.0
+B_audr_a2_95 vbus_a2_95 0 I={0.001000 / max(1.8, V(vbus_a2_95))}
+B_audl_a2_95 vbus_a2_95 0 I={0.001000 / max(1.8, V(vbus_a2_95))}
+B_opt_a2_95  vbus_a2_95 0 I={0.001000 / max(1.8, V(vbus_a2_95))}
+
+* Scenario a2_100 (P_total=100.0mW, 1V8=TPS62A01, P_3V3=77.0mW, P_1V8=20.0mW)
+V_ex_a2_100 c_ex_a2_100 0 PWL(0 5 0.0299900 5 0.0300100 0 0.5000 0)
+V_ref1_a2_100 n_ref1_a2_100 0 DC 1.250
+V_ref2_a2_100 n_ref2_a2_100 0 DC 2.500000
+V_rb_a2_100 n_rbo_a2_100 0 DC 3.20
+R_rb_a2_100 n_rbo_a2_100 n_rbp_a2_100 0.8710
+V_lb_a2_100 n_lbo_a2_100 0 DC 3.20
+R_lb_a2_100 n_lbo_a2_100 n_lbp_a2_100 0.8710
+V_rr_a2_100 n_rro_a2_100 0 DC 3.20
+R_rr_a2_100 n_rro_a2_100 n_rrp_a2_100 0.8060
+V_lr_a2_100 n_lro_a2_100 0 DC 3.20
+R_lr_a2_100 n_lro_a2_100 n_lrp_a2_100 0.8060
+R_ex_rb_a2_100 n_rbp_a2_100 n_rbsw_a2_100 1m
+S_ex_rr_a2_100 n_rrp_a2_100 n_rrsw_a2_100 c_ex_a2_100 0 SW_EX_M1
+S_ex_lb_a2_100 n_lbp_a2_100 n_lbsw_a2_100 c_ex_a2_100 0 SW_EX_M1
+S_ex_lr_a2_100 n_lrp_a2_100 n_lrsw_a2_100 c_ex_a2_100 0 SW_EX_M1
+V_dl_a2_100 dlsw_a2_100 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+V_dr_a2_100 drsw_a2_100 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+X_rb_a2_100 n_rbsw_a2_100 vsrc_r_a2_100 n_ref1_a2_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_a2_100 n_rrsw_a2_100 vsrc_r_a2_100 n_ref1_a2_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_ifgr_a2_100 vsrc_r_a2_100 vsrc_r2_a2_100 DC 0
+R_fgr_a2_100 vsrc_r2_a2_100 vbus_a2_100 0.007
+X_lb_a2_100 n_lbsw_a2_100 vsrc_l_a2_100 n_ref1_a2_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_a2_100 n_lrsw_a2_100 vsrc_l_a2_100 n_ref1_a2_100 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_a2_100 vsrc_l_a2_100 vbus_a2_100 0.007
+R_po_a2_100 vbus_a2_100 ncp_a2_100 0.050
+C_po_a2_100 ncp_a2_100 0 200u
+C_ml_a2_100 vbus_a2_100 0 64u
+R_bl_a2_100 vbus_a2_100 0 100k
+V_ibk3_a2_100 vbus_a2_100 vbk3in_a2_100 DC 0
+X_bk_a2_100 vbk3in_a2_100 sw_a2_100 dm_a2_100 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_a2_100 sw_a2_100 l1_a2_100 0.120
+L_1_a2_100 l1_a2_100 v3v3_a2_100 2.2u
+C_3v_a2_100 v3v3_a2_100 0 22u
+V_i18in_a2_100 vbus_a2_100 v18in_a2_100 DC 0
+X_bk18_a2_100 v18in_a2_100 sw18_a2_100 dm18_a2_100 0 TPS62A01_1V8_R1M PARAMS: R_L_DCR_EST=0.120 P_SW_MW=3.50 IQ_UA=20.000
+R_l18_a2_100 sw18_a2_100 l18_a2_100 0.120
+L_18_a2_100 l18_a2_100 v1v8_a2_100 2.2u
+C_1v_a2_100 v1v8_a2_100 0 10u
+V_p3_a2_100 np3_a2_100 0 PWL(0 0.050 27.8m 0.077000 0.5000 0.077000)
+V_p1_a2_100 np1_a2_100 0 PWL(0 0.015 27.8m 0.020000 0.5000 0.020000)
+V_il3_a2_100 v3v3_a2_100 v3v3_ld_a2_100 DC 0
+B_l3_a2_100 v3v3_ld_a2_100 0 I={V(np3_a2_100) / max(1.8, V(v3v3_a2_100))}
+V_il1_a2_100 v1v8_a2_100 v1v8_ld_a2_100 DC 0
+B_l1_a2_100 v1v8_ld_a2_100 0 I={V(np1_a2_100) / max(1.0, V(v1v8_a2_100))}
+V_ishv_a2_100 vbus_a2_100 vbus_sh_a2_100 DC 0
+V_ish3_a2_100 v3v3_a2_100 v3v3_sh_a2_100 DC 0
+X_sh_a2_100 vbus_sh_a2_100 v3v3_sh_a2_100 n_ref2_a2_100 n_ref1_a2_100 dlsw_a2_100 drsw_a2_100 hws_a2_100 hwl_a2_100 sdr_a2_100 sdl_a2_100 opt_a2_100 detl_a2_100 detr_a2_100 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CMP=0.000000 R1_VAL=11500.0000 R2_VAL=49900.0000 RHYS_VAL=9830000.0 TPD_U39=50.0 TPD_U40=50.0
+B_audr_a2_100 vbus_a2_100 0 I={0.001000 / max(1.8, V(vbus_a2_100))}
+B_audl_a2_100 vbus_a2_100 0 I={0.001000 / max(1.8, V(vbus_a2_100))}
+B_opt_a2_100  vbus_a2_100 0 I={0.001000 / max(1.8, V(vbus_a2_100))}
+
+* Scenario a2_105 (P_total=105.0mW, 1V8=TPS62A01, P_3V3=82.0mW, P_1V8=20.0mW)
+V_ex_a2_105 c_ex_a2_105 0 PWL(0 5 0.0299900 5 0.0300100 0 0.5000 0)
+V_ref1_a2_105 n_ref1_a2_105 0 DC 1.250
+V_ref2_a2_105 n_ref2_a2_105 0 DC 2.500000
+V_rb_a2_105 n_rbo_a2_105 0 DC 3.20
+R_rb_a2_105 n_rbo_a2_105 n_rbp_a2_105 0.8710
+V_lb_a2_105 n_lbo_a2_105 0 DC 3.20
+R_lb_a2_105 n_lbo_a2_105 n_lbp_a2_105 0.8710
+V_rr_a2_105 n_rro_a2_105 0 DC 3.20
+R_rr_a2_105 n_rro_a2_105 n_rrp_a2_105 0.8060
+V_lr_a2_105 n_lro_a2_105 0 DC 3.20
+R_lr_a2_105 n_lro_a2_105 n_lrp_a2_105 0.8060
+R_ex_rb_a2_105 n_rbp_a2_105 n_rbsw_a2_105 1m
+S_ex_rr_a2_105 n_rrp_a2_105 n_rrsw_a2_105 c_ex_a2_105 0 SW_EX_M1
+S_ex_lb_a2_105 n_lbp_a2_105 n_lbsw_a2_105 c_ex_a2_105 0 SW_EX_M1
+S_ex_lr_a2_105 n_lrp_a2_105 n_lrsw_a2_105 c_ex_a2_105 0 SW_EX_M1
+V_dl_a2_105 dlsw_a2_105 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+V_dr_a2_105 drsw_a2_105 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+X_rb_a2_105 n_rbsw_a2_105 vsrc_r_a2_105 n_ref1_a2_105 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_a2_105 n_rrsw_a2_105 vsrc_r_a2_105 n_ref1_a2_105 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_ifgr_a2_105 vsrc_r_a2_105 vsrc_r2_a2_105 DC 0
+R_fgr_a2_105 vsrc_r2_a2_105 vbus_a2_105 0.007
+X_lb_a2_105 n_lbsw_a2_105 vsrc_l_a2_105 n_ref1_a2_105 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_a2_105 n_lrsw_a2_105 vsrc_l_a2_105 n_ref1_a2_105 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_a2_105 vsrc_l_a2_105 vbus_a2_105 0.007
+R_po_a2_105 vbus_a2_105 ncp_a2_105 0.050
+C_po_a2_105 ncp_a2_105 0 200u
+C_ml_a2_105 vbus_a2_105 0 64u
+R_bl_a2_105 vbus_a2_105 0 100k
+V_ibk3_a2_105 vbus_a2_105 vbk3in_a2_105 DC 0
+X_bk_a2_105 vbk3in_a2_105 sw_a2_105 dm_a2_105 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_a2_105 sw_a2_105 l1_a2_105 0.120
+L_1_a2_105 l1_a2_105 v3v3_a2_105 2.2u
+C_3v_a2_105 v3v3_a2_105 0 22u
+V_i18in_a2_105 vbus_a2_105 v18in_a2_105 DC 0
+X_bk18_a2_105 v18in_a2_105 sw18_a2_105 dm18_a2_105 0 TPS62A01_1V8_R1M PARAMS: R_L_DCR_EST=0.120 P_SW_MW=3.50 IQ_UA=20.000
+R_l18_a2_105 sw18_a2_105 l18_a2_105 0.120
+L_18_a2_105 l18_a2_105 v1v8_a2_105 2.2u
+C_1v_a2_105 v1v8_a2_105 0 10u
+V_p3_a2_105 np3_a2_105 0 PWL(0 0.050 27.8m 0.082000 0.5000 0.082000)
+V_p1_a2_105 np1_a2_105 0 PWL(0 0.015 27.8m 0.020000 0.5000 0.020000)
+V_il3_a2_105 v3v3_a2_105 v3v3_ld_a2_105 DC 0
+B_l3_a2_105 v3v3_ld_a2_105 0 I={V(np3_a2_105) / max(1.8, V(v3v3_a2_105))}
+V_il1_a2_105 v1v8_a2_105 v1v8_ld_a2_105 DC 0
+B_l1_a2_105 v1v8_ld_a2_105 0 I={V(np1_a2_105) / max(1.0, V(v1v8_a2_105))}
+V_ishv_a2_105 vbus_a2_105 vbus_sh_a2_105 DC 0
+V_ish3_a2_105 v3v3_a2_105 v3v3_sh_a2_105 DC 0
+X_sh_a2_105 vbus_sh_a2_105 v3v3_sh_a2_105 n_ref2_a2_105 n_ref1_a2_105 dlsw_a2_105 drsw_a2_105 hws_a2_105 hwl_a2_105 sdr_a2_105 sdl_a2_105 opt_a2_105 detl_a2_105 detr_a2_105 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CMP=0.000000 R1_VAL=11500.0000 R2_VAL=49900.0000 RHYS_VAL=9830000.0 TPD_U39=50.0 TPD_U40=50.0
+B_audr_a2_105 vbus_a2_105 0 I={0.001000 / max(1.8, V(vbus_a2_105))}
+B_audl_a2_105 vbus_a2_105 0 I={0.001000 / max(1.8, V(vbus_a2_105))}
+B_opt_a2_105  vbus_a2_105 0 I={0.001000 / max(1.8, V(vbus_a2_105))}
+
+* Scenario a2_120 (P_total=120.0mW, 1V8=TPS62A01, P_3V3=97.0mW, P_1V8=20.0mW)
+V_ex_a2_120 c_ex_a2_120 0 PWL(0 5 0.0299900 5 0.0300100 0 0.5000 0)
+V_ref1_a2_120 n_ref1_a2_120 0 DC 1.250
+V_ref2_a2_120 n_ref2_a2_120 0 DC 2.500000
+V_rb_a2_120 n_rbo_a2_120 0 DC 3.20
+R_rb_a2_120 n_rbo_a2_120 n_rbp_a2_120 0.8710
+V_lb_a2_120 n_lbo_a2_120 0 DC 3.20
+R_lb_a2_120 n_lbo_a2_120 n_lbp_a2_120 0.8710
+V_rr_a2_120 n_rro_a2_120 0 DC 3.20
+R_rr_a2_120 n_rro_a2_120 n_rrp_a2_120 0.8060
+V_lr_a2_120 n_lro_a2_120 0 DC 3.20
+R_lr_a2_120 n_lro_a2_120 n_lrp_a2_120 0.8060
+R_ex_rb_a2_120 n_rbp_a2_120 n_rbsw_a2_120 1m
+S_ex_rr_a2_120 n_rrp_a2_120 n_rrsw_a2_120 c_ex_a2_120 0 SW_EX_M1
+S_ex_lb_a2_120 n_lbp_a2_120 n_lbsw_a2_120 c_ex_a2_120 0 SW_EX_M1
+S_ex_lr_a2_120 n_lrp_a2_120 n_lrsw_a2_120 c_ex_a2_120 0 SW_EX_M1
+V_dl_a2_120 dlsw_a2_120 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+V_dr_a2_120 drsw_a2_120 0 PWL(0 3.3 0.0300000 3.3 0.0300100 0 0.5000 0)
+X_rb_a2_120 n_rbsw_a2_120 vsrc_r_a2_120 n_ref1_a2_120 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_rr_a2_120 n_rrsw_a2_120 vsrc_r_a2_120 n_ref1_a2_120 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_ifgr_a2_120 vsrc_r_a2_120 vsrc_r2_a2_120 DC 0
+R_fgr_a2_120 vsrc_r2_a2_120 vbus_a2_120 0.007
+X_lb_a2_120 n_lbsw_a2_120 vsrc_l_a2_120 n_ref1_a2_120 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.330
+X_lr_a2_120 n_lrsw_a2_120 vsrc_l_a2_120 n_ref1_a2_120 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+R_fgl_a2_120 vsrc_l_a2_120 vbus_a2_120 0.007
+R_po_a2_120 vbus_a2_120 ncp_a2_120 0.050
+C_po_a2_120 ncp_a2_120 0 200u
+C_ml_a2_120 vbus_a2_120 0 64u
+R_bl_a2_120 vbus_a2_120 0 100k
+V_ibk3_a2_120 vbus_a2_120 vbk3in_a2_120 DC 0
+X_bk_a2_120 vbk3in_a2_120 sw_a2_120 dm_a2_120 0 TPS62A01_CORE_R6R1 PARAMS: R_L_DCR_EST=0.120
+R_l1_a2_120 sw_a2_120 l1_a2_120 0.120
+L_1_a2_120 l1_a2_120 v3v3_a2_120 2.2u
+C_3v_a2_120 v3v3_a2_120 0 22u
+V_i18in_a2_120 vbus_a2_120 v18in_a2_120 DC 0
+X_bk18_a2_120 v18in_a2_120 sw18_a2_120 dm18_a2_120 0 TPS62A01_1V8_R1M PARAMS: R_L_DCR_EST=0.120 P_SW_MW=3.50 IQ_UA=20.000
+R_l18_a2_120 sw18_a2_120 l18_a2_120 0.120
+L_18_a2_120 l18_a2_120 v1v8_a2_120 2.2u
+C_1v_a2_120 v1v8_a2_120 0 10u
+V_p3_a2_120 np3_a2_120 0 PWL(0 0.050 27.8m 0.097000 0.5000 0.097000)
+V_p1_a2_120 np1_a2_120 0 PWL(0 0.015 27.8m 0.020000 0.5000 0.020000)
+V_il3_a2_120 v3v3_a2_120 v3v3_ld_a2_120 DC 0
+B_l3_a2_120 v3v3_ld_a2_120 0 I={V(np3_a2_120) / max(1.8, V(v3v3_a2_120))}
+V_il1_a2_120 v1v8_a2_120 v1v8_ld_a2_120 DC 0
+B_l1_a2_120 v1v8_ld_a2_120 0 I={V(np1_a2_120) / max(1.0, V(v1v8_a2_120))}
+V_ishv_a2_120 vbus_a2_120 vbus_sh_a2_120 DC 0
+V_ish3_a2_120 v3v3_a2_120 v3v3_sh_a2_120 DC 0
+X_sh_a2_120 vbus_sh_a2_120 v3v3_sh_a2_120 n_ref2_a2_120 n_ref1_a2_120 dlsw_a2_120 drsw_a2_120 hws_a2_120 hwl_a2_120 sdr_a2_120 sdl_a2_120 opt_a2_120 detl_a2_120 detr_a2_120 0 HALO_HW_FAST_SHED_K02B PARAMS: VOS_CMP=0.000000 R1_VAL=11500.0000 R2_VAL=49900.0000 RHYS_VAL=9830000.0 TPD_U39=50.0 TPD_U40=50.0
+B_audr_a2_120 vbus_a2_120 0 I={0.001000 / max(1.8, V(vbus_a2_120))}
+B_audl_a2_120 vbus_a2_120 0 I={0.001000 / max(1.8, V(vbus_a2_120))}
+B_opt_a2_120  vbus_a2_120 0 I={0.001000 / max(1.8, V(vbus_a2_120))}
+
+.tran 20u 500m 29.5m 20u
+.control
+run
+set wr_vecnames
+wrdata /mnt/d/AI-AR眼镜/产品设计/AI眼镜/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1m_closure/power_validation/waveforms/m01_4_candidates_1v8_buck_500ms.dat v(v3v3_a1t_100) v(v3v3_a1t_105) v(v3v3_a1t_110) v(v3v3_a1t_120) v(v3v3_a1t_180) v(v3v3_a1w_100) v(v3v3_a1w_105) v(v3v3_a2_95) v(v3v3_a2_100) v(v3v3_a2_105) v(v3v3_a2_120)
+quit
+.endc
+.end

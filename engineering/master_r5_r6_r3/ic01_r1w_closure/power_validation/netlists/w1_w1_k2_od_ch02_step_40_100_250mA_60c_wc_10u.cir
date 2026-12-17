@@ -1,0 +1,18 @@
+* W1_K2_OD 40->100->250mA step 10uF 60C WC -1%/-0.1%
+.include ../lib/halo_ic01_r1w_eval.lib
+.temp 60.0
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_in n_in 0 DC 3.80
+X_d n_in vbus 0 P02_W1_K2_SHARED_DIV PARAMS: R_SM_T=19800 R_SM_B=175740 R_FP_T=19980 R_FP_B=200200 R_FM_T=20020 R_FM_B=199800 VOS_SRV=-0.0016 VOS_CMP=-0.0020
+C_load vbus 0 10u
+I_load vbus 0 PWL(0 0.040 0.8m 0.040 0.81m 0.100 1.4m 0.100 1.41m 0.250 3.0m 0.250)
+.tran 500n 3.0m 0.3m 500n
+.control
+run
+meas tran vg_pp_40 PP v(x_d.gate_rev) FROM=0.4m TO=0.79m
+meas tran vg_pp_100 PP v(x_d.gate_rev) FROM=1.0m TO=1.39m
+meas tran vg_pp_250 PP v(x_d.gate_rev) FROM=1.9m TO=3.0m
+meas tran vbus_min MIN v(vbus) FROM=0.4m TO=3.0m
+quit
+.endc
+.end

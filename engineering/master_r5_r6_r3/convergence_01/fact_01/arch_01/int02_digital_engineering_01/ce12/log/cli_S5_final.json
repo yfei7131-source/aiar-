@@ -1,0 +1,12 @@
+{
+  "utc": "2026-12-17T22:02:19.631080+00:00",
+  "s": 0.9480111598968506,
+  "category": "P1",
+  "request": "if(!eda.sys_Environment.isOfflineMode()||eda.sys_Environment.isOnlineMode()||eda.sys_Environment.isHalfOfflineMode())throw Error('mode');\n const p=await eda.dmt_Project.getCurrentProjectInfo();const d=await eda.dmt_SelectControl.getCurrentDocumentInfo();\n if(!p||p.uuid!==\"3c90a0b3600b7888c285264f1f48b4a9897c4f4410cf9e4162ab6d784c9d811c\") throw Error('identity');\nconst id=\"83c481bcbfa10c63\";\n const tab=await eda.dmt_EditorControl.openDocument(id);\n if(!tab||!await eda.dmt_EditorControl.waitForDocumentReady(id,22000))throw Error('not ready');\n const dd=await eda.dmt_SelectControl.getCurrentDocumentInfo();\n if(dd?.uuid!==id||dd.parentProjectUuid!==p.uuid||dd.documentType!==EDMT_EditorDocumentType.SCHEMATIC_PAGE)throw Error('scope');\n let receipt={doc:id,parent:p.uuid,type:dd.documentType};\n receipt.net=JSON.parse(await eda.sch_Netlist.getNetlist());receipt.drc=await eda.sch_Drc.check(true,false,true);",
+  "response": {
+    "ok": true,
+    "value": null,
+    "logs": [],
+    "durationMs": 116
+  }
+}

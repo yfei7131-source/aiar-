@@ -1,0 +1,160 @@
+{
+  "schema": "zyd_halo_ic01_r1j_t02_ref_dynamic_and_cmrr_closure_v1",
+  "generated_utc": "2026-12-07T10:48:32.788505+00:00",
+  "tool_version": "** ngspice-42 : Circuit level simulation program",
+  "commands_and_exit_codes": [
+    {
+      "id": "T02A_SCHOTTKY_ONLY",
+      "cmd": "ngspice -b /mnt/d/AI-AR\u773c\u955c/\u4ea7\u54c1\u8bbe\u8ba1/AI\u773c\u955c/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1j_closure/power_validation/netlists/t02a_asymmetric_schottky_d1_d7.cir",
+      "rc": 0,
+      "log": "t02a_asymmetric_schottky_d1_d7.log"
+    },
+    {
+      "id": "T02B_DUAL_LAYER_D1_D7",
+      "cmd": "ngspice -b /mnt/d/AI-AR\u773c\u955c/\u4ea7\u54c1\u8bbe\u8ba1/AI\u773c\u955c/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1j_closure/power_validation/netlists/t02b_dual_layer_d1_d7_and_faults.cir",
+      "rc": 0,
+      "log": "t02b_dual_layer_d1_d7_and_faults.log"
+    },
+    {
+      "id": "T02B_CH1_NORMAL_CMRR",
+      "cmd": "ngspice -b /mnt/d/AI-AR\u773c\u955c/\u4ea7\u54c1\u8bbe\u8ba1/AI\u773c\u955c/aiar_master_r5r6r3/engineering/master_r5_r6_r3/ic01_r1j_closure/power_validation/netlists/t02b_ch1_normal_thresholds_cmrr.cir",
+      "rc": 0,
+      "log": "t02b_ch1_normal_thresholds_cmrr.log"
+    }
+  ],
+  "candidate_comparison": {
+    "Candidate_T02A_Asymmetric_Schottky_Only": {
+      "architecture": "H00-B + BAT54 fast-discharge diode across R_VREFG_RC (still 100nF + 0.6875*3V3 threshold)",
+      "ngspice_measurements": {
+        "d1_max_hws_V": 1.00946,
+        "d2_max_hws_V": 0.56535,
+        "d4_max_hws_V": 2.76349,
+        "d4_ss_hws_V": 2.76348,
+        "d6_min_hws_V": 0.03607
+      },
+      "verdict": "REJECTED_STILL_FAILS_D4_D6_AND_D1_D2_ORDERING",
+      "reason": "Proved in ngspice-42: diode Vf (~0.25V) + 0.6875*3V3 threshold still fails D4 (permanent 2.763V release at VREF=2.15V), D6 (false trip 0.036V at 3V3=3.65V), and D1/D2 voltage-ordering blip."
+    },
+    "Candidate_T02B_Dual_Layer_Fixed_Ref_Ch2_Plus_U39_Supervisor": {
+      "architecture": {
+        "layer_1_runtime_100ns": "U19 Ch2 (TLV9022DSGR, existing WSON-8) monitors VREF_2V5_SHED via R_VM1=49.9k / R_VM2=51.1k (0402 0.1% 25ppm) against independent PCB1 U12 REF3312 (1.250V). V_th = 2.4706 V nom [2.4505..2.4907 V WC even at 50 dB CMRR]. ZERO 3V3 coupling, ZERO 100nF slow RC.",
+        "layer_2_por_coldstart_doublefault": "U39 = TI TPS3808G25DRVR (6-WSON 2.0x2.0x0.80mm MAX, ~1,530 DigiKey IN STOCK, $2.38/1 $1.77/10, 2.4 uA Iq, open-drain, V_IT- = 2.33 V, t_PD = 20 us, CT open => 20 ms release delay, valid LOW down to VDD = 0.4..1.1 V) wired-OR to HW_SHED_N.",
+        "removed_h00b_parts": [
+          "R_VREFG_RC (100k)",
+          "C_VREFG (100nF)",
+          "R_VREFG_1 (100k)",
+          "R_VREFG_2 (220k)"
+        ],
+        "added_r1j_parts": [
+          "R_VM1 (49.9k 0402 0.1% 25ppm)",
+          "R_VM2 (51.1k 0402 0.1% 25ppm)",
+          "U39 (TI TPS3808G25DRVR WSON-6 0.80mm)",
+          "C_U39 (100nF 0201 X5R)"
+        ]
+      },
+      "dynamic_scenarios_D1_to_D7_plus_faults": {
+        "D1_instant_drop_2V95": {
+          "peak_hws_V": 0.03511,
+          "dangerous_release_ms": 0.0,
+          "pass": true
+        },
+        "D2_instant_drop_3V00_3V30": {
+          "peak_hws_V": 0.04635,
+          "dangerous_release_ms": 0.0,
+          "pass": true
+        },
+        "D3_slow_1ms_ramp_2V95": {
+          "peak_hws_V": 0.02877,
+          "dangerous_release_ms": 0.0,
+          "pass": true
+        },
+        "D4_partial_droop_2V15": {
+          "peak_hws_V": 0.02877,
+          "dangerous_release_ms": 0.0,
+          "pass": true
+        },
+        "D5_simultaneous_brownout_vref_drop": {
+          "pre_hws_V": 3.0919,
+          "post_peak_hws_V": 0.02877,
+          "dangerous_release_ms": 0.0,
+          "pass": true
+        },
+        "D6_3V3_overshoot_3V65_normal": {
+          "pre_hws_V": 3.0919,
+          "min_hws_during_3V65_V": 3.41812,
+          "false_trip": false,
+          "pass": true
+        },
+        "D7_fast_powercycle_repower_5ms_lag": {
+          "repower_peak_hws_V": 0.06552,
+          "dangerous_release_ms": 0.0,
+          "pass": true
+        },
+        "H03_cold_startup_5ms_lag_2V95": {
+          "cold_peak_hws_V": 0.06436,
+          "dangerous_release_ms": 0.0,
+          "pass": true
+        },
+        "DOUBLE_FAULT_U38_and_U12_both_0V": {
+          "peak_hws_V": 2.63665,
+          "ss_hws_V": 0.01778,
+          "u39_recovery_pulse_ms": 0.001311,
+          "u39_latches_safely_within_20us": true,
+          "note": "Simultaneous dual-reference failure (U38 + U12 both collapse in 1us): Layer 1 cannot distinguish two simultaneous 0V inputs; Layer 2 (U39 TPS3808G25) safely asserts HW_SHED_N LOW after its propagation delay (1.34 us simulated, 20 us datasheet typ) and holds LOW permanently."
+        }
+      },
+      "all_dynamic_scenarios_pass": true,
+      "verdict": "RECOMMENDED_ISOLATED_ELECTRICAL_CANDIDATE"
+    }
+  },
+  "normal_operation_tolerance_and_cmrr_ledger": {
+    "ref35250ybhr_expanded_budget_pct": 0.1634,
+    "r1_r2_expanded_budget_pct": 0.2375,
+    "nominal_v_fall_V": 3.07552,
+    "nominal_v_rise_V": 3.07888,
+    "nominal_hws_at_3v12_V": 3.0914,
+    "cmrr_stress_bands": {
+      "60dB_5V_spec": {
+        "v_fall_min_V": 3.06418,
+        "v_fall_max_V": 3.08696,
+        "v_rise_min_V": 3.06761,
+        "v_rise_max_V": 3.09041,
+        "hws_at_3v12_worst_high_V": 3.0914,
+        "pass_v_fall_gt_3v05": true,
+        "pass_v_rise_le_3v10": true,
+        "pass_3v12_release": true
+      },
+      "54dB_interp": {
+        "v_fall_min_V": 3.06308,
+        "v_fall_max_V": 3.08828,
+        "v_rise_min_V": 3.06642,
+        "v_rise_max_V": 3.0916,
+        "hws_at_3v12_worst_high_V": 3.0914,
+        "pass_v_fall_gt_3v05": true,
+        "pass_v_rise_le_3v10": true,
+        "pass_3v12_release": true
+      },
+      "50dB_1V8_strict_floor": {
+        "v_fall_min_V": 3.06153,
+        "v_fall_max_V": 3.0896,
+        "v_rise_min_V": 3.06505,
+        "v_rise_max_V": 3.09297,
+        "hws_at_3v12_worst_high_V": 3.0914,
+        "pass_v_fall_gt_3v05": true,
+        "pass_v_rise_le_3v10": true,
+        "pass_3v12_release": true
+      }
+    },
+    "ch2_vref_mon_window_50dB_wc_V": [
+      2.4505,
+      2.4907
+    ],
+    "ch2_margin_below_ref35250_min_mV": 5.22,
+    "ch2_margin_above_d2_3v00_vsys_sns_mV": 12.39,
+    "honesty_statement_R1F_HW_CMRR_01": "TI SNOSDA3H guarantees CMRR >= 50 dB @ VS=1.8 V and >= 60 dB @ VS=5.0 V across full V_CM, with NO dedicated 3.08 V factory test point (and V_CM=2.50 V at VS=3.05 V lies above the P-to-N crossover). Although Candidate T02-B clears V_fall > 3.05 V, V_rise <= 3.10 V, and 3.12 V release across 60/54/50 dB stress simulations under QA's expanded full-lifetime + solder-heat budget, 50/60 dB stress simulations are NOT a 3.08 V factory datasheet guarantee. Therefore R1F-HW-CMRR-01 MUST REMAIN HONESTLY BLOCKED pending physical EVT 3.08 V / 0..60 C bench characterization."
+  },
+  "defect_verdicts": {
+    "R1H-HW-REF-DYNAMIC-01": "CLOSED_IN_ISOLATED_ELECTRICAL_CANDIDATE_PENDING_QA_VERIFY",
+    "R1F-HW-CMRR-01": "BLOCKED_PENDING_PHYSICAL_3V08_EVT_BENCH_CHARACTERIZATION"
+  }
+}

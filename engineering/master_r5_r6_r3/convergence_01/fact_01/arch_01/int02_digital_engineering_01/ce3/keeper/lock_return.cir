@@ -1,0 +1,63 @@
+* EA03 retention supervisor only. Contacts in series with two current barriers, unilateral precharge and a separate bidirectional disconnect.
+.option method=gear reltol=.0001 abstol=1e-11 vntol=1e-6
+.model stop SW(Ron=.25 Roff=1e10 Vt=.5 Vh=.05)
+.model dpass D(IS=10n N=1.15 RS=1.5)
+.model arm SW(Ron=1 Roff=1e10 Vt=2.30 Vh=.10)
+VRB srcRB 0 PWL(0 0 20u 2.7)
+RcellRB srcRB inRB 1.1323
+RaRB inRB mRB 499
+RbRB mRB oRB 499
+VisoRB kRB 0 PWL(0 1 100m 1 100.02m 1 160m 1 160.02m 1)
+SisoRB oRB pRB kRB 0 stop
+DpassRB pRB hRB dpass
+DreserveRB hRB keep dpass
+Rrev pRB hRB 0.05
+VRR srcRR 0 PWL(0 0 20u 4.2)
+RcellRR srcRR inRR 1.0478
+RaRR inRR mRR 499
+RbRR mRR oRR 499
+VisoRR kRR 0 PWL(0 1 90m 1 90.02m 0 160m 0 160.02m 1)
+SisoRR oRR pRR kRR 0 stop
+DpassRR pRR hRR dpass
+DreserveRR hRR keep dpass
+VLB srcLB 0 PWL(0 0 20u 4.2)
+RcellLB srcLB inLB 1.1323
+RaLB inLB mLB 499
+RbLB mLB oLB 499
+VisoLB kLB 0 PWL(0 1 100m 1 100.02m 1 160m 1 160.02m 1)
+SisoLB oLB pLB kLB 0 stop
+DpassLB pLB hLB dpass
+DreserveLB hLB keep dpass
+VLR srcLR 0 PWL(0 0 20u 4.2)
+RcellLR srcLR inLR 1.0478
+RaLR inLR mLR 499
+RbLR mLR oLR 499
+VisoLR kLR 0 PWL(0 1 92m 1 92.02m 0 160m 0 160.02m 1)
+SisoLR oLR pLR kLR 0 stop
+DpassLR pLR hLR dpass
+DreserveLR hLR keep dpass
+Cres cap 0 47u
+Resr keep cap .1
+Rhigh keep hi 499k
+Rlow hi 0 100k
+Rhigh2 keep lo 450k
+Rlow2 lo 0 100k
+Bmonitor keep 0 I=130u*min(1,max(0,v(keep)/1.8))
+Vgrant one 0 1
+Ssuper one granted keep 0 arm
+Rlogic granted 0 100k
+Vrequest req 0 PWL(0 0 110m 0 110.02m 1 130m 1 130.02m 0)
+* Stored trip. A request below UV release latches; there is no automatic reset.
+Cmemory memo 0 1n
+Rret memo 0 1e10
+Bset 0 memo I=max(0,1-v(memo))*1e-3*v(req)*(1-v(granted))
+Ballow act 0 V=v(granted)*max(0,1-2*v(memo))*min(1,max(0,(time-1m)*1e5))
+Bextra keep 0 I=0.0004*V(act)*V(req)
+.tran 20000n 230000u 0 20000n
+.control
+set filetype=binary
+run
+write ce3/_run/lock_return.raw i(vrb) i(vrr) i(vlb) i(vlr) v(keep) v(granted) v(cap) v(hi) v(lo) v(act) v(memo) v(req)
+quit
+.endc
+.end

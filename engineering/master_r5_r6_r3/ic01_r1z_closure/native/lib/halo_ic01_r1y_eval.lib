@@ -1,0 +1,153 @@
+* ==============================================================================
+* ZYD HALO IC01-R1-Y-00 Isolated Evaluation Library (Additive Only)
+* Target Simulator: ngspice-42 (WSL2 / Ubuntu 24.04)
+* Governance: NOT FROZEN / NOT FOR FAB — Isolated Engineering Research Only
+*
+* Inherits ALL 14 untouched portable libraries from ic01_r1x_closure.
+* Purpose:
+*   Expose C_SM_B_PF (discrete 4.7pF vs 0.0pF discrete + 2.0pF parasitic)
+*   on P02_W1_K2_SHARED_DIV (OD) and P02_W1_K2_PP_SHARED_DIV (PP) to test
+*   TRUE electrical necessity of 4x C_SM_B (367/363 vs 371/367 reconciliation)
+*   without touching any prior library file.
+* ==============================================================================
+
+.include halo_ic01_r1w_eval.lib
+
+.subckt P02_Y0_K2_OD_CSMB vin vout gnd PARAMS: R_SM_T=20k R_SM_B=174k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0 GBW_MHZ=1.0 SR_VUS=2.0 IQ_SRV_UA=60.0 TPD_NS=80.0 IQ_CMP_UA=16.0 C_PAR_PF=2.0 L_PAR_NH=5.0 C_COMP_PF=220.0 R_COMP=4.7k CINP_F_PF=330.0 CINM_F_PF=47.0 C_SM_B_PF=4.7
+L_trace   vin     vin_i   {{L_PAR_NH}*1e-9 + 1e-12}
+D_sup_in  vin_i   vcc_id  D_B54_Y0OD
+D_sup_out vout    vcc_id  D_B54_Y0OD
+C_sup     vcc_id  gnd     100n
+R_sup_bl  vcc_id  gnd     10Meg
+
+R_fp_t    vout    cmp_inm {R_FP_T}
+C_fp_t    vout    cmp_inm {{CINP_F_PF}*1e-12}
+R_fp_b    cmp_inm gnd     {R_FP_B}
+C_fp_b    cmp_inm gnd     {{4.7 + C_PAR_PF}*1e-12}
+
+R_sm_t    vin_i   srv_inm {R_SM_T}
+R_sm_b    srv_inm gnd     {R_SM_B}
+C_sm_b    srv_inm gnd     {{C_SM_B_PF + C_PAR_PF}*1e-12}
+R_comp    srv_out n_cmpc  {R_COMP}
+C_comp    n_cmpc  srv_inm {{C_COMP_PF}*1e-12}
+X_servo   cmp_inm srv_inm srv_out vcc_id gnd OPAMP_SERVO_O01 PARAMS: VOS_OP={VOS_SRV} GBW_MHZ={GBW_MHZ} SR_VUS={SR_VUS} IQ_UA={IQ_SRV_UA}
+R_srv_g   gate_rev n_dsrv 2.2k
+D_srv     n_dsrv   srv_out D_SI_Y0OD
+R_gsrev   gate_rev vout    33k
+
+R_fm_t    vin_i   cmp_inp {R_FM_T}
+C_fm_t    vin_i   cmp_inp {{CINM_F_PF}*1e-12}
+R_fm_b    cmp_inp gnd     {R_FM_B}
+C_fm_b    cmp_inp gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_hys_f   cmp_out cmp_inp {R_HYS_F}
+X_cmp     cmp_inp cmp_inm cmp_out vcc_id gnd OD_CMP_EXACT_TPD_P02 PARAMS: VOS_CMP={VOS_CMP} VHYST=0.0 TPD_NS={TPD_NS} V_UVLO=1.65 RON_OD=45.0 IQ_UA={IQ_CMP_UA}
+
+R_pu_f    vout    cmp_out 220k
+R_bp_ser  cmp_out n_bp_c  150
+C_bp_f    n_bp_c  n_bp    150p
+R_cp_f    cmp_out n_bp    68k
+R_ebp_f   vout    n_bp    150k
+Q_p_f     n_qpc   n_bp    vout    Q_PNP_Y0OD
+R_pcol_f  n_qpc   gate_rev 100
+
+X_qrev    vin_i   gate_rev vout   NTS4101P_IC01R1
+
+.model D_B54_Y0OD D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model D_SI_Y0OD  D(Is=2.5e-9 N=1.75 Rs=0.8 Cjo=2p Tt=4n)
+.model Q_PNP_Y0OD PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends P02_Y0_K2_OD_CSMB
+
+.subckt HALO_BRANCH_Y0_K2_OD vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.330 GAIN_CSA=100.0 VOS_CSA=0.0 VOS_ERR=0.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0 TPD_NS=80.0 R_SM_T=20k R_SM_B=174k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0 R_CSA_F=4.7k C_FILT_F=470p C_FB_F=470p R_G_F=470 C_SM_B_PF=4.7 C_COMP_PF=220.0
+V_ish   vbat_sw n_sh_in DC 0
+R_shunt n_sh_in csa_in  {RSENSE}
+X_csa   n_sh_in csa_in  csa_out vbat_sw gnd SGM8199A2_V0_TOL PARAMS: GAIN_CSA={GAIN_CSA} VOS={VOS_CSA}
+R_csa   csa_out err_inp {R_CSA_F}
+C_filt  err_inp gnd     {C_FILT_F}
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm {C_FB_F}
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1 PARAMS: VOS_OP={VOS_ERR}
+R_g     op_out  gate_lim {R_G_F}
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_B54_Y0BO
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_PNP_Y0BO
+Q_hp2   err_inp  hp_b2  csa_in Q_PNP_Y0BO
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+X_diode drain vbus gnd P02_Y0_K2_OD_CSMB PARAMS: R_SM_T={R_SM_T} R_SM_B={R_SM_B} R_FP_T={R_FP_T} R_FP_B={R_FP_B} R_FM_T={R_FM_T} R_FM_B={R_FM_B} R_HYS_F={R_HYS_F} VOS_SRV={VOS_SRV} VOS_CMP={VOS_CMP} IQ_SRV_UA={IQ_SRV_UA} IQ_CMP_UA={IQ_CMP_UA} TPD_NS={TPD_NS} C_SM_B_PF={C_SM_B_PF} C_COMP_PF={C_COMP_PF}
+.model D_B54_Y0BO D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_Y0BO PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_Y0_K2_OD
+
+.subckt P02_Y0_K2_PP_CSMB vin vout gnd PARAMS: R_SM_T=20k R_SM_B=174k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0 GBW_MHZ=1.0 SR_VUS=2.0 IQ_SRV_UA=60.0 TPD_NS=80.0 IQ_CMP_UA=16.0 C_PAR_PF=2.0 L_PAR_NH=5.0 C_COMP_PF=220.0 R_COMP=4.7k CINP_F_PF=330.0 CINM_F_PF=47.0 C_SM_B_PF=4.7
+L_trace   vin     vin_i   {{L_PAR_NH}*1e-9 + 1e-12}
+D_sup_in  vin_i   vcc_id  D_B54_Y0PP
+D_sup_out vout    vcc_id  D_B54_Y0PP
+C_sup     vcc_id  gnd     100n
+R_sup_bl  vcc_id  gnd     10Meg
+
+R_fp_t    vout    cmp_inm {R_FP_T}
+C_fp_t    vout    cmp_inm {{CINP_F_PF}*1e-12}
+R_fp_b    cmp_inm gnd     {R_FP_B}
+C_fp_b    cmp_inm gnd     {{4.7 + C_PAR_PF}*1e-12}
+
+R_sm_t    vin_i   srv_inm {R_SM_T}
+R_sm_b    srv_inm gnd     {R_SM_B}
+C_sm_b    srv_inm gnd     {{C_SM_B_PF + C_PAR_PF}*1e-12}
+R_comp    srv_out n_cmpc  {R_COMP}
+C_comp    n_cmpc  srv_inm {{C_COMP_PF}*1e-12}
+X_servo   cmp_inm srv_inm srv_out vcc_id gnd OPAMP_SERVO_O01 PARAMS: VOS_OP={VOS_SRV} GBW_MHZ={GBW_MHZ} SR_VUS={SR_VUS} IQ_UA={IQ_SRV_UA}
+R_srv_g   gate_rev n_dsrv 2.2k
+D_srv     n_dsrv   srv_out D_SI_Y0PP
+R_gsrev   gate_rev vout    33k
+
+R_fm_t    vin_i   cmp_inp {R_FM_T}
+C_fm_t    vin_i   cmp_inp {{CINM_F_PF}*1e-12}
+R_fm_b    cmp_inp gnd     {R_FM_B}
+C_fm_b    cmp_inp gnd     {{4.7 + C_PAR_PF}*1e-12}
+R_hys_f   cmp_out cmp_inp {R_HYS_F}
+X_cmp     cmp_inp cmp_inm cmp_out vcc_id gnd PP_CMP_EXACT_TPD_U1 PARAMS: VOS_CMP={VOS_CMP} VHYST=0.0 TPD_NS={TPD_NS} V_UVLO=1.65 RON_N=43.75 RON_P=43.75 IQ_UA={IQ_CMP_UA}
+
+R_bp_ser  cmp_out n_bp_c  150
+C_bp_f    n_bp_c  n_bp    150p
+R_cp_f    cmp_out n_bp    68k
+R_ebp_f   vout    n_bp    150k
+Q_p_f     n_qpc   n_bp    vout    Q_PNP_Y0PP
+R_pcol_f  n_qpc   gate_rev 100
+
+X_qrev    vin_i   gate_rev vout   NTS4101P_IC01R1
+
+.model D_B54_Y0PP D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model D_SI_Y0PP  D(Is=2.5e-9 N=1.75 Rs=0.8 Cjo=2p Tt=4n)
+.model Q_PNP_Y0PP PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends P02_Y0_K2_PP_CSMB
+
+.subckt HALO_BRANCH_Y0_K2_PP vbat_sw vbus vref_in gnd PARAMS: RSENSE=0.330 GAIN_CSA=100.0 VOS_CSA=0.0 VOS_ERR=0.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0 TPD_NS=80.0 R_SM_T=20k R_SM_B=174k R_FP_T=20k R_FP_B=200k R_FM_T=20k R_FM_B=200k R_HYS_F=10.0Meg VOS_SRV=0.0 VOS_CMP=0.0 R_CSA_F=4.7k C_FILT_F=470p C_FB_F=470p R_G_F=470 C_SM_B_PF=4.7 C_COMP_PF=220.0
+V_ish   vbat_sw n_sh_in DC 0
+R_shunt n_sh_in csa_in  {RSENSE}
+X_csa   n_sh_in csa_in  csa_out vbat_sw gnd SGM8199A2_V0_TOL PARAMS: GAIN_CSA={GAIN_CSA} VOS={VOS_CSA}
+R_csa   csa_out err_inp {R_CSA_F}
+C_filt  err_inp gnd     {C_FILT_F}
+R_ref   vref_in err_inm 47k
+C_fb    op_out  err_inm {C_FB_F}
+R_fb    op_out  err_inm 10Meg
+X_err   err_inp err_inm op_out vbat_sw gnd TLV9041_R6R1 PARAMS: VOS_OP={VOS_ERR}
+R_g     op_out  gate_lim {R_G_F}
+R_gs    csa_in  gate_lim 100k
+C_boot  hp_node gnd     330p
+D_dis   hp_node csa_in  D_B54_Y0BP
+R_b1    hp_b1   hp_node 150k
+R_b2    hp_b2   hp_node 150k
+R_eb1   csa_in  hp_b1   2.2Meg
+R_eb2   csa_in  hp_b2   2.2Meg
+Q_hp1   gate_lim hp_b1  csa_in Q_PNP_Y0BP
+Q_hp2   err_inp  hp_b2  csa_in Q_PNP_Y0BP
+X_qlim  drain gate_lim csa_in DMG2301L_R6R1
+X_diode drain vbus gnd P02_Y0_K2_PP_CSMB PARAMS: R_SM_T={R_SM_T} R_SM_B={R_SM_B} R_FP_T={R_FP_T} R_FP_B={R_FP_B} R_FM_T={R_FM_T} R_FM_B={R_FM_B} R_HYS_F={R_HYS_F} VOS_SRV={VOS_SRV} VOS_CMP={VOS_CMP} IQ_SRV_UA={IQ_SRV_UA} IQ_CMP_UA={IQ_CMP_UA} TPD_NS={TPD_NS} C_SM_B_PF={C_SM_B_PF} C_COMP_PF={C_COMP_PF}
+.model D_B54_Y0BP D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_PNP_Y0BP PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends HALO_BRANCH_Y0_K2_PP

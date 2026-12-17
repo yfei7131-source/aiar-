@@ -1,0 +1,175 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-M-00-M04-CANDIDATE-EVALUATION",
+  "governance": {
+    "status": "NOT FROZEN / NOT FOR FAB — ISOLATED ELECTRICAL CANDIDATE ONLY",
+    "formal_routing_authorized": false,
+    "fabrication_authorized": false,
+    "purchase_authorized": false,
+    "budget_pass_claimed": false
+  },
+  "pinned_cross_window_baselines_inherited": {
+    "04_ME_R1L_3a339995": {
+      "pcb1_study_fp_count": "196 (+6 net vs H00-B 190; 3-board 351)",
+      "u39_isolated_placement": "Front F.Cu (5.05, 6.00), +0.110mm WC PASS; rear power cluster SATURATED (R1L-ME-SAT-01); 30.651mm from U19 / 36.035mm from U38 crossing U1 (R1L-ME-ROUTE-01)",
+      "u40_isolated_placement": "Rear B.Cu (37.25, 6.67) rot=90, +0.192mm FPC / +0.210mm SPK WC PASS",
+      "k02b_k03d_mass_delta_g": "+0.0176g catalog (+0.0145g vendor ref) vs R1-I",
+      "tr90_pack142_a0_mass_g": "39.0653g (<40g opt / <=50g hard; CAD model != physical weighing G13/G16)",
+      "open_me_defects": [
+        "R1L-ME-PIN-01",
+        "R1L-ME-SAT-01",
+        "R1L-ME-ROUTE-01",
+        "R1L-ME-RWK-01",
+        "R1I-ME-DSBGA-01",
+        "R1I-ME-APG-01_02",
+        "R1I-ME-OPTC-01",
+        "R1G-ME-TOL-01A"
+      ]
+    },
+    "05_SCM_R1L_91e70023": {
+      "credit_audit_correction_R1L_CREDIT_AUDIT_01": "Corrected Master R1-K +¥27.83 phantom MCP6566 over-credit (actual U5-05A cost in ¥3,108.72 baseline is ¥26.22, NOT ¥54.05).",
+      "true_k02b_k03d_same_version_baseline_cny": {
+        "lab_self_asm": 3281.45,
+        "factory_axi_smt": 3359.15
+      },
+      "after_verified_zero_mpn_savings_minus_120_55_cny": {
+        "lab_self_asm": 3160.9,
+        "factory_axi_smt": 3238.6
+      },
+      "remaining_gap_to_3000_hard_gate_without_rfq_cny": {
+        "lab_self_asm": "+160.90",
+        "factory_axi_smt": "+238.60"
+      },
+      "rfq_status": "WAIT_SEND (0/5 sent, 0/5 replied, 0/5 valid quotes)",
+      "rework_bom_locks": "30/77 UNDER_REWORK lines hard-locked",
+      "a0_budget_constraints": "<= ¥3,000 hard / ¥2,000 target (OWNED BY 05_SCM; MASTER does NOT claim budget PASS)"
+    }
+  },
+  "m01_single_cell_candidates": [
+    {
+      "id": "M01-A2 (Recommended Electrical + Supply Candidate for 100 mW)",
+      "architecture": "Replace LP5907SNX-1.8 1.8V LDO with second TI TPS62A01DRLR (existing PCB1 BOM SKU, SOT-563 1.6x1.6x0.60mm MAX) + 2.2uH inductor + 10uF 0402 cap; keep RB I_CL = 38.1mA unchanged.",
+      "steady_state_500ms_100mw_V": 3.140648,
+      "steady_state_500ms_105mw_V": 3.137792,
+      "steady_state_reached": true,
+      "i_rb_100mw_mA": 35.339,
+      "conv_1v8_loss_mW": 3.584,
+      "iq_delta_uA": "+8 uA (20uA vs 12uA LDO)",
+      "pcb1_fp_delta": "+4 net FPs on PCB1 (swap 1 IC + add 1x 2016 inductor, 2x 0201 FB resistors, 1x 0201 Cff, upgrade C_1v8 2.2uF->10uF 0402); worsens R1L-ME-SAT-01 rear cluster density!",
+      "mass_delta_est_g": "+0.025g (2016 inductor ~0.020g + passives)",
+      "bom_cost_and_supply_evidence": "Existing active BOM SKU (TPS62A01DRLR + DFE201610E-2R2M=P2); incremental BOM cost estimated +¥12..¥18/set (provisional — formal costing owned by 05_SCM; adds to ¥3,160.90/¥3,238.60 gap!).",
+      "verdict": "MODEL_PASS_100MW_500MS / CONDITIONAL_ME_SCM_OWNER_D08B"
+    },
+    {
+      "id": "M01-A1 (Ultra-Low-Iq Buck Candidate — Supply Watch)",
+      "architecture": "Replace LP5907SNX-1.8 with TI TPS62840DLCR (60nA Iq, SON-8 1.5x2.0mm) + 2.2uH inductor; keep RB I_CL = 38.1mA unchanged.",
+      "steady_state_500ms_100mw_typ_V": 3.141376,
+      "steady_state_500ms_100mw_wc85_V": 3.140811,
+      "steady_state_500ms_105mw_wc85_V": 3.137956,
+      "i_rb_100mw_typ_mA": 34.842,
+      "iq_delta_uA": "-11.94 uA (60nA vs 12uA)",
+      "bom_cost_and_supply_evidence": "Live DigiKey check 2026-12-08: TPS62840DLCR STOCK = 0 (backordered to Jan 2027, ~$2.15/unit -> ~+¥20..¥25 incl. inductor; provisional, owned by 05_SCM).",
+      "verdict": "MODEL_PASS_100MW_500MS / SUPPLY_BACKORDER_RISK"
+    },
+    {
+      "id": "M01-B (Zero Hardware Change / Zero PCB1 Area / Zero Cost Candidate)",
+      "architecture": "Retain existing LP5907SNX-1.8 LDO & RB I_CL = 38.1mA; cap single-cell emergency load at <= 80 mW delivered (<= 57mW @ 3V3 + 20mW @ 1V8 + 3mW idle) via FW power staging.",
+      "baseline_true_500ms_ceiling_mW": 95,
+      "derated_recommended_ceiling_mW": 80,
+      "steady_state_500ms_80mw_V": 3.143224,
+      "i_rb_80mw_mA": 32.602,
+      "pcb1_fp_delta": "0 FPs (+0.000g, +¥0.00! Zero impact on R1L-ME-SAT-01 or A0 budget!)",
+      "verdict": "MODEL_PASS_80MW_500MS / REQUIRES_OWNER_D08B_AND_02FW_APPROVAL"
+    }
+  ],
+  "m02_ideal_diode_candidates": [
+    {
+      "id": "M02-A (Corrected Negative-Threshold Comparator)",
+      "chatter_40mA_kHz": 0.0,
+      "tb6_24mV_us_40ns_mA": -196.4042,
+      "tb6_24mV_us_150ns_mA": -233.0625,
+      "verdict": "REJECTED (Eliminates chatter, but -196..-381 mA reverse peak violently fails <10 mA TB6 gate)"
+    },
+    {
+      "id": "M02-C (Dedicated Ideal-Diode ICs: LM74700-Q1 / LM73100 / TPS25947 / LM66100 / LM66200 / LTC4412 / MAX40200)",
+      "tb6_24mV_us_mA_range": [
+        -71.6298,
+        -91.0731,
+        -91.6017,
+        -176.8326
+      ],
+      "verdict": "REJECTED (All tested real ICs violate <10 mA TB6 [-71.6..-176.8 mA]; LM74700 fails 2.8V min; LM66200/LTC4412 fail -15mV blocking)"
+    },
+    {
+      "id": "M02-B1 (Linear Servo TLV9041 + Existing TLV9021)",
+      "chatter_dc_40_100_250mA_kHz": 0.0,
+      "step_settled_vg_pp_V": 0.4741,
+      "tb6_24mV_us_150_to_600ns_mA": [
+        -19.8191,
+        -31.1,
+        -44.4243
+      ],
+      "verdict": "REJECTED_FOR_TPD (TLV9021 lacks guaranteed low-OD t_PD and hits -19.8..-44.4 mA > 10 mA)"
+    },
+    {
+      "id": "M02-B2 (Linear Servo TLV9061 10MHz + Ultra-Fast <=40-80ns Comparator — Electrical Winner, ME/SCM/Spec Conditional)",
+      "chatter_dc_40_100_250mA_kHz": 0.0,
+      "step_settled_vg_pp_V": 0.0226,
+      "tb6_24mV_us_40ns_mA": -4.366,
+      "tb6_24mV_us_80ns_mA": -9.7857,
+      "ramp_50mV_us_40ns_mA_at_192k": -11.0321,
+      "ramp_50mV_us_40ns_mA_at_189k_tradeoff": -5.8846,
+      "temp_0_27_60C_4branch_tb6_mA": [
+        -5.0514,
+        -4.9088,
+        -4.6938
+      ],
+      "iq_4branch_total_mA": "2.75 mA (4x 538uA TLV9061 + 4x 150uA comparator) vs 0.072 mA K03-D (+10.2 mW @ 3.8V — significant idle drain penalty!)",
+      "component_and_area_delta": "+4x SC70-5 op-amps (2 per PCB1, 2 per PCB2) + ~28x 0402/0201 passives (+16 FPs on ALREADY SATURATED PCB1 -> SEVERE R1L-ME-SAT-01 conflict!)",
+      "supply_and_guaranteed_spec_blockers": [
+        "ADI MAX9140EXK+T (only part with 40ns MAX guaranteed @ 10mV OD): DigiKey STOCK=0 (backorder Jan 2027), Push-Pull (needs OD adapter for TB7), SOT-23 alt MAX9140EUK+T = $6.30/ea (~¥184 for 4 pcs!).",
+        "onsemi NCS2252 (64ns max @ 100mV OD, Open-Drain, $0.18-0.32 IN STOCK) & Microchip MCP6566T-E/LT (80ns max @ 100mV OD, Open-Drain, existing BOM ¥26.22 IN STOCK): both clear 24mV/us TB6 in M02-B2 up to 80ns (-9.79mA), BUT NEITHER guarantees max t_PD at 10-20mV overdrive -> requires bench characterization!",
+        "TI TLV9061IDCKR: DigiKey 6,001 in stock @ $1.50/ea (+~¥44 for 4 pcs + passives, provisional; owned by 05_SCM)."
+      ],
+      "verdict": "CHATTER_CLOSED_IN_MODEL / TPD_AND_ME_SCM_BLOCKED_PENDING_OWNER_TRADEOFF"
+    }
+  ],
+  "m03_supervisor_candidate": {
+    "id": "M03 (HALO_HW_FAST_SHED_M03 — Fixes CH2-01, POR-01, VPOR-01)",
+    "changes_vs_k02b": [
+      "CH2-01: R_VM1 49.9k->47.5k, R_VM2 51.1k->52.3k (0402 0.1%) + R_F1=1.0k + C_F1=2.2nF (0201) on U19 Ch1 IN1- ONLY",
+      "POR-01: U40 C_CT 10nF -> 2.2nF (0201 C0G 5%), t_pd(r) 40.04ms -> 8.84ms typ (U39 12..28ms guaranteed governs cold-boot!)",
+      "VPOR-01: Add 1x BAT54CW (existing BOM SKU, SOT-323) OR-ing VSYS + 3V3 -> U39/U40 VDD_SUP; real VDD_RST_MIN=0.80V modeled"
+    ],
+    "verified_results": {
+      "ch2_normal_3v80_min_V": 3.0919,
+      "por_dual_hold_ms": 20.682,
+      "por_u40_only_hold_ms": 9.133,
+      "vpor_async_max_V": 0.7168,
+      "vpor_async_settled_V": 0.0324,
+      "d1_to_d5_max_V": 0.03241958,
+      "df1_to_df7_max_V": 0.03241677,
+      "slow_droop_edge_case_3v00_d2": {
+        "d2_10u_max": 0.02928817,
+        "d2_100u_max": 2.675256,
+        "d2_1m_max": 2.810354,
+        "d2_5m_max": 2.810355
+      }
+    },
+    "pcb1_fp_and_cost_delta": "+3 FPs on PCB1 (1x BAT54CW SOT-323 existing SKU + 2x 0201 R_F1/C_F1); value-only swaps on R_VM1/2 & C_CT; mass ~+0.008g; cost ~+¥2..¥4 (provisional, owned by 05_SCM); still inherits R1L-ME-SAT-01 & R1L-ME-ROUTE-01 for U39 placement.",
+    "fw_impact_read_only_proposal": "Cold-boot POR restored to 12..28ms guaranteed (20ms typ, U39 governed); recommend FW unmask >= 35ms (02_FW untouched).",
+    "verdict": "MODEL_CLOSED_FOR_ALL_3_K02B_DEFECTS (residual ultra-slow >=100us droop at 3.00V documented transparently; physical CMRR/DET/ME/SCM gates remain open)"
+  },
+  "integrated_system_package_recommendation_for_owner_decision": {
+    "honest_bottom_line": "NO single candidate simultaneously satisfies ALL electrical, guaranteed-datasheet-spec, PCB1 spatial (R1L-ME-SAT-01), idle-Iq, and A0 <= ¥3,000 cash-budget gates without Owner architectural trade-off approval.",
+    "recommended_owner_decision_options": [
+      {
+        "option": "Package P1 (Minimal Area/Cost Path — Recommended if D08-B <= 80mW & Bench-Qualified t_PD Allowed)",
+        "bundle": "M01-B (keep LP5907, cap D08-B single-cell <= 80 mW) + M03 (fix CH2/POR/VPOR, +3 FPs) + bench-characterize M02-B2/B3 vs relaxed TB6 slew/peak limit (avoids +16 FPs on saturated PCB1 and +¥200 cost spike)."
+      },
+      {
+        "option": "Package P2 (Full 100 mW + Chatter-Free Linear-Servo Ideal Diode — Requires PCB1 Expansion & Budget Waiver)",
+        "bundle": "M01-A2 (TPS62A01 1.8V buck reuse, 100 mW @ 500 ms) + M02-B2 (TLV9061 + NCS2252/MCP6566 bench-qualified or MAX9140 + OD adapter) + M03 (CH2/POR/VPOR). Requires Owner approval for PCB1/structure growth (closing R1L-ME-SAT-01) and A0 budget waiver (> ¥3,250+)."
+      }
+    ]
+  }
+}

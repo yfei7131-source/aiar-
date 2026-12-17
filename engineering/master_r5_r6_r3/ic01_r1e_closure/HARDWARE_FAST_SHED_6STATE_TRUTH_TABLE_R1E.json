@@ -1,0 +1,181 @@
+{
+  "schema": "zyd_halo_ic01_r1e_hardware_fast_shed_6state_truth_table_v1",
+  "task_id": "IC01-R1-E-00",
+  "defect_closed": "R1D-HW-SHED-01",
+  "circuit_summary": {
+    "new_active_ic_mpns": 0,
+    "pcb1_det_wired_or": "DET_L_REM (R_DETL_PU 10k->3V3) -> D_SHED_DETL & DET_R_REM (R_DETR_PU 10k->3V3) -> D_SHED_DETR -> N_DET_OR -> R_DET_OR_B (47k) / R_DET_OR_PD (220k) -> Q_SHED_DET (NPN 5=B,4=GND,3=HW_SHED_N; unused PNP 1/2/6=GND)",
+    "pcb1_u19_uvlo_monitor": "U19 (MCP6566) R_SHED_V1=102k 0.1%, R_SHED_V2=69.8k 0.1%, R_SHED_HYS=22M, R_SHED_PU=10k->3V3, VREF=1.250V -> open-drain HW_SHED_N",
+    "global_shed_targets": [
+      "PCB1 U1.40 (GPIO35) active-low external IRQ",
+      "PCB1 Q_SHED_R -> clamps SDMODE_R (biased from 3V3 via R_SDMODE_R=220k) to 0.0064V (<0.16V MUTE)",
+      "PCB1 D_SHED_OPT -> clamps VSYS_OPT_EN (via R_OPT_SER=10k) to 0.225-0.249V (<0.40V OFF)",
+      "PCB2 Q_SHED_L (via J_FPC_R1.20 <-> J_FPC_L1.18 HW_SHED_N + local R_SHED_PDL=150k->GND) -> clamps SDMODE_L (biased from 3V3 via R_SDMODE_L=47k) to 0.0076V (<0.16V MUTE)"
+    ],
+    "voltage_ratings_verified": "All signals <= 3.3V (3V3 rail) or <= 4.35V (VSYS): NST3946 Vceo=40V, RB521CM Vr=30V, MCP6566 Vdd_max=5.5V, ESP32-S3 GPIO35=3.3V domain (HW_SHED_N pulled up to 3V3 only \u2014 ZERO overvoltage!)."
+  },
+  "measured_ngspice42_states": {
+    "s1_normal": {
+      "hw_shed_n_pcb1_V": 3.0912,
+      "hw_shed_n_pcb2_V": 3.0912,
+      "sdmode_r_V": 1.0312,
+      "sdmode_l_V": 2.2449,
+      "vsys_opt_en_V": 3.0017,
+      "det_l_rem_V": 0.0002,
+      "det_r_rem_V": 0.0002
+    },
+    "s2_det_l_rem": {
+      "hw_shed_n_pcb1_V": 0.0501,
+      "hw_shed_n_pcb2_V": 0.0501,
+      "sdmode_r_V": 0.0064,
+      "sdmode_l_V": 0.0076,
+      "vsys_opt_en_V": 0.2494,
+      "det_l_rem_V": 2.8614,
+      "det_r_rem_V": 0.0002,
+      "shed_delay_hws_us": 5.7,
+      "shed_delay_sdr_us": 5.88,
+      "shed_delay_sdl_us": 5.91,
+      "shed_delay_opt_us": 5.77
+    },
+    "s3_det_r_rem": {
+      "hw_shed_n_pcb1_V": 0.0501,
+      "hw_shed_n_pcb2_V": 0.0501,
+      "sdmode_r_V": 0.0064,
+      "sdmode_l_V": 0.0076,
+      "vsys_opt_en_V": 0.2494,
+      "det_l_rem_V": 0.0002,
+      "det_r_rem_V": 2.8614,
+      "shed_delay_hws_us": 5.7,
+      "shed_delay_sdr_us": 5.88,
+      "shed_delay_sdl_us": 5.91,
+      "shed_delay_opt_us": 5.77
+    },
+    "s4_uvlo_sag": {
+      "hw_shed_n_pcb1_V": 0.026,
+      "hw_shed_n_pcb2_V": 0.026,
+      "sdmode_r_V": 0.0064,
+      "sdmode_l_V": 0.0076,
+      "vsys_opt_en_V": 0.2254,
+      "det_l_rem_V": 0.0002,
+      "det_r_rem_V": 0.0002
+    },
+    "s5a_brow_fpc_open": {
+      "hw_shed_n_pcb1_V": 0.0482,
+      "hw_shed_n_pcb2_V": 0.0001,
+      "sdmode_r_V": 0.0064,
+      "sdmode_l_V": 0.0003,
+      "vsys_opt_en_V": 0.2475,
+      "det_l_rem_V": 2.8611,
+      "det_r_rem_V": 0.0002
+    },
+    "s5b_shed_pin_open": {
+      "hw_shed_n_pcb1_V": 3.2969,
+      "hw_shed_n_pcb2_V": 1.9976,
+      "sdmode_r_V": 1.0312,
+      "sdmode_l_V": 0.0077,
+      "vsys_opt_en_V": 3.0018,
+      "det_l_rem_V": 0.0002,
+      "det_r_rem_V": 0.0002
+    },
+    "s5c_3v3_fault": {
+      "hw_shed_n_pcb1_V": 0.0007,
+      "hw_shed_n_pcb2_V": 0.0007,
+      "sdmode_r_V": 0.0,
+      "sdmode_l_V": 0.0,
+      "vsys_opt_en_V": 0.0,
+      "det_l_rem_V": 0.0,
+      "det_r_rem_V": 0.0
+    },
+    "s6_recovery": {
+      "hw_shed_n_pcb1_V": 3.0911,
+      "hw_shed_n_pcb2_V": 3.0911,
+      "sdmode_r_V": 1.0312,
+      "sdmode_l_V": 2.2449,
+      "vsys_opt_en_V": 3.0017,
+      "det_l_rem_V": 0.0002,
+      "det_r_rem_V": 0.0002
+    }
+  },
+  "u19_threshold_tolerance_sweep": {
+    "nom": {
+      "vsys_fall_V": 3.0717,
+      "vsys_rise_V": 3.0834,
+      "hysteresis_mV": 11.7,
+      "qa_candidate_gt3p05_le3p10_pass": true,
+      "hws_low_V": 0.026,
+      "sdr_low_V": 0.0064,
+      "sdl_low_V": 0.0076,
+      "opt_low_V": 0.2254
+    },
+    "nom_3v12": {
+      "vsys_fall_V": 3.0724,
+      "vsys_rise_V": 3.0834,
+      "hysteresis_mV": 10.97,
+      "qa_candidate_gt3p05_le3p10_pass": true,
+      "hws_low_V": 0.0245,
+      "sdr_low_V": 0.0064,
+      "sdl_low_V": 0.0076,
+      "opt_low_V": 0.2223
+    },
+    "typ_lo": {
+      "vsys_fall_V": 3.056,
+      "vsys_rise_V": 3.0676,
+      "hysteresis_mV": 11.65,
+      "qa_candidate_gt3p05_le3p10_pass": true,
+      "hws_low_V": 0.026,
+      "sdr_low_V": 0.0064,
+      "sdl_low_V": 0.0076,
+      "opt_low_V": 0.2254
+    },
+    "typ_hi": {
+      "vsys_fall_V": 3.0874,
+      "vsys_rise_V": 3.0991,
+      "hysteresis_mV": 11.67,
+      "qa_candidate_gt3p05_le3p10_pass": true,
+      "hws_low_V": 0.026,
+      "sdr_low_V": 0.0064,
+      "sdl_low_V": 0.0076,
+      "opt_low_V": 0.2254
+    },
+    "vos5_lo": {
+      "vsys_fall_V": 3.06,
+      "vsys_rise_V": 3.071,
+      "hysteresis_mV": 10.96,
+      "qa_candidate_gt3p05_le3p10_pass": true,
+      "hws_low_V": 0.026,
+      "sdr_low_V": 0.0064,
+      "sdl_low_V": 0.0076,
+      "opt_low_V": 0.2254
+    },
+    "vos5_hi": {
+      "vsys_fall_V": 3.084,
+      "vsys_rise_V": 3.0958,
+      "hysteresis_mV": 11.75,
+      "qa_candidate_gt3p05_le3p10_pass": true,
+      "hws_low_V": 0.026,
+      "sdr_low_V": 0.0064,
+      "sdl_low_V": 0.0076,
+      "opt_low_V": 0.2254
+    },
+    "max10_lo": {
+      "vsys_fall_V": 3.047,
+      "vsys_rise_V": 3.0585,
+      "hysteresis_mV": 11.46,
+      "qa_candidate_gt3p05_le3p10_pass": false,
+      "hws_low_V": 0.026,
+      "sdr_low_V": 0.0064,
+      "sdl_low_V": 0.0076,
+      "opt_low_V": 0.2254
+    },
+    "max10_hi": {
+      "vsys_fall_V": 3.0963,
+      "vsys_rise_V": 3.1077,
+      "hysteresis_mV": 11.4,
+      "qa_candidate_gt3p05_le3p10_pass": false,
+      "hws_low_V": 0.026,
+      "sdr_low_V": 0.0064,
+      "sdl_low_V": 0.0076,
+      "opt_low_V": 0.2254
+    }
+  }
+}

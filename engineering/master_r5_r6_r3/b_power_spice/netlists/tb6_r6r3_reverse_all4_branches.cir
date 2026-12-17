@@ -1,0 +1,74 @@
+* ZYD HALO INT-02-CR01-R5-R6-R1 — TB6-ALL4: Full 4-Branch (RB/LB/RR/LR) + Worst-Case +5mV Vos Reverse Blocking Verification
+* Verifies ALL FOUR physical battery branches (RB=0.670, LB=0.440, RR=0.620, LR=0.620) PLUS worst-case TLV3201 Vos=+5mV corner!
+.include ../lib/halo_real_devices_r6r3.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+V_BUS n_bus 0 PWL(0 3.15 1.0m 3.15 1.05m 4.35 3.0m 4.35)
+
+* Branch 1: RB (0.670 Ohm, Nominal Vos=0)
+V_RB n_rb0 0 DC 3.20
+R_RB n_rb0 n_rb 0.670
+X_D_RB n_rb n_bus 0 FAST_IDEAL_DIODE_R6R3 PARAMS: VOS_CMP=0.0
+
+* Branch 2: LB (0.440 Ohm, lowest cell impedance -> steepest reverse di/dt!)
+V_LB n_lb0 0 DC 3.20
+R_LB n_lb0 n_lb 0.440
+X_D_LB n_lb n_bus 0 FAST_IDEAL_DIODE_R6R3 PARAMS: VOS_CMP=0.0
+
+* Branch 3: RR (0.620 Ohm, Detachable Right Mini)
+V_RR n_rr0 0 DC 3.20
+R_RR n_rr0 n_rr 0.620
+X_D_RR n_rr n_bus 0 FAST_IDEAL_DIODE_R6R3 PARAMS: VOS_CMP=0.0
+
+* Branch 4: LR (0.620 Ohm, Detachable Left Mini)
+V_LR n_lr0 0 DC 3.20
+R_LR n_lr0 n_lr 0.620
+X_D_LR n_lr n_bus 0 FAST_IDEAL_DIODE_R6R3 PARAMS: VOS_CMP=0.0
+
+* Worst-Case Corner: LB (0.440 Ohm lowest impedance) + TLV3201 max datasheet Vos = +5.0mV!
+V_WC n_wc0 0 DC 3.20
+R_WC n_wc0 n_wc 0.440
+X_D_WC n_wc n_bus 0 FAST_IDEAL_DIODE_R6R3 PARAMS: VOS_CMP=0.005
+
+V_WC10 n_wc10_0 0 DC 3.20
+R_WC10 n_wc10_0 n_wc10 0.440
+X_D_WC10 n_wc10 n_bus 0 FAST_IDEAL_DIODE_R6R3 PARAMS: VOS_CMP=0.010
+
+.tran 0.05u 3m 0 0.2u
+.control
+set wr_vecnames
+run
+let i_rb = -i(V_RB)
+let i_lb = -i(V_LB)
+let i_rr = -i(V_RR)
+let i_lr = -i(V_LR)
+let i_wc = -i(V_WC)
+let i_wc10 = -i(V_WC10)
+let r_rb = max(0, -i_rb)
+let r_lb = max(0, -i_lb)
+let r_rr = max(0, -i_rr)
+let r_lr = max(0, -i_lr)
+let r_wc = max(0, -i_wc)
+let r_wc10 = max(0, -i_wc10)
+wrdata ../raw_outputs/tb6_r6r3_reverse_all4_branches.txt v(n_bus) i_rb i_lb i_rr i_lr i_wc i_wc10
+meas tran i_rev_pk_rb MIN   i_rb from=0.9m  to=3.0m
+meas tran q_rev_rb    INTEG r_rb from=0.95m to=1.20m
+meas tran i_rev_ss_rb AVG   i_rb from=1.5m  to=3.0m
+meas tran i_rev_pk_lb MIN   i_lb from=0.9m  to=3.0m
+meas tran q_rev_lb    INTEG r_lb from=0.95m to=1.20m
+meas tran i_rev_ss_lb AVG   i_lb from=1.5m  to=3.0m
+meas tran i_rev_pk_rr MIN   i_rr from=0.9m  to=3.0m
+meas tran q_rev_rr    INTEG r_rr from=0.95m to=1.20m
+meas tran i_rev_ss_rr AVG   i_rr from=1.5m  to=3.0m
+meas tran i_rev_pk_lr MIN   i_lr from=0.9m  to=3.0m
+meas tran q_rev_lr    INTEG r_lr from=0.95m to=1.20m
+meas tran i_rev_ss_lr AVG   i_lr from=1.5m  to=3.0m
+meas tran i_rev_pk_wc MIN   i_wc from=0.9m  to=3.0m
+meas tran q_rev_wc    INTEG r_wc from=0.95m to=1.20m
+meas tran i_rev_ss_wc AVG   i_wc from=1.5m  to=3.0m
+meas tran i_rev_pk_wc10 MIN i_wc10 from=0.9m to=3.0m
+meas tran q_rev_wc10 INTEG r_wc10 from=0.95m to=1.20m
+meas tran i_rev_ss_wc10 AVG i_wc10 from=1.5m to=3.0m
+quit
+.endc
+.end

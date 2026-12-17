@@ -1,0 +1,21 @@
+* R2 Affected Regression: r2_p02_e96_iq_3v80_opt2_mcp6566 (4-branch 3.80V full-circuit Iq)
+.include ../lib/halo_ic01_r1r_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10
+V_b1 v1 0 DC 3.80
+V_b2 v2 0 DC 3.80
+V_b3 v3 0 DC 3.80
+V_b4 v4 0 DC 3.80
+X_1 v1 vbus 0 P02_C2_R1R_E96_IDEAL_DIODE PARAMS: IQ_CMP_UA=100.0
+X_2 v2 vbus 0 P02_C2_R1R_E96_IDEAL_DIODE PARAMS: IQ_CMP_UA=100.0
+X_3 v3 vbus 0 P02_C2_R1R_E96_IDEAL_DIODE PARAMS: IQ_CMP_UA=100.0
+X_4 v4 vbus 0 P02_C2_R1R_E96_IDEAL_DIODE PARAMS: IQ_CMP_UA=100.0
+C_bus vbus 0 47u
+R_ld vbus 0 10Meg
+.tran 10u 5m 0 10u
+.control
+run
+let p_4br = -3.80*(i(V_b1) + i(V_b2) + i(V_b3) + i(V_b4)) - v(vbus)*v(vbus)/10Meg
+meas tran p_iq_mW AVG p_4br FROM=3m TO=5m
+quit
+.endc
+.end

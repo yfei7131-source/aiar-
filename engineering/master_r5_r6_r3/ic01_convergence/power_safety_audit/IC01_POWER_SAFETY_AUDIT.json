@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0.0-ic01",
+  "simulator": "ngspice-42 (WSL2 native)",
+  "governance": "NOT FROZEN / NOT FOR FAB / HISTORICAL M09 FAIL PRESERVED UNMODIFIED / D08-B UNAPPROVED",
+  "overall_status": "FAIL_HISTORICAL_M09_PENDING_D08B",
+  "m09_ohms_law_closure_analysis": {
+    "historical_tb3a_vout_rec_V": 2.329825,
+    "historical_tb3a_threshold_V": 3.9,
+    "historical_tb3a_verdict": "FAIL (PRESERVED UNMODIFIED — NO CRITERION ALTERATION)",
+    "historical_tb3a_i_rec_mA": 58.181,
+    "historical_tb3a_measured_reff_ohm": 40.044,
+    "ohms_law_upper_bound_V": 2.6159,
+    "required_current_for_3p90V_mA": 86.74,
+    "rr_cell_2c_safety_cap_mA": 62.0,
+    "proposed_tb3b_vout_rec_V": 4.198225,
+    "proposed_tb3b_verdict": "PASS_CANDIDATE_PENDING_OWNER_D08B",
+    "engineering_proof": "In historical TB3-A, R_LD1=58 Ohm remains permanently connected in parallel with R_LD0=200 Ohm (R_eff=44.96 Ohm). Passing Vout>=3.90 V mathematically requires I >= 3.90/44.96 = 86.74 mA, which violates the 31 mAh RR cell 2C safety cap (62 mA). Any physically valid 58.5 mA CC limiter is strictly bounded by Ohm's Law to <=2.63 V (measured 2.330 V). Removing the 58-Ohm overload in TB3-B immediately recovers to 4.198 V with zero latching. Therefore T02 remains FAIL/OPEN until owner approves D08-B AND EVT bench validation passes."
+  },
+  "qrev_u5_05b_replacement_audit": {
+    "tb5_lowsoc_3v3_min_V": {
+      "DMP2160UW_7_NRND_120mOhm": 2.975047,
+      "DMP2240UW_7_ACTIVE_m20V_200mOhm": 2.97102,
+      "NTS2101PT1G_ACTIVE_m8V_120mOhm": 2.975038,
+      "esp32s3_vdd_min_V": 3.0,
+      "delta_dmp2240_vs_baseline_mV": -4.027
+    },
+    "worst_case_voltage_stress": {
+      "max_vds_normal_4p35V_V": 4.35,
+      "max_vds_usb_fault_5p50V_V": 5.5,
+      "max_vgs_all_V": 4.1421,
+      "nts2101_m8V_margin_at_5p5V_factor": 1.45,
+      "dmp2240_m20V_margin_at_5p5V_factor": 3.64
+    },
+    "dmp2240_tb7_uvlo_and_unplug": {
+      "uvlo_irev_peak_uA": -0.0963,
+      "unplug_irev_peak_uA": -3.6966,
+      "unplug_irev_ss_uA": -0.5316
+    },
+    "engineering_ruling": "DMP2240UW-7 (Active, -20V, SOT-323) passes TB5/TB6/TB7 cleanly with 3.64x V_DS margin at 5.5V fault (only minor mV penalty vs NRND DMP2160UW-7) and avoids NTS2101PT1G's tight -8.0V V(BR)DSS limit; confirm SOT-323 0.90-1.00mm body (1.10mm JEDEC max) with 04_ME before SNAP-1."
+  },
+  "comparator_mcp6566_vs_tlv7041_audit": {
+    "mcp6566_47ns_tb6_irev_peak_mA": -0.019,
+    "mcp6566_47ns_tb6_qrev_nC": 0.04,
+    "mcp6566_47ns_tb6_irev_ss_uA": 2.467,
+    "tlv7041_3us_tb6_irev_peak_mA": -331.514,
+    "tlv7041_3us_tb6_qrev_nC": 3632.65,
+    "tlv7041_3us_tb6_irev_ss_uA": 2.411,
+    "qrev_ratio_tlv7041_over_mcp6566": 97693.11,
+    "engineering_ruling": "REJECT TLV7041DCKR (3.0us slow t_PD) as direct substitute for MCP6566T-E/LT (47ns t_PD): TLV7041 leaks far higher peak reverse current and reverse charge during fast hot-plug reversal! Lock MCP6566T-E/LT (56k+ DigiKey stock) as primary."
+  },
+  "nst3946dxv6_bjt_soa_audit": {
+    "qn_max_vce_V": 5.4993,
+    "qn_limit_vceo_V": 40.0,
+    "qp_max_vce_V": 4.1421,
+    "qp_limit_vceo_V": 40.0,
+    "qp_max_veb_V": 0.8217,
+    "qp_limit_vebo_V": 5.0,
+    "qp_peak_ic_mA": 10.629,
+    "qn_peak_ic_mA": 3.479,
+    "ic_limit_mA": 200.0,
+    "soa_pass": true
+  },
+  "raw_runs": {
+    "m09_ohms_law_proof": {
+      "rc": 0,
+      "log": "tb_ic01_m09_ohms_law_proof.log",
+      "meas": {
+        "tb3a_vout_rec": 2.329825,
+        "tb3a_i_rec": 0.05818119,
+        "tb3a_reff_ohm": 40.04427,
+        "tb3b_vout_rec": 4.198225,
+        "tb3b_i_rec": 0.03424426
+      },
+      "failed_meas": []
+    },
+    "qrev_tb5_lowsoc_compare": {
+      "rc": 0,
+      "log": "tb_ic01_qrev_tb5_lowsoc_compare.log",
+      "meas": {
+        "dmp2160_v3v3_min": 2.975047,
+        "dmp2160_vsys_min": 3.017047,
+        "dmp2240_v3v3_min": 2.97102,
+        "dmp2240_vsys_min": 3.01302,
+        "nts2101_v3v3_min": 2.975038,
+        "nts2101_vsys_min": 3.017038
+      },
+      "failed_meas": []
+    },
+    "qrev_and_bjt_soa_stress": {
+      "rc": 0,
+      "log": "tb_ic01_qrev_and_bjt_soa_stress.log",
+      "meas": {
+        "i_rev_peak_ma": -2.270504e-05,
+        "i_rev_ss_5p5v": -6.511046e-07,
+        "qrev_vds_max_4v35": 4.35,
+        "qrev_vds_max_5v50": 5.5,
+        "qrev_vgs_max_all": 4.142108,
+        "qn_vce_max_all": 5.499328,
+        "qp_vce_max_all": 4.142103,
+        "qp_veb_max_all": 0.8217465,
+        "qp_ic_peak_a": 0.01062896,
+        "qn_ic_peak_a": 0.003478632
+      },
+      "failed_meas": []
+    },
+    "cmp_mcp6566_vs_tlv7041": {
+      "rc": 0,
+      "log": "tb_ic01_cmp_mcp6566_vs_tlv7041.log",
+      "meas": {
+        "mcp6566_irev_peak_a": -1.910325e-05,
+        "mcp6566_qrev_c": 3.71843e-11,
+        "mcp6566_irev_ss_a": 2.467168e-06,
+        "tlv7041_irev_peak_a": -0.3315142,
+        "tlv7041_qrev_c": 3.63265e-06,
+        "tlv7041_irev_ss_a": 2.411306e-06
+      },
+      "failed_meas": []
+    },
+    "dmp2240_tb7_uvlo": {
+      "rc": 0,
+      "log": "tb_ic01_dmp2240_tb7_uvlo.log",
+      "meas": {
+        "dmp2240_uvlo_irev_peak_a": -9.634059e-08,
+        "dmp2240_unplug_irev_peak_a": -3.696645e-06,
+        "dmp2240_unplug_irev_ss_a": -5.316114e-07
+      },
+      "failed_meas": []
+    }
+  }
+}

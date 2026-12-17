@@ -1,0 +1,33 @@
+* M03-5: Ultra-Slow VREF Droop Edge-Case Audit at D2 (VSYS=3.00V, VSYS_SNS=2.438V)
+.include ../lib/halo_ic01_r1m_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_dl dl_hi 0 DC 3.3
+V_dr dr_hi 0 DC 3.3
+V_vsys vsys 0 DC 3.00
+V_3v3  v3v3 0 DC 3.00
+V_r12  r12  0 DC 1.25
+* 10us fall (original D2)
+V_r25_10u r25_10u 0 PWL(0 2.50 10.0m 2.50 10.010m 0.0 30m 0.0)
+* 100us fall
+V_r25_100u r25_100u 0 PWL(0 2.50 10.0m 2.50 10.100m 0.0 30m 0.0)
+* 1ms slow droop
+V_r25_1m r25_1m 0 PWL(0 2.50 10.0m 2.50 11.000m 0.0 30m 0.0)
+* 5ms ultra-slow droop
+V_r25_5m r25_5m 0 PWL(0 2.50 10.0m 2.50 15.000m 0.0 30m 0.0)
+
+* Worst-case LOW trip corner on M03 (R_VM1 -0.2375% = 47387.19, R_VM2 +0.2375% = 52424.21, VOS_CH2 = +10mV -> V_th ~ 2.34V)
+X_s10u  vsys v3v3 r25_10u  r12 dl_hi dr_hi hws_10u  hwl_10u  sdr_10u  sdl_10u  opt_10u  dl_10u  dr_10u  0 HALO_HW_FAST_SHED_M03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+X_s100u vsys v3v3 r25_100u r12 dl_hi dr_hi hws_100u hwl_100u sdr_100u sdl_100u opt_100u dl_100u dr_100u 0 HALO_HW_FAST_SHED_M03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+X_s1m   vsys v3v3 r25_1m   r12 dl_hi dr_hi hws_1m   hwl_1m   sdr_1m   sdl_1m   opt_1m   dl_1m   dr_1m   0 HALO_HW_FAST_SHED_M03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+X_s5m   vsys v3v3 r25_5m   r12 dl_hi dr_hi hws_5m   hwl_5m   sdr_5m   sdl_5m   opt_5m   dl_5m   dr_5m   0 HALO_HW_FAST_SHED_M03 PARAMS: RVM1_VAL=47387.19 RVM2_VAL=52424.21 VOS_CH2=0.010 TPD_U39=50.0 TPD_U40=50.0
+
+.tran 2u 20m 9.5m 5u
+.control
+run
+meas tran d2_10u_max  MAX v(hws_10u)  from=9.9m to=19.5m
+meas tran d2_100u_max MAX v(hws_100u) from=9.9m to=19.5m
+meas tran d2_1m_max   MAX v(hws_1m)   from=9.9m to=19.5m
+meas tran d2_5m_max   MAX v(hws_5m)   from=9.9m to=19.5m
+quit
+.endc
+.end

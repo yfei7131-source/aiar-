@@ -1,0 +1,57 @@
+CR07 cap10 conditional reduced order test
+V0 in0 0 3.318
+L0 in0 rs0 2.2u
+R0 rs0 out0 .12
+Rc0 out0 cap0 0.02
+C0 cap0 0 0.01u
+I0 out0 0 pulse(0 88m 50u 1u 1u 20u 5m)
+V1 in1 0 3.318
+L1 in1 rs1 2.2u
+R1 rs1 out1 .12
+Rc1 out1 cap1 0.02
+C1 cap1 0 22u
+I1 out1 0 pulse(0 88m 50u 1u 1u 20u 5m)
+V2 in2 0 3.318
+L2 in2 rs2 1u
+R2 rs2 out2 .12
+Rc2 out2 cap2 0.02
+C2 cap2 0 22u
+I2 out2 0 pulse(0 88m 50u 1u 1u 20u 5m)
+V3 in3 0 3.318
+L3 in3 rs3 1u
+R3 rs3 out3 .12
+Rc3 out3 cap3 0.02
+C3 cap3 0 11u
+I3 out3 0 pulse(0 88m 50u 1u 1u 20u 5m)
+V4 in4 0 3.318
+L4 in4 rs4 1u
+R4 rs4 out4 .12
+Rc4 out4 cap4 0.05
+C4 cap4 0 26.4u
+I4 out4 0 pulse(0 88m 50u 1u 1u 20u 5m)
+Vd0 vd0 0 1.8
+Rd0 vd0 ld0 10
+Rs0 ld0 cd0 0.005
+Cd0 cd0 0 0.6u
+Id0 ld0 0 pulse(0 20m 50u 100n 100n 2u 5m)
+Vd1 vd1 0 1.8
+Rd1 vd1 ld1 10
+Rs1 ld1 cd1 0.5
+Cd1 cd1 0 0.7u
+Id1 ld1 0 pulse(0 20m 50u 100n 100n 2u 5m)
+Vd2 vd2 0 1.8
+Rd2 vd2 ld2 10
+Rs2 ld2 cd2 0.02
+Cd2 cd2 0 1.1u
+Id2 ld2 0 pulse(0 20m 50u 100n 100n 2u 5m)
+
+.options reltol=1e-6 abstol=1e-12 vntol=1e-8 method=trap maxord=2
+.control
+set wr_vecnames
+set wr_singlescale
+set numdgt=15
+tran 1e-08 0.0012 0 1e-08 
+wrdata ce7/_run/cap10.dat v(out0) v(out1) v(out2) v(out3) v(out4) v(ld0) v(ld1) v(ld2)
+quit
+.endc
+.end

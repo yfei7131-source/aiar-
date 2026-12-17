@@ -1,0 +1,240 @@
+* ==============================================================================
+* ZYD HALO IC01-R1-J Self-Contained Portable SPICE Library (Relative Includes Only)
+* Strict Engineering Governance:
+*   - NO CVREFG_VAL=10p surrogates (exact real component values everywhere!)
+*   - Realistic 100 dB open-loop comparator gain (tanh(5e5))
+*   - Candidate T02-A: Asymmetric Schottky fast-discharge across R_VREFG_RC
+*     (implemented to quantitatively PROVE residual D4/D6/D1 failures!)
+*   - Candidate T02-B (RECOMMENDED):
+*       Layer 1: U19 Ch2 fixed-ref 100 ns monitor (VREF_2V5_SHED via 49.9k/51.1k
+*                vs independent PCB1 U12 REF3312 1.250V => V_th = 2.4706 V,
+*                ZERO 3V3 coupling, ZERO 100nF slow RC!)
+*       Layer 2: U39 TI TPS3808G25DRVR (WSON-6 2.0x2.0x0.80mm MAX, open-drain,
+*                V_IT- = 2.33 V, t_PD = 20 us, CT open => 20 ms release delay,
+*                valid RESET_N LOW down to VDD = 0.4..1.1 V, Iq = 2.4 uA)
+*                wired-OR to HW_SHED_N for cold-start, D7 fast-repower &
+*                simultaneous U38+U12 double-fault immunity!
+*   - Candidate T03 Ideal-Diode Comparators (pin-for-pin SC70-5 open-drain):
+*       MCP6566_OD_R1J (45ns, 3mV int hyst, +-10mV Vos, 100uA Iq)
+*       TLV9021_OD_R1J (100ns typ / 150ns max, 0mV hyst, +-2mV Vos, 18uA Iq, POR Hi-Z <1.65V)
+*       TLV1821_OD_R1J (420ns typ, 0mV hyst, +-4mV Vos, 5uA Iq, POR Hi-Z <2.4V)
+*       TS3121A_OD_R1J (60ns typ / 135ns max, 0mV hyst, +-2mV@25C/+-4mV temp Vos, 70uA Iq)
+* ==============================================================================
+.include halo_ic01_r1_ext.lib
+.include halo_ic01_r1h_portable.lib
+
+* ------------------------------------------------------------------------------
+* TI TPS3808G25DRVR (SBVS050) Open-Drain Voltage Supervisor
+*   - SENSE monitors VREF_2V5_SHED (V_IT- = 2.33 V nom, selectable VIT_TH)
+*   - VDD powered from VSYS_UNSW (asserts RESET_N LOW whenever VDD > 0.4 V & SENSE < VIT_TH)
+*   - Asymmetric timing: fast detect (t_PD = 20 us) / release delay (R_REL * C_REL)
+*     Note: CT=open => 20 ms release delay (default R_REL=200k, C_REL=100n => tau=20ms)
+*           R_DET=200 => detect tau = 20 us!
+* ------------------------------------------------------------------------------
+.subckt TPS3808G25_R1J sense reset_n vdd gnd PARAMS: VIT_TH=2.33 VHYST=0.015 R_REL=200k C_REL=100n R_DET=200 RON_OD=40 IQ_UA=2.4
+* Sense comparator: n_ok=1 when SENSE > VIT_TH and VDD > 1.7V, else 0
+B_ok    n_ok    gnd  V={0.5*(1.0 + tanh(2e4*(V(sense) - {VIT_TH}))) * 0.5*(1.0 + tanh(20.0*(V(vdd) - 1.65)))}
+* Asymmetric RC timer: charges slowly through R_REL when n_ok=1, discharges fast through D_det+R_DET when n_ok=0
+R_rel   n_ok    n_ct {R_REL}
+D_det   n_ct    n_d1 D_SUP_R1J
+R_det   n_d1    n_ok {R_DET}
+C_ct    n_ct    gnd  {C_REL}
+* Release threshold at 63% (~1 tau = 20ms for R_REL=200k, C_REL=100n)
+B_rst   n_rst_l gnd  V={0.5*(1.0 + tanh(50.0*(0.632 - V(n_ct)))) * 0.5*(1.0 + tanh(10.0*(V(vdd) - 0.40)))}
+* Open-drain N-MOS sink (pulls reset_n LOW when n_rst_l = 1)
+B_od    reset_n gnd  I={0.5*(V(reset_n) + sqrt(V(reset_n)*V(reset_n) + 1e-10)) * (V(n_rst_l)/{RON_OD} + 1e-10)}
+D_esd   gnd     reset_n D_SUP_R1J
+B_iq    vdd     gnd  I={{IQ_UA}*1e-6 * tanh(max(0.0, V(vdd)) / 0.5)}
+.model D_SUP_R1J D(Is=1e-12 N=1.02 Rs=5)
+.ends TPS3808G25_R1J
+
+* ------------------------------------------------------------------------------
+* Candidate T02-A: H00-B + Asymmetric Schottky Fast-Discharge ONLY across R_VREFG_RC
+*   (Built to prove in ngspice-42 that T02-A STILL fails D4, D6, and D1/D2 ordering!)
+* ------------------------------------------------------------------------------
+.subckt HALO_HW_FAST_SHED_T02A vsys v3v3 vref2v5 det_l_sw det_r_sw hw_shed_n hw_shed_l sdmode_r sdmode_l opt_en det_l_node det_r_node gnd PARAMS: VOS_CMP=0.0 VOS_CH2=0.0 R1_VAL=11.5k R2_VAL=49.9k RHYS_VAL=10.0Meg R_FPC_SHED=0.2 R_FPC_3V3=0.2 RON_OD=43.75 IBIAS_P=5p START_PULL_LOW=0.0 GAIN_K=5e5
+R_detl_pu   v3v3       det_l_node  10k
+R_detr_pu   v3v3       det_r_node  10k
+S_pogo_l    det_l_node gnd         det_l_sw  gnd  SW_DET_J1
+S_pogo_r    det_r_node gnd         det_r_sw  gnd  SW_DET_J1
+D_shed_detl det_l_node n_det_or    D_RB521_J1
+D_shed_detr det_r_node n_det_or    D_RB521_J1
+R_det_or_b  n_det_or   n_det_or_b  47k
+R_det_or_pd n_det_or_b gnd         220k
+Q_shed_det  hw_shed_n  n_det_or_b  gnd       Q_NST3946_NPN_J1
+C_u19_vdd   vsys       gnd         100n
+R_shed_v1   vsys       vsys_sns    {R1_VAL}
+R_shed_v2   vsys_sns   gnd         {R2_VAL}
+R_shed_hys  vsys_sns   hw_shed_n   {RHYS_VAL}
+R_shed_pu   v3v3       hw_shed_n   10k
+X_u19_ch1   vsys_sns   vref2v5     hw_shed_n vsys gnd TLV9022_CH_H00B PARAMS: VOS_CMP={VOS_CMP} RON_OD={RON_OD} IBIAS_P={IBIAS_P} START_PULL_LOW={START_PULL_LOW} GAIN_K={GAIN_K} IQ_UA=16.0
+* Ch2 with BAT54 fast-discharge diode across R_vrefg_rc (still 100nF + 0.6875*3V3!)
+R_vrefg_rc  vref2v5    vref_dly    100k
+D_vrefg_dis vref_dly   vref2v5     D_RB521_J1
+C_vrefg     vref_dly   gnd         100n
+R_vrefg_1   v3v3       vrefg_th    100k
+R_vrefg_2   vrefg_th   gnd         220k
+X_u19_ch2   vref_dly   vrefg_th    hw_shed_n vsys gnd TLV9022_CH_H00B PARAMS: VOS_CMP={VOS_CH2} RON_OD={RON_OD} IBIAS_P={IBIAS_P} START_PULL_LOW={START_PULL_LOW} GAIN_K={GAIN_K} IQ_UA=16.0
+R_shed_pb   hw_shed_n  n_shed_pb   47k
+Q_shed_rp   n_shed_drv n_shed_pb   v3v3      Q_NST3946_PNP_J1
+R_shed_nb   n_shed_drv n_shed_nb   10k
+R_shed_npd  n_shed_nb  gnd         100k
+R_sdmode_r  v3v3       sdmode_r    220k
+R_u11_intpd sdmode_r   gnd         100k
+C_sdmode_r  sdmode_r   gnd         15p
+Q_shed_rn   sdmode_r   n_shed_nb   gnd       Q_NST3946_NPN_J1
+R_opt_ser   v3v3       opt_en      10k
+R_opt_pd    opt_en     gnd         100k
+D_shed_opt  opt_en     hw_shed_n   D_RB521_J1
+R_fpc_sh    hw_shed_n  hw_shed_l   {R_FPC_SHED}
+R_fpc_3v    v3v3       v3v3_l      {R_FPC_3V3}
+R_pcb2_3vld v3v3_l     gnd         15k
+C_pcb2_3v   v3v3_l     gnd         100n
+R_shed_pdl  hw_shed_l  gnd         150k
+R_shed_pbl  hw_shed_l  n_shed_pbl  47k
+Q_shed_lp   n_shed_drl n_shed_pbl  v3v3_l    Q_NST3946_PNP_J1
+R_shed_nbl  n_shed_drl n_shed_nbl  10k
+R_shed_npdl n_shed_nbl gnd         100k
+R_sdmode_l  v3v3_l     sdmode_l    47k
+R_u20_intpd sdmode_l   gnd         100k
+C_sdmode_l  sdmode_l   gnd         15p
+Q_shed_ln   sdmode_l   n_shed_nbl  gnd       Q_NST3946_NPN_J1
+.model SW_DET_J1 SW(Ron=0.5 Roff=100Meg Vt=1.65 Vh=0.1)
+.model D_RB521_J1 D(Is=2e-7 N=1.05 Rs=1.2 Cjo=8p Tt=2n)
+.model Q_NST3946_PNP_J1 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n)
+.model Q_NST3946_NPN_J1 NPN(Is=6.73f Bf=200 Br=4.0 Vaf=74.0 Ikf=0.10 Rb=10 Rc=2.0 Re=0.5 Cje=8p Cjc=4.5p Tf=0.4n)
+.ends HALO_HW_FAST_SHED_T02A
+
+* ------------------------------------------------------------------------------
+* Candidate T02-B (RECOMMENDED ISOLATED ELECTRICAL CANDIDATE):
+*   Dual-Layer Fixed-Reference 100 ns U19 Ch2 + Dedicated Open-Drain U39 (TPS3808G25DRVR)
+*   - Layer 1 (U19 Ch2): VREF_2V5_SHED divided by R_VM1=49.9k / R_VM2=51.1k (0402 0.1% 25ppm)
+*     compared directly against independent PCB1 U12 REF3312 (vref1v25 = 1.250 V)
+*     => V_REF_MON_TH = 2.4706 V nom [2.4505..2.4907 V WC even at 50 dB CMRR]
+*     => 100 ns trip, ZERO slow RC, ZERO 3V3 coupling!
+*   - Layer 2 (U39 TPS3808G25DRVR): Dedicated VREF_2V5_SHED supervisor (V_IT- = 2.33 V,
+*     20 us detect, 20 ms release delay when CT=open, valid LOW down to VDD=0.4..1.1 V)
+*     wired-OR to HW_SHED_N => covers cold-start, D7 fast-repower, and U38+U12 double-fault!
+* ------------------------------------------------------------------------------
+.subckt HALO_HW_FAST_SHED_T02B vsys v3v3 vref2v5 vref1v25 det_l_sw det_r_sw hw_shed_n hw_shed_l sdmode_r sdmode_l opt_en det_l_node det_r_node gnd PARAMS: VOS_CMP=0.0 VOS_CH2=0.0 R1_VAL=11.5k R2_VAL=49.9k RHYS_VAL=10.0Meg RVM1_VAL=49.9k RVM2_VAL=51.1k VIT_U39=2.33 RREL_U39=200k CREL_U39=100n R_FPC_SHED=0.2 R_FPC_3V3=0.2 RON_OD=43.75 IBIAS_P=5p START_PULL_LOW=0.0 GAIN_K=5e5
+R_detl_pu   v3v3       det_l_node  10k
+R_detr_pu   v3v3       det_r_node  10k
+S_pogo_l    det_l_node gnd         det_l_sw  gnd  SW_DET_J2
+S_pogo_r    det_r_node gnd         det_r_sw  gnd  SW_DET_J2
+D_shed_detl det_l_node n_det_or    D_RB521_J2
+D_shed_detr det_r_node n_det_or    D_RB521_J2
+R_det_or_b  n_det_or   n_det_or_b  47k
+R_det_or_pd n_det_or_b gnd         220k
+Q_shed_det  hw_shed_n  n_det_or_b  gnd       Q_NST3946_NPN_J2
+
+* --- U19 Ch1: Fast UVLO comparator (2.500V VREF, G=1.2305, 100ns tPD) ---
+C_u19_vdd   vsys       gnd         100n
+R_shed_v1   vsys       vsys_sns    {R1_VAL}
+R_shed_v2   vsys_sns   gnd         {R2_VAL}
+R_shed_hys  vsys_sns   hw_shed_n   {RHYS_VAL}
+R_shed_pu   v3v3       hw_shed_n   10k
+X_u19_ch1   vsys_sns   vref2v5     hw_shed_n vsys gnd TLV9022_CH_H00B PARAMS: VOS_CMP={VOS_CMP} RON_OD={RON_OD} IBIAS_P={IBIAS_P} START_PULL_LOW={START_PULL_LOW} GAIN_K={GAIN_K} IQ_UA=16.0
+
+* --- Layer 1: U19 Ch2 Fixed-Reference 100ns VREF Monitor (ZERO 3V3 coupling, ZERO slow RC!) ---
+R_vm1       vref2v5    vref_mon    {RVM1_VAL}
+R_vm2       vref_mon   gnd         {RVM2_VAL}
+X_u19_ch2   vref_mon   vref1v25    hw_shed_n vsys gnd TLV9022_CH_H00B PARAMS: VOS_CMP={VOS_CH2} RON_OD={RON_OD} IBIAS_P={IBIAS_P} START_PULL_LOW={START_PULL_LOW} GAIN_K={GAIN_K} IQ_UA=16.0
+
+* --- Layer 2: U39 TI TPS3808G25DRVR Dedicated Open-Drain VREF POR Supervisor ---
+C_u39_vdd   vsys       gnd         100n
+X_u39_por   vref2v5    hw_shed_n   vsys gnd TPS3808G25_R1J PARAMS: VIT_TH={VIT_U39} R_REL={RREL_U39} C_REL={CREL_U39}
+
+* --- PCB1: Q_SHED_R + D_SHED_OPT ---
+R_shed_pb   hw_shed_n  n_shed_pb   47k
+Q_shed_rp   n_shed_drv n_shed_pb   v3v3      Q_NST3946_PNP_J2
+R_shed_nb   n_shed_drv n_shed_nb   10k
+R_shed_npd  n_shed_nb  gnd         100k
+R_sdmode_r  v3v3       sdmode_r    220k
+R_u11_intpd sdmode_r   gnd         100k
+C_sdmode_r  sdmode_r   gnd         15p
+Q_shed_rn   sdmode_r   n_shed_nb   gnd       Q_NST3946_NPN_J2
+R_opt_ser   v3v3       opt_en      10k
+R_opt_pd    opt_en     gnd         100k
+D_shed_opt  opt_en     hw_shed_n   D_RB521_J2
+
+* --- Brow FPC + PCB2: Fail-Safe R_SHED_PDL + Q_SHED_L ---
+R_fpc_sh    hw_shed_n  hw_shed_l   {R_FPC_SHED}
+R_fpc_3v    v3v3       v3v3_l      {R_FPC_3V3}
+R_pcb2_3vld v3v3_l     gnd         15k
+C_pcb2_3v   v3v3_l     gnd         100n
+R_shed_pdl  hw_shed_l  gnd         150k
+R_shed_pbl  hw_shed_l  n_shed_pbl  47k
+Q_shed_lp   n_shed_drl n_shed_pbl  v3v3_l    Q_NST3946_PNP_J2
+R_shed_nbl  n_shed_drl n_shed_nbl  10k
+R_shed_npdl n_shed_nbl gnd         100k
+R_sdmode_l  v3v3_l     sdmode_l    47k
+R_u20_intpd sdmode_l   gnd         100k
+C_sdmode_l  sdmode_l   gnd         15p
+Q_shed_ln   sdmode_l   n_shed_nbl  gnd       Q_NST3946_NPN_J2
+.model SW_DET_J2 SW(Ron=0.5 Roff=100Meg Vt=1.65 Vh=0.1)
+.model D_RB521_J2 D(Is=2e-7 N=1.05 Rs=1.2 Cjo=8p Tt=2n)
+.model Q_NST3946_PNP_J2 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n)
+.model Q_NST3946_NPN_J2 NPN(Is=6.73f Bf=200 Br=4.0 Vaf=74.0 Ikf=0.10 Rb=10 Rc=2.0 Re=0.5 Cje=8p Cjc=4.5p Tf=0.4n)
+.ends HALO_HW_FAST_SHED_T02B
+
+* ------------------------------------------------------------------------------
+* Generic Precision Open-Drain Ideal-Diode Comparator Model (Parameterizable tPD,
+* VOS, VHYST, V_UVLO, IQ, RON_OD) for T03 Head-to-Head Comparison
+* Polarity matches MCP6566_OD_R6R3:
+*   When V(inp) > V(inm) + VOS => OUT = Hi-Z (Q_rev turns OFF, blocking reverse!)
+*   When V(inp) < V(inm) + VOS => OUT = LOW  (Q_rev turns ON, forward conducting!)
+*   When VCC < V_UVLO          => OUT = Hi-Z (POR safe state; R_pu pulls gate HIGH -> Q_rev OFF!)
+* ------------------------------------------------------------------------------
+.subckt OD_CMP_IDEAL_R1J inp inn out vcc gnd PARAMS: VOS_CMP=0.0 VHYST=0.0 TPD_NS=100 V_UVLO=1.65 RON_OD=45.0 IQ_UA=18.0 GAIN_K=5e5
+V_vos    inn     inn_os  DC {VOS_CMP}
+C_inp    inp     gnd     3p
+C_inm    inn     gnd     3p
+* Power-on valid gate (Hi-Z below V_UVLO -> safe Q_rev OFF during brownout!)
+B_uvlo   n_en    gnd     V={0.5*(1.0 + tanh(20.0*(V(vcc) - {V_UVLO})))}
+* Comparator core: n_pull_low = 1 when V(inn_os) + VHYST*(n_dly - 0.5) > V(inp)
+B_cmp    n_raw   gnd     V={V(n_en) * 0.5 * (1.0 + tanh({GAIN_K} * (V(inn_os) - V(inp) + {VHYST} * (V(n_dly) - 0.5))))}
+* Propagation delay pole (tau = TPD_NS / 0.69315 -> 50% crossing at TPD_NS!)
+R_pd     n_raw   n_dly   1k
+C_pd     n_dly   gnd     {{TPD_NS}*1e-12 / 0.69315}
+* Open-drain N-MOS sink
+B_od     out     gnd     I={0.5*(V(out) + sqrt(V(out)*V(out) + 1e-10)) * (V(n_dly)/{RON_OD} + 1e-10)}
+D_od     gnd     out     D_OD_R1J
+B_iq     vcc     gnd     I={{IQ_UA}*1e-6 * tanh(max(0.0, V(vcc)) / 0.5)}
+.model D_OD_R1J D(Is=1e-13 N=1.05 Rs=20)
+.ends OD_CMP_IDEAL_R1J
+
+* ------------------------------------------------------------------------------
+* Parameterized Fast Ideal Diode Branch for T03 Comparison
+* ------------------------------------------------------------------------------
+.subckt FAST_IDEAL_DIODE_R1J vin vout gnd PARAMS: R_INPT=20k R_INPB=200k R_INMT=20k R_INMB=187k R_HYS_D=3.0Meg VOS_CMP=0.0 VHYST=0.0 TPD_NS=100 V_UVLO=1.65 RON_OD=45.0 IQ_UA=18.0
+D_sup_in  vin  vcc_cmp D_BAT54_J
+D_sup_out vout vcc_cmp D_BAT54_J
+C_cmp     vcc_cmp gnd 10n
+R_cmp_bl  vcc_cmp gnd 10Meg
+R_inp_t   vout    cmp_inp {R_INPT}
+C_inp_t   vout    cmp_inp 47p
+R_inp_b   cmp_inp gnd     {R_INPB}
+C_inp_b   cmp_inp gnd     4.7p
+R_inm_t   vin     cmp_inm {R_INMT}
+C_inm_t   vin     cmp_inm 47p
+R_inm_b   cmp_inm gnd     {R_INMB}
+C_inm_b   cmp_inm gnd     4.7p
+R_hys     cmp_out cmp_inp {R_HYS_D}
+X_cmp     cmp_inp cmp_inm cmp_out vcc_cmp gnd OD_CMP_IDEAL_R1J PARAMS: VOS_CMP={VOS_CMP} VHYST={VHYST} TPD_NS={TPD_NS} V_UVLO={V_UVLO} RON_OD={RON_OD} IQ_UA={IQ_UA}
+R_grev    gate_rev n_dpd   22
+D_pd      n_dpd    cmp_out D_BAT54_J
+R_gsrev   gate_rev vout    100k
+R_pu      vout     cmp_out 22k
+C_bn      cmp_out  n_bn    100p
+R_ben     n_bn     gnd     100k
+D_ben     gnd      n_bn    D_BAT54_J
+Q_n       n_cn     n_bn    gnd      Q_MMDT3904_J
+R_cp      n_cn     n_bp    1.0k
+R_ebp     vout     n_bp    47k
+Q_p       n_qpc    n_bp    vout     Q_MMDT3906_J
+R_pcol    n_qpc    gate_rev 330
+X_qrev    vin      gate_rev vout    NTS4101P_IC01R1
+.model D_BAT54_J D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_MMDT3904_J NPN(Is=6.734f Bf=200 Br=4.0 Vaf=74.03 Ikf=0.06678 Ise=6.734f Ne=1.259 Rb=10 Rc=1.0 Re=0.5 Cje=4.5p Cjc=3.6p Tf=0.3n Tr=50n)
+.model Q_MMDT3906_J PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends FAST_IDEAL_DIODE_R1J

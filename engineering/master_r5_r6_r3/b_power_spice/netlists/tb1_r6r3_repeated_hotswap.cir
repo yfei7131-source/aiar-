@@ -1,0 +1,58 @@
+* ZYD HALO INT-02-CR01-R5-R6-R1 — TB1: Startup, Unplug, Re-Insert & Repeated Hot-Swap (16ms)
+* IDENTICAL regression stimulus, schedule, cell impedances, caps & load profile to R5-R4 and R5-R5!
+.include ../lib/halo_real_devices_r6r3.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+V_REF n_vref 0 DC 1.250
+V_RB n_rb_oc 0 DC 3.65
+V_LB n_lb_oc 0 DC 3.65
+V_RR n_rr_oc 0 DC 4.35
+V_LR n_lr_oc 0 DC 4.35
+R_RB n_rb_oc n_rb_p 0.670
+R_LB n_lb_oc n_lb_p 0.440
+R_RR n_rr_oc n_rr_p 0.620
+R_LR n_lr_oc n_lr_p 0.620
+
+* Repeated hot-swap sequence (100% identical to R5-R4 & R5-R5):
+V_SW_RR c_rr 0 PWL(0 5 1.99m 5 2.0m 0 6.99m 0 7.0m 5 12.99m 5 13.0m 0 14.49m 0 14.5m 5 16m 5)
+V_SW_LR c_lr 0 PWL(0 5 3.99m 5 4.0m 0 9.99m 0 10.0m 5 16m 5)
+S_RR n_rr_p n_rr_sw c_rr 0 SW_HS
+S_LR n_lr_p n_lr_sw c_lr 0 SW_HS
+.model SW_HS SW(Ron=2m Roff=10Meg Vt=2.5 Vh=0.2)
+
+X_RB n_rb_p  vbus n_vref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.330 VOS=0.0
+X_LB n_lb_p  vbus n_vref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.140 VOS=0.0
+X_RR n_rr_sw vbus n_vref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.215 VOS=0.0
+X_LR n_lr_sw vbus n_vref 0 HALO_BRANCH_R6R3 PARAMS: RSENSE=0.215 VOS=0.0
+
+R_POLY vbus n_cp 0.050
+C_POLY n_cp 0 200u
+R_MLCC vbus n_cm 0.0013
+C_MLCC n_cm 0 64u
+R_BLEED vbus 0 100k
+
+* DET load-shed synced with unplug & restore on re-insert (680->480->220->480->680->480->680mW)
+V_PW n_pw 0 PWL(0 0.220 0.2m 0.680 2.0m 0.680 2.4m 0.480 4.0m 0.480 4.4m 0.220 7.2m 0.220 7.6m 0.480 10.2m 0.480 10.6m 0.680 13.0m 0.680 13.4m 0.480 14.8m 0.480 15.2m 0.680 16m 0.680)
+B_LD vbus 0 I={V(n_pw) / (0.90 * (1.8 + 0.5*((V(vbus)-1.8) + sqrt((V(vbus)-1.8)^2 + 0.04))))}
+
+.tran 2u 16m 0 5u
+.control
+set wr_vecnames
+run
+let i_rb = -i(V_RB)
+let i_lb = -i(V_LB)
+let i_rr = -i(V_RR)
+let i_lr = -i(V_LR)
+wrdata ../raw_outputs/tb1_r6r3_repeated_hotswap.txt v(vbus) i_rb i_lb i_rr i_lr
+meas tran vbus_min MIN v(vbus) from=0.2m to=16m
+meas tran irb_max  MAX i_rb    from=0.2m to=16m
+meas tran ilb_max  MAX i_lb    from=0.2m to=16m
+meas tran irr_max  MAX i_rr    from=0.2m to=16m
+meas tran ilr_max  MAX i_lr    from=0.2m to=16m
+meas tran irb_min  MIN i_rb    from=0.2m to=16m
+meas tran ilb_min  MIN i_lb    from=0.2m to=16m
+meas tran irr_min  MIN i_rr    from=0.2m to=16m
+meas tran ilr_min  MIN i_lr    from=0.2m to=16m
+quit
+.endc
+.end

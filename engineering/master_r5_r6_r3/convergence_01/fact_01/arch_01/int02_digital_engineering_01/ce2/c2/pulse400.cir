@@ -1,0 +1,30 @@
+* CE02 four nonphysical ideal unilateral limiters. No USB. No PCB connection.
+.options method=gear reltol=1e-5 abstol=1e-11
+Vrb s0 0 3.2
+R0 s0 p0 1.1323
+B0 p0 bus I=1*min(0.008,max(0,(v(p0)-v(bus))/0.25))
+Vrr s1 0 3.2
+R1 s1 p1 1.0478
+B1 p1 bus I=v(att)*min(0.008,max(0,(v(p1)-v(bus))/0.25))
+Vlb s2 0 3.2
+R2 s2 p2 1.1323
+B2 p2 bus I=1*min(0.008,max(0,(v(p2)-v(bus))/0.25))
+Vlr s3 0 3.2
+R3 s3 p3 1.0478
+B3 p3 bus I=v(att)*min(0.008,max(0,(v(p3)-v(bus))/0.25))
+Vatt att 0 PWL(0 1 1m 1 1.001m 0)
+Rser bus store 0.02
+Cbuf store 0 262u ic=3.18
+Vcmd cmd 0 PWL(0 .030 0.5m .030 .501m .3345984 900u .3345984 901u .030)
+Bload bus 0 I=v(cmd)/max(v(bus),2.5)
+.tran 1u 8m 0 1u uic
+.control
+set numdgt=12
+set wr_singlescale
+set wr_vecnames
+run
+wrdata delivery/ce2/pulse400.dat v(bus) v(store) v(cmd) i(vrb) i(vrr) i(vlb) i(vlr)
+
+quit
+.endc
+.end

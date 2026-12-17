@@ -1,0 +1,23 @@
+* ZYD HALO INT-02-CR01-R5-R6-R1 — TB6: Active Fast Ideal Diode Reverse Quantification (Legacy Regression Stimulus)
+* Identical stimulus (3.15V->4.35V in 50us, 0.670 Ohm RB cell) & measurement window (0.95ms-1.20ms) to R5-R4/R5-R5!
+.include ../lib/halo_real_devices_r6r3.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+V_CELL  n_ok 0 DC 3.20
+R_CELL  n_ok n_ok_p 0.670
+V_BUS   n_bus 0 PWL(0 3.15 1.0m 3.15 1.05m 4.35 3.0m 4.35)
+X_DIODE n_ok_p n_bus 0 FAST_IDEAL_DIODE_R6R3 PARAMS: VOS_CMP=0.0
+
+.tran 0.05u 3m 0 0.2u
+.control
+set wr_vecnames
+run
+let i_cell = -i(V_CELL)
+let i_rev_mag = max(0, -i_cell)
+wrdata ../raw_outputs/tb6_r6r3_reverse_quantified.txt v(n_bus) i_cell i_rev_mag
+meas tran i_rev_pk      MIN   i_cell    from=0.9m  to=3.0m
+meas tran i_rev_ss      AVG   i_cell    from=1.5m  to=3.0m
+meas tran q_rev_coulomb INTEG i_rev_mag from=0.95m to=1.20m
+quit
+.endc
+.end

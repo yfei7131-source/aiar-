@@ -1,0 +1,197 @@
+* ==============================================================================
+* ZYD HALO IC01-R1-H Self-Contained Portable SPICE Library (Relative Includes Only)
+* Fixes ALL IC01-R1-G QA Power/Model Defects:
+*   1. Realistic 100 dB Open-Loop Comparator Gain (tanh(5e5) default; selectable
+*      GAIN_K parameter so legacy R1-F tanh(5000) bias can be audited side-by-side!)
+*   2. Dedicated 2.500 V Precision Reference (TI REF35250YBHR, +-0.05%, 12ppm/C,
+*      120ppm/V LR, 0.40mm MAX 4-DSBGA) cuts divider gain 2.460x -> 1.230x so
+*      TLV9022DSGR passes >3.050V & <=3.100V EVEN AT STRICT 50 dB (1.8 V) CMRR FLOOR!
+*   3. U19 Channel 2 VREF-Good RC Startup Blanker (100k + 100nF = 10ms tau vs
+*      0.6875*3V3): eliminates 2.762V qa_startup_boundary glitch across 0..10ms
+*      VREF startup lag and 2.95V low-battery cold boot with ZERO extra comparator IC!
+*   4. Parameterized FAST_IDEAL_DIODE_H00B for quantitative R1G-SCM-01 Option A/B/C audit.
+* ==============================================================================
+.include halo_ic01_r1_ext.lib
+
+* ------------------------------------------------------------------------------
+* TI TLV9022DSGR (SNOSDA3H Rev H) Single Channel Open-Drain Comparator
+*   - GAIN_K = 5e5 default (~100 dB open-loop, <0.05 mV analytical discrepancy!)
+*   - GAIN_K = 5e3 reproduces legacy R1-F finite-gain bias (+2.18..+2.21 mV)
+*   - START_PULL_LOW: 0.0 = High-Z below 1.65V, 1.0 = Low-clamped below 1.65V (no POR claimed)
+* ------------------------------------------------------------------------------
+.subckt TLV9022_CH_H00B inp inn out vcc gnd PARAMS: VOS_CMP=0.0 RON_OD=43.75 IBIAS_P=5p START_PULL_LOW=0.0 GAIN_K=5e5 IQ_UA=16.0
+V_vos     inn      inn_os   DC {VOS_CMP}
+I_bp      inp      gnd      DC {IBIAS_P}
+D_esd_pl  gnd      inp      D_ESD_TLV9022H
+D_esd_ml  gnd      inn      D_ESD_TLV9022H
+C_in_p    inp      gnd      3p
+C_in_m    inn      gnd      3p
+* Power-on time (t_PON = 20us once VS > 1.65V)
+B_vgood   n_vg     gnd      V={0.5 * (1.0 + tanh((V(vcc) - 1.65) / 0.05))}
+R_pon     n_vg     n_en     20k
+C_pon     n_en     gnd      1n
+* High-gain open-loop comparator stage (0mV internal hyst; tanh(5e5) => 100dB!)
+B_cmp     n_raw    gnd      V={V(n_en) * 0.5 * (1.0 + tanh({GAIN_K} * (V(inn_os) - V(inp)))) + (1.0 - V(n_en)) * {START_PULL_LOW}}
+* 100ns propagation delay filter
+R_pd      n_raw    n_dly    1k
+C_pd      n_dly    gnd      100p
+* Smooth open-drain N-MOS sink (100pA off leakage, RON_OD on resistance)
+B_od      out      gnd      I={0.5 * (V(out) + sqrt(V(out)*V(out) + 1e-10)) * (V(n_dly) / {RON_OD} + 1e-10)}
+D_od_gnd  gnd      out      D_ESD_TLV9022H
+B_iq      vcc      gnd      I={{IQ_UA}*1e-6 * tanh(max(0.0, V(vcc)) / 0.5)}
+.model D_ESD_TLV9022H D(Is=1e-13 N=1.05 Rs=20)
+.ends TLV9022_CH_H00B
+
+* ------------------------------------------------------------------------------
+* LEGACY R1-F Fast-Shed Engine (with selectable GAIN_K to reproduce QA findings)
+* ------------------------------------------------------------------------------
+.subckt HALO_HW_FAST_SHED_R1F_AUDIT vsys v3v3 vref det_l_sw det_r_sw hw_shed_n hw_shed_l sdmode_r sdmode_l opt_en det_l_node det_r_node gnd PARAMS: VOS_CMP=0.0 R1_VAL=20.0k R2_VAL=13.7k RHYS_VAL=10.0Meg R_FPC_SHED=0.2 R_FPC_3V3=0.2 RON_OD=43.75 IBIAS_P=5p START_PULL_LOW=0.0 GAIN_K=5e5
+R_detl_pu   v3v3       det_l_node  10k
+R_detr_pu   v3v3       det_r_node  10k
+S_pogo_l    det_l_node gnd         det_l_sw  gnd  SW_DET_H
+S_pogo_r    det_r_node gnd         det_r_sw  gnd  SW_DET_H
+D_shed_detl det_l_node n_det_or    D_RB521_H
+D_shed_detr det_r_node n_det_or    D_RB521_H
+R_det_or_b  n_det_or   n_det_or_b  47k
+R_det_or_pd n_det_or_b gnd         220k
+Q_shed_det  hw_shed_n  n_det_or_b  gnd       Q_NST3946_NPN_H
+C_u19_vdd   vsys       gnd         100n
+R_shed_v1   vsys       vsys_sns    {R1_VAL}
+R_shed_v2   vsys_sns   gnd         {R2_VAL}
+R_shed_hys  vsys_sns   hw_shed_n   {RHYS_VAL}
+R_shed_pu   v3v3       hw_shed_n   10k
+X_u19_ch1   vsys_sns   vref        hw_shed_n vsys gnd TLV9022_CH_H00B PARAMS: VOS_CMP={VOS_CMP} RON_OD={RON_OD} IBIAS_P={IBIAS_P} START_PULL_LOW={START_PULL_LOW} GAIN_K={GAIN_K} IQ_UA=32.0
+R_shed_pb   hw_shed_n  n_shed_pb   47k
+Q_shed_rp   n_shed_drv n_shed_pb   v3v3      Q_NST3946_PNP_H
+R_shed_nb   n_shed_drv n_shed_nb   10k
+R_shed_npd  n_shed_nb  gnd         100k
+R_sdmode_r  v3v3       sdmode_r    220k
+R_u11_intpd sdmode_r   gnd         100k
+C_sdmode_r  sdmode_r   gnd         15p
+Q_shed_rn   sdmode_r   n_shed_nb   gnd       Q_NST3946_NPN_H
+R_opt_ser   v3v3       opt_en      10k
+R_opt_pd    opt_en     gnd         100k
+D_shed_opt  opt_en     hw_shed_n   D_RB521_H
+R_fpc_sh    hw_shed_n  hw_shed_l   {R_FPC_SHED}
+R_fpc_3v    v3v3       v3v3_l      {R_FPC_3V3}
+R_pcb2_3vld v3v3_l     gnd         15k
+C_pcb2_3v   v3v3_l     gnd         100n
+R_shed_pdl  hw_shed_l  gnd         150k
+R_shed_pbl  hw_shed_l  n_shed_pbl  47k
+Q_shed_lp   n_shed_drl n_shed_pbl  v3v3_l    Q_NST3946_PNP_H
+R_shed_nbl  n_shed_drl n_shed_nbl  10k
+R_shed_npdl n_shed_nbl gnd         100k
+R_sdmode_l  v3v3_l     sdmode_l    47k
+R_u20_intpd sdmode_l   gnd         100k
+C_sdmode_l  sdmode_l   gnd         15p
+Q_shed_ln   sdmode_l   n_shed_nbl  gnd       Q_NST3946_NPN_H
+.model SW_DET_H SW(Ron=0.5 Roff=100Meg Vt=1.65 Vh=0.1)
+.model D_RB521_H D(Is=2e-7 N=1.05 Rs=1.2 Cjo=8p Tt=2n)
+.model Q_NST3946_PNP_H PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n)
+.model Q_NST3946_NPN_H NPN(Is=6.73f Bf=200 Br=4.0 Vaf=74.0 Ikf=0.10 Rb=10 Rc=2.0 Re=0.5 Cje=8p Cjc=4.5p Tf=0.4n)
+.ends HALO_HW_FAST_SHED_R1F_AUDIT
+
+* ------------------------------------------------------------------------------
+* H00-B ISOLATED CANDIDATE Fast-Shed Engine:
+*   - U38: TI REF35250YBHR (2.500V +-0.05%, 12ppm/C, 0.40mm MAX 4-DSBGA) feeds vref2v5
+*   - R_SHED_V1 = 11.5k (0402 0.1% 25ppm), R_SHED_V2 = 49.9k (0402 0.1% 25ppm), R_SHED_HYS = 10.0M
+*   - U19 Ch1: Fast UVLO monitor (100ns tPD, 100dB gain) -> OUT1 wired-OR to HW_SHED_N
+*   - U19 Ch2: VREF-Good RC Startup Blanker:
+*       IN2+ = vref2v5 -> R_VREFG_RC(100k) -> C_VREFG(100nF) (tau=10ms)
+*       IN2- = v3v3 -> R_VREFG_1(100k) / R_VREFG_2(220k) = 0.6875 * 3V3 (2.269V nom, 2.338V max @ 3.40V)
+*       OUT2 = wired-OR to HW_SHED_N (holds HW_SHED_N LOW during ANY VREF startup lag or VREF=0V fault!)
+* ------------------------------------------------------------------------------
+.subckt HALO_HW_FAST_SHED_H00B vsys v3v3 vref2v5 det_l_sw det_r_sw hw_shed_n hw_shed_l sdmode_r sdmode_l opt_en det_l_node det_r_node gnd PARAMS: VOS_CMP=0.0 VOS_CH2=0.0 R1_VAL=11.5k R2_VAL=49.9k RHYS_VAL=10.0Meg R_FPC_SHED=0.2 R_FPC_3V3=0.2 RON_OD=43.75 IBIAS_P=5p START_PULL_LOW=0.0 GAIN_K=5e5 CVREFG_VAL=100n
+R_detl_pu   v3v3       det_l_node  10k
+R_detr_pu   v3v3       det_r_node  10k
+S_pogo_l    det_l_node gnd         det_l_sw  gnd  SW_DET_H2
+S_pogo_r    det_r_node gnd         det_r_sw  gnd  SW_DET_H2
+D_shed_detl det_l_node n_det_or    D_RB521_H2
+D_shed_detr det_r_node n_det_or    D_RB521_H2
+R_det_or_b  n_det_or   n_det_or_b  47k
+R_det_or_pd n_det_or_b gnd         220k
+Q_shed_det  hw_shed_n  n_det_or_b  gnd       Q_NST3946_NPN_H2
+
+* --- U19 Ch1: Fast UVLO comparator (2.500V VREF, G=1.2305, 100ns tPD) ---
+C_u19_vdd   vsys       gnd         100n
+R_shed_v1   vsys       vsys_sns    {R1_VAL}
+R_shed_v2   vsys_sns   gnd         {R2_VAL}
+R_shed_hys  vsys_sns   hw_shed_n   {RHYS_VAL}
+R_shed_pu   v3v3       hw_shed_n   10k
+X_u19_ch1   vsys_sns   vref2v5     hw_shed_n vsys gnd TLV9022_CH_H00B PARAMS: VOS_CMP={VOS_CMP} RON_OD={RON_OD} IBIAS_P={IBIAS_P} START_PULL_LOW={START_PULL_LOW} GAIN_K={GAIN_K} IQ_UA=16.0
+
+* --- U19 Ch2: VREF-Good Startup Blanker (same WSON-8 package, wired-OR to HW_SHED_N!) ---
+R_vrefg_rc  vref2v5    vref_dly    100k
+C_vrefg     vref_dly   gnd         {CVREFG_VAL}
+R_vrefg_1   v3v3       vrefg_th    100k
+R_vrefg_2   vrefg_th   gnd         220k
+X_u19_ch2   vref_dly   vrefg_th    hw_shed_n vsys gnd TLV9022_CH_H00B PARAMS: VOS_CMP={VOS_CH2} RON_OD={RON_OD} IBIAS_P={IBIAS_P} START_PULL_LOW={START_PULL_LOW} GAIN_K={GAIN_K} IQ_UA=16.0
+
+* --- PCB1: Q_SHED_R + D_SHED_OPT ---
+R_shed_pb   hw_shed_n  n_shed_pb   47k
+Q_shed_rp   n_shed_drv n_shed_pb   v3v3      Q_NST3946_PNP_H2
+R_shed_nb   n_shed_drv n_shed_nb   10k
+R_shed_npd  n_shed_nb  gnd         100k
+R_sdmode_r  v3v3       sdmode_r    220k
+R_u11_intpd sdmode_r   gnd         100k
+C_sdmode_r  sdmode_r   gnd         15p
+Q_shed_rn   sdmode_r   n_shed_nb   gnd       Q_NST3946_NPN_H2
+R_opt_ser   v3v3       opt_en      10k
+R_opt_pd    opt_en     gnd         100k
+D_shed_opt  opt_en     hw_shed_n   D_RB521_H2
+
+* --- Brow FPC + PCB2: Fail-Safe R_SHED_PDL + Q_SHED_L ---
+R_fpc_sh    hw_shed_n  hw_shed_l   {R_FPC_SHED}
+R_fpc_3v    v3v3       v3v3_l      {R_FPC_3V3}
+R_pcb2_3vld v3v3_l     gnd         15k
+C_pcb2_3v   v3v3_l     gnd         100n
+R_shed_pdl  hw_shed_l  gnd         150k
+R_shed_pbl  hw_shed_l  n_shed_pbl  47k
+Q_shed_lp   n_shed_drl n_shed_pbl  v3v3_l    Q_NST3946_PNP_H2
+R_shed_nbl  n_shed_drl n_shed_nbl  10k
+R_shed_npdl n_shed_nbl gnd         100k
+R_sdmode_l  v3v3_l     sdmode_l    47k
+R_u20_intpd sdmode_l   gnd         100k
+C_sdmode_l  sdmode_l   gnd         15p
+Q_shed_ln   sdmode_l   n_shed_nbl  gnd       Q_NST3946_NPN_H2
+.model SW_DET_H2 SW(Ron=0.5 Roff=100Meg Vt=1.65 Vh=0.1)
+.model D_RB521_H2 D(Is=2e-7 N=1.05 Rs=1.2 Cjo=8p Tt=2n)
+.model Q_NST3946_PNP_H2 PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n)
+.model Q_NST3946_NPN_H2 NPN(Is=6.73f Bf=200 Br=4.0 Vaf=74.0 Ikf=0.10 Rb=10 Rc=2.0 Re=0.5 Cje=8p Cjc=4.5p Tf=0.4n)
+.ends HALO_HW_FAST_SHED_H00B
+
+* ------------------------------------------------------------------------------
+* Parameterized FAST_IDEAL_DIODE_H00B for R1G-SCM-01 Option A / B / C Quantitative Audit
+* ------------------------------------------------------------------------------
+.subckt FAST_IDEAL_DIODE_H00B vin vout gnd PARAMS: R_INPT=150k R_INPB=1.50Meg R_INMT=150k R_INMB=1.40Meg R_HYS_D=22Meg VOS_CMP=0.0
+D_sup_in  vin  vcc_cmp D_BAT54_HD
+D_sup_out vout vcc_cmp D_BAT54_HD
+C_cmp     vcc_cmp gnd 10n
+R_cmp_bl  vcc_cmp gnd 10Meg
+R_inp_t   vout    cmp_inp {R_INPT}
+C_inp_t   vout    cmp_inp 47p
+R_inp_b   cmp_inp gnd     {R_INPB}
+C_inp_b   cmp_inp gnd     4.7p
+R_inm_t   vin     cmp_inm {R_INMT}
+C_inm_t   vin     cmp_inm 47p
+R_inm_b   cmp_inm gnd     {R_INMB}
+C_inm_b   cmp_inm gnd     4.7p
+R_hys     cmp_out cmp_inp {R_HYS_D}
+X_cmp     cmp_inp cmp_inm cmp_out vcc_cmp gnd MCP6566_OD_R6R3 PARAMS: VOS_CMP={VOS_CMP}
+R_grev    gate_rev n_dpd   22
+D_pd      n_dpd    cmp_out D_BAT54_HD
+R_gsrev   gate_rev vout    100k
+R_pu      vout     cmp_out 22k
+C_bn      cmp_out  n_bn    100p
+R_ben     n_bn     gnd     100k
+D_ben     gnd      n_bn    D_BAT54_HD
+Q_n       n_cn     n_bn    gnd      Q_MMDT3904_HD
+R_cp      n_cn     n_bp    1.0k
+R_ebp     vout     n_bp    47k
+Q_p       n_qpc    n_bp    vout     Q_MMDT3906_HD
+R_pcol    n_qpc    gate_rev 330
+X_qrev    vin      gate_rev vout    NTS4101P_IC01R1
+.model D_BAT54_HD D(Is=8e-8 N=1.06 Rs=1.8 Cjo=6p Tt=2n)
+.model Q_MMDT3904_HD NPN(Is=6.734f Bf=200 Br=4.0 Vaf=74.03 Ikf=0.06678 Ise=6.734f Ne=1.259 Rb=10 Rc=1.0 Re=0.5 Cje=4.5p Cjc=3.6p Tf=0.3n Tr=50n)
+.model Q_MMDT3906_HD PNP(Is=1.41f Bf=180 Br=4.0 Vaf=18.7 Ikf=0.08 Ise=1.8e-14 Ne=1.5 Rb=10 Rc=2.5 Re=0.5 Cje=8p Cjc=4.5p Tf=0.6n Tr=50n)
+.ends FAST_IDEAL_DIODE_H00B

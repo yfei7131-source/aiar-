@@ -1,0 +1,69 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-U-00-GATE-AND-DEFECT-MATRIX",
+  "timestamp_utc": "2026-12-10T01:13:05.803255+00:00",
+  "formal_38_gates_status_unchanged": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED (AR 40%, A0 75%, formal 2/11=18.2%, historical 82/100; SNAP-1 BLOCKED; FINAL not generated; NOT FROZEN / NOT FOR FAB)",
+  "defects_addressed_in_r1u": [
+    {
+      "defect_id": "R1T-HW-P02C2-ACCLAMP-PRETRIP-01",
+      "severity": "P0",
+      "status_in_r1u": "CLOSED_IN_ISOLATED_SPICE_MODEL_PHYSICAL_EVM_NOT_RUN",
+      "u0_root_cause_proof": "Exact reproduction t1_19 RR=-82.551682 mA & t1_20 RR=-83.856383 mA (delta=0.000000 mA); SV-1/SV-2/SV-3/SV-4A/SV-4B prove +20 mV forward trip (R_FM_B=187k) pre-trips during startup while legacy R_cp_f=220k leaves Q_p_f dead in DC (V_EB=0.56V < V_BE,on), AND naive DC coupling with 187k causes forward chatter (SV-3: 61,622 steps, ss_lr 286->144 mA).",
+      "u1_fix_and_verification": "DC-coupled Q_p_f (R_cp_f=68k, R_ebp_f=150k, R_pu_f=220k, R_srv_g=2.2k) + matched existing-BOM R_FM_B=200k (RT0402BRD07200KL, deletes 187k SKU!) with TI TLV902x/TLV903x +/-2.0mV MAX V_OS -> t1_19 RR=-0.30 mA (worst LB=-0.49 mA), t1_20 RR=-0.60 mA, 24/50 mV/us TB6 -1.39..-7.31 mA up to 600ns, DC rev trip 4.48 mV < 15 mV, zero chatter at 60C WC! Low-OD MAX t_PD remains BLOCKED; physical EVM NOT_RUN."
+    },
+    {
+      "defect_id": "R1U-HW-POGO-RLC-RING-01",
+      "severity": "P0 (New distinct mechanism separated from R1T-HW-P02C2-ACCLAMP-PRETRIP-01 in U0!)",
+      "status_in_r1u": "CLOSED_IN_ISOLATED_SPICE_MODEL_PHYSICAL_EVM_NOT_RUN",
+      "u0_root_cause_proof": "Exact reproduction t1_21 LB=-35.674989 mA (delta=0.000000 mA); SV-5 (clean DC 205k clamp ONLY -> LB still -37.138 mA!) + SV-7 (0.5ns KCL: max V_SG=+0.00591V -> Q_REV 100% OFF!) FALSIFY AC-clamp pre-trip as cause of t1_21 and prove passive ~110 MHz L_trace/L_pogo/C_oss RLC ringback from -493 V/us 50ns Pogo snap.",
+      "u1_fix_and_verification": "Reallocate 1.0 uF (+0.22 ohm damping) from each 132 uF bus bank to temple-side Pogo nodes (131+1=132 uF/side = EXACT 264.0 uF frozen total!) -> crushes t1_21 LB from -35.675 mA to -0.493/-0.562 mA (80ns) and -0.613 mA (600ns) (>15x margin below 10 mA!)."
+    },
+    {
+      "defect_id": "R1T-GPT-HW-01",
+      "severity": "P1",
+      "status_in_r1u": "CLOSED_VERIFIED",
+      "before": "Pinned R1-T run_t0_geometry_regression.py (35aee87a) raised uncaught ValueError/TypeError on non-numeric obstacle coordinates ('bad', None) and item dimensions.",
+      "after": "validate_inputs_r1u() enforces strict sequence/type/bool-exclusion/finiteness checks on all scalar, zone, obstacle, and item coordinates -> returns structured INVALID_INPUT with error_code, never raising unhandled exceptions and never mislabeling as PROVED_INFEASIBLE."
+    },
+    {
+      "defect_id": "R1T-GPT-HW-02",
+      "severity": "P1",
+      "status_in_r1u": "CLOSED_VERIFIED",
+      "before": "Pinned R1-T run_t0_geometry_regression.py (35aee87a) accepted duplicate entity refdes [('U1',1,1),('U1',1,1)] as FEASIBLE_WITNESS_VERIFIED.",
+      "after": "validate_inputs_r1u() enforces non-empty stripped string refdes and strict refdes uniqueness -> rejects duplicate/blank/non-string refdes with structured INVALID_INPUT (DUPLICATE_ENTITY_REFDES / INVALID_ENTITY_REFDES)."
+    },
+    {
+      "defect_id": "DEC-97-LM66200-AND-COMMERCIAL-IDEAL-DIODE-ICS",
+      "severity": "P0",
+      "status_in_r1u": "STOPPED_ELIMINATED_10_OF_10_AUDITED",
+      "evidence": "2x LM66200DRLR & 7 R1-T monolithic peers stopped per DEC-97; 2 new R1-U external-FET controllers (4x TI LM74700-Q1: 3.9V POR fails 1S Li-Ion V_SYS=2.926V; 4x ADI LTC4412: 22us MAX t_G(OFF) fails TB6 at -1720.2 mA) also FAIL_ELIMINATED_STOP_LAYOUT."
+    }
+  ],
+  "remaining_blockers_and_preserved_historical_gates": {
+    "manufacturer_max_guarantee_blocked": [
+      "TI TLV902x/TLV903x (SNOSDA3H) low-OD 10/20 mV MAX t_PD -> BLOCKED",
+      "U40 TI TPS3808G12DRVR t_pd MAX -> BLOCKED (CT=Open 12/20/28ms IS guaranteed)",
+      "U19 TLV9022 CMRR @ 3.08 V -> BLOCKED"
+    ],
+    "physical_not_run": [
+      "EVM bench TB6 / low-OD t_PD / metallic Pogo bounce -> NOT_RUN",
+      "Real PACK-142/PACK-149 cell SOA -> NOT_RUN",
+      "Physical DET_L/R timing, thermal <=41C, physical weighing -> NOT_RUN"
+    ],
+    "cost_and_scm_blocked": [
+      "COST_GATE_V2.0 <= ¥2,000 -> FAIL (Pinned 05_SCM R1-T 09c3aa99: Baseline ¥3,285.42 Lab / ¥3,363.12 AXI; Tier 1 Base ¥2,175.39; revoked LM66200 sensitivity ref ¥2,380.73 NOT formal quote; RFQ 0/5; ¥1,500 unreached in modeled space NOT globally impossible)",
+      "TLV9024RUCR / TLV9034RUCR real domestic stock & quote -> PENDING 05_SCM"
+    ],
+    "spatial_and_dfm_open": [
+      "U1-C2 Route B breaks PCB1 Z2 3-tall bottleneck (TLV9024RUCR 0.40mm fits B.Cu Z3 +0.05mm, FreeCAD 3D 0.0 mm3 collision, +0.35mm below TAIL_FPC), BUT: (a) U40+U41 in Z2 fits at 2.40x2.40 c=0.05mm & 2.50x2.50 c=0.00mm while conservative 2.50x2.50 c=0.05mm is short 0.005mm in 2.595mm 2nd pocket; (b) 0.40mm pitch X2QFN-14 ordinary-TH fanout DFM audit needed; (c) 24x 0402 RT0402 area (+19.2mm2) & conditional C_U41_VDD (+1 FP) pending 04_ME; (d) Route A still 3-tall PROVED_INFEASIBLE in Z2."
+    ],
+    "historical_failures_retained": [
+      "M09 historical RR 2.330011 V FAIL",
+      "H04 0.327858 V FAIL",
+      "A120 / A180 / B100 / B120 / B180 FAIL",
+      "Dual-small RB+LB 215 mW Route A UNSAFE (<5% margin: +3.56%) & Route B collapse FAIL (1.0598 V)",
+      "Dual-small RB+LB 170 mW Route B brief transient dip v3_min=2.9826 V during 30..34ms ramp (unfrozen research candidate)",
+      "Non-DET UVLO negative margin (-7.35% RA / -10.82% RB)",
+      "T02 OPEN; D08-B (190/170 mW, 35 ms, GPIO35) UNAPPROVED; PERF NOT_STARTED"
+    ]
+  }
+}

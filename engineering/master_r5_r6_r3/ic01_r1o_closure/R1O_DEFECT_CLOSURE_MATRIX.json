@@ -1,0 +1,102 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-O-00-DEFECT-CLOSURE-MATRIX",
+  "r1n_and_r1m_defect_closure": [
+    {
+      "defect_id": "R1N-GPT-HW-01",
+      "title": "N01 0.000 mW tautological energy subtraction replaced by true independent integrated energy ledger (O03)",
+      "r1o_status": "CLOSED_IN_ISOLATED_MODEL",
+      "evidence": {
+        "route_a_100mw_5us_full520ms_residual_uJ": 0.0025,
+        "route_a_100mw_5us_full520ms_residual_pct": 0.0,
+        "route_b_80mw_5us_full520ms_residual_uJ": 0.002,
+        "route_b_80mw_5us_full520ms_residual_pct": 0.0,
+        "route_a_2us_diag_residual_pct": 0.45759,
+        "route_b_2us_diag_residual_pct": 0.0
+      },
+      "notes": "Zero defining subtraction; integrates all 8 independent voltage sources, delivered loads, independent physical losses (ESR/DCR/switch/buck/LDO/subcircuit ports), and all caps + inductors across [30..50ms], [530..550ms], and [30..550ms] on 5us & 2us steps."
+    },
+    {
+      "defect_id": "R1M-GPT-HW-05",
+      "title": "Unified single-version 80ns ideal diode closing BOTH 24mV/us AND 50mV/us < 10mA (ZERO 40ns->80ns splicing!) (O01)",
+      "r1o_status": "CLOSED_IN_ISOLATED_MODEL_80NS / LOW_OD_GUARANTEE_REMAINS_BLOCKED",
+      "evidence": {
+        "n02c1_repro_80ns_50mV_us_mA": -14.9676,
+        "o01c1_unified_80ns_50mV_us_mA_27C_sweep": -7.9264,
+        "o01c1_unified_80ns_50mV_us_0C_27C_60C_LB_mA": [
+          -7.3875,
+          -6.8938,
+          -6.9765
+        ],
+        "o01c1_unified_80ns_24mV_us_150ns_mA": -4.7443,
+        "dc_chatter_kHz": 0.0,
+        "step_vgate_settled_pp_V": 0.0012,
+        "iq_4br_3v15_mA_full_circuit": 1.7347
+      },
+      "notes": "EXACT same O01-C1 (80ns, R_FM_B=184k, CINP_F=680pF, C_bn_f=68pF) is verified in O01 and wired verbatim into O03. Manufacturer-guaranteed 10/20mV low-OD max t_PD remains honestly BLOCKED (DS22143 Sec 1.0 = 80ns max @ 100mV OD, +25C only)."
+    },
+    {
+      "defect_id": "R1M-GPT-HW-04",
+      "title": "U40 manufacturer-guaranteed POR min/max closure via TI TPS3808G12DRVR (SBVS050 CT=Open 12..28ms) (O02)",
+      "r1o_status": "CLOSED_IN_ISOLATED_MODEL_AND_DATASHEET_PENDING_SCM_STOCK",
+      "evidence": {
+        "u40_min_typ_max_ms": [
+          12.409,
+          20.682,
+          28.955
+        ],
+        "dual_max_hold_ms": 29.1,
+        "healthy_3v80_min_V": 3.0919,
+        "vpor_async_max_V": 0.7151,
+        "vpor_async_after_0p5ms_V": 0.0324,
+        "pcb1_fps_eliminated": -3
+      },
+      "notes": "Replaces typ-only TPS3897ADRYR + R_u40_1 + R_u40_2 + C_CT with TPS3808G12DRVR (SBVS050 Rev. N pp.7-9). 05_SCM live stock check required; SENSE->RESET t_pd (20us typ-only) & sub-0.80V V_POR non-guarantee explicitly retained."
+    },
+    {
+      "defect_id": "R1M-GPT-HW-03",
+      "title": "Slow-droop dangerous release across 10us..50ms..DC (U41 TLV333 zero-drift clamp)",
+      "r1o_status": "CLOSED_IN_ISOLATED_MODEL_REVERIFIED_IN_O02",
+      "evidence": {
+        "10us": 0.02929,
+        "100us": 0.0293,
+        "1ms": 0.0293,
+        "5ms": 0.02929,
+        "50ms": 0.02929,
+        "DC_2p438V": 0.01422
+      }
+    },
+    {
+      "defect_id": "R1M-GPT-HW-01 & R1M-GPT-HW-02",
+      "title": "True integrated >=500ms dwell (520ms actual) on 5us & 2us fine steps with actual O01-C1 (80ns) + O02",
+      "r1o_status": "CLOSED_IN_ISOLATED_MODEL",
+      "evidence": {
+        "route_a_100mw_5us_v3v3_min_V": 3.107833,
+        "route_a_100mw_2us_v3v3_min_V": 3.107442,
+        "route_b_80mw_5us_v3v3_min_V": 3.110331,
+        "route_b_80mw_2us_v3v3_min_V": 3.110331,
+        "actual_single_cell_dwell_ms": 520.0
+      }
+    }
+  ],
+  "r1l_six_original_power_defects": {
+    "R1L-HW-M09-01": "CONDITIONAL_ISOLATED_CANDIDATE (M09 180mW FAIL preserved; Route A 100mW & Route B 80mW pass 520ms in isolated model; D08-B UNAPPROVED, T02 OPEN, final route NOT selected)",
+    "R1L-HW-K03D-CHATTER-01": "CLOSED_IN_ISOLATED_MODEL (0.0kHz DC 40/100/250mA + 0.0012V step settle on unified O01-C1 80ns)",
+    "R1L-HW-K03D-TPD-01": "BLOCKED (model 80ns @ 50mV/us closed to -7.39mA WC 0..60C & 150ns @ 24mV/us = -4.74mA, BUT manufacturer-guaranteed 10/20mV low-OD max t_PD remains BLOCKED per Microchip DS22143 Sec 1.0 -> requires bench 10/20mV OD test across 0..60C)",
+    "R1L-HW-K02B-CH2-01": "CLOSED_IN_ISOLATED_MODEL (D1..D7, DF1..DF9, slow droop <= 0.0293V across 10us..50ms..DC re-verified in O02)",
+    "R1L-HW-K02B-POR-01": "CLOSED_IN_ISOLATED_MODEL_AND_DATASHEET_PENDING_SCM_STOCK (U39 TPS3808G25 + U40 TPS3808G12 both SBVS050 CT=Open guaranteed 12.0..28.0ms; 05_SCM live stock watch logged)",
+    "R1L-HW-K02B-VPOR-01": "CLOSED_IN_ISOLATED_MODEL_ABOVE_0P80V (real V_POR=0.80V + BAT54CW OR: 0.7151V async peak -> 0.0324V after 0.5ms; sub-0.80V datasheet non-guarantee preserved)"
+  },
+  "preserved_historical_blockers_and_gates": {
+    "formal_38_gates": "6 PASS / 29 OPEN / 1 CONDITIONAL / 1 FAIL / 1 BLOCKED",
+    "frozen_metrics": "AR 40%, A0 75%, 2/11 = 18.2%, 82/100",
+    "unchanged_blockers": [
+      "M09 180mW FAIL (all historical versions preserved separately)",
+      "D08-B UNAPPROVED / T02 OPEN / DEC-11 unselected",
+      "CMRR / physical DET / SOA BLOCKED (bench required)",
+      "R1L-HW-K03D-TPD-01 low-OD guaranteed max t_PD BLOCKED (bench required)",
+      "R1L-ME-SAT-01 / ROUTE-01 / PIN-01 / RWK-01 (04_ME unaudited on R1-O)",
+      "05_SCM BOM > ¥3,000 hard gate & RFQ-01..05 WAIT_SEND (0/5) & TPS3808G12DRVR stock watch",
+      "SNAP-1 BLOCKED / FINAL not generated / formal_routing_authorized = false / NOT FROZEN / NOT FOR FAB"
+    ]
+  }
+}

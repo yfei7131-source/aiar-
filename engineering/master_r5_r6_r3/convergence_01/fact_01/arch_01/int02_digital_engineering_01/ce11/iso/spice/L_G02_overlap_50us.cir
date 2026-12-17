@@ -1,0 +1,40 @@
+JOINT11 L_G02_overlap_50us
+VRB aRB 0 3.7
+RRB aRB bRB 11.700000000000001
+VdetRB dRB 0 pwl(0m 0 1m 1)
+BiRB bRB 0 I=0.00646*v(dRB)*min(1,max(0,(3.61-v(bus))*100))
+BharvRB 0 bus I=0.85*max(0,v(bRB)-0.12)*(-i(VRB))/max(1,v(bus))
+VRR aRR 0 3.7
+RRR aRR bRR 11.9
+VdetRR dRR 0 pwl(0m 0 1m 1)
+BiRR bRR 0 I=0.00646*v(dRR)*min(1,max(0,(3.61-v(bus))*100))
+BharvRR 0 bus I=0.85*max(0,v(bRR)-0.12)*(-i(VRR))/max(1,v(bus))
+VLB aLB 0 3.7
+RLB aLB bLB 11.700000000000001
+VdetLB dLB 0 pwl(0m 0 1m 1)
+BiLB bLB 0 I=0.00646*v(dLB)*min(1,max(0,(3.61-v(bus))*100))
+BharvLB 0 bus I=0.85*max(0,v(bLB)-0.12)*(-i(VLB))/max(1,v(bus))
+VLR aLR 0 3.7
+RLR aLR bLR 11.9
+VdetLR dLR 0 pwl(0m 0 1m 1)
+BiLR bLR 0 I=0.00646*v(dLR)*min(1,max(0,(3.61-v(bus))*100))
+BharvLR 0 bus I=0.85*max(0,v(bLR)-0.12)*(-i(VLR))/max(1,v(bus))
+Cstore bus 0 220u ic=0
+Vusb usb 0 0
+Binput 0 bus I=0.10*min(1,max(0,(3.6-v(bus))*20))*min(1,max(0,v(usb)-4))
+Vok ok 0 1
+Vreq req 0 pwl(0m 0 65m 0 65.0001m 0.2567935 65.35m 0.2567935 65.3501m 0.8795935 75.99650284m 0.8795935 75.99660284m 0.3705535 76.64174543m 0.3705535 76.64184543m 0.1921015 215m 0.1921015 215.0001m 0.0134615 492.8494047m 0.0134615 492.8495047m 0.0030065 1065m 0.0030065 1065.0001m 0.2567935 1065.35m 0.2567935 1065.3501m 0.8795935 1075.996503m 0.8795935 1075.996603m 0.3705535 1076.641745m 0.3705535 1076.641845m 0.1921015 1215m 0.1921015 1215.0001m 0.0134615 1492.849405m 0.0134615 1492.849505m 0.0030065 2065m 0.0030065 2065.0001m 0.2567935 2065.35m 0.2567935 2065.3501m 0.8795935 2075.996503m 0.8795935 2075.996603m 0.3705535 2076.641745m 0.3705535 2076.641845m 0.1921015 2215m 0.1921015 2215.0001m 0.0134615 2492.849405m 0.0134615 2492.849505m 0.0030065)
+Vboot boot 0 pwl(0 0 60m 0 60.001m 1 64.999m 1 65m 0)
+Bfrac f 0 V=min(1,max(0,(v(bus)-2.95)*20))*v(ok)
+Bdem bus 0 I=(.002*min(1,max(0,v(bus)))+(v(req)+0.087516*v(boot))*v(f))/max(0.5,v(bus))
+
+.options reltol=1e-6 abstol=1e-12 vntol=1e-8 method=gear maxord=2
+.control
+set wr_vecnames
+set wr_singlescale
+set numdgt=12
+tran 5e-05 3.065 0 5e-05 uic
+wrdata ce11/_run/L_G02_overlap_50us.dat v(bus) v(req) v(f) v(usb) i(VRB) i(VRR) i(VLB) i(VLR)
+quit
+.endc
+.end

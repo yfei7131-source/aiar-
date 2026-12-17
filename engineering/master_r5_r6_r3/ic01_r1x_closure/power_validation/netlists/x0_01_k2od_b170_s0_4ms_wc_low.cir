@@ -1,0 +1,104 @@
+* IC01-R1-X-00 X0: x0_01_k2od_b170_s0_4ms_wc_low (B, HALO_BRANCH_W1_K2_2STG_0P50, 170.0mW, WC_LOW_LIM_60C_ESR130, S0_4MS)
+.include ../lib/halo_ic01_r1w_eval.lib
+.temp 60.0
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+.model SW_EX_X0 SW(Ron=0.01 Roff=10Meg Vt=2.5 Vh=0.2)
+V_ex c_ex 0 PWL(0 5 0.0299900 5 0.0300100 0 0.0450 0)
+V_con c_on 0 DC 5
+V_ref1 n_ref1 0 DC 1.2468
+V_ref2 n_ref2 0 DC 2.500000
+V_rb n_rbo 0 DC 3.20
+R_rb n_rbo n_rbp 1.1323
+V_lb n_lbo 0 DC 3.20
+R_lb n_lbo n_lbp 1.1323
+V_rr n_rro 0 DC 3.20
+R_rr n_rro n_rrp 1.0478
+V_lr n_lro 0 DC 3.20
+R_lr n_lro n_lrp 1.0478
+S_rb n_rbp n_rbsw c_on 0 SW_EX_X0
+S_lb n_lbp n_lbsw c_on 0 SW_EX_X0
+S_rr n_rrp n_rrsw c_ex 0 SW_EX_X0
+S_lr n_lrp n_lrsw c_ex 0 SW_EX_X0
+V_dl dlsw 0 PWL(0 5 0.0299900 5 0.0300100 0 0.0450 0)
+V_dr drsw 0 PWL(0 5 0.0299900 5 0.0300100 0 0.0450 0)
+V_p3 np3 0 PWL(0 0.250 0.031000 0.250 0.034000 0.135000 0.0450 0.135000)
+V_p1 np1 0 PWL(0 0.035 0.031000 0.035 0.034000 0.032000 0.0450 0.032000)
+V_iaudr vbus vbus_ar DC 0
+B_audr vbus_ar 0 I={0.5*(1.0 + tanh(10.0*(V(vbus) - 0.80))) * (0.001000 + max(0.0, min(1.0, (V(sdr)-0.40)/0.80))*0.040) / max(1.8, V(vbus))}
+V_iaudl vbus vbus_al DC 0
+B_audl vbus_al 0 I={0.5*(1.0 + tanh(10.0*(V(vbus) - 0.80))) * (0.001000 + max(0.0, min(1.0, (V(sdl)-0.40)/0.80))*0.040) / max(1.8, V(vbus))}
+V_iopt vbus vbus_op DC 0
+B_opt vbus_op 0 I={0.5*(1.0 + tanh(10.0*(V(vbus) - 0.80))) * (0.001000 + max(0.0, min(1.0, (V(opt)-0.40)/0.80))*0.034) / max(1.8, V(vbus))}
+X_rb n_rbsw vsrc_r n_ref1 0 HALO_BRANCH_W1_K2_2STG_0P50 PARAMS: RSENSE=0.33561 GAIN_CSA=100.4 VOS_CSA=-0.00025 VOS_ERR=-0.0035 TPD_NS=80.0 R_SM_B=174k R_CSA_F=4.7k C_FILT_F=470p C_FB_F=470p R_G_F=470
+X_rr n_rrsw vsrc_r n_ref1 0 HALO_BRANCH_W1_K2_2STG_0P50 PARAMS: RSENSE=0.21866 GAIN_CSA=100.4 VOS_CSA=-0.00025 VOS_ERR=-0.0035 TPD_NS=80.0 R_SM_B=174k R_CSA_F=4.7k C_FILT_F=470p C_FB_F=470p R_G_F=470
+R_loc_r vsrc_r n_loc_r 0.015
+C_loc_r n_loc_r 0 4.7u
+R_fgr vsrc_r vbus 0.007
+X_lb n_lbsw vsrc_l n_ref1 0 HALO_BRANCH_W1_K2_2STG_0P50 PARAMS: RSENSE=0.33561 GAIN_CSA=100.4 VOS_CSA=-0.00025 VOS_ERR=-0.0035 TPD_NS=80.0 R_SM_B=174k R_CSA_F=4.7k C_FILT_F=470p C_FB_F=470p R_G_F=470
+X_lr n_lrsw vsrc_l n_ref1 0 HALO_BRANCH_W1_K2_2STG_0P50 PARAMS: RSENSE=0.21866 GAIN_CSA=100.4 VOS_CSA=-0.00025 VOS_ERR=-0.0035 TPD_NS=80.0 R_SM_B=174k R_CSA_F=4.7k C_FILT_F=470p C_FB_F=470p R_G_F=470
+R_loc_l vsrc_l n_loc_l 0.015
+C_loc_l n_loc_l 0 4.7u
+R_fgl vsrc_l vbus 0.007
+R_po vbus ncp 0.050
+C_po ncp 0 200u
+C_ml vbus 0 54.6u
+R_bl vbus 0 100k
+V_ibk3 vbus vbk3in DC 0
+X_bk vbk3in sw dm 0 TPS62A01_3V3_P04 PARAMS: R_L_DCR_EST=0.120
+R_l1 sw l1 0.120
+L_1 l1 v3v3 2.2u
+C_3v v3v3 0 22u
+V_ildo v3v3 vldoin DC 0
+X_18 vldoin v1v8 0 LP5907_CORE_1V8_R6R1
+C_1v v1v8 0 2.2u
+V_il3 v3v3 v3v3_ld DC 0
+B_l3 v3v3_ld 0 I={0.5*(1.0 + tanh(10.0*(V(v3v3) - 0.80))) * V(np3) / max(1.8, V(v3v3))}
+V_il1 v1v8 v1v8_ld DC 0
+B_l1 v1v8_ld 0 I={0.5*(1.0 + tanh(10.0*(V(v1v8) - 0.60))) * V(np1) / max(1.0, V(v1v8))}
+X_sh vbus v3v3 n_ref2 n_ref1 dlsw drsw hws hwl sdr sdl opt detl detr 0 HALO_HW_FAST_SHED_R1R PARAMS: VOS_CMP=0.0 R1_VAL=11500.0 R2_VAL=49900.0 RHYS_VAL=10.0Meg TPD_U39=50.0 TPD_U40=50.0
+.tran 5u 45.0m 29.5m 5u
+.control
+run
+let i_rb = -i(V_rb)
+let i_rr = -i(V_rr)
+let i_lb = -i(V_lb)
+let i_lr = -i(V_lr)
+let ish_rb = i(v.x_rb.v_ish)
+let ish_rr = i(v.x_rr.v_ish)
+let ish_lb = i(v.x_lb.v_ish)
+let ish_lr = i(v.x_lr.v_ish)
+let ibatt_tot = i_rb + i_rr + i_lb + i_lr
+let ishunt_tot = ish_rb + ish_rr + ish_lb + ish_lr
+let p_qlim_rb = (v(x_rb.csa_in) - v(x_rb.drain)) * ish_rb
+let p_qrev_rb = (v(x_rb.drain) - v(vsrc_r)) * ish_rb
+let e_stor = 0.5*200e-6*v(ncp)*v(ncp) + 0.5*54.6e-6*v(vbus)*v(vbus) + 0.5*4.7e-6*v(n_loc_r)*v(n_loc_r) + 0.5*4.7e-6*v(n_loc_l)*v(n_loc_l) + 0.5*22e-6*v(v3v3)*v(v3v3) + 0.5*2.2e-6*i(L_1)*i(L_1) + 0.5*2.2e-6*v(v1v8)*v(v1v8)
+let p_load_tot = v(v3v3)*i(V_il3) + v(v1v8)*i(V_il1) + v(vbus)*(i(V_iaudr) + i(V_iaudl) + i(V_iopt))
+
+meas tran v3_min MIN v(v3v3) FROM=30.0m TO=45.0m
+meas tran t_v3_min MIN_AT v(v3v3) FROM=30.0m TO=45.0m
+meas tran vbus_min MIN v(vbus) FROM=30.0m TO=45.0m
+meas tran v3_ss AVG v(v3v3) FROM=40.0m TO=45.0m
+
+meas tran ibatt_tot_pk_30_40 MAX ibatt_tot FROM=30.0m TO=40.0m
+meas tran t_ibatt_tot_pk MAX_AT ibatt_tot FROM=30.0m TO=40.0m
+meas tran ishunt_tot_pk_30_40 MAX ishunt_tot FROM=30.0m TO=40.0m
+
+meas tran irb_pk_pre MAX i_rb FROM=30.000m TO=30.015m
+meas tran irr_pk_pre MAX i_rr FROM=30.000m TO=30.015m
+meas tran ilb_pk_pre MAX i_lb FROM=30.000m TO=30.015m
+meas tran ilr_pk_pre MAX i_lr FROM=30.000m TO=30.015m
+
+meas tran irb_pk_post MAX i_rb FROM=30.015m TO=40.000m
+meas tran t_irb_pk_post MAX_AT i_rb FROM=30.015m TO=40.000m
+meas tran ilb_pk_post MAX i_lb FROM=30.015m TO=40.000m
+meas tran ishrb_pk_post MAX ish_rb FROM=30.015m TO=40.000m
+meas tran ishlb_pk_post MAX ish_lb FROM=30.015m TO=40.000m
+meas tran irr_max_post MAX i_rr FROM=30.015m TO=40.000m
+meas tran ilr_max_post MAX i_lr FROM=30.015m TO=40.000m
+meas tran p_qlim_rb_pk MAX p_qlim_rb FROM=30.015m TO=40.000m
+meas tran p_qrev_rb_pk MAX p_qrev_rb FROM=30.015m TO=40.000m
+
+wrdata ../waveforms/x0_01_k2od_b170_s0_4ms_wc_low.dat v(v3v3) v(vbus) i_rb i_rr i_lb i_lr ish_rb ish_lb p_qlim_rb p_qrev_rb e_stor p_load_tot
+quit
+.endc
+.end

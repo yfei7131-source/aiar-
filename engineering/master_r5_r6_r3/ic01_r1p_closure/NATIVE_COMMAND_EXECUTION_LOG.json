@@ -1,0 +1,48 @@
+{
+  "document_id": "ZYD-HALO-IC01-R1-P-00-NATIVE-COMMAND-EXECUTION-LOG",
+  "generated_utc": "2026-12-08T23:26:37.450289+00:00",
+  "tools": {
+    "ngspice": "ngspice-42 (WSL2 Ubuntu, KLU Direct Linear Solver)",
+    "python": "Python 3.14.6",
+    "git": "git version 2.56.0.windows.4",
+    "gh": "gh version 2.103.3"
+  },
+  "commands_executed": [
+    {
+      "step": "Preflight & 10-Blob Pin Check",
+      "command": "git fetch origin --prune && git rev-parse <10 pinned commit:path>",
+      "exit_code": 0,
+      "result": "10/10 pinned Blobs matched True; LOCAL_HEAD==REMOTE_HEAD==de4ac840a319fb5150e04a3e9730ec09775adf04; worktree clean"
+    },
+    {
+      "step": "P02 Native ngspice-42 Suite",
+      "command": "python engineering/master_r5_r6_r3/ic01_r1p_closure/scripts/run_p02_low_od_tpd_iq_closure.py",
+      "exit_code": 0,
+      "sub_runs_rc0": 11,
+      "output_json": "P02_LOW_OD_TPD_AND_QUIESCENT_CLOSURE.json",
+      "logs_dir": "power_validation/logs/p02_*.log"
+    },
+    {
+      "step": "P03 Native ngspice-42 Suite",
+      "command": "python engineering/master_r5_r6_r3/ic01_r1p_closure/scripts/run_p03_u40_por_vpor_regressions.py",
+      "exit_code": 0,
+      "sub_runs_rc0": 4,
+      "output_json": "P03_U40_POR_VPOR_SAFETY_REGRESSIONS.json",
+      "logs_dir": "power_validation/logs/p03_*.log"
+    },
+    {
+      "step": "P04 Native ngspice-42 Suite",
+      "command": "python engineering/master_r5_r6_r3/ic01_r1p_closure/scripts/run_p04_energy_convergence_and_collapse.py",
+      "exit_code": 0,
+      "sub_runs_rc0": 15,
+      "output_json": "P04_ENERGY_CONVERGENCE_AND_COLLAPSE_LEDGER.json",
+      "logs_dir": "power_validation/logs/p04_*.log"
+    },
+    {
+      "step": "P01 Generator + End-to-End Integrity Verifier",
+      "command": "python engineering/master_r5_r6_r3/ic01_r1p_closure/run_all_ic01_r1p_verify.py",
+      "exit_code": 0,
+      "output_json": "P01_HIGH_INTEGRATION_ENVELOPE_AND_DELTA.json, SIGNOFF.json, MANIFEST.json, SHA256SUMS.txt"
+    }
+  ]
+}

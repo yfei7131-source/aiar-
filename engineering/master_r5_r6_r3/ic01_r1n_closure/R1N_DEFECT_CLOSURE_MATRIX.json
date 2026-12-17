@@ -1,0 +1,96 @@
+{
+  "schema_version": "ZYD_HALO_IC01_R1N_DEFECT_MATRIX_v1.0",
+  "task_id": "IC01-R1-N-00",
+  "window": "ZYD-HALO-00-MASTER",
+  "r1m_gpt_hw_01_to_05_rulings": [
+    {
+      "id": "R1M-GPT-HW-01",
+      "severity": "P0",
+      "title": "Integrated Model Missing & M02-B2 Quiescent Power Conflict",
+      "r1n_verdict": "CANDIDATE_CLOSED_IN_INTEGRATED_MODEL",
+      "evidence": "Built true integrated 4-branch + N03 models (ZERO legacy surrogates). Direct SPICE 4-branch Iq audit cut M02-B2 (8.373mW @ 3.8V / 4.251mW @ 3.15V) down to N02-C1 (3.169mW @ 3.8V / 2.223mW @ 3.15V, only +0.381mW above legacy). Integrated 520ms dwell results: Route A 100mW = 3.108496V (I_rb=35.614mA < 38.1mA, settled=True); Route B 80mW = 3.11099V (I_rb=32.734mA < 38.1mA, settled=True); Comparison M02-B2 baseline 100mW = 3.111111V (I_rb=36.234mA)."
+    },
+    {
+      "id": "R1M-GPT-HW-02",
+      "severity": "P1",
+      "title": "Total Simulation Time vs Actual Single-Cell Dwell Time & Fine-Step Coverage",
+      "r1n_verdict": "CLOSED_IN_MODEL",
+      "evidence": "Switchover at t_switch=30.0ms, t_end=550.0ms => ACTUAL single-cell dwell = 520.0ms (>=500.0ms) across all 15 runs; fine-step convergence (tmax=5us vs 20us) executed across the ENTIRE 520.0ms dwell (30..550ms): Route A 100mW fine5us = 3.108496V (settled=True); Route B 80mW fine5us = 3.11099V (settled=True)."
+    },
+    {
+      "id": "R1M-GPT-HW-03",
+      "severity": "P0",
+      "title": "Slow VREF Droop Dangerous Release (100us/1ms/5ms)",
+      "r1n_verdict": "CANDIDATE_CLOSED_IN_MODEL",
+      "evidence": "Reproduced M03 failures (2.6859/2.8104/2.8104V). N03 (U41 TI TLV333 15uV max Vos + 49.3k/50.5k + R_F1=10k/C_F1=10n + Q_u41_od NPN) achieves <=0.0293V (0.0000ms dangerous release, ZERO pulse-width waivers!) across 10us=0.02929V, 100us=0.02930V, 1ms=0.02930V, 5ms=0.02929V, 50ms=0.02929V, DC=0.01422V, while healthy 3.80V full extreme tolerance stays at 3.0919V."
+    },
+    {
+      "id": "R1M-GPT-HW-04",
+      "severity": "P1",
+      "title": "POR Manufacturer Guaranteed Bounds Missing Evidence",
+      "r1n_verdict": "PARTIALLY_VERIFIED_U40_RESIDUAL_BLOCKED",
+      "evidence": "Documented exact TI datasheet citations: U39 TPS3808G25 (TI SBVS050 Rev. N, pp.7-9) DOES guarantee t_d = 12ms min / 20ms typ / 28ms max for CT=open & V_POR=0.80V (t_rise>=15us/V), while SENSE->RESET t_pd=20us is typ-only. U40 TPS3897A (TI SLVSB08 Rev. Apr 2015, Sec 7.6) publishes TYPICAL t_pd(r) ONLY with NO manufacturer min/max; +/-30% engineering estimate explicitly rejected and U40 guaranteed POR bounds marked BLOCKED."
+    },
+    {
+      "id": "R1M-GPT-HW-05",
+      "severity": "P1",
+      "title": "189k/192k Parameter Version Mismatch in M02-B2",
+      "r1n_verdict": "CLOSED_IN_MODEL",
+      "evidence": "Unified N02-C1 strictly to ONE single frozen E96 parameter set (R_SM_B=178k, R_FM_B=189k, R_HYS_F=15.0M) across ALL static, dynamic step (0.0002V), 0..60C TB6 (-4.5947..-4.2126mA @ 80ns), 50mV/us (-5.9138mA @ 40ns), 4-branch Iq, and N01 integrated system verification."
+    }
+  ],
+  "original_six_r1l_power_defects_inherited": [
+    {
+      "id": "R1L-HW-WINDOW-100MW-01",
+      "severity": "P0",
+      "r1n_status": "CANDIDATE_CLOSED_IN_INTEGRATED_520MS_MODEL (Route A 100mW & Route B 80mW; awaits Owner D08-B, 01_QA, 04_ME, 05_SCM, T02)"
+    },
+    {
+      "id": "R1L-HW-K03D-CHATTER-01",
+      "severity": "P0",
+      "r1n_status": "CANDIDATE_CLOSED_IN_MODEL (N02-C1 0.0kHz DC & 0.0002V step settle; awaits 01_QA, 04_ME, 05_SCM, bench)"
+    },
+    {
+      "id": "R1L-HW-K03D-TPD-01",
+      "severity": "P1",
+      "r1n_status": "BLOCKED (no in-stock low-cost OD SC70-5 comparator guarantees <=40-80ns MAX at 10-20mV OD; 150..600ns stress hits -10.9..-16.9mA > 10mA)"
+    },
+    {
+      "id": "R1L-HW-K02B-CH2-01",
+      "severity": "P1",
+      "r1n_status": "CANDIDATE_CLOSED_IN_MODEL (N03 healthy 3.80V = 3.0919V AND slow-droop 10us..50ms..DC <=0.0293V; R1F-HW-CMRR-01 remains BLOCKED)"
+    },
+    {
+      "id": "R1L-HW-K02B-POR-01",
+      "severity": "P1",
+      "r1n_status": "U39_GUARANTEED_U40_BLOCKED (U39 SBVS050 12..28ms guaranteed; U40 SLVSB08 typ-only marked BLOCKED; 35ms FW unmask proposal only)"
+    },
+    {
+      "id": "R1L-HW-K02B-VPOR-01",
+      "severity": "P2",
+      "r1n_status": "CANDIDATE_CLOSED_IN_MODEL_WITH_SUB_VPOR_NON_GUARANTEE (real V_POR=0.80V + BAT54CW OR: async <=0.717V peak / 0.032V settled)"
+    }
+  ],
+  "preserved_frozen_gates": {
+    "formal_gates_38": {
+      "PASS": 6,
+      "OPEN": 29,
+      "CONDITIONAL": 1,
+      "FAIL": 1,
+      "BLOCKED": 1
+    },
+    "progress": {
+      "AR_pct": 40,
+      "A0_pct": 75,
+      "formal_gates_pass": "2/11 = 18.2%",
+      "historical_score": "82/100"
+    },
+    "D08_B": "UNAPPROVED",
+    "T02": "OPEN",
+    "M09": "FAIL (all historical versions separately preserved)",
+    "CMRR_DET_SOA": "BLOCKED",
+    "DEC_11": "UNSELECTED",
+    "SNAP_1": "BLOCKED",
+    "FINAL": "NOT_GENERATED"
+  }
+}

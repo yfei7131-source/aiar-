@@ -1,0 +1,209 @@
+* T03: Full 4-Cell / N-1 3-Cell / Asymmetric 2-Cell Parallel Matrix (PACK-149 & PACK-142) under 44.96 Ohm + 12 Ohm Fault
+.include ../lib/halo_ic01_r1c_portable.lib
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 itl1=400 itl4=250
+
+V_REF n_ref 0 DC 1.2519
+V_SW1 c_sw1 0 PWL(0 0 1.99m 0 2.01m 5 30m 5)
+V_SW2 c_sw2 0 PWL(0 0 4.99m 0 5.01m 5 7.99m 5 8.01m 0 30m 0)
+.model SW_LD SW(Ron=0.1 Roff=10Meg Vt=2.5 Vh=0.2)
+
+* Sub-system p149_4c
+V_p149_4c_RB oc_p149_4c_RB 0 DC 4.35
+R_p149_4c_RB oc_p149_4c_RB in_p149_4c_RB 0.45
+X_p149_4c_RB in_p149_4c_RB v_p149_4c n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.33
+V_p149_4c_LB oc_p149_4c_LB 0 DC 4.35
+R_p149_4c_LB oc_p149_4c_LB in_p149_4c_LB 0.35
+X_p149_4c_LB in_p149_4c_LB v_p149_4c n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.14
+V_p149_4c_RR oc_p149_4c_RR 0 DC 4.35
+R_p149_4c_RR oc_p149_4c_RR in_p149_4c_RR 0.62
+X_p149_4c_RR in_p149_4c_RR v_p149_4c n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_p149_4c_LR oc_p149_4c_LR 0 DC 4.35
+R_p149_4c_LR oc_p149_4c_LR in_p149_4c_LR 0.62
+X_p149_4c_LR in_p149_4c_LR v_p149_4c n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+C_p149_4c   v_p149_4c 0 100u
+RL0_p149_4c v_p149_4c 0 200
+SW1_p149_4c v_p149_4c n1_p149_4c c_sw1 0 SW_LD
+RL1_p149_4c n1_p149_4c 0 58
+SW2_p149_4c v_p149_4c n2_p149_4c c_sw2 0 SW_LD
+RL2_p149_4c n2_p149_4c 0 12
+
+* Sub-system p142_4c
+V_p142_4c_RB oc_p142_4c_RB 0 DC 4.35
+R_p142_4c_RB oc_p142_4c_RB in_p142_4c_RB 0.45
+X_p142_4c_RB in_p142_4c_RB v_p142_4c n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.33
+V_p142_4c_LB oc_p142_4c_LB 0 DC 4.35
+R_p142_4c_LB oc_p142_4c_LB in_p142_4c_LB 0.45
+X_p142_4c_LB in_p142_4c_LB v_p142_4c n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.33
+V_p142_4c_RR oc_p142_4c_RR 0 DC 4.35
+R_p142_4c_RR oc_p142_4c_RR in_p142_4c_RR 0.62
+X_p142_4c_RR in_p142_4c_RR v_p142_4c n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_p142_4c_LR oc_p142_4c_LR 0 DC 4.35
+R_p142_4c_LR oc_p142_4c_LR in_p142_4c_LR 0.62
+X_p142_4c_LR in_p142_4c_LR v_p142_4c n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+C_p142_4c   v_p142_4c 0 100u
+RL0_p142_4c v_p142_4c 0 200
+SW1_p142_4c v_p142_4c n1_p142_4c c_sw1 0 SW_LD
+RL1_p142_4c n1_p142_4c 0 58
+SW2_p142_4c v_p142_4c n2_p142_4c c_sw2 0 SW_LD
+RL2_p142_4c n2_p142_4c 0 12
+
+* Sub-system n1_nolb
+V_n1_nolb_RB oc_n1_nolb_RB 0 DC 4.35
+R_n1_nolb_RB oc_n1_nolb_RB in_n1_nolb_RB 0.45
+X_n1_nolb_RB in_n1_nolb_RB v_n1_nolb n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.33
+V_n1_nolb_RR oc_n1_nolb_RR 0 DC 4.35
+R_n1_nolb_RR oc_n1_nolb_RR in_n1_nolb_RR 0.62
+X_n1_nolb_RR in_n1_nolb_RR v_n1_nolb n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_n1_nolb_LR oc_n1_nolb_LR 0 DC 4.35
+R_n1_nolb_LR oc_n1_nolb_LR in_n1_nolb_LR 0.62
+X_n1_nolb_LR in_n1_nolb_LR v_n1_nolb n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+C_n1_nolb   v_n1_nolb 0 100u
+RL0_n1_nolb v_n1_nolb 0 200
+SW1_n1_nolb v_n1_nolb n1_n1_nolb c_sw1 0 SW_LD
+RL1_n1_nolb n1_n1_nolb 0 58
+SW2_n1_nolb v_n1_nolb n2_n1_nolb c_sw2 0 SW_LD
+RL2_n1_nolb n2_n1_nolb 0 12
+
+* Sub-system p149_norr
+V_p149_norr_RB oc_p149_norr_RB 0 DC 4.35
+R_p149_norr_RB oc_p149_norr_RB in_p149_norr_RB 0.45
+X_p149_norr_RB in_p149_norr_RB v_p149_norr n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.33
+V_p149_norr_LB oc_p149_norr_LB 0 DC 4.35
+R_p149_norr_LB oc_p149_norr_LB in_p149_norr_LB 0.35
+X_p149_norr_LB in_p149_norr_LB v_p149_norr n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.14
+V_p149_norr_LR oc_p149_norr_LR 0 DC 4.35
+R_p149_norr_LR oc_p149_norr_LR in_p149_norr_LR 0.62
+X_p149_norr_LR in_p149_norr_LR v_p149_norr n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+C_p149_norr   v_p149_norr 0 100u
+RL0_p149_norr v_p149_norr 0 200
+SW1_p149_norr v_p149_norr n1_p149_norr c_sw1 0 SW_LD
+RL1_p149_norr n1_p149_norr 0 58
+SW2_p149_norr v_p149_norr n2_p149_norr c_sw2 0 SW_LD
+RL2_p149_norr n2_p149_norr 0 12
+
+* Sub-system p142_norr
+V_p142_norr_RB oc_p142_norr_RB 0 DC 4.35
+R_p142_norr_RB oc_p142_norr_RB in_p142_norr_RB 0.45
+X_p142_norr_RB in_p142_norr_RB v_p142_norr n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.33
+V_p142_norr_LB oc_p142_norr_LB 0 DC 4.35
+R_p142_norr_LB oc_p142_norr_LB in_p142_norr_LB 0.45
+X_p142_norr_LB in_p142_norr_LB v_p142_norr n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.33
+V_p142_norr_LR oc_p142_norr_LR 0 DC 4.35
+R_p142_norr_LR oc_p142_norr_LR in_p142_norr_LR 0.62
+X_p142_norr_LR in_p142_norr_LR v_p142_norr n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+C_p142_norr   v_p142_norr 0 100u
+RL0_p142_norr v_p142_norr 0 200
+SW1_p142_norr v_p142_norr n1_p142_norr c_sw1 0 SW_LD
+RL1_p142_norr n1_p142_norr 0 58
+SW2_p142_norr v_p142_norr n2_p142_norr c_sw2 0 SW_LD
+RL2_p142_norr n2_p142_norr 0 12
+
+* Sub-system c2_right
+V_c2_right_RB oc_c2_right_RB 0 DC 4.35
+R_c2_right_RB oc_c2_right_RB in_c2_right_RB 0.45
+X_c2_right_RB in_c2_right_RB v_c2_right n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.33
+V_c2_right_RR oc_c2_right_RR 0 DC 4.35
+R_c2_right_RR oc_c2_right_RR in_c2_right_RR 0.62
+X_c2_right_RR in_c2_right_RR v_c2_right n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+C_c2_right   v_c2_right 0 100u
+RL0_c2_right v_c2_right 0 200
+SW1_c2_right v_c2_right n1_c2_right c_sw1 0 SW_LD
+RL1_c2_right n1_c2_right 0 58
+SW2_c2_right v_c2_right n2_c2_right c_sw2 0 SW_LD
+RL2_c2_right n2_c2_right 0 12
+
+* Sub-system c2_left149
+V_c2_left149_LB oc_c2_left149_LB 0 DC 4.35
+R_c2_left149_LB oc_c2_left149_LB in_c2_left149_LB 0.35
+X_c2_left149_LB in_c2_left149_LB v_c2_left149 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.14
+V_c2_left149_LR oc_c2_left149_LR 0 DC 4.35
+R_c2_left149_LR oc_c2_left149_LR in_c2_left149_LR 0.62
+X_c2_left149_LR in_c2_left149_LR v_c2_left149 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+C_c2_left149   v_c2_left149 0 100u
+RL0_c2_left149 v_c2_left149 0 200
+SW1_c2_left149 v_c2_left149 n1_c2_left149 c_sw1 0 SW_LD
+RL1_c2_left149 n1_c2_left149 0 58
+SW2_c2_left149 v_c2_left149 n2_c2_left149 c_sw2 0 SW_LD
+RL2_c2_left149 n2_c2_left149 0 12
+
+* Sub-system c2_left142
+V_c2_left142_LB oc_c2_left142_LB 0 DC 4.35
+R_c2_left142_LB oc_c2_left142_LB in_c2_left142_LB 0.45
+X_c2_left142_LB in_c2_left142_LB v_c2_left142 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.33
+V_c2_left142_LR oc_c2_left142_LR 0 DC 4.35
+R_c2_left142_LR oc_c2_left142_LR in_c2_left142_LR 0.62
+X_c2_left142_LR in_c2_left142_LR v_c2_left142 n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+C_c2_left142   v_c2_left142 0 100u
+RL0_c2_left142 v_c2_left142 0 200
+SW1_c2_left142 v_c2_left142 n1_c2_left142 c_sw1 0 SW_LD
+RL1_c2_left142 n1_c2_left142 0 58
+SW2_c2_left142 v_c2_left142 n2_c2_left142 c_sw2 0 SW_LD
+RL2_c2_left142 n2_c2_left142 0 12
+
+* Sub-system c2_mini
+V_c2_mini_RR oc_c2_mini_RR 0 DC 4.35
+R_c2_mini_RR oc_c2_mini_RR in_c2_mini_RR 0.62
+X_c2_mini_RR in_c2_mini_RR v_c2_mini n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+V_c2_mini_LR oc_c2_mini_LR 0 DC 4.35
+R_c2_mini_LR oc_c2_mini_LR in_c2_mini_LR 0.62
+X_c2_mini_LR in_c2_mini_LR v_c2_mini n_ref 0 HALO_BRANCH_NTS4101 PARAMS: RSENSE=0.215
+C_c2_mini   v_c2_mini 0 100u
+RL0_c2_mini v_c2_mini 0 200
+SW1_c2_mini v_c2_mini n1_c2_mini c_sw1 0 SW_LD
+RL1_c2_mini n1_c2_mini 0 58
+SW2_c2_mini v_c2_mini n2_c2_mini c_sw2 0 SW_LD
+RL2_c2_mini n2_c2_mini 0 12
+
+.tran 5u 30m 0 5u
+.control
+run
+set wr_vecnames
+wrdata ../waveforms/t03_parallel_4c_n1_2c_matrix.dat v(v_p149_4c) v(v_p142_4c) v(v_n1_nolb) v(v_p149_norr) v(v_p142_norr) v(v_c2_right) v(v_c2_left149) v(v_c2_left142) v(v_c2_mini)
+meas tran p149_4c_vrec13  AVG v(v_p149_4c) from=11m to=13.8m
+meas tran p149_4c_vrec30  AVG v(v_p149_4c) from=27m to=29.8m
+meas tran p149_4c_vminovl MIN v(v_p149_4c) from=5m to=8m
+let i_p149_4c_RR = -i(V_p149_4c_RR)
+meas tran p149_4c_RR_ipk MAX i_p149_4c_RR from=5m to=8m
+meas tran p142_4c_vrec13  AVG v(v_p142_4c) from=11m to=13.8m
+meas tran p142_4c_vrec30  AVG v(v_p142_4c) from=27m to=29.8m
+meas tran p142_4c_vminovl MIN v(v_p142_4c) from=5m to=8m
+let i_p142_4c_RR = -i(V_p142_4c_RR)
+meas tran p142_4c_RR_ipk MAX i_p142_4c_RR from=5m to=8m
+meas tran n1_nolb_vrec13  AVG v(v_n1_nolb) from=11m to=13.8m
+meas tran n1_nolb_vrec30  AVG v(v_n1_nolb) from=27m to=29.8m
+meas tran n1_nolb_vminovl MIN v(v_n1_nolb) from=5m to=8m
+let i_n1_nolb_RR = -i(V_n1_nolb_RR)
+meas tran n1_nolb_RR_ipk MAX i_n1_nolb_RR from=5m to=8m
+meas tran p149_norr_vrec13  AVG v(v_p149_norr) from=11m to=13.8m
+meas tran p149_norr_vrec30  AVG v(v_p149_norr) from=27m to=29.8m
+meas tran p149_norr_vminovl MIN v(v_p149_norr) from=5m to=8m
+let i_p149_norr_LR = -i(V_p149_norr_LR)
+meas tran p149_norr_LR_ipk MAX i_p149_norr_LR from=5m to=8m
+meas tran p142_norr_vrec13  AVG v(v_p142_norr) from=11m to=13.8m
+meas tran p142_norr_vrec30  AVG v(v_p142_norr) from=27m to=29.8m
+meas tran p142_norr_vminovl MIN v(v_p142_norr) from=5m to=8m
+let i_p142_norr_LR = -i(V_p142_norr_LR)
+meas tran p142_norr_LR_ipk MAX i_p142_norr_LR from=5m to=8m
+meas tran c2_right_vrec13  AVG v(v_c2_right) from=11m to=13.8m
+meas tran c2_right_vrec30  AVG v(v_c2_right) from=27m to=29.8m
+meas tran c2_right_vminovl MIN v(v_c2_right) from=5m to=8m
+let i_c2_right_RR = -i(V_c2_right_RR)
+meas tran c2_right_RR_ipk MAX i_c2_right_RR from=5m to=8m
+meas tran c2_left149_vrec13  AVG v(v_c2_left149) from=11m to=13.8m
+meas tran c2_left149_vrec30  AVG v(v_c2_left149) from=27m to=29.8m
+meas tran c2_left149_vminovl MIN v(v_c2_left149) from=5m to=8m
+let i_c2_left149_LR = -i(V_c2_left149_LR)
+meas tran c2_left149_LR_ipk MAX i_c2_left149_LR from=5m to=8m
+meas tran c2_left142_vrec13  AVG v(v_c2_left142) from=11m to=13.8m
+meas tran c2_left142_vrec30  AVG v(v_c2_left142) from=27m to=29.8m
+meas tran c2_left142_vminovl MIN v(v_c2_left142) from=5m to=8m
+let i_c2_left142_LR = -i(V_c2_left142_LR)
+meas tran c2_left142_LR_ipk MAX i_c2_left142_LR from=5m to=8m
+meas tran c2_mini_vrec13  AVG v(v_c2_mini) from=11m to=13.8m
+meas tran c2_mini_vrec30  AVG v(v_c2_mini) from=27m to=29.8m
+meas tran c2_mini_vminovl MIN v(v_c2_mini) from=5m to=8m
+let i_c2_mini_RR = -i(V_c2_mini_RR)
+meas tran c2_mini_RR_ipk MAX i_c2_mini_RR from=5m to=8m
+quit
+.endc
+.end

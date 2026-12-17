@@ -1,0 +1,72 @@
+* P02 Full-Circuit 4-Branch Quiescent Power Audit (3.80V & 3.15V)
+* Directly compares R1-O O01-C1 vs P02-C2 Opt2 (MCP6566 100uA) vs P02-C2 Opt1 (TLV9022 16uA)
+* in BOTH 0mA idle AND active 40mA forward conduction (subtracting V_bus*I_load = exact bias + V_sd drop)!
+.include ../lib/halo_ic01_r1p_portable.lib
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+
+* A. R1-O O01-C1 baseline @ 3.80V (0mA idle)
+V_o01_380 v_o38 0 DC 3.800
+X_oa1 v_o38 vb_o38 0 O01_C1_LOW_IQ_IDEAL_DIODE PARAMS: TPD_NS=80.0
+X_oa2 v_o38 vb_o38 0 O01_C1_LOW_IQ_IDEAL_DIODE PARAMS: TPD_NS=80.0
+X_oa3 v_o38 vb_o38 0 O01_C1_LOW_IQ_IDEAL_DIODE PARAMS: TPD_NS=80.0
+X_oa4 v_o38 vb_o38 0 O01_C1_LOW_IQ_IDEAL_DIODE PARAMS: TPD_NS=80.0
+C_o38 vb_o38 0 1u
+
+* B. P02-C2 Option 2 (4x MCP6566 100uA/ch) @ 3.80V & 3.15V (0mA idle + 40mA active fwd)
+V_p2_380 v_p2_38 0 DC 3.800
+X_p2a1 v_p2_38 vb_p2_38 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=80.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+X_p2a2 v_p2_38 vb_p2_38 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=80.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+X_p2a3 v_p2_38 vb_p2_38 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=80.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+X_p2a4 v_p2_38 vb_p2_38 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=80.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+C_p2_38 vb_p2_38 0 1u
+
+V_p2_315 v_p2_31 0 DC 3.150
+X_p2b1 v_p2_31 vb_p2_31 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=80.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+X_p2b2 v_p2_31 vb_p2_31 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=80.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+X_p2b3 v_p2_31 vb_p2_31 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=80.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+X_p2b4 v_p2_31 vb_p2_31 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=80.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+C_p2_31 vb_p2_31 0 1u
+
+* P02-C2 Option 2 @ 3.80V with 40mA active forward load (10mA/branch -> cmp_out=HIGH!)
+V_p2_act v_p2_ac 0 DC 3.800
+X_p2c1 v_p2_ac vb_p2_ac 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=80.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+X_p2c2 v_p2_ac vb_p2_ac 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=80.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+X_p2c3 v_p2_ac vb_p2_ac 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=80.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+X_p2c4 v_p2_ac vb_p2_ac 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=80.0 IQ_SRV_UA=60.0 IQ_CMP_UA=100.0
+C_p2_ac vb_p2_ac 0 1u
+I_p2_ac vb_p2_ac 0 DC 0.040
+
+* C. P02-C2 Option 1 (2x TLV9022DSGR 16uA/ch) @ 3.80V & 3.15V (0mA idle + 40mA active fwd)
+V_p1_380 v_p1_38 0 DC 3.800
+X_p1a1 v_p1_38 vb_p1_38 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=100.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0
+X_p1a2 v_p1_38 vb_p1_38 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=100.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0
+X_p1a3 v_p1_38 vb_p1_38 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=100.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0
+X_p1a4 v_p1_38 vb_p1_38 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=100.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0
+C_p1_38 vb_p1_38 0 1u
+
+V_p1_act v_p1_ac 0 DC 3.800
+X_p1c1 v_p1_ac vb_p1_ac 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=100.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0
+X_p1c2 v_p1_ac vb_p1_ac 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=100.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0
+X_p1c3 v_p1_ac vb_p1_ac 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=100.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0
+X_p1c4 v_p1_ac vb_p1_ac 0 P02_C2_ACTIVE_LOW_IDEAL_DIODE PARAMS: TPD_NS=100.0 IQ_SRV_UA=60.0 IQ_CMP_UA=16.0
+C_p1_ac vb_p1_ac 0 1u
+I_p1_ac vb_p1_ac 0 DC 0.040
+
+.tran 5u 2m 0 5u
+.control
+run
+let io38  = -i(V_o01_380)
+let ip238 = -i(V_p2_380)
+let ip231 = -i(V_p2_315)
+let ip2ac = -i(V_p2_act) - 0.040
+let ip138 = -i(V_p1_380)
+let ip1ac = -i(V_p1_act) - 0.040
+meas tran o01_380_mA AVG io38 from=1.0m to=2.0m
+meas tran p2_opt2_idle_380_mA AVG ip238 from=1.0m to=2.0m
+meas tran p2_opt2_idle_315_mA AVG ip231 from=1.0m to=2.0m
+meas tran p2_opt2_act40_380_mA AVG ip2ac from=1.0m to=2.0m
+meas tran p2_opt1_idle_380_mA AVG ip138 from=1.0m to=2.0m
+meas tran p2_opt1_act40_380_mA AVG ip1ac from=1.0m to=2.0m
+quit
+.endc
+.end

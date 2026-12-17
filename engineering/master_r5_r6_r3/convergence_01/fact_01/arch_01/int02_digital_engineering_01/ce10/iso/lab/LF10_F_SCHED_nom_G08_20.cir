@@ -1,0 +1,48 @@
+J10 LF10_F_SCHED_nom_G08_20 ngspice-42 verification
+VRB aRB 0 3.7
+RRB aRB bRB 4.4000
+VdetRB dRB 0 pwl(0m 0 1m 1)
+BiRB bRB 0 I=0.00646*v(dRB)*min(1,max(0,(3.61-v(bus))*100))
+BharvRB 0 bus I=0.85*max(0,v(bRB)-0.12)*(-i(VRB))/max(1,v(bus))
+VRR aRR 0 3.7
+RRR aRR bRR 4.6000
+VdetRR dRR 0 pwl(0m 0 1m 1)
+BiRR bRR 0 I=0.00646*v(dRR)*min(1,max(0,(3.61-v(bus))*100))
+BharvRR 0 bus I=0.85*max(0,v(bRR)-0.12)*(-i(VRR))/max(1,v(bus))
+VLB aLB 0 3.7
+RLB aLB bLB 4.4000
+VdetLB dLB 0 pwl(0m 0 1m 1)
+BiLB bLB 0 I=0.00646*v(dLB)*min(1,max(0,(3.61-v(bus))*100))
+BharvLB 0 bus I=0.85*max(0,v(bLB)-0.12)*(-i(VLB))/max(1,v(bus))
+VLR aLR 0 3.7
+RLR aLR bLR 4.6000
+VdetLR dLR 0 pwl(0m 0 1m 1)
+BiLR bLR 0 I=0.00646*v(dLR)*min(1,max(0,(3.61-v(bus))*100))
+BharvLR 0 bus I=0.85*max(0,v(bLR)-0.12)*(-i(VLR))/max(1,v(bus))
+Cstore bus 0 220u ic=0
+Vusb usb 0 0
+Binput 0 bus I=0.10*min(1,max(0,(3.6-v(bus))*20))*min(1,max(0,v(usb)-4))
+Vfault fault 0 pwl(0 0 30m 0 30.01m 1)
+Bcharge ch 0 V=0.00646*min(1,max(0,v(usb)-4))*v(fault)*0*0
+Bwet wet 0 V=v(fault)*0
+Bok ok 0 V=1-v(wet)*0
+Vreq req 0 pwl(0m 0 60m 0 60.0005m 0.2343935 60.35m 0.2343935 60.3505m 0.8571935 70.760208m 0.8571935 70.760708m 0.3481535 70.803371m 0.3481535 70.803871m 0.1697015 101.528184m 0.1697015 101.528684m 0.1592465 126.666667m 0.1592465 126.667167m 0.2343935 127.016667m 0.2343935 127.017167m 0.8571935 137.426875m 0.8571935 137.427375m 0.3481535 137.470038m 0.3481535 137.470538m 0.1697015 168.194851m 0.1697015 168.195351m 0.1592465 193.333334m 0.1592465 193.333834m 0.2343935 193.683334m 0.2343935 193.683834m 0.8571935 204.093542m 0.8571935 204.094042m 0.3481535 204.136705m 0.3481535 204.137205m 0.1697015 234.861518m 0.1697015 234.862018m 0.1592465)
+Varm arm 0 pwl(0 0 55m 0 60m 1)
+Vena ena 0 pwl(0 0 55m 0 55.001m 1 60m 1 60.001m 0)
+Bfrac f 0 V=min(1,max(0,(v(bus)-2.95)*20))*v(ok)
+Bout3 out3 0 V=3*v(arm)*v(f)
+Bout33 out33 0 V=3.3*v(arm)*v(f)
+C3 out3 0 22u
+C33 out33 0 22u
+Bdem bus 0 I=(0.002*min(1,max(0,v(bus)))+(v(req)+0.087516*v(arm)*v(ena))*v(f))/max(0.5,v(bus))
+
+.options reltol=1e-6 abstol=1e-12 vntol=1e-8 method=gear maxord=2
+.control
+set wr_vecnames
+set wr_singlescale
+set numdgt=12
+tran 2e-05 0.21 0 2e-05 uic
+wrdata ce10/_run/LF10_F_SCHED_nom_G08_20.dat v(bus) v(req) v(f) v(usb) v(ch) v(out3) v(out33) i(VRB) i(VRR) i(VLB) i(VLR)
+quit
+.endc
+.end

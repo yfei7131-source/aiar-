@@ -1,0 +1,38 @@
+* W1_K2_OD iq02_4act_400mw_share_3p8v
+.include ../lib/halo_ic01_r1w_eval.lib
+.temp 27
+.option method=gear reltol=1e-4 abstol=1e-10 vntol=1e-5 gmin=1e-10
+V_rb n_rb 0 DC 3.80
+V_rr n_rr 0 DC 3.80
+V_lb n_lb 0 DC 3.80
+V_lr n_lr 0 DC 3.80
+V_ref vref 0 DC 1.250
+X_rb n_rb vbus vref 0 HALO_BRANCH_W1_K2_2STG_0P50 PARAMS: RSENSE=0.330
+X_rr n_rr vbus vref 0 HALO_BRANCH_W1_K2_2STG_0P50 PARAMS: RSENSE=0.215
+X_lb n_lb vbus vref 0 HALO_BRANCH_W1_K2_2STG_0P50 PARAMS: RSENSE=0.330
+X_lr n_lr vbus vref 0 HALO_BRANCH_W1_K2_2STG_0P50 PARAMS: RSENSE=0.215
+C_bus vbus 0 10u
+I_ld vbus 0 DC 0.10526
+.tran 10u 5.0m 3.0m 10u
+.control
+run
+let i_rb = -i(V_rb)
+let i_rr = -i(V_rr)
+let i_lb = -i(V_lb)
+let i_lr = -i(V_lr)
+let itot = i_rb + i_rr + i_lb + i_lr
+let iq_tot = itot - 0.10526
+let irb_m = i_rb * 1e3
+let irr_m = i_rr * 1e3
+let ilb_m = i_lb * 1e3
+let ilr_m = i_lr * 1e3
+let iq_u = iq_tot * 1e6
+meas tran i_rb_mA AVG irb_m FROM=4.0m TO=5.0m
+meas tran i_rr_mA AVG irr_m FROM=4.0m TO=5.0m
+meas tran i_lb_mA AVG ilb_m FROM=4.0m TO=5.0m
+meas tran i_lr_mA AVG ilr_m FROM=4.0m TO=5.0m
+meas tran iq_4act_uA AVG iq_u FROM=4.0m TO=5.0m
+meas tran vbus_avg AVG v(vbus) FROM=4.0m TO=5.0m
+quit
+.endc
+.end

@@ -1,0 +1,2433 @@
+{
+  "scope": "Self-test only. Legacy PASS on 3 invalid payloads reproduces the open P1. These observations are excluded from candidate passes.",
+  "base_sha256": "f22c08a7cc6cddff1408362e5ce4bf50d35ddefb966200fe09d99488740af8a0",
+  "original_suite_sha256": "09fdd998fbeeb2cb4562a5a524e7710291ae366ef4dbe15756f1e998fbe38bb9",
+  "candidate_sha256": "c53b19b5ae236bc8971aea10f95f77c649a84602059441f3ae0dc93fd8e2dbe2",
+  "reconstruction": "python -I -B replay.py [--facts fixed_fact_01_folder]. Original16 use exact frozen byte hashes and mutations from prior VALIDATION_RESULTS. Other edits are single path updates on original JSON. Serialize indent=2, Unicode, LF. Duplicate and NaN use raw byte edits.",
+  "groups": {
+    "original16": 16,
+    "legacy_observed": 3,
+    "central3": 3,
+    "boundary": 57,
+    "symmetric": 2
+  },
+  "candidate_passed": 78,
+  "candidate_total": 78,
+  "wall_seconds": 12.0221,
+  "all_expected": true,
+  "decision": "CANDIDATE_ONLY",
+  "tests": [
+    {
+      "id": 1,
+      "group": "original16",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py"
+      ],
+      "mutation": null,
+      "input_sha256": "f22c08a7cc6cddff1408362e5ce4bf50d35ddefb966200fe09d99488740af8a0",
+      "expected": "PASS",
+      "expected_rc": 0,
+      "rc": 0,
+      "stdout": "PASS 730 keys, 710 mounts, 20 noncomponents, 221/221 historical positions, 5 conflict groups, source bindings\r\n",
+      "stderr": "",
+      "ok": true
+    },
+    {
+      "id": 2,
+      "group": "original16",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "index": 30,
+        "original_key": [
+          "OD-367",
+          "PCB1:U19"
+        ],
+        "path": [
+          "COPY"
+        ],
+        "value": null
+      },
+      "input_sha256": "99786ae160080706eef523fc08f7b1f2d6b4a0990742a15aa07c6f773edefe54",
+      "expected": "DUPLICATE_KEY",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT DUPLICATE_KEY\r\n",
+      "ok": true
+    },
+    {
+      "id": 3,
+      "group": "original16",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "index": 30,
+        "original_key": [
+          "OD-367",
+          ""
+        ],
+        "path": [
+          "uid"
+        ],
+        "value": ""
+      },
+      "input_sha256": "1eb162bbe1487cad787e85d1f0459cc4d5a89c0f0e6bb6f40bce818602118722",
+      "expected": "MISSING_UID",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT MISSING_UID\r\n",
+      "ok": true
+    },
+    {
+      "id": 4,
+      "group": "original16",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "index": 322,
+        "original_key": [
+          "OD-367",
+          "PCB1:U_CMP_R"
+        ],
+        "path": [
+          "exact_MPN"
+        ],
+        "value": "TLV9032DSGR"
+      },
+      "input_sha256": "1269429ae0360554525ac7a66046cd73c4ad9b4f6fd9524f8d3bda74ce55892d",
+      "expected": "CROSS_VARIANT",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT CROSS_VARIANT\r\n",
+      "ok": true
+    },
+    {
+      "id": 5,
+      "group": "original16",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "index": 0,
+        "original_key": [
+          "OD-367",
+          "PCB1:C_BP_RR"
+        ],
+        "path": [
+          "entity"
+        ],
+        "value": "VIRTUAL_PARASITIC"
+      },
+      "input_sha256": "5efc5110da7f13c7a94cc9a764b2b7004974fb2c5d53cc0a3a2982fe8cd0cfd0",
+      "expected": "VIRTUAL_BUY",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VIRTUAL_BUY\r\n",
+      "ok": true
+    },
+    {
+      "id": 6,
+      "group": "original16",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "index": 58,
+        "original_key": [
+          "OD-367",
+          "PCB1:H_MK1_ACOUSTIC"
+        ],
+        "path": [
+          "procurement",
+          "order_qty"
+        ],
+        "value": 1
+      },
+      "input_sha256": "cb8e0ef58c2a8a75c6aca687187a718b21fdb734c4f166d87ce563fc90808f7a",
+      "expected": "VIRTUAL_BUY",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VIRTUAL_BUY\r\n",
+      "ok": true
+    },
+    {
+      "id": 7,
+      "group": "original16",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "index": 0,
+        "original_key": [
+          "OD-367",
+          "PCB1:C_BP_RR"
+        ],
+        "path": [
+          "exact_MPN"
+        ],
+        "value": "100nF"
+      },
+      "input_sha256": "2f296614033b76ecbf4032c4f46e72854e1db05b84579418b056205762ac5122",
+      "expected": "PARAM_AS_MPN",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT PARAM_AS_MPN\r\n",
+      "ok": true
+    },
+    {
+      "id": 8,
+      "group": "original16",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "index": 0,
+        "original_key": [
+          "OD-367",
+          "PCB1:C_BP_RR"
+        ],
+        "path": [
+          "geometry",
+          "body_max_XYZ",
+          0
+        ],
+        "value": "HALO_R6R3_REAL:PASSIVE_0201_0603M_IPC"
+      },
+      "input_sha256": "c76b59d65a0981a2a703c504068d83925cf66dd9f9501b4883cdbc93f0e7b285",
+      "expected": "LIBRARY_AS_XYZ",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT LIBRARY_AS_XYZ\r\n",
+      "ok": true
+    },
+    {
+      "id": 9,
+      "group": "original16",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "index": 346,
+        "original_key": [
+          "OD-367",
+          "PCB1:U38"
+        ],
+        "path": [
+          "classification"
+        ],
+        "value": "CONFIRMED"
+      },
+      "input_sha256": "dc2f565d100a4eba1b60a3817aa21ed7d35df7090a962e93911f7d5b95da8632",
+      "expected": "UNSUPPORTED_CONFIRMED",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT UNSUPPORTED_CONFIRMED\r\n",
+      "ok": true
+    },
+    {
+      "id": 10,
+      "group": "original16",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "index": 30,
+        "original_key": [
+          "OD-367",
+          "PCB1:U19"
+        ],
+        "path": [
+          "drawing",
+          "source_key"
+        ],
+        "value": "UNKNOWN"
+      },
+      "input_sha256": "9e13226cc1934659bbaaca71a54f8a4a3b74f33db6c0cbd6fb72b68ff29d1c08",
+      "expected": "UNSUPPORTED_CONFIRMED",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT UNSUPPORTED_CONFIRMED\r\n",
+      "ok": true
+    },
+    {
+      "id": 11,
+      "group": "original16",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "index": 30,
+        "original_key": [
+          "OD-367",
+          "PCB1:U19"
+        ],
+        "path": [
+          "design_qty"
+        ],
+        "value": -1
+      },
+      "input_sha256": "15378d6ad54b5cefb45c36bc6760e655e2dab5cb92cb2ec143c6092212c34303",
+      "expected": "BAD_QTY",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT BAD_QTY\r\n",
+      "ok": true
+    },
+    {
+      "id": 12,
+      "group": "original16",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "index": 30,
+        "original_key": [
+          "OD-367",
+          "PCB1:U19"
+        ],
+        "path": [
+          "design_qty"
+        ],
+        "value": true
+      },
+      "input_sha256": "bc0e5fe73fe86e62b895ffefe615cc3227492321c0f8669283d8041c218465b8",
+      "expected": "BAD_QTY",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT BAD_QTY\r\n",
+      "ok": true
+    },
+    {
+      "id": 13,
+      "group": "original16",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "index": 30,
+        "original_key": [
+          "OD-367",
+          "PCB1:U19"
+        ],
+        "path": [
+          "unit"
+        ],
+        "value": "reels"
+      },
+      "input_sha256": "de4cdc6ec19252e166485c4b1c8390b486e74655385990816115021d7ceb83ad",
+      "expected": "BAD_UNIT",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT BAD_UNIT\r\n",
+      "ok": true
+    },
+    {
+      "id": 14,
+      "group": "original16",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "index": 30,
+        "original_key": [
+          "OD-367",
+          "PCB1:U19"
+        ],
+        "path": [
+          "geometry",
+          "unit"
+        ],
+        "value": "mil"
+      },
+      "input_sha256": "2da83c3ca6f1580c02ef7e00ffaa3f2c6e95b2ddba768867dd956145672154dd",
+      "expected": "BAD_UNIT",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT BAD_UNIT\r\n",
+      "ok": true
+    },
+    {
+      "id": 15,
+      "group": "original16",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "index": 76,
+        "original_key": [
+          "OD-367",
+          "PCB1:R_SHED_V1"
+        ],
+        "path": [
+          "electrical",
+          "conflict_group"
+        ],
+        "value": "NONE"
+      },
+      "input_sha256": "5f7fc458c5d1e6b57adb24a9ddc94f2b0252a50d3817c2c82358c3a7ca35ca80",
+      "expected": "CONFLICT_OVERRIDE",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT CONFLICT_OVERRIDE\r\n",
+      "ok": true
+    },
+    {
+      "id": 16,
+      "group": "original16",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "index": 30,
+        "original_key": [
+          "OD-367",
+          "PCB1:U19"
+        ],
+        "path": [
+          "source_rows",
+          "Y0_zero_index"
+        ],
+        "value": 999
+      },
+      "input_sha256": "4a2b633f73f74704ea9ad5a4c5fd0c82fcd307fbb022f5bf599b2b6f16d7437b",
+      "expected": "SOURCE_BINDING",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT SOURCE_BINDING\r\n",
+      "ok": true
+    },
+    {
+      "id": 17,
+      "group": "legacy_observed",
+      "executable": "legacy",
+      "cwd": "fixed facts",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "order_releases"
+        ],
+        "value": 1
+      },
+      "input_sha256": "cd79901d1c5c10a71dabec370f1b56a73f3c219dcbf7efd247236f9cf95cc51d",
+      "expected": "PASS",
+      "expected_rc": 0,
+      "rc": 0,
+      "stdout": "PASS 730 keys, 710 mounts, 20 noncomponents, 221/221 historical positions, 5 conflict groups, source bindings\r\n",
+      "stderr": "",
+      "ok": true
+    },
+    {
+      "id": 18,
+      "group": "central3",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "order_releases"
+        ],
+        "value": 1
+      },
+      "input_sha256": "cd79901d1c5c10a71dabec370f1b56a73f3c219dcbf7efd247236f9cf95cc51d",
+      "expected": "VALUE summary.OD-367.order_releases",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.OD-367.order_releases\r\n",
+      "ok": true
+    },
+    {
+      "id": 19,
+      "group": "legacy_observed",
+      "executable": "legacy",
+      "cwd": "fixed facts",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "audit",
+          "three_axis_body_limits"
+        ],
+        "value": 357
+      },
+      "input_sha256": "c9aad719da2a788d11514d507204f587b56e078c348f2dd950a88b3adaf79ace",
+      "expected": "PASS",
+      "expected_rc": 0,
+      "rc": 0,
+      "stdout": "PASS 730 keys, 710 mounts, 20 noncomponents, 221/221 historical positions, 5 conflict groups, source bindings\r\n",
+      "stderr": "",
+      "ok": true
+    },
+    {
+      "id": 20,
+      "group": "central3",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "audit",
+          "three_axis_body_limits"
+        ],
+        "value": 357
+      },
+      "input_sha256": "c9aad719da2a788d11514d507204f587b56e078c348f2dd950a88b3adaf79ace",
+      "expected": "VALUE summary.OD-367.audit.three_axis_body_limits",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.OD-367.audit.three_axis_body_limits\r\n",
+      "ok": true
+    },
+    {
+      "id": 21,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "audit",
+          "historical_missing"
+        ],
+        "value": 222
+      },
+      "input_sha256": "7dbd97dd3964e531f21b89ee493283f5b246ef9d31edb88ce9caa52d813c3d4b",
+      "expected": "VALUE summary.OD-367.audit.historical_missing",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.OD-367.audit.historical_missing\r\n",
+      "ok": true
+    },
+    {
+      "id": 22,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "audit",
+          "current_missing_name"
+        ],
+        "value": 218
+      },
+      "input_sha256": "ac979828b5049cbf867a83ff86b48561d3d2b4637e064058742dcabcb275e3f2",
+      "expected": "MISSING_MPN_COUNT",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT MISSING_MPN_COUNT\r\n",
+      "ok": true
+    },
+    {
+      "id": 23,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "audit",
+          "symbol_net_provenance"
+        ],
+        "value": 321
+      },
+      "input_sha256": "91ecbf7abcf4934623f5594d20299f0b66710f437ac98dfad0e85548fb5a54f4",
+      "expected": "VALUE summary.OD-367.audit.symbol_net_provenance",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.OD-367.audit.symbol_net_provenance\r\n",
+      "ok": true
+    },
+    {
+      "id": 24,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "audit",
+          "source_value_changed"
+        ],
+        "value": 37
+      },
+      "input_sha256": "25cdf75e3d8145cf38a92c80d970758620370b1e142aa3280dc514ba1147e9e0",
+      "expected": "VALUE summary.OD-367.audit.source_value_changed",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.OD-367.audit.source_value_changed\r\n",
+      "ok": true
+    },
+    {
+      "id": 25,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "counts",
+          "mounted",
+          "PCB1"
+        ],
+        "value": 200
+      },
+      "input_sha256": "e2744629a05626ab90acef1a71552a1e8ac692ad45b1eea383d563861daec484",
+      "expected": "VALUE summary.OD-367.counts.mounted.PCB1",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.OD-367.counts.mounted.PCB1\r\n",
+      "ok": true
+    },
+    {
+      "id": 26,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "counts",
+          "mounted",
+          "PCB2"
+        ],
+        "value": 139
+      },
+      "input_sha256": "1013e6306d1e3eac63735afa47857bde11854eaf28eb02bdbf80c651a3dfd591",
+      "expected": "VALUE summary.OD-367.counts.mounted.PCB2",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.OD-367.counts.mounted.PCB2\r\n",
+      "ok": true
+    },
+    {
+      "id": 27,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "counts",
+          "mounted",
+          "PCB3"
+        ],
+        "value": 15
+      },
+      "input_sha256": "7d1c542a2751ac2e7b1bf89104a9ff1294cb54bd67b1479e2584f05cae9e0f2c",
+      "expected": "VALUE summary.OD-367.counts.mounted.PCB3",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.OD-367.counts.mounted.PCB3\r\n",
+      "ok": true
+    },
+    {
+      "id": 28,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "counts",
+          "non_component",
+          "PCB1"
+        ],
+        "value": 6
+      },
+      "input_sha256": "5ec89249dc3f8c9b14567d4adfc53a24ffdf667b2cc677fb708de45f664f5767",
+      "expected": "VALUE summary.OD-367.counts.non_component.PCB1",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.OD-367.counts.non_component.PCB1\r\n",
+      "ok": true
+    },
+    {
+      "id": 29,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "counts",
+          "non_component",
+          "PCB2"
+        ],
+        "value": 2
+      },
+      "input_sha256": "0f5a66dc9472118032c662b0fc05bc5b035b2752844d0ae52b6129d2190e2a7c",
+      "expected": "VALUE summary.OD-367.counts.non_component.PCB2",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.OD-367.counts.non_component.PCB2\r\n",
+      "ok": true
+    },
+    {
+      "id": 30,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "historical_missing_breakdown",
+          "FAMILY_ONLY"
+        ],
+        "value": 2
+      },
+      "input_sha256": "8643997ed9d08e68e302cfb46a4f31303c6935c02b0d2ce788f0cc5f56e5bc3f",
+      "expected": "HISTORY_CLASSES",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT HISTORY_CLASSES\r\n",
+      "ok": true
+    },
+    {
+      "id": 31,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "historical_missing_breakdown",
+          "FAMILY_ONLY"
+        ],
+        "value": true
+      },
+      "input_sha256": "bfb5493149415731d818b4f4487a80f75eeed2c1364c410ddce5fbfc42a4a76f",
+      "expected": "TYPE summary.OD-367.historical_missing_breakdown.FAMILY_ONLY",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT TYPE summary.OD-367.historical_missing_breakdown.FAMILY_ONLY\r\n",
+      "ok": true
+    },
+    {
+      "id": 32,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "order_releases"
+        ],
+        "value": false
+      },
+      "input_sha256": "9a0b69371ab548e39da6f1266333220354abb1fff558e5b7f5fcd254e46ba519",
+      "expected": "TYPE summary.OD-367.order_releases",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT TYPE summary.OD-367.order_releases\r\n",
+      "ok": true
+    },
+    {
+      "id": 33,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "order_releases"
+        ],
+        "value": 0.0
+      },
+      "input_sha256": "cb525062e4e93ae8b54700ac8471b85cc81147518f1b9f6c0f6ebf91f1f68a44",
+      "expected": "TYPE summary.OD-367.order_releases",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT TYPE summary.OD-367.order_releases\r\n",
+      "ok": true
+    },
+    {
+      "id": 34,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "audit",
+          "historical_missing"
+        ],
+        "value": "221"
+      },
+      "input_sha256": "c7a84fe22a086d4c6eb34209a45a9634c243f453a9fed61defcb608913992633",
+      "expected": "TYPE summary.OD-367.audit.historical_missing",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT TYPE summary.OD-367.audit.historical_missing\r\n",
+      "ok": true
+    },
+    {
+      "id": 35,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "counts",
+          "non_component",
+          "PCB3"
+        ],
+        "value": 0
+      },
+      "input_sha256": "85a979a325cd87d61a4c48dcb6e5950f80555b086d47cd7330fef7280a74ff0f",
+      "expected": "KEYS summary.OD-367.counts.non_component",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT KEYS summary.OD-367.counts.non_component\r\n",
+      "ok": true
+    },
+    {
+      "id": 36,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "delete",
+        "path": [
+          "summary",
+          "OD-367",
+          "audit",
+          "three_axis_body_limits"
+        ],
+        "value": null
+      },
+      "input_sha256": "33fd46a7356fbd00d9e62575202563fa453d76083d3fe63495b2e2ee640b3a21",
+      "expected": "KEYS summary.OD-367.audit",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT KEYS summary.OD-367.audit\r\n",
+      "ok": true
+    },
+    {
+      "id": 37,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "audit",
+          "unverified"
+        ],
+        "value": 0
+      },
+      "input_sha256": "afc5865b13ef5609cfcef48e086eb5255addbf920b308ab92158185c09b6ccbd",
+      "expected": "KEYS summary.OD-367.audit",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT KEYS summary.OD-367.audit\r\n",
+      "ok": true
+    },
+    {
+      "id": 38,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "delete",
+        "path": [
+          "summary",
+          "OD-367",
+          "order_releases"
+        ],
+        "value": null
+      },
+      "input_sha256": "05bb1104a2ed687717fb6ca891a732006e164d74bc89fb0eca627732de0c4776",
+      "expected": "KEYS summary.OD-367",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT KEYS summary.OD-367\r\n",
+      "ok": true
+    },
+    {
+      "id": 39,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "OD-367",
+          "historical_missing_breakdown",
+          "EXTRA"
+        ],
+        "value": 0
+      },
+      "input_sha256": "fc86f6a4c40d9da7575ca90ed120744302451854945b3cc2af5c4fca77092cab",
+      "expected": "KEYS summary.OD-367.historical_missing_breakdown",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT KEYS summary.OD-367.historical_missing_breakdown\r\n",
+      "ok": true
+    },
+    {
+      "id": 40,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "records",
+          30,
+          "order_approval"
+        ],
+        "value": true
+      },
+      "input_sha256": "7766c3cfa00bfcb6cd59f995ee9c1a16a63bc3ffa98a85ed7b77c9a5bed44b1f",
+      "expected": "PRODUCTION_SELECTION",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT PRODUCTION_SELECTION\r\n",
+      "ok": true
+    },
+    {
+      "id": 41,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "records",
+          30,
+          "order_approval"
+        ],
+        "value": 0
+      },
+      "input_sha256": "278238e1cb35a4a16f6f3745cbf25b115d57aa1fbeb19f4bcfd1aa0150b58d17",
+      "expected": "PRODUCTION_SELECTION",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT PRODUCTION_SELECTION\r\n",
+      "ok": true
+    },
+    {
+      "id": 42,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "records",
+          30,
+          "procurement",
+          "approved"
+        ],
+        "value": true
+      },
+      "input_sha256": "536ec17f1a941c93b8e04b3fec3dc09a2b895e71b7920a81d697f48ea0f1bdd2",
+      "expected": "PRODUCTION_SELECTION",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT PRODUCTION_SELECTION\r\n",
+      "ok": true
+    },
+    {
+      "id": 43,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "records",
+          30,
+          "procurement",
+          "approved"
+        ],
+        "value": 0
+      },
+      "input_sha256": "6e4ea5dd0eecb8cd2ad984d34218a58135dd3c948eb945ca56c64a972f77f306",
+      "expected": "PRODUCTION_SELECTION",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT PRODUCTION_SELECTION\r\n",
+      "ok": true
+    },
+    {
+      "id": 44,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "records",
+          30,
+          "history_unconfirmed"
+        ],
+        "value": 0
+      },
+      "input_sha256": "a45328d46a3e598be8aa0fbeb20f08a3e15a6d1c1b4a6c87b67a59a8944ce8b6",
+      "expected": "HISTORY_TYPE",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT HISTORY_TYPE\r\n",
+      "ok": true
+    },
+    {
+      "id": 45,
+      "group": "symmetric",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "order_releases"
+        ],
+        "value": 1
+      },
+      "input_sha256": "6667b81cae53b511d52c3a36d947b352dbdf90661bd6b6b7031a80617007ecb8",
+      "expected": "VALUE summary.PP-363.order_releases",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.PP-363.order_releases\r\n",
+      "ok": true
+    },
+    {
+      "id": 46,
+      "group": "symmetric",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "audit",
+          "three_axis_body_limits"
+        ],
+        "value": 353
+      },
+      "input_sha256": "80284a10fb63ea6fc00b7a5408e9b6413452ccb9cc3ca6fb5f9946bb3786682f",
+      "expected": "VALUE summary.PP-363.audit.three_axis_body_limits",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.PP-363.audit.three_axis_body_limits\r\n",
+      "ok": true
+    },
+    {
+      "id": 47,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "audit",
+          "historical_missing"
+        ],
+        "value": 222
+      },
+      "input_sha256": "22d7e05b97aeffd20566c81cba53cab509591539f49faea40077bee96ec98c20",
+      "expected": "VALUE summary.PP-363.audit.historical_missing",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.PP-363.audit.historical_missing\r\n",
+      "ok": true
+    },
+    {
+      "id": 48,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "audit",
+          "current_missing_name"
+        ],
+        "value": 218
+      },
+      "input_sha256": "a9093257f89a8d0cd7e7c1bb1ad08cfa097cee30cbd4e75a000c1d970eb97d03",
+      "expected": "MISSING_MPN_COUNT",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT MISSING_MPN_COUNT\r\n",
+      "ok": true
+    },
+    {
+      "id": 49,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "audit",
+          "symbol_net_provenance"
+        ],
+        "value": 317
+      },
+      "input_sha256": "6cad9cf708579acf5ecc5f8fb56dfa1af5c3a71196316e2fb1f2095b36a06cb8",
+      "expected": "VALUE summary.PP-363.audit.symbol_net_provenance",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.PP-363.audit.symbol_net_provenance\r\n",
+      "ok": true
+    },
+    {
+      "id": 50,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "audit",
+          "source_value_changed"
+        ],
+        "value": 33
+      },
+      "input_sha256": "c0ceacd0a2022ab13dab41377c811e6c14ba2ae3064032fb3200c684da17a2ab",
+      "expected": "VALUE summary.PP-363.audit.source_value_changed",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.PP-363.audit.source_value_changed\r\n",
+      "ok": true
+    },
+    {
+      "id": 51,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "counts",
+          "mounted",
+          "PCB1"
+        ],
+        "value": 198
+      },
+      "input_sha256": "426de7f32d4ae2a0140c750f4a89bc0d033999ba014fb52edc4abc732403dedf",
+      "expected": "VALUE summary.PP-363.counts.mounted.PCB1",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.PP-363.counts.mounted.PCB1\r\n",
+      "ok": true
+    },
+    {
+      "id": 52,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "counts",
+          "mounted",
+          "PCB2"
+        ],
+        "value": 137
+      },
+      "input_sha256": "7f5c6115e0d7b6a7bcb317ce9c3f66d90ea978d1a5f62229a567140e7be962b6",
+      "expected": "VALUE summary.PP-363.counts.mounted.PCB2",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.PP-363.counts.mounted.PCB2\r\n",
+      "ok": true
+    },
+    {
+      "id": 53,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "counts",
+          "mounted",
+          "PCB3"
+        ],
+        "value": 15
+      },
+      "input_sha256": "408d574d7c275d431e19093e6924368e5b68ed96888356b79bc9b793ca9b03c1",
+      "expected": "VALUE summary.PP-363.counts.mounted.PCB3",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.PP-363.counts.mounted.PCB3\r\n",
+      "ok": true
+    },
+    {
+      "id": 54,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "counts",
+          "non_component",
+          "PCB1"
+        ],
+        "value": 6
+      },
+      "input_sha256": "1a40d1685bd5631e40545f09d92f894254d68b8cea1cda681c2dd50d40e28b33",
+      "expected": "VALUE summary.PP-363.counts.non_component.PCB1",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.PP-363.counts.non_component.PCB1\r\n",
+      "ok": true
+    },
+    {
+      "id": 55,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "counts",
+          "non_component",
+          "PCB2"
+        ],
+        "value": 2
+      },
+      "input_sha256": "d873173ef5b50e4ba0a30df7ab918acdd2ebfd7751720c265f315b3638eb298a",
+      "expected": "VALUE summary.PP-363.counts.non_component.PCB2",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.PP-363.counts.non_component.PCB2\r\n",
+      "ok": true
+    },
+    {
+      "id": 56,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "historical_missing_breakdown",
+          "FAMILY_ONLY"
+        ],
+        "value": 2
+      },
+      "input_sha256": "7f5140b5c1ca2c9ef6c870bc2dac701a42a96dc81ce814dc247e069c0269d8e3",
+      "expected": "HISTORY_CLASSES",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT HISTORY_CLASSES\r\n",
+      "ok": true
+    },
+    {
+      "id": 57,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "historical_missing_breakdown",
+          "FAMILY_ONLY"
+        ],
+        "value": true
+      },
+      "input_sha256": "f87ef39a630dd1cf2097cedce423d7535c848c0f0c220ab8d7ca8d70226f8904",
+      "expected": "TYPE summary.PP-363.historical_missing_breakdown.FAMILY_ONLY",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT TYPE summary.PP-363.historical_missing_breakdown.FAMILY_ONLY\r\n",
+      "ok": true
+    },
+    {
+      "id": 58,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "order_releases"
+        ],
+        "value": false
+      },
+      "input_sha256": "b93f949872e1f6d4855d40485cf5e3f51bba976d78fad415547b8b3e1425bba7",
+      "expected": "TYPE summary.PP-363.order_releases",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT TYPE summary.PP-363.order_releases\r\n",
+      "ok": true
+    },
+    {
+      "id": 59,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "order_releases"
+        ],
+        "value": 0.0
+      },
+      "input_sha256": "b9ab9dde09d66abe219954cb5d19a10905e6871f46cce60b046b3316e9119aee",
+      "expected": "TYPE summary.PP-363.order_releases",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT TYPE summary.PP-363.order_releases\r\n",
+      "ok": true
+    },
+    {
+      "id": 60,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "audit",
+          "historical_missing"
+        ],
+        "value": "221"
+      },
+      "input_sha256": "498eea32ae7e7aba9fa92bde18faa59b8d4d0c37739e414e4c0238061698f67e",
+      "expected": "TYPE summary.PP-363.audit.historical_missing",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT TYPE summary.PP-363.audit.historical_missing\r\n",
+      "ok": true
+    },
+    {
+      "id": 61,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "counts",
+          "non_component",
+          "PCB3"
+        ],
+        "value": 0
+      },
+      "input_sha256": "ec4ace6a645612b6c24183b2b145e33c16380fdaf9d95b5053ccec6511b83822",
+      "expected": "KEYS summary.PP-363.counts.non_component",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT KEYS summary.PP-363.counts.non_component\r\n",
+      "ok": true
+    },
+    {
+      "id": 62,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "delete",
+        "path": [
+          "summary",
+          "PP-363",
+          "audit",
+          "three_axis_body_limits"
+        ],
+        "value": null
+      },
+      "input_sha256": "2fdd7ebce1ae5296943a3fabb14824c4606e3bc66eebdaa56740aa94d0313bc7",
+      "expected": "KEYS summary.PP-363.audit",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT KEYS summary.PP-363.audit\r\n",
+      "ok": true
+    },
+    {
+      "id": 63,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "audit",
+          "unverified"
+        ],
+        "value": 0
+      },
+      "input_sha256": "61792a41fe76bfbaa09e513fb47aebe573bbfb43461970aeec4b819c46cde0b4",
+      "expected": "KEYS summary.PP-363.audit",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT KEYS summary.PP-363.audit\r\n",
+      "ok": true
+    },
+    {
+      "id": 64,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "delete",
+        "path": [
+          "summary",
+          "PP-363",
+          "order_releases"
+        ],
+        "value": null
+      },
+      "input_sha256": "7b2dbf8df861481a41f9022ef510b06320112ca2d77772227f2df1f4cf396a56",
+      "expected": "KEYS summary.PP-363",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT KEYS summary.PP-363\r\n",
+      "ok": true
+    },
+    {
+      "id": 65,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "historical_missing_breakdown",
+          "EXTRA"
+        ],
+        "value": 0
+      },
+      "input_sha256": "4dad2bc0d3d3e547cd565d2da58466caa2c573c579c9d00e391d49ff93179ce4",
+      "expected": "KEYS summary.PP-363.historical_missing_breakdown",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT KEYS summary.PP-363.historical_missing_breakdown\r\n",
+      "ok": true
+    },
+    {
+      "id": 66,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "records",
+          397,
+          "order_approval"
+        ],
+        "value": true
+      },
+      "input_sha256": "aba8b0e8ba1907f61a57f01f6a59b6893c024ef5b94d13a3a3b208e1336b4b56",
+      "expected": "PRODUCTION_SELECTION",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT PRODUCTION_SELECTION\r\n",
+      "ok": true
+    },
+    {
+      "id": 67,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "records",
+          397,
+          "order_approval"
+        ],
+        "value": 0
+      },
+      "input_sha256": "5812e91da96581834c09f804289da13927090dbfd7b6bf6c769fd7a08bb57d74",
+      "expected": "PRODUCTION_SELECTION",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT PRODUCTION_SELECTION\r\n",
+      "ok": true
+    },
+    {
+      "id": 68,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "records",
+          397,
+          "procurement",
+          "approved"
+        ],
+        "value": true
+      },
+      "input_sha256": "17b614a0c7c77d7d7dad4de3952c4f8382e5b9543b8232b102faecaa74fdd11f",
+      "expected": "PRODUCTION_SELECTION",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT PRODUCTION_SELECTION\r\n",
+      "ok": true
+    },
+    {
+      "id": 69,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "records",
+          397,
+          "procurement",
+          "approved"
+        ],
+        "value": 0
+      },
+      "input_sha256": "3fc8308929e5f694cd029f2e6335cf0d148d7ad18c9f387cb3ca090002946af3",
+      "expected": "PRODUCTION_SELECTION",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT PRODUCTION_SELECTION\r\n",
+      "ok": true
+    },
+    {
+      "id": 70,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "records",
+          397,
+          "history_unconfirmed"
+        ],
+        "value": 0
+      },
+      "input_sha256": "fc98371ae852df18763feeb914070d22655154ad988b81ff45f09163211e324d",
+      "expected": "HISTORY_TYPE",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT HISTORY_TYPE\r\n",
+      "ok": true
+    },
+    {
+      "id": 71,
+      "group": "legacy_observed",
+      "executable": "legacy",
+      "cwd": "fixed facts",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "scope"
+        ],
+        "value": "PRODUCTION_APPROVED"
+      },
+      "input_sha256": "2a3186c8d1e13d5047ce7dbff02e99cbc5475bae80e8fd4a7ae3102b909400d0",
+      "expected": "PASS",
+      "expected_rc": 0,
+      "rc": 0,
+      "stdout": "PASS 730 keys, 710 mounts, 20 noncomponents, 221/221 historical positions, 5 conflict groups, source bindings\r\n",
+      "stderr": "",
+      "ok": true
+    },
+    {
+      "id": 72,
+      "group": "central3",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "scope"
+        ],
+        "value": "PRODUCTION_APPROVED"
+      },
+      "input_sha256": "2a3186c8d1e13d5047ce7dbff02e99cbc5475bae80e8fd4a7ae3102b909400d0",
+      "expected": "SCOPE",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT SCOPE\r\n",
+      "ok": true
+    },
+    {
+      "id": 73,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "scope"
+        ],
+        "value": "K2 exchange candidates only. Inherited part evidence scoped to name; NRND four positions now identified from manufacturer listing, no order release. Historical engineering flags never authorize purchase. UNKNOWN is not zero. Electrical pin/net references and deduplicated drawings resolve through FACT_01_SOURCE_INDEX. "
+      },
+      "input_sha256": "e7a3d32c9ed4c8ae8fc04398b6c798a6ebfa00730284ae28e2fd3f9610b1ac53",
+      "expected": "SCOPE",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT SCOPE\r\n",
+      "ok": true
+    },
+    {
+      "id": 74,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "task"
+        ],
+        "value": "HALO-CONV-02-ARCH-00"
+      },
+      "input_sha256": "cb6baa06147a857a51caf026cc143d9376f17cba571af9942388473e24ccb1ec",
+      "expected": "TASK",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT TASK\r\n",
+      "ok": true
+    },
+    {
+      "id": 75,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "delete",
+        "path": [
+          "task"
+        ],
+        "value": null
+      },
+      "input_sha256": "7ae539ebea041ebfa4e1399b6aaceda168524d37bb49b7570e607680d458f566",
+      "expected": "TOP_KEYS",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT TOP_KEYS\r\n",
+      "ok": true
+    },
+    {
+      "id": 76,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "delete",
+        "path": [
+          "summary",
+          "PP-363"
+        ],
+        "value": null
+      },
+      "input_sha256": "280714f4eaf4d2639f07a8d6a4b3dbc8aca4693ba59300f5930c1f8816fee714",
+      "expected": "SUMMARY_VARIANTS",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT SUMMARY_VARIANTS\r\n",
+      "ok": true
+    },
+    {
+      "id": 77,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "NEW"
+        ],
+        "value": {}
+      },
+      "input_sha256": "40cd79f849c90a5eebc9d27fc66ae29f145d92eb7cbe78dcbc5a24491e342c89",
+      "expected": "SUMMARY_VARIANTS",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT SUMMARY_VARIANTS\r\n",
+      "ok": true
+    },
+    {
+      "id": 78,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "summary",
+          "PP-363",
+          "counts"
+        ],
+        "value": {
+          "mounted": {
+            "PCB1": 201,
+            "PCB2": 140,
+            "PCB3": 16
+          },
+          "non_component": {
+            "PCB1": 7,
+            "PCB2": 3
+          }
+        }
+      },
+      "input_sha256": "72782fcbdc7012a0405a2d3e72e68e6853af435f7d4e73cf652e1f7060bd4c4f",
+      "expected": "VALUE summary.PP-363.counts.mounted.PCB1",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT VALUE summary.PP-363.counts.mounted.PCB1\r\n",
+      "ok": true
+    },
+    {
+      "id": 79,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "set",
+        "path": [
+          "approved"
+        ],
+        "value": true
+      },
+      "input_sha256": "5582128d51733044fd44f0ff3c3404d251e299d65d726054d4009a872a03bbde",
+      "expected": "TOP_KEYS",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT TOP_KEYS\r\n",
+      "ok": true
+    },
+    {
+      "id": 80,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "duplicate leading scope"
+      },
+      "input_sha256": "de7e8d5dac9c8320d56767990c8a2fced5b9d19478fd1fdd872f5ff5aaf11014",
+      "expected": "DUPLICATE_JSON_KEY",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT DUPLICATE_JSON_KEY\r\n",
+      "ok": true
+    },
+    {
+      "id": 81,
+      "group": "boundary",
+      "executable": "candidate",
+      "cwd": "arch_01",
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "validate_fact_ledger_candidate.py",
+        "-"
+      ],
+      "mutation": {
+        "op": "first order_releases as NaN"
+      },
+      "input_sha256": "470a83811015a3c5d8b627d8c375f32dd16a8c717f5f1b707be86dc40601817e",
+      "expected": "NONFINITE_JSON",
+      "expected_rc": 2,
+      "rc": 2,
+      "stdout": "",
+      "stderr": "REJECT NONFINITE_JSON\r\n",
+      "ok": true
+    }
+  ]
+}

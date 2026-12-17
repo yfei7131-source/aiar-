@@ -1,0 +1,178 @@
+{
+  "version": "OD367-DG01-r1",
+  "approved": "Each branch max |I| <10 mA. No window/charging/direction carve-out granted. 16/16 historical FAIL. No reference-point substitution.",
+  "retained": "16/16 FAIL, M09 FAIL, T02 OPEN, D08-B UNFROZEN, no live tests",
+  "draft_only": [
+    {
+      "id": "SC-01_REVERSE_BLOCKING_AND_HOTPLUG",
+      "base": "s4/SAFETY_CONTRACT_DRAFT.json#/separated_safety_regimes_draft/0",
+      "status": "DRAFT_WAIT_APPROVAL",
+      "node_sign_delta": "Cell tabs on both sides of any PCM plus switch branch, into cell negative. Keep intentional USB event tagged separately.",
+      "window": {
+        "start": "t_event - 10 us (pre-event steady baseline verification)",
+        "end": "t_event + 1.0 ms (bounce/surge) or until steady reverse-blocked leakage is confirmed (e.g., 0.295..0.900 ms in archived Z1 4-closure bounce)",
+        "steady_vs_transient": "Dual-gated: steady blocking (-15 mV) AND transient peak (< 10.0 mA pending owner approval & vendor reverse tolerance)"
+      },
+      "envelope_proposal_only": {
+        "soc_pct": [
+          5,
+          20,
+          50,
+          100
+        ],
+        "temperature_C": "0..60 C guaranteed (ambient/operating); 0..45 C charging",
+        "aging_and_esr": "Fresh and end-of-life (+30% aged ESR model baseline; actual aged cell DCIR UNKNOWN / WAIT_EVIDENCE)",
+        "pvt_corners": "Worst-case comparator V_OS, low-OD T_PD MAX (currently UNKNOWN for TLV9022/9032 at 10-20 mV), resistor tolerance/TC, MLCC C(V,T,age) (GRM155R61A106ME44D UNKNOWN), MOSFET V_th/R_ds(on)"
+      },
+      "legacy_instrument_proposal": {
+        "probe_bandwidth_min": ">= 20 MHz current probe / isolated shunt differential amplifier (sub-ms bounce transients)",
+        "sampling_rate_min": ">= 100 MS/s (<= 10 ns sample period; aligned with Z1 dt_max=5 ns)",
+        "calibration_uncertainty_and_guardband": "Guardband = limit - U_95 (exact bench instrument uncertainty U_95 = UNKNOWN until S0 fixture calibration; uncalibrated readings CANNOT pass)"
+      },
+      "acceptance_delta": "Capture both signs and charge through recovery. Reverse-only never clears peak.",
+      "approved_exceptions": [],
+      "action": "WAIT_EVIDENCE"
+    },
+    {
+      "id": "SC-02_FORWARD_CONTINUOUS_SUPPLY",
+      "base": "s4/SAFETY_CONTRACT_DRAFT.json#/separated_safety_regimes_draft/1",
+      "status": "DRAFT_WAIT_APPROVAL",
+      "node_sign_delta": "Out of each pack and corresponding switch through full service, including startup in parallel peak record.",
+      "window": {
+        "start": "Post-startup steady state (after initial inrush & >= 500 ms dwell verification)",
+        "end": "Continuous thermal & voltage equilibrium until low-voltage cutoff / safe shutdown",
+        "steady_vs_transient": "CONTINUOUS_STEADY_STATE"
+      },
+      "envelope_proposal_only": {
+        "soc_pct": [
+          5,
+          20,
+          50,
+          100
+        ],
+        "temperature_C": "0..60 C operating; human-skin contact G26 <= 41.0 C hard thermal gate",
+        "aging_and_esr": "Fresh and end-of-life cold/hot DCIR matrix required (SOC x T x age) — currently UNKNOWN / WAIT_EVIDENCE",
+        "pvt_corners": "Hardware current-limit op-amp/shunt tolerance, TPS62A01/LP5907 efficiency, U19 UVLO Vfall > 3.05 V / Vrise <= 3.10 V / 3.12 V release (candidate)"
+      },
+      "legacy_instrument_proposal": {
+        "probe_bandwidth_min": "DC..100 kHz average/RMS + low-drift Kelvin shunt sense",
+        "sampling_rate_min": ">= 100 kS/s continuous logging across >= 500 ms dwell + thermal soak",
+        "calibration_uncertainty_and_guardband": "Guardband = limit - U_95 (bench calibration U_95 = UNKNOWN until S0 setup)"
+      },
+      "acceptance_delta": "Do not use legacy 100 kS/s for a 100 kHz band. Proposed >=500 kS/s on band-limited slow channel with characterized stop band. Keep fast channel independent.",
+      "approved_exceptions": [],
+      "action": "WAIT_EVIDENCE"
+    },
+    {
+      "id": "SC-03_FORWARD_PULSE_SOA_AND_BOUNCE",
+      "base": "s4/SAFETY_CONTRACT_DRAFT.json#/separated_safety_regimes_draft/2",
+      "status": "DRAFT_WAIT_APPROVAL",
+      "node_sign_delta": "Forward at every branch plus simultaneous individual contact and FET observations for stress transfer.",
+      "window": {
+        "start": "t_closure_0 - 10 us (sub-ms bounce) or t_burst_0 - 1 ms (3-200 ms burst)",
+        "end": "t_closure_last + 1.0 ms (bounce full train, NOT single pulse width) or t_burst_end + 10 ms recovery",
+        "steady_vs_transient": "TRANSIENT_MULTI_WINDOW_PULSE"
+      },
+      "envelope_proposal_only": {
+        "soc_pct": [
+          5,
+          20,
+          50,
+          100
+        ],
+        "temperature_C": "0..60 C (cold 0 C worst droop / high DCIR; hot 60 C worst thermal / low R_on peak inrush)",
+        "aging_and_esr": "Fresh (minimum DCIR -> worst peak inrush) AND aged (maximum DCIR -> worst voltage droop)",
+        "pvt_corners": "C_LOC effective capacitance at 4.2/4.35 V 60 C (GRM155R61A106ME44D UNKNOWN), Pogo contact resistance & bounce time distribution (UNKNOWN), parasitic inductance (10 nH model assumption)"
+      },
+      "legacy_instrument_proposal": {
+        "probe_bandwidth_min": ">= 20 MHz (sub-ms bounce peak & I^2*t integration without aliasing)",
+        "sampling_rate_min": ">= 100 MS/s (<= 10 ns resolution) for sub-ms bounce; >= 1 MS/s for 3-200 ms pulses",
+        "calibration_uncertainty_and_guardband": "Numerical integration error on Q_pos and I^2*t + probe gain/offset U_95 (UNKNOWN until S0 fixture calibration)"
+      },
+      "acceptance_delta": "Integrate clipped positive and negative portions separately and i²dt per closure and whole train. 1 MS/s long burst envelope alone misses fast edges.",
+      "approved_exceptions": [],
+      "action": "WAIT_EVIDENCE"
+    },
+    {
+      "id": "SC-04_CHARGING_SAFETY",
+      "base": "s4/SAFETY_CONTRACT_DRAFT.json#/separated_safety_regimes_draft/3",
+      "status": "DRAFT_WAIT_APPROVAL",
+      "node_sign_delta": "Each cell current negative in charge, simultaneous VBUS, TS, ISET and OUT. Capture attach, removal and recharge, not only CV.",
+      "window": {
+        "start": "USB VBUS attach (t_vbus_0) through pre-charge, CC, CV, termination, and recharge cycles",
+        "end": "Charge termination / fault latch / VBUS removal",
+        "steady_vs_transient": "CONTINUOUS_CHARGING_AND_LOOP_STABILITY_TRANSIENT"
+      },
+      "envelope_proposal_only": {
+        "soc_pct": [
+          0,
+          5,
+          50,
+          100
+        ],
+        "temperature_C": "0..45 C nominal Li-Ion charge window (exact cell vendor charge temp window WAIT_EVIDENCE); skin G26 <= 41.0 C",
+        "aging_and_esr": "Fresh & aged cells (higher DCIR triggers earlier CV entry and affects termination)",
+        "pvt_corners": "BQ25170 VBAT_REG (+/-0.5% @25C, full-temp min/max table pending extraction), K_ISET=300 (+/-10% typ/spec), R_VSET/R_ISET exact MPN/tolerance/TC (UNKNOWN), missing <50 mA ISET RC compensation network"
+      },
+      "legacy_instrument_proposal": {
+        "probe_bandwidth_min": "DC accuracy <= +/-0.1% voltage / <= +/-1% current + >= 1 MHz AC probe on ISET & OUT to check <50 mA loop oscillation",
+        "sampling_rate_min": ">= 10 MS/s for ISET stability check; >= 10 S/s for full CC/CV thermal profile",
+        "calibration_uncertainty_and_guardband": "DMM/shunt U_95 <= 5 mV on VBAT_REG so 4.20 V / 4.35 V compliance is strictly guardbanded"
+      },
+      "acceptance_delta": "Slow thermal and AC stability records need separate anti-alias filters. Keep fast event channel. Include VBUS backfeed, absent thermistor, open and short, aged PCM and all four slots.",
+      "approved_exceptions": [],
+      "action": "WAIT_EVIDENCE"
+    }
+  ],
+  "criteria": {
+    "DG-RC01": {
+      "owner_work": "E1",
+      "status": "FAIL_HISTORY",
+      "constraint": "四支路每路瞬时绝对值严格小于10 mA",
+      "release_requires": "四线同步测量，含闭合、反向、充放电、抖动、拔开、单故障及误差上界。侧和矩阵秩2，不能签认。",
+      "decision": "是否批准分别定义四种工况及测点时窗，在此之前严格限值不变"
+    },
+    "DG-RC02": {
+      "owner_work": "E1",
+      "status": "BLOCKED",
+      "constraint": "四电池，各自充电，2+2是研究映射",
+      "release_requires": "电芯全温寿命SOA、DCIR、PCM时限、NTC、低电流补偿与保护身份交叉确认",
+      "decision": "保留PACK142研究顺序，149的1+3不得代入，4.35 V槽保护须原厂与负责人共同确认"
+    },
+    "DG-RC03": {
+      "owner_work": "I1",
+      "status": "BLOCKED",
+      "constraint": "两侧快拆、眉框FPC、后头围、USB-C",
+      "release_requires": "四段逐针签字、镜像键位、压缩行程及汗液寿命、插拔故障符合",
+      "decision": "冻结板端与配偶件及右尾性别，DET不能靠编号推断"
+    },
+    "DG-RC04": {
+      "owner_work": "I1",
+      "status": "BLOCKED",
+      "constraint": "合法知情，可辨识、可撤销、默认禁采",
+      "release_requires": "全引脚、电平、带宽、独立指示及失效关断须同时可验证",
+      "decision": "主控及模组接口如需桥或替换，先批准预算与架构"
+    },
+    "DG-RC05": {
+      "owner_work": "F1",
+      "status": "WAIT_EVIDENCE",
+      "constraint": "同版UID可追到图纸、采购及所有端子",
+      "release_requires": "全引脚网表一致，身份无矛盾，5组历史冲突闭合",
+      "decision": "不代选未知料"
+    },
+    "DG-RC06": {
+      "owner_work": "P1",
+      "status": "BLOCKED",
+      "constraint": "板框外观锁定，普通通孔优先，01005下限，重量≤50g，目标<40g，G26≤41°C",
+      "release_requires": "全装配公差，板厂工艺，声孔对位，热和重量原型实证，局部庭院≥0.050mm",
+      "decision": "结构冻结值、HDI、POFV及工艺改变另批"
+    },
+    "DG-RC07": {
+      "owner_work": "F1",
+      "status": "BLOCKED",
+      "constraint": "实际A0现金≤2000，目标1500，含耗材240预备150各一次",
+      "release_requires": "数量、损耗、MOQ、加工装配、运税、报价时效及库存证据齐全",
+      "decision": "RFQ外发另批"
+    }
+  }
+}

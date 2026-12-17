@@ -1,0 +1,61 @@
+* T1 Real Physical Asynchronous Hot-Plug Surge (4.15V Left Temple -> 3.2/3.35V Right Bus, t_close=1.0us): t1_20_p02c2_fullbranch_hotplug_smooth1us_600ns
+.include ../lib/halo_ic01_r1t_integrated_eval.lib
+.temp 27.0
+.option method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4 gmin=1e-9 cshunt=1e-12 itl1=400 itl4=250 trtol=7
+
+* Severely asymmetric SOC: Right temple low-SOC (3.2 / 3.35 V), Left temple high-SOC (3.80 / 4.15 V)
+V_rb n_rb0 0 DC 3.2
+R_rb n_rb0 n_rb 0.440
+V_rr n_rr0 0 DC 3.35
+R_rr n_rr0 n_rr 0.550
+V_lb n_lb0 0 DC 3.80
+R_lb n_lb0 n_lb 0.400
+V_lr n_lr0 0 DC 4.15
+R_lr n_lr0 n_lr 0.480
+
+
+* Complete HALO_BRANCH_R1R_E96 (frozen Vref=1.250V: RB/LB RSENSE=0.330 -> 37.88mA, RR/LR RSENSE=0.215 -> 58.14mA + P02-C2)
+V_ref_cl vref_cl 0 DC 1.250
+X_br_rb n_rb n_r_out vref_cl 0 HALO_BRANCH_R1R_E96 PARAMS: RSENSE=0.330 TPD_NS=600.0 IQ_CMP_UA=16.0
+X_br_rr n_rr n_r_out vref_cl 0 HALO_BRANCH_R1R_E96 PARAMS: RSENSE=0.215 TPD_NS=600.0 IQ_CMP_UA=16.0
+X_br_lb n_lb n_l_out vref_cl 0 HALO_BRANCH_R1R_E96 PARAMS: RSENSE=0.330 TPD_NS=600.0 IQ_CMP_UA=16.0
+X_br_lr n_lr n_l_out vref_cl 0 HALO_BRANCH_R1R_E96 PARAMS: RSENSE=0.215 TPD_NS=600.0 IQ_CMP_UA=16.0
+
+
+* Right temple connected continuously via magnetic Pogo
+R_pogo_r n_r_out n_rp 0.050
+L_pogo_r n_rp vbus_r 3n
+
+* Left temple magnetic Pogo closes smoothly at t = 0.300ms over 1.0us (Vh=-0.5 smooth conductance transition)
+V_hp_ctrl n_hp 0 PWL(0 0 0.300m 0 0.301000m 3.3 0.650m 3.3)
+S_pogo_l n_l_out n_lp n_hp 0 SW_HP_T1
+.model SW_HP_T1 SW(Ron=0.050 Roff=100Meg Vt=1.65 Vh=-0.5)
+L_pogo_l n_lp vbus_l 3n
+
+* Real Finite Coupled Bus (264uF = 132uF PCB1 + 132uF PCB2 across Brow FPC 0.18 ohm / 15 nH) + 40mA system idle load
+C_bus_r vbus_r n_esr_r 132u
+R_esr_r n_esr_r 0 0.020
+C_bus_l vbus_l n_esr_l 132u
+R_esr_l n_esr_l 0 0.020
+R_fpc_vsys vbus_r n_fpc_mid 0.180
+L_fpc_vsys n_fpc_mid vbus_l 15n
+R_sys_idle vbus_r 0 82.0
+
+.tran 25n 0.600000m 0.295m 25n
+.control
+run
+let i_rb = -i(V_rb)
+let i_rr = -i(V_rr)
+let i_lb = -i(V_lb)
+let i_lr = -i(V_lr)
+let i_sum = i_rb + i_rr + i_lb + i_lr
+meas tran pk_rb MIN i_rb FROM=0.295m TO=0.600000m
+meas tran pk_rr MIN i_rr FROM=0.295m TO=0.600000m
+meas tran pk_lb MIN i_lb FROM=0.295m TO=0.600000m
+meas tran pk_lr MIN i_lr FROM=0.295m TO=0.600000m
+meas tran pk_4br_sum MIN i_sum FROM=0.295m TO=0.600000m
+meas tran ss_4br_sum AVG i_sum FROM=0.550000m TO=0.600000m
+wrdata ../waveforms/t1_20_p02c2_fullbranch_hotplug_smooth1us_600ns.dat i_rb i_rr i_lb i_lr v(vbus_r) v(vbus_l)
+quit
+.endc
+.end
