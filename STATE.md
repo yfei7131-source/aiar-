@@ -1,3 +1,7 @@
+# HALO | 2026-12-18 DEC-270～278 OWNER_APPROVED
+JOINT-10 已交付，限定接收，见 research/INT-02/CR01-R5-R6-R3/HALO-INT02-JOINT-11/REVIEW.md。JOINT-11 合同 6686e03f9bd01b4b3bb24cd285276827dcaacf37 Tree 7f0adfbe2b08e20349788f22a1c19831b03aa06e Blob 67a326aae2f36bfa17e0d3bf1e602fddca503374，工程父 1aabf5a5ad8e27ec360d5534385014ff62966f2c。同目录ENTRY_QA_R1.md与唯一CODEX_R1.txt，合同90→98，入口83→98，各37 PASS，PQ25～27待实证。CONTRACT_FROZEN / DESIGN_QUALIFIED / CONDITIONAL_T0。回读通过后中央对话仅发布一次。手动提交、T0、运行及交付未确认，已有提交不重发。上轮执行器记录差异保留。
+继承DEC-01～278和全部历史门禁。INT-02 REWORK_SCOPED，38/100，2/11，根因0/7。仅核准候选对象同步与隔离布局，234网零布线授权，NOT FOR FAB。下一DEC-279。以下历史快照。
+---
 # ZYD HALO | JOINT-10 已手动提交 | 2026-12-17
 负责人确认 HALO-INT02-JOINT-10 唯一 Codex 任务已提交。SUBMITTED_USER_CONFIRMED 1/1，WAIT_DELIVERY。保留实际输入，禁止重发、重启或另开窗口。T0、PQ25～27及实际运行待回执。登记时工程分支仍为346f5820bedd0898a1c6f5fecb73bf934fb37f1c，未见新增远端交付。收到交付后按原合同独立验收。
 继承DEC-01～269和全部门禁，下一DEC-270。INT-02 REWORK_SCOPED，正式2/11，工程证据38/100。PCB只读，NOT FOR FAB。以下为历史快照。
