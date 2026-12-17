@@ -1,0 +1,232 @@
+{
+  "task": "HALO-INT02-JOINT-10",
+  "work_package": "T04",
+  "kicad_version": [
+    "10.0.8"
+  ],
+  "central_baseline": {
+    "drc": [
+      32,
+      18,
+      3
+    ],
+    "unconnected": [
+      441,
+      311,
+      60
+    ],
+    "erc": [
+      11,
+      11,
+      3
+    ],
+    "parity": [
+      88,
+      56,
+      15
+    ]
+  },
+  "live_run": {
+    "drc": [
+      32,
+      18,
+      3
+    ],
+    "unconnected": [
+      441,
+      311,
+      60
+    ],
+    "erc": [
+      11,
+      11,
+      3
+    ],
+    "parity": [
+      88,
+      56,
+      15
+    ]
+  },
+  "erc_accounting": {
+    "before": 25,
+    "eliminated": 0,
+    "retained": 25,
+    "added": 0,
+    "net_reduction": 0,
+    "verdict": "NOT_IMPROVED",
+    "cn_verdict": "未改善",
+    "architecture_review_triggered": true,
+    "reason": "All 25 ERC items are power_pin_not_driven on external feeds, passive filters/inductors/diodes, or floating PCM returns. Zero lawful power_out pins exist on those local nets without violating no-fake-PWR_FLAG / no-forged-pin-type constraints."
+  },
+  "parity_accounting": {
+    "before": 159,
+    "eliminated": 0,
+    "retained": 159,
+    "added": 0,
+    "net_reduction": 0,
+    "by_cause": {
+      "FIELD_RETAIN": 75,
+      "EXPLICIT_NC": 74,
+      "MIC_HOLE_HOLD": 10
+    },
+    "verdict": "NOT_IMPROVED",
+    "cn_verdict": "未改善",
+    "architecture_review_triggered": true,
+    "reason": "All 159 schematic_parity items require read-only PCB updates (74 EXPLICIT_NC proven unfixable from SCH alone by NC4, 75 FIELD_RETAIN audit provenance, 10 MIC_HOLE_HOLD blocked by PCB freeze & T05). Zero cosmetic redraws performed."
+  },
+  "redraw_credit_claimed": 0,
+  "ecad_files_modified": 0,
+  "pcb_invariance": [
+    {
+      "board": 1,
+      "path": "ecad/kicad_project/PCB1_Right_Main_r6r3_eco_staging.kicad_pcb",
+      "sha256": "20a757a75ad5f5cfb51ab437e99859de8cb267a5a67960efb9767f76f4ef2baf",
+      "blob": "93d2474292ccffcffc78ec12335d107efabc9f73",
+      "bytes": 423783,
+      "byte_exact_vs_P": true,
+      "footprints": 183,
+      "pads": 653,
+      "segments": 48,
+      "vias": 0,
+      "zones": 0,
+      "pad_geometry_net_sha256": "d1cdaa249e522492adac027d3ed866bd3a851a0c59c645747ed4a506ffd38fb2"
+    },
+    {
+      "board": 2,
+      "path": "ecad/kicad_project/PCB2_Left_Sub_30mm_r6r3_eco_staging.kicad_pcb",
+      "sha256": "8e737155bfef5eee45b979eaaefde8c733e546053996e19e0a4208bbcf1bcfde",
+      "blob": "359daf70ef250214725ba03bf791eee3ee35337b",
+      "bytes": 311929,
+      "byte_exact_vs_P": true,
+      "footprints": 139,
+      "pads": 437,
+      "segments": 49,
+      "vias": 0,
+      "zones": 0,
+      "pad_geometry_net_sha256": "fa93dfe3ccee91320bafac14d702e5d01685ad0b0bc226a0e083f89652a163b4"
+    },
+    {
+      "board": 3,
+      "path": "ecad/kicad_project/PCB3_Right_Tail_USBC_r6r3_eco_staging.kicad_pcb",
+      "sha256": "265f7b92213d6f81054dc41a9573fadc5edc74d4a9afde316e5e5172b9ec0093",
+      "blob": "03ae1cac93e7574ddd98efad4870ba28de205abd",
+      "bytes": 48929,
+      "byte_exact_vs_P": true,
+      "footprints": 16,
+      "pads": 85,
+      "segments": 1,
+      "vias": 0,
+      "zones": 0,
+      "pad_geometry_net_sha256": "eba4cb6c131d451c1109387f1704d0acfc30157c08f61461d080bff6f378f2ab"
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC1_WRONG_PIN",
+      "board": 1,
+      "mutation": "Swap PCB1:Q1 pin numbers 2 (G1) and 5 (G2) in isolated temp SCH",
+      "baseline_erc": 11,
+      "observed_erc": 12,
+      "baseline_parity": 88,
+      "observed_parity": 90,
+      "delta_parity": 2,
+      "changed_netlist_endpoints": [
+        "Q1.2",
+        "Q1.5"
+      ],
+      "caught": true,
+      "verdict": "DETECTED_PASS"
+    },
+    {
+      "id": "NC2_LOST_DRIVER",
+      "board": 1,
+      "mutation": "Change PCB1:U7 pin 8 (VBAT_SW_RB OUT feeding U13.3/U14.5 power_in) from power_out to passive in isolated temp SCH",
+      "baseline_erc": 11,
+      "observed_erc": 12,
+      "delta_erc": 1,
+      "new_erc_types": {
+        "power_pin_not_driven": 12
+      },
+      "caught": true,
+      "verdict": "DETECTED_PASS"
+    },
+    {
+      "id": "NC3_CROSS_NET_SHORT",
+      "board": 1,
+      "mutation": "Short PCB1:U7.8 output label VBAT_SW_RB onto VBAT_SW_RR (driven by U8.8 power_out) in isolated temp SCH",
+      "baseline_erc": 11,
+      "observed_erc": 13,
+      "delta_erc": 2,
+      "new_erc_types": {
+        "power_pin_not_driven": 12,
+        "pin_to_pin": 1
+      },
+      "baseline_parity": 88,
+      "observed_parity": 89,
+      "delta_parity": 1,
+      "caught": true,
+      "verdict": "DETECTED_PASS"
+    },
+    {
+      "id": "NC4_REMOVE_NO_CONNECT_COUNTEREXAMPLE",
+      "board": 3,
+      "mutation": "Remove all 8 (no_connect ...) markers on PCB3 in isolated temp SCH",
+      "baseline_erc": 3,
+      "observed_erc": 9,
+      "delta_erc": 6,
+      "new_erc_types": {
+        "power_pin_not_driven": 3,
+        "pin_not_connected": 5,
+        "pin_not_driven": 1
+      },
+      "baseline_parity": 15,
+      "observed_parity": 15,
+      "delta_parity": 0,
+      "caught": true,
+      "verdict": "COUNTEREXAMPLE_PROVEN_REGRESSES_ERC_ZERO_PARITY_GAIN"
+    }
+  ],
+  "ecns": [
+    {
+      "ecn_id": "ECN-T04-01",
+      "scope": "PCB1/PCB2/PCB3 (74 pads)",
+      "parity_items_covered": 74,
+      "erc_items_covered": 0,
+      "cause": "EXPLICIT_NC",
+      "action": "Run Update PCB from Schematic on authorized board rev to bind unconnected-(...) net names on 74 intentionally open pads",
+      "blocked_by": "Existing PCBs strictly READ-ONLY in JOINT-10; NC4 proves SCH-only no_connect removal worsens ERC +6 with 0 parity reduction",
+      "status": "PROPOSED_ECN_ONLY"
+    },
+    {
+      "ecn_id": "ECN-T04-02",
+      "scope": "PCB1/PCB2/PCB3 (75 symbols/footprints)",
+      "parity_items_covered": 75,
+      "erc_items_covered": 0,
+      "cause": "FIELD_RETAIN",
+      "action": "Sync historical audit properties (EA03_PCB_MPN, EA03_Role, EA03_Binding, EA04_basis, CE2_*, DG_UID) onto PCB footprints or adopt owner-approved DRC field filter",
+      "blocked_by": "Existing PCBs strictly READ-ONLY; deleting SCH audit properties violates provenance retention rule",
+      "status": "PROPOSED_ECN_ONLY"
+    },
+    {
+      "ecn_id": "ECN-T04-03",
+      "scope": "PCB1:MK1 & PCB2:MK2 (10 pads)",
+      "parity_items_covered": 10,
+      "erc_items_covered": 0,
+      "cause": "MIC_HOLE_HOLD",
+      "action": "Replace legacy MK1/MK2 footprints and scrambled pin 3..7 nets with T05-closed microphone/acoustic-port footprint once DFM & 3D stackup pass",
+      "blocked_by": "Existing PCBs READ-ONLY and T05 mic/duct DFM requires owner decision on acoustic stackup",
+      "status": "PROPOSED_ECN_ONLY"
+    },
+    {
+      "ecn_id": "ECN-T04-04",
+      "scope": "PCB1/PCB2/PCB3 (25 power_pin_not_driven nets)",
+      "parity_items_covered": 0,
+      "erc_items_covered": 25,
+      "cause": "POWER_BOUNDARY_NO_LOCAL_DRIVER",
+      "action": "Approve hierarchical multi-board harness/connector boundary contract (external USB/cell/FPC feeds + passive filter/inductor/diode/FET isolation) rather than injecting fake PWR_FLAG or forging passive pins as power_out",
+      "blocked_by": "Fake PWR_FLAG and forced pin-type rewrites strictly prohibited; 2 consecutive rounds unimproved -> ARCHITECTURE_REVIEW",
+      "status": "ARCHITECTURE_REVIEW_REQUIRED"
+    }
+  ]
+}
