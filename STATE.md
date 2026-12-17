@@ -1,3 +1,7 @@
+# ZYD HALO | JOINT-10 已手动提交 | 2026-12-17
+负责人确认 HALO-INT02-JOINT-10 唯一 Codex 任务已提交。SUBMITTED_USER_CONFIRMED 1/1，WAIT_DELIVERY。保留实际输入，禁止重发、重启或另开窗口。T0、PQ25～27及实际运行待回执。登记时工程分支仍为346f5820bedd0898a1c6f5fecb73bf934fb37f1c，未见新增远端交付。收到交付后按原合同独立验收。
+继承DEC-01～269和全部门禁，下一DEC-270。INT-02 REWORK_SCOPED，正式2/11，工程证据38/100。PCB只读，NOT FOR FAB。以下为历史快照。
+---
 # ZYD HALO | JOINT-10 入口复审 R1 | 2026-12-17
 DEC-261～269不变。原合同固定 83bff7bb17523ef295e87185f3effdb6f42cf27f，工程父 346f5820bedd0898a1c6f5fecb73bf934fb37f1c。仅在此前未提交时使用 research/INT-02/CR01-R5-R6-R3/HALO-INT02-JOINT-10/CODEX_R1.txt Blob 4633bbc99df227207f283233fc8264ffe9d7b655，同目录 ENTRY_QA_R1.md。已提交则不更换、不重发。中央复审37 PASS、PQ25～27待实证。提交、运行和交付未确认。进度38/100、2/11、REWORK_SCOPED、PCB只读，全部门禁不变，下一DEC-270。
 ---
