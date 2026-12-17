@@ -1,1 +1,3 @@
 新任务交付与审核须先读 [AGENT-OUTPUT-SYNC V1.1](research/GOVERNANCE/RD-REFORM-V1/AGENT_OUTPUT_SYNC_V1.1.md)。每轮用户只上传一个单层ZIP，既有合同不追溯。
+
+HALO DEC-279～288 后续合同与独立验收同时执行 [ENGINEERING-EFFECTIVENESS V1.0](research/GOVERNANCE/RD-REFORM-V1/ENGINEERING_EFFECTIVENESS_V1.0.md)，设计评分和工程实效分离。试布线权限仅依各轮合同，禁止推及主候选或生产板。
