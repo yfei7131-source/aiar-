@@ -1,3 +1,8 @@
+# ZYD HALO | 2026-12-18 | DEC-289～295 OWNER_APPROVED | HALO-INT02-JOINT-13
+JOINT-12 已交付并限定接收，覆盖旧WAIT_DELIVERY。JOINT-13只读预研已收，原准入阻塞由本次正式批准及发布取代。唯一原00 MASTER Codex窗口续作，禁止重复预研、重开、重派。治理发布回读后由中央在对话中给出唯一入口，正式续作人工提交、T0及工程成果待证。
+目录 research/INT-02/CR01-R5-R6-R3/HALO-INT02-JOINT-13/ REVIEW.md、EXECUTION.md，合同 f0586bb446ce32038075e524b54e9dca88de4857 Tree f2643eb553db32c778e0f7fb407e7ad8f90384e9 Blob 06e1eac4e3006391739ece59d4c340ac784d6a54。本发布提交 QA.md 和 CODEX_R1.txt 为唯一有效审核与入口。合同90→98，入口78→98，各37 PASS，PQ25～27待执行实证。DESIGN_QUALIFIED / CONDITIONAL_T0。
+工程父 978cc9e3f091a9a88fbfce0661b53795b2da6897，正式授权仅限合同工程根下本地 ce13/、ce13/iso/、deliveries/JOINT-13/，试布线限合格隔离子集。只允许后台程序化研发，禁止直接操作电脑。敏感工程禁公开，禁止工程推送，V1.1单层单包本地交付。继承全部历史门禁。INT-02 REWORK_SCOPED，38/100、2/11、0/7，formal_routing_authorized=false，NOT FOR FAB。下一DEC-296。
+---
 # ZYD HALO | 2026-12-18 | HALO-INT02-JOINT-12 | SUBMITTED_USER_CONFIRMED
 负责人杨飞明确确认：上一中央对话最终输出的 JOINT-12＋嘉立创EDA＋后台执行＋V1.1单ZIP完整整合版提示词已手动提交唯一00 MASTER Codex窗口。提交确认1/1，SUBMITTED_USER_CONFIRMED / WAIT_DELIVERY / NO_REDISPATCH。保护实际已提交输入、原执行现场与未提交工程成果；禁止重发、重启、另开执行窗口或提前启动JOINT-13。最终整合聊天文本未单独完成正式40项审核及独立GitHub冻结，原合同和R1的98分不得套用；不以补评为由替换已提交输入。实际模型、T0、PQ25～27、运行进度、同机嘉立创EDA连接及原生工程成果均待实证。
 状态登记前实读中央 main 120dcca0980e7460a7e00826259e52ebd12a4663 / Tree 768771cc7ad428622e83454d23a703a00dd3ab72 / STATE Blob 1d2e0dd0aaf5b1c70769bf4cbc1a4b5fefb84af2；工程分支 agent/master-r5-r6-r3 9c7f1a592643e95b527cb3ad832ba6a475449011 / Tree 3993156b6061d7e6259a3c60dc354de0f38122be，尚未发现ce12或JOINT-12归档交付。本次只登记中央状态，原固定合同 73269caf90936b547048219fb67133ec665f7b97 / Blob eb55142b59a5f78cd75ef4705b324d72fdd84340、原R1入口、嘉立创EDA联合研发规范、工程父及全部权限不变。
