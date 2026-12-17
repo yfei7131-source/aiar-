@@ -1,3 +1,9 @@
+# ZYD HALO | 2026-12-18 | HALO-INT02-JOINT-12 | SUBMITTED_USER_CONFIRMED
+负责人杨飞明确确认：上一中央对话最终输出的 JOINT-12＋嘉立创EDA＋后台执行＋V1.1单ZIP完整整合版提示词已手动提交唯一00 MASTER Codex窗口。提交确认1/1，SUBMITTED_USER_CONFIRMED / WAIT_DELIVERY / NO_REDISPATCH。保护实际已提交输入、原执行现场与未提交工程成果；禁止重发、重启、另开执行窗口或提前启动JOINT-13。最终整合聊天文本未单独完成正式40项审核及独立GitHub冻结，原合同和R1的98分不得套用；不以补评为由替换已提交输入。实际模型、T0、PQ25～27、运行进度、同机嘉立创EDA连接及原生工程成果均待实证。
+状态登记前实读中央 main 120dcca0980e7460a7e00826259e52ebd12a4663 / Tree 768771cc7ad428622e83454d23a703a00dd3ab72 / STATE Blob 1d2e0dd0aaf5b1c70769bf4cbc1a4b5fefb84af2；工程分支 agent/master-r5-r6-r3 9c7f1a592643e95b527cb3ad832ba6a475449011 / Tree 3993156b6061d7e6259a3c60dc354de0f38122be，尚未发现ce12或JOINT-12归档交付。本次只登记中央状态，原固定合同 73269caf90936b547048219fb67133ec665f7b97 / Blob eb55142b59a5f78cd75ef4705b324d72fdd84340、原R1入口、嘉立创EDA联合研发规范、工程父及全部权限不变。
+继承DEC-01～288，下一DEC-289；INT-02 S1/S2交叉，S3已有基础，S4仅ce12/iso/已证子集条件试布线。REWORK_SCOPED，工程证据38/100，正式2/11=18.18%，七根因完全关闭0/7，38门禁6 PASS/29 OPEN/1 CONDITIONAL/1 FAIL/1 BLOCKED。TB6严格<10mA、G26≤41℃、M09 FAIL、T02 OPEN、D08-B未冻结、SNAP-1 BLOCKED、FINAL未生成，formal_routing_authorized=false，正式布线0/234，NOT FROZEN / NOT FOR FAB。永久禁止Computer Use及GUI自动化，仅获授权后台API/CLI研发；生产、采购、制造及实体带电限制不变。
+等待唯一 HALO_INT02_JOINT_12_DELIVERY.zip（单层、无子ZIP或独立摘要附件），按V1.1和固定合同开展独立验收、工程效能评价及进度复算；未收交付不得提前晋升。本记录覆盖下方历史快照的未确认提交状态，不另占研发决策编号。
+---
 # ZYD HALO | 2026-12-18 DEC-279～288 修订版 OWNER_APPROVED
 JOINT-11限定接收。见 research/INT-02/CR01-R5-R6-R3/HALO-INT02-JOINT-12/REVIEW.md。继承DEC-01～278，下一DEC-289。INT-02，S1/S2交叉，S3有基础，REWORK_SCOPED 38/100、2/11、根因0/7、全部历史门禁不变。ENG效能与提示词分审。仅ce12/iso/已证子集允许试布线，正式0/234。NOT FOR FAB。
 JOINT-12 合同 73269caf90936b547048219fb67133ec665f7b97 Tree cbd0ec03267b4f63d03e681f6aec25f7fb029d2c Blob eb55142b59a5f78cd75ef4705b324d72fdd84340，工程父 9c7f1a592643e95b527cb3ad832ba6a475449011。同目录ENTRY_QA_R1.md及唯一CODEX_R1.txt。合同89→98，入口78→98，37 PASS及PQ25～27未证。CONTRACT_FROZEN / DESIGN_QUALIFIED / CONDITIONAL_T0。回读后仅中央对话发布一次，手动提交、T0、运行、交付待确认。只交V1.1单层单包。旧状态如下。
