@@ -1,3 +1,6 @@
+# DEC-313–319 | HALO-INT02-POWER-REARCH-01 | SUBMITTED_USER_CONFIRMED
+2026-12-19 用户确认唯一Gemini窗口正式任务已手动提交。WAIT_DELIVERY / NO_REDISPATCH。实际T0、运行、保密合规及工程成果待证。继承下方固定合同、入口、QA及全部门禁，禁止重复下发或启动Codex。38/100，2/11，INT-02 REWORK_SCOPED，下一DEC-320。等待HALO_POWER_01_DELIVERY.zip，中央独立验收后再决策。
+
 # DEC-313–319 | HALO-INT02-POWER-REARCH-01 | RELEASED_WAIT_SUBMISSION
 2026-12-19 杨飞批准。前轮 R2 已收，限定接收证据，十项整改保留；旧任务和入口撤销执行权。下方历史记录不授予写权。
 唯一执行者 GEMINI-POWER-01，禁止并发及重复派发。仅限获授权本地私有隔离环境，禁止私有资料外传。按固定合同及私有附表 v1 执行。提交、实际模型、工具、资源与运行未证。INT-02 REWORK_SCOPED 38/100 2/11 0/7，NOT FOR FAB。下一决策 DEC-320。
