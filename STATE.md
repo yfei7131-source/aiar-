@@ -1,3 +1,13 @@
+# ZYD HALO | DEC-320 OWNER_APPROVED | RELEASED_WAIT_SUBMISSION | 2026-12-19
+DEC-313～319 POWER-REARCH-01 已收并完成中央限定验收，旧入口撤销，不重派。接收可复现模型、反例、独立页及三板局部属性整改。R2-04/05/06/07/09 限定关闭，02/03仅指定模型回归，01/08/10未闭环。保留反灌、极端故障、充电保证、能量口径、电芯、热、原生双工具和三板缺陷。历史失败保留。
+杨飞批准 DEC-320，废除旧全工况统一支路限值，改为全工况非指令反灌、默认安全态、受控工作态分列，按私表v1执行。电源架构定版用于数字合入，统一电芯优先、异压对照，结构均热与固件联动。授权三板数字主候选按合同逐网准入正式布线，禁止无条件整板放行。旧布线禁令仅在本次授权范围内替代。INT-02 REWORK_SCOPED，38/100，2/11，0/7，TB6待新规整改，NOT FROZEN / NOT FOR FAB。下一 DEC-321。
+唯一 HALO-INT02-POWER-INTEGRATE-01 原 GEMINI-POWER-01 续作，LOCAL_ONLY。新任务待人工提交，T0、工具、运行、交付未证，禁止并发、公开工程或指纹。旧状态仅归档。
+research/INT-02/CR01-R5-R6-R3/HALO-INT02-POWER-INTEGRATE-01/
+EXECUTION.md 48ce0d793ca97d397663321fa8c2f6688cc9fc5b Blob 2abe1c84af107d44e2a2772a2a905f9df0963f4b
+GEMINI.txt 3f25f081aca828028cd19c85342c76d3c10a7f39 Blob 29f3261e8a5bc49dd875fd6190266f8d4ee0597a
+QA.md e70cbda79fd317ddd7eb58030bba4b23229c934d Blob fd32d7bd29ca1be78a51c37948963016ec88e843
+中央自审 CONDITIONAL_T0。仅收 HALO_DEC320_DELIVERY.zip。
+
 # DEC-313–319 | HALO-INT02-POWER-REARCH-01 | SUBMITTED_USER_CONFIRMED
 2026-12-19 用户确认唯一Gemini窗口正式任务已手动提交。WAIT_DELIVERY / NO_REDISPATCH。实际T0、运行、保密合规及工程成果待证。继承下方固定合同、入口、QA及全部门禁，禁止重复下发或启动Codex。38/100，2/11，INT-02 REWORK_SCOPED，下一DEC-320。等待HALO_POWER_01_DELIVERY.zip，中央独立验收后再决策。
 
