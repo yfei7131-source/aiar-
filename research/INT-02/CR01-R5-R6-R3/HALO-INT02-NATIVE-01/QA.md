@@ -1,0 +1,45 @@
+# PROMPT-QA V3.0 中央设计自审
+合同 7c2d78a005f328fac786c26d1fa9f1efe7bf3288 Blob 6ac9776ddf769c482350cfe45d331d4a213d4da9，入口 d52482781f524e27faa5acd5316dcd17f514eb5b Blob a98e77dcd3aa7f42845040513b2c4e93166c467f。引用SPEC和rules共同审核。旧本地双工具依赖调整为云端原生准入；旧固定轮次撤销；伪计时、删峰、账本与真实报告不一致设验收阻断。原工程P0未关闭。未保存独立评分初稿，不补造初分。V01～08设计检查覆盖固定引用、安全、产品、权限、禁止绕过、依赖、真实证据和隔离。无设计否决。
+合同 A8/6/6/5 B5/4/5 C5/5/5/4 D5/5/5/5 E5/5/4/5=97；入口E末项4其余同=96。扣分为环境、跨文件、工具兼容、入口依赖。各37 PASS、3 UNVERIFIED，CONDITIONAL_T0。运行及工程验收未证。
+|ID|依据|合同|入口|
+|---|---|---|---|
+|PQ01|根因驱动|PASS|PASS|
+|PQ02|续作|PASS|PASS|
+|PQ03|差异回归|PASS|PASS|
+|PQ04|唯一入口|PASS|PASS|
+|PQ05|一次准入|PASS|PASS|
+|PQ06|原生检查|PASS|PASS|
+|PQ07|STATE链接|PASS|PASS|
+|PQ08|固定父版|PASS|PASS|
+|PQ09|唯一输入输出|PASS|PASS|
+|PQ10|未知保留|PASS|PASS|
+|PQ11|单写者|PASS|PASS|
+|PQ12|隔离路径|PASS|PASS|
+|PQ13|局部继续|PASS|PASS|
+|PQ14|前置清晰|PASS|PASS|
+|PQ15|按板解耦|PASS|PASS|
+|PQ16|原生证据|PASS|PASS|
+|PQ17|产品门禁|PASS|PASS|
+|PQ18|授权限制|PASS|PASS|
+|PQ19|分批回滚|PASS|PASS|
+|PQ20|原件索引|PASS|PASS|
+|PQ21|摘要审查|PASS|PASS|
+|PQ22|积分核算|PASS|PASS|
+|PQ23|按板分包|PASS|PASS|
+|PQ24|关键路径|PASS|PASS|
+|PQ25|模型许可|UNVERIFIED|UNVERIFIED|
+|PQ26|工具实跑|UNVERIFIED|UNVERIFIED|
+|PQ27|资源记录|UNVERIFIED|UNVERIFIED|
+|PQ28|单层归档|PASS|PASS|
+|PQ29|脱敏治理|PASS|PASS|
+|PQ30|真实回执|PASS|PASS|
+|PQ31|P0排序|PASS|PASS|
+|PQ32|八项矩阵|PASS|PASS|
+|PQ33|布线目标|PASS|PASS|
+|PQ34|启动边界|PASS|PASS|
+|PQ35|备选方案|PASS|PASS|
+|PQ36|原生制品|PASS|PASS|
+|PQ37|新假设|PASS|PASS|
+|PQ38|全时分母|PASS|PASS|
+|PQ39|资源效率|PASS|PASS|
+|PQ40|五维证据|PASS|PASS|
