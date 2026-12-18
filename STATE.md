@@ -1,3 +1,11 @@
+# ZYD HALO | 2026-12-18 | DEC-312 OWNER_APPROVED | HALO-INT02-PACK142-TB6-01 RELEASED
+杨飞批准四电池供能与TB6安全判据专项数字重审。仅原00 MASTER Codex单窗口，中央回读后下发。手动提交、T0与交付待证。保留每支路双向绝对峰值严格<10mA及所有冻结要求；专项不授权变更。JOINT-14和GEMINI-01均已收到本地交付并完成部分独立复核，保护现场不重派，限定接收建议不在本次批准范围。仅脱敏治理公开。INT-02 REWORK_SCOPED，38/100，2/11，0/7，正式布线0/234，NOT FROZEN / NOT FOR FAB。下一DEC-313，原未批提案按主题另审。
+目录 research/INT-02/CR01-R5-R6-R3/HALO-INT02-PACK142-TB6-01/
+EXECUTION.md 8b1acda1385abe28697400e76662d8cd0321a5ac Blob 5ee4b0d1e7fd17150a79c3049b589cb7f5039f9d
+CODEX_R1.txt 3eda1096a0551ea68d373690d27fa00c9632ff53 Blob f297ec74ed19397e7698ce013ce539c82509f03a
+QA.md 2f60cbdbfd30c638c6828bdc09a0675bf0f85196 Blob d4e786e96cabcb0edad46143c24a6f89506ac2d7
+
+## 历史发布记录
 # ZYD HALO | 2026-12-18 | DEC-311 OWNER_APPROVED | HALO-INT02-GEMINI-01 RELEASED
 杨飞批准Gemini单窗口独立软件与外部对照专项。中央回读后唯一下发，人工提交、T0和交付未证，禁止重复派发。仅公开输入、私有隔离结果，LOCAL_ONLY。下方JOINT-14发布段仍有效，任务及单写权限互不替代。两任务状态分别核实，均不据此认定执行。38/100，2/11，0/7，INT-02 REWORK_SCOPED，NOT FOR FAB。下一DEC-312。
 目录 research/INT-02/CR01-R5-R6-R3/HALO-INT02-GEMINI-01/
