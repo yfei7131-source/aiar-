@@ -1,3 +1,12 @@
+# DEC-313–319 | HALO-INT02-POWER-REARCH-01 | RELEASED_WAIT_SUBMISSION
+2026-12-19 杨飞批准。前轮 R2 已收，限定接收证据，十项整改保留；旧任务和入口撤销执行权。下方历史记录不授予写权。
+唯一执行者 GEMINI-POWER-01，禁止并发及重复派发。仅限获授权本地私有隔离环境，禁止私有资料外传。按固定合同及私有附表 v1 执行。提交、实际模型、工具、资源与运行未证。INT-02 REWORK_SCOPED 38/100 2/11 0/7，NOT FOR FAB。下一决策 DEC-320。
+research/INT-02/CR01-R5-R6-R3/HALO-INT02-POWER-REARCH-01/
+EXECUTION.md 4914b491a44c3aa02be033c59ab6019d6ad6aaa1 Blob 5deb6e4f850f3530ef1fba38b0e618ce84e59abc
+GEMINI.txt c8372e187ee724ae9d3684030a1cac64ed7c86a5 Blob bb1fc2a17ee0b436696f7e6782568327529428f8
+QA.md 7c8aa599e8f3c6b1a0f01e84a03052489cf91412 Blob 196bc7ada324c484b6d0da3cc16a6b17e0446e5a
+中央设计自审合同97、入口96，各37 PASS/3 UNVERIFIED，CONDITIONAL_T0。仅治理发布，工程 LOCAL_ONLY。
+
 # DEC-312 R2 | GEMINI RELEASED_WAIT_SUBMISSION
 用户授权Gemini单窗口替换Codex。CODEX_R2及R1撤销执行权；若旧执行仍运行，保护现场停止新写入，禁止并发。合同6af7cd95b5388a19b3d57065298e56e2cb09a9e7不变，全部门禁不变。仅获授权本地环境，禁止私有工程外传。实际提交、模型、工具、资源待证。38/100，2/11，INT-02 REWORK_SCOPED，NOT FOR FAB，下一DEC-313。
 GEMINI_R2.txt 06bb5e8af8672317b2305dcf8fd6d4e703222608 Blob eb025ca0c2c23bd22c74b80ea6f860579aa24e25
