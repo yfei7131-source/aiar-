@@ -1,0 +1,45 @@
+# DEC-312 R2 PROMPT-QA V3.0
+中央同一审查者分审合同与入口，非外部独立第三方。依据固定V3.0 de0623f46f5fd8f86415b7c4bd0d4da89d2cb84d。合同6af7cd95b5388a19b3d57065298e56e2cb09a9e7 / f3688cbef2c6a98dfa3cc17654ce79e19fd7002f；入口21c103fc8dd948ea0a7e5d57240463669c447701 / 24fd32353febc7939c9898cb7605fce5a2fa4399。
+初始简案仅要求换方案，缺安全边界、原件及许可，中央估评合同78、入口72；整改为固定继承、条件候选不放行、许可核验、原生工程及单包。复评合同与入口各96/100（A25 B14 C19 D20 E18），扣分：外部线索尚未固定、继承引用复杂、现场工具与模型可移植性不确定。37 PASS/3 UNVERIFIED；PQ25-27待T0。V01-08未见设计否决，实际准入未证。DESIGN_QUALIFIED / CONDITIONAL_T0。外部仓库仅线索，非已验证依赖；缺许可不复制。
+|编号|合同与入口判据|结果|
+|---|---|---|
+|PQ01|实际电路优先|PASS|
+|PQ02|继承JOINT14/DEC175|PASS|
+|PQ03|差异与安全回归|PASS|
+|PQ04|单合同入口|PASS|
+|PQ05|仅补T0|PASS|
+|PQ06|能量守恒及严格等界|PASS|
+|PQ07|合同链接实读；外部线索不作固定依赖|PASS|
+|PQ08|固定合同Blob及继承父|PASS|
+|PQ09|原理图网表BOM原生板|PASS|
+|PQ10|未知SOA不推断|PASS|
+|PQ11|原单窗口|PASS|
+|PQ12|独立写域|PASS|
+|PQ13|局部阻塞继续|PASS|
+|PQ14|发布后准入|PASS|
+|PQ15|依赖调度|PASS|
+|PQ16|仿真非实测|PASS|
+|PQ17|全门禁继承|PASS|
+|PQ18|隔离候选|PASS|
+|PQ19|两次止损|PASS|
+|PQ20|原件日志复现|PASS|
+|PQ21|最小依赖|PASS|
+|PQ22|供需守恒|PASS|
+|PQ23|ABCDE|PASS|
+|PQ24|筛选后电路仿真|PASS|
+|PQ25|实际模型待证|UNVERIFIED|
+|PQ26|实际工具许可待证|UNVERIFIED|
+|PQ27|实际资源待证|UNVERIFIED|
+|PQ28|单ZIP|PASS|
+|PQ29|仅治理远传|PASS|
+|PQ30|净增量失败资源|PASS|
+|PQ31|P0供电|PASS|
+|PQ32|八项及矩阵|PASS|
+|PQ33|替代电路|PASS|
+|PQ34|逐槽功率及波形|PASS|
+|PQ35|成熟参考与许可|PASS|
+|PQ36|原生可编辑制品|PASS|
+|PQ37|有限替代|PASS|
+|PQ38|原56组及追加故障|PASS|
+|PQ39|10/30/30/20/10动态|PASS|
+|PQ40|实际分母|PASS|
