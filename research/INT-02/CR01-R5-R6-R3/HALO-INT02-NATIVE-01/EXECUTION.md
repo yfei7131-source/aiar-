@@ -1,0 +1,5 @@
+# HALO-INT02-NATIVE-01 | DEC-322～325 | R1
+2026-12-19。仅STATE发布生效。中央父 fb38ec57daa7a67c604cf5cb4111149c72c60bcc。唯一原 GEMINI-POWER-01，HALO_GEMINI_NATIVE_EDA_V1.0 优先，继承CORE、SYNC V1.1、QA V3、效能规范及全部未替代门禁。
+1. 唯一输入 HALO_DEC325_INPUT.zip。先读当前STATE的任务、撤销及已交记录。核对固定合同、私表SPEC.md、版本、CRC、安全路径和双清单。父版只读，本地任务子目录 candidate/、evidence/、delivery/ 单写。已交退出，有检查点续作。禁止历史脚本、GUI、外传、工程Git写入、采购、上电或制造。仅指定云端处理必要输入，联网仅公开原厂与官方工具。真实T0一次记录身份、许可、算力、隔离、版本及烟测。冲突或输入损坏停止，工具缺失只阻塞依赖项。
+2. DEC-322 以最近交付的可编辑三板候选继续，中央原生结果优先，未证项不清零。DEC-323 P0 排除上电、故障保护和温控反例；DEC-324 P0 修复端点及原生布局冲突，合格区域正式数字布线，按板推进至可达最大深度；DEC-325 P1 同版功耗、质量、温升、时序和制造资料复核。SPEC为必读验收矩阵。每项给出目标来源、机理、设计及备选、方法、边界、原件、结果与差距、成熟度。无固定轮次限制，重复故障先改变假设；每批保存检查点及回归，退化则回滚该批并留证。不可解项出清册，独立项继续。
+3. 单层 HALO_DEC325_DELIVERY.zip，含完整可移植工程和HANDOFF.md、SUMMARY.json、VERSION_INDEX.json、GITHUB_RECEIPT.json、MANIFEST.json、SHA256SUMS。依SYNC复解压验证，公开仅中央脱敏治理，不上传工程或指纹。真实工具日志与摘要分离，不能以脚本推断原生检查。未达目标标PARTIAL及阻塞。NOT FROZEN / NOT FOR FAB。
