@@ -1,6 +1,6 @@
 # ZYD HALO Rev 3.0 Route A | DEC-321 OWNER_APPROVED | INT-02 | 2026-12-19
 杨飞批准整机质量基线及A0/A1接口更新。旧极限目标由私有ICD R1取代。按同版配置单次计裕，历史减重不得重复，机动池须总师逐项批准。双目占位替换、三层热结构、双功率账本、低阻通路、异步硬消隐与前框刚度纳入联合验收。光学侧仅同步接口，未更改其阶段及已提交任务。保留热反例、器件保证、合像容差与实测未证项。
-继承DEC-320分工况门禁及数字候选授权。HALO-INT02-POWER-INTEGRATE-01 原合同、入口、唯一写者不变，RELEASED_WAIT_SUBMISSION / NO_REDISPATCH。未提交时使用同名输入包内含 HALO_DEC321_ICD.md、PRIVATE_SPEC.md v1.1 的修订版。若已提交，保护现场，不换包不重启，中央增量验收。旧QA仅代表原版，新增边界按R1复核，T0未证。工程LOCAL_ONLY。
+继承DEC-320分工况门禁及数字候选授权。HALO-INT02-POWER-INTEGRATE-01 原合同、入口、唯一写者不变，RELEASED_WAIT_SUBMISSION / NO_REDISPATCH。未提交时使用原输入包名（文件库重名后缀(1)等效，由内部清单DEC-321-R1及双摘要识别，无需改名），内含 HALO_DEC321_ICD.md、PRIVATE_SPEC.md v1.1 的修订版。若已提交，保护现场，不换包不重启，中央增量验收。旧QA仅代表原版，新增边界按R1复核，T0未证。工程LOCAL_ONLY。
 38/100，2/11，REWORK_SCOPED，NOT FROZEN / NOT FOR FAB。下一 DEC-322。下方为原发布与历史记录，冲突以本条为准。
 
 # ZYD HALO | DEC-320 OWNER_APPROVED | RELEASED_WAIT_SUBMISSION | 2026-12-19
