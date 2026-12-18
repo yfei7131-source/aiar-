@@ -1,3 +1,11 @@
+# HALO | DEC-322～325 | 2026-12-19 | RELEASED_WAIT_SUBMISSION
+负责人对集中推进建议回复“好的”，按限定数字研发范围登记。322 限定接收前轮可复现增量及反例，退回三板整改。323 保护、启动与温控安全整改。324 云端KiCad原生三板集成与逐网布线。325 联合账本和真实证据回归。旧任务已交禁止重派。仅数字候选，不批准正式换料、采购、上电、制造或生产晋升。
+HALO-INT02-NATIVE-01，原 GEMINI-POWER-01 唯一窗口。HALO_DEC325_INPUT.zip → HALO_DEC325_DELIVERY.zip。仅指定云端执行，公开脱敏治理，中央仅摘要审查。设计自审 CONDITIONAL_T0，人工提交及运行未证，禁止重复派发。INT-02 REWORK_SCOPED，38/100，2/11，NOT FROZEN / NOT FOR FAB。下一DEC-326。
+research/INT-02/CR01-R5-R6-R3/HALO-INT02-NATIVE-01/
+EXECUTION.md 7c2d78a005f328fac786c26d1fa9f1efe7bf3288 Blob 6ac9776ddf769c482350cfe45d331d4a213d4da9
+GEMINI.txt d52482781f524e27faa5acd5316dcd17f514eb5b Blob a98e77dcd3aa7f42845040513b2c4e93166c467f
+QA.md 07ddaf9aeeba262f2f623137265c12c6c128a616 Blob 97b08ce3c14af65edcb6c61d063aaf13bba7afb8
+
 # HALO | 2026-12-19 | HALO-GEMINI-NATIVE-EDA V1.0 OWNER_DIRECTIVE
 新硬件任务采用Gemini单窗口云端原生EDA全流程，中央及其他Agent仅复核轻量摘要。执行范围及隔离例外、工具准入、迭代与分级交付见 research/GOVERNANCE/RD-REFORM-V1/HALO_GEMINI_NATIVE_EDA_V1.0.md @ f5d3a306353ab0a84752c39e14f16fdc1ee27509。未实跑的云端能力待T0。公开仅脱敏治理。
 DEC-320/321 R1 已交付，中央已复核并建议限定接收，覆盖下方待提交状态。NO_REDISPATCH，待DEC-322起决策。本次未批准上一轮待审提案，未发布新任务。INT-02 REWORK_SCOPED，NOT FROZEN / NOT FOR FAB。
