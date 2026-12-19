@@ -1,3 +1,11 @@
+# HALO | 2026-12-19 | DEC-338 R2 | RELEASED_WAIT_SUBMISSION | CONDITIONAL_T0
+唯一有效入口 HALO-INT02-CODEX-338 R2，CODEX-HALO-01 临时单窗口。R2合并原整机集成指令并替代R1及聊天旧入口，历史段仅供追溯。任务与授权不扩展，已交退出，已开始只由原写者安全点核对续作，不重派。下方旧发布状态不重新生效。
+research/INT-02/CR01-R5-R6-R3/HALO-INT02-CODEX-338/R2/
+EXECUTION.md Blob ec89c894360d845118186824de27b57003c1179d
+CODEX.txt Blob 80ce8ac9babc52d7f452d8de80b3d27aa574fcc3
+QA.md Blob cdaecdaaebffe7cc36a4f7f79e3827f3b5ba831a
+中央40项设计自审，合同98、入口97，各37 PASS、PQ25～27待实证。固定归档自行取件，无用户输入附件。执行、提交和额度未确认。INT-02 REWORK_SCOPED，38/100，2/11，0/7。NOT FROZEN / NOT FOR FAB。下一DEC-339。
+
 # HALO | 2026-12-19 | DEC-332～338 | RELEASED_WAIT_SUBMISSION | TEMP_CODEX
 【杨飞补充指令｜本轮强制整机集成验收】CODEX-HALO-01 读取本段并与下方 R1 固定合同一并执行。任务、窗口、输入、权限、输出不变，不重派。已开始则从下一安全检查点合入要求，保留现场。
 1. A～E全部纳入唯一整机候选。建立统一版本索引，绑定三板图板及连接表、BOM、固件引脚和协议、APP、AI适配、机械装配、热模型、成本与制造文件。每次变更追踪受影响项，失效证据重验，严禁拼接不同版本的最佳结果。
