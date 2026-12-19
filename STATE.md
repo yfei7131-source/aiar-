@@ -1,3 +1,9 @@
+# HALO | 2026-12-20 | DEC-338 R2 | RECEIVED / PARTIAL / NO_REDISPATCH
+[完整归档](https://github.com/yfei7131-source/aiar-/tree/19fb49fd076284e05272a51274e555e54fd8de5a/HALO_ARCHIVE) 250971487 B，SHA256 b6360babf37b4f56a213f0fdf79af6f00a350b6a5f24df811157fd6f64961960。839项CRC、837项MANIFEST、838项SHA256SUMS匹配。56片本地重组摘要一致，远端58/58对象匹配。
+中央复核报告、逐网与数值表，未重跑EDA、构建、仿真或实体试验。唯一整机TH全连41/254，余252/165/4=421，新增VBUS_5V和VTH_1V65。隔离HDI全连109/254，余112/62/6=180。六板报告常规DRC错误和图板差异0，警告TH3、HDI4，未连另列。构建有日志与摘要，无APK或BIN，固件安全初始化未启外设。
+四链0/4。DVP数据与隐私硬否决、麦克数量、PG许可未闭合；合成流19.18Mbps超过18.4/15.2；裸极耳2.0073mA、快拆撤许、充电应力10.4107mA及高电压不收敛；旧LTC4071块图禁移植。95°铰链和声孔干涉保留。
+INT-02 REWORK_SCOPED，A0 38/100不加分，2/11，0/7。SNAP-1 BLOCKED，FINAL未生成，NOT FROZEN / NOT FOR FAB。DEC-339起待杨飞批准，未启动新轮。
+
 # HALO | 2026-12-20 | DEC-338 R2 | SUMMARY_RECEIVED / WAIT_ORIGINAL_ZIP / NO_REDISPATCH
 杨飞转交 CODEX-HALO-01 执行摘要，已执行，禁止重派。执行方报告 PARTIAL / LOCAL_ONLY / NOT FOR FAB。HALO_DEC338_DELIVERY.zip 报称839文件，外部待核SHA256 b6360babf37b4f56a213f0fdf79af6f00a350b6a5f24df811157fd6f64961960。中央未取得原包，未独立核验或归档。
 摘要报告 TH 441→421、HDI 329→180，PCB3六网闭合两网余四。固件联锁修复、ESP-IDF与Android构建待核。整机四链0/4完全通过，慢充越限、反灌、传输积压、装配干涉未解。替代未晋升。INT-02 REWORK_SCOPED，38/100，2/11，0/7，NOT FROZEN / NOT FOR FAB。下一DEC-339待验收审批。以下为历史记录。
