@@ -1,3 +1,7 @@
+# HALO | 2026-12-20 | DEC-338 R2 | SUMMARY_RECEIVED / WAIT_ORIGINAL_ZIP / NO_REDISPATCH
+杨飞转交 CODEX-HALO-01 执行摘要，已执行，禁止重派。执行方报告 PARTIAL / LOCAL_ONLY / NOT FOR FAB。HALO_DEC338_DELIVERY.zip 报称839文件，外部待核SHA256 b6360babf37b4f56a213f0fdf79af6f00a350b6a5f24df811157fd6f64961960。中央未取得原包，未独立核验或归档。
+摘要报告 TH 441→421、HDI 329→180，PCB3六网闭合两网余四。固件联锁修复、ESP-IDF与Android构建待核。整机四链0/4完全通过，慢充越限、反灌、传输积压、装配干涉未解。替代未晋升。INT-02 REWORK_SCOPED，38/100，2/11，0/7，NOT FROZEN / NOT FOR FAB。下一DEC-339待验收审批。以下为历史记录。
+
 # HALO | 2026-12-19 | DEC-338 R2 | RELEASED_WAIT_SUBMISSION | CONDITIONAL_T0
 唯一有效入口 HALO-INT02-CODEX-338 R2，CODEX-HALO-01 临时单窗口。R2合并原整机集成指令并替代R1及聊天旧入口，历史段仅供追溯。任务与授权不扩展，已交退出，已开始只由原写者安全点核对续作，不重派。下方旧发布状态不重新生效。
 research/INT-02/CR01-R5-R6-R3/HALO-INT02-CODEX-338/R2/
