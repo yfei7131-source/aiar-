@@ -1,3 +1,8 @@
+# HALO | DEC-331 R1 | 2026-12-19 | RECEIVED / PARTIAL / NO_REDISPATCH
+HALO-INT02-NATIVE-02 已收件。中央核验 ZIP CRC 429/429，MANIFEST 427/427、SHA256SUMS 428/428。公开[原件归档](https://github.com/yfei7131-source/aiar-/tree/5d53442bc6a7a002c5b344e6a6e696fb38857ab7/HALO_ARCHIVE) 20905545 bytes，5片本地重组一致，远端7/7对象匹配。
+中央比对执行方报告与逐网表，未重跑EDA、SPICE或实测。234+22中2条零端点待复核，按254条应连计。普通通孔完全连通23→36，飞线495→441（262/173/6），常规DRC错误0、警告3，ERC及图板差异报告为0。HDI隔离61/254、329项未连，未晋升。两方案逐网与六份DRC未连计数吻合。PCB3六网仍断，不能打样。
+慢充现料仍阻塞，替代仅候选。240pF裸极耳反灌2.0073mA失败。热模型40.652℃触发限录，塌陷41.822℃与分层41.471℃反例保留。电芯SOA、持续反灌时窗、G26实测、G11及光学消隐未证。INT-02 REWORK_SCOPED，38/100，2/11，0/7。NOT FROZEN / NOT FOR FAB。DEC-332起待杨飞批准，未派发。
+
 # HALO | 2026-12-19 | DEC-326～331 APPROVED | RELEASED_WAIT_SUBMISSION
 杨飞批准。326 限定接收DEC325并保留失败证据。327 纠正72项图板警告和234+22归类。328 候选重摆及局部HDI比较。329 优先PCB3再推三板495项未连。330 慢充替代候选与保护回归。331 热设计、固件和整机功耗联测。仅数字候选，禁止正式换料、采购、上电、制造。INT-02 REWORK_SCOPED，38/100，2/11，0/7，NOT FROZEN / NOT FOR FAB。
 HALO-INT02-NATIVE-02 R1，唯一原 GEMINI-POWER-01。仅此新任务待人工提交，收到后禁止重复派发。DEC325已交。中央设计自审97/96，PQ25～27待实证，CONDITIONAL_T0。下一DEC-332。
