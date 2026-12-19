@@ -1,3 +1,12 @@
+# HALO | 2026-12-19 | DEC-332～338 | RELEASED_WAIT_SUBMISSION | TEMP_CODEX
+按杨飞本轮指令，将本轮评审建议及其他未闭环数字工程合在唯一任务 HALO-INT02-CODEX-338 R1。本轮 CODEX-HALO-01 临时替代 Gemini，暂时覆盖既往仅Gemini承担大工程的执行器限制。下轮另定，禁止并发或重派。未确认提交、额度或实际运行。
+332 限定继承DEC331数字成果及反例。333 主副板HDI优先研究。334 联合摆件、扇出与通道。335 尾板六网。336 慢充选型对比及保护。337 温升、限录和质量余量。338 同版固件/APP/AI、结构、成本、DFM/DFT和整机回归。仅数字候选，替代方案必须先隔离证实达标、无退化才重构，达不到保留原版。禁止正式换料、实体、制造、采购和阶段晋升。
+research/INT-02/CR01-R5-R6-R3/HALO-INT02-CODEX-338/
+EXECUTION.md Blob 0d71e25aaaa1b2a62919d976a60983c43f8883c7
+CODEX.txt Blob cd3c80262806c57ff10f62359e942ab60801d7bc
+QA.md Blob f009ba1f6236b57c9907cc7839bc6b644c655201
+授权仅提示词入口，执行器直接读公开归档 5d53442bc6a7a002c5b344e6a6e696fb38857ab7，无需上传输入。中央设计自审97/96，各37 PASS、3 UNVERIFIED，CONDITIONAL_T0。唯一输出 HALO_DEC338_DELIVERY.zip，中央收到后按授权归档。INT-02 REWORK_SCOPED，A0证据38/100，阶段2/11，根因完全关闭0/7。SNAP-1 BLOCKED，FINAL未生成，NOT FROZEN / NOT FOR FAB。下一DEC-339。
+
 # HALO | DEC-331 R1 | 2026-12-19 | RECEIVED / PARTIAL / NO_REDISPATCH
 HALO-INT02-NATIVE-02 已收件。中央核验 ZIP CRC 429/429，MANIFEST 427/427、SHA256SUMS 428/428。公开[原件归档](https://github.com/yfei7131-source/aiar-/tree/5d53442bc6a7a002c5b344e6a6e696fb38857ab7/HALO_ARCHIVE) 20905545 bytes，5片本地重组一致，远端7/7对象匹配。
 中央比对执行方报告与逐网表，未重跑EDA、SPICE或实测。234+22中2条零端点待复核，按254条应连计。普通通孔完全连通23→36，飞线495→441（262/173/6），常规DRC错误0、警告3，ERC及图板差异报告为0。HDI隔离61/254、329项未连，未晋升。两方案逐网与六份DRC未连计数吻合。PCB3六网仍断，不能打样。
