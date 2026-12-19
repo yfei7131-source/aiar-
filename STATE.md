@@ -1,3 +1,8 @@
+# HALO | 2026-12-19 | DEC-325 R1 RECEIVED / PARTIAL / NO_REDISPATCH
+HALO-INT02-NATIVE-01 已收件。[公开原件及恢复说明](https://github.com/yfei7131-source/aiar-/tree/750c3f8cbaec052c43333f8695aa4548760fe8a8/HALO_ARCHIVE) · 5片本地重组摘要一致，远端新增及更新对象7/7匹配。ZIP CRC 327/327，MANIFEST 325/325，SHA256SUMS 326/326。
+中央仅核清单与报告，未重跑EDA、仿真或固件。所附三板 ERC 0，常规 DRC 错误225→0，警告15。未连467/326/60→288/193/14，合计853→495。独立图板栏仍有46/18/8条 net_conflict 警告，须逐项解释。256行全部标 LEGACY_234，22新增未分列，23行标全连，暂不签认分组完成率。
+预充、三级故障和温控修复仅作候选。慢充、电芯SOA、G11、QR_off未放行，双轨42.2℃压力反例保留。INT-02 REWORK_SCOPED，38/100，2/11，0/7，NOT FROZEN / NOT FOR FAB。DEC-326起待杨飞批准，未启动下一轮。
+
 # HALO | 2026-12-19 | 公开工程归档回执
 [HALO_ARCHIVE](https://github.com/yfei7131-source/aiar-/tree/8df7bdff205f6d7022b50e546b89387e4d0673fb/HALO_ARCHIVE) · archive/halo-engineering · 8df7bdff205f6d7022b50e546b89387e4d0673fb
 已归档 POWER01、DEC320、DEC321、DEC325 输入及已有交付、验收和建议合计8份。6份整包、2份交付按原字节分片。远端归档21/21文件对象与预期一致，清单回读一致，本地恢复8/8 SHA256及CRC通过。恢复说明见归档README。旧私有化工具不适用于本次公开流程。DEC325仅输入，未登记新交付；本次不改执行状态、技术门禁或进度。
